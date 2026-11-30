@@ -100,6 +100,14 @@ function LoginInner() {
               </Link>
             </p>
           </form>
+
+          {/* Yetkili servisler ve merkez servis kendi panelinden girer (KARARLAR K-131). */}
+          <p className="mt-8 border-t border-zw-grey-200 pt-5 text-center text-sm text-zw-grey-600">
+            {t.servicePanel.siteLoginQuestion}{" "}
+            <Link href="/teknik-servis/giris" className="font-semibold text-zw-ink underline underline-offset-4 hover:text-zw-red-600">
+              {t.servicePanel.siteLoginLink}
+            </Link>
+          </p>
         </div>
 
       </div>

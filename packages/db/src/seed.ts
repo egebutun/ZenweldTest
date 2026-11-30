@@ -293,6 +293,25 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     updatedAt: required(u.createdAt),
     lastLoginAt: date(u.lastLoginAt),
   }));
+  // Teknik servis paneli (KARARLAR K-131): bayisi olmayan kayit yazilmaz.
+  const serviceAccounts = data.serviceAccounts
+    .filter((a) => a.kind === "center" || dealerOf(a.dealerId))
+    .map((a) => ({
+      id: a.id,
+      username: a.username,
+      passwordHash: a.passwordHash,
+      kind: a.kind,
+      dealerId: a.kind === "authorized" ? dealerOf(a.dealerId) : null,
+      contactName: a.contactName,
+      email: a.email,
+      status: a.status,
+      createdAt: required(a.createdAt),
+      updatedAt: required(a.createdAt),
+      lastLoginAt: date(a.lastLoginAt),
+    }));
+  const serviceTechnicians = data.serviceTechnicians
+    .filter((t) => !t.dealerId || dealerOf(t.dealerId))
+    .map((t) => ({ id: t.id, dealerId: dealerOf(t.dealerId), name: t.name, active: t.active }));
   const addresses = data.addresses.map((a) => ({
     id: a.id,
     userId: a.userId,
@@ -720,6 +739,8 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     entry(s.skuAliases, skuAliases),
     entry(s.users, users),
     entry(s.addresses, addresses),
+    entry(s.serviceAccounts, serviceAccounts),
+    entry(s.serviceTechnicians, serviceTechnicians),
     entry(s.paymentPos, paymentPos),
     entry(s.bankAccounts, bankAccounts),
     entry(s.carriers, carriers),

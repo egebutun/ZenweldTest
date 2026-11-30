@@ -17,6 +17,7 @@ import {
   Handshake,
   HelpCircle,
   Info,
+  KeyRound,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -114,6 +115,13 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/yonetim/mesajlar", label: "Mesajlar", Icon: MessageSquare },
       { href: "/yonetim/e-posta", label: "E-posta", Icon: Mail },
     ],
+  },
+  {
+    // Teknik servis modulu (docs/TEKNIK-SERVIS.md): asamalar bittikce ekranlari buraya eklenir.
+    id: "teknik-servis",
+    label: "Teknik Servis",
+    Icon: Wrench,
+    items: [{ href: "/yonetim/servis-hesaplari", label: "Servis Hesapları", Icon: KeyRound }],
   },
   {
     id: "icerik",

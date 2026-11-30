@@ -32,6 +32,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Yonetim paneli, API ve statik dosyalar haric
-  matcher: ["/((?!_next|api|yonetim|images|.*\\..*).*)"],
+  // Yonetim paneli, teknik servis paneli, API ve statik dosyalar haric
+  matcher: ["/((?!_next|api|yonetim|teknik-servis|images|.*\\..*).*)"],
 };

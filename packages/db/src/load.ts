@@ -10,8 +10,9 @@ import { seedTables } from "./seed";
  * Sitenin bugunku verisini (packages/data) canli ya da deneme veritabanina
  * yukler. db:seed'den farki:
  * - Satis hareketleri hic yuklenmez: demo hesaplar ve ornek uyeler, adresler,
- *   teklifler, siparisler, iadeler, kupon kullanimlari, servis talepleri,
- *   garantiler, kayit numarasi sayaclari.
+ *   teknik servis hesaplari ve teknisyenleri, teklifler, siparisler, iadeler,
+ *   kupon kullanimlari, servis talepleri, garantiler, kayit numarasi
+ *   sayaclari.
  * - Ornek yorumlar, kuponlar ve bayi/satici stok listeleri yalnizca deneme
  *   veritabanina yuklenir.
  * - Zenweld depo stogu da yalnizca denemeye yuklenir; canlida yalnizca
@@ -41,6 +42,8 @@ export function loadableData(data: ZenweldDatabase, target: LoadTarget): Zenweld
     ...data,
     users: [],
     addresses: [],
+    serviceAccounts: [],
+    serviceTechnicians: [],
     quotes: [],
     orders: [],
     returnRequests: [],

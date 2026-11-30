@@ -40,6 +40,7 @@ const PANEL = [
   "/yonetim/uyeler",
   "/yonetim/servis-talepleri",
   "/yonetim/garantiler",
+  "/yonetim/servis-hesaplari",
   "/yonetim/mesajlar",
   "/yonetim/bayilik-basvurulari",
   "/yonetim/haberler",
@@ -126,4 +127,23 @@ test("site: telefonda ve tablette sayfalar taşmaz, ürün sekmeleri ekranda", a
   test.setTimeout(120_000);
   await check(page, 390, SITE);
   await check(page, 768, SITE);
+});
+
+test.describe("teknik servis paneli", () => {
+  test.use({ storageState: SESSION.service });
+
+  test("telefonda ve tablette sayfalar taşmaz; telefonda menü düğmeyle açılır", async ({ page }) => {
+    const pages = ["/teknik-servis/giris", "/teknik-servis", "/teknik-servis/hesap"];
+    await check(page, 390, pages);
+    await check(page, 768, pages);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/teknik-servis");
+    const nav = page.locator("#servis-menu");
+    await expect(nav).toBeHidden();
+    await page.getByRole("button", { name: "Menü" }).click();
+    await nav.getByRole("link", { name: "Hesabım" }).click();
+    await expect(page).toHaveURL(/\/teknik-servis\/hesap$/);
+    await expect(nav).toBeHidden();
+  });
 });

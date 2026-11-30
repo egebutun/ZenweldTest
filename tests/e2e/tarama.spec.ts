@@ -11,6 +11,9 @@ import { SESSION, expect, test } from "./yardimci";
  */
 
 const OUTSIDE_SITEMAP = ["/giris", "/kayit", "/sifremi-unuttum", "/sifre-sifirla", "/arama?q=kaynak", "/sepet"];
+/** Teknik servis paneli (KARARLAR K-131): giris sayfalari herkese acik, digerleri servis oturumuyla. */
+const SERVICE_PUBLIC = ["/teknik-servis/giris", "/teknik-servis/sifremi-unuttum", "/teknik-servis/sifre-sifirla"];
+const SERVICE = ["/teknik-servis", "/teknik-servis/hesap"];
 const ACCOUNT = [
   "/hesabim",
   "/hesabim/profil",
@@ -45,6 +48,7 @@ const PANEL = [
   "/uyeler",
   "/servis-talepleri",
   "/garantiler",
+  "/servis-hesaplari",
   "/haberler",
   "/haberler/yeni",
   "/etkinlikler",
@@ -100,7 +104,7 @@ test.describe("ziyaretçi", () => {
   });
 
   test("site haritasında olmayan sayfalar", async ({ page, problems }) => {
-    await scan(page, problems, OUTSIDE_SITEMAP);
+    await scan(page, problems, [...OUTSIDE_SITEMAP, ...SERVICE_PUBLIC]);
   });
 
   test("demo adresinde ve bilgisayarda arama motorlarına kapalı", async ({ request }) => {
@@ -108,7 +112,9 @@ test.describe("ziyaretçi", () => {
     // testler localhost'ta calistigi icin her sayfa noindex tasimali.
     const xml = await (await request.get("/sitemap.xml")).text();
     const sitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-    const paths = [...new Set(["/", ...sitemap, ...OUTSIDE_SITEMAP, ...ACCOUNT, "/yonetim/giris"])];
+    const paths = [...new Set(["/", ...sitemap, ...OUTSIDE_SITEMAP, ...ACCOUNT, "/yonetim/giris", ...SERVICE_PUBLIC])];
+    // Teknik servis paneli site haritasinda yer almaz.
+    expect(sitemap.filter((path) => path.startsWith("/teknik-servis"))).toEqual([]);
     expect(paths.length).toBeGreaterThan(100);
     for (const path of paths) {
       const html = await (await request.get(path)).text();
@@ -121,7 +127,7 @@ test.describe("ziyaretçi", () => {
   });
 
   test("güvenlik başlıkları", async ({ request }) => {
-    for (const path of ["/", "/yonetim/giris"]) {
+    for (const path of ["/", "/yonetim/giris", "/teknik-servis/giris"]) {
       const headers = (await request.get(path)).headers();
       expect(headers["content-security-policy"], path).toContain("frame-ancestors 'none'");
       expect(headers["strict-transport-security"], path).toBeTruthy();
@@ -131,6 +137,10 @@ test.describe("ziyaretçi", () => {
       expect(headers["permissions-policy"], path).toBeTruthy();
     }
     expect((await request.get("/yonetim/giris")).headers()["x-robots-tag"]).toContain("noindex");
+    // Teknik servis paneli de arama motorlarina her zaman kapali.
+    for (const path of ["/teknik-servis", "/teknik-servis/giris"]) {
+      expect((await request.get(path)).headers()["x-robots-tag"], path).toContain("noindex");
+    }
 
     // Panelin tanitim alani onizlemesi yalnizca ayni sitenin icinde cerceveye girer.
     const preview = (await request.get("/yonetim/onizleme/tanitim")).headers();
@@ -174,5 +184,13 @@ test.describe("yönetici", () => {
   test("panel ekranları", async ({ page, problems }) => {
     test.setTimeout(5 * 60_000);
     await scan(page, problems, PANEL);
+  });
+});
+
+test.describe("yetkili servis", () => {
+  test.use({ storageState: SESSION.service });
+
+  test("teknik servis paneli sayfaları", async ({ page, problems }) => {
+    await scan(page, problems, SERVICE);
   });
 });

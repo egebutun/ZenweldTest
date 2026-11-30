@@ -122,6 +122,12 @@ her Node.js sunucusunda `npm run build` ve
 - **Panel** sitenin içinde `/yonetim` adresinde çalışır; ayrı bir proje ya
   da alan adı yoktur. Arama motorlarına her zaman kapalıdır (sayfa etiketi
   ve `X-Robots-Tag` başlığı).
+- **Teknik servis paneli** de sitenin içindedir (`/teknik-servis`; KARARLAR
+  K-131): kendi sayfa çerçevesi (`app/teknik-servis/layout.tsx`), kendi
+  girişi ve oturumu vardır; arama motorlarına aynı şekilde her zaman
+  kapalıdır ve site haritasında yer almaz. İstek öncesi kontrol
+  (`proxy.ts`, eski link yönlendirmesi) bu adreslerde çalışmaz
+  ([7 › Teknik servis girişi](#teknik-servis-girişi)).
 - **Arama motorlarına açıklık:** Site yalnızca `zenweld.com` ve
   `www.zenweld.com` adreslerinde aramaya açıktır. Gerçek alan adı farklıysa
   `apps/zenweld-web/src/lib/seo.ts` › `INDEXABLE_HOSTS` listesine eklenmeli
@@ -229,7 +235,7 @@ konsolda "Content Security Policy" uyarısı çıkar.
 
 | Yer | İçerik |
 |---|---|
-| `src/schema/` | Tabloların tanımı (Drizzle ORM), konuya göre dosyalar: `catalog`, `network` (bayi, satıcı, stok), `users`, `sales` (teklif, sipariş, kargo gönderisi, iade), `coupons`, `sap` (depo stoğu, SAP'a sipariş aktarım sırası), `support` (servis, garanti, yorum), `content`, `settings` (ayarlar, POS, banka, kargo firmaları), `forms` (bayilik, destek mesajları), `system` (e-postalar, numaralar, değişiklik kaydı) |
+| `src/schema/` | Tabloların tanımı (Drizzle ORM), konuya göre dosyalar: `catalog`, `network` (bayi, satıcı, stok), `users`, `sales` (teklif, sipariş, kargo gönderisi, iade), `coupons`, `sap` (depo stoğu, SAP'a sipariş aktarım sırası), `support` (servis, garanti, yorum), `service` (teknik servis hesapları, teknisyenler, oturumlar), `content`, `settings` (ayarlar, POS, banka, kargo firmaları), `forms` (bayilik, destek mesajları), `system` (e-postalar, numaralar, değişiklik kaydı) |
 | `migrations/` | Geçiş betikleri (aşağıda) |
 | `src/client.ts` | Bağlantı (`DATABASE_URL`) |
 | `src/migrate.ts` | Betikleri çalıştırma ve sıfırlama |
@@ -244,7 +250,7 @@ konsolda "Content Security Policy" uyarısı çıkar.
 | `src/sap-stock.ts`, `src/sap-orders.ts` | SAP stok okuma ve sipariş aktarımı ([11](#11-sap)) |
 | `src/file-storage.ts` | Dosya deposu ([12](#12-görseller-ve-dosyalar)) |
 | `src/codes.ts` | Kayıt numarası (`nextRecordCode`; sipariş, iade, teklif, servis) |
-| `packages/auth/src/server/` | Şifre özeti, oturumlar, hesap verisi (yalnızca sunucu, `@zenweld/auth/server`; [7](#7-üyelik)) |
+| `packages/auth/src/server/` | Şifre özeti, oturumlar, hesap verisi; teknik servis girişi (`service.ts`) (yalnızca sunucu, `@zenweld/auth/server`; [7](#7-üyelik)) |
 | `packages/auth/scripts/create-admin.ts` | Yönetici hesabı açma (`npm run yonetici:olustur`) |
 | `deneme/sap-stok.csv` | SAP yerine okunan örnek stok dosyası (50 kalem, 3'ü stoksuz) |
 
@@ -279,6 +285,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0019_video-dosyalari.sql` | `videos.file_original` (hazırlanacak orijinal) ve `videos.file_poster` (kapak karesi; K-125) |
 | `0020_video-urun-sayfasi.sql` | `videos.show_on_product`: video bağlı ürünün sayfasında yalnızca işaretlenirse görünür (K-125). Var olan videolar işaretsiz gelir |
 | `0021_mesajlar-uye.sql` | `support_messages.user_id` dizini (Hesabım › Mesajlarım; K-130) |
+| `0022_teknik-servis-hesaplari.sql` | Teknik servis modülünün 1. aşaması (K-131): `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -342,6 +349,8 @@ ayarlar) tablolara yazılır. Ne yazıldığı tablo tablo ekrana basılır.
     olarak yazılır.
   - Örnek üyelerin şifre özeti demodaki basit özettir (`zw1$…`); ilk
     girişte güçlü özete (argon2id) çevrilir ([Şifre ve oturum](#şifre-ve-oturum)).
+  - Örnek teknik servis hesapları ve teknisyenleri de yüklenir (şifre
+    özeti aynı şekilde); bayisi örnek veride olmayan kayıt yazılmaz.
 - Test (`tests/db/ornek-veri.test.ts`): yükleme hatasız, tablolardaki satır
   sayıları veriyle aynı; başlıca bağlar (ürün → kategori → grup, varyant
   değerleri, sipariş ve kargo, kupon kapsamı, depo stoğu).
@@ -358,7 +367,7 @@ kurulmamışsa komut bunu söyler. Bağlantı `DATABASE_URL`'dir.
 | Katalog (gruplar, kategoriler, seçenekler, filtreler, ürünler, eski linkler), içerik (blog, haber, etkinlik, SSS, yasal metinler, Hakkımızda, Sayfa SEO, belge sayfaları, satış temsilcileri), mağaza ayarları (POS, havale hesapları, kargo firmaları, ayarlar), bayiler, satıcılar | Yüklenir | Yüklenir |
 | Zenweld depo stoğu (canlıda yalnızca SAP okumasından gelir, K-122) | — | Yüklenir |
 | Örnek yorumlar, kuponlar (kapsam ve kişiye özel e-postalarıyla), bayi ve satıcı stok listeleri ve yükleme geçmişi | — | Yüklenir |
-| Demo hesaplar ve örnek üyeler, adresler, teklifler, siparişler, iadeler, kupon kullanımları, servis talepleri, mesajlar, garantiler, kayıt numarası sayaçları | — | — |
+| Demo hesaplar ve örnek üyeler, adresler, teknik servis hesapları ve teknisyenleri, teklifler, siparişler, iadeler, kupon kullanımları, servis talepleri, mesajlar, garantiler, kayıt numarası sayaçları | — | — |
 
 - **Görseller dosya deposuna** (`src/site-images.ts`): Ürün, haber,
   etkinlik ve anasayfa tanıtım görselleri (bugün 49 dosya; sitenin
@@ -563,6 +572,46 @@ dosyaları derlemede atılır.
   `tests/e2e-db/panel.spec.ts` (oturumsuz panelin gönderilmemesi, 8 saatlik
   oturum, üyenin panele girememesi, çıkış, askı, süre dolması, deneme
   sınırı).
+
+### Teknik servis girişi
+
+`packages/auth/src/server/service.ts`; KARARLAR K-131, kurallar
+[IS-KURALLARI.md › 28](IS-KURALLARI.md#28-teknik-servis-hesapları).
+
+- Teknik servis hesapları üyelerden ayrı tablodadır (`service_accounts`);
+  oturumları (`service_sessions`) ve şifre sıfırlama anahtarları
+  (`service_password_reset_tokens`) da ayrıdır. Şifre özeti, anahtarların
+  özetle saklanması, yanlış deneme sınırı ve sıfırlama süreleri üyelikle
+  aynı kodu ve kuralları kullanır ([Şifre ve oturum](#şifre-ve-oturum)).
+- **Uç:** `apps/zenweld-web/src/app/api/teknik-servis/oturum/[islem]/route.ts`
+  (yalnızca veritabanı modunda): `ben`, `giris` (`{username, password}`),
+  `cikis`, `sifre` (`{current, next}`), `sifre-unuttum` (`{username}`),
+  `sifre-sifirla` (`{token, password}`). Başka siteden gelen istek
+  reddedilir.
+- **Çerez:** `zw_servis` (HttpOnly, SameSite=Lax, gerçek alan adında
+  Secure); sitenin ve panelin çerezlerinden ayrıdır. Oturum girişten 12
+  saat sonra biter, uzamaz.
+- **Sayfaların korunması:** `app/teknik-servis/(panel)/layout.tsx` her
+  istekte oturumu sunucuda okur; geçerli oturum yoksa (hiç yok, süresi
+  dolmuş, hesap askıda ya da bayisi artık yetkili servis değil) sayfa
+  gönderilmez, giriş sayfasına yönlendirilir. `readServiceSession` her
+  istekte hesabın durumunu ve bayinin türünü denetler.
+- **Tarayıcıya giden hesap:** kullanıcı adı, yetkili kişi, e-posta, servis
+  noktasının adı ve yeri, aktif teknisyen adları; şifre özeti gitmez.
+- **Şifre sıfırlama:** `sifre-unuttum` hesap olsa da olmasa da aynı yanıtı
+  verir. Hesap giriş yapabilir durumdaysa bağlantı
+  (`<NEXT_PUBLIC_SITE_URL>/teknik-servis/sifre-sifirla?anahtar=…`) hesabın
+  kayıtlı e-postasına gider ("Zenweld Teknik Servis şifre sıfırlama");
+  yazışmalara "Şifre Sıfırlama" türüyle ve bağlantısız kaydedilir.
+  E-postanın gitmemesi ziyaretçiye gösterilmez.
+- **Tarayıcı tarafı:** `ServiceAuthProvider` (`packages/auth/src/service-context.tsx`);
+  demo modunda hesaplar ve oturum tarayıcıdadır.
+- Test: `tests/db/teknik-servis.test.ts` (giriş, tek mesaj, deneme sınırı,
+  kapalı hesap, 12 saatlik oturum, şifre değiştirme ve sıfırlama, panel
+  kuralları, tablo kuralları, bayi silinince hesabın silinmesi);
+  `tests/e2e-db/teknik-servis.spec.ts` (tarayıcıda: oturumsuz panelin
+  gönderilmemesi, çerez, şifre özetinin gitmemesi, şifre değiştirme ve
+  sıfırlama, panelden hesap açma ve askıya alma).
 
 ### Üyenin adresleri ve favorileri
 
@@ -1226,6 +1275,30 @@ yazılır. Kuralların yöneticinin gördüğü hali:
   ekleme, Bayi Bul'da hemen görünmesi, ad değişikliği, silme; satıcı ekleme
   ve silme; temsilci fotoğrafı, sitede görünme ve gizlenme, silme;
   oturumsuz istek).
+
+### Teknik Servis
+
+`src/admin-service.ts`; uç `/api/yonetim/teknik-servis/<işlem>` (`hesap`,
+`hesap-sil`, `teknisyen`, `teknisyen-sil`); KARARLAR K-131.
+
+- Servis Hesapları ekranı (`readServiceAccountsPanel`) hesapları şifre
+  özeti olmadan, teknisyenleri ve servis seçimi için bayileri okur. Bayiler
+  ekranı da (silme onayında söylemek için) hesapları özetsiz alır.
+- Kurallar `packages/data/src/service-accounts.ts`'tedir ve sunucuda
+  yeniden denetlenir: kullanıcı adının biçimi ve tekilliği, yetkili servis
+  seçimi, e-posta, yeni hesapta şifre; teknisyen adının serviste tekilliği.
+  Aynı anda gelen iki kayıt tekil kurala takılmasın diye kayıtlar sırayla
+  yapılır (veritabanı kilidi).
+- Şifreyi `packages/auth` özetler (`serviceAccountPassword`; uç bu parçayı
+  `adminSaveServiceAccount`'a verir): `packages/db`, `packages/auth`'a bağlı
+  değildir. Şifre değişince hesabın oturumları silinir, yanlış şifre sayacı
+  ve kilit sıfırlanır.
+- İşlem kaydı: `service_accounts` ve `service_technicians`; şifre ve özeti
+  yazılmaz (şifre değişikliği "değiştirildi" olarak görünür).
+- Sitenin önbelleği yenilenmez (bu kayıtlar sitede gösterilmez).
+- Tarayıcı tarafı: `apps/zenweld-web/src/lib/admin-service.ts`
+  (`useServiceAdminActions`).
+- Test: `tests/db/teknik-servis.test.ts`, `tests/e2e-db/teknik-servis.spec.ts`.
 
 ### Stok Matrisi
 

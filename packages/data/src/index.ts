@@ -16,6 +16,7 @@ export * from "./network-rules";
 export * from "./settings-rules";
 export * from "./email";
 export * from "./service";
+export * from "./service-accounts";
 export * from "./messages";
 export * from "./hero-rules";
 export * from "./video-rules";
@@ -31,6 +32,7 @@ export { products } from "./seed/products.seed";
 export { dealers } from "./seed/dealers.seed";
 export { retailers } from "./seed/retailers.seed";
 export { users, addresses } from "./seed/users.seed";
+export { serviceAccounts, serviceTechnicians } from "./seed/service-accounts.seed";
 export { blogPosts, faqs, quotes, warranties } from "./seed/content.seed";
 export { orders } from "./seed/orders.seed";
 export { reviews } from "./seed/reviews.seed";
@@ -48,6 +50,7 @@ import { dealers } from "./seed/dealers.seed";
 import { retailers } from "./seed/retailers.seed";
 import { createSampleStock } from "./seed/stock.seed";
 import { users, addresses } from "./seed/users.seed";
+import { serviceAccounts, serviceTechnicians } from "./seed/service-accounts.seed";
 import { blogPosts, faqs, quotes, warranties } from "./seed/content.seed";
 import { orders } from "./seed/orders.seed";
 import { reviews } from "./seed/reviews.seed";
@@ -64,7 +67,7 @@ import { createSampleEmails } from "./seed/emails.seed";
 import { createSampleMessages } from "./seed/messages.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 98;
+export const DB_VERSION = 99;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida
@@ -108,6 +111,8 @@ export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
       salesReps,
       legalPages,
       serviceRequests: sample.serviceRequests,
+      serviceAccounts,
+      serviceTechnicians,
       returnRequests: [],
       supportMessages,
       emailMessages: createSampleEmails(
@@ -167,6 +172,8 @@ export function createEmptyDatabase(): ZenweldDatabase {
     salesReps: [],
     legalPages: [],
     serviceRequests: [],
+    serviceAccounts: [],
+    serviceTechnicians: [],
     returnRequests: [],
     recordCounters: {},
     settings: structuredClone(defaultSettings),

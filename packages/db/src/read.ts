@@ -514,6 +514,37 @@ export async function readUsers(db: ReadDb): Promise<Pick<ZenweldDatabase, "user
   };
 }
 
+/* --------------------------- Teknik servis --------------------------- */
+
+/** Servis hesabi satiri -> hesap kaydi (sifre ozetiyle; tarayiciya gonderilmeden once bosaltilir). */
+export function serviceAccountRecord(a: typeof s.serviceAccounts.$inferSelect): ZenweldDatabase["serviceAccounts"][number] {
+  return {
+    id: a.id,
+    username: a.username,
+    passwordHash: a.passwordHash,
+    kind: a.kind as ZenweldDatabase["serviceAccounts"][number]["kind"],
+    dealerId: opt(a.dealerId),
+    contactName: a.contactName,
+    email: a.email,
+    status: a.status as ZenweldDatabase["serviceAccounts"][number]["status"],
+    createdAt: iso(a.createdAt),
+    lastLoginAt: isoOpt(a.lastLoginAt),
+  };
+}
+
+export function serviceTechnicianRecord(t: typeof s.serviceTechnicians.$inferSelect): ZenweldDatabase["serviceTechnicians"][number] {
+  return { id: t.id, dealerId: opt(t.dealerId), name: t.name, active: t.active };
+}
+
+/** Teknik servis panelinin hesaplari ve teknisyen isimleri (KARARLAR K-131). */
+export async function readServiceAccounts(db: ReadDb): Promise<Pick<ZenweldDatabase, "serviceAccounts" | "serviceTechnicians">> {
+  const [accounts, technicians] = await serial(
+    () => db.select().from(s.serviceAccounts).orderBy(asc(s.serviceAccounts.createdAt), asc(s.serviceAccounts.id)),
+    () => db.select().from(s.serviceTechnicians).orderBy(asc(s.serviceTechnicians.id)),
+  );
+  return { serviceAccounts: accounts.map(serviceAccountRecord), serviceTechnicians: technicians.map(serviceTechnicianRecord) };
+}
+
 /* ------------------------- Teklif, siparis, iade ------------------------- */
 
 /** Teklifler, yeniden eskiye; where verilirse yalnizca o teklifler (or. bir uyeninkiler; Asama 5.3). */
@@ -1032,7 +1063,7 @@ export async function readRecordCounters(db: ReadDb): Promise<Record<string, num
  * sayfalari yalnizca ihtiyac duydugu parcalari okur.
  */
 export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
-  const [catalog, dealers, retailers, stock, warehouseStock, settings, people, quotes, orders, returns, coupons, support, content, recordCounters] =
+  const [catalog, dealers, retailers, stock, warehouseStock, settings, people, service, quotes, orders, returns, coupons, support, content, recordCounters] =
     await serial(
       () => readCatalog(db),
       () => readDealers(db),
@@ -1041,6 +1072,7 @@ export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
       () => readWarehouseStock(db),
       () => readSettings(db),
       () => readUsers(db),
+      () => readServiceAccounts(db),
       () => readQuotes(db),
       () => readOrders(db),
       () => readReturnRequests(db),
@@ -1057,6 +1089,7 @@ export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
     ...stock,
     warehouseStock,
     ...people,
+    ...service,
     quotes,
     orders,
     ...coupons,

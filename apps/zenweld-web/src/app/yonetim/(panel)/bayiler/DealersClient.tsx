@@ -143,7 +143,11 @@ export function DealersClient() {
                       aria-label={`${d.name} sil`}
                       disabled={actions.pending}
                       onClick={async () => {
-                        if (!confirm(`${d.name} silinsin mi?`)) return;
+                        const accounts = db.serviceAccounts.filter((a) => a.dealerId === d.id).length;
+                        const note = accounts
+                          ? ` Bu servisin ${accounts} teknik servis hesabı ve teknisyenleri de silinir.`
+                          : "";
+                        if (!confirm(`${d.name} silinsin mi?${note}`)) return;
                         const answer = await actions.deleteDealer(d);
                         setListError(answer.ok ? null : answer.error);
                       }}

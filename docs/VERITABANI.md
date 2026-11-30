@@ -225,6 +225,7 @@ Demo modunda veri tarayıcıda tek bir nesnedir (`ZenweldDatabase`) ve
 | `emailSettings` (tarayıcıda saklanır ama e-postayı sunucu gönderdiği için gönderimde kullanılmaz) | `email_settings` | Gönderici ve alıcı türe göre panelden değişir (K-116); satırı olmayan tür varsayılan adresi kullanır |
 | `emailMessages` (örnek yazışmalar ve panelden yazılan, gönderilmeyen e-postalar) | `email_log`, `mailbox_state` | E-postalar metniyle saklanır, posta kutusundan gelen yanıtlar da girer (K-116) |
 | Panel değişikliklerinin kaydı yok | `audit_log` | Sahibinin kararı (K-81) |
+| Teknik servis hesapları ve teknisyenler (`serviceAccounts`, `serviceTechnicians`); servis oturumu tarayıcıda | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` | Giriş, oturum ve şifre sıfırlama sunucuda; şifre özeti tarayıcıya gitmez (K-131) |
 
 Tarayıcıda kalacaklar (sepet, teklif listesi, çerez tercihi):
 [17](#17-tarayıcıda-tutulanlar).
@@ -1020,11 +1021,11 @@ Kullanım sipariş kaydıyla aynı anda yazılır.
 
 ## 8. Servis talepleri, garantiler, yorumlar
 
-Teknik servis modülü bu bölüme yeni tablolar ve kolonlar ekleyecek (servis
-hesapları, seri numaraları, garanti kaydında fatura, servis talebinde seri
-numarası ve yeni durumlar, iş kaydı; KARARLAR K-131–K-135). Her aşamanın
-tabloları o aşamayla birlikte buraya yazılır; plan:
-[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+Teknik servis modülü bu bölüme aşama aşama tablo ve kolon ekler (KARARLAR
+K-131–K-135; plan: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Bugün olanlar:
+[servis hesapları, teknisyenler ve servis oturumları](#teknik-servis-hesapları-service_accounts-service_technicians-service_sessions-service_password_reset_tokens-yeni).
+Sıradakiler: seri numaraları, garanti kaydında fatura, servis talebinde
+seri numarası ve yeni durumlar, iş kaydı.
 
 ### `service_requests` — servis talepleri
 
@@ -1064,6 +1065,59 @@ Silme: panelde silinmez.
 
 Garanti kaydında üye kimliği tutulmaz; üyeyle e-posta üzerinden eşleşir
 (Hesabım › Garantilerim bu e-postayla bulur).
+
+### Teknik servis hesapları: `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` (yeni)
+
+Teknik servis panelinin (`/teknik-servis`) hesapları. Site üyeliğinden
+(`users`, `sessions`) tamamen ayrıdır (KARARLAR K-131). Kurallar:
+[IS-KURALLARI.md › 28](IS-KURALLARI.md#28-teknik-servis-hesapları).
+
+**`service_accounts`** — servis panelinin giriş hesabı
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | |
+| `username` | text | zorunlu; benzersiz (küçük harfe çevrilerek) | Giriş adı: 3–32 karakter; küçük harf, rakam, nokta, tire, alt çizgi |
+| `password_hash` | text | zorunlu | argon2id özeti; tarayıcıya ve işlem kaydına gitmez |
+| `kind` | text | zorunlu; `center` (Merkez Servis), `authorized` (Yetkili Servis) | |
+| `dealer_id` | text | → `dealers` (bayi silinince hesap da silinir); dizinli | Yetkili servis hesabında zorunlu, merkez servis hesabında boş (tablo kuralı `service_accounts_dealer_kind`). Bayi "Yetkili Servis" türünde olmalı (sunucu denetler) |
+| `contact_name` | text | zorunlu | Hesabı kullanan kişi |
+| `email` | text | zorunlu | Şifre sıfırlama bağlantısı bu adrese gider; girişte sorulmaz. Benzersiz değildir (bir üyenin e-postasıyla aynı olabilir) |
+| `status` | text | zorunlu; `active`, `suspended` (Askıda) | Askıdaki hesap giremez, açık oturumu geçersiz olur |
+| `created_at`, `updated_at` | timestamptz | zorunlu | |
+| `last_login_at`, `password_changed_at` | timestamptz | | |
+| `failed_login_count`, `failed_login_since`, `login_locked_until` | integer, timestamptz | | Yanlış şifre sayacı ve kilit (üyelikteki kural, K-94) |
+
+**`service_technicians`** — teknisyen isimleri (giriş yapmazlar)
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | |
+| `dealer_id` | text | → `dealers` (bayi silinince silinir) | Servis noktası: yetkili serviste bayi; boşsa merkez servisin teknisyeni |
+| `name` | text | zorunlu; servis noktası içinde benzersiz (Türkçe büyük/küçük harf duyarsız) | |
+| `active` | boolean | zorunlu | Pasif teknisyen yeni kayıtta seçilemez |
+| `created_at`, `updated_at` | timestamptz | zorunlu | |
+
+**`service_sessions`** — servis panelinin oturumları
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | Oturum anahtarının özeti (sha256); anahtarın kendisi yalnızca `zw_servis` çerezinde |
+| `account_id` | text | → `service_accounts` (hesap silinince silinir); dizinli | |
+| `created_at`, `expires_at` | timestamptz | zorunlu | Girişten 12 saat sonra biter, uzamaz |
+| `ip`, `user_agent` | inet, text | | |
+
+**`service_password_reset_tokens`** — şifre sıfırlama anahtarları
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `token_hash` | text | anahtar | Anahtarın özeti; anahtarın kendisi yalnızca e-postadaki bağlantıda |
+| `account_id` | text | → `service_accounts` (hesap silinince silinir) | |
+| `created_at`, `expires_at` | timestamptz | zorunlu | 1 saat geçerli |
+| `used_at` | timestamptz | | Tek kullanımlık |
+
+Silme: hesap ve teknisyen panelden silinir (işlem kaydına yazılır). Demo
+hesaplar `db:seed` ile yüklenir, `db:yukle` ile yüklenmez (K-91).
 
 ### `reviews` — ürün yorumları
 
@@ -1609,11 +1663,12 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Sipariş, kargo ve iade | `orders`, `order_items`, `order_status_history`, `payment_transactions`, `shipments`, `return_requests`, `return_request_items` | 7 |
 | Kuponlar | `coupons`, `coupon_targets`, `coupon_customers`, `coupon_redemptions` | 4 |
 | Servis, garanti, yorum | `service_requests`, `warranties`, `reviews` | 3 |
+| Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` | 4 |
 | İçerik | `blog_posts`, `news`, `events`, `faqs`, `videos`, `sales_reps`, `legal_pages`, `about_page`, `page_seo`, `document_pages`, `documents` | 11 |
 | Ayarlar, ödeme ve kargo | `settings`, `payment_pos`, `bank_accounts`, `carriers` | 4 |
 | Formlar | `dealer_applications`, `support_messages` | 2 |
 | Sistem | `email_settings`, `email_log`, `mailbox_state`, `record_counters`, `audit_log` | 5 |
-| **Toplam** | | **66** |
+| **Toplam** | | **70** |
 
 ---
 
@@ -1675,6 +1730,8 @@ yazar.
 | Kupon kullanımı | Kupon, sipariş, üye | `couponId`, `orderId`, `userId` | Siparişte en fazla bir |
 | Servis talebi | Kategori, ürün, üye (isteğe bağlı) | `categorySlug`, `productId`, `userId` | Tabloda kategori kimliğiyle |
 | Garanti kaydı | Kategori, ürün | `categorySlug`, `productId` | Tabloda kategori kimliğiyle. Üyeye e-postayla eşleşir (kimlikle değil) |
+| Teknik servis hesabı | Bayi (yetkili servis hesabında) | `dealerId` | Merkez servis hesabında yok. Üyelerle bağı yoktur |
+| Teknisyen | Bayi (yetkili serviste) | `dealerId` | Boşsa merkez servisin teknisyeni; hesaba değil servis noktasına bağlı |
 | Yorum | Ürün, üye (isteğe bağlı) | `productId`, `userId` | Seçenekten bağımsız; bütün seçenekler aynı yorumları görür |
 | Belge | Ürün (isteğe bağlı) | `productId` | |
 | Form kayıtları | Üye, ürün, bayi (isteğe bağlı) | `userId`, `productId`, `dealerId` | Başvurudan bayi açılınca `dealerId` |
@@ -1695,6 +1752,8 @@ yazar.
 | Filtre adı / filtre değeri adı | Kategori içinde / filtre içinde | Türkçe büyük/küçük harf duyarsız |
 | Ürünün varyantı | Ürün + kombinasyon | Bir kombinasyon bir üründe bir kez |
 | Üye e-postası | Üyeler | Büyük/küçük harf duyarsız |
+| Teknik servis kullanıcı adı | Servis hesapları | Küçük harfe çevrilerek |
+| Teknisyen adı | Servis noktası içinde | Türkçe büyük/küçük harf duyarsız |
 | Garanti seri numarası | Garantiler | Büyük harfe çevrilerek |
 | Bayinin online mağazası | Bayiler | Bir mağaza en fazla bir bayiye |
 | Stok satırı | Kaynak + ürün + varyant | |
@@ -1723,11 +1782,12 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Grup | İçinde kategori varsa silinmez | — |
 | Seçenek tanımı | Bir üründe kullanılıyorsa silinmez | Kategorilerdeki bağı |
 | Seçenek değeri | Bir üründe kullanılıyorsa silinmez | — |
-| Bayi | — | Stok satırları, stok işlemleri, kod eşleştirmeleri; servis taleplerindeki yetkili servis bağı (`service_dealer_id`) ve başvurudaki bayi bağı boşalır |
+| Bayi | — (teknik servis hesabı varsa onayda söylenir) | Stok satırları, stok işlemleri, kod eşleştirmeleri; teknik servis hesapları (oturumlarıyla) ve teknisyenleri; servis taleplerindeki yetkili servis bağı (`service_dealer_id`) ve başvurudaki bayi bağı boşalır |
+| Teknik servis hesabı | — | Oturumları ve şifre sıfırlama anahtarları |
 | Online satıcı | — | Stok satırları, stok işlemleri, kod eşleştirmeleri; bağlı bayinin `retailer_id`'si boşalır |
 | Üye (panelden ya da üyenin kendisi Hesabım'dan) | Son aktif yönetici silinemez; panelde yönetici satırı silinemez | Kayıtlı adresleri, oturumları ve favorileri. Siparişleri, teklifleri, servis talepleri, iade talepleri, yorumları, kupon kullanımları, bayilik başvuruları ve mesajları kalır (geçmiş kayıt; bağ boşalır); garanti kayıtları üyeye e-postayla bağlı olduğu için olduğu gibi kalır |
 | Teklif | — | Satırları; numarası boşta kalır (yeniden verilmez) |
-| Garanti, yorum, SSS, temsilci, haber, blog, etkinlik | — | Blog, haber ve etkinliğin yönlendirmeleri |
+| Garanti, yorum, SSS, temsilci, teknisyen, haber, blog, etkinlik | — | Blog, haber ve etkinliğin yönlendirmeleri |
 | Belge | — | Dosyası (adresi girilen belgede yalnızca kayıt) |
 | Yasal metin | Silinemez | — |
 | Sipariş, servis talebi, iade talebi | Panelde silinmez | — |
@@ -1744,6 +1804,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | `zenweld.db.v1` | localStorage | Bütün veri (`ZenweldDatabase`, `version` alanıyla) | Yazılmaz; demodan kalan silinir |
 | `zenweld.session.v1` | localStorage | Site oturumu: üyenin kimliği | Sunucu oturumu (`sessions`, çerez) |
 | `zenweld.admin.session.v1` | localStorage | Panel oturumu: yöneticinin kimliği | Sunucu oturumu (`sessions`, çerez) |
+| `zenweld.service.session.v1` | localStorage | Teknik servis oturumu: servis hesabının kimliği | Sunucu oturumu (`service_sessions`, çerez `zw_servis`) |
 | `zenweld.cart.v1` | localStorage | Sepet: `[{ productId, variantId?, quantity }]` (eski `selection` biçimli satırlar tek seçenekte okunur) | Tarayıcıda kalır; fiyat her açılışta üründen hesaplanır |
 | `zenweld.cart.coupon.v1` | localStorage | Sepete uygulanan kupon kodu (büyük harf); sipariş verilince silinir | Tarayıcıda kalır; indirim sunucuda yeniden hesaplanır |
 | `zenweld.quotelist.v1` | localStorage | Teklif listesi: `[{ productId, variantId?, productName, quantity }]` | Tarayıcıda kalır |
@@ -1763,7 +1824,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 98).
+- `packages/data/src/index.ts`'tedir (bugün 99).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
@@ -1786,6 +1847,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Stok satırı (bayi / satıcı) | ~2.750 / ~415 | Veri ilk kurulduğunda o günün tarihiyle üretilir |
 | Zenweld depo stoğu (SAP kalemi) | 50 | 3'ü stoksuz ([4](#warehouse_stock-ve-sap_sync_runs--zenweld-depo-stoğu-sap-yeni)) |
 | Üye | 69 | 1 yönetici, 46 bireysel, 22 kurumsal |
+| Teknik servis hesabı / teknisyen | 3 / 7 | 1 merkez servis, 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi); teknisyenler: merkez 3, diğerleri 2'şer. `db:seed` yükler, `db:yukle` yüklemez (K-131) |
 | Sipariş / teklif | 133 / 48 | |
 | Servis talebi / garanti | 34 / 54 | Servis talebi durumları: 3 atanması bekleniyor, 7 atandı, 24 tamamlandı; atanan ve tamamlananın yetkili servisi en yakın servis. Demo bireysel üyenin her durumdan birer talebi var (Hesabım › Servis Taleplerim; K-117) |
 | İade talebi | 0 | Hesabım'dan açılır |

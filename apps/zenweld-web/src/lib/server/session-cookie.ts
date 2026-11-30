@@ -6,13 +6,15 @@ import type { AccountFailure, ClientInfo, NewSession, SessionScope } from "@zenw
  * OTURUM CEREZI VE ISTEK DENETIMI (site uyeligi /api/uyelik ve panel
  * /api/yonetim/oturum; KARARLAR K-94)
  *
- * - Site ve panel oturumu ayri cerezlerdedir; ikisi de yalnizca sunucunun
- *   okuyabildigi cerezdir (httpOnly, SameSite=Lax; gercek alan adinda
+ * - Site, panel ve teknik servis oturumu ayri cerezlerdedir; hepsi yalnizca sunucunun
+ *   okuyabildigi cerezlerdir (httpOnly, SameSite=Lax; gercek alan adinda
  *   Secure). Cerezin suresi oturumun bitis anidir.
  * - Baska siteden gelen istek (Origin farkli) reddedilir.
  */
 
 export const SESSION_COOKIES: Record<SessionScope, string> = { site: "zw_oturum", admin: "zw_panel" };
+/** Teknik servis panelinin oturumu ayri cerezdedir (KARARLAR K-131). */
+export const SERVICE_SESSION_COOKIE = "zw_servis";
 
 export const json = (body: unknown, status = 200) =>
   NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -41,6 +43,16 @@ export function setSessionCookie(
 
 export function clearSessionCookie(response: NextResponse, request: NextRequest, scope: SessionScope) {
   response.cookies.set(SESSION_COOKIES[scope], "", { ...cookieOptions(request), maxAge: 0 });
+  return response;
+}
+
+export function setServiceCookie(response: NextResponse, request: NextRequest, session: Pick<NewSession, "token" | "expiresAt">) {
+  response.cookies.set(SERVICE_SESSION_COOKIE, session.token, { ...cookieOptions(request), expires: session.expiresAt });
+  return response;
+}
+
+export function clearServiceCookie(response: NextResponse, request: NextRequest) {
+  response.cookies.set(SERVICE_SESSION_COOKIE, "", { ...cookieOptions(request), maxAge: 0 });
   return response;
 }
 

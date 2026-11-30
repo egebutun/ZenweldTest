@@ -54,9 +54,10 @@ Site dört işi birlikte yapar:
 
 - **Yönetim paneli** sitenin içindedir (`/yonetim`); kendi giriş ekranı ve
   oturumu vardır, site üyeliğinden ayrıdır.
-- **Teknik servis modülü** kuruluyor: yetkili servisler ve merkez servis
-  için ayrı giriş ve panel (`/teknik-servis`). Henüz kodu yoktur; kapsamı
-  ve aşamaları [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)'dedir.
+- **Teknik servis modülü** aşama aşama kuruluyor: yetkili servisler ve
+  merkez servis için ayrı giriş ve panel (`/teknik-servis`). Bugün girişi,
+  panel çerçevesi ve yönetim panelindeki Servis Hesapları ekranı vardır;
+  kapsamı ve kalan aşamalar [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)'dedir.
 - **Dil:** Site ve panel yalnızca Türkçedir.
 - **Bugünkü durum:** Site iki modda çalışır; ekranlar ve kurallar ikisinde büyük ölçüde
   aynıdır. **Demo modunda** (yayındaki adres) veriler tarayıcıda durur;
@@ -78,6 +79,8 @@ Site dört işi birlikte yapar:
 | **Kurumsal üye** | Bireysel üyeyle aynıdır; kayıtta firma bilgileri istenir, ödemede fatura kurumsal gelir. |
 | **Yönetici** | Yalnızca yönetim panelini kullanır: ürünler, siparişler, teklifler, stok, bayiler, içerik ve ayarlar. Sitede giriş yapamaz. |
 | **Bayi** | Sitenin üyesi değildir, siteye giriş yapmaz. Bayi olmak isteyen **Bayilik Başvurusu** formunu doldurur. Stok listesini yönetici panelden yükler. Yetkili servis olan bayiye servis talepleri panelden e-postayla yazılır (K-117). |
+| **Yetkili servis** | Yetkili servis olan bayi. Zenweld'in verdiği kullanıcı adı ve şifreyle teknik servis paneline (`/teknik-servis`) girer; siteye ve yönetim paneline giremez (K-131). |
+| **Merkez servis** | Zenweld'in kendi servisi. Yetkili servis gibi teknik servis paneline girer (K-131). |
 | **Online satıcı** | Zenweld ürünlerini kendi sitesinde satan mağaza. Siteye giriş yapmaz; stok listesini yönetici panelden yükler. |
 | **Zenweld ekibi** | Formlardan gelen e-postaları alır (varsayılan info@zenweld.com; alıcılar panelden). |
 
@@ -107,6 +110,9 @@ Site dört işi birlikte yapar:
 | **Teklif** | Ekipmanlar için fiyat teklifi talebi (ödeme tercihi: vadeli, çek, havale ya da görüşelim). Kurumsal müşteriler içindir; satış ekibi panelden takip eder. |
 | **Garanti kaydı** | Müşterinin aldığı makineyi seri numarasıyla kaydetmesi. Garanti bitiş tarihi sorgulanabilir. |
 | **Servis talebi** | Kurulum, bakım, onarım ya da eğitim için gönderilen talep. Yönetici talebi en yakın yetkili servise yönlendirir; müşteri durumu Hesabım › Servis Taleplerim'de izler (K-117). |
+| **Teknik servis paneli** | Yetkili servislerin ve merkez servisin girdiği ayrı bölüm (`/teknik-servis`); kendi girişi ve oturumu vardır, sitenin sayfalarını içermez (K-131; [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). |
+| **Servis hesabı** | Teknik servis paneline giriş hesabı: kullanıcı adı ve şifre. Yönetici panelden açar (Teknik Servis › Servis Hesapları). |
+| **Teknisyen** | Servis iş kaydında seçilen bir isim; giriş yapmaz. Servis noktasına bağlıdır. |
 | **İade talebi** | Üyenin (bireysel ya da kurumsal) teslim edilen siparişindeki ürünleri geri göndermek için teslimden itibaren 14 gün içinde Hesabım'dan açtığı talep (cayma). Panelde İade Talepleri'nden takip edilir. |
 | **Bayilik başvurusu** | Bayi olmak isteyen firmanın formu. Zenweld'e e-postayla gider; panelde Bayilik Başvuruları'nda görünür. |
 | **Belgeler** | MSDS (güvenlik bilgi formları), Kaynak Rehberi ve Parti Sertifikaları sayfalarındaki dosyalar. Panelden yönetilir. |

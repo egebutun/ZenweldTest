@@ -8,6 +8,9 @@ import { tr } from "@zenweld/i18n";
 
 export const AUTH_ERRORS = tr.auth.errors;
 
+/** Teknik servis paneli girisinin kendi mesajlari; digerleri uyelikle ortaktir. */
+export const SERVICE_AUTH_ERRORS = tr.servicePanel.errors;
+
 /** Yeni sifrede en az karakter (K-94). Var olan sifreler etkilenmez. */
 export const PASSWORD_MIN_LENGTH = 8;
 

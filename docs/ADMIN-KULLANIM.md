@@ -56,6 +56,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 25. [Siteden panele gelenler](#25-siteden-panele-gelenler) (Bayilik Başvuruları, Mesajlar, E-posta dahil)
 26. [Bütün panel adresleri](#26-bütün-panel-adresleri)
 27. [Bilinen durumlar](#27-bilinen-durumlar)
+28. [Teknik Servis](#28-teknik-servis) (Servis Hesapları)
 
 ---
 
@@ -111,6 +112,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
     - **Müşteriler ve Servis:** Üyeler
       ([Veritabanı modunda Üyeler](#veritabanı-modunda-üyeler)) ve
       **E-posta** ([25](#e-posta-yonetime-posta)).
+    - **Teknik Servis:** Servis Hesapları ([28](#28-teknik-servis)).
     - **İçerik:** Anasayfa Tanıtım ([24](#anasayfa-tanıtım)), Videolar
       ([24](#videolar)), Haberler,
       Etkinlikler, Blog, Hakkımızda, Sık Sorulan Sorular, Belgeler, Yasal
@@ -154,6 +156,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 | Ürünler | Ürünler · Kategoriler · Seçenek Tanımları · Stok Matrisi · Yorumlar |
 | Bayi ve Satış Ağı | Bayiler · Bayilik Başvuruları · Online Satıcılar · Satış Temsilcileri |
 | Müşteriler ve Servis | Üyeler · Servis Talepleri · Garantiler · Mesajlar · E-posta |
+| Teknik Servis | Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
 | İçerik | Anasayfa Tanıtım · Videolar · Haberler · Etkinlikler · Blog · Hakkımızda · Sık Sorulan Sorular · Belgeler · Yasal Metinler · Sayfa SEO |
 | Ayarlar | Görünüm · İşlem Kaydı (yalnızca veritabanı modunda kayıt tutar) |
 
@@ -1699,6 +1702,12 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
 - Pasif bayi soluk görünür; sitede görünmez.
 - **Sil:** "<ad> silinsin mi?" Bayinin stok satırları, stok yükleme geçmişi
   ve kod eşleştirmeleri de silinir.
+  - Bayinin teknik servis hesabı varsa onay metnine "Bu servisin <N> teknik
+    servis hesabı ve teknisyenleri de silinir." eklenir; hesaplar ve
+    teknisyenler bayiyle birlikte silinir ([28](#28-teknik-servis)).
+  - Bayi "Yetkili Servis" türünden çıkarılırsa teknik servis hesabı
+    silinmez ama giriş yapamaz; Servis Hesapları'nda "Yetkili servis değil"
+    yazar.
 
 **Yeni Bayi / Bayiyi Düzenle penceresi:**
 
@@ -2848,6 +2857,7 @@ sayfayı yenileyin."); her değişiklik işlem kaydına yazılır.
 | `/yonetim/uyeler` | Üyeler |
 | `/yonetim/servis-talepleri` | Servis Talepleri |
 | `/yonetim/garantiler` | Garantiler |
+| `/yonetim/servis-hesaplari` | Teknik Servis › Servis Hesapları |
 | `/yonetim/mesajlar` | Mesajlar |
 | `/yonetim/e-posta?tur=<tür>[&sekme=adresler]` | E-posta (Yazışmalar / Adresler) |
 | `/yonetim/haberler`, `/yeni`, `/<id>` | Haberler |
@@ -2891,3 +2901,101 @@ Bugünkü panelde bilinen, karar bekleyen ya da sonraya bırakılmış durumlar:
   belgeler tarayıcının dosya deposunda, IndexedDB). Ayrıntı:
   [1 › Demo notu](#1-giriş-ve-panel-çerçevesi) ve README › Demo ve
   veritabanı modu.
+
+---
+
+## 28. Teknik Servis
+
+Teknik servis modülünün paneldeki bölümü (KARARLAR K-131). Modülün özeti,
+aşamaları ve kalan işler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Bugün bu
+bölümde yalnızca **Servis Hesapları** vardır; servis kayıtları, Fatura
+Kontrol, seri numaraları, fiyat listeleri ve analiz sonraki aşamalarda
+eklenir.
+
+### Servis Hesapları (`/yonetim/servis-hesaplari`)
+
+Açıklama: "<N> hesap · <N> giriş yapabiliyor".
+
+Teknik servis paneline (`/teknik-servis`) girecek hesaplar ve servislerin
+teknisyen isimleri. Hesabı yalnızca yönetici açar; servisler kendileri üye
+olamaz. Kurallar:
+[IS-KURALLARI.md › Teknik servis hesapları](IS-KURALLARI.md#28-teknik-servis-hesapları).
+
+- **Giriş sayfasını gör:** `/teknik-servis/giris` (yeni sekme).
+- **Hesap ekle** düğmesi.
+- **Tablo** (önce merkez servis, sonra yetkili servisler; kullanıcı adına
+  göre):
+  - Kullanıcı adı.
+  - Servis: servis noktasının adı (merkez serviste "Zenweld Merkez
+    Servis", yetkili serviste bayinin adı); altında hesap türü ve ilçe /
+    il.
+  - Yetkili kişi; altında e-posta.
+  - Son giriş: tarih-saat ya da "Henüz giriş yapmadı".
+  - Durum: **Aktif**, **Askıda** ya da **Yetkili servis değil** (bağlı
+    bayi Bayiler'de artık "Yetkili Servis" türünde değil; hesap giremez).
+  - Düzenle, Sil.
+- Giriş yapamayan hesabın satırı soluk görünür.
+- **Sil:** "<kullanıcı adı> hesabı silinsin mi? Bu hesapla artık giriş
+  yapılamaz."
+- Boşsa: "Henüz servis hesabı yok."
+
+**Yeni Servis Hesabı / Hesabı Düzenle penceresi:**
+
+- **Hesap türü** (zorunlu): Yetkili Servis / Merkez Servis.
+- **Yetkili servis** (yalnızca Yetkili Servis türünde, zorunlu): Bayiler'de
+  türü "Yetkili Servis" olan kayıtlar ("<ad> — <ilçe> / <il>"), ada göre.
+- **Kullanıcı adı** (zorunlu): 3–32 karakter; küçük harf, rakam, nokta,
+  tire, alt çizgi. Büyük harf yazılırsa küçültülür.
+- **Yetkili kişi** (zorunlu): hesabı kullanan kişi.
+- **E-posta** (zorunlu): "Şifre sıfırlama bağlantısı bu adrese gider;
+  girişte sorulmaz". Küçük harfle saklanır.
+- **Şifre:** yeni hesapta zorunlu, en az 8 karakter. Düzenlemede alanın adı
+  "Yeni şifre"dir; boş bırakılırsa şifre değişmez. Şifre ekrana geri
+  gelmez. Servis ilk girişten sonra kendi şifresini belirleyebilir.
+- **Hesap açık (giriş yapabilir):** işaret kaldırılırsa hesap **Askıda**
+  olur.
+- Hatalar:
+  - "Kullanıcı adı, yetkili kişi ve e-posta zorunludur."
+  - "Kullanıcı adı 3–32 karakter olmalı; yalnızca küçük harf (a–z), rakam,
+    nokta, tire ve alt çizgi içerebilir."
+  - "Bu kullanıcı adı başka bir hesapta kullanılıyor."
+  - "E-posta adresi geçersiz görünüyor."
+  - "Yetkili servis hesabı için Bayiler'deki yetkili servisi seçin."
+  - "Seçilen kayıt bir yetkili servis değil (Bayiler'de “Yetkili Servis”
+    türü)."
+  - "Yeni hesap için şifre belirleyin."
+  - "Şifre en az 8 karakter olmalıdır."
+
+**Teknisyenler** (aynı ekranın altında):
+
+- "Teknisyen giriş yapmaz; servis iş kaydında seçilen bir isimdir. Pasif
+  teknisyen yeni kayıtta seçilemez."
+- **Servis** listesi: "Zenweld Merkez Servis" ve yetkili servisler. Seçilen
+  servisin teknisyenleri ada göre listelenir.
+- **Teknisyen ekle:** Ad Soyad (zorunlu) ve "Aktif (yeni kayıtta
+  seçilebilir)".
+- Satırda: ad, **Aktif / Pasif** (tıklayınca değişir), Düzenle, Sil
+  ("<ad> teknisyen listesinden silinsin mi?").
+- Hatalar: "Teknisyenin adını yazın.", "Bu serviste aynı adla bir teknisyen
+  var." (büyük/küçük harf farkı gözetilmez; aynı ad başka serviste
+  olabilir).
+- Boşsa: "Bu serviste teknisyen yok."
+- Teknisyenleri bugün yalnızca yönetici düzenler; servis kendi panelinde
+  listeyi görür.
+
+**Veritabanı modunda:**
+
+- Ekran veritabanından okur ve yazar (`/api/yonetim/teknik-servis`);
+  kurallar sunucuda yeniden denetlenir, her değişiklik İşlem Kaydı'na
+  düşer.
+- Şifre sunucuda özetlenir; ekrana, tarayıcıya ve işlem kaydına gitmez
+  (işlem kaydında yalnızca "şifre değiştirildi" yazar).
+- Panelden şifre değiştirilince hesabın açık oturumları kapanır, yanlış
+  şifre kilidi kalkar. Askıya alınan ya da silinen hesabın açık oturumu bir
+  sonraki istekte geçersiz olur.
+- Aynı kaydı iki yönetici düzenlerse sonra kaydeden uyarı alır ("Bu kayıt
+  siz açtıktan sonra değişti; sayfayı yenileyin.").
+
+**Demo notu:** Demo modunda hesaplar tarayıcıda durur; panelde açılan hesap
+yalnızca o tarayıcıda giriş yapabilir. Şifre basit bir özetle saklanır;
+gerçek güvenlik değildir.

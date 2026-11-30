@@ -14,7 +14,7 @@ import {
 import { tr } from "@zenweld/i18n";
 import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, direction, fail, isFailure, newId, reorder, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
-import { dealerStockRow, readDealers, readRetailers, readSettings, retailerStockRow } from "./read";
+import { dealerStockRow, readDealers, readRetailers, readServiceAccounts, readSettings, retailerStockRow } from "./read";
 import * as s from "./schema";
 
 /**
@@ -49,12 +49,17 @@ async function removeStockOfSource(db: AuditDb, type: "dealer" | "retailer", id:
 
 /* ------------------------------ Okuma ------------------------------ */
 
-/** Bayiler ekrani: bayiler (son degisiklik anlariyla) ve online magaza secimi icin saticilar. */
-export async function readDealersPanel(db: AuditDb): Promise<Pick<ZenweldDatabase, "dealers" | "retailers">> {
+/**
+ * Bayiler ekrani: bayiler (son degisiklik anlariyla), online magaza secimi
+ * icin saticilar ve silme onayinda soylenmek uzere teknik servis hesaplari
+ * (sifre ozeti bos; bayi silinince hesabi da silinir, KARARLAR K-131).
+ */
+export async function readDealersPanel(db: AuditDb): Promise<Pick<ZenweldDatabase, "dealers" | "retailers" | "serviceAccounts">> {
   const updated = await stamps(s.dealers, db);
   return {
     dealers: (await readDealers(db)).map((d) => ({ ...d, updatedAt: updated.get(d.id) })),
     retailers: await readRetailers(db),
+    serviceAccounts: (await readServiceAccounts(db)).serviceAccounts.map((a) => ({ ...a, passwordHash: "" })),
   };
 }
 

@@ -955,7 +955,9 @@ içeriğe rağmen geride kalır.
 - [x] `robots.txt`: yalnızca `/api/` kapalı (KARARLAR K-53).
 - [x] Her sayfada asıl adres (canonical) etiketi.
 - [x] Giriş, sepet, hesap, panel ve demo adresi arama motorlarına kapalı
-      (noindex).
+      (noindex). Teknik servis paneli (`/teknik-servis`; KARARLAR K-131, 30
+      Kasım 2026) de her zaman kapalıdır: sayfa etiketi ve `X-Robots-Tag`
+      başlığı; site haritasında yer almaz.
 - [x] Temiz adresler; kategori adresi menüyü izliyor, ürün adresi kısa
       (`/urun/ultimate-405-thp`).
 - [x] Panelde linki değişen kaydın eski adresi sunucuda 301 ile yeni

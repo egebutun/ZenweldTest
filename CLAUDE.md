@@ -9,9 +9,10 @@ Zenweld kaynak makineleri için kurumsal site, online mağaza ve yönetim paneli
 bütün işlemleri sunucuda; canlı sunucu gelince bu modda yayına alınır).
 İki modun farkları: README › Demo ve veritabanı modu.
 
-Siteye bir **teknik servis modülü** ekleniyor (`/teknik-servis`; yetkili
-servisler ve merkez servis için ayrı giriş ve panel). Kapsamı, kararları,
-aşamaları ve yapılacaklar listesi:
+Siteye aşama aşama bir **teknik servis modülü** ekleniyor
+(`/teknik-servis`; yetkili servisler ve merkez servis için ayrı giriş ve
+panel; paneldeki karşılığı `/yonetim` › Teknik Servis). Kapsamı, kararları,
+hangi aşamanın bittiği ve yapılacaklar listesi:
 [docs/TEKNIK-SERVIS.md](docs/TEKNIK-SERVIS.md).
 
 İşe başlamadan önce [docs/00-BASLA-BURADAN.md](docs/00-BASLA-BURADAN.md)
@@ -126,7 +127,7 @@ ilgili belge **aynı commit'te** güncellenir:
     kutusunu okutur (`REVALIDATE_SECRET` / `CRON_SECRET`).
 - **Testler:** `tests/unit`, `docs/IS-KURALLARI.md`'deki kuralları ve
   örnekleri dener; `tests/e2e` sitenin ve panelin tarayıcıda çalıştığını
-  dener (sayfa taraması, ödeme, seçenekler, filtreler, teklif, belgeler, garanti, servis talebi, hesap, iade, depo stoğu, kupon, ekran genişlikleri, form kayıtları). Bir kural ya da
+  dener (sayfa taraması, ödeme, seçenekler, filtreler, teklif, belgeler, garanti, servis talebi, hesap, iade, depo stoğu, kupon, ekran genişlikleri, form kayıtları, teknik servis). Bir kural ya da
   ekran değişince ilgili test de aynı commit'te güncellenir.
 - **Doğrulama:** Her değişiklikten sonra typecheck, lint, test ve build
   çalıştırılır; davranış değiştiyse tarayıcı testleri de. Veritabanından

@@ -27,6 +27,18 @@
   --color-zw-success: #167a4b;
   --color-zw-warning: #b8791a;
 
+  /* Teknik servis paneli (/teknik-servis): sac grisi zemin, lacivert-siyah
+     kenar cubugu ve kaynakta celigin aldigi menevis renkleri. Ana sitenin
+     ve yonetim panelinin gorunumunden ayridir (KARARLAR K-131). */
+  --color-sv-ink: #16212a;
+  --color-sv-rail: #1f2d38;
+  --color-sv-sheet: #edf0f2;
+  --color-sv-line: #d2d9df;
+  --color-sv-steel: #5a6975;
+  --color-sv-tint-straw: #c9973b;
+  --color-sv-tint-plum: #8a4f7d;
+  --color-sv-tint-blue: #2d6da3;
+
   /* Yazi tiplerinin adi paketlerdeki gibi; yedekler apps/zenweld-web/src/app/fonts.css'te.
      Onceden "Inter" yaziyordu, paketin adi "Inter Variable": Inter hic uygulanmiyordu. */
   --font-display: "Barlow Condensed", "Barlow Condensed Fallback", "Arial Narrow", sans-serif;
@@ -73,6 +85,18 @@ h1, h2, h3, h4, .font-display {
 
 .zw-section {
   padding-block: 48px;
+}
+
+/* Teknik servis panelinin ust seridi: kaynak dikisinin yanindaki menevis
+   renkleri (saman sarisi, mor, mavi). Modulun ayirt edici tek susudur. */
+.sv-tint {
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--color-sv-tint-straw),
+    var(--color-sv-tint-plum) 46%,
+    var(--color-sv-tint-blue)
+  );
 }
 
 @media (min-width: 1024px) {

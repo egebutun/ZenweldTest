@@ -6,9 +6,9 @@ havale süresi, sipariş ve teklif durumları, iade talebi, servis talebi,
 garanti, stok, ürün kodları, linkler ve eski adresler, yayında olma,
 yorumlar, üyelik, kayıt numaraları, form e-postaları, kategori filtreleri,
 Zenweld depo stoğu, kuponlar, panelde kayıt düzenleme, yüklenen dosyalar,
-panel listeleri, anasayfa tanıtım alanı, liste sayfalaması ve anasayfa
-videoları. Ekranların tarifi bu dosyada yoktur; yalnızca kurallar
-vardır.
+panel listeleri, anasayfa tanıtım alanı, liste sayfalaması, anasayfa
+videoları ve teknik servis hesapları. Ekranların tarifi bu dosyada yoktur;
+yalnızca kurallar vardır.
 
 İlgili dosyalar:
 
@@ -57,6 +57,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 25. [Anasayfa tanıtım alanı](#25-anasayfa-tanıtım-alanı)
 26. [Listelerin sayfalanması](#26-listelerin-sayfalanması)
 27. [Videolar](#27-videolar)
+28. [Teknik servis hesapları](#28-teknik-servis-hesapları)
 
 ---
 
@@ -1008,7 +1009,8 @@ hesap 15 dakika kilitlenir. Site oturumu 30 gün, panel oturumu 8 saat.
     baştan (1).
 - **Oturumlar:** Site ve panelin oturumu ayrıdır; birinden çıkmak diğerini
   etkilemez. Veritabanı modunda site oturumu 30 gün sürer ve kullanıldıkça
-  uzar (K-94).
+  uzar (K-94). Teknik servis panelinin hesapları ve oturumu bunlardan
+  ayrıdır: [28](#28-teknik-servis-hesapları).
 - **Askıya alma:** Askıdaki üye giriş yapamaz ("Hesabınız askıya alınmış.
   Lütfen bizimle iletişime geçin."); açık oturumu hemen kapanır.
 - **Son yönetici:** Son aktif yöneticinin rolü düşürülemez, askıya alınamaz
@@ -2014,3 +2016,112 @@ sıra `packages/db/src/video-jobs.ts`. Testler:
 `tests/e2e/anasayfa.spec.ts`, `tests/e2e/videolar.spec.ts`,
 `tests/e2e-db/panel-videolar.spec.ts` (gerçek bir videonun yüklenip
 hazırlanması ve parça parça sunulması dahil).
+
+---
+
+## 28. Teknik servis hesapları
+
+**Kısaca:** Teknik servis paneline (`/teknik-servis`) yetkili servisler ve
+merkez servis girer. Hesabı yönetici açar; kullanıcı adı ve şifreyle
+girilir. Hesaplar ve oturum, site üyeliğinden ve yönetim panelinden
+ayrıdır. Şifre ve yanlış deneme kuralları üyelikle aynıdır; oturum 12
+saattir (KARARLAR K-131). Modülün bütünü:
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+
+**Hesap**
+
+- **Türler:** Merkez Servis (Zenweld'in kendi servisi) ve Yetkili Servis.
+  - Yetkili servis hesabı Bayiler'de türü "Yetkili Servis" olan bir kayda
+    bağlanır. Bir servisin birden çok hesabı olabilir.
+  - Merkez servis hesabı bayiye bağlanmaz; servis noktasının adı "Zenweld
+    Merkez Servis"tir.
+- **Kullanıcı adı:** 3–32 karakter; küçük harf (a–z), rakam, nokta, tire,
+  alt çizgi; harf ya da rakamla başlar. Kırpılıp küçük harfe çevrilerek
+  saklanır ve karşılaştırılır; benzersizdir.
+  - **Örnek:** " Ostim.Servis " → "ostim.servis". "os", "ostim servis",
+    "şahin" kabul edilmez.
+- **E-posta:** zorunlu ve geçerli olmalı; şifre sıfırlama bağlantısı bu
+  adrese gider. Girişte sorulmaz. Benzersiz değildir: bir site üyesinin
+  e-postasıyla aynı olabilir.
+- **Yetkili kişi:** zorunlu.
+- **Şifre:** en az 8 karakter (üyelikteki kural, K-94). İlk şifreyi
+  yönetici verir; servis kendi panelinden değiştirir.
+- Hesabı yalnızca yönetici açar, düzenler, askıya alır ve siler; serviste
+  "Üye ol" yoktur.
+
+**Kim giriş yapabilir**
+
+- Hesap **aktif** olmalı (askıda değil).
+- Yetkili servis hesabında bağlı bayi Bayiler'de hâlâ "Yetkili Servis"
+  türünde olmalı. Bayi yayında (aktif) olmasa da hesap girer.
+- Koşul bozulunca (askıya alma, bayinin türünün değişmesi) açık oturum da
+  geçersiz olur.
+- Bayi silinince teknik servis hesapları ve teknisyenleri de silinir.
+
+**Giriş**
+
+- Hesap yoksa da şifre yanlışsa da tek mesaj: "Kullanıcı adı ya da şifre
+  hatalı." Site üyesinin ya da yöneticinin bilgileri burada kabul edilmez;
+  servis hesabı da siteye ve yönetim paneline giremez.
+- Şifre doğru ama hesap giriş yapamaz durumdaysa: "Hesabınız kapalı. Lütfen
+  Zenweld ile iletişime geçin."
+- Veritabanı modunda bir hesaba 15 dakikada 10 yanlış şifre girilirse o
+  hesaba 15 dakika giriş yapılamaz: "Çok fazla deneme yapıldı. 15 dakika
+  sonra tekrar deneyin." (üyelikteki kural ve örnek:
+  [16](#16-üyelik-ve-oturum)).
+- Girişten sonra `?next=` yalnızca `/teknik-servis` ile başlayan bir
+  adresse oraya gidilir; yoksa panelin ana sayfasına.
+
+**Oturum**
+
+- Teknik servis oturumu site ve yönetim paneli oturumlarından ayrıdır;
+  birinden çıkmak diğerlerini etkilemez.
+- Veritabanı modunda oturum yalnızca sunucunun okuyabildiği çerezdedir
+  (`zw_servis`) ve girişten **12 saat** sonra biter; kullanıldıkça uzamaz.
+  - **Örnek:** 09:00'da giren servis 21:00'da yeniden giriş yapar.
+- Geçerli oturum yoksa panel sayfaları sunucuda gönderilmez; giriş
+  sayfasına yönlendirilir.
+
+**Şifre değiştirme (panel › Hesabım)**
+
+- Mevcut şifre doğru olmalı; yeni şifre en az 8 karakter ve tekrarıyla aynı
+  olmalı. Oturum açık kalır; veritabanı modunda hesabın diğer oturumları
+  kapanır.
+- Yönetici panelden yeni şifre verirse hesabın bütün oturumları kapanır,
+  yanlış şifre kilidi kalkar.
+
+**Şifre sıfırlama (veritabanı modu)**
+
+- "Şifremi unuttum"da **kullanıcı adı** yazılır; hesap olsa da olmasa da
+  aynı mesaj çıkar.
+- Hesap giriş yapabilir durumdaysa kayıtlı e-postasına tek kullanımlık
+  bağlantı gider; 1 saat geçerlidir. Aynı hesap için 15 dakikada en fazla
+  bir bağlantı; yeni bağlantı eskisini geçersiz kılar (üyelikteki kural,
+  K-95).
+- Yeni şifre belirlenince hesabın bütün oturumları kapanır, yanlış şifre
+  sayacı ve kilit sıfırlanır.
+- E-posta "Şifre Sıfırlama" türüyle yazışmalara bağlantısız kaydedilir
+  (K-116).
+- Demo modunda e-posta gitmez; aynı mesaj çıkar.
+
+**Teknisyenler**
+
+- Teknisyen giriş yapmaz; servis iş kaydında seçilen bir isimdir.
+- Servis noktasına bağlıdır (yetkili serviste bayi, merkez serviste
+  hiçbiri), hesaba değil.
+- Ad zorunludur; aynı serviste aynı ad iki kez olmaz (Türkçe büyük/küçük
+  harf farkı gözetilmez). Aynı ad başka serviste olabilir.
+- Pasif teknisyen yeni kayıtta seçilemez ve serviste listelenmez.
+- Teknisyenleri bugün yalnızca yönetici düzenler.
+
+**Servise giden bilgi:** Giriş yapmış hesap için tarayıcıya şifre özeti
+gitmez; kullanıcı adı, yetkili kişi, e-posta, servis noktasının adı ve
+yeri ile aktif teknisyenlerin adları gider.
+
+Kod: `packages/data/src/service-accounts.ts` (kurallar, mesajlar),
+`packages/auth/src/service-context.tsx` (tarayıcı),
+`packages/auth/src/server/service.ts` (giriş, oturum, şifre),
+`packages/db/src/admin-service.ts` (panel),
+`packages/store/src/repo/service-accounts.ts` (demo modu). Testler:
+`tests/unit/teknik-servis.test.ts`, `tests/db/teknik-servis.test.ts`,
+`tests/e2e/teknik-servis.spec.ts`, `tests/e2e-db/teknik-servis.spec.ts`.

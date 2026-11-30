@@ -1093,6 +1093,53 @@ export interface ServiceRequest {
 }
 
 /* ------------------------------------------------------------------ */
+/* Teknik servis modulu (docs/TEKNIK-SERVIS.md; KARARLAR K-131)        */
+/* ------------------------------------------------------------------ */
+
+/** Hesabin turu: Zenweld'in merkez servisi ya da bir yetkili servis. */
+export type ServiceAccountKind = "center" | "authorized";
+export type ServiceAccountStatus = "active" | "suspended";
+
+/**
+ * Teknik servis panelinin (/teknik-servis) giris hesabi. Site uyeliginden
+ * ve yonetici hesabindan ayridir; kullanici adiyla girilir, hesabi Zenweld
+ * (yonetim paneli) acar.
+ */
+export interface ServiceAccount {
+  id: string;
+  /** Giris adi: kucuk harf, benzersiz (kural: service-accounts.ts) */
+  username: string;
+  /** Demo modunda basit ozet; veritabani modunda tarayiciya bos gider */
+  passwordHash: string;
+  kind: ServiceAccountKind;
+  /** Yetkili servis hesabinda: Bayiler'deki yetkili servis kaydi. Merkez serviste yok. */
+  dealerId?: string;
+  /** Hesabi kullanan kisi */
+  contactName: string;
+  /** Sifre sifirlama baglantisi bu adrese gider; giriste sorulmaz */
+  email: string;
+  status: ServiceAccountStatus;
+  createdAt: string;
+  lastLoginAt?: string;
+  /** Son degisiklik ani; yalnizca veritabani modunda panelin okudugu kayitta dolu (KARARLAR K-99). */
+  updatedAt?: string;
+}
+
+/**
+ * Teknisyen: servis is kaydinda secilen bir isim; giris yapmaz. Servis
+ * noktasina baglidir: yetkili serviste Bayiler'deki kayda, merkez serviste
+ * hicbir kayda (dealerId yok).
+ */
+export interface ServiceTechnician {
+  id: string;
+  dealerId?: string;
+  name: string;
+  /** Pasif teknisyen yeni kayitta secilemez; eski kayitlarda adi kalir */
+  active: boolean;
+  updatedAt?: string;
+}
+
+/* ------------------------------------------------------------------ */
 /* Veritabani anlik goruntusu (localStorage'da tutulan sekil)          */
 /* ------------------------------------------------------------------ */
 
@@ -1453,6 +1500,9 @@ export interface ZenweldDatabase {
   salesReps: SalesRep[];
   legalPages: LegalPage[];
   serviceRequests: ServiceRequest[];
+  /** Teknik servis panelinin hesaplari ve teknisyen isimleri (KARARLAR K-131) */
+  serviceAccounts: ServiceAccount[];
+  serviceTechnicians: ServiceTechnician[];
   returnRequests: ReturnRequest[];
   /**
    * Son verilen kayit numaralari (on ek -> sayi; "TKL-2026-" -> 49).

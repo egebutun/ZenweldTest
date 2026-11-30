@@ -1206,6 +1206,10 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
 
 - **Form:** E-posta ve Şifre; **Şifremi unuttum**, "Hesabınız yok mu?
   **Üye Ol**".
+- **Teknik servis bağlantısı:** Formun altında "Yetkili servis misiniz?
+  **Teknik Servis Girişi**" yazar; bağlantı teknik servis panelinin kendi
+  giriş sayfasını (`/teknik-servis/giris`) açar (KARARLAR K-131;
+  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Servis hesabı bu formdan giremez.
 - **Hata mesajları** (KARARLAR K-94):
   - "E-posta ya da şifre hatalı.": hesap yoksa da şifre yanlışsa da aynı
     mesaj; bir e-postanın üye olup olmadığı belli olmaz.
@@ -2094,6 +2098,7 @@ yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kal
 | `/etkinlikler`, `/etkinlikler/<link>` | Etkinlikler |
 | `/yasal/<metin>` | Yasal metinler ([21. bölüm](#21-yasal-metinler)) |
 | `/yonetim` | Yönetim paneli ([ADMIN-KULLANIM.md](ADMIN-KULLANIM.md)) |
+| `/teknik-servis`, `/teknik-servis/giris`, `/teknik-servis/sifremi-unuttum`, `/teknik-servis/sifre-sifirla`, `/teknik-servis/hesap` | Teknik servis paneli: yetkili servisler ve merkez servis içindir; sitenin üst menüsünü ve alt bilgisini içermez, arama motorlarına kapalıdır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 6) |
 | `/sitemap.xml`, `/robots.txt` | Arama motorları için |
 
 ---

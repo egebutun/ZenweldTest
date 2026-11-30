@@ -1,8 +1,9 @@
-import { SESSION, demoAccount, expect, test } from "./yardimci";
+import { SESSION, demoAccount, expect, field, serviceAccount, test } from "./yardimci";
 
 /**
- * Testlerden once uye ve yonetici bir kez giris yapar; oturumlar
- * SESSION dosyalarina kaydedilir, hesap ve panel testleri bunlarla acilir.
+ * Testlerden once uye, yonetici ve yetkili servis bir kez giris yapar;
+ * oturumlar SESSION dosyalarina kaydedilir, hesap, panel ve teknik servis
+ * testleri bunlarla acilir.
  */
 test("bireysel üye girişi", async ({ page }) => {
   const { email, password } = demoAccount("Bireysel");
@@ -26,4 +27,14 @@ test("yönetici girişi", async ({ page }) => {
   await form.locator("button[type=submit]").click();
   await expect(page).toHaveURL(/\/yonetim\/?$/);
   await page.context().storageState({ path: SESSION.admin });
+});
+
+test("yetkili servis girişi", async ({ page }) => {
+  const { username, password } = serviceAccount("Yetkili Servis");
+  await page.goto("/teknik-servis/giris");
+  await field(page, "Kullanıcı adı").fill(username);
+  await field(page, "Şifre").fill(password);
+  await page.getByRole("button", { name: "Giriş Yap" }).click();
+  await expect(page).toHaveURL(/\/teknik-servis\/?$/);
+  await page.context().storageState({ path: SESSION.service });
 });

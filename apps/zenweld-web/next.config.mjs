@@ -117,6 +117,9 @@ const nextConfig = {
       { source: "/yonetim/onizleme/:path*", headers: previewHeaders },
       { source: "/yonetim", headers: noindex },
       { source: "/yonetim/:path*", headers: noindex },
+      // Teknik servis paneli de arama motorlarina her zaman kapali (KARARLAR K-131).
+      { source: "/teknik-servis", headers: noindex },
+      { source: "/teknik-servis/:path*", headers: noindex },
     ];
   },
   /**

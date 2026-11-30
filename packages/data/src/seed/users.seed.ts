@@ -10,7 +10,7 @@ import type { Address, User } from "../types";
  */
 
 /** demoHash("admin123") gibi — packages/auth/src/hash.ts ile ayni algoritma. */
-function demoHash(input: string): string {
+export function demoHash(input: string): string {
   let h1 = 0x811c9dc5;
   for (let i = 0; i < input.length; i++) {
     h1 ^= input.charCodeAt(i);

@@ -89,11 +89,13 @@ Veritabanı gerektiren komutların kurulumu aşağıda
 
 ## Demo Hesaplar
 
-| Rol | E-posta | Şifre | Neler görebilir |
+| Rol | E-posta / kullanıcı adı | Şifre | Neler görebilir |
 |---|---|---|---|
 | **Yönetici** | `admin@zenweld.com` | `admin123` | Yalnızca yönetim paneli (`/yonetim`) |
 | **Bireysel** | `bireysel@demo.com` | `demo123` | Site: online alışveriş, sipariş takibi, teklif talepleri, favoriler, garanti kayıtları |
 | **Kurumsal** | `kurumsal@demo.com` | `demo123` | Bireysel ile aynı; ödemede kurumsal fatura önceden seçili gelir |
+| **Merkez Servis** | `merkez` | `servis123` | Yalnızca teknik servis paneli (`/teknik-servis`); kullanıcı adıyla girilir |
+| **Yetkili Servis** | `ostim` | `servis123` | Yalnızca teknik servis paneli; Ostim Kaynak Ekipmanları'nın hesabı (ikinci örnek hesap `ege`, aynı şifre) |
 
 - Tarayıcı testleri giriş bilgilerini bu tablodan okur; bilgiler başka
   dosyada tutulmaz. Tablonun biçimi değişirse `tests/e2e/yardimci.ts` ›
@@ -126,6 +128,7 @@ herkes görür, tarayıcıya örnek veri gönderilmez. Tablolar:
 |---|---|---|
 | Veri | Her tarayıcı örnek veriyle başlar; değişiklik yalnızca o tarayıcıda görünür | Herkes aynı veriyi görür; panelde kaydedilen değişiklik sitede de görünür |
 | Üyelik ve panel girişi | Şifre tarayıcıda karşılaştırılır; gerçek güvenlik değildir | Sunucuda: şifre argon2id ile özetlenir, oturum güvenli çerezde (panel 8 saat) |
+| Teknik servis paneli (`/teknik-servis`) | Hesaplar ve oturum tarayıcıda; panelde açılan servis hesabı yalnızca o tarayıcıda girer | Sunucuda: ayrı hesap tablosu ve çerez (12 saat); panelde açılan hesap her yerden girer |
 | Şifremi unuttum | Aynı mesaj çıkar, e-posta gitmez | Hesap varsa 1 saat geçerli bağlantı e-postayla gider |
 | Kartla ödeme | Para çekilmez | Para çekilmez (ödeme kuruluşu bağlanana kadar); tutar, stok ve kupon sunucuda yeniden hesaplanır |
 | İşlem Kaydı | Ekran menüdedir, tablo boştur ("site veritabanına bağlandığında burada listelenir") | Paneldeki her işlem listelenir |
@@ -267,6 +270,7 @@ ZenweldTest/
 ├── apps/zenweld-web/      Site ve panel (Next.js)
 │   ├── src/app/(site)/    Sitenin sayfaları
 │   ├── src/app/yonetim/   Yönetim paneli
+│   ├── src/app/teknik-servis/  Teknik servis paneli (yetkili servisler ve merkez servis; docs/TEKNIK-SERVIS.md)
 │   ├── src/app/api/       Sunucu uçları (formlar, sipariş, panel işlemleri, SAP)
 │   ├── src/components/    Ekran parçaları
 │   ├── src/lib/           Sayfa kodları; lib/server/ yalnızca sunucuda çalışır
@@ -276,7 +280,7 @@ ZenweldTest/
 │   ├── data/              Kayıt tipleri, ortak kurallar (fiyat, kupon, stok…), örnek veri (seed/)
 │   ├── db/                Veritabanı: şema, geçiş betikleri, sunucu işlemleri, komutlar
 │   ├── store/             Demo modunda tarayıcıdaki veri (localStorage)
-│   ├── auth/              Üyelik ve panel girişi (demo: tarayıcı; veritabanı modu: sunucu)
+│   ├── auth/              Üyelik, panel ve teknik servis girişi (demo: tarayıcı; veritabanı modu: sunucu)
 │   ├── i18n/              Arayüz metinleri (tr.ts)
 │   ├── utils/             Biçimlendirme, link üretimi, görsel küçültme
 │   └── ui/                Ortak düğme, pencere, form parçaları ve tema

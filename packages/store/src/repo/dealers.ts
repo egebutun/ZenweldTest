@@ -33,9 +33,12 @@ export function saveDealer(dealer: Dealer): boolean {
   return true;
 }
 
+/** Bayiyle birlikte stogu, teknik servis hesaplari ve teknisyenleri de silinir. */
 export function deleteDealer(id: string): void {
   mutate((db) => {
     db.dealers = db.dealers.filter((d) => d.id !== id);
     removeStockOfSource(db, "dealer", id);
+    db.serviceAccounts = db.serviceAccounts.filter((a) => a.dealerId !== id);
+    db.serviceTechnicians = db.serviceTechnicians.filter((t) => t.dealerId !== id);
   });
 }

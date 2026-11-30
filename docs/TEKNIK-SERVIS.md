@@ -10,8 +10,9 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   yazılır; hangisine yazıldığı [10](#10-i̇lgili-belgeler)'da.
 - Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-137.
 
-**Durum:** Tasarım sahibiyle konuşuldu ve onaylandı. Kod yazılmadı.
-Sıradaki iş: [1. aşama](#1-giriş-ve-çerçeve).
+**Durum:** 1. aşama (giriş ve çerçeve) bitti; sahibinin onayını bekliyor.
+Sıradaki iş: [2. aşama](#2-seri-numarası-fatura-ve-garanti) (seri numarası,
+fatura ve garanti).
 
 ---
 
@@ -197,22 +198,45 @@ atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
 
 ## 6. Ekranlar
 
-Biten ekranın ayrıntısı ilgili belgeye yazılır; burada yalnızca liste
-durur.
+Sitede ve yönetim panelinde biten ekranın ayrıntısı kendi belgesine
+yazılır. Servis panelinin ekranları burada kısaca anlatılır.
 
 **Servis paneli (`/teknik-servis`)**
 
-- Giriş, şifremi unuttum, yeni şifre.
+Bugün olanlar (1. aşama):
+
+- **Giriş** (`/teknik-servis/giris`): Kullanıcı adı, Şifre, Şifremi
+  unuttum, Giriş Yap. E-posta alanı ve "Üye Ol" yoktur.
+  - Hatalar: "Kullanıcı adı ya da şifre hatalı." (hesap yoksa da şifre
+    yanlışsa da), "Hesabınız kapalı. Lütfen Zenweld ile iletişime geçin.",
+    "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin."
+  - Girişten sonra istenen panel sayfasına, yoksa Genel Bakış'a gidilir.
+- **Şifremi unuttum** (`/teknik-servis/sifremi-unuttum`): kullanıcı adı
+  yazılır; bağlantı hesabın kayıtlı e-postasına gider. Hesap olsa da
+  olmasa da aynı mesaj çıkar.
+- **Yeni şifre** (`/teknik-servis/sifre-sifirla?anahtar=…`): e-postadaki
+  bağlantıyla açılır; yeni şifre iki kez yazılır.
+- **Çerçeve:** solda menü (Genel Bakış, Hesabım, Çıkış), üstte servisin
+  adı, hesap türü, ilçe / il ve yetkili kişi. Sitenin üst menüsü ve alt
+  bilgisi yoktur. Telefonda menü düğmeyle açılır.
+- **Genel Bakış** (`/teknik-servis`): servis noktası, hesap türü, kullanıcı
+  adı, e-posta ve teknisyen listesi. Bilgileri Zenweld günceller; servis
+  yalnızca görür.
+- **Hesabım** (`/teknik-servis/hesap`): şifre değiştirme (mevcut şifre,
+  yeni şifre, tekrar).
+
+Sonraki aşamalarda eklenecekler:
+
 - Talepler: bana atananlar, üstlendiklerim, bitenler.
 - İş kaydı: teknisyen, tespit, yapılan işlemler, süre, parçalar (şemadan
   ya da kodla), maliyet listesi, ücret onayı.
 - Fatura Kontrol (yalnızca merkez servis).
 - Yedek parça siparişi.
-- Hesap: şifre değiştirme, çıkış.
 
 **Müşteri tarafı (site)**
 
-- `/giris`: teknik servis girişine bağlantı.
+- `/giris`: teknik servis girişine bağlantı (var: "Yetkili servis misiniz?
+  Teknik Servis Girişi").
 - Servis talebi formu: seri numarası, gerekirse fatura.
 - Garanti kaydı: fatura, seri numarasından model.
 - Hesabım › Servis Taleplerim: yeni durumlar, servis bilgisi, ücret onayı.
@@ -222,7 +246,8 @@ durur.
 
 **Yönetim paneli › Teknik Servis**
 
-- Servis Hesapları ve teknisyen isimleri.
+- Servis Hesapları ve teknisyen isimleri (var:
+  [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#28-teknik-servis)).
 - Servis Kayıtları (bugünkü Servis Talepleri'nin yeni hali).
 - Fatura Kontrol.
 - Seri Numaraları.
@@ -241,17 +266,32 @@ sahibine gösterilir, onayıyla sonrakine geçilir.
 
 ### 1. Giriş ve çerçeve
 
-- [ ] Servis hesabı: kullanıcı adı, şifre, e-posta; tür (yetkili servis ya
+Bitti; sahibinin onayını bekliyor.
+
+- [x] Servis hesabı: kullanıcı adı, şifre, e-posta; tür (yetkili servis ya
       da merkez servis); yetkili serviste Bayiler'deki kayda bağlı.
-- [ ] `/teknik-servis/giris`: kullanıcı adı, şifre, Şifremi unuttum, Giriş
+- [x] `/teknik-servis/giris`: kullanıcı adı, şifre, Şifremi unuttum, Giriş
       yap.
-- [ ] Şifre sıfırlama: link hesabın e-postasına gider.
-- [ ] Ana siteden ve panelden ayrı oturum; yanlış şifre sınırı.
-- [ ] Servis panelinin çerçevesi (yeni tasarım).
-- [ ] `/giris` sayfasında bağlantı.
-- [ ] Panel › Teknik Servis › Servis Hesapları: hesap açma, kapatma,
-      şifre verme, teknisyen isimleri.
-- [ ] Modül arama motorlarına kapalı.
+- [x] Şifre sıfırlama: link hesabın e-postasına gider (veritabanı modunda;
+      e-posta servisi kurulunca gerçekten gider).
+- [x] Ana siteden ve panelden ayrı oturum (12 saat); yanlış şifre sınırı.
+- [x] Servis panelinin çerçevesi (yeni tasarım): Genel Bakış ve Hesabım
+      (şifre değiştirme).
+- [x] `/giris` sayfasında bağlantı.
+- [x] Panel › Teknik Servis › Servis Hesapları: hesap açma, askıya alma,
+      silme, şifre verme, teknisyen isimleri.
+- [x] Modül arama motorlarına kapalı.
+- [x] Örnek hesaplar: bir merkez servis, iki yetkili servis (giriş
+      bilgileri [README](../README.md) › Demo Hesaplar).
+
+Bu aşamada sahibine sorulmadan seçilenler (istenirse değişir):
+
+- Oturum süresi 12 saat (yönetim paneli 8 saat, site 30 gün).
+- Servis kendi şifresini panelinden değiştirebilir.
+- Teknisyen isimlerini yalnızca yönetici düzenler; servis listeyi görür.
+- Bir servise birden çok hesap açılabilir.
+- Bayi silinince teknik servis hesabı ve teknisyenleri de silinir; bayi
+  "Yetkili Servis" türünden çıkınca hesabı giremez.
 
 ### 2. Seri numarası, fatura ve garanti
 
@@ -334,6 +374,9 @@ sahibine gösterilir, onayıyla sonrakine geçilir.
 - [ ] Merkez servis yakınlık sıralamasına bir servis noktası olarak
       girecek mi, yoksa yalnızca devir ve yedek olarak mı kalacak?
       (3. aşamadan önce)
+- [ ] Canlıya çıkmadan: yetkili servislerin ve merkez servisin gerçek
+      hesapları, e-posta adresleri ve teknisyen isimleri panelden girilir
+      (Teknik Servis › Servis Hesapları).
 
 **SAP danışmanından** (liste:
 [YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
@@ -356,6 +399,10 @@ sahibine gösterilir, onayıyla sonrakine geçilir.
   girince müşterinin açtığı talebi göremez; gerçek akış yalnızca
   veritabanı modunda çalışır
   ([README](../README.md) › Demo ve veritabanı modu).
+  - Panelde açılan servis hesabı yalnızca o tarayıcıda giriş yapabilir.
+  - Yanlış şifre sınırı, 12 saatlik oturum süresi ve şifre sıfırlama
+    e-postası yalnızca veritabanı modunda vardır; demo modunda giriş
+    gerçek güvenlik sağlamaz.
 - **E-posta:** E-posta servisi kurulmadığı için hiçbir e-posta gitmiyor
   ([SUNUCU.md](SUNUCU.md) › 9); servise bildirim ve şifre sıfırlama da buna
   bağlıdır.
@@ -374,7 +421,7 @@ Modülün bir parçası bitince ayrıntısı şu belgelere yazılır:
 |---|---|
 | Sitede değişen sayfalar (giriş, servis talebi, garanti, Hesabım) | [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) |
 | Paneldeki Teknik Servis ekranları | [ADMIN-KULLANIM.md](ADMIN-KULLANIM.md) |
-| Kurallar (garanti başlangıcı, atama, durumlar, onay, oturum) | [IS-KURALLARI.md](IS-KURALLARI.md) |
+| Kurallar (hesap ve oturum bugün [28](IS-KURALLARI.md#28-teknik-servis-hesapları)'de; garanti başlangıcı, atama, durumlar, onay sonraki aşamalarda) | [IS-KURALLARI.md](IS-KURALLARI.md) |
 | Tablolar ve alanlar | [VERITABANI.md](VERITABANI.md) |
 | SAP'tan seri numarası okuma, ortam değişkenleri | [SUNUCU.md](SUNUCU.md) |
 | Kararlar ve nedenleri | [KARARLAR.md](KARARLAR.md) K-131–K-137 |

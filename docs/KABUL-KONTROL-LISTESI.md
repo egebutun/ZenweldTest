@@ -46,6 +46,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 19. [Panel: bayi ağı, müşteriler ve servis](#19-panel-bayi-ağı-müşteriler-ve-servis)
 20. [Panel: içerik ve ayarlar](#20-panel-içerik-ve-ayarlar)
 21. [Veri ve kalıcılık](#21-veri-ve-kalıcılık)
+22. [Teknik servis modülü](#22-teknik-servis-modülü)
 
 ---
 
@@ -70,9 +71,10 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       sınır, kişiye özel kupon panelde ve sepette), servis talebi, kategori
       filtreleri, ekran genişlikleri, form kayıtları, liste sayfalaması,
       yapısal veri, eski site yönlendirmeleri, Panel › E-posta, Force
-      sayfası, anasayfa ve tanıtım alanı, Destek, panel listeleri.
+      sayfası, anasayfa ve tanıtım alanı, Destek, panel listeleri, teknik
+      servis girişi ve Servis Hesapları.
 - [ ] Veritabanı: boş bir PostgreSQL'de `npm run db:migrate` hatasız biter
-      ve 66 tablo kurulur; ikinci çalıştırmada bir şey değişmez.
+      ve 70 tablo kurulur; ikinci çalıştırmada bir şey değişmez.
       `npm run db:generate` "No schema changes" der.
 - [ ] `npm run db:seed` boş veritabanına örnek veriyi yükler ve tablo
       tablo satır sayılarını yazar (ör. products 40, orders 133); ikinci
@@ -1509,9 +1511,91 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       satıcı fiyatı ve yasal metin gövdesi yalnızca gereken sayfadadır; üye
       kartla satın alabilir. (Yukarıdaki veritabanı modu maddelerinin
       çoğunu bu test dener.)
-- [ ] **Canlıya çıkmadan:** canlı veritabanında örnek üye, sipariş, teklif,
-      servis ve garanti kaydı, örnek yorum, kupon, depo stoğu ve bayi/satıcı
-      stoğu yoktur (`db:yukle canli` bunları yüklemez, K-91, K-122);
+- [ ] **Canlıya çıkmadan:** canlı veritabanında örnek üye, teknik servis
+      hesabı, sipariş, teklif, servis ve garanti kaydı, örnek yorum, kupon,
+      depo stoğu ve bayi/satıcı stoğu yoktur (`db:yukle canli` bunları
+      yüklemez, K-91, K-122);
       gerçek kargo/POS/IBAN değerleri ve gerçek yasal metinler girilmiş,
       e-posta anahtarı tanımlanmıştır ([YAPILACAKLAR.md](YAPILACAKLAR.md) ›
       Canlıya giden yol).
+
+---
+
+## 22. Teknik servis modülü
+
+Modülün özeti ve aşamaları: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Bugün 1.
+aşama (giriş ve çerçeve) vardır; örnek hesaplar [README](../README.md)'de
+(Merkez Servis, Yetkili Servis).
+
+**Giriş ve çerçeve**
+
+- [ ] `/giris` sayfasında formun altında "Yetkili servis misiniz? Teknik
+      Servis Girişi" yazar; bağlantı `/teknik-servis/giris`'i açar.
+- [ ] Teknik servis girişinde yalnızca Kullanıcı adı, Şifre, Şifremi
+      unuttum ve Giriş Yap vardır; e-posta alanı ve "Üye Ol" yoktur.
+      Sitenin üst menüsü ve alt bilgisi görünmez.
+- [ ] Yanlış şifre, olmayan kullanıcı adı, site üyesinin ve yöneticinin
+      bilgileri: hepsinde "Kullanıcı adı ya da şifre hatalı."
+- [ ] Yetkili servis hesabıyla girilince panel açılır: üstte servisin adı
+      (Ostim Kaynak Ekipmanları), hesap türü, ilçe / il ve yetkili kişi;
+      Genel Bakış'ta hesap bilgileri ve teknisyenler (Okan Demirtaş, Tolga
+      Polat). Merkez servis hesabında servis adı "Zenweld Merkez Servis".
+- [ ] Kullanıcı adı büyük harfle ya da başında/sonunda boşlukla yazılsa da
+      girilir.
+- [ ] Giriş yapmadan `/teknik-servis/hesap` açılınca giriş sayfasına
+      gidilir; girişten sonra o sayfa açılır.
+      `/teknik-servis/giris?next=https://baska-site` dış siteye gitmez.
+- [ ] Servis hesabının e-postası ve şifresiyle sitede (`/giris`) ve
+      panelde (`/yonetim/giris`) giriş yapılamaz. Teknik servis oturumu
+      açıkken Hesabım ve yönetim paneli yine giriş ister.
+- [ ] **Çıkış** giriş sayfasına döner; panel sayfaları yeniden giriş ister.
+- [ ] Telefonda (390 px) sayfalar yana taşmaz; menü düğmeyle açılır, sayfa
+      seçilince kapanır.
+- [ ] `/teknik-servis` sayfaları site haritasında yoktur; sayfa etiketi ve
+      `X-Robots-Tag` başlığı "noindex" taşır.
+
+**Şifre**
+
+- [ ] Hesabım'da şifre değiştirme: yanlış mevcut şifrede "Mevcut şifre
+      hatalı.", farklı tekrar için "Şifreler eşleşmiyor.", kısa şifrede
+      "Şifre en az 8 karakter olmalıdır."; doğru girişte "Şifreniz
+      değiştirildi." Çıkıp eski şifreyle girilemez, yenisiyle girilir.
+- [ ] Şifremi unuttum'da kullanıcı adı sorulur (e-posta değil); hesap olsa
+      da olmasa da aynı mesaj çıkar.
+- [ ] Veritabanı modunda: sıfırlama isteği yazışmalara "Şifre Sıfırlama"
+      türüyle, hesabın e-postasına ve bağlantısız kaydedilir; bağlantıyla
+      yeni şifre belirlenir, aynı bağlantı ikinci kez çalışmaz, hesabın
+      oturumları kapanır.
+- [ ] Veritabanı modunda: oturum çerezi `zw_servis` sayfanın koduna
+      kapalıdır; girişten 12 saat sonra yeniden giriş istenir; 10 yanlış
+      şifreden sonra "Çok fazla deneme yapıldı. 15 dakika sonra tekrar
+      deneyin."
+
+**Panel › Teknik Servis › Servis Hesapları**
+
+- [ ] Panel menüsünde **Teknik Servis** grubu ve **Servis Hesapları**
+      vardır; ekranda örnek hesaplar (merkez, ege, ostim) listelenir.
+- [ ] **Hesap ekle:** boş formda "Kullanıcı adı, yetkili kişi ve e-posta
+      zorunludur."; "Bursa Servis" gibi adda biçim uyarısı; var olan adda
+      "Bu kullanıcı adı başka bir hesapta kullanılıyor."; yetkili servis
+      seçilmeden ve şifresiz kaydedilmez. Yetkili servis listesinde
+      yalnızca türü "Yetkili Servis" olan bayiler vardır.
+- [ ] Yeni hesapla teknik servis paneline girilir; listede "Henüz giriş
+      yapmadı" yazısı giriş tarihine döner.
+- [ ] Hesap düzenlenip "Hesap açık" işareti kaldırılınca durum **Askıda**
+      olur; o hesapla girişte "Hesabınız kapalı. Lütfen Zenweld ile
+      iletişime geçin." çıkar. Veritabanı modunda açık oturumu da kapanır.
+- [ ] Düzenlemede "Yeni şifre" yazılırsa hesap yeni şifreyle girer; boş
+      bırakılırsa şifre değişmez.
+- [ ] Silinen hesap listeden kalkar ve giriş yapamaz.
+- [ ] **Teknisyenler:** servis seçilince o servisin teknisyenleri görünür;
+      eklenen teknisyen servis panelinin Genel Bakış'ında çıkar; pasif
+      yapılan ya da silinen çıkmaz; aynı ad aynı servise ikinci kez
+      eklenmez.
+- [ ] Bayiler'de teknik servis hesabı olan bayi silinirken onay metninde
+      "Bu servisin 1 teknik servis hesabı ve teknisyenleri de silinir."
+      yazar; hesap ve teknisyenleri silinir.
+- [ ] Bayi "Yetkili Servis" türünden çıkarılınca hesabının durumu
+      "Yetkili servis değil" olur ve hesap giremez.
+- [ ] Veritabanı modunda: hesap açma, düzenleme ve silme İşlem Kaydı'na
+      düşer; kayıtta şifre ve özeti yoktur.

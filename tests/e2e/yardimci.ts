@@ -11,7 +11,9 @@ import type { ZenweldDatabase } from "@zenweld/data";
  * Demo hesabin e-posta ve sifresi. Bu bilgiler yalnizca README'de durur
  * (CLAUDE.md); testler her calistirmada README'deki tablodan okur.
  */
-export function demoAccount(role: "Yönetici" | "Bireysel" | "Kurumsal"): { email: string; password: string } {
+export function demoAccount(
+  role: "Yönetici" | "Bireysel" | "Kurumsal" | "Merkez Servis" | "Yetkili Servis",
+): { email: string; password: string } {
   const readme = readFileSync(resolve(__dirname, "../../README.md"), "utf8");
   const row = readme.split("\n").find((line) => line.startsWith(`| **${role}** |`));
   const [email, password] = [...(row ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1]);
@@ -19,10 +21,17 @@ export function demoAccount(role: "Yönetici" | "Bireysel" | "Kurumsal"): { emai
   return { email, password };
 }
 
+/** Teknik servis hesabinin kullanici adi ve sifresi (README'deki tablodan; ilk sutun kullanici adidir). */
+export function serviceAccount(role: "Merkez Servis" | "Yetkili Servis"): { username: string; password: string } {
+  const { email: username, password } = demoAccount(role);
+  return { username, password };
+}
+
 /** Girisli oturumlarin saklandigi dosyalar (giris.kurulum.ts uretir; GitHub'a gitmez). */
 export const SESSION = {
   member: "tests/e2e/.oturum/uye.json",
   admin: "tests/e2e/.oturum/yonetici.json",
+  service: "tests/e2e/.oturum/servis.json",
 };
 
 /** Bu tarayicida cerez bandi ve karsilama penceresi kapali gelir (testi ortmesin). */

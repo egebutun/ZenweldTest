@@ -155,6 +155,13 @@
       "when": 1796058756248,
       "tag": "0021_mesajlar-uye",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796073834656,
+      "tag": "0022_teknik-servis-hesaplari",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@ export * from "./network";
 export * from "./users";
 export * from "./sales";
 export * from "./support";
+export * from "./service";
 export * from "./content";
 export * from "./settings";
 export * from "./coupons";
