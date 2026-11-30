@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-137; yeni karar K-138'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-138; yeni karar K-139'dan başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -39,7 +39,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122
-13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137
+13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138
 
 ---
 
@@ -839,7 +839,10 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Ana sitenin `/giris` sayfasında modüle giden bir bağlantı vardır.
 - **Kullanıcılar:** yetkili servisler ve merkez servis. Teknisyen ayrı
   hesap değildir; kayıtta seçilen bir isimdir.
-- Yönetici modülü yönetim panelinden görür ve yönetir.
+- **Oturum:** servis oturumu girişten 12 saat sonra biter, uzamaz.
+- Yönetici modülü yönetim panelinden görür ve yönetir: panel menüsünde
+  **Teknik Servis** grubu. Servis Talepleri ekranı da bu gruptadır
+  (eskiden Müşteriler ve Servis grubundaydı).
 - Kapsam, aşamalar ve yapılacaklar:
   [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) (K-137).
 - **Neden:** Sahibinin kararı. Zenweld üretici ve satış sonrası servis
@@ -874,6 +877,12 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
     kayıt gününden başlar (K-38) ve 12 ay uzatma istenebilir.
   - Daha geç yapılırsa garanti **fatura tarihinden** sayılır; uzatma
     verilmez.
+- **Zenweld'in doğrudan sattığı makine:** siteden alınan ya da SAP
+  kaydında alıcısı son kullanıcı olan makinede fatura yüklemesi istenmez;
+  satış tarihi ve alıcı SAP kaydından (sitede siparişten) bilinir, fatura
+  tarihi yerine bu tarih kullanılır. Bayiden ya da alt satıcıdan alınan
+  makinede fatura zorunludur (bayinin makineyi ne zaman sattığı SAP'ta
+  yoktur).
 - Garanti süresi değişmedi (12 ay, K-119).
 - **Neden:** Sahibinin kararı. Makineyi 1,5 yıl kullanıp arıza çıkınca
   kaydolan müşteri bedelsiz tamir alamasın; zamanında kaydolan müşteri
@@ -912,7 +921,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Garantili tamirde yetkili servise **işçilik ödenir**: maliyet listesinde
   müşteriye yansıyan tutar ve servis hakedişi ayrı tutulur.
 - Zenweld operasyonu model, parça, yetkili servis ve teknisyen bazında
-  inceler.
+  inceler. **Analizi yalnızca Zenweld görür:** yönetim panelinde, Teknik
+  Servis grubunun altında; servis panelinde analiz yoktur.
 - **Neden:** Sahibinin kararı (toplantıdaki "Yetkili Servis" panosu).
 
 ---
@@ -1620,3 +1630,16 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   CLAUDE.md › Belgeleri güncel tutma'dadır.
 - **Neden:** Sahibinin kararı. Modül çok aşamalıdır; neyin yapılıp neyin
   kaldığı tek dosyadan görülsün.
+
+### K-138 · Çalışma dalındaki iş ana dala da gönderilir
+- Sitenin ana adresi GitHub'daki varsayılan daldan (ana dal) yayınlanır;
+  sahibi dosyalara GitHub'da, siteye Vercel'de bu daldan bakar.
+- Bir oturuma ayrı bir çalışma dalı verildiyse iş o dala gönderilir ve
+  aynı gönderimde ana dala da gönderilir; her seferinde ayrıca izin
+  istenmez.
+- Ana dala zorla gönderilmez; ana dalda başka değişiklik varsa önce
+  birleştirilir, çakışma çıkarsa sahibine sorulur. Kod değiştiyse ana dalın
+  Vercel yayını kontrol edilir.
+- Kural CLAUDE.md › Git'tedir.
+- **Neden:** Sahibi teknik servis modülünün ilk aşamasını GitHub'da ve
+  yayındaki sitede göremedi; iş yalnızca çalışma dalındaydı.

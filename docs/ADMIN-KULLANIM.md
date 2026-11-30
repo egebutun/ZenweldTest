@@ -155,8 +155,8 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 | Satış | Siparişler · Teklifler · İade Talepleri · Kuponlar · Mağaza Ayarları |
 | Ürünler | Ürünler · Kategoriler · Seçenek Tanımları · Stok Matrisi · Yorumlar |
 | Bayi ve Satış Ağı | Bayiler · Bayilik Başvuruları · Online Satıcılar · Satış Temsilcileri |
-| Müşteriler ve Servis | Üyeler · Servis Talepleri · Garantiler · Mesajlar · E-posta |
-| Teknik Servis | Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
+| Müşteriler ve Servis | Üyeler · Garantiler · Mesajlar · E-posta |
+| Teknik Servis | Servis Talepleri · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
 | İçerik | Anasayfa Tanıtım · Videolar · Haberler · Etkinlikler · Blog · Hakkımızda · Sık Sorulan Sorular · Belgeler · Yasal Metinler · Sayfa SEO |
 | Ayarlar | Görünüm · İşlem Kaydı (yalnızca veritabanı modunda kayıt tutar) |
 
@@ -1926,8 +1926,9 @@ süzgeç sunucuda yapılır), şifre özeti tarayıcıya ve CSV'ye gönderilmez
 
 ## 16. Servis Talepleri
 
-Adres: `/yonetim/servis-talepleri`. Açıklama: "<N> talep · <N> yetkili
-servis ataması bekliyor".
+Adres: `/yonetim/servis-talepleri`. Menüde **Teknik Servis** grubundadır
+(KARARLAR K-131; eskiden Müşteriler ve Servis grubundaydı). Açıklama: "<N>
+talep · <N> yetkili servis ataması bekliyor".
 
 Sitedeki Servis Talebi formundan gelenler. Talep `SRV-<yıl>-<4 hane>`
 koduyla **Yetkili servis atanması bekleniyor** durumunda gelir; müşteriye
@@ -2907,10 +2908,12 @@ Bugünkü panelde bilinen, karar bekleyen ya da sonraya bırakılmış durumlar:
 ## 28. Teknik Servis
 
 Teknik servis modülünün paneldeki bölümü (KARARLAR K-131). Modülün özeti,
-aşamaları ve kalan işler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Bugün bu
-bölümde yalnızca **Servis Hesapları** vardır; servis kayıtları, Fatura
+aşamaları ve kalan işler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Menüdeki
+Teknik Servis grubunda bugün **Servis Talepleri**
+([16](#16-servis-talepleri)) ve **Servis Hesapları** vardır; Fatura
 Kontrol, seri numaraları, fiyat listeleri ve analiz sonraki aşamalarda
-eklenir.
+eklenir. Analizi yalnızca Zenweld görür ve bu grubun altında olacaktır
+(K-135).
 
 ### Servis Hesapları (`/yonetim/servis-hesaplari`)
 

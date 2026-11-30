@@ -7,6 +7,7 @@ import {
   Boxes,
   CalendarDays,
   ChevronDown,
+  ClipboardList,
   Contact,
   ExternalLink,
   FileText,
@@ -110,7 +111,6 @@ const NAV_GROUPS: NavGroup[] = [
     Icon: Users,
     items: [
       { href: "/yonetim/uyeler", label: "Üyeler", Icon: Users },
-      { href: "/yonetim/servis-talepleri", label: "Servis Talepleri", Icon: Wrench },
       { href: "/yonetim/garantiler", label: "Garantiler", Icon: ShieldCheck },
       { href: "/yonetim/mesajlar", label: "Mesajlar", Icon: MessageSquare },
       { href: "/yonetim/e-posta", label: "E-posta", Icon: Mail },
@@ -118,10 +118,14 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     // Teknik servis modulu (docs/TEKNIK-SERVIS.md): asamalar bittikce ekranlari buraya eklenir.
+    // Servis Talepleri de sahibinin karariyla bu gruptadir (KARARLAR K-131).
     id: "teknik-servis",
     label: "Teknik Servis",
     Icon: Wrench,
-    items: [{ href: "/yonetim/servis-hesaplari", label: "Servis Hesapları", Icon: KeyRound }],
+    items: [
+      { href: "/yonetim/servis-talepleri", label: "Servis Talepleri", Icon: ClipboardList },
+      { href: "/yonetim/servis-hesaplari", label: "Servis Hesapları", Icon: KeyRound },
+    ],
   },
   {
     id: "icerik",

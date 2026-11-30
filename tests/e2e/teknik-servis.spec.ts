@@ -162,9 +162,13 @@ test.describe("panel › Servis Hesapları", () => {
   test("yönetici hesap açar; hesapla girilir; askıya alınan hesap giremez; silinen hesap listeden kalkar", async ({ page, problems }) => {
     page.on("dialog", (dialog) => dialog.accept());
     await page.goto("/yonetim");
-    // Menude Teknik Servis bolumu.
-    await page.getByRole("button", { name: "Teknik Servis" }).click();
-    await page.getByRole("link", { name: "Servis Hesapları" }).click();
+    // Menude Teknik Servis bolumu: Servis Talepleri de bu gruptadir.
+    const menu = page.locator("#panel-menu");
+    await menu.getByRole("button", { name: "Teknik Servis" }).click();
+    await expect(menu.getByRole("link", { name: "Servis Talepleri" })).toHaveAttribute("href", "/yonetim/servis-talepleri");
+    await menu.getByRole("button", { name: "Müşteriler ve Servis" }).click();
+    await expect(menu.getByRole("link", { name: "Servis Talepleri" })).toHaveCount(1);
+    await menu.getByRole("link", { name: "Servis Hesapları" }).click();
     await expect(page).toHaveURL(/\/yonetim\/servis-hesaplari$/);
     await expect(page.getByRole("heading", { level: 1, name: "Servis Hesapları" })).toBeVisible();
     const row = (username: string) => page.locator(`[data-servis-hesabi="${username}"]`);

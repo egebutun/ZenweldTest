@@ -1573,8 +1573,10 @@ aşama (giriş ve çerçeve) vardır; örnek hesaplar [README](../README.md)'de
 
 **Panel › Teknik Servis › Servis Hesapları**
 
-- [ ] Panel menüsünde **Teknik Servis** grubu ve **Servis Hesapları**
-      vardır; ekranda örnek hesaplar (merkez, ege, ostim) listelenir.
+- [ ] Panel menüsünde **Teknik Servis** grubu vardır; içinde **Servis
+      Talepleri** ve **Servis Hesapları** durur (Servis Talepleri artık
+      Müşteriler ve Servis grubunda değildir). Servis Hesapları'nda örnek
+      hesaplar (merkez, ege, ostim) listelenir.
 - [ ] **Hesap ekle:** boş formda "Kullanıcı adı, yetkili kişi ve e-posta
       zorunludur."; "Bursa Servis" gibi adda biçim uyarısı; var olan adda
       "Bu kullanıcı adı başka bir hesapta kullanılıyor."; yetkili servis

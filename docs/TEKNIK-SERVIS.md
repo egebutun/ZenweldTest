@@ -8,11 +8,11 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [10](#10-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-137.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-138.
 
-**Durum:** 1. aşama (giriş ve çerçeve) bitti; sahibinin onayını bekliyor.
-Sıradaki iş: [2. aşama](#2-seri-numarası-fatura-ve-garanti) (seri numarası,
-fatura ve garanti).
+**Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı. Sıradaki
+iş: [2. aşama](#2-seri-numarası-fatura-ve-garanti), adım 2.1 (seri numarası
+kaydı).
 
 ---
 
@@ -73,7 +73,9 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     açar.
   - Şifremi unuttum: sıfırlama linki hesabın kayıtlı e-postasına gider.
   - `/giris` sayfasında modüle giden bağlantı vardır.
-  - Yönetici modülü panelden görür ve yönetir.
+  - Servis oturumu 12 saat sürer.
+  - Yönetici modülü panelden görür ve yönetir: panel menüsünde **Teknik
+    Servis** grubu; Servis Talepleri ekranı da bu gruptadır.
 - **K-132 · Seri numarası SAP'tan okunur**
   - Seri numarası, Zenweld'den çıkış tarihi ve alıcı (bayi ya da doğrudan
     son kullanıcı) SAP satış kayıtlarından okunur; geçmiş satışlar dahil.
@@ -84,6 +86,9 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   - Kayıt fatura tarihinden sonraki 30 gün içinde yapılırsa garanti kayıt
     gününden başlar ve +12 ay uzatma hakkı vardır. Daha geç yapılırsa
     fatura tarihinden sayılır, uzatma verilmez.
+  - Zenweld'in doğrudan sattığı makinede (site siparişi ya da SAP'ta
+    alıcısı son kullanıcı olan satış) fatura yüklemesi istenmez; satış
+    tarihi SAP kaydından bilinir.
 - **K-134 · Talep akışı** (K-117'nin yerine)
   - Talep en yakın yetkili servise kendiliğinden atanır; her servis her
     makineye bakar.
@@ -98,8 +103,12 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     parça patlatılmış şemadan seçilir.
   - Garantili tamirde yetkili servise işçilik ödenir: müşteriye yansıyan
     tutar ve servis hakedişi ayrı tutulur.
+  - Analizi yalnızca Zenweld görür: yönetim panelinde, Teknik Servis
+    grubunun altında.
 - **K-136 · SAP'a sipariş aktarımı kalır** (K-84)
 - **K-137 · Bu dosya tutulur ve her değişiklikte güncellenir**
+- **K-138 · Çalışma dalındaki iş ana dala da gönderilir** (GitHub'da ve
+  yayındaki sitede görünsün)
 
 Bir aşama bitene kadar o aşamanın değiştireceği eski karar geçerlidir
 (ör. 3. aşamaya kadar K-117).
@@ -191,8 +200,10 @@ atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
 - Karar: onay, ret ya da yeni fatura isteme. Kararı **merkez servis ve
   yönetici** verir; yetkili servis yalnızca sonucu görür.
 - Arıza talebi gelen makine kontrol sırasının başına geçer.
-- Zenweld'in doğrudan sattığı makinede (site siparişi dahil) fatura
-  Zenweld'in olduğu için kontrol SAP ve sipariş kaydıyla yapılır.
+- Zenweld'in doğrudan sattığı makinede (site siparişi ya da SAP'ta alıcısı
+  son kullanıcı olan satış) fatura yüklemesi istenmez: satış tarihi ve
+  alıcı SAP kaydından bilinir, kontrol kendiliğinden onaylıdır. Bayiden ya
+  da alt satıcıdan alınan makinede fatura zorunludur.
 
 ---
 
@@ -246,9 +257,11 @@ Sonraki aşamalarda eklenecekler:
 
 **Yönetim paneli › Teknik Servis**
 
+- Servis Talepleri (var; menüde bu gruba taşındı:
+  [ADMIN-KULLANIM.md › 16](ADMIN-KULLANIM.md#16-servis-talepleri)). 3.
+  aşamada Servis Kayıtları'na dönüşür.
 - Servis Hesapları ve teknisyen isimleri (var:
   [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#28-teknik-servis)).
-- Servis Kayıtları (bugünkü Servis Talepleri'nin yeni hali).
 - Fatura Kontrol.
 - Seri Numaraları.
 - Yedek Parçalar ve Şemalar.
@@ -266,7 +279,7 @@ sahibine gösterilir, onayıyla sonrakine geçilir.
 
 ### 1. Giriş ve çerçeve
 
-Bitti; sahibinin onayını bekliyor.
+Bitti; sahibi onayladı.
 
 - [x] Servis hesabı: kullanıcı adı, şifre, e-posta; tür (yetkili servis ya
       da merkez servis); yetkili serviste Bayiler'deki kayda bağlı.
@@ -283,10 +296,12 @@ Bitti; sahibinin onayını bekliyor.
 - [x] Modül arama motorlarına kapalı.
 - [x] Örnek hesaplar: bir merkez servis, iki yetkili servis (giriş
       bilgileri [README](../README.md) › Demo Hesaplar).
+- [x] Panel menüsünde Servis Talepleri, Teknik Servis grubuna taşındı.
 
-Bu aşamada sahibine sorulmadan seçilenler (istenirse değişir):
+Bu aşamada sahibine sorulmadan seçilenler (sahibine bildirildi; itiraz
+gelmedi, istenirse değişir). Oturum süresini (12 saat) sahibi onayladı
+(K-131).
 
-- Oturum süresi 12 saat (yönetim paneli 8 saat, site 30 gün).
 - Servis kendi şifresini panelinden değiştirebilir.
 - Teknisyen isimlerini yalnızca yönetici düzenler; servis listeyi görür.
 - Bir servise birden çok hesap açılabilir.
@@ -295,17 +310,34 @@ Bu aşamada sahibine sorulmadan seçilenler (istenirse değişir):
 
 ### 2. Seri numarası, fatura ve garanti
 
+Dört adımda yapılır; her adım bitince sahibine gösterilir.
+
+**2.1 Seri numarası kaydı**
+
 - [ ] SAP satış kayıtlarından seri numarası okuma (deneme dosyası; panelden
       dosya yükleme).
-- [ ] Panel › Seri Numaraları: arama, eşleşmeyen kayıtlar, elle ekleme.
-- [ ] Bayilerde VKN alanı.
-- [ ] Site siparişine seri numarası (panelde sipariş detayı; Hesabım ›
-      Siparişlerim).
-- [ ] Garanti kaydında fatura (dosya, tarih, numara); seri numarasından
-      model.
+- [ ] Panel › Teknik Servis › Seri Numaraları: arama, eşleşmeyen kayıtlar,
+      elle ekleme ve düzeltme.
+- [ ] Bayilerde VKN alanı (SAP'taki alıcının bayiyle eşleşmesi için).
+
+**2.2 Garanti kaydı**
+
+- [ ] Seri numarasından model; listede olmayan seri numarası "kontrol
+      bekliyor".
+- [ ] Fatura (dosya, tarih, numara); Zenweld'in doğrudan sattığı makinede
+      fatura istenmez.
 - [ ] Yeni garanti başlangıcı kuralı (30 gün).
+
+**2.3 Fatura Kontrol**
+
 - [ ] Fatura Kontrol ekranı (merkez servis ve yönetici).
-- [ ] Garanti sorgulamada kontrol durumu.
+- [ ] Garanti sorgulamada ve Hesabım › Garantilerim'de kontrol durumu.
+
+**2.4 Site siparişinde seri numarası**
+
+- [ ] Panelde sipariş detayında seri numarası; SAP kaydındaki site sipariş
+      numarasıyla kendiliğinden eşleşme.
+- [ ] Hesabım › Siparişlerim'de seri numarası ve tek tıkla garanti kaydı.
 
 ### 3. Talep akışı
 
@@ -358,10 +390,6 @@ Bu aşamada sahibine sorulmadan seçilenler (istenirse değişir):
 
 **Sahibinden**
 
-- [ ] Analizi yalnızca Zenweld'in (yönetim panelinde) göreceği varsayıldı;
-      teyit edilecek.
-- [ ] Siteden ya da doğrudan Zenweld'den alan müşteriden fatura
-      yüklemesinin istenmemesi önerildi; teyit edilecek.
 - [ ] Önerilen ekler (istenenler seçilecek): makine geçmişi (seri
       numarasının önceki servis kayıtları), arıza türü listesi, fotoğraf
       ekleme, yazdırılabilir servis formu, gecikme uyarısı, memnuniyet
@@ -424,7 +452,7 @@ Modülün bir parçası bitince ayrıntısı şu belgelere yazılır:
 | Kurallar (hesap ve oturum bugün [28](IS-KURALLARI.md#28-teknik-servis-hesapları)'de; garanti başlangıcı, atama, durumlar, onay sonraki aşamalarda) | [IS-KURALLARI.md](IS-KURALLARI.md) |
 | Tablolar ve alanlar | [VERITABANI.md](VERITABANI.md) |
 | SAP'tan seri numarası okuma, ortam değişkenleri | [SUNUCU.md](SUNUCU.md) |
-| Kararlar ve nedenleri | [KARARLAR.md](KARARLAR.md) K-131–K-137 |
+| Kararlar ve nedenleri | [KARARLAR.md](KARARLAR.md) K-131–K-138 |
 | Nasıl denenir | [KABUL-KONTROL-LISTESI.md](KABUL-KONTROL-LISTESI.md) |
 | Şirketten öğrenilecekler | [YAPILACAKLAR.md](YAPILACAKLAR.md) |
 | Servis panelinin ekranları | Bu dosya › [6](#6-ekranlar) (ayrıntı aşama bittikçe eklenir) |
