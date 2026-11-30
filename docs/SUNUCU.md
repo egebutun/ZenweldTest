@@ -616,7 +616,8 @@ KARARLAR K-97; `src/orders.ts`.
     ilk 6 ve son 4 hanesi ve gördüğü tutarı (`expectedTotal`) gönderir.
   - `GET /api/siparis/liste`: üyenin siparişleri ve iade talepleri
     (`memberOrders`); önce süresi dolan havaleler iptal edilir
-    (`cancelExpiredTransfers`).
+    (`cancelExpiredTransfers`). Siparişin ve iade talebinin iç notu
+    dönmez.
   - `POST /api/siparis/iade`: iade talebi (`createReturnRequest`).
 - **Hesap:** Fiyat, kupon, kargo ve vade farkı sepetle aynı kurallardan
   (`packages/data` › `cart.ts`, `checkout.ts`, `coupon.ts`), veritabanındaki
@@ -764,7 +765,8 @@ KARARLAR K-81; `src/forms.ts`.
   - `GET /api/formlar/garanti?seri=…`: garanti sorgulama (`findWarranty`);
     yalnızca sorgulama kartındaki alanlar döner.
   - `GET /api/formlar/teklifler`, `GET /api/formlar/garantiler`: üyenin
-    teklifleri (`user_id`) ve garantileri (e-posta).
+    teklifleri (`user_id`; `memberQuotes`; iç not ve atanan temsilci
+    dönmez) ve garantileri (e-posta).
   - `GET /api/formlar/servis-talepleri`: üyenin servis talepleri
     (`user_id`; `memberServiceRequests`). İç not, atanan servis ve
     iletişim alanları dönmez (K-117).

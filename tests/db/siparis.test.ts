@@ -257,6 +257,9 @@ describe("sipariş verme", () => {
       expect(redemption.released_at).not.toBeNull();
       // Baska uyenin siparisleri gorunmez.
       expect((await memberOrders(db, "u-b", new Date())).orders).toEqual([]);
+      // Siparisin ic notu uyeye gitmez.
+      await client.query("UPDATE orders SET admin_note = 'İç not' WHERE id = $1", [result.order.id]);
+      expect((await memberOrders(db, "u-a", new Date())).orders[0]).not.toHaveProperty("adminNote");
     });
   });
 
@@ -320,7 +323,11 @@ describe("iade talebi", () => {
       });
       // Acik talep varken ikinci talep acilmaz.
       expect(await request(memberA)).toMatchObject({ ok: false, status: 409 });
-      expect((await memberOrders(db, "u-a", at)).returnRequests).toHaveLength(1);
+      // Iade talebinin ic notu uyeye gitmez.
+      await client.query("UPDATE return_requests SET admin_note = 'İç not' WHERE id = $1", [created.request.id]);
+      const { returnRequests } = await memberOrders(db, "u-a", at);
+      expect(returnRequests).toHaveLength(1);
+      expect(returnRequests[0]).not.toHaveProperty("adminNote");
     });
   });
 });

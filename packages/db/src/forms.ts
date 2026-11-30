@@ -20,6 +20,7 @@ import {
   uploadAddress,
   SERVICE_COMPLAINT_MAX,
   SERVICE_REASONS,
+  memberQuote,
   memberServiceRequest,
   memberSupportMessage,
   provinceName,
@@ -161,8 +162,8 @@ export async function createQuote(
   return { ok: true, quote };
 }
 
-/** Uyenin teklifleri (Hesabim › Tekliflerim). */
-export const memberQuotes = (db: OrderDb, userId: string) => readQuotes(db, eq(s.quotes.userId, userId));
+/** Uyenin teklifleri (Hesabim › Tekliflerim); ic not ve atanan temsilci donmez. */
+export const memberQuotes = async (db: OrderDb, userId: string) => (await readQuotes(db, eq(s.quotes.userId, userId))).map(memberQuote);
 
 /* ---------------------------- Servis talebi ---------------------------- */
 

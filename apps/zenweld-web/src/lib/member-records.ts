@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { MemberServiceRequest, MemberSupportMessage, Quote, WarrantyRecord } from "@zenweld/data";
+import type { MemberQuote, MemberServiceRequest, MemberSupportMessage, WarrantyRecord } from "@zenweld/data";
 import { useAuth } from "@zenweld/auth";
 import { quotesForUser, serviceRequestsForUser, supportMessagesForUser, useDatabase, warrantiesForEmail } from "@zenweld/store";
 import { accountRequest } from "./account-api";
@@ -12,8 +12,9 @@ import { accountRequest } from "./account-api";
  * Veritabani modunda sunucudan okunur (/api/formlar/teklifler,
  * /api/formlar/garantiler, /api/formlar/servis-talepleri,
  * /api/formlar/mesajlar; Asama 5.3). Garantiler uyenin e-postasiyla;
- * teklif, servis talebi ve mesajlar uye hesabiyla eslesir. Servis talebinde
- * ic not ve atanan servis gelmez (KARARLAR K-117); mesajda ic not ve
+ * teklif, servis talebi ve mesajlar uye hesabiyla eslesir. Teklifte ic not
+ * ve atanan temsilci, servis talebinde ic not ve atanan servis gelmez
+ * (KARARLAR K-117); mesajda ic not ve
  * Zenweld'e giden bildirim gelmez, yalnizca panelden yazilan yanit
  * (K-130). Demo modunda tarayicidaki veriden.
  */
@@ -23,7 +24,7 @@ export function useMemberRecords() {
   const server = api !== null;
   const userId = user?.id ?? null;
   const [remote, setRemote] = useState<{
-    quotes: Quote[];
+    quotes: MemberQuote[];
     warranties: WarrantyRecord[];
     serviceRequests: MemberServiceRequest[];
     messages: MemberSupportMessage[];
@@ -36,7 +37,7 @@ export function useMemberRecords() {
     }
     let active = true;
     void Promise.all([
-      accountRequest<{ quotes: Quote[] }>("/api/formlar", "teklifler"),
+      accountRequest<{ quotes: MemberQuote[] }>("/api/formlar", "teklifler"),
       accountRequest<{ warranties: WarrantyRecord[] }>("/api/formlar", "garantiler"),
       accountRequest<{ serviceRequests: MemberServiceRequest[] }>("/api/formlar", "servis-talepleri"),
       accountRequest<{ messages: MemberSupportMessage[] }>("/api/formlar", "mesajlar"),

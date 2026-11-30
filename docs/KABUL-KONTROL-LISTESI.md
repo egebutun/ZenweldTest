@@ -568,6 +568,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       Favorilerim, Garantilerim, Servis Taleplerim, Mesajlarım, Adreslerim
       (bireysel ve kurumsal üyede aynı).
 - [ ] Siparişlerim'de durum geçmişi ve kargo takip numarası görünür.
+- [ ] Panelde teklife, siparişe ve iade talebine iç not yazılıp teklife
+      temsilci atanınca üyenin Tekliflerim ve Siparişlerim sayfalarında
+      bunlar görünmez; veritabanı modunda `/api/formlar/teklifler` ve
+      `/api/siparis/liste` yanıtlarında da `adminNote` ve `assignedTo`
+      yoktur.
 - [ ] Garantilerim'de "Yeni Garanti Kaydı" garanti kayıt sayfasına gider;
       form üyenin adı ve e-postasıyla dolu gelir.
 - [ ] Adreslerim'de yeni adres eklenir; ilk adres varsayılan olur.

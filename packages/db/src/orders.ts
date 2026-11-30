@@ -15,6 +15,8 @@ import {
   isTransferExpired,
   isValidTaxNumber,
   isValidTcKimlikNo,
+  memberOrder,
+  memberReturnRequest,
   normalizeCouponCode,
   ORDER_CODE_DIGITS,
   orderCodePrefix,
@@ -29,6 +31,8 @@ import {
   type CartStoredLine,
   type CouponResult,
   type CouponView,
+  type MemberOrder,
+  type MemberReturnRequest,
   type Order,
   type OrderAddress,
   type OrderInvoice,
@@ -410,16 +414,16 @@ export async function cancelExpiredTransfers(db: OrderDb, at: Date, userId?: str
   return expired.map((o) => o.id);
 }
 
-/** Uyenin siparisleri ve iade talepleri (once suresi dolan havaleler iptal edilir). */
+/** Uyenin siparisleri ve iade talepleri (once suresi dolan havaleler iptal edilir); ic not donmez. */
 export async function memberOrders(
   db: OrderDb,
   userId: string,
   at: Date,
-): Promise<{ orders: Order[]; returnRequests: ReturnRequest[] }> {
+): Promise<{ orders: MemberOrder[]; returnRequests: MemberReturnRequest[] }> {
   await cancelExpiredTransfers(db, at, userId);
   return {
-    orders: await readOrders(db, eq(s.orders.userId, userId)),
-    returnRequests: await readReturnRequests(db, eq(s.returnRequests.userId, userId)),
+    orders: (await readOrders(db, eq(s.orders.userId, userId))).map(memberOrder),
+    returnRequests: (await readReturnRequests(db, eq(s.returnRequests.userId, userId))).map(memberReturnRequest),
   };
 }
 

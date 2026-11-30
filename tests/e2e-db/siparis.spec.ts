@@ -132,6 +132,13 @@ test("kartla sipariş sunucuda; sepette kupon sunucuda denetlenir; başka cihazd
     await sql("SELECT status, reason FROM return_requests WHERE order_code = $1", [code]),
   ).toEqual([{ status: "new", reason: "changed_mind" }]);
   await expect(page.getByRole("button", { name: "İade Talebi Oluştur" })).toHaveCount(0);
+
+  // Panelin ic notlari uyenin yanitinda yok.
+  await sql("UPDATE orders SET admin_note = 'Sipariş iç notu e2e' WHERE code = $1", [code]);
+  await sql("UPDATE return_requests SET admin_note = 'İade iç notu e2e' WHERE order_code = $1", [code]);
+  const answer = await (await page.request.get("/api/siparis/liste")).text();
+  expect(answer).toContain(code);
+  for (const hidden of ["adminNote", "Sipariş iç notu e2e", "İade iç notu e2e"]) expect(answer).not.toContain(hidden);
   expect(problems).toEqual([]);
 });
 

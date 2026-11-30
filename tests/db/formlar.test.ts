@@ -62,8 +62,8 @@ const contact = {
 };
 
 describe("Teklif Al", () => {
-  it("kaydedilir; ürün adı, kod ve seçenek katalogdan alınır; numara TKL; üyenin tekliflerinde görünür", async () => {
-    await withCatalog(async (db, _client, catalog) => {
+  it("kaydedilir; ürün adı, kod ve seçenek katalogdan alınır; numara TKL; üyenin tekliflerinde iç not ve temsilci olmadan görünür", async () => {
+    await withCatalog(async (db, client, catalog) => {
       const at = new Date();
       const result = await createQuote(
         db,
@@ -82,6 +82,11 @@ describe("Teklif Al", () => {
         items: [{ productId: "torc", productName: "Ürün torc", sku: "ZW-TORC-5M", variantLabel: "Uzunluk: 5 m", quantity: 2 }],
       });
       expect((await memberQuotes(db, "u-a")).map((q) => q.code)).toEqual([result.quote.code]);
+      // Panelde yazilan ic not ve atanan temsilci uyeye gitmez.
+      await client.query("UPDATE quotes SET admin_note = 'İç not', assigned_to = 'Ayşe Temsilci' WHERE id = $1", [result.quote.id]);
+      const [mine] = await memberQuotes(db, "u-a");
+      expect(mine).not.toHaveProperty("adminNote");
+      expect(mine).not.toHaveProperty("assignedTo");
     });
   });
 

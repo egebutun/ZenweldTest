@@ -1,6 +1,18 @@
 "use client";
 
-import { isTransferExpired, turkeyYear, PAYMENT_EXPIRED_NOTE, type Order, type OrderStatus, type Quote, type ZenweldDatabase } from "@zenweld/data";
+import {
+  isTransferExpired,
+  memberOrder,
+  memberQuote,
+  turkeyYear,
+  PAYMENT_EXPIRED_NOTE,
+  type MemberOrder,
+  type MemberQuote,
+  type Order,
+  type OrderStatus,
+  type Quote,
+  type ZenweldDatabase,
+} from "@zenweld/data";
 import { getSnapshot, mutate, uid } from "../database";
 import { nextCode, nowIso } from "./shared";
 import { addRedemption, releaseRedemption } from "./coupons";
@@ -14,11 +26,11 @@ export function listQuotes(db: ZenweldDatabase = getSnapshot()): Quote[] {
   return [...db.quotes].sort((a, b) => newestFirst(a.createdAt, b.createdAt));
 }
 
-export function quotesForUser(
-  userId: string,
-  db: ZenweldDatabase = getSnapshot(),
-): Quote[] {
-  return listQuotes(db).filter((q) => q.userId === userId);
+/** Hesabim › Tekliflerim: ic not ve atanan temsilci yok (sunucunun yanitiyla ayni). */
+export function quotesForUser(userId: string, db: ZenweldDatabase = getSnapshot()): MemberQuote[] {
+  return listQuotes(db)
+    .filter((q) => q.userId === userId)
+    .map(memberQuote);
 }
 
 /** Tarayici deposuna yazilamazsa (depo dolu) kayit yapilmaz ve null doner. */
@@ -54,8 +66,11 @@ export function listOrders(db: ZenweldDatabase = getSnapshot()): Order[] {
   return [...db.orders].sort((a, b) => newestFirst(a.createdAt, b.createdAt));
 }
 
-export function ordersForUser(userId: string, db: ZenweldDatabase = getSnapshot()): Order[] {
-  return listOrders(db).filter((o) => o.userId === userId);
+/** Hesabim › Siparislerim: ic not yok (sunucunun yanitiyla ayni). */
+export function ordersForUser(userId: string, db: ZenweldDatabase = getSnapshot()): MemberOrder[] {
+  return listOrders(db)
+    .filter((o) => o.userId === userId)
+    .map(memberOrder);
 }
 
 export function findOrder(id: string, db: ZenweldDatabase = getSnapshot()): Order | undefined {

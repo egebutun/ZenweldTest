@@ -63,6 +63,11 @@ test("Teklif Al sunucuda: ziyaretçi ve üye; üyenin teklifi Tekliflerim'de; bi
   await page.goto("/hesabim/tekliflerim");
   await expect(page.locator("main")).toContainText(own);
   await expect(page.locator("main")).not.toContainText(guest);
+  // Panelin ic notu ve atanan temsilci uyenin yanitinda yok.
+  await sql("UPDATE quotes SET admin_note = 'İç not e2e', assigned_to = 'Temsilci e2e' WHERE code = $1", [own]);
+  const answer = await (await page.request.get("/api/formlar/teklifler")).text();
+  expect(answer).toContain(own);
+  for (const hidden of ["adminNote", "assignedTo", "İç not e2e", "Temsilci e2e"]) expect(answer).not.toContain(hidden);
   expect(problems).toEqual([]);
 });
 

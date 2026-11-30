@@ -1,6 +1,14 @@
 "use client";
 
-import { canRequestReturn, turkeyYear, returnableQuantities, type ReturnRequest, type ZenweldDatabase } from "@zenweld/data";
+import {
+  canRequestReturn,
+  memberReturnRequest,
+  turkeyYear,
+  returnableQuantities,
+  type MemberReturnRequest,
+  type ReturnRequest,
+  type ZenweldDatabase,
+} from "@zenweld/data";
 import { getSnapshot, mutate, uid } from "../database";
 import { nextCode, nowIso } from "./shared";
 import { newestFirst } from "@zenweld/utils";
@@ -13,8 +21,11 @@ export function listReturnRequests(db: ZenweldDatabase = getSnapshot()): ReturnR
   return [...db.returnRequests].sort((a, b) => newestFirst(a.createdAt, b.createdAt));
 }
 
-export function returnRequestsForOrder(orderId: string, db: ZenweldDatabase = getSnapshot()): ReturnRequest[] {
-  return listReturnRequests(db).filter((r) => r.orderId === orderId);
+/** Hesabim'daki siparisin iade talepleri: ic not yok (sunucunun yanitiyla ayni). */
+export function returnRequestsForOrder(orderId: string, db: ZenweldDatabase = getSnapshot()): MemberReturnRequest[] {
+  return listReturnRequests(db)
+    .filter((r) => r.orderId === orderId)
+    .map(memberReturnRequest);
 }
 
 export type NewReturnRequest = Omit<ReturnRequest, "id" | "code" | "status" | "createdAt" | "updatedAt">;

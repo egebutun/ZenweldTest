@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Order, ReturnRequest } from "@zenweld/data";
+import type { MemberOrder, MemberReturnRequest, ReturnRequest } from "@zenweld/data";
 import { useAuth } from "@zenweld/auth";
 import { cancelExpiredTransfers, createReturnRequest, ordersForUser, returnRequestsForOrder, useDatabase } from "@zenweld/store";
 import { useT } from "./i18n-client";
@@ -15,12 +15,13 @@ import { returnNotice } from "./order-text";
  * Veritabani modunda sunucudan okunur (/api/siparis/liste; Asama 5.2):
  * sunucu once odeme suresi dolan havale siparislerini iptal eder. Demo
  * modunda tarayicidaki veriden; sure dolan havale burada iptal edilir.
+ * Iki modda da siparisin ve iade talebinin ic notu gelmez.
  */
 
 const ORDERS_API = "/api/siparis";
 
 export interface ReturnInput {
-  order: Order;
+  order: MemberOrder;
   items: { line: number; quantity: number }[];
   reason: ReturnRequest["reason"];
   note?: string;
@@ -32,7 +33,7 @@ export function useMemberOrders() {
   const db = useDatabase();
   const server = api !== null;
   const userId = user?.id ?? null;
-  const [remote, setRemote] = useState<{ orders: Order[]; returnRequests: ReturnRequest[] } | null>(null);
+  const [remote, setRemote] = useState<{ orders: MemberOrder[]; returnRequests: MemberReturnRequest[] } | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export function useMemberOrders() {
       return;
     }
     let active = true;
-    void accountRequest<{ orders: Order[]; returnRequests: ReturnRequest[] }>(ORDERS_API, "liste").then((answer) => {
+    void accountRequest<{ orders: MemberOrder[]; returnRequests: MemberReturnRequest[] }>(ORDERS_API, "liste").then((answer) => {
       if (active) setRemote(answer.ok ? { orders: answer.orders, returnRequests: answer.returnRequests } : { orders: [], returnRequests: [] });
     });
     return () => {

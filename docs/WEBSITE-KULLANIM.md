@@ -1347,7 +1347,8 @@ gelir; gelene kadar "…" yazar.
 - **Durumlar:** Yeni, İnceleniyor, Teklif Gönderildi, Kazanıldı, Kapandı.
   Panelde durum değişince burada hemen görünür.
 - **Boşsa:** "Henüz teklif talebiniz yok."
-- Veritabanı modunda teklifler sunucudan okunur.
+- Veritabanı modunda teklifler sunucudan okunur; panelin iç notu ve atanan
+  temsilci sunucudan da gelmez.
 
 ### Siparişlerim ve sipariş detayı
 
@@ -1406,7 +1407,8 @@ gelir; gelene kadar "…" yazar.
   canlıda ayrıca günlük zamanlanmış bir iş yapmalıdır.
 - **Nerede tutulur:** Veritabanı modunda siparişler ve iade talepleri
   sunucudadır; üye başka cihazda giriş yapınca da görür. Demo
-  modunda tarayıcıdadır.
+  modunda tarayıcıdadır. Siparişin ve iade talebinin panelde yazılan iç
+  notu Hesabım'a gelmez (sunucudan da).
 
 ### Favorilerim
 

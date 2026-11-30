@@ -1,6 +1,6 @@
 import { addMonthsToDate } from "@zenweld/utils";
 import { turkeyYear } from "./orders";
-import type { PaymentPreference, ServiceReason } from "./types";
+import type { PaymentPreference, Quote, ServiceReason } from "./types";
 
 /**
  * FORM KURALLARI (site ve sunucu; Asama 5.3)
@@ -97,4 +97,16 @@ export function dealerApplicationFields(v: Record<string, string | undefined>) {
     phone: v.phone || undefined,
     message: v.message || undefined,
   };
+}
+
+/* ------------------------------ Hesabim › Tekliflerim ------------------------------ */
+
+/** Musterinin gordugu teklif: ic not ve atanan temsilci yok. */
+export type MemberQuote = Omit<Quote, "adminNote" | "assignedTo">;
+
+export function memberQuote(q: Quote): MemberQuote {
+  const view: Quote = { ...q };
+  delete view.adminNote;
+  delete view.assignedTo;
+  return view;
 }

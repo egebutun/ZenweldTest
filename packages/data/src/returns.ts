@@ -52,3 +52,22 @@ export function canRequestReturn(order: Order, requests: ReturnRequest[], now: D
   if (own.some((r) => OPEN_STATUSES.includes(r.status))) return false;
   return returnableQuantities(order, own).some((q) => q > 0);
 }
+
+/* ------------------------------ Hesabim › Siparislerim ------------------------------ */
+
+/** Musterinin gordugu siparis: ic not yok. */
+export type MemberOrder = Omit<Order, "adminNote">;
+/** Musterinin gordugu iade talebi: ic not yok. */
+export type MemberReturnRequest = Omit<ReturnRequest, "adminNote">;
+
+export function memberOrder(o: Order): MemberOrder {
+  const view: Order = { ...o };
+  delete view.adminNote;
+  return view;
+}
+
+export function memberReturnRequest(r: ReturnRequest): MemberReturnRequest {
+  const view: ReturnRequest = { ...r };
+  delete view.adminNote;
+  return view;
+}
