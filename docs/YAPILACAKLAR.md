@@ -6,6 +6,9 @@ silinir; yapılanın nasıl çalıştığı ilgili belgededir (site
 [ADMIN-KULLANIM.md](ADMIN-KULLANIM.md), kurallar
 [IS-KURALLARI.md](IS-KURALLARI.md), veri [VERITABANI.md](VERITABANI.md),
 sunucu [SUNUCU.md](SUNUCU.md), nedenler [KARARLAR.md](KARARLAR.md)).
+SEO ve hız işlerinde yapılanın tam kaydı (tarihi, sonucu, ölçümleri)
+[SEO.md](SEO.md)'dedir; buradaki SEO ve hız maddeleri aynı zamanda
+SEO.md'de de yazılıdır.
 
 Nasıl okunur: önce [1](#1-canlıya-giden-yol)'deki tablo (canlıya çıkmak
 için kalan her şey ve kimi beklediği). Ayrıntılar konu konu aşağıdadır.

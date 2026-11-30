@@ -762,7 +762,8 @@ nasıl kullanılır", "… ayarları", sac kalınlığına göre kaynak); video 
 
 ## 14. Ürün gamı fırsatları
 
-Aranan ama sitede ürünü ya da kategorisi olmayanlar (satış kararı):
+Aranan ama sitede ürünü ya da kategorisi olmayanlar (satış kararı,
+sahibinde; C3):
 
 | Ürün | Aylık arama | Kanıt | Sitede nereye girer |
 |---|---|---|---|
@@ -958,10 +959,10 @@ içeriğe rağmen geride kalır.
 - [x] Temiz adresler; kategori adresi menüyü izliyor, ürün adresi kısa
       (`/urun/ultimate-405-thp`).
 - [x] Panelde linki değişen kaydın eski adresi sunucuda 301 ile yeni
-      adrese gider (veritabanı modu; KARARLAR K-120, 19 Kasım 2026).
+      adrese gider (veritabanı modu; B1; KARARLAR K-120, 19 Kasım 2026).
 - [x] `zenweld.com`'un 85 eski adresi yeni adreslere 301
-      ([15. bölüm](#15-eski-sitenin-adresleri-yönlendirme-listesi); K-121,
-      19 Kasım 2026). Site `zenweld.com`'a geçince kendiliğinden çalışır.
+      ([15. bölüm](#15-eski-sitenin-adresleri-yönlendirme-listesi); B2;
+      K-121, 19 Kasım 2026). Site `zenweld.com`'a geçince kendiliğinden çalışır.
 - [ ] Tek adres: `www.zenweld.com` ile `zenweld.com`'dan biri diğerine,
       `http` de `https`'e 301 ile yönlenmeli. **Sunucu ayarı**
 - [x] Uzun listelerin sayfalanması: kategori 24, blog, haber, etkinlik 12;

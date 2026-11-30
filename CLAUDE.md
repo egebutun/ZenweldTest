@@ -39,8 +39,22 @@ ilgili belge **aynı commit'te** güncellenir:
 | Sahibin verdiği yeni karar | `docs/KARARLAR.md` (yeni K numarasıyla, tarihsiz, kısa maddeler) |
 | Doğrulanabilir yeni davranış | `docs/KABUL-KONTROL-LISTESI.md` |
 | Stok dosyası biçimi | `docs/STOK.md` |
-| SEO: anahtar kelimeler, sayfa metni önerileri, SEO yol haritası, eski site yönlendirmeleri | `docs/SEO.md` (yönetici özeti PDF'i: `docs/seo/analiz-…/05-Yonetici-ozeti/`) |
+| SEO: anahtar kelimeler, sayfa metni önerileri, SEO yol haritası, eski site yönlendirmeleri, yapılan SEO ve hız işlerinin kaydı | `docs/SEO.md` (yönetici özeti PDF'i: `docs/seo/analiz-…/05-Yonetici-ozeti/`) |
 | Sonraya kalan iş | `docs/YAPILACAKLAR.md` |
+
+- **SEO ve hız işleri, iki dosya (sahibinin kuralı; atlanmaz):**
+  - `docs/SEO.md` **tam kayıttır**, yapılan iş oradan silinmez. Her iş
+    tarihi, ne yapıldığı, sonucu (ölçüm varsa öncesi → sonrası) ve
+    sahibinin kararıyla yazılır: yol haritasında (16) işaretlenir, hız
+    işi 18. bölümde kendi maddesine işlenir. Bulgular, denemeler ("denendi,
+    açılmadı") ve sonraya kalanlar da yazılır.
+  - `docs/YAPILACAKLAR.md`'de yalnızca **sıradaki** işler durur; iş
+    yapılınca oradan silinir. Madde numaraları SEO.md'dekiyle aynıdır.
+  - Yeni bir SEO ya da hız işi, bulgusu ya da kararı aynı commit'te iki
+    dosyaya birden yazılır: YAPILACAKLAR'a sıradaki iş, SEO.md'ye kayıt.
+  - Ölçüt: sahibi yalnızca SEO.md'ye bakarak neyin yapılıp neyin kaldığını
+    eksiksiz görebilmeli. Her SEO ya da hız commit'inden önce bu kontrol
+    edilir.
 | Kurulum, komutlar, demo hesaplar | `README.md` |
 
 - Belgeler hafızadan değil, **koda bakılarak** yazılır.
