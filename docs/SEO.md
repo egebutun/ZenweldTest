@@ -1338,7 +1338,9 @@ numaraları değişmez; koddaki ve testlerdeki notlar bu numaralara bağlıdır
   yapılır.
 - Bağlantıların sayfaları yalnızca ziyaretçi niyet edince önceden
   indirilir (madde 9, 27 Kasım 2026).
-- Gövde yazı tipi Inter (madde 10, 30 Kasım 2026).
+- Gövde yazı tipi Inter (madde 10, 30 Kasım 2026). Inter'in anasayfadaki
+  bedelinin azaltılması tanıtım alanının yeni tasarımıyla birlikte (tur 2;
+  30 Kasım 2026).
 - Renk kontrastı tasarımla birlikte ele alınır (madde 20, 30 Kasım 2026).
 
 ### Hedef
@@ -1652,10 +1654,11 @@ Kalın: 90 altı.
         ile yeniden diziliyor). Sayfa açıldıktan sonraki 5 saniyede fark
         yok. Diğer sayfalarda en büyük içerik ve kilitlenme değişmedi
         (fark ölçümün oynaklığı içinde).
-      - **Bekliyor:** anasayfadaki bu bedeli azaltma yolları (Inter'in
-        sayfa açılırken gelmezse o sayfada yedekle kalması:
-        `font-display: optional`; ya da önceden yüklenmesi) tanıtım
-        alanının yeni tasarımıyla birlikte (tur 2) denenip ölçülür.
+      - **Bekliyor (sahibinin kararıyla yeni tasarımla, 30 Kasım 2026):**
+        anasayfadaki bu bedeli azaltma yolları (Inter'in sayfa açılırken
+        gelmezse o sayfada yedekle kalması: `font-display: optional`; ya
+        da önceden yüklenmesi) tanıtım alanının yeni tasarımıyla birlikte
+        (tur 2) denenip ölçülür.
 11. **Bütün sayfa türlerinin Lighthouse denetimi.** Yapıldı (betik ve ilk
     denetim, 25 Kasım 2026): `scripts/lighthouse-denetimi.mjs`, sonuçları
     yukarıda. Her ölçüm turunda tekrarlanır; bulgular bu listeye eklenir

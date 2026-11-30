@@ -567,7 +567,8 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
   çalışması denenir. [Kod]
 - **8 · Force sayfası** (telefonda 3,9 sn): büyük görselin boyutu ve
   önceliği; sayfanın tasarımı ve görselleri de değişebilir. [Kod]
-- **10 · Yazı tipinin anasayfadaki bedeli:** Inter'e geçince anasayfada
+- **10 · Yazı tipinin anasayfadaki bedeli** (sahibinin kararıyla yeni
+  tasarımla birlikte): Inter'e geçince anasayfada
   en büyük içerik ~0,3 sn geç, açılıştaki kilitlenme 0,3–0,6 sn fazla
   (yazı tipi gelince yazılar yeniden diziliyor; telefon, demo modu,
   30 Kasım 2026). Denenecek: Inter sayfa açılırken gelmezse o sayfada

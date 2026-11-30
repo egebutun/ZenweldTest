@@ -130,14 +130,55 @@ test("bölüm sırası, kategori kartları, Force ve Jasic şeritleri", async ({
 });
 
 test("bayi haritası yakınlaşırken sayfadan çıkılınca hata vermez", async ({ page, problems }) => {
+  // Leaflet yakinlasirken haritaya leaflet-zoom-anim ekler; yakinlasmayi CSS
+  // gecisi bitince ya da 250 ms sonra bir zamanlayiciyla bitirir. Harita o
+  // arada kaldirildiysa zamanlayicinin adimi hata vermemeli (DealerMap'in
+  // temizligi). Eskiden test acilistaki 250 ms'lik yakinlasmayi yakalamaya
+  // calisiyordu; tarayici o sirada mesgulse kaciriyor, ara sira zaman asimina
+  // dusuyordu. Simdi: sayfa acildiktan sonra (+) ile yakinlasilir; gecis ve
+  // zamanlayici yalnizca bu testte 2 sn'ye uzatilir; yakinlasma surerken
+  // Force'a gecilir (harita kaldirilir) ve zamanlayicinin adiminin hatasiz
+  // calistigi beklenir.
+  type Olcum = { zoomingWhenRemoved?: boolean; leafletStepRan?: boolean };
   for (let i = 0; i < 3; i++) {
     await page.goto("/");
-    // Harita acilinca bayileri cercevelemek icin yakinlasir; Leaflet bu sirada leaflet-zoom-anim ekler.
-    await page.locator(".leaflet-zoom-anim").waitFor({ state: "attached" });
+    // Isaretler cizildi (isaretin kutusu 0x0, gorunen kisim icindeki cizim).
+    await expect(page.locator(".leaflet-marker-icon")).not.toHaveCount(0);
+    const pane = page.locator(".leaflet-map-pane").first();
+    // Acilistaki cerceveleme yakinlasmasi bitsin.
+    await expect(pane).not.toHaveClass(/leaflet-zoom-anim/);
+    await page.addStyleTag({ content: ".leaflet-zoom-anim .leaflet-zoom-animated { transition-duration: 2s !important; }" });
+    await page.evaluate(() => {
+      const w = window as unknown as Olcum;
+      const pane = document.querySelector(".leaflet-map-pane")!;
+      const original = window.setTimeout;
+      // Leaflet'in yakinlasmayi bitiren 250 ms'lik zamanlayicisi 2 sn olur.
+      window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => {
+        if (ms === 250 && typeof fn === "function" && pane.classList.contains("leaflet-zoom-anim")) {
+          window.setTimeout = original;
+          return original(() => {
+            try {
+              fn();
+            } finally {
+              w.leafletStepRan = true;
+            }
+          }, 2000);
+        }
+        return original(fn, ms, ...args);
+      }) as typeof window.setTimeout;
+      // Harita sayfadan kaldirildigi an yakinlasma suruyor muydu?
+      new MutationObserver((_, obs) => {
+        if (pane.isConnected) return;
+        obs.disconnect();
+        w.zoomingWhenRemoved = pane.classList.contains("leaflet-zoom-anim");
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await page.locator(".leaflet-control-zoom-in").first().click();
+    await expect(pane).toHaveClass(/leaflet-zoom-anim/);
     await page.locator("header nav").getByRole("link", { name: "FORCE" }).click();
     await expect(page).toHaveURL(/\/force$/);
-    // Leaflet yakinlasmayi 250 ms sonra bitirmeye calisir; harita kaldirildiysa hata vermemeli.
-    await page.waitForTimeout(400);
+    await page.waitForFunction(() => (window as unknown as Olcum).leafletStepRan === true);
+    expect(await page.evaluate(() => (window as unknown as Olcum).zoomingWhenRemoved)).toBe(true);
   }
   expect(problems).toEqual([]);
 });
