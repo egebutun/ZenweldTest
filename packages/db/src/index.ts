@@ -19,6 +19,7 @@ export * from "./admin-requests";
 export * from "./admin-catalog";
 export * from "./admin-network";
 export * from "./admin-service";
+export * from "./serials";
 export * from "./admin-stock";
 export * from "./admin-settings";
 export * from "./email-log";

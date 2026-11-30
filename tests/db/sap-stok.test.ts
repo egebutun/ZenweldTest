@@ -27,7 +27,8 @@ const db = drizzle(pool, { schema });
 
 // Bastan bos ve numaralar 1'den (diger testlerin geri alinan yazmalari numara tuketir);
 // sonda bos (diger testler bos tabloya yukler).
-const empty = () => pool.query("TRUNCATE warehouse_stock, sap_sync_runs RESTART IDENTITY");
+// machine_serials de sap_sync_runs'a bagli oldugu icin birlikte bosaltilir (testlerde zaten bostur).
+const empty = () => pool.query("TRUNCATE warehouse_stock, machine_serials, sap_sync_runs RESTART IDENTITY");
 beforeEach(empty);
 afterEach(empty);
 afterAll(() => pool.end());

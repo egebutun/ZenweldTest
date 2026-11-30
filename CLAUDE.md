@@ -122,12 +122,13 @@ ilgili belge **aynı commit'te** güncellenir:
   - `npm run yonetici:olustur`: veritabanında yönetici hesabı açar ya da
     yöneticinin şifresini değiştirir (şifre ekranda görünmez).
   - `npm run site:yenile` / `npm run sap:stok` / `npm run sap:siparis` /
-    `npm run posta:oku`: çalışan siteyi beklemeden yeniler / SAP depo
-    stoğunu bir kez okutur / sıradaki siparişleri SAP'a gönderir / posta
+    `npm run sap:seri` / `npm run posta:oku`: çalışan siteyi beklemeden
+    yeniler / SAP depo stoğunu bir kez okutur / sıradaki siparişleri SAP'a
+    gönderir / SAP'taki makine seri numaralarını bir kez okutur / posta
     kutusunu okutur (`REVALIDATE_SECRET` / `CRON_SECRET`).
 - **Testler:** `tests/unit`, `docs/IS-KURALLARI.md`'deki kuralları ve
   örnekleri dener; `tests/e2e` sitenin ve panelin tarayıcıda çalıştığını
-  dener (sayfa taraması, ödeme, seçenekler, filtreler, teklif, belgeler, garanti, servis talebi, hesap, iade, depo stoğu, kupon, ekran genişlikleri, form kayıtları, teknik servis). Bir kural ya da
+  dener (sayfa taraması, ödeme, seçenekler, filtreler, teklif, belgeler, garanti, servis talebi, hesap, iade, depo stoğu, kupon, ekran genişlikleri, form kayıtları, teknik servis, seri numaraları). Bir kural ya da
   ekran değişince ilgili test de aynı commit'te güncellenir.
 - **Doğrulama:** Her değişiklikten sonra typecheck, lint, test ve build
   çalıştırılır; davranış değiştiyse tarayıcı testleri de. Veritabanından

@@ -44,6 +44,8 @@ export const dealers = pgTable(
       .references(() => retailers.id, { onDelete: "set null" }),
     /** Force bayisi: yalnizca Force sayfasindaki haritada (K-115) */
     forceDealer: boolean("force_dealer").notNull().default(false),
+    /** Vergi kimlik no: SAP satis kaydinin alicisi ve fatura saticisi bununla eslesir (K-132) */
+    taxNumber: text("tax_number"),
     active: boolean("active").notNull().default(true),
     ...timestamps(),
   },

@@ -162,6 +162,13 @@
       "when": 1796073834656,
       "tag": "0022_teknik-servis-hesaplari",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796078748278,
+      "tag": "0023_seri-numaralari",
+      "breakpoints": true
     }
   ]
 }

@@ -239,6 +239,7 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     workingHours: d.workingHours,
     retailerId: d.retailerId,
     forceDealer: d.forceDealer,
+    taxNumber: d.taxNumber,
     active: d.active,
   }));
   const stockImports = data.stockImports.map((i) => ({
@@ -312,6 +313,26 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
   const serviceTechnicians = data.serviceTechnicians
     .filter((t) => !t.dealerId || dealerOf(t.dealerId))
     .map((t) => ({ id: t.id, dealerId: dealerOf(t.dealerId), name: t.name, active: t.active }));
+  // Satilmis makinelerin seri numaralari (KARARLAR K-132).
+  const machineSerials = data.machineSerials.map((m) => ({
+    id: m.id,
+    serialNumber: m.serialNumber,
+    sapItemCode: m.sapItemCode,
+    itemName: m.itemName,
+    productId: productOf(m.productId),
+    variantId: m.variantId,
+    soldAt: m.soldAt,
+    sapDocNo: m.sapDocNo,
+    buyerName: m.buyerName,
+    buyerTaxNumber: m.buyerTaxNumber,
+    buyerKind: m.buyerKind,
+    buyerKindManual: m.buyerKindManual ?? false,
+    dealerId: dealerOf(m.dealerId),
+    orderCode: m.orderCode,
+    source: m.source,
+    createdAt: required(m.createdAt),
+    updatedAt: required(m.updatedAt ?? m.createdAt),
+  }));
   const addresses = data.addresses.map((a) => ({
     id: a.id,
     userId: a.userId,
@@ -741,6 +762,7 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     entry(s.addresses, addresses),
     entry(s.serviceAccounts, serviceAccounts),
     entry(s.serviceTechnicians, serviceTechnicians),
+    entry(s.machineSerials, machineSerials),
     entry(s.paymentPos, paymentPos),
     entry(s.bankAccounts, bankAccounts),
     entry(s.carriers, carriers),

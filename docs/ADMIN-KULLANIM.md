@@ -56,7 +56,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 25. [Siteden panele gelenler](#25-siteden-panele-gelenler) (Bayilik Başvuruları, Mesajlar, E-posta dahil)
 26. [Bütün panel adresleri](#26-bütün-panel-adresleri)
 27. [Bilinen durumlar](#27-bilinen-durumlar)
-28. [Teknik Servis](#28-teknik-servis) (Servis Hesapları)
+28. [Teknik Servis](#28-teknik-servis) (Seri Numaraları, Servis Hesapları)
 
 ---
 
@@ -112,7 +112,8 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
     - **Müşteriler ve Servis:** Üyeler
       ([Veritabanı modunda Üyeler](#veritabanı-modunda-üyeler)) ve
       **E-posta** ([25](#e-posta-yonetime-posta)).
-    - **Teknik Servis:** Servis Hesapları ([28](#28-teknik-servis)).
+    - **Teknik Servis:** Seri Numaraları ve Servis Hesapları
+      ([28](#28-teknik-servis)).
     - **İçerik:** Anasayfa Tanıtım ([24](#anasayfa-tanıtım)), Videolar
       ([24](#videolar)), Haberler,
       Etkinlikler, Blog, Hakkımızda, Sık Sorulan Sorular, Belgeler, Yasal
@@ -156,7 +157,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 | Ürünler | Ürünler · Kategoriler · Seçenek Tanımları · Stok Matrisi · Yorumlar |
 | Bayi ve Satış Ağı | Bayiler · Bayilik Başvuruları · Online Satıcılar · Satış Temsilcileri |
 | Müşteriler ve Servis | Üyeler · Garantiler · Mesajlar · E-posta |
-| Teknik Servis | Servis Talepleri · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
+| Teknik Servis | Servis Talepleri · Seri Numaraları · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
 | İçerik | Anasayfa Tanıtım · Videolar · Haberler · Etkinlikler · Blog · Hakkımızda · Sık Sorulan Sorular · Belgeler · Yasal Metinler · Sayfa SEO |
 | Ayarlar | Görünüm · İşlem Kaydı (yalnızca veritabanı modunda kayıt tutar) |
 
@@ -1701,7 +1702,8 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
   işaretliyse kırmızı "Force"), **Düzenle**, Sil.
 - Pasif bayi soluk görünür; sitede görünmez.
 - **Sil:** "<ad> silinsin mi?" Bayinin stok satırları, stok yükleme geçmişi
-  ve kod eşleştirmeleri de silinir.
+  ve kod eşleştirmeleri de silinir. Bayiye satılmış makinelerin seri
+  numaraları kalır; yalnızca bayi bağı boşalır.
   - Bayinin teknik servis hesabı varsa onay metnine "Bu servisin <N> teknik
     servis hesabı ve teknisyenleri de silinir." eklenir; hesaplar ve
     teknisyenler bayiyle birlikte silinir ([28](#28-teknik-servis)).
@@ -1718,6 +1720,11 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
   e-postaları bu adrese gönderilir." İsteğe bağlı; yanlış adres
   kaydedilmez: "E-posta adresi geçersiz görünüyor." Küçük harfle saklanır
   ([16](#16-servis-talepleri), KARARLAR K-117).
+- **Vergi Kimlik No (VKN):** "Sitede gösterilmez. Seri numarası
+  kayıtlarındaki alıcı bu numarayla bayiyle eşleşir. 10 hane (şahıs
+  firmasında 11)." İsteğe bağlı; 10 ya da 11 rakam olmayan numara
+  kaydedilmez ([28 › Seri Numaraları](#seri-numaraları-yonetimseri-numaralari),
+  KARARLAR K-132).
 - **Enlem (lat)** ("Google Maps'ten kopyalayabilirsiniz") ve **Boylam
   (lng).** Google Maps'te konuma sağ tıklayınca koordinat kopyalanır. Yeni
   kayıtta 39.1 / 35.6 (Türkiye'nin ortası) gelir.
@@ -1744,6 +1751,8 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
   - "Bayi türünü seçin: Yetkili Bayi, Yetkili Servis ya da ikisi."
   - "Bu online mağaza başka bir bayiye bağlı. Bir online mağaza yalnızca bir
     bayiye bağlanabilir."
+  - "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11 haneli)
+    olmalıdır."
 
 ---
 
@@ -2858,6 +2867,7 @@ sayfayı yenileyin."); her değişiklik işlem kaydına yazılır.
 | `/yonetim/uyeler` | Üyeler |
 | `/yonetim/servis-talepleri` | Servis Talepleri |
 | `/yonetim/garantiler` | Garantiler |
+| `/yonetim/seri-numaralari?ara=…&durum=…&sayfa=…` | Teknik Servis › Seri Numaraları |
 | `/yonetim/servis-hesaplari` | Teknik Servis › Servis Hesapları |
 | `/yonetim/mesajlar` | Mesajlar |
 | `/yonetim/e-posta?tur=<tür>[&sekme=adresler]` | E-posta (Yazışmalar / Adresler) |
@@ -2910,10 +2920,105 @@ Bugünkü panelde bilinen, karar bekleyen ya da sonraya bırakılmış durumlar:
 Teknik servis modülünün paneldeki bölümü (KARARLAR K-131). Modülün özeti,
 aşamaları ve kalan işler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Menüdeki
 Teknik Servis grubunda bugün **Servis Talepleri**
-([16](#16-servis-talepleri)) ve **Servis Hesapları** vardır; Fatura
-Kontrol, seri numaraları, fiyat listeleri ve analiz sonraki aşamalarda
+([16](#16-servis-talepleri)), **Seri Numaraları** ve **Servis Hesapları**
+vardır; Fatura Kontrol, fiyat listeleri ve analiz sonraki aşamalarda
 eklenir. Analizi yalnızca Zenweld görür ve bu grubun altında olacaktır
 (K-135).
+
+### Seri Numaraları (`/yonetim/seri-numaralari`)
+
+Açıklama: "<N> seri numarası · <N> eşleşmeyen".
+
+Satılmış makinelerin seri numarası, Zenweld'den çıkış tarihi ve alıcısı
+(KARARLAR K-132). Kayıtlar SAP satış kayıtlarından okunur; SAP bağlanana
+kadar dosyayla ya da elle eklenir. Kurallar:
+[IS-KURALLARI.md › Makine seri numaraları](IS-KURALLARI.md#29-makine-seri-numaraları).
+Liste bugün yalnızca burada görünür; garanti kaydı ve Fatura Kontrol
+sonraki adımlarda bu listeyi kullanacak.
+
+- Üstteki not: dosyanın başlığı
+  (`seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`; yalnızca seri ve kod
+  zorunlu) ve "Dosya kayıt silmez: yeni seri numarası eklenir, var olan
+  güncellenir."
+  - Veritabanı modunda ayrıca son SAP okuması yazar: "Son SAP okuması:
+    <tarih-saat>, <N> satır." ya da "… başarısız (<hata>)."
+- **Eşleşmeleri yenile:** bütün kayıtlarda eksik ürün ve alıcı
+  eşleşmelerini tamamlar (yeni eklenen ürün, Bayiler'e sonradan girilen
+  VKN). Sonuç: "<N> kaydın eşleşmesi tamamlandı." ya da "Tamamlanacak yeni
+  eşleşme yok." Elle belirlenen alıcı türü değişmez.
+- **Dosya yükle:** CSV dosyası seçilir. Sonuç: "Dosya okundu: <N> yeni,
+  <N> güncellendi, <N> değişmedi." Dosyada tek bir bozuk satır varsa hiçbir
+  kayıt yazılmaz ve neden yazar (ör. "ZW-1: tarih okunamadı
+  (31.02.2026).", "Dosyanın ilk satırı başlık olmalı: …", "Dosyada hiç seri
+  numarası yok.").
+- **Seri no ekle** düğmesi.
+- **Arama:** "Seri no, ürün kodu, alıcı veya VKN ara…" (seri numarası,
+  kalem kodu ve adı, alıcının adı ve vergi numarası, belge numarası).
+- **Durum süzgeci:** Tüm kayıtlar / Eşleşmeyen / Bayiye satılan / Son
+  kullanıcıya satılan. Arama, durum ve sayfa adres çubuğunda durur; sayfa
+  başına 50 kayıt, yeniden eskiye ([2](#2-ortak-davranışlar)).
+- **Tablo:**
+  - Seri No.
+  - Ürün: sitedeki ürünün adı, altında SAP kalem kodu. Ürün bulunamadıysa
+    **Ürün eşleşmedi** ve SAP'taki kalem adı.
+  - Çıkış: Zenweld'den çıkış tarihi.
+  - Alıcı: tür (**Bayi**, **Son kullanıcı**, **Belirsiz**) ve ad (bayi
+    Bayiler'de kayıtlıysa oradaki adı); altında VKN, site sipariş numarası
+    ve tür elle belirlendiyse "elle belirlendi".
+  - Belge / Kaynak: SAP belge numarası; altında **SAP** ya da **Panel**.
+  - Düzenle; yalnızca panelden eklenen kayıtta Sil ("<seri no> seri
+    numarası silinsin mi?"). SAP'tan gelen kayıt silinemez.
+- Boşsa: "Henüz seri numarası yok." Arama sonuç vermezse: "Aramanıza uygun
+  kayıt yok."
+
+**Yeni Seri Numarası / Seri Numarasını Düzenle penceresi:**
+
+- **Seri numarası** (zorunlu): kırpılıp büyük harfe çevrilir.
+- **Ürün** (zorunlu): Ekipmanlar bölümündeki ürünler, ada göre.
+- **Çıkış tarihi** ("Zenweld'den çıkış (belge tarihi)") ve **Belge no.**
+- **Alıcı türü** (zorunlu): Bayi / Son kullanıcı / Belirsiz. "Son
+  kullanıcı: Zenweld'in doğrudan sattığı makine".
+- **Bayi** (yalnızca tür Bayi ise): Bayiler'deki kayıtlar ("<ad> — <ilçe>
+  / <il>"); "Bayiler'de kayıtlı değilse boş bırakın".
+- **Alıcı adı**, **Alıcı VKN / T.C.**
+- **Site sipariş no:** "Sitede satıldıysa (SIP-…)".
+- **SAP'tan gelen kayıtta** pencerenin başında "Bu kayıt SAP'tan geldi:
+  tarih, belge ve alıcı bilgileri SAP'ta değişir. Burada yalnızca ürün
+  eşleşmesi ve alıcı türü belirlenir." yazar; seri numarası, tarih, belge,
+  alıcı adı, VKN ve sipariş numarası alanları kapalıdır.
+  - Ürünü SAP kalem kodundan bulunmuş kayıtta Ürün alanı da kapalıdır;
+    altında "SAP kalem kodundan bulundu; değiştirilemez" yazar. Ürün
+    yalnızca "Ürün eşleşmedi" yazan kayıtta seçilir.
+- Hatalar:
+  - "Seri numarasını yazın."
+  - "Bu seri numarası zaten kayıtlı."
+  - "Ürünü seçin."
+  - "Geçerli bir tarih girin."
+  - "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11 haneli)
+    olmalıdır."
+
+**Eşleşmeyen kayıt nasıl düzeltilir:** Durum süzgecinden **Eşleşmeyen**
+seçilir. "Ürün eşleşmedi" yazan kayıtta Düzenle'den ürün seçilir; alıcısı
+"Belirsiz" olan kayıtta alıcı türü seçilir (bayiyse bayisi). Alıcı bir
+bayiyse kalıcı çözüm bayinin VKN'sini [Bayiler](#12-bayiler)'e yazıp
+**Eşleşmeleri yenile**'ye basmaktır: o bayinin sonraki satışları da
+kendiliğinden eşleşir.
+
+**Veritabanı modunda:**
+
+- Ekran veritabanından okur ve yazar (`/api/yonetim/teknik-servis`);
+  kurallar sunucuda yeniden denetlenir, her değişiklik İşlem Kaydı'na
+  düşer (kayıt türü "Seri numarası"; dosya yükleme ve Eşleşmeleri yenile
+  birer satır).
+- Kayıtlar zamanlanmış SAP okumasıyla da gelir
+  ([SUNUCU.md › SAP seri numarası okuma](SUNUCU.md#sap-seri-numarası-okuma));
+  son okumanın zamanı ve sonucu ekranın başında yazar. **Bu satır yalnızca
+  veritabanı modunda görünür** (demo modunda zamanlanmış okuma yoktur).
+- Aynı kaydı iki yönetici düzenlerse sonra kaydeden uyarı alır.
+
+**Demo notu:** Demo modunda kayıtlar tarayıcıda durur; örnek 65 seri
+numarası gelir (3'ü eşleşmeyen). Yüklenen dosya ve elle eklenen kayıt
+yalnızca o tarayıcıda kalır.
 
 ### Servis Hesapları (`/yonetim/servis-hesaplari`)
 

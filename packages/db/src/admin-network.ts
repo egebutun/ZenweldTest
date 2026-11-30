@@ -127,6 +127,7 @@ const DEALER_FIELDS = [
   "workingHours",
   "retailerId",
   "forceDealer",
+  "taxNumber",
   "active",
 ] as const satisfies readonly (keyof Dealer)[];
 
@@ -164,6 +165,7 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
     workingHours: text(input.workingHours, 200),
     retailerId: text(input.retailerId, 100) || undefined,
     forceDealer: input.forceDealer,
+    taxNumber: text(input.taxNumber, 20).replace(/\s+/g, "") || undefined,
     active: input.active,
   };
   const problem = dealerDraftError(draft);
@@ -198,7 +200,14 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
     : Object.fromEntries(DEALER_FIELDS.map((key) => [key, after[key] ?? null]));
   if (row && !Object.keys(changes).length) return { ...unchanged(row), id };
 
-  const columns = { ...draft, whatsapp: draft.whatsapp ?? null, email: draft.email ?? null, retailerId: draft.retailerId ?? null, updatedAt: at };
+  const columns = {
+    ...draft,
+    whatsapp: draft.whatsapp ?? null,
+    email: draft.email ?? null,
+    retailerId: draft.retailerId ?? null,
+    taxNumber: draft.taxNumber ?? null,
+    updatedAt: at,
+  };
   if (row) await db.update(s.dealers).set(columns).where(eq(s.dealers.id, id));
   else await db.insert(s.dealers).values({ id, ...columns, createdAt: at });
   await writeAudit(db, actor, { action: row ? "update" : "create", entityType: "dealers", entityId: id, entityLabel: draft.name, changes }, at);

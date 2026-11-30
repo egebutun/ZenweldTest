@@ -1,4 +1,6 @@
+import { isUnmatchedSerial } from "@zenweld/data";
 import type {
+  MachineSerial,
   Order,
   OrderStatus,
   ProductReview,
@@ -22,6 +24,9 @@ import type {
   ReturnListPage,
   ReviewListFilter,
   ReviewListPage,
+  SerialListFilter,
+  SerialListPage,
+  SerialListState,
   ServiceListPage,
   WarrantyListFilter,
   WarrantyListPage,
@@ -223,4 +228,25 @@ export function dealerApplicationListPage(applications: DealerApplicationRecord[
     all: applications.length,
     newCount: applications.filter((a) => a.status === "new").length,
   };
+}
+
+/* ------------------------------ Seri numaralari ------------------------------ */
+
+const SERIAL_STATES: SerialListState[] = ["unmatched", "dealer", "customer", "unknown"];
+
+export function serialListFilter(get: ParamReader): SerialListFilter {
+  const state = get("durum") as SerialListState | undefined;
+  return { q: get("ara"), state: state && SERIAL_STATES.includes(state) ? state : undefined, page: pageParam(get) };
+}
+
+/** Demo modu: suzgece uyan seri numaralari, yeniden eskiye (sunucuyla ayni sira ve arama alanlari). */
+export function serialListPage(serials: MachineSerial[], filter: SerialListFilter): SerialListPage {
+  const matching = [...serials]
+    .sort((a, b) => byNewest(a.createdAt, b.createdAt) || b.serialNumber.localeCompare(a.serialNumber))
+    .filter(
+      (m) =>
+        (!filter.state || (filter.state === "unmatched" ? isUnmatchedSerial(m) : m.buyerKind === filter.state)) &&
+        searchMatches(filter.q ?? "", [m.serialNumber, m.sapItemCode, m.itemName, m.buyerName, m.buyerTaxNumber, m.sapDocNo]),
+    );
+  return { ...pageOf(matching, filter.page), all: serials.length, unmatched: serials.filter(isUnmatchedSerial).length };
 }

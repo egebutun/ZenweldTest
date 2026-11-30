@@ -2,18 +2,32 @@
 
 import { demoHash, passwordProblem } from "@zenweld/auth";
 import {
+  SERIAL_ERRORS,
+  SERIAL_FILE_MAX_CHARS,
   SERVICE_ACCOUNT_ERRORS,
+  normalizeSerial,
   normalizeUsername,
+  parseSerialCsv,
+  readSapSerials,
+  serialFormError,
+  serialFromForm,
+  serialProductLock,
   serviceAccountDraftError,
   technicianDraftError,
+  type MachineSerial,
+  type SerialForm,
   type ServiceAccount,
   type ServiceAccountDraft,
   type ServiceTechnician,
 } from "@zenweld/data";
 import {
+  deleteMachineSerial,
   deleteServiceAccount,
   deleteServiceTechnician,
   getSnapshot,
+  importMachineSerials,
+  rematchMachineSerials,
+  saveMachineSerial,
   saveServiceAccount,
   saveServiceTechnician,
   uid,
@@ -21,6 +35,11 @@ import {
 import { localAnswer, recordRef, usePanelCall, type PanelAnswer } from "./admin-panel";
 
 export type { PanelAnswer };
+
+/** Dosya yuklemenin ve "eslesmeleri yenile"nin sonucu. */
+export type SerialImportAnswer =
+  | { ok: true; added?: number; updated?: number; unchanged?: number }
+  | { ok: false; error: string };
 
 /** Hesap formu: sifre yeni hesapta zorunlu; duzenlemede bos birakilirsa degismez. */
 export type ServiceAccountForm = ServiceAccountDraft & { password: string };
@@ -92,5 +111,48 @@ export function useServiceAdminActions() {
     },
     deleteTechnician: (t: ServiceTechnician): Promise<PanelAnswer> =>
       server ? call("teknisyen-sil", technician(t)) : localAnswer(deleteServiceTechnician(t.id)),
+
+    /* ---------------- Seri numaralari (KARARLAR K-132) ---------------- */
+
+    /** Elle ekleme (stored yok) ya da duzeltme. SAP'tan gelen kayitta yalnizca urun ve alici turu degisir. */
+    saveSerial: (form: SerialForm, stored?: MachineSerial): Promise<PanelAnswer> => {
+      if (server) return call("seri", stored ? { ...form, ...recordRef("machine_serials", stored) } : { ...form }, "machine_serials");
+      const db = getSnapshot();
+      const serialNumber = normalizeSerial(form.serialNumber);
+      // Kodu sitede bir urunle eslesen SAP kaydinda urun koddan gelir.
+      const productId = serialProductLock(stored, db.products) ?? form.productId;
+      form = { ...form, productId };
+      const product = db.products.find((p) => p.id === productId);
+      const problem = serialFormError(form, {
+        serialTaken: db.machineSerials.some((m) => m.serialNumber === serialNumber && m.id !== stored?.id),
+        productExists: Boolean(product),
+        dealerExists: db.dealers.some((d) => d.id === form.dealerId),
+      });
+      if (problem || !product) return problemAnswer(problem ?? SERIAL_ERRORS.productRequired);
+      const record = serialFromForm(form, product, stored, new Date().toISOString(), () => uid("ms"));
+      return localAnswer(saveMachineSerial(record), record.id);
+    },
+    deleteSerial: (m: MachineSerial): Promise<PanelAnswer> => {
+      if (server) return call("seri-sil", recordRef("machine_serials", m));
+      if (m.source === "sap") return problemAnswer(SERIAL_ERRORS.sapNotDeletable);
+      return localAnswer(deleteMachineSerial(m.id));
+    },
+    /** Seri numarasi dosyasi (CSV metni): butun olarak kabul ya da reddedilir. */
+    importSerials: async (text: string, fileName: string): Promise<SerialImportAnswer> => {
+      if (text.length > SERIAL_FILE_MAX_CHARS) return { ok: false, error: SERIAL_ERRORS.tooLarge };
+      if (server) return (await call("seri-dosya", { text, fileName })) as SerialImportAnswer;
+      try {
+        const counts = importMachineSerials(readSapSerials(parseSerialCsv(text)));
+        return counts ? { ok: true, ...counts } : { ok: false, error: "Kaydedilemedi: tarayıcı deposu dolu." };
+      } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : SERIAL_ERRORS.header };
+      }
+    },
+    /** Eksik urun ve alici eslesmelerini tamamlar. */
+    rematchSerials: async (): Promise<SerialImportAnswer> => {
+      if (server) return (await call("seri-esle", {})) as SerialImportAnswer;
+      const updated = rematchMachineSerials();
+      return updated === null ? { ok: false, error: "Kaydedilemedi: tarayıcı deposu dolu." } : { ok: true, updated };
+    },
   };
 }

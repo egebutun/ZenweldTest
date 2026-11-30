@@ -10,9 +10,10 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   yazılır; hangisine yazıldığı [10](#10-i̇lgili-belgeler)'da.
 - Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-138.
 
-**Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı. Sıradaki
-iş: [2. aşama](#2-seri-numarası-fatura-ve-garanti), adım 2.1 (seri numarası
-kaydı).
+**Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
+[2. aşamanın](#2-seri-numarası-fatura-ve-garanti) ilk adımı (2.1, seri
+numarası kaydı) bitti; sahibinin onayı bekleniyor. Sıradaki iş: adım 2.2
+(garanti kaydı).
 
 ---
 
@@ -173,6 +174,16 @@ atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
   bayiyle, site sipariş numarası (varsa) site siparişiyle eşleşir.
 - Eşleşmeyen kayıt panelde ayrı listede durur, elle eşlenir. SAP'ta
   olmayan makine panelden tek tek ya da dosyayla eklenir.
+- Alıcının türü (bayi ya da son kullanıcı) sırayla şunlardan bulunur:
+  SAP'ın verdiği tür, bayinin VKN'si, site sipariş numarası. Bulunamazsa
+  "Belirsiz" kalır; yönetici belirler. Yöneticinin belirlediği tür sonraki
+  okumalarda değişmez.
+- SAP okuması kayıt silmez: bir kez okunan seri numarası listede kalır.
+  SAP'tan gelen kayıt panelden silinemez; yalnızca ürün eşleşmesi ve alıcı
+  türü düzeltilir.
+
+Bu kuralların ayrıntısı (2.1'de yapıldı):
+[IS-KURALLARI.md › 29](IS-KURALLARI.md#29-makine-seri-numaraları).
 - Seri numarası listede yoksa garanti kaydı alınır ama "kontrol bekliyor"
   kalır.
 
@@ -262,8 +273,11 @@ Sonraki aşamalarda eklenecekler:
   aşamada Servis Kayıtları'na dönüşür.
 - Servis Hesapları ve teknisyen isimleri (var:
   [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#28-teknik-servis)).
+- Seri Numaraları (var: arama, eşleşmeyenler, dosya yükleme, elle ekleme
+  ve düzeltme;
+  [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#seri-numaraları-yonetimseri-numaralari)).
+  Bayiler ekranına VKN alanı eklendi.
 - Fatura Kontrol.
-- Seri Numaraları.
 - Yedek Parçalar ve Şemalar.
 - Fiyat Listeleri (işçilik, kurulum, yol ücreti).
 - Parça Siparişleri.
@@ -312,13 +326,29 @@ gelmedi, istenirse değişir). Oturum süresini (12 saat) sahibi onayladı
 
 Dört adımda yapılır; her adım bitince sahibine gösterilir.
 
-**2.1 Seri numarası kaydı**
+**2.1 Seri numarası kaydı** — bitti; sahibinin onayı bekleniyor.
 
-- [ ] SAP satış kayıtlarından seri numarası okuma (deneme dosyası; panelden
-      dosya yükleme).
-- [ ] Panel › Teknik Servis › Seri Numaraları: arama, eşleşmeyen kayıtlar,
-      elle ekleme ve düzeltme.
-- [ ] Bayilerde VKN alanı (SAP'taki alıcının bayiyle eşleşmesi için).
+- [x] SAP satış kayıtlarından seri numarası okuma (deneme dosyası; panelden
+      dosya yükleme). Veritabanı modunda zamanlanmış iş ve
+      `npm run sap:seri`.
+- [x] Panel › Teknik Servis › Seri Numaraları: arama, eşleşmeyen kayıtlar,
+      elle ekleme ve düzeltme, "Eşleşmeleri yenile".
+- [x] Bayilerde VKN alanı (SAP'taki alıcının bayiyle eşleşmesi için).
+- [x] Örnek veri: 65 seri numarası (örnek garanti kayıtlarının makineleri
+      dahil; 3'ü eşleşmeyen); bayilerde temsili VKN.
+
+Bu adımda sahibine sorulmadan seçilenler (sahibine bildirildi; istenirse
+değişir):
+
+- Dosyanın biçimi: `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`
+  (yalnızca seri ve kod zorunlu). SAP'ın gerçek kolonları gelince okuyan
+  parça ona göre yazılır.
+- Bozuk bir satır varsa dosyanın tamamı reddedilir (yarım yükleme olmaz).
+- Okuma kayıt silmez; SAP'tan gelen kayıt panelden silinemez.
+- Yöneticinin elle belirlediği alıcı türü sonraki okumalarda korunur.
+- Zamanlanmış okuma saatte bir (SAP ekibiyle kesinleşir).
+- "Son SAP okuması" satırı yalnızca veritabanı modunda görünür (demo
+  modunda zamanlanmış okuma yoktur).
 
 **2.2 Garanti kaydı**
 
@@ -405,6 +435,12 @@ Dört adımda yapılır; her adım bitince sahibine gösterilir.
 - [ ] Canlıya çıkmadan: yetkili servislerin ve merkez servisin gerçek
       hesapları, e-posta adresleri ve teknisyen isimleri panelden girilir
       (Teknik Servis › Servis Hesapları).
+- [ ] Canlıya çıkmadan: bayilerin gerçek VKN'leri Panel › Bayiler'e
+      girilir (SAP'taki alıcı bayiyle bu numarayla eşleşir; örnek
+      veridekiler temsilidir).
+- [ ] 2.2'den önce: fatura dosyasını kimler görebilecek (öneri: yalnızca
+      yönetici ve merkez servis; müşteri kendi faturasını) ve alıcısı
+      "Belirsiz" olan makinede fatura istensin mi (öneri: evet)?
 
 **SAP danışmanından** (liste:
 [YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
@@ -413,6 +449,9 @@ Dört adımda yapılır; her adım bitince sahibine gösterilir.
 - [ ] Seri numarası SAP'ta hangi belgede seçiliyor; "seri numaralı
       satışlar" görünümü hazırlanabilir mi?
 - [ ] Online siparişte site sipariş numarası SAP belgesine yazılıyor mu?
+- [ ] Alıcının türü (bayi ya da doğrudan son kullanıcı) SAP'tan gelebilir
+      mi? Gelmezse bayinin VKN'sinden bulunur; bulunamayanı yönetici
+      belirler.
 
 **Hukuk danışmanından**
 
@@ -436,6 +475,10 @@ Dört adımda yapılır; her adım bitince sahibine gösterilir.
   bağlıdır.
 - **SAP:** Bağlı değil; seri numaraları bağlanana kadar deneme dosyasından
   ve panelden yüklenen dosyadan gelir.
+  - Seri numarası listesi bugün yalnızca panelde görünür; garanti kaydı ve
+    servis talebi listeyi 2.2 ve 3. aşamada kullanmaya başlar.
+  - Zamanlanmış okuma ve "Son SAP okuması" satırı yalnızca veritabanı
+    modunda vardır; demo modunda kayıtlar dosyayla ya da elle eklenir.
 - **Alt satıcı zinciri:** Bayiden alt satıcıya geçiş SAP'ta yoktur; son
   halka müşterinin faturasından (satıcı VKN) anlaşılır.
 
@@ -449,9 +492,9 @@ Modülün bir parçası bitince ayrıntısı şu belgelere yazılır:
 |---|---|
 | Sitede değişen sayfalar (giriş, servis talebi, garanti, Hesabım) | [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) |
 | Paneldeki Teknik Servis ekranları | [ADMIN-KULLANIM.md](ADMIN-KULLANIM.md) |
-| Kurallar (hesap ve oturum bugün [28](IS-KURALLARI.md#28-teknik-servis-hesapları)'de; garanti başlangıcı, atama, durumlar, onay sonraki aşamalarda) | [IS-KURALLARI.md](IS-KURALLARI.md) |
+| Kurallar (hesap ve oturum [28](IS-KURALLARI.md#28-teknik-servis-hesapları)'de, seri numaraları [29](IS-KURALLARI.md#29-makine-seri-numaraları)'da; garanti başlangıcı, atama, durumlar, onay sonraki aşamalarda) | [IS-KURALLARI.md](IS-KURALLARI.md) |
 | Tablolar ve alanlar | [VERITABANI.md](VERITABANI.md) |
-| SAP'tan seri numarası okuma, ortam değişkenleri | [SUNUCU.md](SUNUCU.md) |
+| SAP'tan seri numarası okuma ([11](SUNUCU.md#sap-seri-numarası-okuma)), ortam değişkenleri | [SUNUCU.md](SUNUCU.md) |
 | Kararlar ve nedenleri | [KARARLAR.md](KARARLAR.md) K-131–K-138 |
 | Nasıl denenir | [KABUL-KONTROL-LISTESI.md](KABUL-KONTROL-LISTESI.md) |
 | Şirketten öğrenilecekler | [YAPILACAKLAR.md](YAPILACAKLAR.md) |

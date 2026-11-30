@@ -290,6 +290,12 @@ export interface Dealer {
    * sitenin baska bir yerinde etiket olarak gorunmez (KARARLAR K-115).
    */
   forceDealer: boolean;
+  /**
+   * Vergi kimlik numarasi (10 ya da 11 hane). Sitede gosterilmez; SAP'taki
+   * satis kaydinin alicisi ve musteri faturasindaki satici bu numarayla
+   * bayiyle eslesir (KARARLAR K-132).
+   */
+  taxNumber?: string;
   active: boolean;
   /** Son degisiklik ani; yalnizca veritabani modunda panelin okudugu kayitta dolu (KARARLAR K-99). */
   updatedAt?: string;
@@ -1140,6 +1146,50 @@ export interface ServiceTechnician {
 }
 
 /* ------------------------------------------------------------------ */
+/* Makine seri numaralari (KARARLAR K-132)                             */
+/* ------------------------------------------------------------------ */
+
+/** Makinenin Zenweld'den kime satildigi: bayi, son kullanici (dogrudan satis) ya da belirsiz. */
+export type SerialBuyerKind = "dealer" | "customer" | "unknown";
+/** Kaydin geldigi yer: SAP okumasi ya da panel (dosya yukleme, elle ekleme). */
+export type SerialSource = "sap" | "panel";
+
+/**
+ * Satilmis bir makinenin seri numarasi: Zenweld'den ne zaman, kime ciktigi.
+ * SAP satis kayitlarindan okunur; garanti kaydi ve servis talebi seri
+ * numarasiyla bu kayda baglanir.
+ */
+export interface MachineSerial {
+  id: string;
+  /** Buyuk harf, kirpilmis (garanti kaydindaki seri numarasiyla ayni bicim) */
+  serialNumber: string;
+  /** SAP kalem kodu: bosluksuz, buyuk harf */
+  sapItemCode: string;
+  /** SAP'taki kalem adi (urun eslesmediginde tanimak icin) */
+  itemName?: string;
+  /** Eslesen urun; kod tek bir secenegi gosteriyorsa secenek de */
+  productId?: string;
+  variantId?: string;
+  /** Zenweld'den cikis: SAP belge tarihi (YYYY-AA-GG) */
+  soldAt?: string;
+  sapDocNo?: string;
+  buyerName?: string;
+  /** Alicinin vergi ya da T.C. kimlik numarasi (yalnizca rakam) */
+  buyerTaxNumber?: string;
+  buyerKind: SerialBuyerKind;
+  /** Alici turunu yonetici elle belirlediyse sonraki okumalar degistirmez */
+  buyerKindManual?: boolean;
+  /** Alici bayiyse eslesen bayi (ayni VKN tek bir bayideyse) */
+  dealerId?: string;
+  /** Site siparis numarasi (SAP kaydinda varsa) */
+  orderCode?: string;
+  source: SerialSource;
+  createdAt: string;
+  /** Son degisiklik ani (ayni kaydi iki yonetici duzenlerse; KARARLAR K-99) */
+  updatedAt?: string;
+}
+
+/* ------------------------------------------------------------------ */
 /* Veritabani anlik goruntusu (localStorage'da tutulan sekil)          */
 /* ------------------------------------------------------------------ */
 
@@ -1503,6 +1553,8 @@ export interface ZenweldDatabase {
   /** Teknik servis panelinin hesaplari ve teknisyen isimleri (KARARLAR K-131) */
   serviceAccounts: ServiceAccount[];
   serviceTechnicians: ServiceTechnician[];
+  /** Satilmis makinelerin seri numaralari (SAP satis kayitlari; KARARLAR K-132) */
+  machineSerials: MachineSerial[];
   returnRequests: ReturnRequest[];
   /**
    * Son verilen kayit numaralari (on ek -> sayi; "TKL-2026-" -> 49).

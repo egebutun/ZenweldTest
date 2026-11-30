@@ -140,5 +140,11 @@ export function deleteProduct(id: string): void {
     db.coupons.forEach((c) => {
       c.productIds = c.productIds.filter((p) => p !== id);
     });
+    // Seri numarasi kalir, urun bagi bosalir: kayit panelde "Eşleşmeyen" olur.
+    db.machineSerials.forEach((m) => {
+      if (m.productId !== id) return;
+      delete m.productId;
+      delete m.variantId;
+    });
   });
 }

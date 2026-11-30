@@ -72,9 +72,9 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       filtreleri, ekran genişlikleri, form kayıtları, liste sayfalaması,
       yapısal veri, eski site yönlendirmeleri, Panel › E-posta, Force
       sayfası, anasayfa ve tanıtım alanı, Destek, panel listeleri, teknik
-      servis girişi ve Servis Hesapları.
+      servis girişi, Servis Hesapları ve Seri Numaraları.
 - [ ] Veritabanı: boş bir PostgreSQL'de `npm run db:migrate` hatasız biter
-      ve 70 tablo kurulur; ikinci çalıştırmada bir şey değişmez.
+      ve 71 tablo kurulur; ikinci çalıştırmada bir şey değişmez.
       `npm run db:generate` "No schema changes" der.
 - [ ] `npm run db:seed` boş veritabanına örnek veriyi yükler ve tablo
       tablo satır sayılarını yazar (ör. products 40, orders 133); ikinci
@@ -125,13 +125,25 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       yalnızca 5 satır bırakılınca komut "Yarım okuma olabilir" der ve stok
       değişmez; `npm run sap:stok zorla` ile uygulanır (KARARLAR K-93).
       Anahtarsız ya da yanlış anahtarla `/api/sap/stok` çalışmaz.
+- [ ] SAP seri numarası okuma (deneme dosyası; README › SAP seri numarası
+      okuma): site veritabanı modunda, `CRON_SECRET` ve `SAP_SERI_DOSYASI`
+      tanımlıyken `npm run sap:seri` "4 satır, 4 yeni" okur; kayıtlar Panel
+      › Teknik Servis › Seri Numaraları'nda kaynağı SAP olarak görünür ve
+      ekranın başında "Son SAP okuması: …, 4 satır." yazar. Komut ikinci
+      kez çalışınca "0 yeni, 0 güncellendi" der. Dosyadan bir satır
+      silinip komut çalışınca o seri numarası listede kalır. Bir satırın
+      tarihi `31.02.2026` yapılınca komut "Seri numaraları okunamadı,
+      kayıtlara dokunulmadı" der, liste değişmez, ekranda "Son SAP
+      okuması: … başarısız" yazar. Anahtarsız ya da yanlış anahtarla
+      `/api/sap/seri` çalışmaz.
 - [ ] Veritabanı testleri (`npm run test:db`) geçer. Şunları dener: tablo
       listesi ve kolonlar [VERITABANI.md](VERITABANI.md) ile aynı; ürün ve
       varyant kodları tek havuzda; Türkçe harf duyarsız adlar; üye e-postası;
       silme kuralları; filtre değerinin kategoriyle uyumu; tek varsayılan
       adres ve POS; kayıt numarası; değişiklik kaydının korunması ve 2 yıllık
       temizlik; kupon kodu, sınırları ve kullanımı; kişiye özel kupon
-      e-postaları; kargo gönderisi; SAP depo stoğu; form kayıtlarının sabit
+      e-postaları; kargo gönderisi; SAP depo stoğu; makine seri numaraları
+      (SAP okuması ve panel); form kayıtlarının sabit
       değerleri; örnek verinin tablolara hatasız yüklenmesi, satır sayıları
       ve başlıca bağlar; tablolardan geri okunan verinin örnek veriyle
       birebir aynı olması (okuma katmanı); üyelik ve oturum, sipariş ve
@@ -1524,8 +1536,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 ## 22. Teknik servis modülü
 
 Modülün özeti ve aşamaları: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Bugün 1.
-aşama (giriş ve çerçeve) vardır; örnek hesaplar [README](../README.md)'de
-(Merkez Servis, Yetkili Servis).
+aşama (giriş ve çerçeve) ve 2. aşamanın ilk adımı (seri numarası kaydı)
+vardır; örnek hesaplar [README](../README.md)'de (Merkez Servis, Yetkili
+Servis).
 
 **Giriş ve çerçeve**
 
@@ -1574,8 +1587,8 @@ aşama (giriş ve çerçeve) vardır; örnek hesaplar [README](../README.md)'de
 **Panel › Teknik Servis › Servis Hesapları**
 
 - [ ] Panel menüsünde **Teknik Servis** grubu vardır; içinde **Servis
-      Talepleri** ve **Servis Hesapları** durur (Servis Talepleri artık
-      Müşteriler ve Servis grubunda değildir). Servis Hesapları'nda örnek
+      Talepleri**, **Seri Numaraları** ve **Servis Hesapları** durur
+      (Servis Talepleri artık Müşteriler ve Servis grubunda değildir). Servis Hesapları'nda örnek
       hesaplar (merkez, ege, ostim) listelenir.
 - [ ] **Hesap ekle:** boş formda "Kullanıcı adı, yetkili kişi ve e-posta
       zorunludur."; "Bursa Servis" gibi adda biçim uyarısı; var olan adda
@@ -1601,3 +1614,37 @@ aşama (giriş ve çerçeve) vardır; örnek hesaplar [README](../README.md)'de
       "Yetkili servis değil" olur ve hesap giremez.
 - [ ] Veritabanı modunda: hesap açma, düzenleme ve silme İşlem Kaydı'na
       düşer; kayıtta şifre ve özeti yoktur.
+
+**Panel › Teknik Servis › Seri Numaraları** (IS-KURALLARI › 29)
+
+- [ ] Ekranın başında "65 seri numarası · 3 eşleşmeyen" yazar (örnek
+      veri); listede 50 kayıt vardır, ikinci sayfada kalanı. Durum
+      süzgecinde **Eşleşmeyen** seçilince 3 kayıt kalır: biri "Ürün
+      eşleşmedi" (ZW-2026-900011), ikisinin alıcısı "Belirsiz". Süzgeç ve
+      arama adres çubuğuna yazılır.
+- [ ] SAP kaynaklı kayıtta Sil düğmesi yoktur; Düzenle'de seri numarası,
+      tarih, belge ve alıcı alanları kapalıdır. Ürünü koddan bulunmuş
+      kayıtta Ürün alanı da kapalıdır ("SAP kalem kodundan bulundu;
+      değiştirilemez"). Eşleşmeyen kayıtta ürün ve alıcı türü seçilip
+      kaydedilince kayıt Eşleşmeyen listesinden çıkar, alıcının altında
+      "elle belirlendi" yazar.
+- [ ] **Dosya yükle:** başlığı `seri;kod;tarih;tur` olan iki satırlık bir
+      dosya (biri yeni seri numarası, biri var olan) yüklenince "Dosya
+      okundu: 1 yeni, 1 güncellendi, 0 değişmedi." çıkar. Bir satırında
+      tarih `31.02.2026` olan dosya hiç uygulanmaz ve hatası yazar; başlığı
+      olmayan dosyada "Dosyanın ilk satırı başlık olmalı: …" çıkar.
+- [ ] **Seri no ekle:** boş formda "Seri numarasını yazın."; var olan
+      numarada "Bu seri numarası zaten kayıtlı."; ürün seçilmeden
+      kaydedilmez. Eklenen kaydın kaynağı Panel'dir ve Sil düğmesi vardır;
+      silinince listeden kalkar.
+- [ ] **Bayiler › Düzenle:** Vergi Kimlik No (VKN) alanına 5 haneli numara
+      yazılınca "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11
+      haneli) olmalıdır." çıkar. Alıcısı Belirsiz olan bir kaydın VKN'si
+      bir bayiye yazılıp Seri Numaraları'nda **Eşleşmeleri yenile**'ye
+      basılınca "1 kaydın eşleşmesi tamamlandı." çıkar ve kayıt o bayiye
+      bağlanır; ikinci basışta "Tamamlanacak yeni eşleşme yok."
+- [ ] Seri numarası olan bir bayi ya da ürün silinince seri numaraları
+      listede kalır; ürünü silinen kayıt "Ürün eşleşmedi" olur.
+- [ ] Veritabanı modunda: dosya yükleme, elle ekleme, düzeltme ve silme
+      İşlem Kaydı'na "Seri numarası" türüyle düşer; ekranın başında son
+      SAP okuması yazar (demo modunda bu satır yoktur).

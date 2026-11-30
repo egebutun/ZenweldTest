@@ -226,6 +226,7 @@ Demo modunda veri tarayıcıda tek bir nesnedir (`ZenweldDatabase`) ve
 | `emailMessages` (örnek yazışmalar ve panelden yazılan, gönderilmeyen e-postalar) | `email_log`, `mailbox_state` | E-postalar metniyle saklanır, posta kutusundan gelen yanıtlar da girer (K-116) |
 | Panel değişikliklerinin kaydı yok | `audit_log` | Sahibinin kararı (K-81) |
 | Teknik servis hesapları ve teknisyenler (`serviceAccounts`, `serviceTechnicians`); servis oturumu tarayıcıda | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` | Giriş, oturum ve şifre sıfırlama sunucuda; şifre özeti tarayıcıya gitmez (K-131) |
+| Seri numaraları (`machineSerials`; örnek kayıtlar ve panelden eklenenler) | `machine_serials`; okumaların kaydı `sap_sync_runs` | Seri numaraları SAP satış kayıtlarından zamanlanmış işle okunur (K-132). Kaydı en son yazan okuma (`sync_run_id`) ve son değişiklik anı yalnızca tabloda |
 
 Tarayıcıda kalacaklar (sepet, teklif listesi, çerez tercihi):
 [17](#17-tarayıcıda-tutulanlar).
@@ -513,6 +514,7 @@ Bayiler sitenin üyesi değildir; sitede bayi girişi yoktur (K-03).
 | `name`, `city`, `district`, `address`, `phone`, `working_hours` | text | zorunlu | |
 | `whatsapp` | text | | |
 | `email` | text | | Panelde girilir; sitede gösterilmez. Yetkili serviste servis taleplerinin e-postaları bu adrese yazılır (K-117) |
+| `tax_number` | text | | Bayinin vergi kimlik numarası (VKN; 10 hane, şahıs firmasında 11). Panelde girilir; sitede gösterilmez. Seri numarası kaydındaki alıcıyı bayiyle eşler (K-132). Koddaki adı `taxNumber` |
 | `lat`, `lng` | numeric(9,6) | zorunlu | Harita konumu |
 | `badges` | text[] | zorunlu; `yetkili-satici` (Yetkili Bayi), `yetkili-servis` (Yetkili Servis); en az biri | |
 | `retailer_id` | text | benzersiz; → `retailers` (boşalır) | Bayinin online mağazası; bir mağaza en fazla bir bayiye bağlı |
@@ -640,11 +642,11 @@ olmayan kalem silinir.
 | Kolon | Tür | Kural | Açıklama |
 |---|---|---|---|
 | `id` | bigint | anahtar; sırayla artar | |
-| `kind` | text | zorunlu; `stock` | Ne okundu |
+| `kind` | text | zorunlu; `stock` (depo stoğu), `serials` (makine seri numaraları) | Ne okundu |
 | `started_at` | timestamptz | zorunlu | |
 | `finished_at` | timestamptz | | |
 | `status` | text | zorunlu; `running`, `success`, `failed` | |
-| `rows_read` | int | | Okunup yazılan kalem sayısı (aynı kalemin satırları birleşmiş) |
+| `rows_read` | int | | Okunup yazılan kalem sayısı (aynı kalemin satırları birleşmiş); seri numarası okumasında okunan makine sayısı |
 | `error` | text | | Başarısızsa hata |
 
 Okuma başarısız olursa son başarılı stok kullanılmaya devam eder; panel son
@@ -1023,9 +1025,10 @@ Kullanım sipariş kaydıyla aynı anda yazılır.
 
 Teknik servis modülü bu bölüme aşama aşama tablo ve kolon ekler (KARARLAR
 K-131–K-135; plan: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Bugün olanlar:
-[servis hesapları, teknisyenler ve servis oturumları](#teknik-servis-hesapları-service_accounts-service_technicians-service_sessions-service_password_reset_tokens-yeni).
-Sıradakiler: seri numaraları, garanti kaydında fatura, servis talebinde
-seri numarası ve yeni durumlar, iş kaydı.
+[servis hesapları, teknisyenler ve servis oturumları](#teknik-servis-hesapları-service_accounts-service_technicians-service_sessions-service_password_reset_tokens-yeni)
+ve [seri numaraları](#machine_serials--satılmış-makinelerin-seri-numaraları-yeni).
+Sıradakiler: garanti kaydında fatura, servis talebinde seri numarası ve
+yeni durumlar, iş kaydı.
 
 ### `service_requests` — servis talepleri
 
@@ -1118,6 +1121,39 @@ Teknik servis panelinin (`/teknik-servis`) hesapları. Site üyeliğinden
 
 Silme: hesap ve teknisyen panelden silinir (işlem kaydına yazılır). Demo
 hesaplar `db:seed` ile yüklenir, `db:yukle` ile yüklenmez (K-91).
+
+### `machine_serials` — satılmış makinelerin seri numaraları (yeni)
+
+Makinenin Zenweld'den ne zaman, kime çıktığı (KARARLAR K-132). SAP satış
+kayıtlarından okunur; panelden dosyayla ya da elle de eklenir. Kurallar:
+[IS-KURALLARI.md › 29](IS-KURALLARI.md#29-makine-seri-numaraları); okuma
+işi: [SUNUCU.md › SAP seri numarası okuma](SUNUCU.md#sap-seri-numarası-okuma).
+Koddaki adı `machineSerials`. Garanti kaydı ve servis talebi sonraki
+adımlarda seri numarasıyla bu kayda bağlanacak; bugün tablolar arasında
+bağ yoktur.
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | |
+| `serial_number` | text | zorunlu; benzersiz (büyük harfe çevrilerek) | Kırpılmış, büyük harf |
+| `sap_item_code` | text | zorunlu | SAP kalem kodu: boşluksuz, büyük harf. Sitedeki ürün bu koddan bulunur (K-72) |
+| `item_name` | text | | SAP'taki kalem adı (ürün eşleşmediğinde tanımak için) |
+| `product_id` | text | → `products` (ürün silinince boşalır); dizinli | Boşsa kayıt eşleşmeyendir |
+| `variant_id` | text | | Kod tek bir seçeneği gösteriyorsa o seçenek; ürünle birlikte anlamlıdır (ürün bağı boşsa okunmaz) |
+| `sold_at` | date | | Zenweld'den çıkış: SAP belge tarihi |
+| `sap_doc_no` | text | | SAP belge numarası |
+| `buyer_name`, `buyer_tax_number` | text | | Alıcının adı ve vergi numarası (yalnızca rakam) |
+| `buyer_kind` | text | zorunlu; `dealer` (Bayi), `customer` (Son kullanıcı), `unknown` (Belirsiz); varsayılan `unknown` | Belirsizse kayıt eşleşmeyendir |
+| `buyer_kind_manual` | boolean | zorunlu; varsayılan `false` | Alıcı türünü yönetici panelde belirlediyse; okumalar ve "Eşleşmeleri yenile" değiştirmez |
+| `dealer_id` | text | → `dealers` (bayi silinince boşalır) | Alıcı bayiyse ve Bayiler'de kayıtlıysa |
+| `order_code` | text | | Site sipariş numarası (SAP kaydında varsa; büyük harf). `orders`'a bağ değildir, numarayla eşleşir |
+| `source` | text | zorunlu; `sap`, `panel` | SAP okumasıyla mı geldi, panelden mi eklendi. Yalnızca `panel` kaydı silinebilir |
+| `sync_run_id` | bigint | → `sap_sync_runs` (boşalır) | Kaydı en son yazan SAP okuması; panelden eklenende ve örnek veride boş |
+| `created_at`, `updated_at` | timestamptz | zorunlu; `created_at` dizinli (yeniden eskiye) | |
+
+Okuma kayıt silmez: SAP okumasında olmayan seri numarası tabloda kalır.
+Örnek seri numaraları `db:seed` ile yüklenir, `db:yukle` ile yüklenmez
+(K-91); canlıda kayıtlar SAP okumasından gelir.
 
 ### `reviews` — ürün yorumları
 
@@ -1663,12 +1699,12 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Sipariş, kargo ve iade | `orders`, `order_items`, `order_status_history`, `payment_transactions`, `shipments`, `return_requests`, `return_request_items` | 7 |
 | Kuponlar | `coupons`, `coupon_targets`, `coupon_customers`, `coupon_redemptions` | 4 |
 | Servis, garanti, yorum | `service_requests`, `warranties`, `reviews` | 3 |
-| Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` | 4 |
+| Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens`, `machine_serials` | 5 |
 | İçerik | `blog_posts`, `news`, `events`, `faqs`, `videos`, `sales_reps`, `legal_pages`, `about_page`, `page_seo`, `document_pages`, `documents` | 11 |
 | Ayarlar, ödeme ve kargo | `settings`, `payment_pos`, `bank_accounts`, `carriers` | 4 |
 | Formlar | `dealer_applications`, `support_messages` | 2 |
 | Sistem | `email_settings`, `email_log`, `mailbox_state`, `record_counters`, `audit_log` | 5 |
-| **Toplam** | | **70** |
+| **Toplam** | | **71** |
 
 ---
 
@@ -1732,6 +1768,7 @@ yazar.
 | Garanti kaydı | Kategori, ürün | `categorySlug`, `productId` | Tabloda kategori kimliğiyle. Üyeye e-postayla eşleşir (kimlikle değil) |
 | Teknik servis hesabı | Bayi (yetkili servis hesabında) | `dealerId` | Merkez servis hesabında yok. Üyelerle bağı yoktur |
 | Teknisyen | Bayi (yetkili serviste) | `dealerId` | Boşsa merkez servisin teknisyeni; hesaba değil servis noktasına bağlı |
+| Seri numarası | Ürün, varyant, bayi (hepsi isteğe bağlı) | `productId`, `variantId`, `dealerId` | Ürün SAP kalem koduyla, bayi alıcının VKN'siyle bulunur. Site siparişine kimlikle değil numarayla (`orderCode`) eşleşir |
 | Yorum | Ürün, üye (isteğe bağlı) | `productId`, `userId` | Seçenekten bağımsız; bütün seçenekler aynı yorumları görür |
 | Belge | Ürün (isteğe bağlı) | `productId` | |
 | Form kayıtları | Üye, ürün, bayi (isteğe bağlı) | `userId`, `productId`, `dealerId` | Başvurudan bayi açılınca `dealerId` |
@@ -1755,6 +1792,7 @@ yazar.
 | Teknik servis kullanıcı adı | Servis hesapları | Küçük harfe çevrilerek |
 | Teknisyen adı | Servis noktası içinde | Türkçe büyük/küçük harf duyarsız |
 | Garanti seri numarası | Garantiler | Büyük harfe çevrilerek |
+| Makine seri numarası | Seri numaraları | Büyük harfe çevrilerek. Garantilerdeki seri numarasından ayrı bir listedir |
 | Bayinin online mağazası | Bayiler | Bir mağaza en fazla bir bayiye |
 | Stok satırı | Kaynak + ürün + varyant | |
 | Kod eşleştirmesi | Kaynak + kod | |
@@ -1774,7 +1812,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 | Silinen | Engel | Birlikte silinen / değişen |
 |---|---|---|
-| Ürün | — | Bayi ve satıcı stok satırları, kod eşleştirmeleri, varyantlar, favoriler, yönlendirmeler, kuponların kapsamındaki ürün. Belgelerdeki ve videolardaki ürün bağı kalkar (belge ve video kalır). Sipariş, teklif, iade, garanti, servis ve yorum kayıtları kalır (bağ boşalır) |
+| Ürün | — | Bayi ve satıcı stok satırları, kod eşleştirmeleri, varyantlar, favoriler, yönlendirmeler, kuponların kapsamındaki ürün. Belgelerdeki ve videolardaki ürün bağı kalkar (belge ve video kalır). Sipariş, teklif, iade, garanti, servis ve yorum kayıtları kalır (bağ boşalır). Seri numaraları kalır, ürün bağı boşalır (panelde "Eşleşmeyen" olur) |
 | Ürünün bir varyantı (kombinasyonu) | — | O varyantın stok satırları ve kod eşleştirmeleri; eski ürün linki yönlendirmesi. Ürünün seçenek listesi (tanımları) değişirse bütün varyantlı stok satırları |
 | Kategori | İçinde ürün varsa silinmez | Kuponların kapsamındaki kategori; servis talebi ve garantideki kategori bağı boşalır |
 | Kupon | Siparişte kullanıldıysa silinmez (pasife alınır) | — |
@@ -1782,8 +1820,9 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Grup | İçinde kategori varsa silinmez | — |
 | Seçenek tanımı | Bir üründe kullanılıyorsa silinmez | Kategorilerdeki bağı |
 | Seçenek değeri | Bir üründe kullanılıyorsa silinmez | — |
-| Bayi | — (teknik servis hesabı varsa onayda söylenir) | Stok satırları, stok işlemleri, kod eşleştirmeleri; teknik servis hesapları (oturumlarıyla) ve teknisyenleri; servis taleplerindeki yetkili servis bağı (`service_dealer_id`) ve başvurudaki bayi bağı boşalır |
+| Bayi | — (teknik servis hesabı varsa onayda söylenir) | Stok satırları, stok işlemleri, kod eşleştirmeleri; teknik servis hesapları (oturumlarıyla) ve teknisyenleri; servis taleplerindeki yetkili servis bağı (`service_dealer_id`), başvurudaki bayi bağı ve seri numaralarındaki bayi bağı boşalır (seri numarası kalır) |
 | Teknik servis hesabı | — | Oturumları ve şifre sıfırlama anahtarları |
+| Seri numarası | SAP'tan gelen kayıt silinemez; yalnızca panelden eklenen silinir | — |
 | Online satıcı | — | Stok satırları, stok işlemleri, kod eşleştirmeleri; bağlı bayinin `retailer_id`'si boşalır |
 | Üye (panelden ya da üyenin kendisi Hesabım'dan) | Son aktif yönetici silinemez; panelde yönetici satırı silinemez | Kayıtlı adresleri, oturumları ve favorileri. Siparişleri, teklifleri, servis talepleri, iade talepleri, yorumları, kupon kullanımları, bayilik başvuruları ve mesajları kalır (geçmiş kayıt; bağ boşalır); garanti kayıtları üyeye e-postayla bağlı olduğu için olduğu gibi kalır |
 | Teklif | — | Satırları; numarası boşta kalır (yeniden verilmez) |
@@ -1824,7 +1863,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 99).
+- `packages/data/src/index.ts`'tedir (bugün 100).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
@@ -1843,11 +1882,12 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Ürün | 40 | Hepsi Ekipmanlar'da (sahibinin listeleri; fiyat temsili, Force serisi dışında içerik örnek, KARARLAR K-73, K-75). Güvenlik, Aksesuarlar ve Dolgu Metalleri'ndeki 48 örnek ürün sahibinin isteğiyle silindi; bu bölümlerin kategorileri boş (KARARLAR K-78). 17'si seçenekli (makineler). Ekipmanların 25'inde sahibinin fotoğrafı var, Force serisinin 5'inde geçici ortak fotoğraf, 10'unda kategori çizimi; soğutmalı makinede her kombinasyon kendi soğutma halinin fotoğrafını gösterir (K-77) |
 | Grup / kategori | 12 / 50 | Aksesuarlar'daki Lazer Aksesuarları grubunun 5 kategorisinde henüz ürün yok (KARARLAR K-05 eki). Ekipmanların 8 alt kategorisinde filtre var (KARARLAR K-76); ürünlere yalnızca Model Serisi eşli |
 | Seçenek tanımı | 4 | Soğutma, Torç Uzunluğu, Ara Paket Uzunluğu (temsili), Tepe Güç |
-| Bayi / online satıcı | 29 / 9 | 9 bayi yetkili servis; servislerin e-postası `servis@<bayi>.example.com` (K-117) |
+| Bayi / online satıcı | 29 / 9 | 9 bayi yetkili servis; servislerin e-postası `servis@<bayi>.example.com` (K-117). Bayilerin VKN'si temsili (`3900000001`–`3900000029`) |
 | Stok satırı (bayi / satıcı) | ~2.750 / ~415 | Veri ilk kurulduğunda o günün tarihiyle üretilir |
 | Zenweld depo stoğu (SAP kalemi) | 50 | 3'ü stoksuz ([4](#warehouse_stock-ve-sap_sync_runs--zenweld-depo-stoğu-sap-yeni)) |
 | Üye | 69 | 1 yönetici, 46 bireysel, 22 kurumsal |
 | Teknik servis hesabı / teknisyen | 3 / 7 | 1 merkez servis, 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi); teknisyenler: merkez 3, diğerleri 2'şer. `db:seed` yükler, `db:yukle` yüklemez (K-131) |
+| Seri numarası | 65 | SAP'tan okunmuş gibi: 54'ü örnek garanti kayıtlarının makineleri (çıkış, kayıttan 5–45 gün önce), 10'u henüz garanti kaydı yapılmamış makine, 1'i ürünü sitede olmayan kalem. Alıcı: 52 bayi, 11 son kullanıcı, 2 belirsiz; 3 kayıt eşleşmeyen. `db:seed` yükler, `db:yukle` yüklemez (K-132) |
 | Sipariş / teklif | 133 / 48 | |
 | Servis talebi / garanti | 34 / 54 | Servis talebi durumları: 3 atanması bekleniyor, 7 atandı, 24 tamamlandı; atanan ve tamamlananın yetkili servisi en yakın servis. Demo bireysel üyenin her durumdan birer talebi var (Hesabım › Servis Taleplerim; K-117) |
 | İade talebi | 0 | Hesabım'dan açılır |

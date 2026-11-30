@@ -27,6 +27,7 @@
     "site:yenile": "node scripts/site-yenile.mjs",
     "sap:stok": "node scripts/sap-stok.mjs",
     "sap:siparis": "node scripts/sap-siparis.mjs",
+    "sap:seri": "node scripts/sap-seri.mjs",
     "posta:oku": "node scripts/posta-oku.mjs"
   },
   "engines": {

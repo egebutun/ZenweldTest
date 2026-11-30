@@ -7,8 +7,8 @@ garanti, stok, ürün kodları, linkler ve eski adresler, yayında olma,
 yorumlar, üyelik, kayıt numaraları, form e-postaları, kategori filtreleri,
 Zenweld depo stoğu, kuponlar, panelde kayıt düzenleme, yüklenen dosyalar,
 panel listeleri, anasayfa tanıtım alanı, liste sayfalaması, anasayfa
-videoları ve teknik servis hesapları. Ekranların tarifi bu dosyada yoktur;
-yalnızca kurallar vardır.
+videoları, teknik servis hesapları ve makine seri numaraları. Ekranların
+tarifi bu dosyada yoktur; yalnızca kurallar vardır.
 
 İlgili dosyalar:
 
@@ -58,6 +58,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 26. [Listelerin sayfalanması](#26-listelerin-sayfalanması)
 27. [Videolar](#27-videolar)
 28. [Teknik servis hesapları](#28-teknik-servis-hesapları)
+29. [Makine seri numaraları](#29-makine-seri-numaraları)
 
 ---
 
@@ -2125,3 +2126,133 @@ Kod: `packages/data/src/service-accounts.ts` (kurallar, mesajlar),
 `packages/store/src/repo/service-accounts.ts` (demo modu). Testler:
 `tests/unit/teknik-servis.test.ts`, `tests/db/teknik-servis.test.ts`,
 `tests/e2e/teknik-servis.spec.ts`, `tests/e2e-db/teknik-servis.spec.ts`.
+
+---
+
+## 29. Makine seri numaraları
+
+**Kısaca:** Satılmış her makinenin seri numarası, Zenweld'den çıkış tarihi
+ve alıcısı tek listede durur (panel › Teknik Servis › Seri Numaraları).
+Kayıtlar SAP satış kayıtlarından okunur; SAP bağlanana kadar deneme
+dosyasından, panelden yüklenen dosyadan ya da elle eklenir. Okunan kayıt
+sitedeki ürünle, bayiyle ve site siparişiyle kendiliğinden eşleşir;
+eşleşmeyeni yönetici belirler (KARARLAR K-132). Garanti kaydı ve Fatura
+Kontrol bu listeyi sonraki adımlarda kullanacak; bugün liste yalnızca
+panelde görünür. Modülün bütünü: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+
+**Kayıt**
+
+- Bir seri numarası listede **bir kez** bulunur (büyük/küçük harf farkı
+  gözetilmez). Seri numarası kırpılıp büyük harfe çevrilerek saklanır
+  (garanti kaydındaki kuralla aynı, [10](#10-garanti)).
+- Alanlar: seri numarası, SAP kalem kodu ve adı, sitedeki ürün, Zenweld'den
+  çıkış tarihi (belge tarihi), belge numarası, alıcının adı ve vergi
+  numarası, alıcının türü, bayi, site sipariş numarası, kaynak.
+- **Kaynak:** SAP (zamanlanmış okumayla gelen) ya da Panel (yöneticinin
+  dosyayla ya da elle eklediği).
+- **Alıcının türü:** Bayi, Son kullanıcı ya da Belirsiz. "Son kullanıcı"
+  Zenweld'in makineyi doğrudan sattığı müşteridir; garanti kaydında bu
+  makineler için fatura istenmeyecek (K-133).
+
+**Okuma (SAP, deneme dosyası, panelden dosya)**
+
+- Dosya: ilk satır başlık, sonra makine başına bir satır. Ayraç noktalı
+  virgül, virgül ya da sekme. Başlık:
+  `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`. Yalnızca **seri** ve
+  **kod** zorunludur; sütunların sırası serbesttir. Başlıkta büyük/küçük
+  harf, Türkçe harf ve boşluk farkı gözetilmez ("Seri No", "Kalem Kodu",
+  "Belge Tarihi", "Sipariş No", "Alıcı Türü" de okunur).
+- Okuma **bütün olarak** kabul ya da reddedilir. Şunlarda hiçbir kayıt
+  yazılmaz:
+  - Hiç satır yok: "Dosyada hiç seri numarası yok."
+  - Başlıkta seri ya da kod sütunu yok.
+  - Bir satırda seri numarası ya da kalem kodu boş.
+  - Bir satırın tarihi okunamıyor. Tarih `30.11.2026`, `30/11/2026` ya da
+    `2026-11-30` yazılır; boş olabilir.
+  - Panelden yüklenen dosya 5 MB'tan büyük.
+- **Okuma kayıt silmez.** Listede olup okumada olmayan seri numarası
+  yerinde kalır (satış geçmişi kaybolmaz). Yeni seri numarası eklenir, var
+  olanın bilgileri okunanla güncellenir, değişmeyen yazılmaz.
+- Aynı seri numarası okumada birden çok satırda gelirse (iade edilip
+  yeniden satılan makine) **tarihi en yeni** satır geçerlidir.
+- Kalem kodu boşluksuz ve büyük harfle, vergi numarası yalnızca
+  rakamlarıyla, site sipariş numarası büyük harfle saklanır.
+- SAP'tan gelmiş kayıt sonradan panelden yüklenen dosyayla güncellense de
+  kaynağı SAP kalır.
+
+**Ürün eşleşmesi**
+
+- Kalem kodu sitedeki ürünü depo stoğundaki kod kuralıyla bulur
+  ([20](#20-zenweld-depo-stoğu), K-72): seçeneksiz üründe ürün kodu,
+  seçenekli üründe seçeneğin kodunun SAP karşılığı.
+- Kod tek bir seçeneği gösteriyorsa seçenek de kaydedilir; aynı SAP
+  kalemini paylaşan seçeneklerde (yalnızca torç uzunluğu farklı) seçenek
+  belli değildir, yalnızca ürün kaydedilir.
+- Kod sitede hiçbir ürünle eşleşmiyorsa kayıt **eşleşmeyen**dir; yönetici
+  ürünü panelde seçer. Sonraki okumalarda kod yine eşleşmiyorsa yöneticinin
+  seçtiği ürün korunur; eşleşmeye başlarsa koddan bulunan ürün geçerli
+  olur.
+
+**Alıcının türü** (sırayla; ilk uyan geçerlidir)
+
+1. Kaynak türü verdiyse o ("bayi"; "son kullanıcı" ya da "müşteri").
+2. Alıcının vergi numarası Bayiler'deki bir bayinin VKN'siyse **Bayi**.
+   Aynı VKN tek bir bayideyse kayıt o bayiye bağlanır; birden çok bayide
+   varsa (şubeler) tür Bayi olur, bayi bağlanmaz.
+3. Site sipariş numarası sitedeki bir siparişin numarasıysa **Son
+   kullanıcı** (Zenweld'in kendi satışı).
+4. Hiçbiri değilse **Belirsiz**: kayıt eşleşmeyendir, türü yönetici
+   belirler.
+
+- **Örnek:** Okumada VKN'si 3900000003 olan alıcı; Bayiler'de bu VKN "Ostim
+  Kaynak Ekipmanları"nda → Bayi, o bayiye bağlı. VKN'si hiçbir bayide
+  olmayan, sipariş numarası ve türü de gelmeyen alıcı → Belirsiz.
+- Yöneticinin panelde belirlediği tür **elle belirlenmiş** sayılır: sonraki
+  okumalar ve "Eşleşmeleri yenile" bu türü ve bayiyi değiştirmez.
+
+**Eşleşmeyen kayıt:** ürünü belli olmayan ya da alıcısının türü Belirsiz
+olan kayıt. Panelde "Eşleşmeyen" süzgecinde ve ekranın başındaki sayıda
+görünür.
+
+**Eşleşmeleri yenile (panel)**
+
+- Eksik eşleşmeleri tamamlar, var olanı bozmaz:
+  - Ürün: kod artık sitede bir ürünle eşleşiyorsa o ürün (yeni eklenen
+    ürün, düzeltilen ürün kodu).
+  - Alıcı: türü Belirsiz olan kayıtta tür yeniden bulunur; türü Bayi olup
+    bayisi bağlı olmayan kayıtta VKN'si eşleşen bayi bağlanır.
+- Elle belirlenmiş tür değişmez.
+- **Örnek:** Bir bayinin VKN'si Bayiler'e sonradan girildi. "Eşleşmeleri
+  yenile" o VKN'li Belirsiz kayıtları Bayi yapar ve bayiye bağlar.
+
+**Panelden elle ekleme ve düzeltme**
+
+- Seri numarası zorunlu ve listede olmamalı: "Bu seri numarası zaten
+  kayıtlı."
+- Ürün zorunludur; Ekipmanlar bölümündeki ürünlerden seçilir. Kalem kodu
+  seçilen ürünün SAP kodudur (seçenekli üründe ilk seçeneğinki).
+- Çıkış tarihi, belge numarası, alıcı adı, site sipariş numarası isteğe
+  bağlıdır. Vergi numarası yazılırsa 10 ya da 11 haneli olmalıdır.
+- Alıcı türü Bayi ise bayi seçilebilir (Bayiler'de kayıtlı değilse boş
+  bırakılır).
+- **SAP'tan gelen kayıtta** yalnızca ürün eşleşmesi ve alıcının türü
+  (bayisiyle) değişir; seri numarası, tarih, belge ve alıcı bilgileri
+  SAP'tan gelir, panelde değiştirilemez.
+  - Kalem kodu sitede bir ürünle eşleşiyorsa ürün de koddan gelir ve
+    panelde değiştirilemez (değiştirilse bir sonraki okuma geri alırdı).
+    Ürün yalnızca kodu eşleşmeyen kayıtta seçilir.
+- **Silme:** yalnızca panelden eklenen kayıt silinir. SAP'tan gelen kayıt
+  silinemez (bir sonraki okumada yeniden gelirdi).
+
+**Bayinin VKN'si:** Bayiler'de isteğe bağlı alandır; yazılırsa 10 ya da 11
+rakam olmalıdır: "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11
+haneli) olmalıdır." Sitede gösterilmez; yalnızca seri numarasındaki
+alıcıyı bayiyle eşlemek için kullanılır.
+
+Kod: `packages/data/src/serials.ts` (okuma, eşleşme ve form kuralları),
+`packages/data/src/network-rules.ts` (bayi VKN),
+`packages/db/src/serials.ts` (SAP okuma işi ve panel),
+`packages/store/src/repo/serials.ts` (demo modu). Testler:
+`tests/unit/seri-numaralari.test.ts`, `tests/db/seri-numaralari.test.ts`,
+`tests/e2e/seri-numaralari.spec.ts`, `tests/e2e-db/seri-numaralari.spec.ts`.
+Zamanlanmış okuma: [SUNUCU.md › 11](SUNUCU.md#11-sap).

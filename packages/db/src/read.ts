@@ -291,6 +291,7 @@ export async function readDealers(db: ReadDb): Promise<Dealer[]> {
     workingHours: d.workingHours,
     retailerId: opt(d.retailerId),
     forceDealer: d.forceDealer,
+    taxNumber: opt(d.taxNumber),
     active: d.active,
   }));
 }
@@ -534,6 +535,35 @@ export function serviceAccountRecord(a: typeof s.serviceAccounts.$inferSelect): 
 
 export function serviceTechnicianRecord(t: typeof s.serviceTechnicians.$inferSelect): ZenweldDatabase["serviceTechnicians"][number] {
   return { id: t.id, dealerId: opt(t.dealerId), name: t.name, active: t.active };
+}
+
+/** Seri numarasi satiri -> kayit (son degisiklik anini panel ayrica ekler). */
+export function machineSerialRecord(m: typeof s.machineSerials.$inferSelect): ZenweldDatabase["machineSerials"][number] {
+  return {
+    id: m.id,
+    serialNumber: m.serialNumber,
+    sapItemCode: m.sapItemCode,
+    itemName: opt(m.itemName),
+    productId: opt(m.productId),
+    // Secenek urunle birlikte anlamlidir (urun silinince bagi bosalir).
+    variantId: m.productId ? opt(m.variantId) : undefined,
+    soldAt: opt(m.soldAt),
+    sapDocNo: opt(m.sapDocNo),
+    buyerName: opt(m.buyerName),
+    buyerTaxNumber: opt(m.buyerTaxNumber),
+    buyerKind: m.buyerKind as ZenweldDatabase["machineSerials"][number]["buyerKind"],
+    buyerKindManual: m.buyerKindManual || undefined,
+    dealerId: opt(m.dealerId),
+    orderCode: opt(m.orderCode),
+    source: m.source as ZenweldDatabase["machineSerials"][number]["source"],
+    createdAt: iso(m.createdAt),
+  };
+}
+
+/** Satilmis makinelerin seri numaralari, yeniden eskiye (KARARLAR K-132). */
+export async function readMachineSerials(db: ReadDb): Promise<ZenweldDatabase["machineSerials"]> {
+  const rows = await db.select().from(s.machineSerials).orderBy(desc(s.machineSerials.createdAt), desc(s.machineSerials.serialNumber));
+  return rows.map(machineSerialRecord);
 }
 
 /** Teknik servis panelinin hesaplari ve teknisyen isimleri (KARARLAR K-131). */
@@ -1063,7 +1093,7 @@ export async function readRecordCounters(db: ReadDb): Promise<Record<string, num
  * sayfalari yalnizca ihtiyac duydugu parcalari okur.
  */
 export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
-  const [catalog, dealers, retailers, stock, warehouseStock, settings, people, service, quotes, orders, returns, coupons, support, content, recordCounters] =
+  const [catalog, dealers, retailers, stock, warehouseStock, settings, people, service, machineSerials, quotes, orders, returns, coupons, support, content, recordCounters] =
     await serial(
       () => readCatalog(db),
       () => readDealers(db),
@@ -1073,6 +1103,7 @@ export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
       () => readSettings(db),
       () => readUsers(db),
       () => readServiceAccounts(db),
+      () => readMachineSerials(db),
       () => readQuotes(db),
       () => readOrders(db),
       () => readReturnRequests(db),
@@ -1090,6 +1121,7 @@ export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
     warehouseStock,
     ...people,
     ...service,
+    machineSerials,
     quotes,
     orders,
     ...coupons,

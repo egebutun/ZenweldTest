@@ -17,6 +17,7 @@ export * from "./settings-rules";
 export * from "./email";
 export * from "./service";
 export * from "./service-accounts";
+export * from "./serials";
 export * from "./messages";
 export * from "./hero-rules";
 export * from "./video-rules";
@@ -65,9 +66,10 @@ import { createSampleWarehouseStock } from "./seed/warehouse.seed";
 import { createSampleCoupons } from "./seed/coupons.seed";
 import { createSampleEmails } from "./seed/emails.seed";
 import { createSampleMessages } from "./seed/messages.seed";
+import { createSampleSerials } from "./seed/serials.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 99;
+export const DB_VERSION = 100;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida
@@ -113,6 +115,7 @@ export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
       serviceRequests: sample.serviceRequests,
       serviceAccounts,
       serviceTechnicians,
+      machineSerials: createSampleSerials({ warranties: [...warranties, ...sample.warranties], products, dealers }, now),
       returnRequests: [],
       supportMessages,
       emailMessages: createSampleEmails(
@@ -174,6 +177,7 @@ export function createEmptyDatabase(): ZenweldDatabase {
     serviceRequests: [],
     serviceAccounts: [],
     serviceTechnicians: [],
+    machineSerials: [],
     returnRequests: [],
     recordCounters: {},
     settings: structuredClone(defaultSettings),

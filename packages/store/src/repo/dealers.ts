@@ -40,5 +40,9 @@ export function deleteDealer(id: string): void {
     removeStockOfSource(db, "dealer", id);
     db.serviceAccounts = db.serviceAccounts.filter((a) => a.dealerId !== id);
     db.serviceTechnicians = db.serviceTechnicians.filter((t) => t.dealerId !== id);
+    // Seri numarasi kalir, bayi bagi bosalir (veritabanindaki kuralla ayni).
+    db.machineSerials.forEach((m) => {
+      if (m.dealerId === id) delete m.dealerId;
+    });
   });
 }

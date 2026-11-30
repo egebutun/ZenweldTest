@@ -60,6 +60,7 @@ const env = {
   CRON_SECRET: randomUUID(),
   SAP_STOK_DOSYASI: join(tmpdir(), `zenweld-e2e-sap-stok-${process.pid}.csv`),
   SAP_SIPARIS_DOSYASI: join(tmpdir(), `zenweld-e2e-sap-siparis-${process.pid}.jsonl`),
+  SAP_SERI_DOSYASI: join(tmpdir(), `zenweld-e2e-sap-seri-${process.pid}.csv`),
   DOSYA_KLASORU: join(tmpdir(), `zenweld-e2e-dosyalar-${process.pid}`),
   POSTA_KLASORU: join(tmpdir(), `zenweld-e2e-posta-${process.pid}`),
 };
@@ -81,6 +82,7 @@ const run = spawnSync("npx", ["playwright", "test", "-c", "playwright.db.config.
 });
 rmSync(env.SAP_STOK_DOSYASI, { force: true });
 rmSync(env.SAP_SIPARIS_DOSYASI, { force: true });
+rmSync(env.SAP_SERI_DOSYASI, { force: true });
 rmSync(env.DOSYA_KLASORU, { recursive: true, force: true });
 rmSync(env.POSTA_KLASORU, { recursive: true, force: true });
 process.exit(run.status ?? 1);

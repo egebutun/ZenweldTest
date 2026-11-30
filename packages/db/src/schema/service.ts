@@ -1,7 +1,9 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, inet, integer, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, inet, integer, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { products } from "./catalog";
 import { oneOf, timestamps, trKey, tstz } from "./columns";
 import { dealers } from "./network";
+import { sapSyncRuns } from "./sap";
 
 /**
  * TEKNIK SERVIS MODULU (docs/VERITABANI.md › 8; docs/TEKNIK-SERVIS.md;
@@ -89,3 +91,47 @@ export const servicePasswordResetTokens = pgTable("service_password_reset_tokens
   expiresAt: tstz("expires_at").notNull(),
   usedAt: tstz("used_at"),
 });
+
+/**
+ * Satilmis makinelerin seri numaralari (KARARLAR K-132): Zenweld'den ne
+ * zaman, kime ciktigi. SAP satis kayitlarindan okunur (packages/db ›
+ * serials.ts); panelden dosyayla ya da elle de eklenir. Garanti kaydi ve
+ * servis talebi seri numarasiyla bu kayda baglanir.
+ */
+export const machineSerials = pgTable(
+  "machine_serials",
+  {
+    id: text("id").primaryKey(),
+    /** Buyuk harf, kirpilmis */
+    serialNumber: text("serial_number").notNull(),
+    /** SAP kalem kodu: bosluksuz, buyuk harf */
+    sapItemCode: text("sap_item_code").notNull(),
+    /** SAP'taki kalem adi (urun eslesmediginde tanimak icin) */
+    itemName: text("item_name"),
+    productId: text("product_id").references(() => products.id, { onDelete: "set null" }),
+    /** Kod tek bir secenegi gosteriyorsa (urunle birlikte anlamli) */
+    variantId: text("variant_id"),
+    /** Zenweld'den cikis: SAP belge tarihi */
+    soldAt: date("sold_at", { mode: "string" }),
+    sapDocNo: text("sap_doc_no"),
+    buyerName: text("buyer_name"),
+    buyerTaxNumber: text("buyer_tax_number"),
+    buyerKind: text("buyer_kind").notNull().default("unknown"),
+    /** Yonetici alici turunu elle belirlediyse okumalar degistirmez */
+    buyerKindManual: boolean("buyer_kind_manual").notNull().default(false),
+    dealerId: text("dealer_id").references(() => dealers.id, { onDelete: "set null" }),
+    /** Site siparis numarasi (SAP kaydinda varsa) */
+    orderCode: text("order_code"),
+    source: text("source").notNull(),
+    /** Kaydi en son yazan SAP okumasi */
+    syncRunId: bigint("sync_run_id", { mode: "number" }).references(() => sapSyncRuns.id, { onDelete: "set null" }),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("machine_serials_serial").on(sql`upper(${t.serialNumber})`),
+    index("machine_serials_product").on(t.productId),
+    index("machine_serials_created").on(t.createdAt.desc()),
+    check("machine_serials_buyer_kind", oneOf(t.buyerKind, ["dealer", "customer", "unknown"])),
+    check("machine_serials_source", oneOf(t.source, ["sap", "panel"])),
+  ],
+);

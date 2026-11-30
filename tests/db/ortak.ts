@@ -162,6 +162,7 @@ export function sorted(db: ZenweldDatabase): ZenweldDatabase {
     serviceRequests: by(db.serviceRequests, (r) => r.id),
     serviceAccounts: by(db.serviceAccounts, (a) => a.id),
     serviceTechnicians: by(db.serviceTechnicians, (t) => t.id),
+    machineSerials: by(db.machineSerials, (m) => m.id),
     returnRequests: by(db.returnRequests, (r) => r.id),
     documentPages: by(db.documentPages, (p) => p.section),
   };

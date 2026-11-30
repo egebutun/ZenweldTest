@@ -30,6 +30,7 @@ import {
   PenLine,
   RotateCcw,
   Scale,
+  ScanBarcode,
   Search,
   Settings,
   History,
@@ -124,6 +125,7 @@ const NAV_GROUPS: NavGroup[] = [
     Icon: Wrench,
     items: [
       { href: "/yonetim/servis-talepleri", label: "Servis Talepleri", Icon: ClipboardList },
+      { href: "/yonetim/seri-numaralari", label: "Seri Numaraları", Icon: ScanBarcode },
       { href: "/yonetim/servis-hesaplari", label: "Servis Hesapları", Icon: KeyRound },
     ],
   },

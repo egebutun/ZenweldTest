@@ -11,7 +11,7 @@ import { orders } from "./sales";
  * sayfa acilirken SAP'a gidilmez (hiz, K-83).
  */
 
-/** Her SAP okumasi: ne zaman, kac satir, sonuc. */
+/** Her SAP okumasi (depo stogu ya da seri numaralari): ne zaman, kac satir, sonuc. */
 export const sapSyncRuns = pgTable(
   "sap_sync_runs",
   {
@@ -24,7 +24,7 @@ export const sapSyncRuns = pgTable(
     error: text("error"),
   },
   (t) => [
-    check("sap_sync_runs_kind", oneOf(t.kind, ["stock"])),
+    check("sap_sync_runs_kind", oneOf(t.kind, ["stock", "serials"])),
     check("sap_sync_runs_status", oneOf(t.status, ["running", "success", "failed"])),
   ],
 );
