@@ -137,7 +137,7 @@ test.describe("ziyaretçi", () => {
     expect(preview["x-frame-options"]).toBe("SAMEORIGIN");
   });
 
-  test("sitenin kendi görselleri tarayıcıda 7 gün saklanır; sayfalar saklanmaz (YAPILACAKLAR › Ölçüm 3)", async ({ request }) => {
+  test("sitenin kendi görselleri tarayıcıda 7 gün saklanır; sayfalar saklanmaz (SEO.md › 18, madde 3)", async ({ request }) => {
     for (const path of ["/images/brand/zenweld-logo.svg", "/images/products/evomig-205-p.webp", "/icons/icon-192.png"]) {
       const answer = await request.get(path);
       expect(answer.status(), path).toBe(200);

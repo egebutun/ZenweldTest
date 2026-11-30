@@ -184,7 +184,7 @@ test("videolar: bayi bulucunun altında; açılışta oynatıcı yüklenmez, Oyn
   expect(problems).toEqual([]);
 });
 
-test("sayfa kayması 0,1 altında: yorum şeridi kayan halkaya geçerken kartlar yerinden çıkmaz (YAPILACAKLAR › Ölçüm 6)", async ({ page, problems }) => {
+test("sayfa kayması 0,1 altında: yorum şeridi kayan halkaya geçerken kartlar yerinden çıkmaz (SEO.md › 18, madde 6)", async ({ page, problems }) => {
   await page.addInitScript(() => {
     (window as unknown as { __cls: number }).__cls = 0;
     new PerformanceObserver((list) => {

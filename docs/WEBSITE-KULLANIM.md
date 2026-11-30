@@ -122,11 +122,11 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
   da klavyeyle bağlantıya gelince önceden indirilir; tıklanınca hızlı
   açılır. Ekranda görünen ama tıklanmayan bağlantıların sayfaları
   indirilmez (telefonda sayfa başına ~70–100 KB daha az indirme;
-  YAPILACAKLAR › Ölçüm (hız) 9).
+  SEO.md › 18, madde 9).
 - **Görsellerin yüklenme sırası:** Sayfanın ilk ekranındaki görsel (kategori
   ve grup sayfasında ilk kart, ürün sayfasının ana fotoğrafı, haber kapağı,
   sayfa başlığındaki görsel) hemen ve öncelikli istenir; diğer görseller
-  ekrana yaklaşınca yüklenir (YAPILACAKLAR › Ölçüm (hız) 16).
+  ekrana yaklaşınca yüklenir (SEO.md › 18, madde 16).
 
 ---
 

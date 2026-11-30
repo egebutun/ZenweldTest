@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "@fontsource/barlow-condensed/400.css";
 import "@fontsource/barlow-condensed/600.css";
 import "@fontsource/barlow-condensed/700.css";
+import "../fonts.css";
 import "../globals.css";
 
 import { SITE_DESCRIPTION, SITE_NAME, getSiteUrl, isNoIndex, socialMetadata } from "@/lib/seo";

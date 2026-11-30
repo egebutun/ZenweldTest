@@ -1,0 +1,76 @@
+/*
+ * YAZI TIPLERI: TURKCE HARFLER VE OLCUSU AYARLANMIS YEDEKLER
+ * (docs/SEO.md › 18, madde 10)
+ *
+ * Yazi tipleri @fontsource paketlerinden gelir (layout.tsx). Bu dosya
+ * onlardan SONRA yuklenir:
+ *
+ * 1. Turkce harfler (Ğ ğ İ Ş ş) ve ₺ isareti kendi kucuk dosyalarindan
+ *    (her biri ~3,5 KB; paketin "latin-ext" dosyalarindan yalnizca bu
+ *    harfler ayrildi: fonts/). Ayni yazi tipi icin ayni harfleri kapsayan
+ *    kurallarda sonra tanimlanan once denenir; boylece sayfalarda 85 KB'lik
+ *    (Inter) ve 15 KB'lik (Barlow) latin-ext dosyalari inmez. Diger nadir
+ *    latin-ext harfler (c, l gibi) gecerse paketin dosyasi yine iner. "ı"
+ *    paketin temel (latin) dosyasindadir.
+ * 2. Yedek yazi tipleri: yazi tipi inene kadar yazilar Arial ile, Inter'in
+ *    ve Barlow Condensed'in olculerine ayarlanmis halde cizilir; yazi tipi
+ *    gelince satirlar yer degistirmez (sayfa kaymasi olmaz). Olculer
+ *    Next.js'in yazi tipi aracinin formuluyle hesaplandi (Arial'e gore
+ *    ortalama harf genisligi ve yukseklikler). Arial'i olmayan
+ *    cihazlarda olculeri ayni Liberation Sans (Linux), o da yoksa Roboto
+ *    (Android; olculeri Arial'e yakin) kullanilir.
+ */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/inter-turkce-wght.woff2") format("woff2-variations");
+  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+20BA;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/barlow-condensed-turkce-400.woff2") format("woff2");
+  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+20BA;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("./fonts/barlow-condensed-turkce-600.woff2") format("woff2");
+  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+20BA;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("./fonts/barlow-condensed-turkce-700.woff2") format("woff2");
+  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+20BA;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 107.89%;
+  ascent-override: 89.79%;
+  descent-override: 22.36%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Barlow Condensed Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 82.76%;
+  ascent-override: 120.83%;
+  descent-override: 24.17%;
+  line-gap-override: 0%;
+}

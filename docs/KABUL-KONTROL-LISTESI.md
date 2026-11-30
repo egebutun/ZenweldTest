@@ -175,6 +175,23 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       (panelde ürün düzenleme ve Mağaza Ayarları, sitede ürün sayfası).
       Geniş tablolar kendi kutusunda yana kayar. Tarayıcı testi de dener
       (`tests/e2e/genislik.spec.ts`).
+- [ ] Hız ([SEO.md](SEO.md) › 18; tarayıcının geliştirici araçları › Ağ):
+  - Sayfa açılınca bağlantıların sayfaları önceden indirilmez (istek
+    başlığında `next-router-prefetch` olan istek yok); masaüstünde bir
+    bağlantının üzerine gelince, telefonda dokununca o sayfanın isteği
+    gider ve sayfa açılır (madde 9).
+  - Kategori sayfasında ilk ürün kartının, ürün sayfasında ana fotoğrafın
+    görseli `fetchpriority="high"`; aşağıdaki görseller `loading="lazy"`
+    (madde 16).
+  - `/images/...` ve `/icons/...` yanıtında `Cache-Control: public,
+    max-age=604800, stale-while-revalidate=86400`; sayfaların yanıtında bu
+    yok (madde 3).
+  - Gövde yazıları Inter ile çizilir (Öğeler › Hesaplanan › Görüntülenen
+    yazı tipleri: "Inter Variable"); Türkçe harfli sayfada `inter-turkce`
+    dosyası iner, `latin-ext` dosyaları inmez (madde 10).
+  - Anasayfada ve haber sayfasında yüklenirken içerik kaymaz (madde 6).
+  - Tarayıcı testleri: `tests/e2e/hiz.spec.ts`, `tests/e2e/anasayfa.spec.ts`,
+    `tests/e2e/tarama.spec.ts`.
 
 ---
 

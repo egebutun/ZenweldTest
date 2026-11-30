@@ -4,7 +4,11 @@ Zenweld'in Google'da üst sıralara çıkması için yapılan çalışmanın tam
 belgededir: hangi sayfada hangi arama teriminin hedeflendiği, sayfa
 metinlerinin nasıl yazılacağı, SEO'nun bütün işleri (yol haritası) ve eski
 sitenin adreslerinin nereye yönleneceği. SEO işi ilerledikçe bu belge
-güncellenir; tek ve güncel kaynak budur.
+güncellenir; tek ve güncel kaynak budur. **Yapılan işlerin kaydı da
+buradadır ve silinmez:** YAPILACAKLAR'da yalnızca sıradaki işler durur,
+biri yapılınca oradan silinir ve burada tarihi ve sonucuyla işlenir (yol
+haritası [16. bölüm](#16-seo-yol-haritası); hız çalışmasının tam kaydı
+[18. bölüm](#18-hız-çalışması-b5)).
 
 - **Analiz tarihi:** 16–17 Kasım 2026. Ham veriler ve yöntem betikleri:
   [`seo/analiz-2026-11-17/`](seo/analiz-2026-11-17/) (klasördeki
@@ -55,7 +59,8 @@ güncellenir; tek ve güncel kaynak budur.
 15. [Eski sitenin adresleri (yönlendirme listesi)](#15-eski-sitenin-adresleri-yönlendirme-listesi)
 16. [SEO yol haritası](#16-seo-yol-haritası)
 17. [Google'ın ücretsiz araçları ve analizin tekrarlanması](#17-googleın-ücretsiz-araçları-ve-analizin-tekrarlanması)
-18. [Kaynaklar](#18-kaynaklar)
+18. [Hız çalışması (B5)](#18-hız-çalışması-b5)
+19. [Kaynaklar](#19-kaynaklar)
 
 ---
 
@@ -968,18 +973,18 @@ içeriğe rağmen geride kalır.
 
 ### 2. Hız ve mobil
 
-Ölçüm (25 Kasım 2026, bilgisayarda, Google'ın mobil koşulları: yavaş 4G):
-anasayfada en büyük içeriğin görünmesi (LCP) **3,2 sn**, sayfa kayması
-(CLS) **0,30**, kodun ekranı kilitlediği süre (TBT) **1,1 sn**; Force
-sayfasında LCP **3,8 sn**; kategori 1,9 sn, ürün 0,9 sn. Google'ın "iyi"
-sınırları: LCP 2,5 sn, CLS 0,1, TBT 0,2 sn (anasayfadaki kayma
-giderildi, aşağıda). Lighthouse'ta telefon
-performans puanı 66–93 (anasayfa 66), masaüstü 82–100; SEO puanı 69, tek
-nedeni demo adresinin arama motorlarına bilerek kapalı olması (canlıda
-yeniden denetlenir). Lighthouse denetimi, bulgular, 20 madde ve ölçüm
-turları: [YAPILACAKLAR.md](YAPILACAKLAR.md) › Ölçüm (hız) (B5). Tanıtım
-alanı ve bayi haritasına bağlı işler sahibi onların tasarımını yaptıktan
-sonra.
+İlk ölçüm (25 Kasım 2026, bilgisayarda, Google'ın mobil koşulları: yavaş
+4G ve yavaş işlemci): anasayfada en büyük içeriğin görünmesi (LCP)
+**3,2 sn**, sayfa kayması (CLS) **0,30**, kodun ekranı kilitlediği süre
+(TBT) **0,95 sn**; Force sayfasında LCP **3,9 sn**; grup 1,9 sn, kategori
+2,4 sn, ürün 1,0 sn. Google'ın "iyi" sınırları: LCP 2,5 sn, CLS 0,1, TBT
+0,2 sn. Lighthouse'ta telefon performans puanı 66–93 (anasayfa 66),
+masaüstü 82–100; SEO puanı 69, tek nedeni demo adresinin arama
+motorlarına bilerek kapalı olması (canlıda yeniden denetlenir). Bütün
+ölçümler, Lighthouse denetimi, bulgular, 20 maddenin her birinde yapılan
+ve sonucu, ölçüm turları: [18. bölüm](#18-hız-çalışması-b5). Tanıtım
+alanı, bayi haritası ve Force sayfasına bağlı işler sahibi onların
+tasarımını yaptıktan sonra.
 
 - [x] Mobil uyum: ekran genişlikleri tarayıcı testlerinde deneniyor.
 - [x] Ürün fotoğrafları WebP biçiminde (en büyüğü yaklaşık 43 KB). 15
@@ -1007,14 +1012,26 @@ sonra.
 - [x] Ekranda olmayan kayan şeritler durur; veritabanı modunda ürün
       sayfasının kilitlenmesi 0,18 sn (sınırın altında; B5 madde 7, 27
       Kasım 2026). Anasayfada kalan kısım tanıtım alanının yeni tasarımıyla.
-- [ ] Anasayfa ve Force sayfasında LCP 2,5 sn, kilitlenme 0,2 sn altına;
-      haber sayfasındaki kayma (yazı tipi); başlıca nedenler görseller,
-      sonradan yüklenen bölümler ve her sayfada inen ~300 KB JavaScript
-      (B5; YAPILACAKLAR › Ölçüm'deki 20 maddenin her birinin durumu
-      orada). **Kod**
-- [ ] Ölçüm turları: yeni tanıtım ve harita tasarımından sonra, görsel
-      optimizasyonu ve gerçek fotoğraflardan sonra, deneme sunucusu ve
-      veritabanıyla canlıdan önce, canlıda (YAPILACAKLAR › Ölçüm). **Kod**, **Sunucu**
+- [x] Gövde yazı tipi Inter uygulanıyor (adı yanlıştı); Türkçe harfler
+      küçük dosyalardan, yedek yazı tipi Inter'in ölçüsüne ayarlı: haber
+      sayfasında kayma 0,085 → 0,030; sayfa başına 30–42 KB daha fazla;
+      anasayfada açılış ~0,3 sn yavaşladı, azaltma yolları tur 2'de (B5
+      madde 10, 30 Kasım 2026).
+- [ ] Anasayfa ve Force sayfasında LCP 2,5 sn, kilitlenme 0,2 sn altına:
+      tanıtım alanı, bayi haritası ve Force sayfasının yeni tasarımından
+      sonra (B5 madde 1, 2, 5, 7, 8); başlıca nedenler görseller,
+      sonradan yüklenen bölümler ve her sayfada inen ~300 KB JavaScript.
+      **Kod**
+- [ ] Renk kontrastı: yetersiz kalan gri ve kırmızı yazılar, sahibinin
+      kararıyla tasarımla birlikte (B5 madde 20). **Sahibi** (tasarım),
+      sonra **Kod**
+- [ ] B5'in kalan diğer maddeleri: dış kaynaklar (13), sepet (15),
+      çizimi bekleten CSS'in yeniden denenmesi (17), kodu çalıştırma süresi
+      (19); durumları [18. bölüm](#18-hız-çalışması-b5). **Kod**
+- [ ] Ölçüm turları: yeni tanıtım, harita ve Force tasarımından sonra,
+      görsel optimizasyonu ve gerçek fotoğraflardan sonra, deneme sunucusu
+      ve veritabanıyla canlıdan önce, canlıda
+      ([18. bölüm](#18-hız-çalışması-b5) › Ölçüm turları). **Kod**, **Sunucu**
 - [ ] Görsel optimizasyonu ([YAPILACAKLAR.md](YAPILACAKLAR.md#görsel-optimizasyonu--önerilen-zorunlu-değil)): sahibinin kararıyla zorunlu değil,
       ertelendi (KARARLAR K-102); hız için önerilir. **Karar sahibinde**
 - [ ] Canlı sunucuda sıkıştırma ve önbellek ayarları; ölçümün canlıda
@@ -1299,7 +1316,414 @@ açılınca aynı mülk kullanılır.
 3. Yönlendirme listesindeki 85 adresin çalıştığı denenir
    ([16. bölüm](#16-seo-yol-haritası) › 10).
 
-## 18. Kaynaklar
+## 18. Hız çalışması (B5)
+
+Hız işinin (yol haritasında B5) **tam kaydı**: hedef, nasıl ölçüldüğü,
+bütün ölçümler, Lighthouse denetimi, bulgular ve 20 maddenin her birinde
+ne yapıldığı, ne kaldığı. Yapılan iş bu bölümden silinmez. Sıradaki işler
+ayrıca [YAPILACAKLAR.md](YAPILACAKLAR.md) › Ölçüm (hız)'da durur; biri
+yapılınca oradan silinir, burada tarihi ve sonucuyla işlenir. Madde
+numaraları değişmez; koddaki ve testlerdeki notlar bu numaralara bağlıdır
+("SEO.md › 18, madde 9" gibi). Kısa özet ve işaretli liste:
+[16. bölüm](#16-seo-yol-haritası) › 2.
+
+**Sahibinin kararları:**
+
+- Hiçbir madde atlanmaz (25 Kasım 2026).
+- Tanıtım alanının (anasayfanın en üstü) ve bayi haritasının tasarımı ve
+  görselleri değişebilir; sahibi bunları hızdan önce yeniden tasarlayacak.
+  Bunlara bağlı maddeler (1, 2, 5) ve Force sayfasınınki (8) yeni
+  tasarımdan sonra yapılır; değişecek tasarıma göre yapılırsa iş iki kez
+  yapılır.
+- Bağlantıların sayfaları yalnızca ziyaretçi niyet edince önceden
+  indirilir (madde 9, 27 Kasım 2026).
+- Gövde yazı tipi Inter (madde 10, 30 Kasım 2026).
+- Renk kontrastı tasarımla birlikte ele alınır (madde 20, 30 Kasım 2026).
+
+### Hedef
+
+Google'ın "iyi" sınırları, telefonda: en büyük içeriğin görünmesi (LCP)
+2,5 sn altı, sayfa kayması (CLS) 0,1 altı, ekranın kodla kilitlendiği
+süre (TBT; gerçek ziyaretçide INP) 0,2 sn altı. Bilgisayardaki ölçüm yol
+gösterir; **kesin sonuç canlı sunucuda yeniden ölçülür** (sunucunun yanıt
+süresi, sıkıştırma ve önbellek ayarları dahil).
+
+### Nasıl ölçülür
+
+- **Ölçüm:** `node scripts/sayfa-olcumu.mjs <adres…>` (README › Diğer
+  araçlar). Google'ın üç ölçüsü (en büyük içerik, sayfa kayması,
+  kilitlenme), ilk bayt, sayfa ağırlığı (sitenin kendi dosyaları ve dış
+  adresler ayrı), istek ve önceden yüklenen sayfa sayısı, en büyük
+  içeriğin ne olduğu. 12 sayfa türü (`scripts/olcum-sayfalari.mjs`):
+  anasayfa, grup, kategori, ürün, blog yazısı, haber, etkinlik, Videolar,
+  Force, bayi ağı, Hakkımızda, sepet. Koşullar Google'ın ölçümündeki gibi:
+  telefonda yavaş 4G (1,6 Mbit/sn, 150 ms gecikme) ve 4 kat yavaşlatılmış
+  işlemci; masaüstünde 10 Mbit/sn, 40 ms. Her sayfa boş önbellekle 3 kez,
+  ortanca değer. Boyutlar sıkıştırılmış (ağdan inen) boyuttur. Çerez bandı
+  ve karşılama penceresi kapalı (tekrar gelen ziyaretçi gibi).
+- **Lighthouse denetimi:** `node scripts/lighthouse-denetimi.mjs <adres>`:
+  aynı sayfa türleri, telefon ve masaüstü; performans, erişilebilirlik,
+  en iyi uygulamalar, SEO puanı ve geçemeyen denetimler. Lighthouse ilk
+  kez gelen ziyaretçi gibi açar. Ödeme sayfası iki betikte de yok (sepet
+  boşken yalnızca boş sepet yazısı gösterir); tur 4'te sepete ürün
+  eklenerek ayrıca denetlenir.
+- **Bir işin etkisi:** ilgili sayfalar `--sayfa /yol` ile işten önce ve
+  sonra ölçülür; sonuç maddesine yazılır. Öncesi ve sonrası iki ayrı
+  derlemeyle aynı anda, yan yana ölçülür (betik birden çok adresi yan
+  yana ölçer): kilitlenme bu ortamda ölçümden ölçüme çok değişir
+  (anasayfada 0,7–1,2 sn).
+- **İki mod:** demo modunda sayfa açılırken örnek veri tarayıcıda
+  hazırlanır ve işlemciyi yorar; canlının çalışacağı veritabanı modunda
+  bu yoktur. Kilitlenme iki modda ayrı ölçülür (madde 7).
+- **Tarayıcı testleri** (yapılanlar geri gelmesin diye):
+  `tests/e2e/hiz.spec.ts` (önceden yükleme, ilk görselin önceliği, yazı
+  tipleri), `tests/e2e/anasayfa.spec.ts` (anasayfanın sayfa kayması),
+  `tests/e2e/tarama.spec.ts` (görsellerin tarayıcı önbelleği).
+
+### Ölçüm turları
+
+| Tur | Ne zaman, ne yapılır | Durum |
+|---|---|---|
+| 1 | Başlangıç: bugünkü durum, bütün sayfa türleri ve Lighthouse | Yapıldı, 25 Kasım 2026 (aşağıda) |
+| 2 | Tanıtım alanı, bayi haritası ve Force sayfasının yeni tasarımından sonra: 1, 2, 5 ve 8 yeni tasarıma göre yapılır, 10'un anasayfadaki bedeli ve 17 yeniden denenir, bütün sayfalar ve Lighthouse yeniden | Bekliyor (sahibinin tasarımı) |
+| 3 | Görsel optimizasyonundan ve gerçek fotoğraflar geldikten sonra ([YAPILACAKLAR.md](YAPILACAKLAR.md#görsel-optimizasyonu--önerilen-zorunlu-değil), [Gerçek fotoğraflar](YAPILACAKLAR.md#gerçek-fotoğraflar--tam-liste)) | Bekliyor |
+| 4 | Deneme sunucusu ve veritabanı kurulunca, canlıdan önce: veritabanı modunda, sunucunun gerçek ayarlarıyla (sıkıştırma, önbellek, HTTP/2); ilk bayt, dış adresler, SEO ve en iyi uygulamalar puanı (14) | Bekliyor |
+| 5 | Canlıya çıktıktan sonra: Search Console › Önemli Web Verileri (gerçek ziyaretçilerin ölçümü) ayda bir | Bekliyor |
+
+Turlar arasında her işten sonra ilgili sayfalar ölçülür; sonuç
+maddesinde yazar.
+
+### 25 Kasım 2026 ölçümü (tur 1; bilgisayarda, demo modu)
+
+Kalın: Google'ın "iyi" sınırının üstünde. JavaScript, ekrandaki
+bağlantıların önceden yüklenen sayfalarının kodunu da içerir. Dış
+adresler (YouTube kapakları, harita parçaları) bu ortamda engelli
+olduğu için ölçülemedi (0); deneme sunucusunda ölçülecek.
+
+**Telefon:**
+
+| Sayfa | LCP | CLS | TBT | JavaScript | Toplam | Önceden yüklenen | En büyük içerik |
+|---|---|---|---|---|---|---|---|
+| Anasayfa | **3,2 sn** | **0,30** | **0,95 sn** | 336 KB | 989 KB | 16 | Tanıtımın atölye fotoğrafı |
+| Grup (Kaynak Makineleri) | 1,9 sn | 0,00 | **0,47 sn** | 308 KB | 425 KB | 12 | Kategori çizimi |
+| Kategori (ürün listesi) | 2,4 sn | 0,00 | **0,50 sn** | 331 KB | 558 KB | 12 | İlk ürünün fotoğrafı |
+| Ürün | 1,0 sn | 0,00 | **0,60 sn** | 331 KB | 505 KB | 12 | Ürün fotoğrafı |
+| Blog yazısı | 0,8 sn | 0,00 | **0,59 sn** | 324 KB | 444 KB | 18 | Yazının metni |
+| Haber | 0,9 sn | **0,14** | **0,57 sn** | 305 KB | 549 KB | 8 | Başlık |
+| Etkinlik | 0,8 sn | 0,01 | **0,50 sn** | 307 KB | 503 KB | 8 | Metin |
+| Videolar | 0,8 sn | 0,07 | **0,72 sn** | 338 KB | 467 KB | 10 | Kategori başlığı |
+| Force | **3,9 sn** | 0,00 | **0,70 sn** | 330 KB | 1022 KB | 6 | Kaynak ustası fotoğrafı |
+| Bayi ve servis ağı | 0,9 sn | 0,07 | **0,72 sn** | 345 KB | 481 KB | 6 | Başlık |
+| Hakkımızda | 0,9 sn | 0,00 | **0,65 sn** | 303 KB | 396 KB | 6 | Metin |
+| Sepet | **2,9 sn** | 0,00 | **0,61 sn** | 303 KB | 464 KB | 27 | Boş sepet yazısı |
+
+**Masaüstü:** En büyük içerik bütün sayfalarda 0,8 sn altında,
+kilitlenme 0,07 sn altında. Sınırı aşan tek değer anasayfadaki sayfa
+kayması (**0,28**). Önceden yüklenen sayfa sayısı yüksek: blog yazısı ve
+sepette 66, Videolar'da 44 (JavaScript 340–410 KB).
+
+- 4 Kasım'da anasayfa 3,0 sn ve 641 KB'tı; aradaki artış videolar ve
+  tanıtım görselleri.
+- İki modun farkı: veritabanı modunda sayfa ~22–26 KB büyük, JavaScript
+  ~28 KB küçük; demo modundaki örnek veri canlıda tarayıcıya gitmez.
+- Aynı gün veritabanı modunda kilitlenme (telefon): ürün sayfası 0,21 sn
+  (demo modunda 0,75), anasayfa 0,55 sn.
+
+### 25 Kasım 2026 Lighthouse denetimi (tur 1; bilgisayarda, demo modu)
+
+Kalın: 90 altı.
+
+| Sayfa | Telefon: Performans / Erişilebilirlik / En iyi uyg. / SEO | Masaüstü: Performans / Erişilebilirlik / En iyi uyg. / SEO |
+|---|---|---|
+| Anasayfa | **66** / 91 / 96 / **69** | **82** / 91 / 96 / **69** |
+| Grup (Kaynak Makineleri) | **86** / 96 / 100 / **69** | 100 / 96 / 100 / **69** |
+| Kategori (ürün listesi) | **84** / 95 / 100 / **69** | 100 / 95 / 100 / **69** |
+| Ürün | **81** / 92 / 100 / **69** | 99 / 97 / 100 / **69** |
+| Blog yazısı | **84** / 95 / 100 / **69** | 100 / 95 / 100 / **69** |
+| Haber | **82** / 96 / 100 / **69** | 98 / 96 / 100 / **69** |
+| Etkinlik | **87** / 97 / 100 / **69** | 100 / 97 / 100 / **69** |
+| Videolar | **86** / 97 / 96 / **69** | 100 / 97 / 96 / **69** |
+| Force | **76** / 97 / 100 / **69** | 96 / 97 / 100 / **69** |
+| Bayi ve servis ağı | **72** / 92 / 96 / **69** | 100 / 92 / 96 / **69** |
+| Hakkımızda | 93 / 96 / 100 / **69** | 100 / 96 / 100 / **69** |
+| Sepet | **88** / 96 / 100 / **66** | 100 / 96 / 100 / **66** |
+
+- **SEO 69'un tek nedeni** "sayfanın dizine eklenmesi engellenmiş": demo
+  ve bilgisayardaki adres arama motorlarına bilerek kapalı (canlıda,
+  zenweld.com'da açılır). SEO puanı canlıda yeniden denetlenir (tur 4–5).
+- **En iyi uygulamalar 96'nın nedeni** konsoldaki hatalar: bu ortamda dış
+  adresler (YouTube kapakları, harita parçaları) engelli olduğu için;
+  deneme sunucusunda yeniden bakılır.
+- Denetim 5 yeni madde çıkardı (16–20); liste 15'ten 20 maddeye çıktı.
+
+### Bulgular (25 Kasım 2026)
+
+- **Anasayfanın en büyük içeriği** tanıtım alanındaki atölye fotoğrafı
+  (122 KB); 3,2 sn'de görünüyor. Yavaş bağlantıda aynı anda inenlerle
+  yarışıyor (madde 1, 2):
+  - Tanıtımın diğer iki sayfasının görselleri (Jasic 167 KB, Force
+    59 KB) ekranda görünmedikleri halde hemen iniyor.
+  - Bayi haritası (Leaflet, 41 KB kod ve harita parçaları) sayfanın çok
+    altında olduğu halde hemen yükleniyor.
+  - JavaScript 335 KB: React 71 KB, sitenin metinleri ve örnek veri
+    57 KB, Next.js 43 KB, harita 41 KB, diğerleri.
+- **Sayfa kayması:** anasayfada 0,30 (masaüstünde 0,28; Google'a göre
+  kötü, iyi 0,1 altı), haber sayfasında telefonda 0,14 (madde 6).
+- **Kilitlenme:** Telefonda bütün sayfalarda sınırın üstünde: anasayfada
+  0,95 sn, diğerlerinde 0,47–0,72 sn (sınır 0,2 sn). Masaüstünde sorun
+  yok; telefonun yavaş işlemcisinde sitenin kodu ağır geliyor (madde 7).
+- **Force sayfası:** en büyük içerik büyük görsel (madde 8).
+- **Önceden yüklenen sayfalar:** Her sayfa, ekrandaki bağlantıların
+  sayfalarını önceden indiriyor: telefonda 6–27, masaüstünde 18–66;
+  telefonda bant genişliğini ve işlemciyi paylaşıyor (madde 9).
+- **Yazı tipleri:** 98 KB (Barlow Condensed'in kalınlıkları ve Türkçe
+  harfler için ek dosyalar). İncelemede gövde yazı tipi Inter'in hiç
+  inmediği ve uygulanmadığı anlaşıldı (madde 10).
+- **Sepet:** Google'a kapalı; içerik tarayıcıdaki sepete göre çiziliyor
+  (madde 15).
+
+### Maddeler: durum
+
+| # | Konu | Durum |
+|---|---|---|
+| 1 | Tanıtım alanının görselleri | Bekliyor: yeni tasarımdan sonra (tur 2) |
+| 2 | Bayi haritası ekrana yaklaşınca yüklensin | Bekliyor: yeni tasarımdan sonra (tur 2) |
+| 3 | Sitenin kendi görsellerine tarayıcı önbelleği | **Yapıldı**, 25 Kasım 2026 |
+| 4 | Her işten sonra ölç ve kaydet | Sürüyor: betikler 25 Kasım 2026; turlar 2–5 bekliyor |
+| 5 | Görsellerin telefona uygun boyutta gelmesi | Bekliyor: yeni tasarımdan ve gerçek fotoğraflardan sonra |
+| 6 | Sayfa kayması | **Yapıldı**: anasayfa 25 Kasım, haber sayfası 27 ve 30 Kasım 2026; görsel ölçüleri 5 ile |
+| 7 | Kilitlenme süresi | **Kısmen**, 27 Kasım 2026; anasayfada kalan kısım yeni tasarımla |
+| 8 | Force sayfasının büyük görseli | Bekliyor: yeni tasarımdan sonra (tur 2) |
+| 9 | Önceden yüklenen sayfalar | **Yapıldı**, 27 Kasım 2026 |
+| 10 | Yazı tipleri | **Yapıldı**, 30 Kasım 2026; anasayfadaki bedelinin azaltılması tur 2'de |
+| 11 | Bütün sayfa türlerinin Lighthouse denetimi | **Yapıldı** (betik ve ilk denetim), 25 Kasım 2026; her turda tekrar |
+| 12 | Kullanılmayan JavaScript ve CSS | İncelendi, 25 Kasım 2026: ayrı iş yok; 2'den sonra yeniden ölçülür |
+| 13 | Dış kaynaklar ilk açılışta inmesin | Bekliyor |
+| 14 | Sunucu ayarları | Bekliyor: BT, tur 4 |
+| 15 | Sepet sunucuda çizilsin mi | Bekliyor: düşük öncelik |
+| 16 | İlk ekrandaki görselin önceliği | **Yapıldı**, 27 Kasım 2026 |
+| 17 | Sayfanın çizimini bekleten CSS | Denendi, açılmadı, 27 Kasım 2026; tur 2 ve 4'te yeniden |
+| 18 | Eski tarayıcılar için ek kod | İncelendi, 27 Kasım 2026: kaldırılamıyor; Next.js güncellemelerinde yeniden bakılır |
+| 19 | Sayfanın kodunu çalıştırma süresi | İzleniyor (7 ile) |
+| 20 | Erişilebilirlik | **Kod tarafı yapıldı**, 27 Kasım 2026; renk kontrastı tasarımla |
+
+### Maddeler: ayrıntı
+
+1. **Tanıtım alanı.** Bekliyor (yeni tasarımdan sonra, tur 2).
+   Anasayfanın en büyük içeriği tanıtım alanındaki atölye fotoğrafı
+   (122 KB; telefonda 3,2 sn). Yapılacak: ilk sayfanın görseli "önce bunu
+   indir" diye işaretlenir; diğer sayfaların görselleri (Jasic 167 KB,
+   Force 59 KB) sayfa açıldıktan sonra iner (ilk geçişten önce hazır).
+   Yeni tasarımda az ve hafif animasyon önerilir (madde 7). Atölye
+   fotoğrafı Zenweld'in değil, gerçeğiyle değişecek (sahibi, 25 Kasım
+   2026; YAPILACAKLAR › Anasayfa).
+2. **Bayi haritası.** Bekliyor (yeni tasarımdan sonra, tur 2). Harita
+   (Leaflet, 41 KB kod ve harita parçaları) anasayfada ve Force
+   sayfasında sayfanın çok altında olduğu halde hemen yükleniyor.
+   Yapılacak: ekrana yaklaşınca yüklenir.
+3. **Sitenin kendi dosyalarına önbellek.** Yapıldı (25 Kasım 2026).
+   `/images` ve `/icons` tarayıcıda 7 gün saklanır; süresi dolunca bir gün
+   daha eskisi gösterilirken yenisi alınır (`apps/zenweld-web/next.config.mjs`;
+   [SUNUCU.md](SUNUCU.md) › 3 › Tarayıcı önbelleği). Sayfalar saklanmaz.
+   Vercel'de de doğrulandı. Test: `tests/e2e/tarama.spec.ts`. Etkisi
+   tekrar gelen ziyaretçide görülür; tur 4'te ölçülür.
+4. **Ölç ve kaydet.** Sürüyor. Ölçüm ve Lighthouse betikleri yazıldı
+   (25 Kasım 2026, yukarıda "Nasıl ölçülür"). Her işten sonra iki modda
+   ölçülür; sonuçlar bu bölüme yazılır. Turlar 2–5 bekliyor.
+5. **Görsellerin telefona uygun boyutta gelmesi** (sahibinin onayıyla,
+   K-102). Bekliyor. Her görselin küçük ve büyük sürümü; tarayıcı
+   ekranına uygun olanı seçer; görselin ölçüsü de bilinir (geç gelen
+   görsel sayfayı kaydırmaz, madde 6). Önce tanıtım alanı (yeni
+   tasarımdan sonra), sonra gerçek fotoğraflarla diğerleri. Ayrıntı:
+   [YAPILACAKLAR.md](YAPILACAKLAR.md#görsel-optimizasyonu--önerilen-zorunlu-değil).
+6. **Sayfa kayması.**
+   - **Anasayfa, yapıldı (25 Kasım 2026):** nedeni "Müşterilerimiz Ne
+     Diyor?" şeridiydi; kayan halka düzenine geçerken kartlar yerinden
+     çıkıyor, şerit 270 px'ten 248 px'e iniyordu. Kartlar artık yerinde
+     durup yalnızca kayıyor (`packages/ui/src/components/ReviewMarquee.tsx`):
+     telefonda 0,30 → 0,001, masaüstünde 0,28 → 0,017. Görünüş aynı.
+     Test: `tests/e2e/anasayfa.spec.ts` (kayma 0,1 altında).
+   - **Haber sayfası, yapıldı:** başlık yazı tipi (Barlow Condensed) geç
+     gelince başlık önce daha geniş yedek yazı tipiyle çiziliyor, yazı
+     tipi gelince daralıyor ve altındaki metin yukarı kayıyordu. Telefonda
+     0,14 → 0,085 (madde 16 ile, 27 Kasım 2026) → 0,030 (madde 10 ile,
+     30 Kasım 2026).
+   - **Görsellerin ölçüsü:** önceden bilinmediği için (Lighthouse:
+     genişlik ve yükseklik yok) görsel geç gelince de kayma olabilir;
+     madde 5 ile çözülür.
+7. **Kilitlenme süresi.** Kısmen yapıldı (27 Kasım 2026).
+   - 25 Kasım 2026, telefon, demo modu: anasayfa 0,95 sn, diğerleri
+     0,47–0,72 sn.
+   - **Veritabanı modunda (canlı site) çok daha az:** demo modunda sayfa
+     açılırken örnek verinin tarayıcıda hazırlanması işlemciyi yoruyor;
+     canlıda bu yok. 25 Kasım: ürün sayfası 0,21 sn (demo 0,75),
+     anasayfa 0,55 sn. 27 Kasım (9, 16 ve aşağıdaki işten sonra): ürün
+     0,18 sn (sınırın altında), Hakkımızda 0,18 sn, anasayfa 0,47 sn.
+   - **Yapıldı (27 Kasım 2026):** ürün ve yorum şeritleri ekranda değilken
+     durur; ürün şeridi genişliğini her karede değil yalnızca boyut
+     değişince ölçer (`ProductMarquee.tsx`, `ReviewMarquee.tsx`).
+   - **Anasayfada kalan (0,47 sn, bekliyor):** sayfanın ilk canlanması
+     (React'in iki ~280 ms'lik işi, HTML'in işlenmesi ~280 ms) ve tanıtım
+     alanındaki sürekli animasyonlar (kıvılcımlar, yakınlaşan fotoğraf,
+     ilerleme çizgisi). Animasyonlar sayfa dururken bile ana iş
+     parçacığını meşgul ediyor (10 sn'de ~1,2 sn stil hesabı). Tanıtım
+     alanının yeni tasarımında (1) az ve hafif animasyon önerilir;
+     ardından ekranın altındaki bölümlerin (video şeridi, yorumlar, bayi
+     haritası) kodunun ekrana yaklaşınca çalışması denenir.
+8. **Force sayfası.** Bekliyor (yeni tasarımdan sonra, tur 2). En büyük
+   içerik kaynak ustası fotoğrafı; telefonda 3,9 sn, sayfa 1022 KB.
+   Yapılacak: büyük görselin boyutu ve önceliği. Force sayfasının
+   tasarımı ve görselleri de değişebilir.
+9. **Önceden yüklenen sayfalar.** Yapıldı (27 Kasım 2026, sahibinin
+   kararıyla).
+   - Öncesi: her sayfa ekrandaki bağlantıların sayfalarını önceden
+     indiriyordu (telefonda 6–27, masaüstünde 18–66 sayfa). Deneyde
+     kapatınca en büyük içerik değişmedi; telefonda sayfa başına ~100 KB
+     daha az indi, anasayfanın kilitlenmesi 0,96 → 0,69 sn.
+   - Şimdi: sayfa yalnızca bağlantının üzerine gelince (masaüstü),
+     dokununca (telefon, parmak kalkmadan önce) ya da klavyeyle gelince
+     önceden indiriliyor; tıklanınca yine hızlı açılır
+     (`apps/zenweld-web/src/components/common/Link.tsx`; sitede
+     `next/link` yerine bu, kod denetimi zorunlu tutar: `eslint.config.mjs`).
+     Davranış: [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) › Bağlantıların
+     önceden yüklenmesi.
+   - Sonuç: telefonda açılışta önceden yükleme 0; sayfa başına ~70–100 KB
+     daha az (ör. blog yazısı 444 → 347 KB). Test: `tests/e2e/hiz.spec.ts`.
+10. **Yazı tipleri.** Yapıldı (30 Kasım 2026; sahibinin kararı: A).
+    - **İnceleme (25 Kasım 2026):**
+      - Gövde yazı tipi Inter hiç uygulanmıyordu: kodda adı "Inter",
+        yüklenen yazı tipinin adı "Inter Variable". Ziyaretçi gövde
+        yazılarını cihazının yazı tipiyle görüyordu (Windows'ta Segoe UI,
+        iPhone'da San Francisco, Android'de Roboto); Inter dosyası hiç
+        inmiyordu.
+      - Barlow Condensed (başlıklar): yalnızca kullanılan kalınlıklar
+        iniyordu (600, 700; 400 çok az yerde). Türkçe harfler (Ğ ğ İ Ş ş)
+        için her kalınlıkta ayrıca ~14 KB'lık ikinci dosya iniyordu.
+      - Başlık yazı tipi geç gelince sayfa kayıyordu (haber sayfası,
+        madde 6).
+    - **Seçenekler:** A) Inter düzeltilir: gövde yazıları her cihazda aynı
+      ve tasarlandığı gibi görünür, bedeli ek indirme. B) Cihazın yazı
+      tipi kalır, Inter kodu kaldırılır. Sahibi A'yı seçti.
+    - **Yapılan:**
+      - Ad düzeltildi (`packages/ui/src/theme.css`): gövde Inter ile
+        çiziliyor.
+      - Türkçe harfler (Ğ ğ İ Ş ş) ve ₺ işareti kendi küçük
+        dosyalarından geliyor: Inter 3,3 KB, Barlow Condensed her
+        kalınlıkta ~3,5 KB (`apps/zenweld-web/src/app/fonts/`,
+        `fonts.css`). Yazı tipi paketinin büyük "latin-ext" dosyaları
+        (Inter 85 KB, Barlow Condensed her kalınlıkta ~14 KB) artık
+        inmiyor; başka dillerin nadir harfleri geçerse paketin dosyası
+        yine iner. Ç, Ö, Ü ve ı paketin temel dosyasında.
+      - Yedek yazı tipleri: yazı tipi inene kadar yazılar Arial (yoksa
+        Liberation Sans, o da yoksa Roboto) ile, Inter'in ve Barlow
+        Condensed'in ölçülerine ayarlanmış halde çizilir; yazı tipi
+        gelince satırlar yer değiştirmez. Ölçüler Next.js'in yazı tipi
+        aracının (`next/font`) formülüyle hesaplandı. Yazı tipleri o araca
+        taşınmadı: araç Türkçe harfleri ayrı küçük dosyaya ayıramıyor
+        (Inter'in 133 KB'lık tamamı inerdi); yedek yazı tipi ayarı aynı
+        sonucu veriyor.
+      - Test: `tests/e2e/hiz.spec.ts` (gövde Inter ile çizilir, Türkçe
+        harf dosyası iner, latin-ext dosyaları inmez).
+    - **Sonuç** (30 Kasım 2026; öncesi ve sonrası iki ayrı derlemeyle yan
+      yana, demo modu, telefon; anasayfa 3 kez, diğerleri 1 kez ölçüldü):
+
+      | Sayfa | En büyük içerik (LCP) | Sayfa kayması (CLS) | Kilitlenme (TBT) | Toplam |
+      |---|---|---|---|---|
+      | Anasayfa | 3,22–3,30 → 3,48–3,65 sn | 0,001 → 0,016 | 0,70–0,98 → 1,00–1,29 sn | 921 → 952 KB |
+      | Kategori | 0,92 → 0,93 sn | 0 → 0 | 0,51 → 0,52 sn | 493 → 535 KB |
+      | Ürün | 0,94 → 0,94 sn | 0 → 0,001 | 0,55 → 0,65 sn | 434 → 464 KB |
+      | Blog yazısı | 0,84 → 0,88 sn | 0 → 0,018 | 0,60 → 0,47 sn | 347 → 389 KB |
+      | Haber | 0,86 → 0,87 sn | 0,085 → 0,030 | 0,56 → 0,48 sn | 494 → 525 KB |
+
+      - Sayfa başına 30–42 KB daha fazla iner (Inter 48 KB ve Türkçe harf
+        dosyaları iner; Barlow Condensed'in latin-ext dosyaları inmez).
+        Seçenekler sunulurken tahmin ~45 KB'tı.
+      - Haber sayfasında kayma 0,085 → 0,030. Diğer sayfalarda gövde
+        yazısının Inter'e geçişinden çok küçük kayma (en çok 0,018; sınır
+        0,1).
+      - Masaüstünde fark yok (anasayfada kayma 0,017 → 0,008; en büyük
+        içerik 0,59 → 0,61 sn).
+      - **Anasayfanın bedeli:** en büyük içerik (tanıtım fotoğrafı)
+        ~0,3 sn geç görünüyor, çünkü yavaş bağlantıda Inter dosyası
+        fotoğrafla aynı anda iniyor. Kilitlenme 0,3–0,6 sn artıyor:
+        işlemci kaydında fark yalnızca sayfa açılırken (sayfanın yeniden
+        dizilmesi ~0,45 → ~0,78 sn; yazı tipi gelince bütün yazılar Inter
+        ile yeniden diziliyor). Sayfa açıldıktan sonraki 5 saniyede fark
+        yok. Diğer sayfalarda en büyük içerik ve kilitlenme değişmedi
+        (fark ölçümün oynaklığı içinde).
+      - **Bekliyor:** anasayfadaki bu bedeli azaltma yolları (Inter'in
+        sayfa açılırken gelmezse o sayfada yedekle kalması:
+        `font-display: optional`; ya da önceden yüklenmesi) tanıtım
+        alanının yeni tasarımıyla birlikte (tur 2) denenip ölçülür.
+11. **Bütün sayfa türlerinin Lighthouse denetimi.** Yapıldı (betik ve ilk
+    denetim, 25 Kasım 2026): `scripts/lighthouse-denetimi.mjs`, sonuçları
+    yukarıda. Her ölçüm turunda tekrarlanır; bulgular bu listeye eklenir
+    (16–20 bu denetimden geldi). Ödeme sayfası tur 4'te elle denetlenir.
+12. **Kullanılmayan JavaScript ve CSS.** İncelendi (25 Kasım 2026,
+    Lighthouse): anasayfada ~71 KB: önceden yüklenen başka sayfaların kodu
+    (ör. Force sayfasının kodu, 24 KB) → 9 ile çözüldü; sayfa açılırken
+    yüklenen harita kodu (25 KB) → 2; React çekirdeği (22 KB) kaçınılmaz.
+    Ayrı iş gerekmiyor; 2 yapılınca yeniden ölçülür.
+13. **Dış kaynaklar.** Bekliyor. YouTube kapakları ve harita parçaları
+    ilk açılışta inmesin, yalnızca ekrana yaklaşınca. Bu ortamda dış
+    adresler engelli olduğu için ölçülemedi; deneme sunucusunda (tur 4).
+14. **Sunucu.** Bekliyor (BT, tur 4): yanıt süresi (ilk bayt) veritabanı
+    modunda; sıkıştırma (Brotli/gzip), HTTP/2, önbellek başlıkları;
+    sayfaların önbelleği (ISR).
+15. **Sepet.** Bekliyor (Google'a kapalı, düşük öncelik): boş sepet ve
+    iskelet sunucuda çizilebilir mi. Telefonda en büyük içerik (boş sepet
+    yazısı) 2,9 sn; madde 9'dan sonra 2,6 sn.
+16. **En büyük içerik olan görselin geç fark edilmesi.** Yapıldı (27 Kasım
+    2026). İlk ekrandaki görsel (kategori ve grup sayfasında ilk kart,
+    ürün sayfasının ana fotoğrafı, haber kapağı, sayfa başlığındaki
+    görsel) hemen ve "önce bunu indir" işaretiyle isteniyor; diğerleri
+    ekrana yaklaşınca (`packages/ui/src/components/ProductImage.tsx`).
+    Telefonda en büyük içerik: grup sayfası 1,9 → 0,74 sn, kategori
+    2,4 → 0,94 sn; haber sayfasında kayma 0,14 → 0,085. Tanıtım alanı (1)
+    ve Force sayfası (8) yeni tasarımla. Davranış:
+    [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) › Görsellerin yüklenme
+    sırası. Test: `tests/e2e/hiz.spec.ts`.
+17. **Sayfanın çizimini bekleten CSS.** Denendi, açılmadı (27 Kasım 2026).
+    İki CSS dosyası (19 KB + 2 KB) sayfa çizilmeden önce iniyor. CSS'i
+    sayfanın içine gömmek (Next.js `experimental.inlineCss`) telefonda
+    metin sayfalarında en büyük içeriği 0,81 → 0,32 sn indirdi;
+    fotoğraflı sayfalarda (kategori, ürün) fark yok; anasayfa 3,19 →
+    3,35 sn yavaşladı. Her sayfa ~55 KB büyüyor, CSS sayfalar arasında
+    önbellekte tutulmuyor; özellik Next.js'te deneysel. Tanıtım alanının
+    yeni tasarımından sonra (tur 2) ve deneme sunucusunda (tur 4,
+    sıkıştırma ve HTTP/2 ile) yeniden ölçülüp karar verilir.
+18. **Eski tarayıcılar için ek kod (14 KB).** İncelendi (27 Kasım 2026):
+    Lighthouse'un saydığı kod Next.js'in her siteye kendisi eklediği küçük
+    yamalar (`Array.prototype.at`, `Object.hasOwn` vb.); proje ayarıyla
+    kaldırılamıyor. Next.js güncellemelerinde yeniden bakılır.
+19. **Sayfanın kodunu çalıştırma süresi.** İzleniyor. Anasayfada telefonda
+    1,9 sn (demo); "zorunlu yeniden düzenleme" küçük (~0,1 sn) ve belli
+    bir koda bağlanamıyor. 7. maddeyle birlikte izlenir.
+20. **Erişilebilirlik.**
+    - **Kod tarafı yapıldı (27 Kasım 2026):** ürün sayfasındaki sohbet
+      düğmesine ad; harita işaretlerine bayinin adı; arama düğmesi ve
+      tanıtım sekmelerinin okunan adı görünen yazıyla aynı; başlık sırası
+      (alt bilgi başlıkları h2; kategori ve bayi listelerinde ekranda
+      görünmeyen ara başlık); anasayfadaki video noktalarının dokunma
+      alanı 24 px. Lighthouse erişilebilirlik puanı 91–96 → 96–97.
+    - **Renk kontrastı (bekliyor; sahibinin kararıyla tasarımla birlikte,
+      30 Kasım 2026):** yetersiz kalan renkler (sınır 4,5):
+      - küçük gri yazılar: `zw-grey-500` açık gri zeminde 4,4;
+        `zw-grey-400` beyazda 2,8;
+      - koyu zemindeki küçük kırmızı üst başlıklar: `zw-red-500` 3,6;
+        Force sayfasında `zw-red-600` 3,0;
+      - koyu zemindeki silik büyük süs yazıları: 1,3;
+      - anasayfa video şeridinde soluk gösterilen yan kartlar.
+    - Genel erişilebilirlik işleri ("İçeriğe atla" bağlantısı, klavye
+      odağı, dokunma alanları):
+      [YAPILACAKLAR.md](YAPILACAKLAR.md#erişilebilirlik--önerilen-zorunlu-değil).
+
+**Dokunulmayanlar:** React ve Next.js çekirdeği (~115 KB) kaçınılmaz.
+Demo modundaki örnek veri (~47 KB) canlıda (veritabanı modu) tarayıcıya
+gitmez. Gerçek üye ve sipariş verisi hiçbir zaman tarayıcı paketine
+girmemeli.
+
+## 19. Kaynaklar
 
 - **Sayfa açılarak incelenenler:**
   [Akakçe — Kaynak Makinesi](https://www.akakce.com/kaynak-makinesi.html),

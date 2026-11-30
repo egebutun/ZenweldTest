@@ -48,7 +48,7 @@ export function ProductMarquee({
     let offset = track.scrollLeft;
     // Seridin yarisi (ikinci kopyanin basi) yalnizca boyut degisince olculur;
     // her karede olcmek tarayiciyi sayfayi yeniden duzenlemeye zorluyordu
-    // (docs/YAPILACAKLAR.md › Ölçüm (hız) 7).
+    // (docs/SEO.md › 18, madde 7).
     let half = track.scrollWidth / 2;
     const resize = new ResizeObserver(() => {
       half = track.scrollWidth / 2;

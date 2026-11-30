@@ -1,7 +1,7 @@
 import { expect, test } from "./yardimci";
 
 /**
- * HIZ KURALLARI (docs/YAPILACAKLAR.md › Ölçüm (hız))
+ * HIZ KURALLARI (docs/SEO.md › 18)
  *
  * Önceden yükleme (9): sayfa açılınca ekrandaki bağlantıların sayfaları
  * indirilmez; ziyaretçi bağlantının üzerine gelince (masaüstü) ya da
@@ -42,7 +42,7 @@ test.describe("telefon", () => {
   });
 });
 
-test("ilk ekrandaki görsel öncelikli, diğerleri ekrana yaklaşınca yüklenir (Ölçüm 16)", async ({ page, problems }) => {
+test("ilk ekrandaki görsel öncelikli, diğerleri ekrana yaklaşınca yüklenir (SEO.md › 18, madde 16)", async ({ page, problems }) => {
   await page.goto("/ekipmanlar/kaynak-makineleri/mig-gazalti-kaynak-makineleri");
   const images = page.locator("main a[href^='/urun/'] img");
   await expect(images.first()).toHaveAttribute("loading", "eager");
@@ -52,5 +52,19 @@ test("ilk ekrandaki görsel öncelikli, diğerleri ekrana yaklaşınca yüklenir
   await expect(page.locator("main img").first()).toHaveAttribute("fetchpriority", "high");
   await page.goto("/urun/evomig-205-p");
   await expect(page.locator("main img").first()).toHaveAttribute("fetchpriority", "high");
+  expect(problems).toEqual([]);
+});
+
+test("yazı tipleri: gövde Inter ile çizilir; Türkçe harfler küçük dosyadan gelir, büyük latin-ext dosyaları inmez (SEO.md › 18, madde 10)", async ({ page, problems }) => {
+  const fonts: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith(".woff2")) fonts.push(r.url().split("/").pop()!);
+  });
+  await page.goto("/haberler/zenweld-izmir-uretim-tesisi-acildi");
+  await page.waitForLoadState("networkidle");
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"Inter Variable", "Inter Fallback"/);
+  expect(await page.evaluate(() => [...document.fonts].some((f) => f.family === "Inter Variable" && f.status === "loaded"))).toBe(true);
+  expect(fonts.some((f) => f.startsWith("inter-turkce"))).toBe(true);
+  expect(fonts.filter((f) => f.includes("latin-ext"))).toEqual([]);
   expect(problems).toEqual([]);
 });

@@ -102,7 +102,7 @@ const nextConfig = {
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
     // Sitenin kendi gorselleri ve simgeleri (public/images, public/icons;
-    // docs/YAPILACAKLAR.md › Ölçüm (hız) 3): tarayici 7 gun saklar, suresi
+    // docs/SEO.md › 18, madde 3): tarayici 7 gun saklar, suresi
     // dolunca bir gun daha eskisini gosterip arkada yeniler. Next.js bu
     // dosyalari varsayilan olarak her acilista sunucuya sordurur. Ayni adla
     // degistirilen dosya en gec 7 gunde gorunur; hemen gorunmesi gerekirse

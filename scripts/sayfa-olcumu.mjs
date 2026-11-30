@@ -2,7 +2,7 @@ import { chromium } from "@playwright/test";
 import { PAGES } from "./olcum-sayfalari.mjs";
 
 /**
- * SAYFA HIZI OLCUMU (docs/YAPILACAKLAR.md › Ölçüm (hız))
+ * SAYFA HIZI OLCUMU (docs/SEO.md › 18)
  *
  *   node scripts/sayfa-olcumu.mjs <site adresi> [<ikinci site adresi> …] [--telefon | --masaustu] [--sayfa /yol …]
  *   ornek: node scripts/sayfa-olcumu.mjs http://localhost:3000 http://localhost:3100

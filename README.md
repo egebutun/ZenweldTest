@@ -293,8 +293,8 @@ ZenweldTest/
   yan yana ölçülür; `--telefon` ya da `--masaustu` yalnızca birini,
   `--sayfa /yol` yalnızca o sayfayı ölçer). Google'ın üç ölçüsü (en büyük
   içerik, sayfa kayması, kilitlenme) ve sayfa ağırlığı, 12 sayfa türünde,
-  telefon ve masaüstünde. Son sonuçlar: [docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md)
-  › Ölçüm.
+  telefon ve masaüstünde. Bütün ölçümler ve sonuçlar: [docs/SEO.md](docs/SEO.md)
+  › 18.
 - **Lighthouse denetimi:** site açıkken
   `node scripts/lighthouse-denetimi.mjs http://localhost:3000` (aynı
   seçenekler). Aynı sayfa türlerini performans, erişilebilirlik, en iyi

@@ -47,7 +47,7 @@ export function ProductImage({
   /**
    * Sayfanin en buyuk icerigi olabilecek gorsel (ilk ekranda): hemen ve
    * "once bunu indir" isaretiyle istenir (fetchpriority=high). Digerleri
-   * ekrana yaklasinca yuklenir (docs/YAPILACAKLAR.md › Ölçüm (hız) 16).
+   * ekrana yaklasinca yuklenir (docs/SEO.md › 18, madde 16).
    */
   priority?: boolean;
   /** src yuklenemezse sirayla denenecek adresler (orn. ayni dosyanin .svg hali). */

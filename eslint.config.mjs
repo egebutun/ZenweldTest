@@ -34,7 +34,7 @@ const config = [
   {
     // Sitede baglanti icin components/common/Link kullanilir: sayfayi
     // ekranda gorunce degil, uzerine gelince ya da dokununca onceden
-    // indirir (docs/YAPILACAKLAR.md › Ölçüm (hız) 9).
+    // indirir (docs/SEO.md › 18, madde 9).
     files: ["apps/zenweld-web/src/**/*.tsx"],
     ignores: ["apps/zenweld-web/src/components/common/Link.tsx"],
     rules: {

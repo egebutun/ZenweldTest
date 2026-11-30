@@ -5,7 +5,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 
 /**
- * SITENIN BAGLANTISI (docs/YAPILACAKLAR.md › Ölçüm (hız) 9)
+ * SITENIN BAGLANTISI (docs/SEO.md › 18, madde 9)
  *
  * Next.js'in baglantisi ekranda gorunen her baglantinin sayfasini onceden
  * indirir. Telefonda bu, sayfa basina ~90–100 KB ve islemci demekti (olcum,

@@ -6,7 +6,7 @@ import { chromium } from "@playwright/test";
 import { PAGES } from "./olcum-sayfalari.mjs";
 
 /**
- * LIGHTHOUSE DENETIMI (docs/YAPILACAKLAR.md › Ölçüm (hız) 11)
+ * LIGHTHOUSE DENETIMI (docs/SEO.md › 18, madde 11)
  *
  *   node scripts/lighthouse-denetimi.mjs <site adresi> [--telefon | --masaustu] [--sayfa /yol …]
  *   ornek: node scripts/lighthouse-denetimi.mjs http://localhost:3000

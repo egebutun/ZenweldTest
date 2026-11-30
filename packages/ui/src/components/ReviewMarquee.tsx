@@ -34,7 +34,7 @@ const SPEED = 22;
  * yalnizca kaydirma (transform) ile yer degistirir. Onceden halkaya
  * gecerken kartlar mutlak konuma aliniyor, serit 270 px'ten 248 px'e
  * iniyordu: bu, anasayfada 0,30'luk sayfa kaymasiydi (Google'a gore kotu;
- * docs/YAPILACAKLAR.md › Ölçüm (hız) 6).
+ * docs/SEO.md › 18, madde 6).
  *
  * Yorumlar ekrani doldurmuyorsa (orn. yalnizca 3 yorum varsa) halka
  * donmez — kaydirilacak bir sey yoktur, kartlar sabit satirda durur.
@@ -104,7 +104,7 @@ export function ReviewMarquee({
 
     place();
     // Serit yalnizca ekrandayken (ya da ekrana yaklasinca) doner; gorunmezken
-    // islemciyi yormaz (docs/YAPILACAKLAR.md › Ölçüm (hız) 7).
+    // islemciyi yormaz (docs/SEO.md › 18, madde 7).
     const visibility = new IntersectionObserver(
       ([entry]) => {
         cancelAnimationFrame(frame);

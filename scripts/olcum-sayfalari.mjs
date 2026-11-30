@@ -1,6 +1,6 @@
 /**
  * Hiz olcumunde ve Lighthouse denetiminde bakilan sayfalar: sitenin butun
- * sayfa turlerinden birer ornek (docs/YAPILACAKLAR.md › Ölçüm (hız)).
+ * sayfa turlerinden birer ornek (docs/SEO.md › 18).
  */
 export const PAGES = [
   ["Anasayfa", "/"],
