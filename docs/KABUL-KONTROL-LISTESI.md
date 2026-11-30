@@ -975,8 +975,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Hesabım › Mesajlarım: demo bireysel üyede iki mesaj vardır; "Maltepe'ye
       yakın bayi" "Yanıtlandı"dır ve altında "Zenweld'in yanıtı" görünür,
       ForceMIG 200 sorusu "Yanıt bekleniyor"dur. Üye girişliyken ürün
-      sayfasından ya da İletişim'den gönderilen mesaj burada "Yanıt
-      bekleniyor" diye çıkar; panelden yanıt yazılınca "Yanıtlandı" olur ve
+      sayfasından ya da İletişim'den mesaj gönderilince teşekkür yazısının
+      altında **Mesajlarım** bağlantısı çıkar (ziyaretçide çıkmaz); mesaj
+      burada "Yanıt bekleniyor" diye görünür; panelden yanıt yazılınca "Yanıtlandı" olur ve
       yanıtın metni görünür. İç not ve yanıtı yazan yöneticinin adı
       görünmez; veritabanı modunda `/api/formlar/mesajlar` yanıtında da
       yoktur. Mesajı yoksa "Henüz mesajınız yok." ve **Bize Yazın**.

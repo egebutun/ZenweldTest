@@ -755,7 +755,10 @@ Yalnızca ürün sayfalarında, sağ altta bir düğme olarak durur.
     Mesajlar ekranında görünür (KARARLAR K-109). Veritabanı modunda soru
     veritabanına kaydedilir.
   - Üye girişliyse soru ve Zenweld'in panelden yazdığı yanıt Hesabım ›
-    [Mesajlarım](#mesajlarım)'da görünür (KARARLAR K-130).
+    [Mesajlarım](#mesajlarım)'da görünür (KARARLAR K-130); sabit yanıtın
+    altında "Mesajınızı ve yanıtımızı Hesabım › Mesajlarım'da da
+    görebilirsiniz. **Mesajlarım**" yazar (bağlantı). Soru kaydedilemediyse
+    bu satır çıkmaz.
   - E-posta gidemezse ayrıca "Mesajınız alındı. Acele bir durumsa
     info@zenweld.com adresine de yazabilirsiniz." yazar.
 - KVKK notu ve bot tuzağı vardır.
@@ -1595,7 +1598,9 @@ gelinir.
   Veritabanı modunda mesaj veritabanına kaydedilir; kayıt
   yapıldıysa e-posta gitmese de başarı mesajı çıkar. Üye girişliyse mesaj
   ve Zenweld'in panelden yazdığı yanıt Hesabım › [Mesajlarım](#mesajlarım)'da
-  görünür (KARARLAR K-130).
+  görünür (KARARLAR K-130); başarı mesajının altında "Mesajınızı ve
+  yanıtımızı Hesabım › Mesajlarım'da da görebilirsiniz. **Mesajlarım**"
+  yazar (bağlantı). Ziyaretçide bu satır çıkmaz.
 - **Ofislerimiz:** Panelde girilen ofislerin kartları, panelindeki sırayla
   (örnek veride İstanbul ve İzmir).
   - Kartta şehir, başlık (merkezde ticari unvan, diğerlerinde "Zenweld

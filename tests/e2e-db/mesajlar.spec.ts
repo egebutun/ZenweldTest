@@ -7,7 +7,8 @@ import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
  * MESAJLAR VERITABANINDA (KARARLAR K-130)
  *
  * Uyenin girisliyken gonderdigi iletisim mesaji uye hesabiyla
- * support_messages'a yazilir ve Hesabim › Mesajlarim'da sunucudan okunur.
+ * support_messages'a yazilir ve Hesabim › Mesajlarim'da sunucudan okunur;
+ * gonderince Mesajlarim baglantisi cikar.
  * Panelde mesaja e-posta yazilinca mesaj ayni islemde "Yanıtlandı" olur ve
  * islem kaydina yazilir; yanit uyenin sayfasinda gorunur. Uyeye giden
  * yanitta ic not, Zenweld'e giden bildirim ve yoneticinin adi yok. (Demo
@@ -45,6 +46,7 @@ test("üye: girişliyken gönderilen mesaj hesabına bağlanır; Mesajlarım'da 
   await input(tr.support.message).fill("Multicut 105 CNC kaç mm sac keser?");
   await form.locator("button[type=submit]").click();
   await expect(page.getByText(tr.support.sent)).toBeVisible();
+  await expect(page.getByText(tr.support.inAccount)).toBeVisible();
 
   const [row] = await sql<{ status: string; email: string }>(
     "SELECT m.status, u.email FROM support_messages m JOIN users u ON u.id = m.user_id WHERE m.subject = $1",
@@ -52,8 +54,9 @@ test("üye: girişliyken gönderilen mesaj hesabına bağlanır; Mesajlarım'da 
   );
   expect(row).toEqual({ status: "new", email });
 
-  await page.goto("/hesabim");
-  await page.getByRole("link", { name: tr.account.myMessages }).first().click();
+  // Gonderimden sonraki baglanti Mesajlarim'a gider.
+  await page.locator("main").getByRole("link", { name: tr.account.myMessages }).click();
+  await expect(page).toHaveURL(/\/hesabim\/mesajlarim$/);
   const card = page.locator("[data-mesaj]", { hasText: subject });
   await expect(card).toContainText(tr.account.messageWaiting);
   await expect(card.locator("[data-yanit]")).toHaveCount(0);

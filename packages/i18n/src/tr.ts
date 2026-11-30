@@ -582,6 +582,7 @@ export const tr = {
     send: "Gönder",
     sending: "Gönderiliyor…",
     sent: "Mesajınız alındı. En kısa sürede dönüş yapacağız.",
+    inAccount: "Mesajınızı ve yanıtımızı Hesabım › Mesajlarım'da da görebilirsiniz.",
     sendError: "Mesajınız şu an gönderilemedi. Lütfen tekrar deneyin ya da info@zenweld.com adresine e-posta gönderin.",
     emailNote: "E-posta adresimiz iki ofis için ortaktır.",
     officesTitle: "Ofislerimiz",

@@ -10,6 +10,7 @@ import { useT } from "@/lib/i18n-client";
 import { onOpenSupportChat } from "@/lib/support-chat";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
+import Link from "@/components/common/Link";
 
 /**
  * URUN DESTEK SOHBETI
@@ -51,6 +52,8 @@ export function ProductSupportChat({ product }: { product: Product }) {
   const [error, setError] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [delivered, setDelivered] = useState<boolean | null>(null);
+  // Uye girisliyken soru hesaba baglandiysa Mesajlarim baglantisi (KARARLAR K-130).
+  const [inAccount, setInAccount] = useState(false);
   const bot = useBotTrap();
 
   const endRef = useRef<HTMLDivElement>(null);
@@ -115,19 +118,23 @@ export function ProductSupportChat({ product }: { product: Product }) {
       // Veritabani modunda soru kaydedildiyse e-posta gitmese de ulasti sayilir.
       setDelivered(Boolean(data.delivered || data.saved));
       // Demo modunda soru panelde (Mesajlar) gorunsun diye tarayiciya da kaydedilir (KARARLAR K-109).
-      if (data.ok && api === null && !bot.website) {
-        addSupportMessage({
-          type: "urun-destek",
-          name: name.trim() || undefined,
-          email: email.trim() || undefined,
-          phone: phone.trim() || undefined,
-          message: question.trim(),
-          productName: product.name,
-          productSku: product.sku,
-          pageUrl: productUrl,
-          userId: user?.id,
-        });
-      }
+      const saved =
+        api === null
+          ? Boolean(data.ok) &&
+            !bot.website &&
+            addSupportMessage({
+              type: "urun-destek",
+              name: name.trim() || undefined,
+              email: email.trim() || undefined,
+              phone: phone.trim() || undefined,
+              message: question.trim(),
+              productName: product.name,
+              productSku: product.sku,
+              pageUrl: productUrl,
+              userId: user?.id,
+            })
+          : data.saved === true;
+      setInAccount(Boolean(user) && saved);
     } catch {
       setDelivered(false);
     }
@@ -186,6 +193,14 @@ export function ProductSupportChat({ product }: { product: Product }) {
                 {m.text}
               </div>
             ))}
+            {sent && inAccount && (
+              <p className="px-1 text-xs text-zw-grey-600">
+                {t.support.inAccount}{" "}
+                <Link href="/hesabim/mesajlarim" className="font-semibold text-zw-red-700 hover:underline">
+                  {t.account.myMessages}
+                </Link>
+              </p>
+            )}
             {sent && delivered === false && (
               <p className="rounded-[4px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                 {t.support.chatMailFallback}

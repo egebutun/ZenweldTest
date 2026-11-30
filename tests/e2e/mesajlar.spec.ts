@@ -5,7 +5,7 @@ import { SESSION, demoAccount, expect, readDb, test } from "./yardimci";
  * MESAJLAR DEMO MODUNDA (KARARLAR K-130)
  *
  * Uyenin girisliyken gonderdigi urun sorusu Hesabim › Mesajlarim'da "Yanıt
- * bekleniyor" gorunur. Panelde mesaja e-posta yazilinca mesaj kendiliginden
+ * bekleniyor" gorunur; gonderince sohbette Mesajlarim baglantisi cikar. Panelde mesaja e-posta yazilinca mesaj kendiliginden
  * "Yanıtlandı" olur; yanit uyenin Mesajlarim sayfasinda gorunur. Ic not ve
  * yaniti yazan yoneticinin adi gorunmez. Demo modunda site ve panel ayni
  * tarayicinin verisini okur: test uye oturumuyla baslar, ayni tarayicida
@@ -29,8 +29,10 @@ test("üyenin sorusu Mesajlarım'da; panelden e-posta yazılınca “Yanıtland�
   await page.getByPlaceholder(tr.support.chatPlaceholder).fill(question);
   await page.getByRole("button", { name: tr.support.chatSend }).click();
   await expect(page.getByText(tr.support.chatAnswer)).toBeVisible();
-
-  await page.goto("/hesabim/mesajlarim");
+  // Uyeye Mesajlarim baglantisi cikar.
+  await expect(page.getByText(tr.support.inAccount)).toBeVisible();
+  await page.getByRole("link", { name: tr.account.myMessages }).click();
+  await expect(page).toHaveURL(/\/hesabim\/mesajlarim$/);
   const mine = page.locator("[data-mesaj]", { hasText: question });
   await expect(mine).toContainText(tr.account.messageWaiting);
   await expect(mine).toContainText("Evomig 205 P");

@@ -6,6 +6,7 @@ import { useAuth } from "@zenweld/auth";
 import { addSupportMessage } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Textarea } from "@zenweld/ui";
 import { useBotTrap } from "@/components/common/BotTrap";
+import Link from "@/components/common/Link";
 import { PageHero } from "@/components/common/PageShell";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useT } from "@/lib/i18n-client";
@@ -15,6 +16,8 @@ import { notifyZenweld, reached } from "@/lib/notify";
 export default function ContactPage() {
   const t = useT();
   const [sent, setSent] = useState(false);
+  // Uye girisliyken mesaj hesaba baglandiysa Mesajlarim baglantisi (KARARLAR K-130).
+  const [inAccount, setInAccount] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
@@ -33,17 +36,20 @@ export default function ContactPage() {
     if (!reached(result)) return setError(true);
     // Demo modunda mesaj panelde (Mesajlar) gorunsun diye tarayiciya da
     // kaydedilir; veritabani modunda sunucu kaydeder (KARARLAR K-109).
-    if (api === null && !bot.website) {
-      addSupportMessage({
-        type: "iletisim",
-        name: form.name.trim() || undefined,
-        email: form.email.trim() || undefined,
-        subject: form.subject.trim() || undefined,
-        message: form.message.trim(),
-        pageUrl: "/iletisim",
-        userId: user?.id,
-      });
-    }
+    const saved =
+      api === null
+        ? !bot.website &&
+          addSupportMessage({
+            type: "iletisim",
+            name: form.name.trim() || undefined,
+            email: form.email.trim() || undefined,
+            subject: form.subject.trim() || undefined,
+            message: form.message.trim(),
+            pageUrl: "/iletisim",
+            userId: user?.id,
+          })
+        : result.saved;
+    setInAccount(Boolean(user) && saved);
     setSent(true);
   };
 
@@ -56,7 +62,17 @@ export default function ContactPage() {
         <div className="grid gap-10 lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr]">
           <div>
             {sent ? (
-              <Alert tone="success">{t.support.sent}</Alert>
+              <div className="space-y-3">
+                <Alert tone="success">{t.support.sent}</Alert>
+                {inAccount && (
+                  <p className="text-sm text-zw-grey-600">
+                    {t.support.inAccount}{" "}
+                    <Link href="/hesabim/mesajlarim" className="font-semibold text-zw-red-700 hover:underline">
+                      {t.account.myMessages}
+                    </Link>
+                  </p>
+                )}
+              </div>
             ) : (
               <form onSubmit={submit} className="space-y-4">
                 {error && <Alert tone="danger">{t.support.sendError}</Alert>}

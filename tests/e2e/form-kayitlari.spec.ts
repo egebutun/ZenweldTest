@@ -34,6 +34,8 @@ test("formlar tarayıcıya kaydedilir; panelde görünür, durum ve not kaydedil
   await field(page, tr.support.message).fill("Konya'da en yakın bayi?");
   await page.locator("main form button[type=submit]").click();
   await expect(page.getByText(tr.support.sent)).toBeVisible();
+  // Ziyaretcinin mesaji hesaba baglanmaz: Mesajlarim baglantisi yok (K-130).
+  await expect(page.getByText(tr.support.inAccount)).toHaveCount(0);
 
   // Urun destek sorusu
   await page.goto("/urun/evomig-205-p");
