@@ -8,9 +8,10 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Değişen kararın eski hali kısaca kalır ve "**Değişti → K-xx**" diye
   işaretlenir.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
-  numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son numara
-  K-125). K-111, K-112 ve K-113 kullanılmaz (K-111 ve K-113 kaldırıldı,
-  K-112 K-47'ye katıldı); bu numaralar yeniden verilmez.
+  numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
+  numara K-129; yeni karar K-130'dan başlar). K-111, K-112, K-113 ve K-129
+  kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
+  bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
   [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md),
   [ADMIN-KULLANIM.md](ADMIN-KULLANIM.md),
