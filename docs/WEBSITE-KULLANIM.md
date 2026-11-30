@@ -754,6 +754,8 @@ Yalnızca ürün sayfalarında, sağ altta bir düğme olarak durur.
   - Demo modunda soru tarayıcıya da kaydedilir ve aynı tarayıcıda panelin
     Mesajlar ekranında görünür (KARARLAR K-109). Veritabanı modunda soru
     veritabanına kaydedilir.
+  - Üye girişliyse soru ve Zenweld'in panelden yazdığı yanıt Hesabım ›
+    [Mesajlarım](#mesajlarım)'da görünür (KARARLAR K-130).
   - E-posta gidemezse ayrıca "Mesajınız alındı. Acele bir durumsa
     info@zenweld.com adresine de yazabilirsiniz." yazar.
 - KVKK notu ve bot tuzağı vardır.
@@ -1300,16 +1302,16 @@ Adres: `/hesabim/...`.
 - **Üst kısım:** "Hoş geldiniz, <Ad Soyad>" ve hesap türü rozeti (Bireysel /
   Kurumsal).
 - **Menü:** Genel Bakış, Profil, Tekliflerim, Siparişlerim, Favorilerim,
-  Garantilerim, Servis Taleplerim, Adreslerim. Alt sayfalarda da (ör. sipariş
+  Garantilerim, Servis Taleplerim, Mesajlarım, Adreslerim. Alt sayfalarda da (ör. sipariş
   detayı) ilgili menü seçili kalır.
 - Bu sayfalar arama motorlarına kapalıdır.
 
 ### Genel Bakış
 
-Tekliflerim, Siparişlerim, Favorilerim, Garantilerim ve Servis Taleplerim
-için sayı kartları; kartlar ilgili sayfaya gider. Veritabanı modunda teklif,
-sipariş, garanti ve servis talebi sayısı sunucudan gelir; gelene kadar "…"
-yazar.
+Tekliflerim, Siparişlerim, Favorilerim, Garantilerim, Servis Taleplerim ve
+Mesajlarım için sayı kartları; kartlar ilgili sayfaya gider. Veritabanı
+modunda teklif, sipariş, garanti, servis talebi ve mesaj sayısı sunucudan
+gelir; gelene kadar "…" yazar.
 
 ### Profil
 
@@ -1448,6 +1450,24 @@ yazar.
 - Veritabanı modunda talepler sunucudan okunur; iç not ve atanan servis
   sunucudan da gelmez.
 
+### Mesajlarım
+
+`/hesabim/mesajlarim` (KARARLAR K-130).
+
+- **Kapsam:** Üyenin giriş yapmışken gönderdiği mesajlar (İletişim formu
+  ve ürün sayfasındaki destek sorusu), en yeni önce. Giriş yapmadan
+  gönderilen mesaj burada görünmez.
+- **Kart:** Ürün sorusunda ürün adı, iletişim formunda konu; durum rozeti,
+  tarih, tür (İletişim formu / Ürün sorusu) ve mesajın tamamı.
+- **Durum:** Zenweld panelden e-posta yazınca "Yanıtlandı"; öncesinde
+  "Yanıt bekleniyor".
+- **Zenweld'in yanıtı:** Panelden yazılan her yanıt tarihiyle mesajın
+  altında, eskiden yeniye. Gönderilemeyen e-posta, Zenweld'e giden
+  bildirim, iç not ve yanıtı yazanın adı gösterilmez.
+- **Boşsa:** "Henüz mesajınız yok." ve **Bize Yazın** (İletişim sayfası).
+- Veritabanı modunda mesajlar sunucudan okunur; iç not, iletişim bilgileri
+  ve yanıtı yazanın adı sunucudan da gelmez.
+
 ### Adreslerim
 
 - **Kart:**
@@ -1571,7 +1591,9 @@ gelinir.
   mesaj tarayıcıya da kaydedilir ve
   aynı tarayıcıda panelin Mesajlar ekranında görünür (KARARLAR K-109).
   Veritabanı modunda mesaj veritabanına kaydedilir; kayıt
-  yapıldıysa e-posta gitmese de başarı mesajı çıkar.
+  yapıldıysa e-posta gitmese de başarı mesajı çıkar. Üye girişliyse mesaj
+  ve Zenweld'in panelden yazdığı yanıt Hesabım › [Mesajlarım](#mesajlarım)'da
+  görünür (KARARLAR K-130).
 - **Ofislerimiz:** Panelde girilen ofislerin kartları, panelindeki sırayla
   (örnek veride İstanbul ve İzmir).
   - Kartta şehir, başlık (merkezde ticari unvan, diğerlerinde "Zenweld
@@ -2039,7 +2061,7 @@ yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kal
 | `/odeme` | Ödeme |
 | `/giris`, `/kayit`, `/sifremi-unuttum`, `/sifre-sifirla`, `/cikis` | Üyelik |
 | `/hesabim` | Hesabım › Genel Bakış |
-| `/hesabim/profil`, `/hesabim/tekliflerim`, `/hesabim/siparislerim`, `/hesabim/favorilerim`, `/hesabim/garantilerim`, `/hesabim/servis-taleplerim`, `/hesabim/adreslerim` | Hesabım sayfaları |
+| `/hesabim/profil`, `/hesabim/tekliflerim`, `/hesabim/siparislerim`, `/hesabim/favorilerim`, `/hesabim/garantilerim`, `/hesabim/servis-taleplerim`, `/hesabim/mesajlarim`, `/hesabim/adreslerim` | Hesabım sayfaları |
 | `/hesabim/siparislerim/<sipariş-no>` | Sipariş detayı |
 | `/teklif-al` | Teklif Al |
 | `/iletisim` | İletişim |

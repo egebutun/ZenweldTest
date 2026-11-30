@@ -16,6 +16,7 @@ export * from "./network-rules";
 export * from "./settings-rules";
 export * from "./email";
 export * from "./service";
+export * from "./messages";
 export * from "./hero-rules";
 export * from "./video-rules";
 export * from "./shipping";
@@ -60,9 +61,10 @@ import { createSampleActivity } from "./seed/sample-activity.seed";
 import { createSampleWarehouseStock } from "./seed/warehouse.seed";
 import { createSampleCoupons } from "./seed/coupons.seed";
 import { createSampleEmails } from "./seed/emails.seed";
+import { createSampleMessages } from "./seed/messages.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 97;
+export const DB_VERSION = 98;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida
@@ -72,6 +74,7 @@ export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
   // Panel grafikleri icin son 90 gunun ornek hareketleri (bkz. sample-activity.seed.ts)
   const sample = createSampleActivity(now);
   const stock = createSampleStock(now);
+  const supportMessages = createSampleMessages({ users, products }, now);
   return JSON.parse(
     JSON.stringify({
       version: DB_VERSION,
@@ -106,8 +109,10 @@ export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
       legalPages,
       serviceRequests: sample.serviceRequests,
       returnRequests: [],
+      supportMessages,
       emailMessages: createSampleEmails(
         {
+          supportMessages,
           serviceRequests: sample.serviceRequests,
           quotes: [...quotes, ...sample.quotes],
           orders: [...orders, ...sample.orders],

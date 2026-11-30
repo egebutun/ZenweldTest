@@ -2,7 +2,8 @@ import { formatPrice } from "@zenweld/utils";
 import { notificationText } from "../email";
 import { serviceCandidates, serviceCreatedMail, serviceNoticeMail } from "../service";
 import { dealers } from "./dealers.seed";
-import type { EmailMessage, Order, Quote, ServiceRequest, User, WarrantyRecord } from "../types";
+import { MESSAGE_REPLIES } from "./messages.seed";
+import type { EmailMessage, Order, Quote, ServiceRequest, SupportMessage, User, WarrantyRecord } from "../types";
 
 /**
  * ORNEK YAZISMALAR (Panel › E-posta; KARARLAR K-116)
@@ -20,7 +21,14 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
 export function createSampleEmails(
-  data: { serviceRequests: ServiceRequest[]; quotes: Quote[]; orders: Order[]; users: User[]; warranties: WarrantyRecord[] },
+  data: {
+    serviceRequests: ServiceRequest[];
+    quotes: Quote[];
+    orders: Order[];
+    users: User[];
+    warranties: WarrantyRecord[];
+    supportMessages: SupportMessage[];
+  },
   now: number,
 ): EmailMessage[] {
   const list: Omit<EmailMessage, "id">[] = [];
@@ -290,6 +298,65 @@ export function createSampleEmails(
         sourcePath: "/garanti",
       }),
     );
+
+  // Mesajlar: Zenweld'e bildirim; yanitlananlarda panelden yazilan yanit (KARARLAR K-130).
+  data.supportMessages.forEach((m) => {
+    const product = m.type === "urun-destek";
+    list.push({
+      at: at(m.createdAt, 5_000),
+      type: m.type,
+      direction: "out",
+      from: ZENWELD,
+      to: [ZENWELD],
+      replyTo: m.email,
+      subject: product ? `Ürün destek talebi — ${m.productName ?? "Ürün"} (${m.productSku ?? "-"})` : `İletişim formu — ${m.subject || m.name}`,
+      body: notificationText(
+        product
+          ? {
+              title: "Ürün destek talebi",
+              rows: [
+                ["Ürün", m.productName ?? ""],
+                ["Ürün kodu", m.productSku ?? ""],
+                ["Ürün sayfası", m.pageUrl ?? ""],
+                ["Ad Soyad", m.name ?? ""],
+                ["E-posta", m.email ?? ""],
+                ["Telefon", m.phone ?? ""],
+                ["Üye mi", m.userId ? "Evet" : "Hayır"],
+              ],
+              note: ["Soru", m.message],
+            }
+          : {
+              title: "İletişim formu",
+              rows: [
+                ["Ad Soyad", m.name ?? ""],
+                ["E-posta", m.email ?? ""],
+                ["Telefon", m.phone ?? ""],
+                ["Konu", m.subject ?? ""],
+              ],
+              note: ["Mesaj", m.message],
+            },
+      ),
+      status: "sent",
+      entityType: "support_messages",
+      entityId: m.id,
+      sourcePath: m.pageUrl,
+    });
+    const reply = MESSAGE_REPLIES[m.id];
+    if (!reply || !m.email) return;
+    list.push({
+      at: at(m.createdAt, 3 * HOUR),
+      type: m.type,
+      direction: "out",
+      from: ZENWELD,
+      to: [m.email],
+      subject: `Zenweld — ${product ? (m.productName ?? "ürün sorunuz") : (m.subject ?? "mesajınız")}`,
+      body: reply,
+      status: "sent",
+      entityType: "support_messages",
+      entityId: m.id,
+      actorName: ADMIN,
+    });
+  });
 
   // En eski once numaralanir; yanit, yanitladigi e-postaya baglanir.
   const sorted = list.sort((a, b) => a.at.localeCompare(b.at)).map((m, i) => ({ ...m, id: `eml-ornek-${i + 1}` }));

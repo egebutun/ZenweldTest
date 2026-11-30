@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSeedDatabase, dealerApplicationFields, type ZenweldDatabase } from "@zenweld/data";
+import { listDealerApplications, listSupportMessages } from "@zenweld/store";
 
 /* docs/IS-KURALLARI.md › 18. Form e-postaları (bayilik başvurusunun kaydı; KARARLAR K-109) */
 describe("Bayilik başvurusunun kaydı", () => {
@@ -40,8 +41,11 @@ describe("Bayilik başvurusunun kaydı", () => {
 });
 
 describe("Form kayıtları tarayıcı verisinde isteğe bağlıdır", () => {
-  it("örnek veride ve eski kayıtlarda yoktur (veri sürümü değişmeden eklenir)", () => {
+  it("bayilik başvurusu örnek veride yok; örnek mesajlar var (K-130); alanı olmayan eski veri boş liste okunur", () => {
     const db: ZenweldDatabase = createSeedDatabase();
-    expect([db.dealerApplications, db.supportMessages]).toEqual([undefined, undefined]);
+    expect(db.dealerApplications).toBeUndefined();
+    expect(db.supportMessages).toHaveLength(6);
+    const old: ZenweldDatabase = { ...db, dealerApplications: undefined, supportMessages: undefined };
+    expect([listDealerApplications(old), listSupportMessages(old)]).toEqual([[], []]);
   });
 });

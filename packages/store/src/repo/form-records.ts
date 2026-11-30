@@ -2,7 +2,9 @@
 
 import {
   dealerApplicationFields,
+  memberSupportMessage,
   type DealerApplication,
+  type MemberSupportMessage,
   type SupportMessage,
   type ZenweldDatabase,
 } from "@zenweld/data";
@@ -52,6 +54,24 @@ export function setDealerApplicationStatus(id: string, status: DealerApplication
     const record = db.dealerApplications?.find((a) => a.id === id);
     if (record) Object.assign(record, { status, adminNote: adminNote || undefined, updatedAt: nowIso() });
   });
+}
+
+/**
+ * Panelden mesaja e-posta yazilinca mesaj "Yanıtlandı" olur (KARARLAR K-130);
+ * ic not degismez. Zaten yanitlanmissa bir sey yapilmaz.
+ */
+export function markSupportMessageAnswered(id: string): boolean {
+  return mutate((db) => {
+    const record = db.supportMessages?.find((m) => m.id === id);
+    if (record && record.status !== "answered") Object.assign(record, { status: "answered", updatedAt: nowIso() });
+  });
+}
+
+/** Hesabim › Mesajlarim: uyenin giris yapmisken gonderdigi mesajlar ve panelden yazilan yanitlar (K-130). */
+export function supportMessagesForUser(userId: string, db: ZenweldDatabase): MemberSupportMessage[] {
+  return listSupportMessages(db)
+    .filter((m) => m.userId === userId)
+    .map((m) => memberSupportMessage(m, db.emailMessages ?? []));
 }
 
 export function setSupportMessageStatus(id: string, status: SupportMessage["status"], adminNote: string): boolean {

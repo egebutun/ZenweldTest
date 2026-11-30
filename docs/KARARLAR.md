@@ -9,7 +9,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   işaretlenir.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-129; yeni karar K-130'dan başlar). K-111, K-112, K-113 ve K-129
+  numara K-130; yeni karar K-131'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -32,7 +32,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
-9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128
+9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122
@@ -1048,6 +1048,22 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Dosyalar kaydın içinde metin olarak durunca veritabanı şişer;
   canlıda bütün dosyalar aynı depoda dursun. Yeni bir yükleme adresi
   açılsaydı biri depoyu durmadan dosyayla doldurabilirdi.
+
+### K-130 · Mesajlar: panelden yanıt "Yanıtlandı" yapar; üye yanıtı Hesabım'da görür
+- Mesaja (iletişim formu, ürün sorusu) panelden e-posta yazılınca mesaj
+  kendiliğinden **Yanıtlandı** olur: Mesajlar'daki "E-posta gönder" ya da
+  Panel › E-posta'da mesaja bağlı bir e-postaya "Yanıtla". E-posta
+  gönderilemediyse durum değişmez. Durum elle de değiştirilebilir.
+- Hesabım'da **Mesajlarım**: üyenin giriş yapmışken gönderdiği mesajlar,
+  durumu ve Zenweld'in panelden yazdığı yanıtlar. "Yeni" ve "Okundu"
+  üyeye "Yanıt bekleniyor" diye görünür.
+- Üye iç notu, Zenweld'e giden bildirimi ve yanıtı yazan yöneticinin adını
+  görmez. Giriş yapmadan gönderilen mesaj sonradan hesaba bağlanmaz.
+- Örnek veride altı mesaj var: ikisi demo bireysel üyenin, biri demo
+  kurumsal üyenin, üçü ziyaretçinin. Canlıya yüklenmez (K-91).
+- **Neden:** Sahibinin onayı. Yanıtlanan mesaj elle işaretlenmeyi
+  beklemesin; üye sorusunun yanıtını e-postada aramadan hesabında
+  görsün.
 
 ---
 

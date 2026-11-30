@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import {
   checkReviewMedia,
   dealerApplicationFields,
@@ -21,9 +21,11 @@ import {
   SERVICE_COMPLAINT_MAX,
   SERVICE_REASONS,
   memberServiceRequest,
+  memberSupportMessage,
   provinceName,
   serviceCodePrefix,
   type MemberServiceRequest,
+  type MemberSupportMessage,
   warrantyExpiryDate,
   type ProductReview,
   type ReviewMedia,
@@ -34,6 +36,7 @@ import {
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { nextRecordCode } from "./codes";
+import { emailMessageOf } from "./email-log";
 import type { FileStorage } from "./file-storage";
 import type { Member, OrderDb } from "./orders";
 import { readQuotes, readServiceRequests, readWarranties, reviewRecord } from "./read";
@@ -408,6 +411,51 @@ export async function saveDealerApplication(db: OrderDb, member: Member | null, 
     updatedAt: at,
   });
   return id;
+}
+
+/**
+ * Hesabim › Mesajlarim: uyenin giris yapmisken gonderdigi mesajlar, en yeni
+ * once, ve panelden yazilan yanitlari. Ic not, iletisim bilgileri ve
+ * Zenweld'e giden bildirim donmez (KARARLAR K-130).
+ */
+export async function memberSupportMessages(db: OrderDb, userId: string): Promise<MemberSupportMessage[]> {
+  const rows = await db
+    .select()
+    .from(s.supportMessages)
+    .where(eq(s.supportMessages.userId, userId))
+    .orderBy(desc(s.supportMessages.createdAt));
+  if (rows.length === 0) return [];
+  const replies = await db
+    .select()
+    .from(s.emailLog)
+    .where(
+      and(
+        eq(s.emailLog.entityType, "support_messages"),
+        inArray(
+          s.emailLog.entityId,
+          rows.map((r) => r.id),
+        ),
+        eq(s.emailLog.direction, "out"),
+        isNotNull(s.emailLog.actorName),
+        ne(s.emailLog.status, "failed"),
+      ),
+    )
+    .orderBy(asc(s.emailLog.createdAt));
+  const emails = replies.map(emailMessageOf);
+  return rows.map((r) =>
+    memberSupportMessage(
+      {
+        id: r.id,
+        type: r.type as MemberSupportMessage["type"],
+        status: r.status as MemberSupportMessage["status"],
+        subject: r.subject ?? undefined,
+        message: r.message,
+        productName: r.productName ?? undefined,
+        createdAt: r.createdAt.toISOString(),
+      },
+      emails,
+    ),
+  );
 }
 
 /** Iletisim formu ya da urun sayfasindaki destek sorusu. */

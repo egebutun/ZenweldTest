@@ -512,6 +512,25 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
 
   /* --------------------- Servis, garanti ve yorumlar --------------------- */
 
+  // Ornek mesajlar (iletisim formu, urun sorusu; K-130). db:yukle yuklemez.
+  const supportMessages = (data.supportMessages ?? []).map((m) => ({
+    id: m.id,
+    type: m.type,
+    status: m.status,
+    name: m.name ?? null,
+    email: m.email ?? null,
+    phone: m.phone ?? null,
+    subject: m.subject ?? null,
+    message: m.message,
+    productId: productOf(m.productId),
+    productName: m.productName ?? null,
+    productSku: m.productSku ?? null,
+    pageUrl: m.pageUrl ?? null,
+    userId: userOf(m.userId),
+    adminNote: m.adminNote ?? null,
+    createdAt: required(m.createdAt),
+    updatedAt: required(m.updatedAt),
+  }));
   const serviceRequests = data.serviceRequests.map((r) => ({
     id: r.id,
     code: r.code,
@@ -718,6 +737,7 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     entry(s.couponCustomers, couponCustomers),
     entry(s.couponRedemptions, couponRedemptions),
     entry(s.serviceRequests, serviceRequests),
+    entry(s.supportMessages, supportMessages),
     entry(s.warranties, warranties),
     entry(s.reviews, reviews),
     entry(s.blogPosts, blogPosts),
@@ -783,6 +803,8 @@ export async function seedDatabase(db: Database, data: ZenweldDatabase): Promise
   // yanitladigi e-postanin yeni numarasina baglanir. db:yukle yuklemez.
   const emails = [...(data.emailMessages ?? [])].sort((a, b) => a.at.localeCompare(b.at));
   const ids = new Map<string, number>();
+  // Panelden yazilmis ornek e-postalar ornek verinin yoneticisine baglanir (Hesabim › Mesajlarim'daki yanitlar; K-130).
+  const adminId = data.users.find((u) => u.role === "admin")?.id;
   for (const m of emails) {
     const id = await logEmail(
       db,
@@ -801,6 +823,7 @@ export async function seedDatabase(db: Database, data: ZenweldDatabase): Promise
         error: m.error,
         parentId: m.parentId ? ids.get(m.parentId) : undefined,
         attachments: m.attachments,
+        actor: m.actorName && adminId ? { id: adminId, name: m.actorName } : undefined,
       },
       new Date(m.at),
     );

@@ -46,6 +46,7 @@ export function loadableData(data: ZenweldDatabase, target: LoadTarget): Zenweld
     returnRequests: [],
     couponRedemptions: [],
     serviceRequests: [],
+    supportMessages: [],
     warranties: [],
     recordCounters: {},
   };

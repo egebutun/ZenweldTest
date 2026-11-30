@@ -6,6 +6,7 @@ import {
   Heart,
   LayoutDashboard,
   MapPin,
+  MessageSquare,
   Package,
   ShieldCheck,
   User as UserIcon,
@@ -50,6 +51,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
     { href: "/hesabim/favorilerim", label: t.account.favourites, Icon: Heart },
     { href: "/hesabim/garantilerim", label: t.account.warranties, Icon: ShieldCheck },
     { href: "/hesabim/servis-taleplerim", label: t.account.myServiceRequests, Icon: Wrench },
+    { href: "/hesabim/mesajlarim", label: t.account.myMessages, Icon: MessageSquare },
     { href: "/hesabim/adreslerim", label: t.account.addresses, Icon: MapPin },
   ];
 

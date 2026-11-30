@@ -2670,7 +2670,16 @@ Menüde Müşteriler ve Servis grubundadır. Sitedeki iletişim formundan ve
   - **Yazışmalar (<n>):** mesajın e-postaları ve **E-posta gönder**: alıcı
     mesajın e-postası, konu "Zenweld — <konu>" (ürün sorusunda "Zenweld —
     <ürün>"); e-posta türün (İletişim ya da Ürün Sorusu) göndericisinden
-    gider ([E-posta](#e-posta-yonetime-posta)). Durum kendiliğinden değişmez.
+    gider ([E-posta](#e-posta-yonetime-posta)).
+  - E-posta gönderilince (demo modunda "Gönderilmedi" olarak kaydedilince)
+    mesaj kendiliğinden **Yanıtlandı** olur; gönderilemediyse durum
+    değişmez. Veritabanı modunda bu değişiklik de işlem kaydına yazılır
+    (KARARLAR K-130).
+  - Mesajı üye giriş yapmışken gönderdiyse yazılan yanıt üyenin Hesabım ›
+    Mesajlarım sayfasında görünür; iç not ve yanıtı yazan yöneticinin adı
+    görünmez.
+- Örnek veride altı mesaj var (ikisi demo bireysel üyenin, biri demo
+  kurumsal üyenin; üçü yanıtlanmış).
 - Mesaj silinmez (KARARLAR K-100).
 
 ### E-posta (`/yonetim/e-posta`)
@@ -2720,7 +2729,8 @@ vardır."
   başlamadan önce gönderildi)."
 - **Yanıtla:** Kime gelen e-postada gönderen, sitenin bildiriminde formu
   dolduran (Yanıt adresi); konu "Re: <konu>" (zaten yanıtsa aynı); metnin
-  altında önceki e-posta "> " ile alıntılanır. Yanıt aynı kayda bağlanır.
+  altında önceki e-posta "> " ile alıntılanır. Yanıt aynı kayda bağlanır;
+  kayıt bir mesajsa mesaj "Yanıtlandı" olur (KARARLAR K-130).
 - **Durumlar:** Gönderildi (e-posta servisi aldı), Gönderilemedi (servis
   hata verdi ya da ulaşılamadı), Gönderilmedi (e-posta servisi ayarlı değil
   ya da form bot tuzağına takıldı), Geldi (posta kutusundan alındı).

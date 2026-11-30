@@ -170,9 +170,11 @@ export function sorted(db: ZenweldDatabase): ZenweldDatabase {
  * alani yoksa yayinda sayilir; sayfa SEO kaydi yoksa bos liste.
  */
 export function expected(db: ZenweldDatabase): ZenweldDatabase {
-  // Yazismalar sitenin verisine okunmaz; yalnizca panelde, email_log'dan (KARARLAR K-116).
+  // Yazismalar ve mesajlar sitenin verisine okunmaz; panelde ve Hesabim › Mesajlarim'da
+  // kendi sorgulariyla okunur (KARARLAR K-116, K-130).
   const site = { ...db };
   delete site.emailMessages;
+  delete site.supportMessages;
   return {
     ...site,
     blogPosts: db.blogPosts.map((b) => ({ ...b, active: b.active ?? true })),

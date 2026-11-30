@@ -1,0 +1,1 @@
+CREATE INDEX "support_messages_user" ON "support_messages" USING btree ("user_id");

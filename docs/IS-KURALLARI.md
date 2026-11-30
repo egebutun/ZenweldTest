@@ -1142,6 +1142,27 @@ gönderir), Şifre Sıfırlama (müşteriye) ve Bülten (bugün e-posta yok).
 - Kayıt ekranından (servis talebi, mesaj) yazılan e-posta o kayda bağlanır.
 - Demo modunda e-posta gönderilmez; "Gönderilmedi" olarak kaydedilir.
 
+**Mesajın yanıtı (K-130):**
+
+- Mesaja (iletişim formu, ürün sorusu) bağlı e-posta panelden yazılınca
+  (Mesajlar'daki "E-posta gönder" ya da E-posta'da "Yanıtla") mesajın
+  durumu **Yanıtlandı** olur. E-posta "Gönderildi" ya da "Gönderilmedi"
+  (demo modu, e-posta servisi ayarlı değil) kaydedildiyse olur;
+  "Gönderilemedi"de durum değişmez. Zaten "Yanıtlandı" olan mesaj yeniden
+  kaydedilmez.
+- **Hesabım › Mesajlarım:** üye, kendi hesabına bağlı mesajları (giriş
+  yapmışken gönderdikleri) görür. Mesajın yanıtları: o mesaja bağlı,
+  panelden yazılmış (yazanı belli), müşteriye giden ve "Gönderilemedi"
+  olmayan e-postalar; eskiden yeniye. Zenweld'e giden bildirim ve gelen
+  e-posta yanıt sayılmaz.
+- Üyeye giden bilgide iç not, iletişim bilgileri (ad, e-posta, telefon),
+  sayfa adresi, ürün kodu ve yanıtı yazan yöneticinin adı yoktur. Durum
+  "Yeni" ya da "Okundu" ise üyeye "Yanıt bekleniyor" yazar.
+- **Örnek:** Üye ürün sayfasından soru sordu → panelde "Yeni"; üyede "Yanıt
+  bekleniyor". Yönetici Mesajlar'dan e-posta yazdı → panelde "Yanıtlandı";
+  üyede "Yanıtlandı" ve yanıtın metni. E-posta servisi hata verseydi
+  (Gönderilemedi) iki tarafta da durum değişmezdi.
+
 **Gelen e-posta (veritabanı modu, K-116):** Site posta kutusunu okur ve
 yalnızca şunları panele alır; gerisi posta kutusunda kalır:
 

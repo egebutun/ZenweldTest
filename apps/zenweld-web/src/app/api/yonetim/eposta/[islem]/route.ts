@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
-import { isEmailType, parseOutgoingEmail } from "@zenweld/data";
-import { adminSaveEmailSettings, findEmailMessage, readEntityEmails, writeAudit } from "@zenweld/db";
+import { answeredMessageId, isEmailType, parseOutgoingEmail } from "@zenweld/data";
+import { adminSaveEmailSettings, findEmailMessage, markMessageAnswered, readEntityEmails, writeAudit } from "@zenweld/db";
 import { tr } from "@zenweld/i18n";
 import { panelAdmin, runPanelAction } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
@@ -17,7 +17,8 @@ import { json, notFound, sameOrigin } from "@/lib/server/session-cookie";
  *   GET  /api/yonetim/eposta/kayit?tur=service_requests&id=…&eposta=servis  kaydin yazismalari ve turun gondericisi
  *
  * Her istek yonetici oturumuyla denetlenir; adres degisikligi ve gonderilen
- * e-posta islem kaydina yazilir. Kurallar: packages/data › email.ts,
+ * e-posta islem kaydina yazilir. Mesaja (support_messages) yazilan e-posta
+ * mesaji "Yanıtlandı" yapar (KARARLAR K-130). Kurallar: packages/data › email.ts,
  * packages/db › emails.ts.
  */
 
@@ -52,8 +53,11 @@ export async function POST(request: NextRequest, context: Context) {
   if (email.parentId && !parent) return json({ ok: false, error: tr.panel.emailNotFound }, 404);
 
   const sent = await sendPanelMail(email, actor, parent && { id: parent.id, messageId: parent.messageId });
-  await database().transaction((tx) =>
-    writeAudit(
+  const at = new Date();
+  // Mesaja yazilan e-posta mesaji "Yanıtlandı" yapar; gonderilemediyse degismez (KARARLAR K-130).
+  const answered = answeredMessageId(email.entity, sent.status);
+  await database().transaction(async (tx) => {
+    await writeAudit(
       tx,
       actor,
       {
@@ -63,9 +67,10 @@ export async function POST(request: NextRequest, context: Context) {
         entityLabel: `E-posta: ${email.subject}`.slice(0, 200),
         changes: { to: [null, email.to], status: [null, sent.status], ...(email.entity && { record: [null, `${email.entity.type}:${email.entity.id}`] }) },
       },
-      new Date(),
-    ),
-  );
+      at,
+    );
+    if (answered) await markMessageAnswered(tx, actor, answered, at);
+  });
   return json({ ok: true, ...(sent.id && { id: String(sent.id) }), status: sent.status, ...(sent.error && { error: sent.error }) });
 }
 

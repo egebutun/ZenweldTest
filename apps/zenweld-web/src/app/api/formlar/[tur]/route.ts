@@ -6,6 +6,7 @@ import {
   findWarranty,
   memberQuotes,
   memberServiceRequests,
+  memberSupportMessages,
   memberWarranties,
   registerWarranty,
   type FormFailure,
@@ -32,6 +33,7 @@ import { json, notFound, sameOrigin } from "@/lib/server/session-cookie";
  *   GET  /api/formlar/teklifler          uyenin teklifleri
  *   GET  /api/formlar/garantiler         uyenin garantileri (e-postasiyla)
  *   GET  /api/formlar/servis-talepleri   uyenin servis talepleri (ic not ve servis yok; K-117)
+ *   GET  /api/formlar/mesajlar           uyenin mesajlari ve panelden gelen yanitlar (ic not yok; K-130)
  *
  * Kurallar: packages/db/src/forms.ts. Formlar ziyaretciye de aciktir;
  * giris yapmissa uye oturum cerezinden bulunur. Bot tuzagi doluysa kayit
@@ -53,10 +55,11 @@ export async function GET(request: NextRequest, context: Context) {
   if (tur === "garanti") {
     return json({ ok: true, warranty: await findWarranty(db, request.nextUrl.searchParams.get("seri")) });
   }
-  if (tur !== "teklifler" && tur !== "garantiler" && tur !== "servis-talepleri") return notFound();
+  if (tur !== "teklifler" && tur !== "garantiler" && tur !== "servis-talepleri" && tur !== "mesajlar") return notFound();
   const member = await siteMember(request);
   if (!member) return json({ ok: false, error: tr.auth.errors.sessionEnded }, 401);
   if (tur === "servis-talepleri") return json({ ok: true, serviceRequests: await memberServiceRequests(db, member.id) });
+  if (tur === "mesajlar") return json({ ok: true, messages: await memberSupportMessages(db, member.id) });
   return tur === "teklifler"
     ? json({ ok: true, quotes: await memberQuotes(db, member.id) })
     : json({ ok: true, warranties: await memberWarranties(db, member.email) });

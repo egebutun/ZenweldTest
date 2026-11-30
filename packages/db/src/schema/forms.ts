@@ -66,12 +66,14 @@ export const supportMessages = pgTable(
     productSku: text("product_sku"),
     /** Formun gonderildigi sayfa */
     pageUrl: text("page_url"),
+    /** Giris yapmissa; Hesabim › Mesajlarim bununla okunur (K-130) */
     userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
     adminNote: text("admin_note"),
     ...timestamps(),
   },
   (t) => [
     index("support_messages_type").on(t.type, t.createdAt.desc()),
+    index("support_messages_user").on(t.userId),
     check("support_messages_type", oneOf(t.type, ["iletisim", "urun-destek"])),
     check("support_messages_status", oneOf(t.status, ["new", "read", "answered"])),
   ],

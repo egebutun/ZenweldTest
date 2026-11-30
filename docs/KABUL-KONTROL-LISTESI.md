@@ -565,8 +565,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Panelde askıya alınan üye giriş yapamaz; açık oturumu kapanır.
 - [ ] `/giris?next=https://baska-site` girişten sonra dış siteye gitmez.
 - [ ] Hesabım menüsü: Genel Bakış, Profil, Tekliflerim, Siparişlerim,
-      Favorilerim, Garantilerim, Servis Taleplerim, Adreslerim (bireysel ve
-      kurumsal üyede aynı).
+      Favorilerim, Garantilerim, Servis Taleplerim, Mesajlarım, Adreslerim
+      (bireysel ve kurumsal üyede aynı).
 - [ ] Siparişlerim'de durum geçmişi ve kargo takip numarası görünür.
 - [ ] Garantilerim'de "Yeni Garanti Kaydı" garanti kayıt sayfasına gider;
       form üyenin adı ve e-postasıyla dolu gelir.
@@ -958,6 +958,23 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       testi: `tests/e2e/form-kayitlari.spec.ts`).
 - [ ] Başvurunun ve mesajın durumu ve iç notu kaydedilir; başvuru ve mesaj
       için silme düğmesi yoktur.
+- [ ] Mesajlar'da bir mesaja **E-posta gönder**'den yazılınca (iki modda)
+      gönderim sonucu ekranda kalır ve mesajın durumu kendiliğinden
+      "Yanıtlandı" olur; E-posta'da mesaja bağlı bir e-postaya **Yanıtla**
+      denince de olur. Veritabanı modunda İşlem Kaydı'nda mesajın satırı
+      çıkar (durum Yeni → Yanıtlandı) (KARARLAR K-130; tarayıcı testleri:
+      `tests/e2e/mesajlar.spec.ts`, `tests/e2e-db/mesajlar.spec.ts`).
+- [ ] Örnek veride Mesajlar'da 6 mesaj vardır (2 yeni, 1 okundu, 3
+      yanıtlandı); yanıtlanmışların yazışmalarında panelden yazılan yanıt
+      görünür.
+- [ ] Hesabım › Mesajlarım: demo bireysel üyede iki mesaj vardır; "Maltepe'ye
+      yakın bayi" "Yanıtlandı"dır ve altında "Zenweld'in yanıtı" görünür,
+      ForceMIG 200 sorusu "Yanıt bekleniyor"dur. Üye girişliyken ürün
+      sayfasından ya da İletişim'den gönderilen mesaj burada "Yanıt
+      bekleniyor" diye çıkar; panelden yanıt yazılınca "Yanıtlandı" olur ve
+      yanıtın metni görünür. İç not ve yanıtı yazan yöneticinin adı
+      görünmez; veritabanı modunda `/api/formlar/mesajlar` yanıtında da
+      yoktur. Mesajı yoksa "Henüz mesajınız yok." ve **Bize Yazın**.
 - [ ] Bir sekmede açık kayıt başka sekmede değiştirilince ilk sekmede
       kaydedilmez: "Bu kayıt siz açtıktan sonra değişti; sayfayı yenileyin."
 

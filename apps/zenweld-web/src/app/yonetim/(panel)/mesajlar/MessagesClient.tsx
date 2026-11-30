@@ -30,7 +30,9 @@ const TYPE: Record<SupportMessageRecord["type"], string> = {
  *
  * Iletisim formundan ve urun sayfasindaki destek sohbetinden gelen
  * sorular. Durum ve ic not kaydedilir. Mesajin yazismalari ve "E-posta
- * gönder" detayin altindadir (KARARLAR K-116). Mesaj silinmez.
+ * gönder" detayin altindadir (KARARLAR K-116). Mesaja panelden e-posta
+ * gonderilince mesaj kendiliginden "Yanıtlandı" olur; yanit uyenin
+ * Hesabim › Mesajlarim sayfasinda gorunur (K-130). Mesaj silinmez.
  */
 /**
  * page: veritabani modunda sunucunun okudugu sayfa (50); demo modunda
@@ -112,6 +114,16 @@ export function MessagesClient({ page }: { page?: CountedListPage<SupportMessage
                         onSaved={() => setSavedId(m.id)}
                         onEdit={() => setSavedId(null)}
                       />
+                      {/* Kayit degisince yeniden kurulan ayrintinin disinda: e-posta
+                          gonderilince mesaj "Yanıtlandı" olur, gonderim sonucu kaybolmaz (K-130). */}
+                      <div className="mt-6">
+                        <RecordEmails
+                          emailType={m.type}
+                          entity={{ type: "support_messages", id: m.id }}
+                          to={m.email}
+                          subject={replySubject(m)}
+                        />
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -159,8 +171,6 @@ function MessageDetail({
       <dd>{value || "—"}</dd>
     </div>
   );
-  const subject = m.type === "urun-destek" ? `Zenweld — ${m.productName ?? "ürün sorunuz"}` : `Zenweld — ${m.subject ?? "mesajınız"}`;
-
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-4 text-sm">
@@ -214,9 +224,11 @@ function MessageDetail({
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
       </div>
-      <div className="lg:col-span-2">
-        <RecordEmails emailType={m.type} entity={{ type: "support_messages", id: m.id }} to={m.email} subject={subject} />
-      </div>
     </div>
   );
+}
+
+/** Panelden yazilan yanitin konusu. */
+function replySubject(m: SupportMessageRecord): string {
+  return m.type === "urun-destek" ? `Zenweld — ${m.productName ?? "ürün sorunuz"}` : `Zenweld — ${m.subject ?? "mesajınız"}`;
 }

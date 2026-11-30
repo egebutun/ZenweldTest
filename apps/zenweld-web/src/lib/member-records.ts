@@ -1,28 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { MemberServiceRequest, Quote, WarrantyRecord } from "@zenweld/data";
+import type { MemberServiceRequest, MemberSupportMessage, Quote, WarrantyRecord } from "@zenweld/data";
 import { useAuth } from "@zenweld/auth";
-import { quotesForUser, serviceRequestsForUser, useDatabase, warrantiesForEmail } from "@zenweld/store";
+import { quotesForUser, serviceRequestsForUser, supportMessagesForUser, useDatabase, warrantiesForEmail } from "@zenweld/store";
 import { accountRequest } from "./account-api";
 
 /**
- * UYENIN TEKLIFLERI, GARANTILERI VE SERVIS TALEPLERI (Hesabim)
+ * UYENIN TEKLIFLERI, GARANTILERI, SERVIS TALEPLERI VE MESAJLARI (Hesabim)
  *
  * Veritabani modunda sunucudan okunur (/api/formlar/teklifler,
- * /api/formlar/garantiler, /api/formlar/servis-talepleri; Asama 5.3).
- * Garantiler uyenin e-postasiyla, teklif ve servis talepleri uye
- * hesabiyla eslesir. Servis talebinde ic not ve atanan servis gelmez
- * (KARARLAR K-117). Demo modunda tarayicidaki veriden.
+ * /api/formlar/garantiler, /api/formlar/servis-talepleri,
+ * /api/formlar/mesajlar; Asama 5.3). Garantiler uyenin e-postasiyla;
+ * teklif, servis talebi ve mesajlar uye hesabiyla eslesir. Servis talebinde
+ * ic not ve atanan servis gelmez (KARARLAR K-117); mesajda ic not ve
+ * Zenweld'e giden bildirim gelmez, yalnizca panelden yazilan yanit
+ * (K-130). Demo modunda tarayicidaki veriden.
  */
 export function useMemberRecords() {
   const { user, api } = useAuth();
   const db = useDatabase();
   const server = api !== null;
   const userId = user?.id ?? null;
-  const [remote, setRemote] = useState<{ quotes: Quote[]; warranties: WarrantyRecord[]; serviceRequests: MemberServiceRequest[] } | null>(
-    null,
-  );
+  const [remote, setRemote] = useState<{
+    quotes: Quote[];
+    warranties: WarrantyRecord[];
+    serviceRequests: MemberServiceRequest[];
+    messages: MemberSupportMessage[];
+  } | null>(null);
 
   useEffect(() => {
     if (!server || !userId) {
@@ -34,12 +39,14 @@ export function useMemberRecords() {
       accountRequest<{ quotes: Quote[] }>("/api/formlar", "teklifler"),
       accountRequest<{ warranties: WarrantyRecord[] }>("/api/formlar", "garantiler"),
       accountRequest<{ serviceRequests: MemberServiceRequest[] }>("/api/formlar", "servis-talepleri"),
-    ]).then(([quotes, warranties, services]) => {
+      accountRequest<{ messages: MemberSupportMessage[] }>("/api/formlar", "mesajlar"),
+    ]).then(([quotes, warranties, services, messages]) => {
       if (!active) return;
       setRemote({
         quotes: quotes.ok ? quotes.quotes : [],
         warranties: warranties.ok ? warranties.warranties : [],
         serviceRequests: services.ok ? services.serviceRequests : [],
+        messages: messages.ok ? messages.messages : [],
       });
     });
     return () => {
@@ -51,6 +58,7 @@ export function useMemberRecords() {
     quotes: server ? (remote?.quotes ?? []) : user ? quotesForUser(user.id, db) : [],
     warranties: server ? (remote?.warranties ?? []) : user ? warrantiesForEmail(user.email, db) : [],
     serviceRequests: server ? (remote?.serviceRequests ?? []) : user ? serviceRequestsForUser(user.id, db) : [],
+    messages: server ? (remote?.messages ?? []) : user ? supportMessagesForUser(user.id, db) : [],
     ready: !server || !userId || remote !== null,
   };
 }

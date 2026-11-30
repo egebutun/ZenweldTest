@@ -14,6 +14,9 @@ import {
   adminSaveWarranty,
   adminSetReviewApproved,
   adminSetReviewFeatured,
+  logEmail,
+  markMessageAnswered,
+  memberSupportMessages,
   readDealerApplicationsPage,
   readMessagesPage,
   readQuotesForExport,
@@ -294,6 +297,40 @@ describe("bayilik başvuruları, mesajlar", () => {
         ["support_messages", "Ali"],
       ]);
       // Form kayitlari panelden silinmez: silme islemi yok (K-100).
+    });
+  });
+
+  it("panelden e-posta gidince mesaj “Yanıtlandı” olur; üyenin Mesajlarım'ında iç not ve bildirim yok, yalnızca yanıt (K-130)", async () => {
+    await withPanel(async (db, client) => {
+      await user(client, admin.id, "yonetici@ornek.com");
+      await client.query(
+        `INSERT INTO support_messages (id, type, status, name, email, message, product_name, user_id, admin_note, page_url, created_at, updated_at)
+         VALUES ('m2', 'urun-destek', 'read', 'Ali', 'a@ornek.com', 'Kablo boyu?', 'Makine', 'u-a', 'İç not', '/urun/makine', $1, $1)`,
+        [T0],
+      );
+      const mail = { type: "urun-destek", entityType: "support_messages", entityId: "m2", subject: "Zenweld — Makine" } as const;
+      await logEmail(db, { ...mail, recipients: ["info@zenweld.com"], subject: "Ürün destek talebi — Makine", status: "sent" }, T0);
+      await logEmail(db, { ...mail, recipients: ["a@ornek.com"], body: "Gönderilemedi", status: "failed", actor: admin }, T1);
+      await logEmail(db, { ...mail, recipients: ["a@ornek.com"], body: "3 metre.", status: "sent", actor: admin }, T1);
+
+      await markMessageAnswered(db, admin, "m2", T1);
+      await markMessageAnswered(db, admin, "m2", T2);
+      const [message] = (await readMessagesPage(db, { page: 1 })).rows;
+      expect(message).toMatchObject({ id: "m2", status: "answered", updatedAt: T1.toISOString() });
+      // Zaten yanitlanmis mesaj yeniden kaydedilmez: tek islem kaydi.
+      expect((await audit(client)).map((r) => [r.entity_id, r.changes?.status])).toEqual([["m2", ["read", "answered"]]]);
+
+      const [mine] = await memberSupportMessages(db, "u-a");
+      expect(mine).toEqual({
+        id: "m2",
+        type: "urun-destek",
+        status: "answered",
+        message: "Kablo boyu?",
+        productName: "Makine",
+        createdAt: T0.toISOString(),
+        replies: [{ at: T1.toISOString(), subject: "Zenweld — Makine", body: "3 metre." }],
+      });
+      expect(await memberSupportMessages(db, admin.id)).toEqual([]);
     });
   });
 });

@@ -278,6 +278,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0018_video-kutuphanesi.sql` | `videos`: video kütüphanesi (K-125). `settings` › `home_videos` satırındaki eski video listesi tabloya taşınır; satırda yalnızca bölüm başlığı kalır |
 | `0019_video-dosyalari.sql` | `videos.file_original` (hazırlanacak orijinal) ve `videos.file_poster` (kapak karesi; K-125) |
 | `0020_video-urun-sayfasi.sql` | `videos.show_on_product`: video bağlı ürünün sayfasında yalnızca işaretlenirse görünür (K-125). Var olan videolar işaretsiz gelir |
+| `0021_mesajlar-uye.sql` | `support_messages.user_id` dizini (Hesabım › Mesajlarım; K-130) |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -357,7 +358,7 @@ kurulmamışsa komut bunu söyler. Bağlantı `DATABASE_URL`'dir.
 | Katalog (gruplar, kategoriler, seçenekler, filtreler, ürünler, eski linkler), içerik (blog, haber, etkinlik, SSS, yasal metinler, Hakkımızda, Sayfa SEO, belge sayfaları, satış temsilcileri), mağaza ayarları (POS, havale hesapları, kargo firmaları, ayarlar), bayiler, satıcılar | Yüklenir | Yüklenir |
 | Zenweld depo stoğu (canlıda yalnızca SAP okumasından gelir, K-122) | — | Yüklenir |
 | Örnek yorumlar, kuponlar (kapsam ve kişiye özel e-postalarıyla), bayi ve satıcı stok listeleri ve yükleme geçmişi | — | Yüklenir |
-| Demo hesaplar ve örnek üyeler, adresler, teklifler, siparişler, iadeler, kupon kullanımları, servis talepleri, garantiler, kayıt numarası sayaçları | — | — |
+| Demo hesaplar ve örnek üyeler, adresler, teklifler, siparişler, iadeler, kupon kullanımları, servis talepleri, mesajlar, garantiler, kayıt numarası sayaçları | — | — |
 
 - **Görseller dosya deposuna** (`src/site-images.ts`): Ürün, haber,
   etkinlik ve anasayfa tanıtım görselleri (bugün 49 dosya; sitenin
@@ -767,6 +768,11 @@ KARARLAR K-81; `src/forms.ts`.
   - `GET /api/formlar/servis-talepleri`: üyenin servis talepleri
     (`user_id`; `memberServiceRequests`). İç not, atanan servis ve
     iletişim alanları dönmez (K-117).
+  - `GET /api/formlar/mesajlar`: üyenin mesajları (`user_id`;
+    `memberSupportMessages`) ve her mesajın panelden yazılan yanıtları
+    (mesaja bağlı, `actor_name` dolu, gönderilemedi olmayan giden e-postalar;
+    eskiden yeniye). İç not, iletişim alanları, sayfa adresi, Zenweld'e
+    giden bildirim ve yanıtı yazanın adı dönmez (K-130).
 - E-posta formları da kendi tablolarına yazılır: `/api/bayilik` →
   `dealer_applications`, `/api/destek` → `support_messages`
   (`urun-destek`; ürün koduna göre `product_id`), `/api/bildirim` iletişim →
@@ -836,6 +842,9 @@ girilir ([2](#2-ortam-değişkenleri)).
   `sendPanelMail`): turün göndericisinden düz metin olarak gider; yazan
   yönetici (`actor_user_id`, `actor_name`) ve varsa yanıtlanan e-posta
   (`parent_id`) kaydedilir; işlem kaydına `email_log` olarak yazılır.
+  E-posta bir mesaja (`support_messages`) bağlıysa ve gönderilemedi
+  (`failed`) değilse mesaj aynı işlemde `answered` olur ve bu da işlem
+  kaydına yazılır (`markMessageAnswered`; K-130).
   Yanıtlanan e-postanın Message-ID'si varsa `In-Reply-To` ve `References`
   başlıkları eklenir (alıcının e-posta programı yazışmayı bir arada
   gösterir).

@@ -148,6 +148,13 @@
       "when": 1795509932740,
       "tag": "0020_video-urun-sayfasi",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796058756248,
+      "tag": "0021_mesajlar-uye",
+      "breakpoints": true
     }
   ]
 }

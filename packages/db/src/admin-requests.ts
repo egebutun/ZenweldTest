@@ -544,6 +544,19 @@ export async function adminSaveDealerApplication(
   );
 }
 
+/**
+ * Panelden mesaja e-posta yazilinca mesaj "Yanıtlandı" olur (KARARLAR K-130;
+ * packages/data › answeredMessageId). Ic not degismez; islem kaydina yazilir.
+ * Zaten yanitlanmissa ya da mesaj yoksa bir sey yapilmaz.
+ */
+export async function markMessageAnswered(db: AuditDb, actor: Actor, id: string, at: Date): Promise<void> {
+  const [row] = await db.select().from(s.supportMessages).where(eq(s.supportMessages.id, id)).for("update");
+  if (!row || row.status === "answered") return;
+  await update(db, actor, at, { table: "support_messages", row, label: row.name || row.email || row.id }, { status: "answered" }, (values) =>
+    db.update(s.supportMessages).set(values).where(eq(s.supportMessages.id, row.id)),
+  );
+}
+
 /** Mesajin durumu (Yeni, Okundu, Yanıtlandı) ve ic notu. Yanit e-postayla ayrica verilir. */
 export async function adminSaveSupportMessage(
   db: AuditDb,

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  answeredMessageId,
   emailSettingOf,
   emailSettingsVersion,
   parseRecipients,
@@ -12,7 +13,7 @@ import {
 } from "@zenweld/data";
 import { useAuth } from "@zenweld/auth";
 import { tr } from "@zenweld/i18n";
-import { addEmailMessage, getEmailSettings, saveEmailSettings, useDatabase } from "@zenweld/store";
+import { addEmailMessage, getEmailSettings, markSupportMessageAnswered, saveEmailSettings, useDatabase } from "@zenweld/store";
 import { localAnswer, usePanelCall, type PanelAnswer } from "./admin-panel";
 
 /**
@@ -21,7 +22,8 @@ import { localAnswer, usePanelCall, type PanelAnswer } from "./admin-panel";
  * Veritabani modunda islem sunucuya gider (/api/yonetim/eposta): adresler
  * kaydedilir, e-posta turun gondericisinden gonderilir ve metniyle
  * kaydedilir. Demo modunda tarayicidaki veriye yazilir; e-posta
- * gonderilmez, "Gönderilmedi" olarak kaydedilir.
+ * gonderilmez, "Gönderilmedi" olarak kaydedilir. Mesaja (iletisim, urun
+ * sorusu) yazilan e-posta mesaji "Yanıtlandı" yapar (KARARLAR K-130).
  */
 
 export type SendAnswer = { ok: true; id?: string; status: EmailMessage["status"]; error?: string } | { ok: false; error: string };
@@ -63,7 +65,11 @@ export function useEmailActions() {
         parentId: email.parentId,
         actorName: user ? `${user.firstName} ${user.lastName}`.trim() : undefined,
       });
-      return id ? { ok: true, id, status: "skipped" } : { ok: false, error: tr.panel.failed };
+      if (!id) return { ok: false, error: tr.panel.failed };
+      // Mesaja yazilan e-posta mesaji "Yanıtlandı" yapar (KARARLAR K-130).
+      const answered = answeredMessageId(email.entity, "skipped");
+      if (answered) markSupportMessageAnswered(answered);
+      return { ok: true, id, status: "skipped" };
     },
   };
 }

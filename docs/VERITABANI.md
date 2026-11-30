@@ -220,7 +220,7 @@ Demo modunda veri tarayıcıda tek bir nesnedir (`ZenweldDatabase`) ve
 | `recordCounters` | `record_counters` | Aynı anda gelen iki kayıt aynı numarayı almasın |
 | Kuponun `productIds`, `categoryIds`, `customerEmails` listeleri | `coupon_targets`, `coupon_customers` | Silinen ürün ve kategori kupondan da çıksın; e-postayla arama yapılabilsin (K-85, K-86) |
 | Favoriler ve oturum tarayıcıda | `favourites`, `sessions` | Üye başka cihazda da görsün; oturum sunucuda tutulur (K-94, K-96) |
-| İletişim, bayilik ve ürün destek formları: isteğe bağlı `dealerApplications`, `supportMessages` listeleri (K-109; eski kayıtlarda yok, yalnızca formu gönderen tarayıcıda) | `dealer_applications`, `support_messages` | Sahibinin kararı (K-81); panelde bütün yöneticiler görsün (K-100) |
+| İletişim, bayilik ve ürün destek formları: isteğe bağlı `dealerApplications`, `supportMessages` listeleri (K-109; eski kayıtlarda yok; örnek veride yalnızca altı örnek mesaj, K-130; formdan gelen kayıt yalnızca formu gönderen tarayıcıda) | `dealer_applications`, `support_messages` | Sahibinin kararı (K-81); panelde bütün yöneticiler görsün (K-100) |
 | `warehouseStock` (örnek depo stoğu) | `warehouse_stock`, `sap_sync_runs` | Depo stoğu SAP'tan okunur, okumaların kaydı tutulur (K-82) |
 | `emailSettings` (tarayıcıda saklanır ama e-postayı sunucu gönderdiği için gönderimde kullanılmaz) | `email_settings` | Gönderici ve alıcı türe göre panelden değişir (K-116); satırı olmayan tür varsayılan adresi kullanır |
 | `emailMessages` (örnek yazışmalar ve panelden yazılan, gönderilmeyen e-postalar) | `email_log`, `mailbox_state` | E-postalar metniyle saklanır, posta kutusundan gelen yanıtlar da girer (K-116) |
@@ -1391,7 +1391,12 @@ başvurusu e-postayla birlikte kayıt olarak da saklanır.
 - **Demo modunda** kayıt, e-posta gidince tarayıcıdaki verinin isteğe bağlı
   listelerine yazılır (`dealerApplications`, `supportMessages`; K-109) ve
   yalnızca formu gönderen tarayıcıda görünür.
-  Alanlar tablolarla aynıdır.
+  Alanlar tablolarla aynıdır. Örnek veride altı mesaj vardır (K-130;
+  [18](#18-örnek-veri-ve-veri-sürümü)).
+- Mesaja panelden e-posta yazılınca mesaj `answered` olur; üyenin mesajları
+  ve yanıtları (mesaja bağlı, panelden yazılmış giden e-postalar,
+  `email_log.actor_name` dolu) Hesabım › Mesajlarım'da okunur (K-130;
+  [IS-KURALLARI.md](IS-KURALLARI.md) › 18).
 - Panelde Bayilik Başvuruları ve Mesajlar ekranlarında görünür; kayıtlar
   panelden silinmez (K-100). Panelin kullandığı kayıt türleri
   `packages/db/src/admin-requests.ts`'tedir (`DealerApplicationRecord`,
@@ -1431,7 +1436,7 @@ başvurusu e-postayla birlikte kayıt olarak da saklanır.
 | `product_id` | text | → `products` (boşalır) | Ürün sorusunda |
 | `product_name`, `product_sku` | text | | Kopya |
 | `page_url` | text | | Formun gönderildiği sayfa |
-| `user_id` | text | → `users` (boşalır) | |
+| `user_id` | text | → `users` (boşalır); dizinli | Giriş yapmışsa; Hesabım › Mesajlarım bununla okunur (K-130; geçiş betiği `0021_mesajlar-uye`) |
 | `admin_note` | text | | |
 | `created_at`, `updated_at` | timestamptz | zorunlu | |
 
@@ -1745,7 +1750,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 97).
+- `packages/data/src/index.ts`'tedir (bugün 98).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
@@ -1771,7 +1776,8 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Sipariş / teklif | 133 / 48 | |
 | Servis talebi / garanti | 34 / 54 | Servis talebi durumları: 3 atanması bekleniyor, 7 atandı, 24 tamamlandı; atanan ve tamamlananın yetkili servisi en yakın servis. Demo bireysel üyenin her durumdan birer talebi var (Hesabım › Servis Taleplerim; K-117) |
 | İade talebi | 0 | Hesabım'dan açılır |
-| Yazışma | 32 | Örnek kayıtlara bağlı: servis (14 giden: bildirim, müşteriye "talebiniz alındı", servise talep bildirimi, müşteriye soru; 2 gelen: servisin ve müşterinin yanıtı), teklif (5 giden, 1 gelen), sipariş 4, üyelik 3, garanti 2, şifre sıfırlama 1. `db:seed` yükler, `db:yukle` yüklemez (K-116, K-117) |
+| Mesaj | 6 | İletişim formu 3, ürün sorusu 3; durum: 2 yeni, 1 okundu, 3 yanıtlandı. İkisi demo bireysel üyenin (biri yanıtlanmış), biri demo kurumsal üyenin (yanıtlanmış), üçü ziyaretçinin (Hesabım › Mesajlarım; K-130). `db:seed` yükler, `db:yukle` yüklemez |
+| Yazışma | 41 | Örnek kayıtlara bağlı: servis (14 giden: bildirim, müşteriye "talebiniz alındı", servise talep bildirimi, müşteriye soru; 2 gelen: servisin ve müşterinin yanıtı), teklif (5 giden, 1 gelen), mesaj 9 (her mesajın Zenweld'e bildirimi ve yanıtlanan üç mesajın panelden yazılan yanıtı), sipariş 4, üyelik 3, garanti 2, şifre sıfırlama 1. `db:seed` yükler, `db:yukle` yüklemez (K-116, K-117, K-130) |
 | Kupon / kupon kullanımı | 4 / 0 | HOSGELDIN5 (%5, bütün ürünler, kişi başı 1), LAZER25000 (25.000 ₺, Lazer Kaynak Makineleri, en az 500.000 ₺, 20 kullanım, 60 gün), YAZ10 (%10, süresi dolmuş), OZEL15 (%15, kişiye özel: bir örnek kurumsal üyenin ve henüz üye olmayan bir kişinin e-postası, kişi başı 1, 30 gün); tarihler kurulum anına göre |
 | Yorum | 11 | 10'u onaylı, 1'i onay bekliyor; hepsi ekipmanlarda |
 | Video | 5 | Sahibinin YouTube Shorts videoları; hepsi Y300 QCW'ye bağlı, anasayfada; ürün sayfasında değil (K-125) |
