@@ -9,6 +9,11 @@ Zenweld kaynak makineleri için kurumsal site, online mağaza ve yönetim paneli
 bütün işlemleri sunucuda; canlı sunucu gelince bu modda yayına alınır).
 İki modun farkları: README › Demo ve veritabanı modu.
 
+Siteye bir **teknik servis modülü** ekleniyor (`/teknik-servis`; yetkili
+servisler ve merkez servis için ayrı giriş ve panel). Kapsamı, kararları,
+aşamaları ve yapılacaklar listesi:
+[docs/TEKNIK-SERVIS.md](docs/TEKNIK-SERVIS.md).
+
 İşe başlamadan önce [docs/00-BASLA-BURADAN.md](docs/00-BASLA-BURADAN.md)
 okunur; hangi bilginin hangi dosyada olduğu orada yazar.
 
@@ -41,6 +46,7 @@ ilgili belge **aynı commit'te** güncellenir:
 | Stok dosyası biçimi | `docs/STOK.md` |
 | SEO: anahtar kelimeler, sayfa metni önerileri, SEO yol haritası, eski site yönlendirmeleri, yapılan SEO ve hız işlerinin kaydı | `docs/SEO.md` (yönetici özeti PDF'i: `docs/seo/analiz-…/05-Yonetici-ozeti/`) |
 | Sonraya kalan iş | `docs/YAPILACAKLAR.md` |
+| Teknik servis modülü: kapsam, aşamalar, yapılacaklar listesi, açık konular, servis panelinin ekranları | `docs/TEKNIK-SERVIS.md` |
 | Kurulum, komutlar, demo hesaplar | `README.md` |
 
 - **SEO ve hız işleri, iki dosya (sahibinin kuralı; atlanmaz):**
@@ -56,6 +62,21 @@ ilgili belge **aynı commit'te** güncellenir:
   - Ölçüt: sahibi yalnızca SEO.md'ye bakarak neyin yapılıp neyin kaldığını
     eksiksiz görebilmeli. Her SEO ya da hız commit'inden önce bu kontrol
     edilir.
+
+- **Teknik servis modülü (sahibinin kuralı; atlanmaz; KARARLAR K-137):**
+  - `docs/TEKNIK-SERVIS.md` modülün özetidir; **kısa ve anlaşılır
+    maddelerle** yazılır.
+  - Modülle ilgili her değişiklikte aynı commit'te güncellenir: biten iş
+    yapılacaklar listesinde işaretlenir (`[x]`), "Durum" satırı
+    yenilenir; yeni iş, karar ve açık konu eklenir.
+  - Modülün yapılacakları yalnızca bu dosyada durur; `YAPILACAKLAR.md`
+    ona bağlantı verir.
+  - Yukarıdaki tablo modül için de geçerlidir: sitede, panelde, kuralda,
+    tabloda ya da sunucuda modül yüzünden değişen her şey kendi belgesine
+    de yazılır. Eski bir kararı değiştiren aşama bitince KARARLAR'daki
+    "Değişecek → K-xx" işareti "Değişti" yapılır.
+  - Ölçüt: sahibi yalnızca TEKNIK-SERVIS.md'ye bakarak modülde neyin
+    yapılıp neyin kaldığını görebilmeli.
 
 - Belgeler hafızadan değil, **koda bakılarak** yazılır.
 - Kodla belge arasında uyuşmazlık görülürse sahibine söylenir.

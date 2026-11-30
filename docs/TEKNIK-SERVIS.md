@@ -1,0 +1,383 @@
+# Teknik Servis Modülü — Özet ve Yapılacaklar
+
+Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
+özeti: ne kurulacak, hangi kararlar verildi, hangi aşamadayız, ne kaldı.
+
+- Bu dosya modülle ilgili **her değişiklikte** güncellenir: biten iş
+  işaretlenir; yeni iş, karar ve açık konu eklenir
+  ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
+- Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
+  yazılır; hangisine yazıldığı [10](#10-i̇lgili-belgeler)'da.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-137.
+
+**Durum:** Tasarım sahibiyle konuşuldu ve onaylandı. Kod yazılmadı.
+Sıradaki iş: [1. aşama](#1-giriş-ve-çerçeve).
+
+---
+
+## İçindekiler
+
+1. [Amaç](#1-amaç)
+2. [Kim ne yapar](#2-kim-ne-yapar)
+3. [Kararlar](#3-kararlar)
+4. [Talep akışı](#4-talep-akışı)
+5. [Seri numarası, fatura ve garanti](#5-seri-numarası-fatura-ve-garanti)
+6. [Ekranlar](#6-ekranlar)
+7. [Aşamalar ve yapılacaklar](#7-aşamalar-ve-yapılacaklar)
+8. [Açık konular](#8-açık-konular)
+9. [Bilinen sınırlar](#9-bilinen-sınırlar)
+10. [İlgili belgeler](#10-i̇lgili-belgeler)
+
+---
+
+## 1. Amaç
+
+- Zenweld üreticidir ve satış sonrası teknik servis verir. Modül, bir
+  makinenin Zenweld'den çıkışından arızasına ve tamirine kadar olan süreci
+  tek yerde kaydeder.
+- Kaynak: toplantıda çizilen "Servis İşleyişi" ve "Yetkili Servis"
+  panoları ve sahibinin açıklamaları.
+- Hedefler:
+  - Servis, talebi kendi ekranında görür (e-postayla yazışma biter).
+  - Tamirin garantili mi garanti dışı mı olduğu seri numarası ve faturayla
+    belirlenir.
+  - Tamirde yapılan iş, süre, değişen parça ve maliyet kaydedilir.
+  - Garanti dışı işte ücret müşteriye onaylatılır.
+  - Zenweld operasyonun tamamını model, parça, servis ve teknisyen bazında
+    inceler.
+
+---
+
+## 2. Kim ne yapar
+
+| Kim | Nereden girer | Ne yapar |
+|---|---|---|
+| **Müşteri (üye)** | Site, Hesabım › Servis Taleplerim | Talep açar, durumu izler, ücreti onaylar |
+| **Müşteri (üye değil)** | `/servis-talebi` | Talep açar; talep numarası ve telefonunun son 4 hanesiyle durumu sorgular, ücreti onaylar |
+| **Yetkili servis** | `/teknik-servis` | Kendisine atanan talebi üstlenir, iş kaydını tutar, parça ister. Yalnızca kendi kayıtlarını görür |
+| **Merkez servis** | `/teknik-servis` | Bütün kayıtları görür, devredilen işi yapar, Fatura Kontrol'ü yapar |
+| **Yönetici** | `/yonetim` › Teknik Servis | Her şeyi görür ve yönetir: hesaplar, atama, seri numaraları, fiyat listeleri, şemalar, analiz |
+| **Teknisyen** | Giriş yapmaz | İş kaydında seçilen bir isimdir |
+
+---
+
+## 3. Kararlar
+
+Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
+
+- **K-131 · Ayrı giriş, ayrı panel**
+  - Modülün adresi `/teknik-servis`; ana sitenin sayfalarını içermez,
+    kendi tasarımı vardır.
+  - Giriş kullanıcı adı ve şifreyledir; "Üye ol" yoktur. Hesapları Zenweld
+    açar.
+  - Şifremi unuttum: sıfırlama linki hesabın kayıtlı e-postasına gider.
+  - `/giris` sayfasında modüle giden bağlantı vardır.
+  - Yönetici modülü panelden görür ve yönetir.
+- **K-132 · Seri numarası SAP'tan okunur**
+  - Seri numarası, Zenweld'den çıkış tarihi ve alıcı (bayi ya da doğrudan
+    son kullanıcı) SAP satış kayıtlarından okunur; geçmiş satışlar dahil.
+  - Site SAP'a seri numarası yazmaz. Sitede satılan makinenin seri
+    numarası siparişe bağlanır.
+- **K-133 · Garanti: fatura zorunlu, Fatura Kontrol, 30 gün**
+  - Garanti kaydında fatura zorunludur.
+  - Kayıt fatura tarihinden sonraki 30 gün içinde yapılırsa garanti kayıt
+    gününden başlar ve +12 ay uzatma hakkı vardır. Daha geç yapılırsa
+    fatura tarihinden sayılır, uzatma verilmez.
+- **K-134 · Talep akışı** (K-117'nin yerine)
+  - Talep en yakın yetkili servise kendiliğinden atanır; her servis her
+    makineye bakar.
+  - Servis talebi üstlenir ya da reddeder.
+  - Müşteri ara durumları ve servisin bilgisini görür.
+  - Garanti dışı işte ücreti müşteri sitede onaylar; servis de müşteri
+    adına işleyebilir.
+  - Üye olmayan müşteri durumu talep numarası ve telefonunun son 4
+    hanesiyle sorgular.
+- **K-135 · İş kaydı, maliyet ve hakediş**
+  - İş kaydında yapılanlar, süre, teknisyen ve değişen parçalar tutulur;
+    parça patlatılmış şemadan seçilir.
+  - Garantili tamirde yetkili servise işçilik ödenir: müşteriye yansıyan
+    tutar ve servis hakedişi ayrı tutulur.
+- **K-136 · SAP'a sipariş aktarımı kalır** (K-84)
+- **K-137 · Bu dosya tutulur ve her değişiklikte güncellenir**
+
+Bir aşama bitene kadar o aşamanın değiştireceği eski karar geçerlidir
+(ör. 3. aşamaya kadar K-117).
+
+---
+
+## 4. Talep akışı
+
+1. Müşteri servis talebi formunda **seri numarasını** yazar. Garanti kaydı
+   yoksa faturasını orada ekleyebilir; eklemezse iş garanti dışı yürür.
+2. Talep **en yakın yetkili servise** kendiliğinden atanır: önce aynı
+   ilçe, sonra aynı il, sonra kuş uçuşu en yakın (bugünkü kural,
+   [IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi)).
+3. Servise "yeni talebiniz var" e-postası gider; içinde müşterinin kişisel
+   bilgisi olmaz.
+4. Servis talebi **üstlenir** ya da **reddeder**.
+   - Müşterinin iletişim bilgilerini üstlenince görür.
+   - Reddederse talep sıradaki servise, o da yoksa merkez servise geçer.
+5. Servis makineyi inceler, iş kaydını tutar.
+   - **Garantili:** bedelsiz yapılır.
+   - **Garanti dışı:** maliyet listesi çıkar, müşteri onaylar, tamir
+     onaydan sonra yapılır.
+6. Servis işi çözemezse **merkez servise devreder**.
+7. İş bitince kayıt **Tamamlandı** olur.
+
+**Durumlar:** Talep alındı · Servise atandı · Servis üstlendi ·
+İnceleniyor · Ücret onayı bekleniyor (yalnızca garanti dışı) · İşlemde ·
+Tamamlandı · İptal.
+
+**Ücret onayı**
+
+- Müşteri sitede onaylar ya da reddeder (Hesabım ya da durum sorgulama).
+- Servis (yetkili ya da merkez) "müşteri telefonla / yüz yüze onayladı"
+  diye işleyebilir. Kimin, ne zaman işlediği kaydedilir; müşteriye bilgi
+  e-postası gider.
+
+**Müşterinin gördüğü:** durumlar; servis üstlendikten sonra servisin adı,
+adresi ve telefonu; garanti dışı işte maliyet listesi.
+
+**Yöneticinin yapabildiği:** bütün kayıtları görür; talebi başka servise
+atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
+
+**Kalkacak:** Paneldeki iki hazır e-posta ("Servise talep bildirimi",
+"Servise müşteri bilgileri"). Bilgiler servisin ekranında olacak.
+
+---
+
+## 5. Seri numarası, fatura ve garanti
+
+| Kayıt | Nereden gelir | Ne tutar |
+|---|---|---|
+| **Seri numarası** | SAP satış kayıtları (bağlanana kadar deneme dosyası) | Seri no, ürün kodu, Zenweld'den çıkış tarihi, alıcı (bayi ya da son kullanıcı), SAP belge no |
+| **Fatura** | Müşteri yükler (fotoğraf ya da PDF) | Fatura tarihi, fatura no, satıcı VKN |
+| **Garanti kaydı** | Müşteri sitede açar | Seri no, fatura, müşteri bilgileri, kontrol durumu |
+
+**Eşleşme**
+
+- Üç kaydı **seri numarası** bağlar.
+- Müşteri seri numarasını yazınca model SAP listesinden kendiliğinden
+  gelir.
+- SAP kaydındaki ürün kodu sitedeki ürünle, alıcının VKN'si Bayiler'deki
+  bayiyle, site sipariş numarası (varsa) site siparişiyle eşleşir.
+- Eşleşmeyen kayıt panelde ayrı listede durur, elle eşlenir. SAP'ta
+  olmayan makine panelden tek tek ya da dosyayla eklenir.
+- Seri numarası listede yoksa garanti kaydı alınır ama "kontrol bekliyor"
+  kalır.
+
+**Garanti başlangıcı**
+
+- Kayıt, fatura tarihinden sonraki **30 gün içinde** yapılırsa garanti
+  kayıt gününden başlar (bugünkü kural); +12 ay uzatma istenebilir.
+- Kayıt **daha geç** yapılırsa garanti fatura tarihinden sayılır; uzatma
+  verilmez.
+- Örnek: Fatura 01.11.2026, kayıt 20.11.2026 → garanti 20.11.2026'da
+  başlar, 20.11.2027'de biter (uzatmayla 20.11.2028).
+- Örnek: Fatura 01.05.2025, kayıt 30.11.2026 (arıza çıkınca) → garanti
+  01.05.2026'da bitmiş sayılır; tamir ücretlidir.
+
+**Fatura Kontrol (FT Kontrol)**
+
+- Ekranda bir yanda fatura görseli, diğer yanda müşterinin yazdıkları ve
+  SAP'taki değerler durur.
+- Sistemin kendiliğinden işaretledikleri:
+  - Seri numarası listede yok ya da model uyuşmuyor.
+  - Fatura tarihi makinenin Zenweld'den çıkışından önce.
+  - Satıcı VKN, makinenin satıldığı bayininki değil (alt satıcı olabilir;
+    yalnızca uyarı).
+  - Aynı fatura numarası başka kayıtta kullanılmış.
+- Karar: onay, ret ya da yeni fatura isteme. Kararı **merkez servis ve
+  yönetici** verir; yetkili servis yalnızca sonucu görür.
+- Arıza talebi gelen makine kontrol sırasının başına geçer.
+- Zenweld'in doğrudan sattığı makinede (site siparişi dahil) fatura
+  Zenweld'in olduğu için kontrol SAP ve sipariş kaydıyla yapılır.
+
+---
+
+## 6. Ekranlar
+
+Biten ekranın ayrıntısı ilgili belgeye yazılır; burada yalnızca liste
+durur.
+
+**Servis paneli (`/teknik-servis`)**
+
+- Giriş, şifremi unuttum, yeni şifre.
+- Talepler: bana atananlar, üstlendiklerim, bitenler.
+- İş kaydı: teknisyen, tespit, yapılan işlemler, süre, parçalar (şemadan
+  ya da kodla), maliyet listesi, ücret onayı.
+- Fatura Kontrol (yalnızca merkez servis).
+- Yedek parça siparişi.
+- Hesap: şifre değiştirme, çıkış.
+
+**Müşteri tarafı (site)**
+
+- `/giris`: teknik servis girişine bağlantı.
+- Servis talebi formu: seri numarası, gerekirse fatura.
+- Garanti kaydı: fatura, seri numarasından model.
+- Hesabım › Servis Taleplerim: yeni durumlar, servis bilgisi, ücret onayı.
+- Hesabım › Siparişlerim: makinenin seri numarası, tek tıkla garanti
+  kaydı.
+- Üye olmayan için durum sorgulama (`/servis-talebi`).
+
+**Yönetim paneli › Teknik Servis**
+
+- Servis Hesapları ve teknisyen isimleri.
+- Servis Kayıtları (bugünkü Servis Talepleri'nin yeni hali).
+- Fatura Kontrol.
+- Seri Numaraları.
+- Yedek Parçalar ve Şemalar.
+- Fiyat Listeleri (işçilik, kurulum, yol ücreti).
+- Parça Siparişleri.
+- Analiz.
+
+---
+
+## 7. Aşamalar ve yapılacaklar
+
+`[ ]` yapılacak, `[x]` bitti. Her aşama iki modda (demo ve veritabanı)
+çalışır; testleri ve belgeleri aynı commit'te yazılır. Bir aşama bitince
+sahibine gösterilir, onayıyla sonrakine geçilir.
+
+### 1. Giriş ve çerçeve
+
+- [ ] Servis hesabı: kullanıcı adı, şifre, e-posta; tür (yetkili servis ya
+      da merkez servis); yetkili serviste Bayiler'deki kayda bağlı.
+- [ ] `/teknik-servis/giris`: kullanıcı adı, şifre, Şifremi unuttum, Giriş
+      yap.
+- [ ] Şifre sıfırlama: link hesabın e-postasına gider.
+- [ ] Ana siteden ve panelden ayrı oturum; yanlış şifre sınırı.
+- [ ] Servis panelinin çerçevesi (yeni tasarım).
+- [ ] `/giris` sayfasında bağlantı.
+- [ ] Panel › Teknik Servis › Servis Hesapları: hesap açma, kapatma,
+      şifre verme, teknisyen isimleri.
+- [ ] Modül arama motorlarına kapalı.
+
+### 2. Seri numarası, fatura ve garanti
+
+- [ ] SAP satış kayıtlarından seri numarası okuma (deneme dosyası; panelden
+      dosya yükleme).
+- [ ] Panel › Seri Numaraları: arama, eşleşmeyen kayıtlar, elle ekleme.
+- [ ] Bayilerde VKN alanı.
+- [ ] Site siparişine seri numarası (panelde sipariş detayı; Hesabım ›
+      Siparişlerim).
+- [ ] Garanti kaydında fatura (dosya, tarih, numara); seri numarasından
+      model.
+- [ ] Yeni garanti başlangıcı kuralı (30 gün).
+- [ ] Fatura Kontrol ekranı (merkez servis ve yönetici).
+- [ ] Garanti sorgulamada kontrol durumu.
+
+### 3. Talep akışı
+
+- [ ] Servis talebi formunda seri numarası; garanti kaydı yoksa fatura
+      ekleme.
+- [ ] En yakın servise otomatik atama.
+- [ ] Servis panelinde talep listesi; üstlen ya da reddet.
+- [ ] Yeni durumlar; her değişikliğin kim tarafından, ne zaman yapıldığı.
+- [ ] Merkez servise devir.
+- [ ] Panel › Servis Kayıtları: yeniden atama, duruma müdahale.
+- [ ] Servise "yeni talebiniz var" e-postası; paneldeki iki hazır
+      e-postanın kaldırılması.
+- [ ] Hesabım › Servis Taleplerim: yeni durumlar, servis bilgisi.
+- [ ] Üye olmayan için durum sorgulama (talep no ve telefonun son 4
+      hanesi; yanlış deneme sınırı).
+
+### 4. Fiyat listeleri ve patlatılmış şemalar
+
+- [ ] Yedek parçalar: kod, ad, fiyat; dosyayla yükleme.
+- [ ] Patlatılmış şema: modele şema yükleme, şema üzerinde parça
+      işaretleme.
+- [ ] İşçilik fiyat listesi (makine modeline göre): müşteri fiyatı ve
+      servis hakedişi.
+- [ ] Kurulum fiyat listesi (makine modeline göre) ve yol ücreti.
+
+### 5. İş kaydı ve ücret onayı
+
+- [ ] İş kaydı sayfası: teknisyen, tespit, yapılan işlemler.
+- [ ] Süre: adımların süresi kendiliğinden; işçilik süresini teknisyen
+      girer.
+- [ ] Parça seçimi: patlatılmış şemadan ya da kodla.
+- [ ] Maliyet listesi: parça, işçilik, kurulum, yol; müşteriye yansıyan
+      ve servis hakedişi.
+- [ ] Ücret onayı: müşteri sitede; servis müşteri adına.
+- [ ] Müşteriye bilgi e-postaları (ücret onayı, tamamlandı).
+
+### 6. Yedek parça siparişi
+
+- [ ] Servisin Zenweld'den parça istemesi.
+- [ ] Panel › Parça Siparişleri.
+
+### 7. Analiz
+
+- [ ] Model, parça, yetkili servis ve teknisyen bazlı raporlar.
+- [ ] Süreler (üstlenme, tamir) ve hakediş.
+
+---
+
+## 8. Açık konular
+
+**Sahibinden**
+
+- [ ] Analizi yalnızca Zenweld'in (yönetim panelinde) göreceği varsayıldı;
+      teyit edilecek.
+- [ ] Siteden ya da doğrudan Zenweld'den alan müşteriden fatura
+      yüklemesinin istenmemesi önerildi; teyit edilecek.
+- [ ] Önerilen ekler (istenenler seçilecek): makine geçmişi (seri
+      numarasının önceki servis kayıtları), arıza türü listesi, fotoğraf
+      ekleme, yazdırılabilir servis formu, gecikme uyarısı, memnuniyet
+      puanı.
+- [ ] İşçilik fiyatı nasıl tutulacak (işlem başına mı, saatlik mi)? Yol
+      ücreti nasıl hesaplanacak (km, bölge, sabit)? (4. aşamadan önce)
+- [ ] Yedek parça listesi, fiyatları ve patlatılmış şemalar nereden
+      gelecek (SAP, Excel, PDF)? (4. aşamadan önce)
+- [ ] Parça siparişinde ödeme ve teslimat nasıl olacak? (6. aşamadan önce)
+- [ ] Merkez servis yakınlık sıralamasına bir servis noktası olarak
+      girecek mi, yoksa yalnızca devir ve yedek olarak mı kalacak?
+      (3. aşamadan önce)
+
+**SAP danışmanından** (liste:
+[YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
+› SAP danışmanı › Seri numaraları)
+
+- [ ] Seri numarası SAP'ta hangi belgede seçiliyor; "seri numaralı
+      satışlar" görünümü hazırlanabilir mi?
+- [ ] Online siparişte site sipariş numarası SAP belgesine yazılıyor mu?
+
+**Hukuk danışmanından**
+
+- [ ] Fatura görselinin ve servis kayıtlarının KVKK metinlerine işlenmesi
+      ve saklama süresi.
+
+---
+
+## 9. Bilinen sınırlar
+
+- **Demo modu:** Veriler tarayıcıda durur. Servis başka bilgisayardan
+  girince müşterinin açtığı talebi göremez; gerçek akış yalnızca
+  veritabanı modunda çalışır
+  ([README](../README.md) › Demo ve veritabanı modu).
+- **E-posta:** E-posta servisi kurulmadığı için hiçbir e-posta gitmiyor
+  ([SUNUCU.md](SUNUCU.md) › 9); servise bildirim ve şifre sıfırlama da buna
+  bağlıdır.
+- **SAP:** Bağlı değil; seri numaraları bağlanana kadar deneme dosyasından
+  ve panelden yüklenen dosyadan gelir.
+- **Alt satıcı zinciri:** Bayiden alt satıcıya geçiş SAP'ta yoktur; son
+  halka müşterinin faturasından (satıcı VKN) anlaşılır.
+
+---
+
+## 10. İlgili belgeler
+
+Modülün bir parçası bitince ayrıntısı şu belgelere yazılır:
+
+| Konu | Belge |
+|---|---|
+| Sitede değişen sayfalar (giriş, servis talebi, garanti, Hesabım) | [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) |
+| Paneldeki Teknik Servis ekranları | [ADMIN-KULLANIM.md](ADMIN-KULLANIM.md) |
+| Kurallar (garanti başlangıcı, atama, durumlar, onay, oturum) | [IS-KURALLARI.md](IS-KURALLARI.md) |
+| Tablolar ve alanlar | [VERITABANI.md](VERITABANI.md) |
+| SAP'tan seri numarası okuma, ortam değişkenleri | [SUNUCU.md](SUNUCU.md) |
+| Kararlar ve nedenleri | [KARARLAR.md](KARARLAR.md) K-131–K-137 |
+| Nasıl denenir | [KABUL-KONTROL-LISTESI.md](KABUL-KONTROL-LISTESI.md) |
+| Şirketten öğrenilecekler | [YAPILACAKLAR.md](YAPILACAKLAR.md) |
+| Servis panelinin ekranları | Bu dosya › [6](#6-ekranlar) (ayrıntı aşama bittikçe eklenir) |

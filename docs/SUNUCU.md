@@ -1619,8 +1619,13 @@ yazışmaları gösterir.
 
 Sahibinin kararları: K-82 (depo stoğu SAP'tan), K-84 (15 dakikada bir;
 siparişler SAP'a satış siparişi), K-93 (yarım okuma koruması), K-108
-(değiştirilebilir parçalar). Tablolar:
+(değiştirilebilir parçalar), K-136 (sipariş aktarımı kalır; açılıp
+açılmayacağı canlıdan önce kararlaştırılır). Tablolar:
 [VERITABANI.md › 4](VERITABANI.md#4-bayiler-online-satıcılar-ve-stok).
+
+Planlanan üçüncü iş: makinelerin seri numarasının SAP satış kayıtlarından
+okunması (K-132; teknik servis modülünün 2. aşaması,
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Henüz kodu yoktur.
 
 ### SAP stok okuma
 

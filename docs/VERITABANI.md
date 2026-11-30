@@ -1020,6 +1020,12 @@ Kullanım sipariş kaydıyla aynı anda yazılır.
 
 ## 8. Servis talepleri, garantiler, yorumlar
 
+Teknik servis modülü bu bölüme yeni tablolar ve kolonlar ekleyecek (servis
+hesapları, seri numaraları, garanti kaydında fatura, servis talebinde seri
+numarası ve yeni durumlar, iş kaydı; KARARLAR K-131–K-135). Her aşamanın
+tabloları o aşamayla birlikte buraya yazılır; plan:
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+
 ### `service_requests` — servis talepleri
 
 | Kolon | Tür | Kural | Açıklama |
@@ -1627,6 +1633,13 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
    (`sap_order_exports`) ve SAP belge numarası kolonu hazır (K-84, K-108).
    SAP'ın sipariş API'sinin (ör. `SALES_ORDER`) bilgileri gelince siparişi
    SAP'a yazan parça eklenir; gerekirse siparişe yeni kolonlar eklenir.
+   Aktarımın açılıp açılmayacağı canlıdan önce kararlaştırılır (K-136).
+4. **SAP'tan seri numarası (SAP ekibi):** Makinelerin seri numarası, çıkış
+   tarihi ve alıcısı SAP satış kayıtlarından okunacak (K-132). Görünümün
+   adı ve kolonları bekleniyor ([YAPILACAKLAR.md](YAPILACAKLAR.md) ›
+   Şirketten öğrenilecekler › SAP danışmanı › Seri numaraları). Tablosu
+   teknik servis modülünün 2. aşamasında eklenir
+   ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 
 ---
 

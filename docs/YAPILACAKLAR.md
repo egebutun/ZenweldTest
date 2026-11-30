@@ -36,6 +36,8 @@ için kalan her şey ve kimi beklediği). Ayrıntılar konu konu aşağıdadır.
      [E-posta ve posta kutusu](#e-posta-ve-posta-kutusu--panel--e-posta) ·
      [Bayi ve satıcı stokları](#bayi-ve-satıcı-stokları) ·
      [Bağlantıların durumu panelde](#bağlantıların-durumu-panelde--öneri)
+   - **Teknik servis:** [Teknik servis modülü](#teknik-servis-modülü)
+     (yapılacaklar listesi [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)'de)
    - **Üyelik ve yasal:** [Üyelik, oturum ve şifre](#üyelik-oturum-ve-şifre) ·
      [Hesap silme](#hesap-silme--açık-konular-kvkk-ve-yasal-saklama) ·
      [Bülten ve İYS](#bülten-ve-i̇ys) ·
@@ -278,6 +280,24 @@ kişiye verilir; o kişi doğrudan sunucuya girer
       sipariş yeniden sıraya alınabiliyor.) SAP'ın hangi hataları geçici
       sayılsın (yeniden denensin), hangileri kalıcı? [Karar] [Kod]
 - [ ] Faturayı (e-Fatura / e-Arşiv) SAP mi kesiyor? [Karar]
+- [ ] Online siparişleri bugün ekip SAP'a elle giriyor. Ekip elle girmeye
+      devam mı edecek, yoksa site siparişi SAP'a kendiliğinden mi
+      yazılsın (K-136)? [Karar]
+
+**Seri numaraları ve satış kayıtları** (teknik servis modülü, K-132;
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 5)
+
+- [ ] Makineler SAP'ta seri numarasıyla mı tutuluyor; seri numarası hangi
+      belgede seçiliyor (teslimat mı, fatura mı)? [Kod]
+- [ ] Stoktaki gibi bir "seri numaralı satışlar" görünümü hazırlanabilir
+      mi? İstenen kolonlar: seri no, kalem kodu, belge tarihi ve numarası,
+      alıcının cari kodu, adı ve VKN'si. [Kod]
+- [ ] Online siparişte site sipariş numarası SAP belgesine yazılıyor mu
+      (hangi alana)? Yazılırsa seri numarası siparişle kendiliğinden
+      eşleşir. [Karar] [Kod]
+- [ ] Geçmiş satışların seri numaraları hangi tarihten beri var? (Sahibi:
+      geçmiş satışların seri numarası, çıkış tarihi ve alıcısı SAP'tan
+      gelebiliyor.) [Kod]
 
 ### Ödeme (banka / ödeme kuruluşu) — muhasebe ile birlikte
 
@@ -406,6 +426,7 @@ olanlar ilgili bölüme bağlanmıştır.
 | Ara paket uzunluklarının gerçek değerleri | Sahibinin göndermesi | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 4 |
 | Jasic lazer kaynak ürünleri (2026-10-27 listesindeki 6 model; belki çok sonra) | Sahibinin seçenekleri ayrıntılı açıklaması | [Jasic lazer kaynak ürünleri](#jasic-lazer-kaynak-ürünleri--sahibi-ayrıntılı-açıklayacak) |
 | Teklif, servis, garanti ve iade durumlarında müşteriye e-posta | Hangi bildirimlerin gideceği ve metinleri | [Müşteriye e-posta bildirimleri](#müşteriye-e-posta-bildirimleri-sipariş-dışı) |
+| Teknik servis modülü: fiyat listelerinin biçimi, yedek parça ve şemaların kaynağı, önerilen ekler, parça siparişinde ödeme | Sahibinin kararı; SAP danışmanının cevapları | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 8 |
 | Yöneticinin kendi şifresini panelden değiştirmesi | Şimdi yapılmıyor (K-105) | [Üyelik, oturum ve şifre](#üyelik-oturum-ve-şifre) 2 |
 | SEO: anti-spatter (C1), ad, başlık ve link kalıbı (C2), ürün gamı fırsatları (C3), Search Console doğrulaması (C4), teslim süresi ve iade kargo ücreti (C5), barkod (C6) | Sahibinin kararı ya da bilgisi; C4 için BT | [SEO — anahtar kelime çalışması](#seo--anahtar-kelime-çalışmasından-kalan-işler) C |
 | Sitenin tasarımı | Sahibi yapacak | [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) |
@@ -804,6 +825,14 @@ deneme dosyalarıyla çalışıyor ([SUNUCU.md](SUNUCU.md) › 11).
    iade edilirse SAP'a bildirilmesi (bugün SAP'ta elle yapılır).
 5. İstenirse panelde sırada bekleyen ve başarısız sipariş sayısı
    ([Bağlantıların durumu](#bağlantıların-durumu-panelde--öneri)).
+6. **Sipariş aktarımı açılacak mı (KARARLAR K-136):** Bugün satışları
+   SAP'a ekip elle giriyor. Aktarım kodda kalır; canlıya çıkmadan karar
+   verilir. Ekip elle girmeye devam edecekse SAP bağlı değilken sipariş
+   sıraya girmez ve paneldeki "SAP Aktarımı" kutusu görünmez yapılır
+   (bugün kutu "bekliyor" görünür).
+7. **Seri numarası okuma (K-132):** Makinelerin seri numarası, çıkış
+   tarihi ve alıcısı SAP satış kayıtlarından okunacak. Teknik servis
+   modülünün 2. aşamasıdır: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 7.
 
 ## Kuponlar
 
@@ -897,6 +926,29 @@ müşteri bilgileri), Hesabım › Servis Taleplerim. Kalanlar:
    yalnızca talep alınınca e-posta gider. Durum değişince (ör.
    Tamamlandı) e-posta gidip gitmeyeceği sahibine sorulacak; servis
    bilgisi müşteriye gönderilmez (K-117).
+
+Bu akış teknik servis modülüyle değişecek (KARARLAR K-134): talep servise
+kendiliğinden atanacak, servis talebi kendi ekranında görecek, paneldeki
+iki hazır e-posta kalkacak. 1 ve 4, modülün 3. ve 5. aşamalarında ele
+alınır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 7).
+
+## Teknik servis modülü
+
+Yetkili servisler ve merkez servis için ayrı giriş ve panel
+(`/teknik-servis`); seri numarası, fatura ve garanti eşleşmesi; servis iş
+kaydı, fiyat listeleri, yedek parça siparişi ve analiz (KARARLAR
+K-131–K-135).
+
+- **Yapılacaklar listesi bu dosyada değil,
+  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 7'dedir** (aşama aşama; biten iş
+  orada işaretlenir).
+- Sahibinden ve şirketten beklenenler:
+  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 8; SAP danışmanına sorulacaklar
+  ayrıca [3](#3-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı ›
+  Seri numaraları'nda.
+- Canlıya çıkmadan: yetkili servislerin gerçek hesapları, e-posta
+  adresleri ve teknisyen isimleri panelden girilir; fatura görseli ve
+  servis kayıtları KVKK metinlerine işlenir (hukuk danışmanı).
 
 ## Bayi ve satıcı stokları
 

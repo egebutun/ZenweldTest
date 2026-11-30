@@ -1927,6 +1927,10 @@ koduyla **Yetkili servis atanması bekleniyor** durumunda gelir; müşteriye
 [IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi)
 (KARARLAR K-117).
 
+Teknik servis modülüyle bu ekran "Servis Kayıtları"na dönüşecek ve panele
+**Teknik Servis** bölümü eklenecek (KARARLAR K-131, K-134):
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+
 - **Tablo:**
   - Talep: kod ve tarih-saat.
   - Firma / Şahıs: ad; altında ilçe / il.
@@ -1991,6 +1995,9 @@ Sitedeki Garanti Kaydı formundan gelen kayıtlar (ad soyad, e-posta, telefon,
 şehir, posta kodu, adres, ürün, seri numarası, satıcı VKN, 12 ay uzatma
 isteği). Buradaki değişiklik müşterinin Hesabım › Garantilerim sayfasına ve
 sitedeki garanti sorgulamaya anında yansır (aynı veri).
+
+Teknik servis modülüyle kayda fatura ve Fatura Kontrol durumu eklenecek
+(KARARLAR K-133): [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
 
 - Satın alma tarihi sorulmadığı için garanti süresi **kayıt tarihinden**
   başlar: kayıt tarihi + ürünün garanti süresi + (istendiyse) 12 ay.

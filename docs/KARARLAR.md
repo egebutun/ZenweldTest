@@ -7,9 +7,12 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Bir karar değişecekse **önce sahibine sorulur**.
 - Değişen kararın eski hali kısaca kalır ve "**Değişti → K-xx**" diye
   işaretlenir.
+- Kararı verilmiş ama henüz uygulanmamış değişiklik "**Değişecek →
+  K-xx**" diye işaretlenir; uygulanana kadar eski karar geçerlidir,
+  uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-130; yeni karar K-131'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-137; yeni karar K-138'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -28,15 +31,15 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 2. [Katalog ve ürün](#2-katalog-ve-ürün) — K-05–K-12, K-69, K-71–K-78, K-118
 3. [Ürün seçenekleri](#3-ürün-seçenekleri) — K-13–K-19, K-70, K-126
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
-5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93
+5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122
-13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127
+13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137
 
 ---
 
@@ -650,7 +653,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   ([IS-KURALLARI.md](IS-KURALLARI.md) › Zenweld depo stoğu).
 - Site siparişleri SAP'a **satış siparişi** olarak kaydedilir (SAP'ın
   sipariş API'siyle, ör. `SALES_ORDER`). SAP belge numarası ve aktarım
-  durumu panelde sipariş detayında görünür (K-108).
+  durumu panelde sipariş detayında görünür (K-108). **Ek → K-136:**
+  aktarım kalır; açılıp açılmayacağı canlıdan önce kararlaştırılır.
 - Açık konu: görünümün kolonları, bağlantı bilgileri ve sipariş API'sinin
   ayrıntıları SAP ekibinden gelecek
   ([YAPILACAKLAR.md](YAPILACAKLAR.md) › Şirketten öğrenilecekler › SAP
@@ -664,6 +668,18 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Yarım gelen ya da bozuk bir okuma bütün ürünleri bir anda
   STOKTA YOK yapmasın. Bayi dosyalarında aynı durum uyarı verir; otomatik
   işte uyarıyı görecek kimse olmadığı için okuma reddedilir.
+
+### K-136 · SAP'a sipariş aktarımı kalır
+- Bugün fiziki ve online satışları SAP'a şirketteki ekip elle giriyor.
+- Site siparişlerini SAP'a gönderen aktarım sırası (K-84, K-108) kodda
+  **kalır**; SAP'a yazan parça henüz yok, bugün SAP'a hiçbir şey gitmiyor.
+- Canlıya çıkmadan kararlaştırılacak: aktarım açılacak mı, ekip elle
+  girmeye devam mı edecek. Elle girişte kalınırsa SAP bağlı değilken
+  sipariş sıraya girmez ve paneldeki "SAP Aktarımı" kutusu görünmez
+  yapılır ([YAPILACAKLAR.md](YAPILACAKLAR.md) › Zenweld depo stoğu (SAP)).
+- **Neden:** Sahibinin kararı. Sipariş SAP'a siteden yazılırsa SAP
+  belgesinde site sipariş numarası olur ve makinenin seri numarası
+  siparişle kendiliğinden eşleşir (K-132).
 
 ---
 
@@ -745,6 +761,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kategorisi, model, seri numarası, satıcı VKN ve "12 ay ücretsiz garanti
   uzatması istiyorum" (boş gelir).
 - Satın alma tarihi sorulmaz; garanti kayıt tarihinden başlar.
+- **Değişecek → K-133:** fatura zorunlu olacak; kayıt fatura tarihinden
+  30 günden sonra yapılırsa garanti fatura tarihinden sayılacak.
 
 ### K-39 · Aynı seri numarası iki kez kaydedilemez
 - "Bu seri numarası daha önce kaydedilmiş." uyarısıyla kayıt engellenir.
@@ -769,6 +787,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   yetkili servise yönlendirme K-117'de.
 
 ### K-117 · Servis talebi en yakın yetkili servise yönlendirilir
+- **Değişecek → K-134:** teknik servis modülüyle talep servise
+  kendiliğinden atanacak, servis talebi kendi ekranında görecek, müşteri
+  ara durumları ve servis bilgisini görecek. Yakınlık kuralı kalır.
 - **Form:** İl 81 illik listeden seçilir. KVKK metni, adın, telefonun,
   e-postanın ve adresin talebi üstlenecek yetkili servis noktasıyla
   paylaşılacağını söyler.
@@ -806,6 +827,93 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** SSS'de "kaynak makineleri 24 ay, aksesuar ve sarf 12 ay"
   yazıyordu, ürün verisi 12 ay diyordu; sahibi süreyi 12 ay olarak
   belirledi.
+
+### K-131 · Teknik servis modülü: ayrı giriş, ayrı panel
+- Yetkili servisler ve merkez servis için ayrı bir modül kurulur
+  (`/teknik-servis`). Ana sitenin hiçbir sayfasını içermez; kendi
+  tasarımı vardır.
+- **Giriş:** kullanıcı adı ve şifre; "Şifremi unuttum" ve "Giriş yap".
+  E-posta alanı ve "Üye ol" yoktur. Hesapları Zenweld açar.
+- **Şifremi unuttum:** sıfırlama linki hesabın kayıtlı e-postasına gider
+  (girişte e-posta sorulmaz).
+- Ana sitenin `/giris` sayfasında modüle giden bir bağlantı vardır.
+- **Kullanıcılar:** yetkili servisler ve merkez servis. Teknisyen ayrı
+  hesap değildir; kayıtta seçilen bir isimdir.
+- Yönetici modülü yönetim panelinden görür ve yönetir.
+- Kapsam, aşamalar ve yapılacaklar:
+  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) (K-137).
+- **Neden:** Sahibinin kararı. Zenweld üretici ve satış sonrası servis
+  veren bir şirkettir; servis süreci tek yerden kaydedilsin ve izlensin.
+
+### K-132 · Makine seri numarası SAP satış kayıtlarından okunur
+- Seri numarası, Zenweld'den çıkış tarihi ve alıcı SAP'taki satış
+  kayıtlarından okunur; geçmiş satışlar dahil. Alıcı bayi ya da doğrudan
+  son kullanıcı olabilir.
+- Site SAP'a seri numarası yazmaz; fiziki ve online satışları SAP'a
+  şirketteki ekip girer.
+- Okunan kayıt sitedeki ürünle (ürün kodu), bayiyle (VKN) ve varsa site
+  siparişiyle (sipariş numarası) eşleşir; eşleşmeyen panelde elle
+  eşlenir.
+- Sitede satılan makinenin seri numarası siparişe bağlanır.
+- Seri numarası Ekipmanlar bölümündeki ürünler içindir; garanti kaydı da
+  bu ürünler için açılır.
+- SAP bağlanana kadar deneme dosyası okunur (depo stoğundaki gibi, K-82).
+- **Neden:** Sahibinin kararı. Garantili ve garanti dışı ayrımı seri
+  numarasıyla yapılır; bayiden alt satıcıya geçiş SAP'ta olmadığı için
+  son halka müşterinin faturasından anlaşılır.
+
+### K-133 · Garanti: fatura zorunlu, Fatura Kontrol, 30 günlük kayıt süresi
+- Garanti kaydında **fatura zorunludur** (görsel ya da PDF, tarih,
+  numara).
+- **Fatura Kontrol (FT Kontrol):** seri numarası, fatura ve garanti kaydı
+  karşılaştırılır. Kararı merkez servis ve yönetici verir; yetkili servis
+  yalnızca sonucu görür (tamirin garantili sayılması onun gelirini
+  etkiler).
+- **Garanti başlangıcı:**
+  - Kayıt fatura tarihinden sonraki **30 gün içinde** yapılırsa garanti
+    kayıt gününden başlar (K-38) ve 12 ay uzatma istenebilir.
+  - Daha geç yapılırsa garanti **fatura tarihinden** sayılır; uzatma
+    verilmez.
+- Garanti süresi değişmedi (12 ay, K-119).
+- **Neden:** Sahibinin kararı. Makineyi 1,5 yıl kullanıp arıza çıkınca
+  kaydolan müşteri bedelsiz tamir alamasın; zamanında kaydolan müşteri
+  bugünkü hakkını korusun.
+
+### K-134 · Servis talebi akışı: otomatik atama, üstlenme, ücret onayı
+- K-117'nin yerini alır; yakınlık kuralı (aynı ilçe, aynı il, en yakın)
+  kalır.
+- Talep **en yakın yetkili servise kendiliğinden** atanır. Her yetkili
+  servis her makineye bakar.
+- Servis talebi **üstlenir** ya da **reddeder**; müşterinin iletişim
+  bilgilerini üstlenince görür. Reddedilen talep sıradaki servise, yoksa
+  merkez servise geçer. Yetkili servis çözemediği işi merkez servise
+  devreder.
+- Müşteri **ara durumları** ve servis üstlendikten sonra **servisin adını,
+  adresini ve telefonunu** görür.
+- **Ücret onayı:** garanti dışı işte ücreti müşteri sitede onaylar.
+  Merkez servis ve yetkili servis de müşteri adına onayı işleyebilir;
+  kimin, ne zaman işlediği kaydedilir.
+- **Üye olmayan müşteri** durumu talep numarası ve telefonunun son 4
+  hanesiyle sorgular.
+- Yönetici bütün kayıtları görür, talebi başka servise atayabilir.
+- Paneldeki iki hazır e-posta ("Servise talep bildirimi", "Servise
+  müşteri bilgileri") kalkar; servise yalnızca kişisel bilgi içermeyen
+  "yeni talebiniz var" e-postası gider.
+- **Neden:** Sahibinin kararı. Servis talebi kendi ekranında görsün;
+  müşteri makineyi nereye götüreceğini ve ücreti bilsin. Teknolojiye uzak
+  müşteriler (ör. yaşlı kullanıcılar) için onayı servis de işleyebilsin.
+
+### K-135 · Servis iş kaydı, maliyet ve hakediş
+- Her servis işinde yapılanlar, süre, teknisyen ve değişen parçalar
+  kaydedilir. Parça, modelin patlatılmış şemasından seçilerek maliyet
+  listesine eklenir.
+- **Fiyat listeleri:** yedek parça; işçilik ve kurulum (makine modeline
+  göre); yol ücreti.
+- Garantili tamirde yetkili servise **işçilik ödenir**: maliyet listesinde
+  müşteriye yansıyan tutar ve servis hakedişi ayrı tutulur.
+- Zenweld operasyonu model, parça, yetkili servis ve teknisyen bazında
+  inceler.
+- **Neden:** Sahibinin kararı (toplantıdaki "Yetkili Servis" panosu).
 
 ---
 
@@ -1502,3 +1610,13 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Özet müdüre kelime analizini ve alınabilecek aksiyonları
   göstermek için hazırlandı; SEO'nun bütün işleri onu gereksiz uzatır.
 
+### K-137 · Teknik servis modülünün özeti TEKNIK-SERVIS.md'de tutulur
+- Modülün kapsamı, kararları, aşamaları ve yapılacaklar listesi
+  `docs/TEKNIK-SERVIS.md`'de kısa ve anlaşılır maddelerle durur.
+- Modülle ilgili her değişiklikte güncellenir: biten iş işaretlenir; yeni
+  iş, karar ve açık konu eklenir.
+- Diğer belgeler (site, panel, kurallar, veritabanı, sunucu, kontrol
+  listesi) modüldeki değişikliklere göre ayrıca güncellenir; kural
+  CLAUDE.md › Belgeleri güncel tutma'dadır.
+- **Neden:** Sahibinin kararı. Modül çok aşamalıdır; neyin yapılıp neyin
+  kaldığı tek dosyadan görülsün.

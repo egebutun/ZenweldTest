@@ -582,6 +582,12 @@ yakın yetkili servisi önerir; yönetici servisle panelden yazışır. Müşter
 durumu Hesabım › Servis Taleplerim'de görür, servis bilgisini görmez
 (KARARLAR K-117).
 
+**Planlanan değişiklik:** Bu akış teknik servis modülüyle değişecek
+(KARARLAR K-134): talep servise kendiliğinden atanacak, servis talebi
+kendi ekranında görecek, müşteri ara durumları ve ücret onayını görecek.
+Aşaması bitene kadar aşağıdaki kurallar geçerlidir; plan:
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+
 **Form**
 
 - Herkes servis talebi oluşturabilir; üyede bilgiler hesaptan gelir (il,
@@ -655,6 +661,12 @@ Kod: `packages/data/src/service.ts` (il listesi, `serviceCandidates`,
 **Kısaca:** Aynı seri numarası bir kez kaydedilir. Garanti kayıt gününden
 başlar: ürünün garanti süresi + istenirse 12 ay uzatma. Zenweld ürünlerinin
 garanti süresi 12 aydır (KARARLAR K-119).
+
+**Planlanan değişiklik:** Teknik servis modülüyle garanti kaydında fatura
+zorunlu olacak, seri numarası SAP listesiyle eşleşecek ve geç kayıtta
+garanti fatura tarihinden sayılacak (KARARLAR K-132, K-133). Aşaması
+bitene kadar aşağıdaki kurallar geçerlidir; plan:
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
 
 **Kayıt:**
 

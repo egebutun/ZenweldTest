@@ -24,12 +24,13 @@ kampanya fiyatının hesabı yalnızca IS-KURALLARI'nda yazar).
 | Bir şey neden böyle yapıldı? | [KARARLAR.md](KARARLAR.md) |
 | Bir özellik doğru çalışıyor mu, nasıl denenir? | [KABUL-KONTROL-LISTESI.md](KABUL-KONTROL-LISTESI.md) |
 | Ne kaldı, kimi bekliyor; şirketten ne öğrenilecek? | [YAPILACAKLAR.md](YAPILACAKLAR.md) |
+| Teknik servis modülü: ne kurulacak, hangi kararlar verildi, hangi aşamadayız, ne kaldı? | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) |
 | Kurulum, komutlar, demo hesaplar, iki modun farkları | [README.md](../README.md) (proje kökünde) |
 | Claude oturumlarının çalışma kuralları | [CLAUDE.md](../CLAUDE.md) (proje kökünde) |
 
 İlk kez okuyan için sıra: bu dosya → WEBSITE-KULLANIM → ADMIN-KULLANIM →
 IS-KURALLARI → VERITABANI → SUNUCU → STOK → SEO → KARARLAR →
-KABUL-KONTROL-LISTESI → YAPILACAKLAR.
+KABUL-KONTROL-LISTESI → YAPILACAKLAR → TEKNIK-SERVIS.
 
 ---
 
@@ -53,6 +54,9 @@ Site dört işi birlikte yapar:
 
 - **Yönetim paneli** sitenin içindedir (`/yonetim`); kendi giriş ekranı ve
   oturumu vardır, site üyeliğinden ayrıdır.
+- **Teknik servis modülü** kuruluyor: yetkili servisler ve merkez servis
+  için ayrı giriş ve panel (`/teknik-servis`). Henüz kodu yoktur; kapsamı
+  ve aşamaları [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)'dedir.
 - **Dil:** Site ve panel yalnızca Türkçedir.
 - **Bugünkü durum:** Site iki modda çalışır; ekranlar ve kurallar ikisinde büyük ölçüde
   aynıdır. **Demo modunda** (yayındaki adres) veriler tarayıcıda durur;

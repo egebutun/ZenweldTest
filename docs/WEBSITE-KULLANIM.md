@@ -1441,7 +1441,9 @@ gelir; gelene kadar "…" yazar.
 
 ### Servis Taleplerim
 
-`/hesabim/servis-taleplerim` (KARARLAR K-117).
+`/hesabim/servis-taleplerim` (KARARLAR K-117). Teknik servis modülüyle
+değişecek (yeni durumlar, servis bilgisi, ücret onayı; K-134):
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
 
 - **Kapsam:** Üyenin giriş yapmışken gönderdiği servis talepleri, en yeni
   önce.
@@ -1635,6 +1637,10 @@ gelinir.
 
 ### Servis Talebi (`/servis-talebi`)
 
+Teknik servis modülüyle değişecek (seri numarası, gerekirse fatura; üye
+olmayan için durum sorgulama; KARARLAR K-134):
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+
 - **Üstte:** "“Garanti Koşulları” için lütfen buraya tıklayınız!" (yeni sekme).
 - **Makine bilgileri:**
   - **Makine Türü:** Zorunlu. Kaynak Makineleri ve Lazer Makineleri
@@ -1679,6 +1685,10 @@ gelinir.
 ---
 
 ## 17. Garanti
+
+Teknik servis modülüyle değişecek (fatura zorunlu, seri numarasından
+model, Fatura Kontrol; KARARLAR K-132, K-133):
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
 
 **Adresler ve seçim:**
 
