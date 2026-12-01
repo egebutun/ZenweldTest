@@ -1,28 +1,28 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import Link from "@/components/common/Link";
-import {
-  AlertTriangle,
-  CalendarDays,
-  FileText,
-  Newspaper,
-  Package,
-  ShieldCheck,
-  ShoppingCart,
-  Store,
-  Users,
-} from "lucide-react";
 import { useDatabase, useNow } from "@zenweld/store";
-import { Badge } from "@zenweld/ui";
-import { formatDate, formatPrice } from "@zenweld/utils";
-import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
-import { DashboardCharts } from "@/components/admin/DashboardCharts";
+import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { ServiceDashboard } from "@/components/admin/ServiceDashboard";
+import { SiteDashboard } from "@/components/admin/SiteDashboard";
 import { useDemoExpiredTransfers } from "@/lib/admin-sales";
-import { DEFAULT_RANGE, RANGE_COOKIE, dashboardSummary, parseRange, type DashboardSummary, type RangeKey } from "@/lib/admin-stats";
+import {
+  DEFAULT_RANGE,
+  RANGES,
+  RANGE_COOKIE,
+  SERVICE_TAB_VALUE,
+  TAB_PARAM,
+  parseRange,
+  siteDashboard,
+  type DashboardTab,
+  type DateRange,
+  type RangeKey,
+  type SiteSummary,
+} from "@/lib/admin-stats";
+import { serviceDashboard, type ServiceSummary } from "@/lib/service-stats";
 
-/** Tarih secimi bu tarayicida hatirlanir (cerez; veritabani modunda sunucu da okur). */
+/** Donem secimi bu tarayicida hatirlanir (cerez; veritabani modunda sunucu da okur). */
 function rememberRange(key: RangeKey) {
   document.cookie = `${RANGE_COOKIE}=${key}; path=/yonetim; max-age=31536000; samesite=lax`;
 }
@@ -32,161 +32,168 @@ function savedRange(): RangeKey {
   return parseRange(match?.[1]);
 }
 
+const tabHref = (tab: DashboardTab) => (tab === "service" ? `/yonetim?${TAB_PARAM}=${SERVICE_TAB_VALUE}` : "/yonetim");
+
+const TABS: { key: DashboardTab; label: string }[] = [
+  { key: "site", label: "Ana site" },
+  { key: "service", label: "Teknik Servis" },
+];
+
 /**
- * Panel ana sayfasi: grafikler, genel durum, yapilacaklar, son teklif ve
- * siparisler. Veritabani modunda ozet sunucuda hesaplanir (page.tsx) ve
- * tarayiciya yalnizca sonuc gelir; tarih secimi degisince sunucu yeniden
- * hesaplar. Demo modunda ayni hesap tarayicidaki veriyle yapilir.
+ * PANEL ANA SAYFASI (KARARLAR K-157): iki sekme, Ana site ve Teknik
+ * Servis; ikisi de ayni donem seciminden (Gun, Hafta, Ay, Yil) beslenir.
+ * Sekme adreste durur (?sekme=teknik-servis). Veritabani modunda yalnizca
+ * acik sekmenin ozeti sunucuda hesaplanir (page.tsx) ve tarayiciya yalnizca
+ * sonuc gelir; sekme ya da donem degisince sunucu yeniden hesaplar. Demo
+ * modunda ayni hesap tarayicidaki veriyle yapilir.
  */
-export function DashboardClient({ summary }: { summary?: DashboardSummary }) {
-  return summary ? <ServerDashboard summary={summary} /> : <BrowserDashboard />;
+export function DashboardClient({ tab, site, service }: { tab: DashboardTab; site?: SiteSummary; service?: ServiceSummary }) {
+  return site || service ? <ServerDashboard tab={tab} site={site} service={service} /> : <BrowserDashboard initialTab={tab} />;
 }
 
-function ServerDashboard({ summary }: { summary: DashboardSummary }) {
+function ServerDashboard({ tab, site, service }: { tab: DashboardTab; site?: SiteSummary; service?: ServiceSummary }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const choose = (key: RangeKey) => {
-    rememberRange(key);
-    startTransition(() => router.refresh());
-  };
-  return <DashboardView summary={summary} onChoose={choose} pending={pending} />;
+  // Secilen sekme hemen isaretlenir; ozeti sunucudan gelene kadar eskisi soluk gorunur.
+  const [shown, setShown] = useState(tab);
+  useEffect(() => setShown(tab), [tab]);
+  const range = (site ?? service)!.range;
+  return (
+    <DashboardView
+      tab={shown}
+      range={range}
+      pending={pending}
+      onTab={(next) => {
+        setShown(next);
+        startTransition(() => router.replace(tabHref(next), { scroll: false }));
+      }}
+      onRange={(key) => {
+        rememberRange(key);
+        startTransition(() => router.refresh());
+      }}
+    >
+      {site ? <SiteDashboard s={site} /> : <ServiceDashboard s={service!} />}
+    </DashboardView>
+  );
 }
 
-function BrowserDashboard() {
+function BrowserDashboard({ initialTab }: { initialTab: DashboardTab }) {
   const db = useDatabase();
   const now = useNow();
   // Odeme suresi dolan havale siparisi ciroda ve "islem bekliyor"da sayilmasin
   // (veritabani modunda sunucu, veriyi okurken yapar).
   useDemoExpiredTransfers();
   const [rangeKey, setRangeKey] = useState<RangeKey>(DEFAULT_RANGE);
+  const [tab, setTab] = useState(initialTab);
   useEffect(() => setRangeKey(savedRange()), []);
-  const summary = useMemo(() => dashboardSummary(db, rangeKey, now), [db, rangeKey, now]);
-  const choose = (key: RangeKey) => {
-    rememberRange(key);
-    setRangeKey(key);
-  };
-  return <DashboardView summary={summary} onChoose={choose} />;
+  const site = useMemo(
+    () =>
+      tab === "site"
+        ? siteDashboard({ ...db, supportMessages: db.supportMessages ?? [], dealerApplications: db.dealerApplications ?? [] }, rangeKey, now)
+        : undefined,
+    [db, rangeKey, now, tab],
+  );
+  const service = useMemo(() => (tab === "service" ? serviceDashboard(db, rangeKey, now) : undefined), [db, rangeKey, now, tab]);
+  return (
+    <DashboardView
+      tab={tab}
+      range={(site ?? service)!.range}
+      onTab={(next) => {
+        setTab(next);
+        window.history.replaceState(null, "", tabHref(next));
+      }}
+      onRange={(key) => {
+        rememberRange(key);
+        setRangeKey(key);
+      }}
+    >
+      {site ? <SiteDashboard s={site} /> : <ServiceDashboard s={service!} />}
+    </DashboardView>
+  );
 }
 
 function DashboardView({
-  summary,
-  onChoose,
-  pending,
+  tab,
+  range,
+  onTab,
+  onRange,
+  pending = false,
+  children,
 }: {
-  summary: DashboardSummary;
-  onChoose: (key: RangeKey) => void;
+  tab: DashboardTab;
+  range: DateRange;
+  onTab: (tab: DashboardTab) => void;
+  onRange: (key: RangeKey) => void;
   pending?: boolean;
+  children: React.ReactNode;
 }) {
-  const { overview: o, noOnlineStock, recentQuotes, recentOrders } = summary;
-  const cards = [
-    { href: "/yonetim/urunler", label: "Aktif Ürün", value: o.products, Icon: Package },
-    { href: "/yonetim/uyeler", label: "Üye", value: o.users, Icon: Users },
-    { href: "/yonetim/saticilar", label: "Online Satıcı", value: o.retailers, Icon: Store },
-    { href: "/yonetim/teklifler", label: "Teklif", value: o.quotes, Icon: FileText, note: o.newQuotes ? `${o.newQuotes} yeni` : undefined },
-    { href: "/yonetim/siparisler", label: "Sipariş", value: o.orders, Icon: ShoppingCart, note: o.openOrders ? `${o.openOrders} işlem bekliyor` : undefined },
-    { href: "/yonetim/garantiler", label: "Garanti Kaydı", value: o.warranties, Icon: ShieldCheck },
-    { href: "/yonetim/etkinlikler", label: "Etkinlik", value: o.events, Icon: CalendarDays, note: o.upcomingEvents ? `${o.upcomingEvents} yaklaşan` : "yaklaşan etkinlik yok" },
-    { href: "/yonetim/haberler", label: "Haber", value: o.news, Icon: Newspaper },
-  ];
+  // Sekmeler arasinda sag/sol okla gecilir.
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const i = TABS.findIndex((t) => t.key === tab);
+    const next = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+    onTab(next.key);
+    document.getElementById(`pano-sekme-${next.key}`)?.focus();
+  };
 
   return (
     <>
-      <AdminPageHeader
-        title="Panel"
-        description="Satış, teklif ve müşteri özetleri."
-      />
+      <AdminPageHeader title="Panel" description="Ana sitenin ve teknik servisin özetleri." />
 
-      <DashboardCharts summary={summary} onChoose={onChoose} pending={pending} />
-
-      <h2 className="mb-4 mt-10 font-display text-2xl font-bold uppercase">Genel durum</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {cards.map(({ href, label, value, Icon, note }) => (
-          <Link key={href} href={href}>
-            <AdminCard className="transition-colors hover:border-zw-ink">
-              <Icon size={20} className="text-zw-red-600" />
-              <div className="mt-3 font-display text-3xl font-bold">{value}</div>
-              <div className="text-sm text-zw-grey-600">{label}</div>
-              {note && (
-                <Badge tone="amber" className="mt-2">
-                  {note}
-                </Badge>
-              )}
-            </AdminCard>
-          </Link>
-        ))}
+      <div className="flex flex-col gap-3 border-b border-zw-grey-200 sm:flex-row sm:items-end sm:justify-between">
+        <div role="tablist" aria-label="Pano" className="-mb-px flex gap-6">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              id={`pano-sekme-${t.key}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.key}
+              aria-controls="pano"
+              tabIndex={tab === t.key ? 0 : -1}
+              onClick={() => onTab(t.key)}
+              onKeyDown={onKey}
+              className={`border-b-2 pb-3 font-display text-xl font-semibold transition-colors ${
+                tab === t.key ? "border-zw-red-600 text-zw-ink" : "border-transparent text-zw-grey-500 hover:text-zw-ink"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div role="radiogroup" aria-label="Dönem" className="mb-3 grid grid-cols-4 rounded-[4px] border border-zw-grey-300 bg-white p-0.5 sm:inline-flex">
+          {RANGES.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              role="radio"
+              aria-checked={range.key === r.key}
+              title={r.title}
+              onClick={() => onRange(r.key)}
+              className={`rounded-[3px] px-3 py-1.5 text-sm font-semibold transition-colors sm:px-4 ${
+                range.key === r.key ? "bg-zw-ink text-white" : "text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {noOnlineStock.count > 0 && (
-        <AdminCard className="mt-6">
-          <div className="flex items-center gap-2">
-            <AlertTriangle size={18} className="text-amber-600" />
-            <h2 className="font-display text-xl font-bold uppercase">
-              Hiçbir online satıcıda stokta olmayan ürünler
-            </h2>
-            <Badge tone="amber">{noOnlineStock.count}</Badge>
-          </div>
-          <p className="mt-1 text-sm text-zw-grey-600">
-            Bu ürünlerin sayfasında &quot;online satıcı&quot; bölümü boş görünür. Stok
-            matrisinden güncelleyebilirsiniz.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {noOnlineStock.first.map((p) => (
-              <Link
-                key={p.id}
-                href={`/yonetim/stok?sekme=urun&urun=${p.id}`}
-                className="rounded-[3px] border border-zw-grey-300 px-2.5 py-1 text-xs font-semibold hover:border-zw-ink"
-              >
-                {p.name}
-              </Link>
-            ))}
-          </div>
-        </AdminCard>
-      )}
+      <p className="mb-5 mt-3 text-xs text-zw-grey-500" data-donem>
+        <span className="font-semibold text-zw-grey-700">{range.name}:</span> {range.text}. Değişimler önceki dönemle, aynı ana kadar karşılaştırılır (
+        {range.prevText}).
+      </p>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <AdminCard>
-          <h2 className="font-display text-xl font-bold uppercase">Son Teklifler</h2>
-          <div className="mt-3 divide-y divide-zw-grey-100">
-            {recentQuotes.map((q) => (
-              <Link
-                key={q.id}
-                href="/yonetim/teklifler"
-                className="flex items-center gap-3 py-2.5 text-sm hover:text-zw-red-600"
-              >
-                <span className="font-semibold">{q.code}</span>
-                <span className="min-w-0 truncate text-zw-grey-600">{q.name}</span>
-                <span className="ml-auto shrink-0 text-xs text-zw-grey-400">
-                  {formatDate(q.createdAt)}
-                </span>
-              </Link>
-            ))}
-            {recentQuotes.length === 0 && (
-              <p className="py-3 text-sm text-zw-grey-500">Henüz teklif yok.</p>
-            )}
-          </div>
-        </AdminCard>
-
-        <AdminCard>
-          <h2 className="font-display text-xl font-bold uppercase">Son Siparişler</h2>
-          <div className="mt-3 divide-y divide-zw-grey-100">
-            {recentOrders.map((o) => (
-              <Link
-                key={o.id}
-                href={`/yonetim/siparisler/${o.id}`}
-                className="flex items-center gap-3 py-2.5 text-sm hover:text-zw-red-600"
-              >
-                <span className="font-semibold">{o.code}</span>
-                <span className="min-w-0 truncate text-zw-grey-600">{o.customerName}</span>
-                <span className="ml-auto shrink-0 font-semibold">
-                  {formatPrice(o.total)}
-                </span>
-              </Link>
-            ))}
-            {recentOrders.length === 0 && (
-              <p className="py-3 text-sm text-zw-grey-500">Henüz sipariş yok.</p>
-            )}
-          </div>
-        </AdminCard>
+      <div
+        role="tabpanel"
+        id="pano"
+        aria-labelledby={`pano-sekme-${tab}`}
+        aria-busy={pending}
+        data-pano={tab}
+        className={`transition-opacity ${pending ? "opacity-60" : ""}`}
+      >
+        {children}
       </div>
     </>
   );

@@ -62,6 +62,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 30. [Yedek parça ve maliyet listesi](#30-yedek-parça-ve-maliyet-listesi)
 31. [Servis fiyat listeleri](#31-servis-fiyat-listeleri)
 32. [İş kaydı, tutarlar ve ücret onayı](#32-iş-kaydı-ve-tutarlar)
+33. [Panel ana sayfası: özetler](#33-panel-ana-sayfası-özetler)
 
 ---
 
@@ -561,7 +562,7 @@ Kapandı.
   geçilir.
 - Panel ana sayfasındaki teklif hunisi bu durumları sayar: incelenen = Yeni
   olmayan; teklif verilen = Gönderildi + Kazanıldı + Kapandı; kazanma oranı
-  = kazanılan ÷ (kazanılan + kapanan).
+  = kazanılan ÷ (kazanılan + kapanan) ([33](#33-panel-ana-sayfası-özetler)).
 
 **Fiyat:** Teklifte fiyat sistemde hesaplanmaz; satış ekibi teklifi ayrıca
 hazırlayıp e-postayla gönderir.
@@ -2819,3 +2820,140 @@ Testler: `tests/unit/is-kaydi.test.ts`, `tests/unit/ucret-onayi.test.ts`,
 `tests/db/is-kaydi.test.ts`, `tests/db/ucret-onayi.test.ts`,
 `tests/e2e/is-kaydi.spec.ts`, `tests/e2e/ucret-onayi.spec.ts`,
 `tests/e2e-db/is-kaydi.spec.ts`, `tests/e2e-db/ucret-onayi.spec.ts`.
+
+---
+
+## 33. Panel ana sayfası: özetler
+
+**Kısaca:** Panelin ana sayfasında iki sekme var: **Ana site** ve **Teknik
+Servis** (K-157). İkisi de aynı dönemden beslenir ve değişimleri önceki
+dönemle karşılaştırır. Hesap tek yerdedir: demo modunda tarayıcıda,
+veritabanı modunda sunucuda çalışır; tarayıcıya yalnızca sonuç gider
+(müşterinin adı yalnızca "Son siparişler"de; e-posta, telefon ve adres
+hiç gitmez).
+
+### Dönem
+
+- Seçenekler **Gün, Hafta, Ay, Yıl**; hepsi "son 1". Varsayılan **Ay**.
+  Eski seçim (Bugün, 7/30/90 gün) Ay olur.
+  - **Gün:** şimdiki saat dahil son 24 saat; saatlik.
+  - **Hafta:** bugün dahil 7 gün; günlük.
+  - **Ay:** geçen ayın aynı gününden sonraki gün ile bugün arası; günlük.
+    O ay kısaysa ayın son günü sayılır.
+  - **Yıl:** bu ay dahil 12 ay; aylık.
+- Günler Türkiye saatiyle 00:00'da başlar (sunucu UTC'de çalışsa da).
+- **Önceki dönem:** aynı uzunlukta, hemen önceki dönem; Yıl'da bir yıl
+  öncesinin aynı ayları. Önceki dönemin yalnızca **şimdiki anın
+  karşılığına kadarki** kısmı sayılır; süren gün tam bir günle
+  karşılaştırılmaz.
+  - **Örnek:** 7 Kasım 10:00'da Ay seçili: dönem 8 Ekim – 7 Kasım (31
+    gün), önceki dönem 7 Eylül 00:00 – 7 Ekim 10:00.
+  - **Örnek:** Yıl seçili, 7 Kasım 2026 10:00: dönem Aralık 2025 – Kasım
+    2026, önceki dönem Aralık 2024 – 7 Kasım 2025 10:00.
+- **Değişim:** sayı ve tutarlarda yüzde; oranlarda iki oranın farkı
+  (puan). Önceki dönemde kayıt yoksa (ya da değer 0'sa) değişim yazılmaz:
+  "Önceki dönemde kayıt yok". Yeşil iyi, kırmızı kötü yönde değişimdir;
+  süre ve iade oranında artış kötüdür. Gelen talep, garantili iş oranı ve
+  tutarlarda değişim iyi ya da kötü sayılmaz (gri).
+
+### Ana site
+
+- **Ciro:** iptal edilmeyen siparişlerin müşteriden tahsil edilen toplamı
+  (KDV ve vade farkı dahil). Siparişin tarihi oluşturulduğu an.
+- **Sipariş:** iptal hariç. **Ortalama sepet:** ciro ÷ sipariş.
+- **İade oranı:** dönemde açılan iade talebi ÷ dönemdeki sipariş.
+  - **Örnek:** 4 sipariş, 1 iade talebi → %25.
+- **Yeni üye:** bireysel ve kurumsal; yöneticiler sayılmaz.
+- **Teklif kazanma oranı:** dönemde gelen tekliflerden kazanılan ÷
+  (kazanılan + kapanan). Huni: gelen → incelenen (Yeni olmayan) → teklif
+  verilen (Gönderildi + Kazanıldı + Kapandı) → kazanılan; "yanıt bekleyen"
+  = Gönderildi.
+  - **Örnek:** 2 kazanılan, 1 kapanan, 1 gönderildi → %67.
+- **Ürün grubuna göre ciro** ve **en çok satan ürünler:** satırların tutarı
+  (birim fiyat × adet, KDV dahil, kupon öncesi; kargo ve vade farkı
+  hariç). Grubu
+  olmayan ürün "Diğer". En çok satan: ciroya ya da adede göre ilk 8.
+- **Ödeme yöntemi:** kart tek çekim / kart taksitli / havale-EFT; sipariş
+  sayısı ve tutarı; taksit sayısına göre dağılım.
+- **Kupon:** kuponlu sipariş sayısı, siparişlerdeki payı, toplam indirim,
+  en çok kullanılan 5 kod.
+- **Tekrar alan müşteri:** dönemde sipariş veren üyelerden, dönemin sonuna
+  kadar toplam iptal edilmemiş siparişi birden çok olanların oranı.
+  - **Örnek:** dönemde 2 üye sipariş verdi; biri ağustosta da almıştı,
+    ötekinin eski siparişi iptal → %50.
+- **İllere göre sipariş:** teslimat iline göre, ilk 8.
+- **İşlem bekleyenler** (dönemden bağımsız, şu an): ödeme bekleyen ve
+  hazırlanacak sipariş, yeni teklif, iade talebi (Yeni + İnceleniyor),
+  onay bekleyen yorum, yeni mesaj, yeni bayilik başvurusu, hiçbir online
+  satıcıda stoğu olmayan aktif ürün.
+
+### Teknik Servis
+
+Teknik servis modülünün analizi (7. aşama; K-135); yalnızca Zenweld görür,
+servis panelinde yoktur.
+
+- **Gelen talep:** dönemde açılan talepler (site formu ve servisin açtığı
+  kayıtlar). **Açık iş:** tamamlanmamış ve iptal edilmemiş (şu an).
+  **24 saattir yanıtsız:** servise atanalı 24 saati geçmiş, üstlenilmemiş
+  ya da reddedilmemiş (şu an).
+- **Süreler** talep detayındakiyle aynı hesaplanır
+  ([32](#32-iş-kaydı-ve-tutarlar)):
+  - **Üstlenme:** talepten ilk üstlenmeye; dönemde üstlenilen talepler.
+    Servisin kendi açtığı kayıt (hiç atanmadı) sayılmaz.
+  - **Tamir:** ilk üstlenmeden tamamlanmaya; dönemde tamamlanan işler.
+- **Tutarlar** dönemde tamamlanan işlerin maliyet listesinden (TL, KDV
+  dahil): **Zenweld hakediş** = garantili işte parça bedeli + ücretlerin
+  hakedişi; **müşteriden alınacak** = garanti dışı işte parça + ücretlerin
+  müşteri tutarı. **Garantili iş oranı:** garanti kararı verilmiş
+  tamamlanan işlerde garantili olanların payı.
+- **Kapanan işler:** tamamlandı, onarılmadan kapandı (ücreti reddedildi;
+  iptal sayılır ama ayrı gösterilir, K-153) ve diğer iptaller; kapandığı
+  ana göre.
+- **Açık işler hattı:** şu an durumlara göre: servis atanmadı, servisin
+  yanıtı bekleniyor, servis üstlendi, inceleniyor, ücret onayı bekleniyor,
+  işlemde.
+- **Servis noktaları:**
+  - Atanan: dönemde noktaya yapılan atama (otomatik ya da yönetici).
+  - Üstlenme oranı: atamadan sonra noktanın ilk yanıtı "üstlendi" olanlar
+    ÷ (üstlenen + reddeden). Yanıtlanmamış atama oranda sayılmaz.
+  - Ortalama yanıt: atamadan noktanın yanıtına.
+  - Tamamlanan, ortalama tamir ve hakediş: dönemde tamamlanan, talebi o
+    noktada olan işler. Açık ve yanıtsız: şu an.
+  - **Örnek:** Talep önce Ankara'ya atandı, 3 saatte reddedildi; Konya'ya
+    atandı, 1 saatte üstlendi → Ankara: 1 atama, %0, 3 sa; Konya: 1
+    atama, %100, 1 sa.
+- **Teknisyenler:** dönemde tamamlanan işlerde iş kaydındaki teknisyen;
+  iş sayısı, girilen işçilik süresinin toplamı ve iş başına ortalaması.
+  Aynı adlı iki teknisyen farklı noktalardaysa ayrı sayılır.
+- **Parça değişimleri** (K-140, K-148, K-156):
+  - Dönemde **tamamlanan** işlerin maliyet listesinden: model × parça ×
+    neden, nedenin garantiye etkisiyle (K-148'deki örnek sınıflandırma).
+  - "Kaç kez" **iş sayısıdır**: aynı işte aynı parça birden çok adet ya da
+    birden çok satır olsa da bir kez sayılır.
+  - İptal edilen, onarılmadan kapanan ve bitmemiş işlerin parçaları
+    sayılmaz.
+  - **Örnek:** 1. işte 2 adet dijital panel (üretim hatası), 2. işte 1
+    dijital panel (üretim hatası) ve 1 fan (toz) → dijital panel 2 iş, fan
+    1 iş.
+  - Ayrıca bütün modellerde en çok değişen 8 parça ve nedenlere göre iş
+    sayısı.
+- **Modele göre arıza:** dönemde açılan **onarım** talepleri ve modelin
+  bütün talepleri; **satılan makine** = o modelin seri numarası kayıtları
+  (SAP satış kayıtları; K-132); **100 makinede** = onarım ÷ satılan × 100.
+  Seri numarası kaydı yoksa oran "—". İlk 10 model.
+  - **Örnek:** 1 onarım talebi, 4 satılmış makine → 25.
+- **Ücret onayı:** dönemde müşteriye gönderilen listeler: onaylanan,
+  reddedilen, bekleyen; onaylanan tutar; ortalama karar süresi
+  (gönderimden karara); onarılmadan kapanan iş.
+- **Garanti kayıtları:** dönemde yeni kayıt; Fatura Kontrol bekleyen ve
+  müşteriden yeni fatura beklenen (şu an); dönemde onaylanan ve
+  reddedilen (karar anına göre).
+- **Talep nedenleri ve iller:** dönemde açılan talepler; bir talepte
+  birden çok neden olabilir.
+
+Kod: `apps/zenweld-web/src/lib/admin-stats.ts` (dönem, Ana site),
+`apps/zenweld-web/src/lib/service-stats.ts` (Teknik Servis); sunucu:
+`packages/db/src/admin-dashboard.ts`. Testler:
+`tests/unit/panel-ozeti.test.ts`, `tests/unit/servis-analizi.test.ts`,
+`tests/db/panel-ana-sayfa.test.ts`, `tests/e2e/panel-ana-sayfa.spec.ts`,
+`tests/e2e-db/panel-ana-sayfa.spec.ts`.

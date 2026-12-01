@@ -124,7 +124,8 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
     - **Ayarlar:** Görünüm
       ([Veritabanı modunda içerik ekranları](#veritabanı-modunda-içerik-ekranları))
       ve **İşlem Kaydı** ([24](#i̇şlem-kaydı-veritabanı-modu)).
-    - **Panel ana sayfası** (özet ve grafikler; [3](#3-panel-ana-sayfa)).
+    - **Panel ana sayfası** (Ana site ve Teknik Servis özetleri;
+      [3](#3-panel-ana-sayfa)).
   - Panele her giriş ve çıkış işlem kaydına (`audit_log`) yazılır.
 
 **Giriş ekranı:**
@@ -325,94 +326,135 @@ Hesabım sayfasında görür.
 
 ## 3. Panel (ana sayfa)
 
-Adres: `/yonetim`. Başlık: "Panel — Satış, teklif ve müşteri özetleri."
+Adres: `/yonetim`. Başlık: "Panel — Ana sitenin ve teknik servisin
+özetleri." İki sekme var (K-157): **Ana site** (e-ticaret ve kurumsal
+site) ve **Teknik Servis** (teknik servis modülünün analizi). Hesap
+kuralları: [IS-KURALLARI › 33](IS-KURALLARI.md#33-panel-ana-sayfası-özetler).
 
-**Dönem seçimi:**
+**Sekmeler:**
 
-- Seçenekler: Bugün / Son 7 gün / Son 30 gün (varsayılan) / Son 90 gün.
-- Seçim tarayıcıda hatırlanır ve bütün grafikleri sınırlar.
-- Kırılım: Bugün saatlik, 7 ve 30 gün günlük, 90 gün haftalık.
-- Günler Türkiye saatiyle 00:00'da başlar.
-- Değişim yüzdeleri bir önceki eşit dönemle karşılaştırılır; önceki dönemin
-  yalnızca **aynı saatine kadarki** kısmı sayılır. Örneğin bugün 09:00'da
-  "Bugün" seçiliyse dünün 00:00–09:00 arası alınır; süren gün tam bir günle
-  karşılaştırılmaz.
+- Varsayılan Ana site. Teknik Servis seçilince adres
+  `/yonetim?sekme=teknik-servis` olur; bu adres doğrudan açılabilir,
+  yenileyince sekme kalır.
+- Sekmeler arasında klavyede sağ/sol okla da geçilir.
 
-**Özet kutuları** (önceki döneme göre değişimle):
+**Dönem seçimi** (iki sekmede ortak):
 
-- **Ciro:** İptal hariç siparişlerin tahsil edilen toplamı (KDV ve vade
-  farkı dahil).
-- **Sipariş:** İptal hariç sipariş sayısı.
-- **Ortalama sepet.**
-- **Yeni üye:** Yöneticiler sayılmaz.
+- Seçenekler: **Gün / Hafta / Ay** (varsayılan) **/ Yıl**; hepsi "son 1".
+  Üzerine gelince açıklaması görünür ("Son 1 gün (24 saat)" …).
+- Seçim tarayıcıda hatırlanır ve sekmedeki her şeyi sınırlar ("şu an"
+  yazanlar hariç).
+- Kırılım: Gün saatlik, Hafta ve Ay günlük, Yıl aylık.
+- Seçimin altında dönemin tarihleri ve karşılaştırılan önceki dönem yazar:
+  "Son 1 ay: 2 Kas – 1 Ara 2026. Değişimler önceki dönemle, aynı ana kadar
+  karşılaştırılır (3 Eki – 1 Kas 2026)."
 
-**Grafikler:**
+**Özet şeridi** (iki sekmede de en üstte):
 
-1. **Ciro:** Zamana göre, KDV dahil, iptal hariç. En yüksek değer
-   etiketlidir; ipucunda sipariş sayısı vardır; tablo görünümüne geçilebilir.
-2. **Sipariş durumları:** Dönemde verilen siparişlerin şu anki durumu; ayrıca
-   şu an işlem bekleyenler (ödeme bekleyen + hazırlanan).
-3. **Ödeme yöntemi:** Kart–tek çekim / Kart–taksitli / Havale-EFT; adet ve
-   ciro. Taksit sayılarının dağılımı.
-4. **En çok satan ürünler:** Ciroya göre ilk 5 (üzerine gelince adet).
-5. **Ürün grubuna göre ciro:** İlk 12; grubu olmayan "Diğer".
-6. **Teklif hunisi:**
-   - Gelen talep → İncelenen (Yeni olmayan) → Teklif verilen (Gönderildi,
-     Kazanıldı, Kapandı) → Kazanılan.
-   - Kazanma oranı = kazanılan ÷ (kazanılan + kapanan).
-7. **Yeni üyeler:** Bireysel ve kurumsal.
-8. **Şehirlere göre sipariş:** Teslimat iline göre, ilk 10.
-9. **Servis ve garanti:** Servis talebi ve garanti kaydı sayıları; en çok
-   servis istenen 5 model.
+- Her kutuda değer, önceki döneme göre değişim (ok ve yüzde ya da puan,
+  yanında önceki değer) ve dönemin küçük çizgisi.
+- Etiketin üzerine gelince hesabın açıklaması görünür.
+- "Şu an" yazan kutular dönemden bağımsızdır; değişim yazmaz.
+- Bazı kutular ilgili ekrana gider (ör. Sipariş → Siparişler).
+- Geniş ekranda tek satır (Ana site 6, Teknik Servis 4 sütun), telefonda
+  iki sütun.
 
-- Grafiklerin üzerine gelince ayrıntı kutusu açılır.
-- Ciro, Yeni üyeler ve Servis ve garanti grafiklerinde **Tablo olarak
-  göster** ile bütün değerler tablo halinde görülür.
+### Ana site sekmesi
 
-**Genel durum** (sayı kartları, ilgili ekrana gider). Üye, teklif ve sipariş
-yalnızca ana sitenin kayıtlarıdır; bayi kayıtları sayılmaz.
+1. **Özet şeridi:** Ciro, Sipariş, Ortalama sepet, İade oranı, Yeni üye,
+   Teklif kazanma oranı.
+2. **Ciro:** zamana göre sütunlar (bu dönem) ve gri çizgi (önceki dönem);
+   ipucunda sipariş sayısı; **Tablo olarak göster** ile bütün değerler.
+3. **İşlem bekleyenler** (şu an): ödeme bekleyen sipariş, hazırlanacak
+   sipariş, yeni teklif talebi, iade talebi, onay bekleyen yorum, yeni
+   mesaj, yeni bayilik başvurusu, online stoğu olmayan ürün.
+   - Her satır ilgili ekranı açar; Siparişler ve Teklifler durum süzgeci
+     seçili gelir, Yorumlar "Onay bekleyenler"le, stok satırı Stok
+     Matrisi › Ürün Bazında'yla açılır.
+   - Sayısı olan satırın yanında turuncu nokta vardır.
+   - **Online stoğu olmayan ürünler** açılınca ilk 12 ürün listelenir;
+     ürüne tıklanınca Stok Matrisi › Ürün Bazında o ürün açık ve en üstte
+     gelir.
+4. **En çok satan ürünler:** ilk 8; **Ciro / Adet** düğmesiyle sıralama
+   değişir.
+5. **Ürün grubuna göre ciro:** tutar ve pay.
+6. **Ödeme yöntemi:** Kart, tek çekim / Kart, taksitli / Havale-EFT;
+   sipariş sayısı ve tutarı; taksit sayılarının dağılımı.
+7. **Kupon kullanımı:** kuponlu sipariş, payı, toplam indirim, en çok
+   kullanılan kodlar; **Kuponlar** bağlantısı.
+8. **Teklif hunisi:** gelen talep → incelenen → teklif verilen →
+   kazanılan; kazanma oranı ve yanıt bekleyen teklif.
+9. **Yeni üyeler:** bireysel ve kurumsal sütunlar; tablo görünümü.
+10. **Müşteriler:** toplam üye, sipariş veren, tekrar alan oranı; illere
+    göre sipariş (ilk 8); **Üyeler** bağlantısı.
+11. **Son siparişler** (son 6: kod, müşteri, durum, tutar; kod sipariş
+    detayını açar) ve **Son teklif talepleri** (son 6: kod, firma ya da
+    kişi, durum, tarih). Başlığın yanındaki **Tümü (N)** listeyi açar.
+    Boşsa "Henüz sipariş yok." / "Henüz teklif yok."
+12. **Katalog ve içerik:** Aktif ürün, Online satıcı, Etkinlik ("N
+    yaklaşan" ya da "yaklaşan yok"), Yayındaki haber; her biri ilgili
+    ekrana gider.
 
-- Aktif Ürün.
-- Üye.
-- Online Satıcı (aktif olanlar).
-- Teklif (altında "N yeni").
-- Sipariş (altında "N işlem bekliyor" = ödeme bekleyen + hazırlanan).
-- Garanti Kaydı.
-- Etkinlik (aktif; altında "N yaklaşan" ya da "yaklaşan etkinlik yok").
-- Haber (aktif).
+### Teknik Servis sekmesi
 
-**Hiçbir online satıcıda stokta olmayan ürünler:**
+Teknik servis modülünün analizi (7. aşama; K-135). Yalnızca yönetim
+panelinde; servis panelinde yoktur.
 
-- Sayı rozetli başlık ve ilk 12 ürünün bağlantısı.
-- "Bu ürünlerin sayfasında "online satıcı" bölümü boş görünür. Stok
-  matrisinden güncelleyebilirsiniz."
-- Ürüne tıklanınca Stok Matrisi › Ürün Bazında o ürün açık ve en üstte
-  gelir.
+1. **Özet şeridi:** Gelen talep, Açık iş (şu an), 24 saattir yanıtsız (şu
+   an; varsa uyarı işareti), Ortalama üstlenme süresi, Ortalama tamir
+   süresi, Garantili iş oranı, Zenweld hakediş, Müşteriden alınacak.
+   Süreler "45 dk", "4 sa 40 dk", "3,7 gün" biçiminde yazar.
+2. **Gelen ve tamamlanan talepler:** iki çizgi; tablo görünümü; altında
+   dönemde kapanan işler: Tamamlandı, Onarılmadan kapandı, İptal.
+3. **Açık işler** (şu an): durumlara göre; yanıtsız talep varsa altında
+   uyarı; **Servis Kayıtları** bağlantısı.
+4. **Servis noktaları** tablosu: atanan, üstlenme oranı (ret sayısıyla),
+   ortalama yanıt, tamamlanan, ortalama tamir, açık (yanıtsızla), hakediş.
+   Dar ekranda yanıt ve tamir süresi sütunları gizlenir; tablo yana
+   kayar.
+5. **Parça değişimleri:** model, parça (kod ve ad), neden, garantiye etkisi
+   (Garanti kapsamında / Garanti kapsamı dışında / Garantiyi bozar), iş
+   sayısı. İlk 10 satır; fazlası **Tümünü göster** ile açılır. **Yedek
+   Parçalar** bağlantısı. Yanında **En çok değişen parçalar** ve
+   **Değişim nedenleri**.
+6. **Teknisyenler:** teknisyen ve servis noktası, iş, toplam işçilik, iş
+   başına (ilk 8, fazlası **Tümünü göster**).
+7. **Modele göre arıza:** model, onarım, tüm talepler, satılan, 100
+   makinede ("—": seri numarası kaydı yok).
+8. **Ücret onayı:** onaylanan / reddedilen / bekleyen oranı; gönderilen
+   liste, ortalama karar süresi, onaylanan tutar, onarılmadan kapanan.
+9. **Garanti kayıtları:** yeni kayıt, Fatura Kontrol bekleyen, onaylanan,
+   reddedilen, (varsa) müşteriden yeni fatura beklenen; dönemin yeni
+   kayıt sütunları; **Fatura Kontrol** bağlantısı.
+10. **Talep nedenleri ve iller.**
 
-**Son Teklifler ve Son Siparişler:**
+- Kayıt yoksa kartta "Bu dönemde kayıt yok." ya da kartın kendi boş yazısı
+  ("Açık iş yok.", "Bu dönemde tamamlanan işlerde parça değişmedi." …)
+  görünür.
 
-- Son 5 teklif (firma veya yetkili, tarih) Teklifler'e gider.
-- Son 5 sipariş (kod, tutar) sipariş detayına gider.
-- Boşsa "Henüz teklif yok." / "Henüz sipariş yok."
+**Ortak:**
 
-**Notlar:**
-
+- Grafiklerin üzerine gelince (ya da klavyeyle odaklanınca) ayrıntı
+  kutusu açılır.
 - Panel açılınca ödeme süresi dolan havale siparişleri iptal edilir (iki
   modda da); canlıda bunu ayrıca günlük zamanlanmış bir iş yapacak.
 - Grafiklerdeki örnek hareketler (son 90 güne yayılmış örnek üye, sipariş,
-  teklif, servis talebi ve garanti kaydı)
-  `packages/data/src/seed/sample-activity.seed.ts` dosyasından gelir. Bunlar
-  yalnızca demo modunda ve `db:seed` ile kurulan bilgisayar veritabanında
-  vardır; canlıya ve deneme veritabanına hiç yüklenmez (KARARLAR K-91).
+  teklif, servis talebi ve garanti kaydı; tamamlanan örnek servis
+  işlerinin iş kaydı, parçası, ücretleri ve garanti dışı işte onaylanan
+  ücret listesi) `packages/data/src/seed/sample-activity.seed.ts`
+  dosyasından gelir. Bunlar yalnızca demo modunda ve `db:seed` ile kurulan
+  bilgisayar veritabanında vardır; canlıya ve deneme veritabanına hiç
+  yüklenmez (KARARLAR K-91).
 
-**Veritabanı modunda:** Kutular, grafikler ve listeler her açılışta
-sunucuda, demo modundakiyle aynı kurallarla hesaplanır; tarayıcıya
-yalnızca ekranda görünen sonuç gelir (siparişlerin, üyelerin kendileri
-gelmez). Hesaptan önce ödeme süresi dolan havale siparişleri sunucuda
-iptal edilir. Dönem değişince sunucu yeniden hesaplar; sonuç gelene kadar
-grafikler soluk görünür. Sitede verilen yeni sipariş, teklif ya da açılan
-üyelik sayfa yenilenince sayılara eklenir. Dönem seçimi yine bu tarayıcıda
-hatırlanır.
+**Veritabanı modunda:** Açık sekmenin kutuları, grafikleri ve listeleri her
+açılışta sunucuda, demo modundakiyle aynı kurallarla hesaplanır;
+tarayıcıya yalnızca ekranda görünen sonuç gelir (siparişlerin, üyelerin,
+servis taleplerinin kendileri gelmez). Ana site hesabından önce ödeme
+süresi dolan havale siparişleri sunucuda iptal edilir. Dönem ya da sekme
+değişince sunucu yeniden hesaplar; sonuç gelene kadar pano soluk görünür.
+Sitede verilen yeni sipariş, teklif ya da açılan üyelik sayfa yenilenince
+sayılara eklenir. Dönem seçimi yine bu tarayıcıda hatırlanır. İki modda da
+aynı ekran ve sekmeler vardır (K-110).
 
 ---
 

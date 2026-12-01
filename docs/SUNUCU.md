@@ -1904,32 +1904,47 @@ yazışmaları gösterir.
 
 ### Panel ana sayfası
 
-6. alan; `src/admin-dashboard.ts`.
+6. alan ve teknik servis 7. aşama; `src/admin-dashboard.ts`. İki sekme
+(K-157); sunucu yalnızca açık sekmenin verisini okur.
 
-- `readDashboardPanel`: önce süresi dolan havale siparişleri iptal edilir
-  (`cancelExpiredTransfers`), sonra ana sayfanın verisi okunur: katalog
+- **Ana site** (`readDashboardPanel`): önce süresi dolan havale
+  siparişleri iptal edilir (`cancelExpiredTransfers`), sonra katalog
   (ürün, kategori, grup), online satış stoğu (`readRetailersPanel`:
   satıcılar, bağlı bayiler, sitede görünebilecek stok satırları, ayarlar),
   `orders`, `quotes`, `users` (şifre özeti boş; adresler gönderilmez),
-  `service_requests`, `warranties`, haber ve etkinlikler. Bu kayıtlar
-  tarayıcıya gitmez.
-- Sunucu sayfası (`app/yonetim/(panel)/page.tsx`) dönemi `zw_panel_aralik`
-  çerezinden okur (yoksa 30 gün) ve özeti, grafikleri, listeleri sunucuda
-  hesaplar: `dashboardSummary` (`apps/zenweld-web/src/lib/admin-stats.ts`).
-  Demo modunda aynı fonksiyon tarayıcıda çalışır. Günler Türkiye saatiyle
-  başlar (sunucu UTC'de çalışsa da). Tarayıcıya yalnızca sonuç gider:
-  sayılar, grafik noktaları, stoğu olmayan ilk 12 ürünün adı, son 5 teklif
-  (kod, firma ya da yetkili, tarih) ve son 5 sipariş (kod, müşteri adı,
-  tutar).
+  haber ve etkinlikler okunur. İade talebi, yorum, mesaj ve bayilik
+  başvurusundan yalnızca "işlem bekleyen" sayısı için gereken alanlar
+  okunur (`return_requests` durum ve tarih, `reviews.approved`,
+  `support_messages.status`, `dealer_applications.status`).
+- **Teknik Servis** (`readServiceDashboard`): `service_requests` olayları,
+  parçaları, ücretleri ve ücret onaylarıyla (`readServiceRequests`);
+  `warranties`'ten yalnızca kayıt anı, Fatura Kontrol durumu ve karar anı;
+  `machine_serials`'tan yalnızca ürün; `dealers`'tan kimlik ve ad.
+- Bu kayıtlar tarayıcıya gitmez. Sunucu sayfası
+  (`app/yonetim/(panel)/page.tsx`) sekmeyi adresten (`?sekme=teknik-servis`;
+  yoksa Ana site), dönemi `zw_panel_aralik` çerezinden (yoksa Ay) okur ve
+  sonucu sunucuda hesaplar: `siteDashboard`
+  (`apps/zenweld-web/src/lib/admin-stats.ts`) ya da `serviceDashboard`
+  (`apps/zenweld-web/src/lib/service-stats.ts`). Demo modunda aynı
+  fonksiyonlar tarayıcıda çalışır. Günler Türkiye saatiyle başlar (sunucu
+  UTC'de çalışsa da). Tarayıcıya yalnızca sonuç gider: sayılar, grafik
+  noktaları, stoğu olmayan ilk 12 ürünün adı, son 6 sipariş (kod, müşteri
+  adı, durum, tutar, tarih) ve son 6 teklif (kod, firma ya da yetkili,
+  durum, tarih); Teknik Servis'te servis noktası, teknisyen, model ve
+  parça adları. Servis talebindeki müşterinin adı, e-postası, telefonu ve
+  adresi gitmez.
 - Dönem değişince tarayıcı çerezi yazar ve sayfayı sunucuda yeniden
-  hesaplatır (`router.refresh`).
-- Test: `tests/unit/panel-ozeti.test.ts` (Türkiye günü, sonuçta e-posta,
-  telefon, adres olmaması); `tests/db/panel-ana-sayfa.test.ts` (okunan
-  veri, süresi dolan havale, şifre özeti);
-  `tests/e2e-db/panel-ana-sayfa.spec.ts` (genel durum kutularının
-  veritabanı sayıları, yeni teklifin sayılması, dönem değişince sunucunun
-  yeniden hesaplaması, sayfada sipariş ve üye listesinin olmaması);
-  demo modunda `tests/e2e/panel-ana-sayfa.spec.ts` (dönem seçimi).
+  hesaplatır (`router.refresh`); sekme değişince adres değişir
+  (`router.replace`) ve sunucu o sekmeyi hesaplar.
+- Test: `tests/unit/panel-ozeti.test.ts` (dönemler, Türkiye günü, Ana site
+  hesapları, sonuçta e-posta, telefon, adres olmaması);
+  `tests/unit/servis-analizi.test.ts` (Teknik Servis hesapları, K-148,
+  K-156); `tests/db/panel-ana-sayfa.test.ts` (iki sekmenin okunan verisi,
+  süresi dolan havale, şifre özeti); `tests/e2e-db/panel-ana-sayfa.spec.ts`
+  (işlem bekleyen ve katalog sayılarının veritabanıyla aynı olması, yeni
+  teklifin sayılması, dönem ve sekme değişince sunucunun yeniden
+  hesaplaması, sayfada sipariş, üye ve servis talebi bilgisinin olmaması);
+  demo modunda `tests/e2e/panel-ana-sayfa.spec.ts`.
 
 ---
 

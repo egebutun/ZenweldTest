@@ -6,6 +6,7 @@ import type {
   OrderStatusEvent,
   Quote,
   QuoteStatus,
+  PartChangeReason,
   ServiceReason,
   ServiceRequest,
   ServiceRequestEvent,
@@ -26,7 +27,11 @@ import { dealers } from "./dealers.seed";
 import { users as demoUsers } from "./users.seed";
 import { SERVICE_STATUS_LIST, pointFields, serviceCandidates, servicePoints } from "../service";
 import { SYSTEM_ACTOR, CUSTOMER_ACTOR } from "../service-flow";
-import { serviceAccounts } from "./service-accounts.seed";
+import { partLine } from "../spare-parts";
+import { chargeLine, serviceCosts } from "../service-work";
+import { approvalLines } from "../service-approval";
+import { serviceAccounts, serviceTechnicians } from "./service-accounts.seed";
+import { createSampleServicePrices, createSampleSpareParts } from "./spare-parts.seed";
 
 /**
  * ORNEK SATIS HAREKETLERI
@@ -404,15 +409,19 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
   // Servis noktasi ve degisiklik kaydi (KARARLAR K-134): talep en yakin
   // noktaya atanir; ucuncu en yeni talepte ilk nokta reddetti, talep
   // sonrakine gecti. Zamanlar talebin anindan sabit araliklarla.
+  // Adimlarin suresi talepten talebe degisir (0,5–2 kat): panelin ana
+  // sayfasindaki ustlenme ve tamir sureleri tek bir deger olmasin.
   const points = servicePoints(dealers, serviceAccounts);
   const thirdNewest = newestFirst[2];
-  for (const r of serviceRequests) {
+  const sampleWork = sampleWorkWriter();
+  for (const [i, r] of serviceRequests.entries()) {
     const candidates = serviceCandidates(r, points);
     const rejected = r === thirdNewest && candidates.length > 1 ? candidates[0].point : undefined;
     const point = rejected ? candidates[1].point : candidates[0].point;
     const created = Date.parse(r.createdAt);
-    const end = Math.min(Date.parse(r.updatedAt), nowMs - 60_000);
-    const stamp = (plus: number) => new Date(Math.min(created + plus, end)).toISOString();
+    const end = nowMs - 60_000;
+    const pace = 0.5 + ((i * 7) % 10) / 6;
+    const stamp = (plus: number) => new Date(Math.min(created + plus * pace, end)).toISOString();
     const events: ServiceRequestEvent[] = [{ at: stamp(0), actor: CUSTOMER_ACTOR, action: "created", status: "received" }];
     if (rejected) {
       events.push({ at: stamp(60_000), actor: SYSTEM_ACTOR, action: "assigned", status: "assigned", point: rejected.id });
@@ -427,6 +436,8 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
     if (r.status === "done") events.push({ at: stamp(3 * DAY), actor: by, action: "status", status: "done", point: point.id });
     if (r.status === "cancelled") events.push({ at: stamp(3 * DAY), actor: by, action: "cancelled", status: "cancelled", point: point.id, note: "Müşteri makineyi kendisi tamir ettirdi." });
     Object.assign(r, pointFields(point.id), { assignedAt, origin: "site", events, updatedAt: events.at(-1)!.at });
+    // Uye olmayan musterinin kapanan isleri: is kaydi, maliyet listesi, ucret onayi.
+    if (!r.userId) sampleWork(r, i, point, stamp);
   }
 
   /* ---------------- Garanti kayitlari ---------------- */
@@ -467,4 +478,84 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
   });
 
   return { users, orders, quotes, serviceRequests, warranties };
+}
+
+/* ---------------- Ornek is kayitlari (teknik servis 5. asama) ---------------- */
+
+const SAMPLE_PRICES = createSampleServicePrices(products);
+const SAMPLE_PART = createSampleSpareParts(products)[0];
+const COVERED_REASONS: PartChangeReason[] = ["uretim-hatasi", "baska-parca", "uretim-hatasi"];
+const PAID_REASONS: PartChangeReason[] = ["asiri-yuk", "sebeke", "darbe", "nem"];
+const FINDINGS: Record<ServiceReason, string> = {
+  onarim: "Dijital panel arızalı; panel değiştirildi, makine denendi.",
+  bakim: "Periyodik bakım yapıldı; fan ve bağlantılar temizlendi.",
+  kurulum: "Makine kuruldu, ilk ayarlar yapıldı.",
+  egitim: "Operatörlere kullanım ve bakım eğitimi verildi.",
+};
+const HOUR = 3_600_000;
+
+/**
+ * Tamamlanan islerin is kaydi ve maliyet listesi; garanti disi iste
+ * musterinin onayladigi ucret listesi. Rastgele sayi kullanilmaz (oteki
+ * ornekler degismesin); dagilim talebin sirasina gore. Panelin ana
+ * sayfasindaki Teknik Servis sekmesi bos gorunmesin diye.
+ */
+function sampleWorkWriter() {
+  let seq = 0;
+  const lineId = (prefix: string) => `${prefix}-ornek-${++seq}`;
+
+  return (r: ServiceRequest, i: number, point: { id: string; name: string; center: boolean }, stamp: (plus: number) => string) => {
+    if (r.status !== "done") return;
+    const actor = `${point.name} · Servis`;
+    const reason = r.reasons[0];
+    const paid = i % 4 === 3;
+    const technicians = serviceTechnicians.filter((t) => (point.center ? !t.dealerId : t.dealerId === point.id));
+    const minutes = { onarim: 60 + ((i * 23) % 120), bakim: 45 + ((i * 11) % 45), kurulum: 90, egitim: 60 }[reason];
+    r.work = {
+      ...(technicians.length ? { technician: technicians[i % technicians.length].name } : {}),
+      finding: FINDINGS[reason],
+      laborMinutes: minutes,
+      coverage: paid ? "paid" : "warranty",
+    };
+    const at = new Date(stamp(26 * HOUR));
+    const partReason = paid ? PAID_REASONS[i % PAID_REASONS.length] : COVERED_REASONS[i % COVERED_REASONS.length];
+    if (reason === "onarim" && i % 6 !== 1) {
+      r.parts = [partLine(SAMPLE_PART, { partId: SAMPLE_PART.id, quantity: i % 5 === 0 ? 2 : 1, reason: partReason }, actor, at, lineId("yp"))];
+    }
+    const op = (operationId: string) => chargeLine(r, { kind: "operation", operationId, quantity: 1 }, SAMPLE_PRICES, actor, at, lineId("ucret"));
+    r.charges = [
+      ...(reason === "onarim" ? [op("islem-ariza-tespiti"), ...(r.parts ? [op("islem-kart-degisimi")] : [])] : []),
+      ...(reason === "bakim" ? [op("islem-periyodik-bakim")] : []),
+      ...(reason === "kurulum" ? [chargeLine(r, { kind: "installation" }, SAMPLE_PRICES, actor, at, lineId("ucret"))] : []),
+      ...(reason === "egitim" ? [op("islem-kullanim-egitimi")] : []),
+      ...(i % 3 === 0 ? [chargeLine(r, { kind: "travel", km: 12 + ((i * 7) % 48) }, SAMPLE_PRICES, actor, at, lineId("ucret"))] : []),
+    ];
+    // Garanti disi iste "İşlemde"ye musterinin onayiyla gecilir.
+    const events = (r.events ?? []).filter((e) => !(paid && e.action === "status" && e.status === "in-progress"));
+    if (paid) {
+      const sentAt = stamp(27 * HOUR);
+      const decidedAt = stamp((29 + (i % 9)) * HOUR);
+      const byPhone = i % 2 === 1;
+      r.approvals = [
+        {
+          id: lineId("onay"),
+          sentAt,
+          sentBy: actor,
+          lines: approvalLines(r),
+          total: serviceCosts(r).customerPays ?? 0,
+          decision: "approved",
+          decidedAt,
+          decidedBy: byPhone ? actor : CUSTOMER_ACTOR,
+          channel: byPhone ? "phone" : "site",
+        },
+      ];
+      const decider = byPhone ? actor : CUSTOMER_ACTOR;
+      events.push({ at: sentAt, actor, action: "price-sent", status: "price-pending", point: point.id });
+      events.push({ at: decidedAt, actor: decider, action: "price-approved", status: "in-progress", point: point.id });
+    }
+    // Ayni andaki olaylarda "Tamamlandı" en sonda (ornek zamanlar "simdi"ye kirpilabiliyor).
+    const closing = (e: ServiceRequestEvent) => (e.status === "done" ? 1 : 0);
+    r.events = events.sort((a, b) => a.at.localeCompare(b.at) || closing(a) - closing(b));
+    r.updatedAt = r.events.at(-1)!.at;
+  };
 }

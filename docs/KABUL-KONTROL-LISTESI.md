@@ -931,18 +931,39 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 
 ## 16. Panel: satış
 
-**Panel ana sayfası:**
+**Panel ana sayfası** (K-157):
 
-- [ ] Dönem seçimi (Bugün / 7 / 30 / 90 gün) bütün grafikleri değiştirir ve
-      hatırlanır.
-- [ ] Veritabanı modunda dönem değişince grafikler kısa süre soluklaşır ve
-      sunucudan gelen yeni sonuçla çizilir; sayfa kaynağında siparişlerin
-      ve üyelerin e-posta ve telefonları yoktur.
-- [ ] Değişim yüzdesi önceki dönemin aynı saatine kadarki kısmıyla
-      karşılaştırılır (sabah saatlerinde anlamsız "−%70" çıkmaz).
-- [ ] Üye sayısı yöneticiyi saymaz; "onay bekliyor" yazısı yoktur.
-- [ ] "Hiçbir online satıcıda stokta olmayan ürünler"deki ürün, Stok
-      Matrisi › Ürün Bazında'da o ürünü açık getirir.
+- [ ] İki sekme var: **Ana site** ve **Teknik Servis**. Teknik Servis'e
+      geçince adres `/yonetim?sekme=teknik-servis` olur; sayfa yenilenince
+      sekme kalır; iki modda da aynı.
+- [ ] Dönem seçimi **Gün / Hafta / Ay / Yıl** (varsayılan Ay); seçim iki
+      sekmeyi de değiştirir ve hatırlanır. Altında dönemin ve önceki
+      dönemin tarihleri yazar.
+- [ ] Veritabanı modunda dönem ya da sekme değişince pano kısa süre
+      soluklaşır ve sunucudan gelen yeni sonuçla çizilir; sayfa kaynağında
+      siparişlerin, üyelerin ve servis taleplerinin e-posta, telefon ve
+      adresleri yoktur.
+- [ ] Değişim önceki dönemin aynı anına kadarki kısmıyla karşılaştırılır
+      (sabah saatlerinde anlamsız "−%70" çıkmaz); önceki dönemde kayıt
+      yoksa "Önceki dönemde kayıt yok" yazar.
+- [ ] Ana site › Ciro grafiğinde gri çizgi önceki dönemdir; ipucunda iki
+      değer ve sipariş sayısı görünür.
+- [ ] Ana site › İşlem bekleyenler'deki sayılar ilgili ekranlardaki
+      sayılarla aynıdır; satıra tıklanınca ekran süzgeci seçili açılır
+      (ör. Siparişler › Ödeme Bekleniyor).
+- [ ] Yeni üye sayısı yöneticiyi saymaz.
+- [ ] "Online stoğu olmayan ürünler"deki ürün, Stok Matrisi › Ürün
+      Bazında'da o ürünü açık getirir.
+- [ ] Teknik Servis › Açık iş, Servis Kayıtları'ndaki tamamlanmamış ve
+      iptal edilmemiş taleplerin sayısıyla aynıdır.
+- [ ] Teknik Servis › Parça değişimleri: bir işte aynı parçadan 2 adet
+      eklenip iş tamamlanınca o satır 1 iş artar (K-156); ücreti
+      reddedilip onarılmadan kapanan işin parçası sayılmaz (K-148).
+- [ ] Teknik Servis › Servis noktaları: talebi reddeden nokta "ret"
+      sayısında görünür; üstlenen noktanın yanıt süresi atamadan
+      üstlenmeye kadardır.
+- [ ] Telefon genişliğinde özet kutuları iki sütundur; sayfa yana kaymaz
+      (tablolar kendi içinde kayar).
 
 **Siparişler:**
 
@@ -1503,13 +1524,17 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 
 **Veritabanı modunda panel ana sayfası (KARARLAR K-99):**
 
-- [ ] Panel ana sayfasındaki Sipariş, Üye, Teklif ve Garanti Kaydı
-      kutularının sayıları `db:studio`'daki satır sayılarıyla aynıdır (Üye'de
-      yöneticiler sayılmaz).
+- [ ] Ana site › İşlem bekleyenler'deki ödeme bekleyen ve hazırlanacak
+      sipariş, yeni teklif, onay bekleyen yorum ve yeni mesaj sayıları ile
+      Katalog ve içerik › Aktif ürün `db:studio`'daki satır sayılarıyla
+      aynıdır; Müşteriler › Toplam üye yöneticileri saymaz.
 - [ ] Sitede kartla sipariş verilince sayfa yenilenince Sipariş sayısı bir
-      artar; Ciro grafiğinde bugüne eklenir ("Bugün" seçiliyken).
+      artar; Ciro grafiğinde son dilime eklenir ("Gün" seçiliyken).
 - [ ] Ödeme süresi geçmiş havale siparişi ana sayfa açılınca "İptal Edildi"
       olur ve "işlem bekliyor"da sayılmaz.
+- [ ] Servis panelinde bir iş tamamlanınca Teknik Servis sekmesi yenilenince
+      Gelen ve tamamlanan grafiğinde ve servis noktasının "Tamamlanan"
+      sayısında görünür.
 
 **Veritabanı modunda Bayiler, Online Satıcılar, Satış Temsilcileri (KARARLAR K-99, K-103):**
 

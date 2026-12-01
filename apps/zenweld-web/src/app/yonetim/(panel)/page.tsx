@@ -1,22 +1,29 @@
 import { cookies } from "next/headers";
-import { readDashboardPanel } from "@zenweld/db";
-import { dashboardSummary, parseRange, RANGE_COOKIE } from "@/lib/admin-stats";
+import { readDashboardPanel, readServiceDashboard } from "@zenweld/db";
+import { RANGE_COOKIE, TAB_PARAM, parseRange, parseTab, siteDashboard } from "@/lib/admin-stats";
+import { serviceDashboard } from "@/lib/service-stats";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { DashboardClient } from "./DashboardClient";
 
+type Params = Promise<Record<string, string | string[] | undefined>>;
+
 /**
- * Panel ana sayfasi. Veritabani modunda kayitlar her acilista sunucuda
- * okunur ve ozet, grafikler, listeler sunucuda hesaplanir; tarayiciya
- * yalnizca sonuc gider (siparislerin, uyelerin kendileri gitmez). Tarih
- * secimi cerezden okunur; secim degisince sayfa sunucuda yeniden hesaplanir.
- * Demo modunda ayni hesap tarayicida yapilir (lib/admin-stats.ts).
+ * Panel ana sayfasi: Ana site ve Teknik Servis sekmeleri (KARARLAR K-157).
+ * Veritabani modunda acik sekmenin kayitlari her acilista sunucuda okunur
+ * ve ozet sunucuda hesaplanir; tarayiciya yalnizca sonuc gider
+ * (siparislerin, uyelerin, servis taleplerinin kendileri gitmez). Donem
+ * cerezden, sekme adresten okunur. Demo modunda ayni hesap tarayicida
+ * yapilir (lib/admin-stats.ts, lib/service-stats.ts).
  */
-export default async function AdminDashboardPage() {
-  if (!usesDatabase()) return <DashboardClient />;
+export default async function AdminDashboardPage({ searchParams }: { searchParams: Params }) {
+  const tab = parseTab((await searchParams)[TAB_PARAM]);
+  if (!usesDatabase()) return <DashboardClient tab={tab} />;
   if (!(await hasPanelSession())) return null;
   const now = new Date();
   const range = parseRange((await cookies()).get(RANGE_COOKIE)?.value);
-  const data = await readDashboardPanel(database(), now);
-  return <DashboardClient summary={dashboardSummary(data, range, now)} />;
+  if (tab === "service") {
+    return <DashboardClient tab={tab} service={serviceDashboard(await readServiceDashboard(database()), range, now)} />;
+  }
+  return <DashboardClient tab={tab} site={siteDashboard(await readDashboardPanel(database(), now), range, now)} />;
 }

@@ -2079,7 +2079,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | `zenweld.quotelist.v1` | localStorage | Teklif listesi: `[{ productId, variantId?, productName, quantity }]` | Tarayıcıda kalır |
 | `zenweld.favourites.v1` | localStorage | Favori ürün kimlikleri (giriş yapmamış ziyaretçi ve demo modu) | Giriş yapmış üyenin favorileri `favourites` tablosunda; girişte bu liste hesaba eklenir ve boşaltılır (K-96) |
 | `zenweld.cookie-consent.v1` | localStorage | Çerez tercihi: `{ choice: "all" | "necessary", at }` | Tarayıcıda kalır |
-| `zw_panel_aralik` | çerez (`/yonetim`) | Panel ana sayfasındaki dönem seçimi (`today`, `7`, `30`, `90`) | Sunucu da okur: özet sunucuda hesaplanır |
+| `zw_panel_aralik` | çerez (`/yonetim`) | Panel ana sayfasındaki dönem seçimi (`day`, `week`, `month`, `year`; eski değerler `month` sayılır) | Sunucu da okur: özet sunucuda hesaplanır |
 | `zenweld.welcome.seen` | sessionStorage | Karşılama penceresi bu oturumda gösterildi | Tarayıcıda kalır |
 | `zenweld.files.v1` | IndexedDB (`files`) | Belgelerin dosyaları (demo modu) | Dosya deposu |
 
@@ -2135,7 +2135,11 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 - Son 90 güne yayılmış örnek üye, sipariş, teklif, servis talebi ve garanti
   kayıtları `sample-activity.seed.ts`'ten gelir (panel grafikleri için);
-  canlıya ve denemeye yüklenmez (`db:yukle`, K-91).
+  canlıya ve denemeye yüklenmez (`db:yukle`, K-91). Üye olmayan
+  müşterilerin tamamlanan örnek servis işlerinde iş kaydı (teknisyen,
+  tespit, işçilik süresi, garanti kararı), maliyet listesi (sembolik
+  dijital panel, işçilik, kurulum, yol) ve garanti dışı işte onaylanmış
+  ücret listesi vardır (Teknik Servis analizi için).
 - Mağaza ayarları (kargo, POS, IBAN), bayiler, satıcılar, yasal metinler ve
   örnek blog yazıları örnektir; gerçekleriyle değiştirilmelidir.
 - Demo hesaplarının giriş bilgileri yalnızca [README](../README.md)'dedir.

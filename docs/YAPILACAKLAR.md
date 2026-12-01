@@ -528,16 +528,21 @@ Veritabanı modu bütün kayıtlar için hazır ([VERITABANI.md](VERITABANI.md),
    iki modda da "Doğrulanmış alıcı" sayılıyor; üyenin o ürünü gerçekten
    satın almış olmasıyla (teslim edilmiş sipariş) eşleştirilmeli.
 5. **Panel ana sayfasının okuması:** Özet sunucuda hesaplanıyor ve
-   tarayıcıya yalnızca sonuç gidiyor; ama sunucu hesap için siparişlerin,
-   tekliflerin, üyelerin, servis ve garanti kayıtlarının tamamını her
-   açılışta veritabanından okuyor (`readDashboardPanel`). Kayıt sayısı
+   tarayıcıya yalnızca sonuç gidiyor; ama sunucu hesap için açık sekmenin
+   kayıtlarının tamamını her açılışta veritabanından okuyor: Ana site'de
+   siparişler, teklifler, üyeler (`readDashboardPanel`); Teknik Servis'te
+   servis talepleri (olay, parça, ücret, onaylarıyla), garanti ve seri
+   numarası kayıtları (`readServiceDashboard`). Kayıt sayısı
    büyüdükçe (on binlerce sipariş) sayfa geç açılır ve veritabanına yük
    biner. Canlıdan önce:
    - Yalnızca seçilen dönemin ve karşılaştırılan önceki dönemin kayıtları
-     okunsun (en çok 180 gün).
-   - Toplam sayılar (sipariş, işlem bekleyen, üye, teklif, yeni teklif,
-     garanti) veritabanında sayılsın (`count`); kayıtlar okunmasın.
-   - Son 5 teklif ve son 5 sipariş yalnızca 5 kayıt olarak okunsun.
+     okunsun (Yıl seçiliyken en çok 2 yıl). Tekrar alan müşteri için
+     dönemde sipariş verenlerin önceki sipariş sayısı veritabanında
+     sayılsın.
+   - Toplam sayılar (işlem bekleyenler, üye, açık iş, yanıtsız talep,
+     Fatura Kontrol bekleyen) ve satılan makine sayısı veritabanında
+     sayılsın (`count`); kayıtlar okunmasın.
+   - Son 6 teklif ve son 6 sipariş yalnızca 6 kayıt olarak okunsun.
    - `users.created_at` ve `warranties.registered_at` kolonlarına dizin
      eklensin (siparişte, teklifte ve serviste zaten var).
    - Deneme veritabanına çok sayıda örnek kayıt (ör. 50.000 sipariş)

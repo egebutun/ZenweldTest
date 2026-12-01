@@ -44,9 +44,13 @@ müşteri adına işleyebilir; ret sonrası onarmadan kapatma; garanti dışı i
 onaysız tamamlanmaz (K-154). **5.3'ün e-posta kısmı** bitti: müşteriye
 "ücret onayınızı bekliyor" ve "talebiniz tamamlandı" (info@zenweld.com'dan;
 K-155). Google Maps km'si sonra: sahibi gerçek sunucu ve veritabanı
-BT'den gelince Google ayarlarını yapacak. Sırada 7. aşama (Analiz: panel
-ana sayfasında Teknik Servis sekmesi; K-156, K-157) ve en son 6. aşama
-(parça siparişi; sahibinin isteğiyle sıra değişti) ([9](#9-açık-konular)).
+BT'den gelince Google ayarlarını yapacak. **7. aşama (Analiz)** bitti,
+sahibinin onayını bekliyor: panel ana sayfasında **Teknik Servis**
+sekmesi (K-157); gelen ve açık iş, üstlenme ve tamir süresi, hakediş,
+servis noktaları, teknisyenler, parça değişim raporu (aynı işte aynı
+parça bir kez; K-156), modele göre arıza, ücret onayı, garanti
+kayıtları. Sırada en son 6. aşama (parça siparişi; sahibinin isteğiyle
+sıra değişti) ([9](#9-açık-konular)).
 
 ---
 
@@ -458,12 +462,15 @@ Sahibinin kararı: K-140, K-141.
 - Her neden sabit bir kodla saklanır: adı sonradan düzeltilse de eski
   kayıtlar ve raporlar bozulmaz.
 
-**Rapor** (7. aşama)
+**Rapor** (7. aşama; var)
 
 - Parça değişim kayıtlarından: hangi modelde hangi parça, hangi nedenle,
-  kaç kez değişti.
-- Müşteri garanti dışı işte ücreti reddederse değişmeyen parça sayılmaz
-  (K-148).
+  kaç kez değişti. Panel ana sayfası › Teknik Servis › Parça değişimleri.
+- Yalnızca dönemde tamamlanan işler sayılır: müşteri garanti dışı işte
+  ücreti reddederse değişmeyen parça sayılmaz (K-148); iptal ve bitmemiş
+  işler de sayılmaz.
+- "Kaç kez" iş sayısıdır: aynı işte aynı parçadan iki adet de değişse bir
+  kez (K-156).
 - Yalnızca Zenweld görür (yönetim paneli; K-135).
 
 ---
@@ -603,7 +610,9 @@ Sonraki aşamalarda eklenecekler:
 - Servis Kayıtları'nda talebin iş kaydı, maliyet listesi (parçalar,
   ücretler, özet) ve ücret onayı geçmişi salt okunur (var).
 - Parça Siparişleri.
-- Analiz (parça değişim raporu dahil: model, parça, neden, kaç kez).
+- Analiz (var; 7. aşama): panel ana sayfasında **Teknik Servis** sekmesi
+  (K-157); ayrıntısı [ADMIN-KULLANIM › 3](ADMIN-KULLANIM.md#3-panel-ana-sayfa),
+  hesap kuralları [IS-KURALLARI › 33](IS-KURALLARI.md#33-panel-ana-sayfası-özetler).
 
 ---
 
@@ -935,10 +944,22 @@ hesaplanması (sonra).
 
 ### 7. Analiz
 
-- [ ] Model, parça, yetkili servis ve teknisyen bazlı raporlar.
-- [ ] Parça değişim raporu: hangi modelde hangi parça, hangi nedenle, kaç
-      kez değişti.
-- [ ] Süreler (üstlenme, tamir) ve hakediş.
+Panel ana sayfasında **Teknik Servis** sekmesi; dönem Gün, Hafta, Ay, Yıl
+(hepsi son 1), önceki dönemle karşılaştırma (K-157). Ana site sekmesi de
+aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
+
+- [x] Model, parça, yetkili servis ve teknisyen bazlı raporlar: servis
+      noktaları (atanan, üstlenme oranı, yanıt ve tamir süresi,
+      tamamlanan, açık, hakediş), teknisyenler (iş, işçilik süresi),
+      modele göre arıza (onarım talebi, satılan makine, 100 makinede).
+- [x] Parça değişim raporu: hangi modelde hangi parça, hangi nedenle, kaç
+      kez değişti; garantiye etkisiyle. Aynı işte aynı parça bir kez
+      (K-156); onarılmadan kapanan iş sayılmaz (K-148).
+- [x] Süreler (üstlenme, tamir) ve hakediş; müşteriden alınacak,
+      garantili iş oranı, ücret onayı (gönderilen, onaylanan, reddedilen,
+      karar süresi), garanti kayıtları, talep nedenleri ve iller.
+- Örnek veride tamamlanan servis işlerine iş kaydı, parça, ücret ve
+  onaylanmış ücret listesi eklendi (sekme demoda boş görünmesin).
 
 ---
 
