@@ -120,7 +120,6 @@ const DEALER_FIELDS = [
   "address",
   "phone",
   "whatsapp",
-  "email",
   "lat",
   "lng",
   "badges",
@@ -158,7 +157,6 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
     address: text(input.address, 500),
     phone: text(input.phone, 50),
     whatsapp: text(input.whatsapp, 50) || undefined,
-    email: text(input.email, 200).toLowerCase() || undefined,
     lat,
     lng,
     badges: badges as DealerBadge[],
@@ -203,7 +201,6 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
   const columns = {
     ...draft,
     whatsapp: draft.whatsapp ?? null,
-    email: draft.email ?? null,
     retailerId: draft.retailerId ?? null,
     taxNumber: draft.taxNumber ?? null,
     updatedAt: at,

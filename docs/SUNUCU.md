@@ -307,6 +307,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0026_garanti-fatura.sql` | Teknik servis modülü, adım 2.2 (K-133): `warranties`'e garantinin dayanağı (`proof`), kontrol durumu (`check_status`), alım tarihi, garanti başlangıcı, fatura numarası ve fatura dosyası kolonları. Eski kayıtlarda boş kalır ("Eski kayıt") |
 | `0027_fatura-kontrol.sql` | Teknik servis modülü, adım 2.3 (K-142): `warranties.check_status` `rejected` ve `invoice-requested` değerlerini de kabul eder; kararın notu, anı ve sahibi (`check_note`, `checked_at`, `checked_by`) |
 | `0028_servis-talep-akisi.sql` | Teknik servis modülü, 3. aşama (K-134, K-143): `service_requests`'e `serial_number`, `service_center`, `assigned_at`, `origin`; yeni durumlar (`received`, `assigned`, `accepted`, `inspecting`, `in-progress`, `done`, `cancelled`); `service_request_events` (değişiklik kaydı); `service_accounts`'a merkez servisin adresi ve konumu. Eski kayıtlar çevrilir: servisi seçilmiş `new` → `assigned`, seçilmemiş `new` → `received`, `assigned` → `accepted`; her talebe bir başlangıç ve (gerekirse) bir durum satırı; merkez servis hesabına İstanbul / Başakşehir adresi ve konumu |
+| `0029_bayi-e-postasi-kaldirildi.sql` | `dealers.email` kaldırıldı (sahibinin kararı, K-145; servis e-postaları servis hesaplarının adresine gider) |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 

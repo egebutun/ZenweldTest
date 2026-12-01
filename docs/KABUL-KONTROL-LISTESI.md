@@ -1389,10 +1389,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       örnekte İstanbul / Başakşehir. Enlem "40.99" tuş tuş yazılabilir;
       yalnızca enlem girilirse "Konum enlem ve boylamla birlikte
       girilmeli …" çıkar.
-- [ ] Bayiler'de bayi penceresinde **E-posta** alanı vardır (açıklaması:
-      servis talebi e-postaları Servis Hesapları'ndaki adreslere gider);
-      yanlış adres "E-posta adresi geçersiz görünüyor." ile kaydedilmez;
-      büyük harfle yazılan adres küçük harfle saklanır.
+- [ ] Bayiler'de bayi penceresinde **E-posta** alanı yoktur (K-145);
+      servis talebi e-postaları Servis Hesapları'ndaki adreslere gider.
 - [ ] Veritabanı modunda: sitede teklif formu gönderilince E-posta ›
       Teklif'te satırı çıkar, açılınca e-postanın metni görünür; e-posta
       servisi ayarlı değilse durumu "Gönderilmedi"dir. Teklif numarasına

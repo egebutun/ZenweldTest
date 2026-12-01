@@ -32,7 +32,6 @@ const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
 let code = "";
 
 test.afterAll(async () => {
-  await sql("UPDATE dealers SET email = 'servis@kayseri-metal.example.com' WHERE id = 'd-kayseri-metal'");
   // Yarida kalan testin servis oturumu sonraki testi (oturum sayar) bozmasin.
   await sql("DELETE FROM service_sessions WHERE account_id IN (SELECT id FROM service_accounts WHERE username IN ($1, $2))", [ostim.username, center.username]);
   await closeDatabase();
@@ -254,16 +253,4 @@ test("müşteri: durum sorgusu talep no ve son 4 haneyle; servis bilgisi; iç no
   const blocked = await request.get(`/api/formlar/servis-durum?kod=${code}&tel=${GSM.slice(-4)}`);
   expect([blocked.status(), (await blocked.json()).error]).toEqual([429, tr.service.statusTooMany]);
   expect(problems).toEqual([]);
-});
-
-test("Bayiler: bayi e-posta adresi veritabanına yazılır (servis e-postaları hesap adreslerine gider)", async ({ page }) => {
-  await panelLogin(page);
-  await page.goto("/yonetim/bayiler");
-  await page.locator("tr", { hasText: "Kayseri Metal Teknik" }).getByRole("button", { name: "Düzenle" }).click();
-  await expect(page.getByLabel("E-posta")).toHaveValue("servis@kayseri-metal.example.com");
-  await page.getByLabel("E-posta").fill(`Teknik-${stamp}@Kayseri.example.com`);
-  await page.getByRole("button", { name: "Kaydet" }).click();
-  await expect.poll(async () => (await sql("SELECT email FROM dealers WHERE id = 'd-kayseri-metal'"))[0]).toEqual({
-    email: `teknik-${stamp}@kayseri.example.com`,
-  });
 });

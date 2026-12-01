@@ -32,8 +32,6 @@ export const dealers = pgTable(
     address: text("address").notNull(),
     phone: text("phone").notNull(),
     whatsapp: text("whatsapp"),
-    /** Kullanilmiyor */
-    email: text("email"),
     lat: numeric("lat", { precision: 9, scale: 6, mode: "number" }).notNull(),
     lng: numeric("lng", { precision: 9, scale: 6, mode: "number" }).notNull(),
     badges: text("badges").array().notNull().default(sql`ARRAY[]::text[]`),

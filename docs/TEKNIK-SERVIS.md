@@ -8,7 +8,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-144.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-146.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı),
@@ -22,9 +22,10 @@ sahibinin onayını bekliyor. Garanti süresi 24 ay (K-139). Plana yedek
 parça listesi, şemadan parça seçme, parça değişim kaydı ve değişim raporu
 eklendi ([6](#6-yedek-parça-şema-ve-parça-değişimi); K-140, K-141).
 Sıradaki iş: [4. aşama](#4-fiyat-listeleri-ve-patlatılmış-şemalar)
-(fiyat listeleri, yedek parça ve şemalar); başlamadan önce sahibinden
-işçilik ve yol ücretinin nasıl tutulacağı ve yedek parça bilgilerinin
-nereden geleceği öğrenilmeli ([9](#9-açık-konular)).
+(fiyat listeleri, yedek parça ve şemalar). İşçilik işlem başına, yol
+ücreti km başına (K-146); gerçek yedek parça listesi, fiyatları ve patlak
+şemalar ileride sahibinden Excel dosyasıyla gelecek
+([9](#9-açık-konular)).
 
 ---
 
@@ -162,6 +163,15 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
 - **K-144 · Siparişte seri numarası gösterilmez:** 2.4'ten vazgeçildi;
   sitede makine alan müşteri de garanti kaydını seri numarasını yazarak
   yapar.
+- **K-145 · Bayilerin e-posta alanı silindi** (servis e-postaları servis
+  hesaplarının adresine gider).
+- **K-146 · Ücretler**
+  - İşçilik şimdilik **işlem başına**; ileride model ve işleme göre
+    değişebilir (sorulacak, ona göre yeniden yapılacak).
+  - Yol ücreti **km başına**; yalnızca servis müşterinin adresine
+    gidince çıkar (müşteri makineyi getirir ya da kargoyla gönderirse
+    çıkmaz). Yerinde yapıldığını servis iş kaydında belirler; formda
+    sorulmaz.
 
 Bir aşama bitene kadar o aşamanın değiştireceği eski karar geçerlidir
 (ör. K-117 3. aşamaya kadar geçerliydi; şimdi K-134).
@@ -672,8 +682,8 @@ değişir):
   hesaplarının adresine gider.
 - Panelde ekranın adresi değişmedi (`/yonetim/servis-talepleri`); adı
   Servis Kayıtları oldu.
-- Bayiler'deki e-posta alanı artık kullanılmıyor (servis e-postaları
-  servis hesaplarının adresine gider); alan silinmedi (K-60).
+- Bayiler'deki e-posta alanı artık kullanılmıyordu; sonradan sahibinin
+  kararıyla silindi (K-145).
 - Zenweld'e giden "Yeni servis talebi" e-postasına seri numarası eklendi.
 
 ### 4. Fiyat listeleri ve patlatılmış şemalar
@@ -685,9 +695,14 @@ değişir):
 - [ ] Patlatılmış şema: modele birden çok şema (parçalanmış ürün
       fotoğrafı) yükleme; şemadaki her parçanın numarası, adı ve şema
       üzerindeki yeri; parçayı yedek parça listesine bağlama.
-- [ ] İşçilik fiyat listesi (makine modeline göre): müşteri fiyatı ve
-      servis hakedişi.
-- [ ] Kurulum fiyat listesi (makine modeline göre) ve yol ücreti.
+- [ ] İşçilik fiyat listesi: şimdilik **işlem başına** (K-146); her
+      işlemin müşteri fiyatı ve servis hakedişi. İleride makine modeline
+      ve işleme göre değişebilir: sahibine sorulacak, ona göre yeniden
+      yapılacak.
+- [ ] Kurulum fiyat listesi (makine modeline göre).
+- [ ] Yol ücreti: **km başına** bir ücret (K-146). Müşteri makineyi
+      servise getirdiyse çıkmaz; hangi işlerde çıkacağı ve km'nin nasıl
+      ölçüleceği [9](#9-açık-konular)'da.
 
 ### 5. İş kaydı ve ücret onayı
 
@@ -734,11 +749,24 @@ değişir):
       numarasının önceki servis kayıtları), arıza türü listesi, fotoğraf
       ekleme, yazdırılabilir servis formu, gecikme uyarısı, memnuniyet
       puanı.
-- [ ] İşçilik fiyatı nasıl tutulacak (işlem başına mı, saatlik mi)? Yol
-      ücreti nasıl hesaplanacak (km, bölge, sabit)? (4. aşamadan önce)
-- [ ] Yedek parça listesi, fiyatları, parçaların hangi modellerde
-      kullanıldığı ve patlatılmış şemalar nereden gelecek (SAP, Excel,
-      PDF)? (4. aşamadan önce)
+- [x] İşçilik fiyatı şimdilik işlem başına; yol ücreti km başına,
+      müşteri makineyi servise getirirse yok (sahibinin kararı, K-146).
+- [ ] İşçilik ücreti ileride makine modeline ve yapılan işleme göre
+      değişecek mi? Sorulacak; değişirse fiyat listesi ona göre yeniden
+      yapılacak.
+- [ ] Yol ücreti (4. aşamadan önce):
+  - [x] Hangi işlerde çıkar: servis müşterinin adresine gittiğinde;
+    yerinde yapıldığını servis iş kaydında belirler, formda sorulmaz
+    (sahibinin kararı, K-146).
+  - Km nasıl belirlenir: servis noktasından müşterinin adresine gidiş mi,
+    gidiş-dönüş mü? Km'yi servis mi yazar, sistem mi hesaplar?
+  - Km ücreti bütün servislerde aynı mı?
+  - Garantili işte yol ücretini kim öder (müşteri mi, Zenweld mi;
+    servisin hakedişine girer mi)?
+- [x] Yedek parça listesi, fiyatları, parçaların hangi modellerde
+      kullanıldığı ve patlak şemalar sahibinden **Excel dosyasıyla**
+      gelecek; sisteme o dosyadan kaydedilir. O zamana kadar sembolik
+      örnek kullanılabilir.
 - [ ] Değişim nedenlerinin ilk listesi
       ([6](#6-yedek-parça-şema-ve-parça-değişimi)): eklenecek,
       çıkarılacak ya da adı değişecek neden var mı? (5. aşamadan önce)

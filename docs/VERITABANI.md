@@ -513,7 +513,6 @@ Bayiler sitenin üyesi değildir; sitede bayi girişi yoktur (K-03).
 | `id` | text | anahtar | |
 | `name`, `city`, `district`, `address`, `phone`, `working_hours` | text | zorunlu | |
 | `whatsapp` | text | | |
-| `email` | text | | Panelde girilir; sitede gösterilmez. Yetkili serviste servis taleplerinin e-postaları bu adrese yazılır (K-117) |
 | `tax_number` | text | | Bayinin vergi kimlik numarası (VKN; 10 hane, şahıs firmasında 11). Panelde girilir; sitede gösterilmez. Seri numarası kaydındaki alıcıyı bayiyle eşler (K-132). Koddaki adı `taxNumber` |
 | `lat`, `lng` | numeric(9,6) | zorunlu | Harita konumu |
 | `badges` | text[] | zorunlu; `yetkili-satici` (Yetkili Bayi), `yetkili-servis` (Yetkili Servis); en az biri | |
@@ -1923,7 +1922,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 105).
+- `packages/data/src/index.ts`'tedir (bugün 106).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
@@ -1942,7 +1941,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Ürün | 40 | Hepsi Ekipmanlar'da (sahibinin listeleri; fiyat temsili, Force serisi dışında içerik örnek, KARARLAR K-73, K-75). Güvenlik, Aksesuarlar ve Dolgu Metalleri'ndeki 48 örnek ürün sahibinin isteğiyle silindi; bu bölümlerin kategorileri boş (KARARLAR K-78). 17'si seçenekli (makineler). Ekipmanların 25'inde sahibinin fotoğrafı var, Force serisinin 5'inde geçici ortak fotoğraf, 10'unda kategori çizimi; soğutmalı makinede her kombinasyon kendi soğutma halinin fotoğrafını gösterir (K-77) |
 | Grup / kategori | 12 / 50 | Aksesuarlar'daki Lazer Aksesuarları grubunun 5 kategorisinde henüz ürün yok (KARARLAR K-05 eki). Ekipmanların 8 alt kategorisinde filtre var (KARARLAR K-76); ürünlere yalnızca Model Serisi eşli |
 | Seçenek tanımı | 4 | Soğutma, Torç Uzunluğu, Ara Paket Uzunluğu (temsili), Tepe Güç |
-| Bayi / online satıcı | 29 / 9 | 9 bayi yetkili servis; servislerin e-postası `servis@<bayi>.example.com` (bugün kullanılmıyor; K-60). Bayilerin VKN'si temsili (`3900000001`–`3900000029`) |
+| Bayi / online satıcı | 29 / 9 | 9 bayi yetkili servis. Bayilerin VKN'si temsili (`3900000001`–`3900000029`) |
 | Stok satırı (bayi / satıcı) | ~2.750 / ~415 | Veri ilk kurulduğunda o günün tarihiyle üretilir |
 | Zenweld depo stoğu (SAP kalemi) | 50 | 3'ü stoksuz ([4](#warehouse_stock-ve-sap_sync_runs--zenweld-depo-stoğu-sap-yeni)) |
 | Üye | 69 | 1 yönetici, 46 bireysel, 22 kurumsal |

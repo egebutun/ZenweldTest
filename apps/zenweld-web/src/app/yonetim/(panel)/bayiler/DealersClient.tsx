@@ -65,9 +65,8 @@ export function DealersClient() {
     const problem = dealerDraftError(editing);
     if (problem) return setError(problem);
     const stored = editing.id ? db.dealers.find((d) => d.id === editing.id) : undefined;
-    const email = editing.email?.trim().toLowerCase() || undefined;
     const taxNumber = editing.taxNumber?.replace(/\s+/g, "") || undefined;
-    const answer = await actions.saveDealer({ ...editing, name: editing.name.trim(), city: editing.city.trim(), email, taxNumber }, stored);
+    const answer = await actions.saveDealer({ ...editing, name: editing.name.trim(), city: editing.city.trim(), taxNumber }, stored);
     if (!answer.ok) return setError(answer.error);
     setError(null);
     setEditing(null);
@@ -214,16 +213,6 @@ export function DealersClient() {
                 />
               </FormRow>
             </div>
-            <FormRow
-              label="E-posta"
-              hint="Sitede gösterilmez. Servis talebi e-postaları bu adrese değil, Teknik Servis › Servis Hesapları'ndaki hesapların adreslerine gider."
-            >
-              <Input
-                type="email"
-                value={editing.email ?? ""}
-                onChange={(e) => setEditing({ ...editing, email: e.target.value || undefined })}
-              />
-            </FormRow>
             <FormRow
               label="Vergi Kimlik No (VKN)"
               hint="Sitede gösterilmez. Seri numarası kayıtlarındaki alıcı bu numarayla bayiyle eşleşir. 10 hane (şahıs firmasında 11)."

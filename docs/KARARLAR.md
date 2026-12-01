@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-144; yeni karar K-145'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-146; yeni karar K-147'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -33,7 +33,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-144
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-146
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
@@ -950,7 +950,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kaydedilir. Parça, modelin patlatılmış şemasından seçilerek maliyet
   listesine eklenir.
 - **Fiyat listeleri:** yedek parça; işçilik ve kurulum (makine modeline
-  göre); yol ücreti.
+  göre); yol ücreti. **Ek → K-146:** işçilik şimdilik işlem başına; yol
+  ücreti km başına.
 - Garantili tamirde yetkili servise **işçilik ödenir**: maliyet listesinde
   müşteriye yansıyan tutar ve servis hakedişi ayrı tutulur.
 - Zenweld operasyonu model, parça, yetkili servis ve teknisyen bazında
@@ -1035,6 +1036,28 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   satışında fatura istenmez; K-133).
 - SAP kaydında site sipariş numarası varsa seri numarası kaydında
   saklanmaya devam eder (K-132); siparişle eşleştirilip gösterilmez.
+- **Neden:** Sahibinin kararı.
+
+### K-145 · Bayilerin e-posta alanı silindi
+- Bayiler ekranındaki ve bayi kaydındaki e-posta alanı kaldırıldı
+  (veritabanında `dealers.email` kolonu da). K-60'taki "kullanılmayan alan
+  silinmez" kuralının bu alan için istisnasıdır.
+- Servis talebi e-postaları Teknik Servis › Servis Hesapları'ndaki
+  hesapların adreslerine gider (K-134).
+- **Neden:** Sahibinin kararı: alan K-134'ten beri kullanılmıyordu.
+
+### K-146 · İşçilik işlem başına, yol ücreti km başına
+- **İşçilik ücreti şimdilik işlem başınadır** (ör. "ana kart değişimi" bir
+  işlem, bir fiyat). İleride makine modeline ve yapılan işleme göre
+  değişebilir; sahibine sorulacak ve ona göre yeniden yapılacak.
+- **Yol ücreti km başınadır.** Yalnızca servis müşterinin adresine
+  gittiğinde çıkar; müşteri makineyi yetkili servise ya da merkez servise
+  kendisi getirirse ya da kargoyla gönderirse çıkmaz.
+- Yerinde yapılıp yapılmadığını **servis belirler** (iş kaydında); servis
+  talebi formunda müşteriye sorulmaz.
+- Km'nin nasıl ölçüleceği, km ücretinin servislere göre değişip
+  değişmeyeceği ve garantili işte kimin ödeyeceği henüz kararlaştırılmadı
+  ([TEKNIK-SERVIS.md › 9](TEKNIK-SERVIS.md#9-açık-konular)).
 - **Neden:** Sahibinin kararı.
 
 ---
@@ -1424,8 +1447,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 ### K-60 · Kullanılmayan alanlar kalır
 - Kategori/grup numarası (`code`), kategori simgesi (`icon`), bayi
   e-postası (K-117'de yetkili servise yazılırken kullanıldı; **Değişti →
-  K-134:** servis e-postaları servis hesaplarının adresine gider, bayi
-  e-postası yine kullanılmıyor),
+  K-145:** sahibinin kararıyla silindi),
   satıcı logo adresi ve teklif satırı notu bugün kullanılmıyor
   ama **silinmez**; ileride kullanılmak üzere veritabanında da durur
   ([VERITABANI.md](VERITABANI.md#19-kullanılmayan-alanlar)).

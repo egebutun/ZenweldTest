@@ -261,17 +261,11 @@ test.describe("yönetici", () => {
     expect(problems).toEqual([]);
   });
 
-  test("Bayiler: e-posta adresi girilir; yanlış adres kaydedilmez", async ({ page }) => {
+  test("Bayiler: bayi penceresinde e-posta alanı yok (K-145)", async ({ page }) => {
     await page.goto("/yonetim/bayiler");
     await page.locator("tr", { hasText: "Kocaeli Endüstriyel Kaynak" }).getByRole("button", { name: "Düzenle" }).click();
-    const email = page.getByLabel("E-posta");
-    await expect(email).toHaveValue("servis@kocaeli-endustri.example.com");
-    await email.fill("servis@");
-    await page.getByRole("button", { name: "Kaydet" }).click();
-    await expect(page.getByText("E-posta adresi geçersiz görünüyor.")).toBeVisible();
-    await email.fill(`Teknik-${stamp}@Kocaeli.example.com`);
-    await page.getByRole("button", { name: "Kaydet" }).click();
-    await page.locator("tr", { hasText: "Kocaeli Endüstriyel Kaynak" }).getByRole("button", { name: "Düzenle" }).click();
-    await expect(page.getByLabel("E-posta")).toHaveValue(`teknik-${stamp}@kocaeli.example.com`);
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByLabel("Vergi Kimlik No (VKN)")).toBeVisible();
+    await expect(dialog.getByLabel("E-posta")).toHaveCount(0);
   });
 });

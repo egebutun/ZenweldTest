@@ -232,7 +232,6 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     address: d.address,
     phone: d.phone,
     whatsapp: d.whatsapp,
-    email: d.email,
     lat: d.lat,
     lng: d.lng,
     badges: d.badges,

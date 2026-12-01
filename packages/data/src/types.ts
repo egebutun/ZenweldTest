@@ -273,7 +273,6 @@ export interface Dealer {
   address: string;
   phone: string;
   whatsapp?: string;
-  email?: string;
   lat: number;
   lng: number;
   badges: DealerBadge[];

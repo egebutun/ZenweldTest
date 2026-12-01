@@ -204,6 +204,13 @@
       "when": 1796115645113,
       "tag": "0028_servis-talep-akisi",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796122456390,
+      "tag": "0029_bayi-e-postasi-kaldirildi",
+      "breakpoints": true
     }
   ]
 }

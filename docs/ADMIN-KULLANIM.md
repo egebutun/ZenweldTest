@@ -1718,11 +1718,6 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
 - **Bayi Adı** (zorunlu), **Şehir** (zorunlu), **İlçe**, **Adres**. Ad ve
   şehrin başındaki/sonundaki boşluklar atılır.
 - **Telefon**, **WhatsApp.**
-- **E-posta:** "Sitede gösterilmez. Servis talebi e-postaları bu adrese
-  değil, Teknik Servis › Servis Hesapları'ndaki hesapların adreslerine
-  gider." İsteğe bağlı; bugün kullanılmıyor (KARARLAR K-60, K-134); yanlış
-  adres kaydedilmez: "E-posta adresi geçersiz görünüyor." Küçük harfle
-  saklanır.
 - **Vergi Kimlik No (VKN):** "Sitede gösterilmez. Seri numarası
   kayıtlarındaki alıcı bu numarayla bayiyle eşleşir. 10 hane (şahıs
   firmasında 11)." İsteğe bağlı; 10 ya da 11 rakam olmayan numara

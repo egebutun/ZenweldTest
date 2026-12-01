@@ -285,7 +285,6 @@ export async function readDealers(db: ReadDb): Promise<Dealer[]> {
     address: d.address,
     phone: d.phone,
     whatsapp: opt(d.whatsapp),
-    email: opt(d.email),
     lat: d.lat,
     lng: d.lng,
     badges: d.badges as Dealer["badges"],
