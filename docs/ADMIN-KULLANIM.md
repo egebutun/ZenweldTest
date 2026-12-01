@@ -1956,7 +1956,8 @@ listeler](#2-ortak-davranışlar)). Kurallar:
   - Neden: Kurulum, Bakım, Onarım, Kullanım/Bakım Eğitimi (birden çok
     olabilir).
   - Durum / Servis: Talep alındı, Servise atandı, Servis üstlendi,
-    İnceleniyor, İşlemde, Tamamlandı, İptal; altında servis noktasının adı;
+    İnceleniyor, Ücret onayı bekleniyor, İşlemde, Tamamlandı, İptal;
+    altında servis noktasının adı;
     24 saattir yanıtsızsa "24 saattir yanıtsız".
 - Satıra tıklayınca açılır:
   - **Müşteri şikayeti**; Seri numarası, **Garanti** (Garantili, Garanti:
@@ -1977,6 +1978,14 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     hakedişi; garanti kararı verildiyse "Müşteriden alınacak (KDV dahil)"
     ve "Zenweld'in servise ödeyeceği (hakediş)", verilmediyse "Garanti
     kararı verilmedi; …" ([IS-KURALLARI.md › 32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar)).
+  - **Ücret onayı** (salt okunur; 5.2, K-153): müşteriye onaya gönderilen
+    listeler, eskiden yeniye: "<n>. liste · <an> · <gönderen>", karar
+    (Onay bekliyor / Onaylandı / Reddedildi), satırlar (Parça, İşçilik,
+    Kurulum, Yol: ad × adet, müşteri tutarı), toplam ve kararı kimin, ne
+    zaman, nasıl verdiği (Müşteri sitede / Müşteri adına: telefonla | yüz
+    yüze). Boşsa "Müşteriye onaya gönderilmiş liste yok." Değişiklik
+    kaydında "Ücreti onaya gönderdi", "Ücret onaylandı", "Ücret
+    reddedildi", "Onarmadan kapattı".
   - **İş kaydı** (salt okunur; K-153): teknisyen, tespit, işçilik süresi,
     garanti kararı (Garantili / Garanti dışı / Verilmedi) ve adımların
     süresi (talepten üstlenmeye, üstlenmeden bitişe, toplam). İş kaydını
@@ -1992,7 +2001,9 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     **Durumu değiştir** (aynı durum seçiliyken kapalı). Servisi olmayan
     talep Servise atandı, Servis üstlendi, İnceleniyor ya da İşlemde
     yapılamaz: "Önce talebi bir servis noktasına atayın." Talep alındı
-    atamayı kaldırır.
+    atamayı kaldırır. "Ücret onayı bekleniyor" listede yoktur (yalnızca
+    servisin onaya göndermesiyle olur); yönetici garanti dışı işi onaysız
+    da Tamamlandı yapabilir (müdahale; K-154).
   - **İç not** ("İç not (yalnızca panelde görünür)") ve **İç notu
     kaydet**. Servisler ve müşteri iç notu görmez.
   - İşlemden sonra sonucu yazar ("İç not kaydedildi.", "Durum: <durum>.").

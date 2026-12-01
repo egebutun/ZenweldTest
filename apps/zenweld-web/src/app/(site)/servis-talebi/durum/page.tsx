@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useAuth } from "@zenweld/auth";
-import type { MemberServiceRequest } from "@zenweld/data";
-import { findServiceRequestStatus, useDatabase } from "@zenweld/store";
+import type { ApprovalDecision, MemberServiceRequest } from "@zenweld/data";
+import { decideServiceApprovalAsCustomer, findServiceRequestStatus, useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input } from "@zenweld/ui";
 import { PageHero } from "@/components/common/PageShell";
 import { CustomerRequestCard } from "@/components/service/CustomerRequest";
@@ -16,7 +16,8 @@ import { useT } from "@/lib/i18n-client";
  * Uye olmayan musteri talebini talep numarasi ve talepte yazdigi
  * telefonlardan birinin son 4 hanesiyle sorgular. Veritabani modunda sorgu
  * sunucuya gider; ayni adresten 15 dakikada 10 yanlis denemeden sonra
- * sorgu 15 dakika kapanir.
+ * sorgu 15 dakika kapanir. Garanti disi iste ucret onayi burada da verilir
+ * (talep no ve ayni son 4 haneyle; 5.2, K-153).
  */
 export default function ServiceStatusPage() {
   const t = useT();
@@ -43,6 +44,21 @@ export default function ServiceStatusPage() {
     else setError(answer.error);
   };
 
+  // Ucret onayi: sorguda kullanilan talep no ve son 4 haneyle.
+  const decide = async (approvalId: string, decision: ApprovalDecision): Promise<{ ok: true } | { ok: false; error: string }> => {
+    if (!result) return { ok: false, error: t.service.statusNotFound };
+    if (api === null) {
+      const next = decideServiceApprovalAsCustomer({ code: result.code, last4 }, result.code, approvalId, decision);
+      if (typeof next === "string") return { ok: false, error: next };
+      setResult(next);
+      return { ok: true };
+    }
+    const answer = await accountRequest<{ request: MemberServiceRequest }>("/api/formlar", "servis-onay", { code: result.code, last4: last4.trim(), approvalId, decision });
+    if (!answer.ok) return answer;
+    setResult(answer.request);
+    return { ok: true };
+  };
+
   return (
     <>
       <PageHero title={t.service.statusTitle} />
@@ -64,7 +80,7 @@ export default function ServiceStatusPage() {
         )}
         {result && (
           <div className="mt-6">
-            <CustomerRequestCard request={result} categoryName={db.categories.find((c) => c.slug === result.categorySlug)?.name} />
+            <CustomerRequestCard request={result} categoryName={db.categories.find((c) => c.slug === result.categorySlug)?.name} onDecide={decide} />
           </div>
         )}
       </div>

@@ -3,6 +3,7 @@ import {
   createQuote,
   createReview,
   createServiceRequest,
+  decideServiceApprovalAsCustomer,
   findServiceRequestStatus,
   findWarranty,
   memberQuotes,
@@ -36,6 +37,9 @@ import { statusQueryBlocked, statusQueryFailed } from "@/lib/server/attempts";
  *   POST /api/formlar/garanti-fatura  Fatura Kontrol'un istedigi yeni fatura (garanti
  *                              sorgulama; seri no + kayittaki e-posta; KARARLAR K-142)
  *   POST /api/formlar/yorum    urun yorumu (panel onayi bekler)
+ *   POST /api/formlar/servis-onay  ucret onayi: musteri garanti disi isin listesini onaylar ya da reddeder
+ *                              {code, approvalId, decision: approved | rejected, last4?} (uye kendi talebinde;
+ *                              uye olmayan talep no + telefonun son 4 hanesiyle; yanlis deneme sinirli; 5.2, K-153)
  *   GET  /api/formlar/garanti?seri=...  garanti sorgulama (herkes)
  *   GET  /api/formlar/seri?no=...       garanti ve servis formu: seri numarasinin satis kaydi (herkes;
  *                                       dogrudan satis mi, model; alici bilgisi yok) ve garanti durumu
@@ -115,6 +119,7 @@ const TYPES = { teklif: "teklif", servis: "servis", garanti: "garanti", "garanti
 
 export async function POST(request: NextRequest, context: Context) {
   const { tur } = await context.params;
+  if (tur === "servis-onay") return serviceApproval(request);
   if (!usesDatabase() || !Object.hasOwn(TYPES, tur)) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
   const type = TYPES[tur as keyof typeof TYPES];
@@ -182,4 +187,24 @@ export async function POST(request: NextRequest, context: Context) {
       return json({ ok: true });
     }
   }
+}
+
+/**
+ * Ucret onayi (5.2; K-153): musterinin karari. Uye kendi talebinde karar
+ * verir; digerinde talep no ve telefonun son 4 hanesi gerekir (durum
+ * sorgusunun yanlis deneme siniri burada da gecerli).
+ */
+async function serviceApproval(request: NextRequest) {
+  if (!usesDatabase()) return notFound();
+  if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
+  const ip = clientInfo(request).ip ?? "?";
+  if (statusQueryBlocked(ip)) return json({ ok: false, error: tr.service.statusTooMany }, 429);
+  const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  const member = await siteMember(request);
+  const result = await database().transaction((tx) => decideServiceApprovalAsCustomer(tx, member?.id ?? null, body, new Date(), ip));
+  if (!result.ok) {
+    if (result.status === 404) statusQueryFailed(ip);
+    return failure(result);
+  }
+  return json({ ok: true, request: result.request });
 }

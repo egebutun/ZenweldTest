@@ -6,8 +6,15 @@ import {
   applyAdminServiceAction,
   applyServiceAction,
   autoAssign,
+  applyApprovalDecision,
+  applyCloseUnrepaired,
+  applySendApproval,
   chargeLine,
   chargeLineError,
+  closeUnrepairedError,
+  completionError,
+  customerDecision,
+  decideApprovalError,
   isPartChangeReason,
   matchesStatusQuery,
   memberServiceRequest,
@@ -17,6 +24,7 @@ import {
   removeLineError,
   pointFields,
   serviceActionError,
+  sendApprovalError,
   serialWarranty,
   servicePoints,
   turkeyDateKey,
@@ -24,6 +32,7 @@ import {
   workDraftError,
   workRecord,
   type AdminServiceAction,
+  type ApprovalDecision,
   type ChargeInput,
   type MemberServiceRequest,
   type PartInput,
@@ -99,7 +108,8 @@ function replace(next: ServiceRequest): boolean {
 export function runServiceAction(id: string, action: ServiceAction, by: ServiceActor, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
   const current = db.serviceRequests.find((r) => r.id === id);
   if (!current) return "Talep bulunamadı.";
-  const problem = serviceActionError(current, action, by);
+  // Garanti disi is onaylanmadan tamamlanmaz (5.2; K-153).
+  const problem = serviceActionError(current, action, by) ?? (action.type === "status" && action.status === "done" ? completionError(current) : null);
   if (problem) return problem;
   const next = applyServiceAction(current, action, by, servicePointsOf(db), new Date());
   return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
@@ -161,6 +171,67 @@ export function removeServiceChargeLine(id: string, lineId: string, by: ServiceA
   const charges = (current.charges ?? []).filter((l) => l.id !== lineId);
   const next = { ...current, charges: charges.length ? charges : undefined, updatedAt: nowIso() };
   return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/* ------------------------------ Ucret onayi (5.2; K-153) ------------------------------ */
+
+/** Servis garanti disi isin listesini musteriye onaya gonderir. */
+export function sendServiceApproval(id: string, by: ServiceActor, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const problem = sendApprovalError(current, by.point);
+  if (problem) return problem;
+  const next = applySendApproval(current, by, new Date(), uid("sap"));
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/** Servis musteri adina (telefonla ya da yuz yuze) onay ya da ret isler. */
+export function decideServiceApprovalForCustomer(
+  id: string,
+  approvalId: string,
+  decision: ApprovalDecision,
+  channel: "phone" | "in-person",
+  by: ServiceActor,
+  db: ZenweldDatabase = getSnapshot(),
+): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const problem = decideApprovalError(current, approvalId, decision, { point: by.point, channel });
+  if (problem) return problem;
+  const next = applyApprovalDecision(current, decision, { actor: by.actor, channel, point: by.point }, new Date());
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/** Ucreti reddedilen isi servis onarmadan kapatir ("İptal", neden kendiliginden). */
+export function closeServiceUnrepaired(id: string, by: ServiceActor, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const problem = closeUnrepairedError(current, by.point);
+  if (problem) return problem;
+  const next = applyCloseUnrepaired(current, by, new Date());
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/**
+ * Musterinin karari (sitede): uye kendi talebinde (userId) ya da uye
+ * olmayan talep no ve telefonunun son 4 hanesiyle. Sonuc: musterinin
+ * gordugu guncel talep ya da hata metni.
+ */
+export function decideServiceApprovalAsCustomer(
+  who: { userId: string } | { code: string; last4: string },
+  requestCode: string,
+  approvalId: string,
+  decision: unknown,
+  db: ZenweldDatabase = getSnapshot(),
+): MemberServiceRequest | string {
+  const current = db.serviceRequests.find((r) =>
+    "userId" in who ? r.code === requestCode && r.userId === who.userId : matchesStatusQuery(r, who.code, who.last4),
+  );
+  if (!current) return "Talep bulunamadı.";
+  const problem = decideApprovalError(current, approvalId, decision, { customer: true });
+  if (problem) return problem;
+  const next = customerDecision(current, decision as ApprovalDecision, new Date());
+  return replace(next) ? memberServiceRequest(next, servicePointsOf(db)) : "Kaydedilemedi: tarayıcının deposu dolu.";
 }
 
 /** Yoneticinin islemi (atama, durum). actor: "Yönetici · Ad". */

@@ -10,8 +10,10 @@ import {
   SERVICE_REASONS,
   SERVICE_STATUS_LABELS,
   SERVICE_WORK_STATUSES,
+  isTaken,
   isUnanswered,
   isWorking,
+  latestApproval,
   normalizeSerial,
   pointOf,
   seesContact,
@@ -19,6 +21,7 @@ import {
   serviceActor,
   serviceView,
   visibleToService,
+  type ApprovalDecision,
   type ChargeInput,
   type PartInput,
   type ServiceAction,
@@ -31,17 +34,21 @@ import {
 import {
   addServiceChargeLine,
   addServicePartLine,
+  closeServiceUnrepaired,
   createServiceRequest,
+  decideServiceApprovalForCustomer,
   removeServiceChargeLine,
   removeServicePartLine,
   runServiceAction,
   saveServiceWorkRecord,
+  sendServiceApproval,
   servicePointsOf,
   useDatabase,
 } from "@zenweld/store";
 import { formatDateTime, localDateKey } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { openStoredFile } from "@/lib/stored-file";
+import { ApprovalHistory } from "./ApprovalHistory";
 import { ChargeList, CostSummary } from "./ChargeList";
 import { CostList } from "./CostList";
 import { ServiceHistory, ServiceStatusBadge, WarrantyState } from "./RequestParts";
@@ -122,7 +129,11 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
   };
 
   // Maliyet listesi (K-140) ve is kaydi (5.1; K-153).
-  const partCall = async (action: "parca" | "parca-sil" | "is-kaydi" | "ucret" | "ucret-sil", body: Record<string, unknown>, local: () => ServiceRequest | string): Promise<Answer> => {
+  const partCall = async (
+    action: "parca" | "parca-sil" | "is-kaydi" | "ucret" | "ucret-sil" | "onaya-gonder" | "musteri-karari" | "onarmadan-kapat",
+    body: Record<string, unknown>,
+    local: () => ServiceRequest | string,
+  ): Promise<Answer> => {
     if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
     if (!SERVER_DATA) {
       const result = local();
@@ -141,6 +152,11 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
     partCall("is-kaydi", { id, ...input }, () => saveServiceWorkRecord(id, input, { point: point!, actor }, technicians));
   const addCharge = (id: string, input: ChargeInput) => partCall("ucret", { id, ...input }, () => addServiceChargeLine(id, input, { point: point!, actor }));
   const removeCharge = (id: string, lineId: string) => partCall("ucret-sil", { id, lineId }, () => removeServiceChargeLine(id, lineId, { point: point!, actor }));
+  // Ucret onayi (5.2; K-153).
+  const sendApproval = (id: string) => partCall("onaya-gonder", { id }, () => sendServiceApproval(id, { point: point!, actor }));
+  const decideForCustomer = (id: string, approvalId: string, decision: ApprovalDecision, channel: "phone" | "in-person") =>
+    partCall("musteri-karari", { id, approvalId, decision, channel }, () => decideServiceApprovalForCustomer(id, approvalId, decision, channel, { point: point!, actor }));
+  const closeUnrepaired = (id: string) => partCall("onarmadan-kapat", { id }, () => closeServiceUnrepaired(id, { point: point!, actor }));
 
   return {
     account,
@@ -159,6 +175,9 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
     saveWork,
     addCharge,
     removeCharge,
+    sendApproval,
+    decideForCustomer,
+    closeUnrepaired,
     busy: sending || refreshing,
   };
 }
@@ -175,7 +194,7 @@ export function ServiceRequestList({ points: serverPoints }: { points?: ServiceP
   const mine = desk.requests.filter((r) => pointOf(r) === desk.point);
   const groups: Record<Tab, ServiceRequest[]> = {
     new: mine.filter((r) => r.status === "assigned"),
-    open: mine.filter(isWorking),
+    open: mine.filter(isTaken),
     closed: mine.filter((r) => r.status === "done" || r.status === "cancelled"),
     all: desk.requests,
   };
@@ -263,6 +282,15 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
     setDone(label);
     setNote("");
   };
+  // Ucret onayi: onaya gonderme, musteri adina karar, onarmadan kapatma (5.2; K-153).
+  const latest = latestApproval(r);
+  const approvalStep = async (label: string, call: () => Promise<{ ok: true } | { ok: false; error: string }>) => {
+    setError(null);
+    setDone(null);
+    const answer = await call();
+    if (!answer.ok) return setError(answer.error);
+    setDone(label);
+  };
   const fact = (label: string, value: React.ReactNode) => (
     <div className="grid grid-cols-[140px_1fr] gap-3 py-1.5">
       <dt className="text-sv-steel">{label}</dt>
@@ -314,7 +342,7 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
         </ServicePanel>
       </div>
 
-      {mine && (r.status === "assigned" || isWorking(r)) && (
+      {mine && (r.status === "assigned" || isTaken(r)) && (
         <ServicePanel title="İşlem">
           <div className="space-y-3">
             <label htmlFor="servis-notu" className="block text-sm font-semibold">
@@ -349,12 +377,36 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
                   Merkez servise devret
                 </ServiceButton>
               )}
-              {isWorking(r) && (
+              {isTaken(r) && (
                 <ServiceButton variant="quiet" disabled={desk.busy} onClick={() => void run("Talep iptal edildi.", { type: "cancel", note })}>
                   İptal et
                 </ServiceButton>
               )}
             </div>
+            {isWorking(r) && r.work?.coverage === "paid" && (
+              <div className="flex flex-wrap items-center gap-3 rounded-md border border-sv-line bg-sv-sheet/60 p-3" data-onaya-gonder>
+                <p className="text-sm">
+                  Garanti dışı iş: onarım müşterinin onayından sonra yapılır; iş, onaylanan liste değişmeden tamamlanır.
+                  {latest?.decision === "approved" && " Son liste onaylandı."}
+                  {latest?.decision === "rejected" && " Müşteri son listeyi reddetti."}
+                </p>
+                <ServiceButton disabled={desk.busy} onClick={() => void approvalStep("Liste müşteriye onaya gönderildi.", () => desk.sendApproval(r.id))}>
+                  Müşteriye onaya gönder
+                </ServiceButton>
+                {latest?.decision === "rejected" && (
+                  <ServiceButton
+                    variant="quiet"
+                    disabled={desk.busy}
+                    onClick={() => {
+                      if (window.confirm("İş onarılmadan kapatılsın mı? Talep “İptal” olur; müşteri nedeni görür.")) void approvalStep("İş onarılmadan kapatıldı.", () => desk.closeUnrepaired(r.id));
+                    }}
+                  >
+                    Onarmadan kapat
+                  </ServiceButton>
+                )}
+              </div>
+            )}
+            {r.status === "price-pending" && latest && <CustomerDecisionForm busy={desk.busy} onDecide={(decision, channel) => approvalStep(decision === "approved" ? "Müşterinin onayı işlendi." : "Müşterinin reddi işlendi.", () => desk.decideForCustomer(r.id, latest.id, decision, channel))} />}
             {error && <ServiceNotice tone="danger">{error}</ServiceNotice>}
             {done && <ServiceNotice tone="success">{done}</ServiceNotice>}
           </div>
@@ -398,9 +450,39 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
         </div>
       </ServicePanel>
 
+      <ServicePanel title="Ücret onayı">
+        <ApprovalHistory approvals={r.approvals} />
+      </ServicePanel>
+
       <ServicePanel title="Değişiklik kaydı">
         <ServiceHistory events={r.events} points={desk.points} />
       </ServicePanel>
+    </div>
+  );
+}
+
+/** Liste musterinin onayindayken servis musteri adina karari isler (telefonla ya da yuz yuze). */
+function CustomerDecisionForm({ busy, onDecide }: { busy: boolean; onDecide: (decision: ApprovalDecision, channel: "phone" | "in-person") => Promise<void> }) {
+  const [channel, setChannel] = useState<"phone" | "in-person" | "">("");
+  return (
+    <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 p-3" data-musteri-adina>
+      <p className="text-sm">Liste müşterinin onayını bekliyor; bu sırada değiştirilemez. Müşteri kararını size bildirdiyse buradan işleyin.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="text-sm font-semibold">
+          Nasıl bildirdi
+          <select value={channel} onChange={(e) => setChannel(e.target.value as "phone" | "in-person" | "")} className="ml-2 h-10 rounded-md border border-sv-line bg-white px-2">
+            <option value="">Seçin</option>
+            <option value="phone">Telefonla</option>
+            <option value="in-person">Yüz yüze</option>
+          </select>
+        </label>
+        <ServiceButton disabled={busy} onClick={() => void onDecide("approved", channel as "phone")}>
+          Müşteri onayladı
+        </ServiceButton>
+        <ServiceButton variant="quiet" disabled={busy} onClick={() => void onDecide("rejected", channel as "phone")}>
+          Müşteri reddetti
+        </ServiceButton>
+      </div>
     </div>
   );
 }

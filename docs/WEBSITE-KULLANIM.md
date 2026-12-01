@@ -1464,10 +1464,25 @@ aşama).
   Seri Numarası, Servis Talep Nedeni, Konum (ilçe / il), şikayet ve
   açılır **Durum geçmişi** (tarih-saat ve durum).
 - **Durumlar:** Talep alındı, Servise atandı, Servis üstlendi, İnceleniyor,
-  İşlemde, Tamamlandı, İptal (panelle aynı yazı).
+  Ücret onayı bekleniyor, İşlemde, Tamamlandı, İptal (panelle aynı yazı).
 - **Servisiniz:** Servis talebi üstlendikten sonra (Servis üstlendi,
-  İnceleniyor, İşlemde, Tamamlandı) servisin adı, adresi ve telefonu
-  görünür; öncesinde görünmez.
+  İnceleniyor, Ücret onayı bekleniyor, İşlemde, Tamamlandı) servisin adı,
+  adresi ve telefonu görünür; öncesinde görünmez.
+- **Ücret onayı** (garanti dışı iş; 5.2, K-153): servis listeyi onaya
+  gönderince kartta "Ücret onayı" kutusu çıkar: "Servis, makinenizin
+  garanti dışı onarımı için aşağıdaki ücreti onayınıza sundu. Onarım
+  onayınızdan sonra yapılır; reddederseniz sizden ücret alınmaz."; satırlar
+  (Parça / İşçilik / Kurulum / Yol: ad × adet ya da km, tutar) ve "Toplam
+  (KDV dahil)". **Ücreti onaylıyorum** → "Ücreti onayladınız", durum
+  İşlemde. **Reddediyorum** önce sorar ("Ücreti reddederseniz makineniz
+  onarılmadan iade edilebilir. Reddetmek istiyor musunuz?") → "Ücreti
+  reddettiniz", durum İnceleniyor. Servis kararı müşteri adına işlediyse
+  "Kararınızı servis sizin adınıza işledi (telefonla | yüz yüze)." yazar.
+  Kutu son gönderilen listeyi gösterir; servis hizmet bedelini (hakediş)
+  göstermez.
+- **Kapanış nedeni:** servis ücreti reddedilen işi onarmadan kapattıysa
+  "Kapanış nedeni: Müşteri ücreti reddetti; makine onarılmadan iade
+  edildi."
 - Durum geçmişinde ret ve yeniden atama tek "Servise atandı" satırıdır;
   servisin adı ve notları, iç not görünmez.
 - **Boşsa:** "Henüz servis talebiniz yok." ve **Servis Talebi Oluştur**.
@@ -1741,7 +1756,8 @@ motorlarına kapalıdır, site haritasında yoktur.
   **Telefonun son 4 hanesi** (Telefon ya da Yetkili Kişi GSM; yalnızca
   rakam), **Sorgula**.
 - Eşleşirse talebin kartı çıkar (Hesabım › Servis Taleplerim'deki kartla
-  aynı).
+  aynı). Ücret onayı bekliyorsa müşteri burada da onaylar ya da reddeder
+  (sorgudaki talep no ve son 4 haneyle).
 - Eşleşmezse "Talep numarası ve telefon eşleşmedi." Veritabanı modunda aynı
   adresten 15 dakikada 10 yanlış denemeden sonra "Çok fazla deneme
   yapıldı. 15 dakika sonra tekrar deneyin."

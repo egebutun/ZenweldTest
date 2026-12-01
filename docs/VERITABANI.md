@@ -1040,7 +1040,7 @@ eklenir.
 |---|---|---|---|
 | `id` | text | anahtar | |
 | `code` | text | zorunlu; benzersiz | `SRV-<yıl>-<4 hane>` |
-| `status` | text | zorunlu; varsayılan `received`; `received` (Talep alındı), `assigned` (Servise atandı), `accepted` (Servis üstlendi), `inspecting` (İnceleniyor), `in-progress` (İşlemde), `done` (Tamamlandı), `cancelled` (İptal) | K-134. Eski durumlar `0028` betiğiyle çevrildi: servisi seçilmiş `new` → `assigned`, seçilmemiş `new` → `received`, `assigned` (Yetkili servis atandı) → `accepted`. Daha eski `in_progress` kayıtları `0016` betiğiyle `assigned` olmuştu |
+| `status` | text | zorunlu; varsayılan `received`; `received` (Talep alındı), `assigned` (Servise atandı), `accepted` (Servis üstlendi), `inspecting` (İnceleniyor), `price-pending` (Ücret onayı bekleniyor; 5.2), `in-progress` (İşlemde), `done` (Tamamlandı), `cancelled` (İptal) | K-134, K-153. Eski durumlar `0028` betiğiyle çevrildi: servisi seçilmiş `new` → `assigned`, seçilmemiş `new` → `received`, `assigned` (Yetkili servis atandı) → `accepted`. Daha eski `in_progress` kayıtları `0016` betiğiyle `assigned` olmuştu |
 | `category_id` | text | → `categories` (boşalır) | Makine türü; tarayıcıdaki veride `categorySlug` |
 | `product_id` | text | → `products` (boşalır) | Model |
 | `product_name` | text | zorunlu | Kopya |
@@ -1076,7 +1076,7 @@ değişimlerini görür.
 | `request_id` | text | zorunlu; → `service_requests` (talep silinince silinir) | Dizin: (`request_id`, `at`, `id`) |
 | `at` | timestamptz | zorunlu | |
 | `actor` | text | zorunlu | "Müşteri", "Sistem" (kendiliğinden atama), "Yönetici · <ad>", "<servis noktası> · <yetkili kişi>" |
-| `action` | text | zorunlu; `created`, `assigned`, `accepted`, `rejected`, `status`, `transferred`, `cancelled` | Kayıt açıldı, atandı, üstlendi, reddetti, durum değişti, merkez servise devretti, iptal etti |
+| `action` | text | zorunlu; `created`, `assigned`, `accepted`, `rejected`, `status`, `transferred`, `cancelled`, `price-sent`, `price-approved`, `price-rejected`, `closed-unrepaired` | Kayıt açıldı, atandı, üstlendi, reddetti, durum değişti, merkez servise devretti, iptal etti; ücreti onaya gönderdi, ücret onaylandı, ücret reddedildi, onarmadan kapattı (5.2; K-153) |
 | `status` | text | zorunlu; talebin durumlarından biri | Değişiklikten sonraki durum |
 | `point` | text | | İlgili servis noktası: bayinin kimliği ya da `merkez` |
 | `note` | text | | Ret, iptal, devir ya da yöneticinin durum nedeni (en çok 500 karakter); müşteriye gösterilmez |
@@ -1316,6 +1316,29 @@ silinir, değiştirilmez. Geçiş betiği `0033_is-kaydi.sql`.
 | `actor` | text | zorunlu | "<servis noktası> · <yetkili kişi>" |
 
 Tarayıcıdaki veride (demo) talebin `charges` alanında durur.
+
+### `service_request_approvals` — ücret onayları (yeni)
+
+Garanti dışı işte müşteriye onaya gönderilen maliyet listeleri (5.2;
+K-153; kurallar [IS-KURALLARI.md › 32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar)).
+Satırlar gönderildiği anki listenin kopyasıdır; karar verilince değişmez.
+Reddedilen liste de kalır. Geçiş betiği `0034_ucret-onayi.sql`.
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | |
+| `request_id` | text | zorunlu; → `service_requests` (talep silinince silinir); dizinli (`request_id`, `sent_at`) | |
+| `sent_at` | timestamptz | zorunlu | |
+| `sent_by` | text | zorunlu | "<servis noktası> · <yetkili kişi>" |
+| `lines` | jsonb | zorunlu | `[{ref, kind, name, quantity, amount}]`: maliyet listesindeki satırın kimliği, türü (`part`, `operation`, `installation`, `travel`), adı, adedi (yolda km) ve müşteri tutarı. Hakediş yok |
+| `total` | numeric(12,2) | zorunlu; ≥ 0 | Müşteriden alınacak toplam (TL, KDV dahil) |
+| `decision` | text | `approved`, `rejected` ya da boş | Boşsa karar bekleniyor |
+| `decided_at` | timestamptz | | |
+| `decided_by` | text | | "Müşteri" ya da müşteri adına işleyen servis |
+| `channel` | text | `site`, `phone`, `in-person` | Müşteri sitede; servis müşteri adına telefonla ya da yüz yüze |
+
+Tablo kuralı: karar, an, kim ve kanal ya dördü birden dolu ya da hiçbiri.
+Tarayıcıdaki veride (demo) talebin `approvals` alanında durur.
 
 ### Servis fiyat listeleri: `service_operations`, `installation_prices`, `service_rates` (yeni)
 
@@ -1898,13 +1921,13 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Teklif | `quotes`, `quote_items` | 2 |
 | Sipariş, kargo ve iade | `orders`, `order_items`, `order_status_history`, `payment_transactions`, `shipments`, `return_requests`, `return_request_items` | 7 |
 | Kuponlar | `coupons`, `coupon_targets`, `coupon_customers`, `coupon_redemptions` | 4 |
-| Servis, garanti, yorum | `service_requests`, `service_request_events`, `service_request_parts`, `service_request_charges`, `warranties`, `reviews` | 6 |
+| Servis, garanti, yorum | `service_requests`, `service_request_events`, `service_request_parts`, `service_request_charges`, `service_request_approvals`, `warranties`, `reviews` | 7 |
 | Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens`, `machine_serials`, `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts`, `service_operations`, `installation_prices`, `service_rates` | 12 |
 | İçerik | `blog_posts`, `news`, `events`, `faqs`, `videos`, `sales_reps`, `legal_pages`, `about_page`, `page_seo`, `document_pages`, `documents` | 11 |
 | Ayarlar, ödeme ve kargo | `settings`, `payment_pos`, `bank_accounts`, `carriers` | 4 |
 | Formlar | `dealer_applications`, `support_messages` | 2 |
 | Sistem | `email_settings`, `email_log`, `mailbox_state`, `record_counters`, `audit_log` | 5 |
-| **Toplam** | | **81** |
+| **Toplam** | | **82** |
 
 ---
 

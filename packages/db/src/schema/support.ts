@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { bigint, boolean, check, date, index, integer, jsonb, numeric, pgTable, smallint, text, uniqueIndex } from "drizzle-orm/pg-core";
-import type { ReviewMedia } from "@zenweld/data";
+import type { ReviewMedia, ServiceApprovalLine } from "@zenweld/data";
 import { oneOf, subsetOf, timestamps, tstz } from "./columns";
 import { categories, products } from "./catalog";
 import { dealers } from "./network";
@@ -57,7 +57,7 @@ export const serviceRequests = pgTable(
     index("service_requests_user").on(t.userId),
     index("service_requests_dealer").on(t.serviceDealerId),
     index("service_requests_serial").on(sql`upper(${t.serialNumber})`),
-    check("service_requests_status", oneOf(t.status, ["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"])),
+    check("service_requests_status", oneOf(t.status, ["received", "assigned", "accepted", "inspecting", "price-pending", "in-progress", "done", "cancelled"])),
     check("service_requests_origin", oneOf(t.origin, ["site", "service"])),
     // Talep ya yetkili servise ya merkeze atanir; ikisine birden degil.
     check("service_requests_point", sql`NOT (${t.serviceCenter} AND ${t.serviceDealerId} IS NOT NULL)`),
@@ -90,8 +90,11 @@ export const serviceRequestEvents = pgTable(
   },
   (t) => [
     index("service_request_events_request").on(t.requestId, t.at, t.id),
-    check("service_request_events_action", oneOf(t.action, ["created", "assigned", "accepted", "rejected", "status", "transferred", "cancelled"])),
-    check("service_request_events_status", oneOf(t.status, ["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"])),
+    check(
+      "service_request_events_action",
+      oneOf(t.action, ["created", "assigned", "accepted", "rejected", "status", "transferred", "cancelled", "price-sent", "price-approved", "price-rejected", "closed-unrepaired"]),
+    ),
+    check("service_request_events_status", oneOf(t.status, ["received", "assigned", "accepted", "inspecting", "price-pending", "in-progress", "done", "cancelled"])),
   ],
 );
 
@@ -126,6 +129,45 @@ export const serviceRequestParts = pgTable(
       "service_request_parts_reason",
       oneOf(t.reason, ["uretim-hatasi", "asinma", "asiri-yuk", "sebeke", "hatali-kullanim", "darbe", "nem", "toz", "yetkisiz-mudahale", "baska-parca", "onleyici", "diger"]),
     ),
+  ],
+);
+
+/**
+ * Ucret onaylari (5.2; K-153): garanti disi iste musteriye onaya gonderilen
+ * liste. Satirlar gonderildigi anki listenin kopyasidir (musteri
+ * tutarlari; hakedis yok); karar verilince degismez. Reddedilen liste de
+ * kalir.
+ */
+export const serviceRequestApprovals = pgTable(
+  "service_request_approvals",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => serviceRequests.id, { onDelete: "cascade" }),
+    sentAt: tstz("sent_at").notNull(),
+    /** "<servis noktasi> · <yetkili kisi>" */
+    sentBy: text("sent_by").notNull(),
+    /** [{ref, kind, name, quantity, amount}] */
+    lines: jsonb("lines").$type<ServiceApprovalLine[]>().notNull(),
+    /** Musteriden alinacak toplam (TL, KDV dahil) */
+    total: numeric("total", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    decision: text("decision"),
+    decidedAt: tstz("decided_at"),
+    /** "Müşteri" ya da musteri adina isleyen servis */
+    decidedBy: text("decided_by"),
+    channel: text("channel"),
+  },
+  (t) => [
+    index("service_request_approvals_request").on(t.requestId, t.sentAt),
+    check("service_request_approvals_decision", oneOf(t.decision, ["approved", "rejected"])),
+    check("service_request_approvals_channel", oneOf(t.channel, ["site", "phone", "in-person"])),
+    // Karar ya tam (an, kim, kanal) ya da hic yok.
+    check(
+      "service_request_approvals_decided",
+      sql`(${t.decision} IS NULL) = (${t.decidedAt} IS NULL) AND (${t.decision} IS NULL) = (${t.decidedBy} IS NULL) AND (${t.decision} IS NULL) = (${t.channel} IS NULL)`,
+    ),
+    check("service_request_approvals_total", sql`${t.total} >= 0`),
   ],
 );
 

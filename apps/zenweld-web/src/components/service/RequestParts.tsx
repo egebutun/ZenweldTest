@@ -23,6 +23,7 @@ export const SERVICE_STATUS_TONE: Record<ServiceRequestStatus, "amber" | "grey" 
   assigned: "amber",
   accepted: "dark",
   inspecting: "grey",
+  "price-pending": "amber",
   "in-progress": "grey",
   done: "green",
   cancelled: "outline",
@@ -56,6 +57,10 @@ const ACTION_TEXT: Record<ServiceRequestEvent["action"], string> = {
   status: "Durum değişti",
   transferred: "Merkez servise devretti",
   cancelled: "İptal etti",
+  "price-sent": "Ücreti onaya gönderdi",
+  "price-approved": "Ücret onaylandı",
+  "price-rejected": "Ücret reddedildi",
+  "closed-unrepaired": "Onarmadan kapattı",
 };
 
 /** Degisiklik kaydi: kim, ne zaman, ne yapti (eskiden yeniye). */

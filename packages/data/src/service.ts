@@ -1,4 +1,4 @@
-import type { Dealer, ServiceAccount, ServiceReason, ServiceRequest, ServiceRequestStatus } from "./types";
+import type { ApprovalChannel, Dealer, ServiceAccount, ServiceApprovalLine, ServiceReason, ServiceRequest, ServiceRequestStatus } from "./types";
 
 /**
  * SERVIS TALEPLERI (KARARLAR K-134; docs/IS-KURALLARI.md › 9. Servis talebi)
@@ -133,7 +133,7 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
 
 /* ------------------------------ Durumlar ------------------------------ */
 
-export const SERVICE_STATUS_LIST: readonly ServiceRequestStatus[] = ["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"];
+export const SERVICE_STATUS_LIST: readonly ServiceRequestStatus[] = ["received", "assigned", "accepted", "inspecting", "price-pending", "in-progress", "done", "cancelled"];
 
 /** Panelde, servis panelinde ve musteride ayni yazilir. */
 export const SERVICE_STATUS_LABELS: Record<ServiceRequestStatus, string> = {
@@ -141,6 +141,7 @@ export const SERVICE_STATUS_LABELS: Record<ServiceRequestStatus, string> = {
   assigned: "Servise atandı",
   accepted: "Servis üstlendi",
   inspecting: "İnceleniyor",
+  "price-pending": "Ücret onayı bekleniyor",
   "in-progress": "İşlemde",
   done: "Tamamlandı",
   cancelled: "İptal",
@@ -343,10 +344,46 @@ export type MemberServiceRequest = Pick<
 > & {
   service?: CustomerServiceInfo;
   history: { at: string; status: ServiceRequestStatus }[];
+  /** Garanti disi iste son onaya gonderilen liste (5.2; K-153) */
+  approval?: CustomerApproval;
+  /** Talep onarilmadan kapandiysa nedeni */
+  closedReason?: string;
+};
+
+/** Musteriye giden ucret onayi: son liste (musteri tutarlari; hakedis yok), karari ve kimin isledigi. */
+export interface CustomerApproval {
+  id: string;
+  sentAt: string;
+  lines: Pick<ServiceApprovalLine, "kind" | "name" | "quantity" | "amount">[];
+  total: number;
+  decision?: "approved" | "rejected";
+  decidedAt?: string;
+  channel?: ApprovalChannel;
+  /** Musteri simdi karar verebilir mi */
+  pending: boolean;
+}
+
+export function customerApproval(r: Pick<ServiceRequest, "status" | "approvals">): CustomerApproval | undefined {
+  const latest = r.approvals?.at(-1);
+  if (!latest) return undefined;
+  return {
+    id: latest.id,
+    sentAt: latest.sentAt,
+    lines: latest.lines.map(({ kind, name, quantity, amount }) => ({ kind, name, quantity, amount })),
+    total: latest.total,
+    ...(latest.decision ? { decision: latest.decision, decidedAt: latest.decidedAt, channel: latest.channel } : {}),
+    pending: r.status === "price-pending" && !latest.decision,
+  };
+}
+
+/** Talep onarilmadan kapandiysa (ucret reddedildi; K-153) musteriye gorunen neden. */
+export const closedReason = (r: Pick<ServiceRequest, "status" | "events">): string | undefined => {
+  const last = r.events?.at(-1);
+  return r.status === "cancelled" && last?.action === "closed-unrepaired" ? last.note : undefined;
 };
 
 /** Servis bilgisi gorunen durumlar: servis ustlendikten sonra. */
-const SERVICE_VISIBLE: readonly ServiceRequestStatus[] = ["accepted", "inspecting", "in-progress", "done"];
+const SERVICE_VISIBLE: readonly ServiceRequestStatus[] = ["accepted", "inspecting", "price-pending", "in-progress", "done"];
 
 export function memberServiceRequest(r: ServiceRequest, points: ServicePoint[]): MemberServiceRequest {
   const point = SERVICE_VISIBLE.includes(r.status) ? points.find((p) => p.id === pointOf(r)) : undefined;
@@ -370,5 +407,7 @@ export function memberServiceRequest(r: ServiceRequest, points: ServicePoint[]):
     updatedAt: r.updatedAt,
     ...(point ? { service: { name: point.name, address: point.address, phone: point.phone, city: point.city, district: point.district } } : {}),
     history,
+    ...(customerApproval(r) ? { approval: customerApproval(r) } : {}),
+    ...(closedReason(r) ? { closedReason: closedReason(r) } : {}),
   };
 }

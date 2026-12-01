@@ -1,5 +1,5 @@
 import { pointOf } from "./service";
-import { isWorking, type ServiceWarrantyState } from "./service-flow";
+import { SERVICE_FLOW_ERRORS, isWorking, type ServiceWarrantyState } from "./service-flow";
 import { PART_CHANGE_REASON_LABELS, PART_REASON_WARRANTY, partsTotal } from "./spare-parts";
 import type {
   InstallationPrice,
@@ -68,6 +68,7 @@ type Workable = Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealer
 /** Is kaydini ve ucret satirlarini degistirebilir mi: talep bu noktaya atanmis ve ustlenilmis, bitmemis. */
 export function workAccessError(r: Workable, point: string | undefined): string | null {
   if (!point || pointOf(r) !== point) return SERVICE_WORK_ERRORS.notYours;
+  if (r.status === "price-pending") return SERVICE_FLOW_ERRORS.priceLocked;
   if (!isWorking(r)) return SERVICE_WORK_ERRORS.notWorking;
   return null;
 }

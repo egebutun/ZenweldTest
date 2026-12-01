@@ -1,0 +1,167 @@
+import { describe, expect, it } from "vitest";
+import {
+  SERVICE_APPROVAL_ERRORS,
+  SERVICE_FLOW_ERRORS,
+  UNREPAIRED_NOTE,
+  applyApprovalDecision,
+  applyCloseUnrepaired,
+  applySendApproval,
+  closeUnrepairedError,
+  closedReason,
+  completionError,
+  customerApproval,
+  customerDecision,
+  decideApprovalError,
+  memberServiceRequest,
+  partLineError,
+  sendApprovalError,
+  serviceActionError,
+  workAccessError,
+  type ServiceChargeLine,
+  type ServicePartLine,
+  type ServiceRequest,
+} from "@zenweld/data";
+
+/* docs/IS-KURALLARI.md › 32. Ucret onayi (teknik servis 5.2; KARARLAR K-153) */
+
+const at = new Date("2026-12-01T10:00:00.000Z");
+const later = new Date("2026-12-01T11:00:00.000Z");
+const part: ServicePartLine = { id: "p-line", code: "YP-0001", name: "Dijital panel", unitPrice: 1000, quantity: 2, reason: "asinma", at: at.toISOString(), actor: "S · U" };
+const charge: ServiceChargeLine = { id: "c-line", kind: "operation", operationId: "o1", name: "Arıza tespiti", customerUnit: 750, serviceUnit: 600, quantity: 1, at: at.toISOString(), actor: "S · U" };
+const by = { point: "d1", actor: "Konya Servis · Usta" };
+const request = (patch: Partial<ServiceRequest> = {}) =>
+  ({
+    id: "r1",
+    code: "SRV-2026-0001",
+    status: "in-progress",
+    serviceCenter: false,
+    serviceDealerId: "d1",
+    productId: "m1",
+    parts: [part],
+    charges: [charge],
+    work: { coverage: "paid" },
+    events: [],
+    reasons: ["onarim"],
+    createdAt: at.toISOString(),
+    updatedAt: at.toISOString(),
+    ...patch,
+  }) as ServiceRequest;
+
+describe("onaya gönderme", () => {
+  it("garanti dışı, üstlenilmiş işte; liste boş olamaz", () => {
+    expect(sendApprovalError(request(), "d1")).toBeNull();
+    expect(sendApprovalError(request(), "d2")).toBe(SERVICE_APPROVAL_ERRORS.notYours);
+    expect(sendApprovalError(request({ status: "done" }), "d1")).toBe(SERVICE_APPROVAL_ERRORS.notWorking);
+    expect(sendApprovalError(request({ work: { coverage: "warranty" } }), "d1")).toBe(SERVICE_APPROVAL_ERRORS.notPaid);
+    expect(sendApprovalError(request({ work: undefined }), "d1")).toBe(SERVICE_APPROVAL_ERRORS.notPaid);
+    expect(sendApprovalError(request({ parts: undefined, charges: undefined }), "d1")).toBe(SERVICE_APPROVAL_ERRORS.empty);
+  });
+
+  it("liste müşteri tutarlarıyla kopyalanır (hakediş yok); talep “Ücret onayı bekleniyor”; liste kilitlenir", () => {
+    const sent = applySendApproval(request(), by, at, "a1");
+    expect(sent.status).toBe("price-pending");
+    expect(sent.approvals).toEqual([
+      {
+        id: "a1",
+        sentAt: at.toISOString(),
+        sentBy: by.actor,
+        lines: [
+          { ref: "p-line", kind: "part", name: "Dijital panel", quantity: 2, amount: 2000 },
+          { ref: "c-line", kind: "operation", name: "Arıza tespiti", quantity: 1, amount: 750 },
+        ],
+        total: 2750,
+      },
+    ]);
+    expect(sent.events?.at(-1)).toMatchObject({ action: "price-sent", status: "price-pending", actor: by.actor, point: "d1" });
+    // Onay beklerken liste, is kaydi ve durum degismez; iptal edilebilir.
+    expect(workAccessError(sent, "d1")).toBe(SERVICE_FLOW_ERRORS.priceLocked);
+    expect(partLineError(sent, { id: "x", code: "Y", name: "Y", price: 1, productIds: ["m1"] }, { quantity: 1, reason: "asinma" }, "d1")).toBe(SERVICE_FLOW_ERRORS.priceLocked);
+    expect(serviceActionError(sent, { type: "status", status: "in-progress" }, by)).toBe(SERVICE_FLOW_ERRORS.priceLocked);
+    expect(serviceActionError(sent, { type: "cancel", note: "Müşteriye ulaşılamadı" }, by)).toBeNull();
+    expect(serviceActionError(sent, { type: "transfer", note: "x" }, by)).toBe(SERVICE_FLOW_ERRORS.notOpen);
+  });
+});
+
+describe("karar", () => {
+  const pending = applySendApproval(request(), by, at, "a1");
+
+  it("yalnızca bekleyen son listeye; servis müşteri adına kanalla", () => {
+    expect(decideApprovalError(pending, "a1", "approved", { customer: true })).toBeNull();
+    expect(decideApprovalError(pending, "eski", "approved", { customer: true })).toBe(SERVICE_APPROVAL_ERRORS.stale);
+    expect(decideApprovalError(pending, "a1", "belki", { customer: true })).toBe(SERVICE_APPROVAL_ERRORS.decision);
+    expect(decideApprovalError(request(), "a1", "approved", { customer: true })).toBe(SERVICE_APPROVAL_ERRORS.notPending);
+    expect(decideApprovalError(pending, "a1", "approved", { point: "d1", channel: "phone" })).toBeNull();
+    expect(decideApprovalError(pending, "a1", "approved", { point: "d1", channel: "site" })).toBe(SERVICE_APPROVAL_ERRORS.channel);
+    expect(decideApprovalError(pending, "a1", "approved", { point: "d2", channel: "phone" })).toBe(SERVICE_APPROVAL_ERRORS.notYours);
+  });
+
+  it("onay: “İşlemde”; ret: “İnceleniyor”; karar kaydedilir, ikinci karar verilmez", () => {
+    const approved = customerDecision(pending, "approved", later);
+    expect(approved.status).toBe("in-progress");
+    expect(approved.approvals?.[0]).toMatchObject({ decision: "approved", decidedAt: later.toISOString(), decidedBy: "Müşteri", channel: "site" });
+    expect(approved.events?.at(-1)).toMatchObject({ action: "price-approved", status: "in-progress", actor: "Müşteri" });
+    expect(decideApprovalError(approved, "a1", "rejected", { customer: true })).toBe(SERVICE_APPROVAL_ERRORS.notPending);
+
+    const rejected = applyApprovalDecision(pending, "rejected", { actor: by.actor, channel: "phone", point: "d1" }, later);
+    expect(rejected.status).toBe("inspecting");
+    expect(rejected.approvals?.[0]).toMatchObject({ decision: "rejected", decidedBy: by.actor, channel: "phone" });
+    expect(rejected.events?.at(-1)).toMatchObject({ action: "price-rejected", status: "inspecting", note: "Müşteri adına: telefonla" });
+  });
+
+  it("ret sonrası onarmadan kapatma: “İptal”, neden kendiliğinden; müşteri görür", () => {
+    expect(closeUnrepairedError(pending, "d1")).toBe(SERVICE_APPROVAL_ERRORS.closeNotRejected);
+    const rejected = customerDecision(pending, "rejected", later);
+    expect(closeUnrepairedError(rejected, "d1")).toBeNull();
+    expect(closeUnrepairedError(rejected, "d2")).toBe(SERVICE_APPROVAL_ERRORS.notYours);
+    const closed = applyCloseUnrepaired(rejected, by, later);
+    expect(closed.status).toBe("cancelled");
+    expect(closed.events?.at(-1)).toMatchObject({ action: "closed-unrepaired", note: UNREPAIRED_NOTE });
+    expect(closedReason(closed)).toBe(UNREPAIRED_NOTE);
+    // Servisin elle iptalinde not musteriye gosterilmez.
+    expect(closedReason({ status: "cancelled", events: [{ at: "", actor: "", action: "cancelled", status: "cancelled", note: "İç not" }] })).toBeUndefined();
+    // Reddedilen liste kayitta kalir; yeniden gonderilebilir.
+    expect(sendApprovalError(rejected, "d1")).toBeNull();
+    expect(applySendApproval(rejected, by, later, "a2").approvals?.map((a) => [a.id, a.decision])).toEqual([
+      ["a1", "rejected"],
+      ["a2", undefined],
+    ]);
+  });
+});
+
+describe("tamamlama (K-153)", () => {
+  it("garanti dışı iş: son liste onaylanmış ve onaydan sonra değişmemiş olmalı", () => {
+    expect(completionError(request())).toBe(SERVICE_APPROVAL_ERRORS.completeNotApproved);
+    const approved = customerDecision(applySendApproval(request(), by, at, "a1"), "approved", later);
+    expect(completionError(approved)).toBeNull();
+    expect(completionError({ ...approved, charges: [charge, { ...charge, id: "c2" }] })).toBe(SERVICE_APPROVAL_ERRORS.completeChanged);
+    expect(completionError({ ...approved, parts: [{ ...part, quantity: 3 }] })).toBe(SERVICE_APPROVAL_ERRORS.completeChanged);
+    const rejected = customerDecision(applySendApproval(request(), by, at, "a1"), "rejected", later);
+    expect(completionError(rejected)).toBe(SERVICE_APPROVAL_ERRORS.completeNotApproved);
+  });
+
+  it("listesi olan işte garanti kararı verilmeli; garantili ya da boş listeli iş onaysız tamamlanır", () => {
+    expect(completionError(request({ work: undefined }))).toBe(SERVICE_APPROVAL_ERRORS.completeNoCoverage);
+    expect(completionError(request({ work: { coverage: "warranty" } }))).toBeNull();
+    expect(completionError(request({ work: undefined, parts: undefined, charges: undefined }))).toBeNull();
+  });
+});
+
+describe("müşterinin gördüğü", () => {
+  it("son liste müşteri tutarlarıyla, bekliyorsa karar verebilir; hakediş ve gönderen yok", () => {
+    const pending = applySendApproval(request(), by, at, "a1");
+    expect(customerApproval(pending)).toEqual({
+      id: "a1",
+      sentAt: at.toISOString(),
+      lines: [
+        { kind: "part", name: "Dijital panel", quantity: 2, amount: 2000 },
+        { kind: "operation", name: "Arıza tespiti", quantity: 1, amount: 750 },
+      ],
+      total: 2750,
+      pending: true,
+    });
+    const view = memberServiceRequest(customerDecision(pending, "approved", later), []);
+    expect(view.approval).toMatchObject({ decision: "approved", channel: "site", pending: false });
+    expect(JSON.stringify(view)).not.toContain("600");
+    expect(memberServiceRequest(request(), []).approval).toBeUndefined();
+  });
+});

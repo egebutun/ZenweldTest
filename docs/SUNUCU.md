@@ -312,6 +312,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0031_servis-fiyat-listeleri.sql` | Servis fiyat listeleri (K-146, K-150): `service_operations` (işçilik, işlem başına), `installation_prices` (kurulum, modele göre), `service_rates` (km ücreti) |
 | `0032_sema-yukleme.sql` | Patlak şema yükleme (K-151): `schematics.image_url` boş olabilir (Excel'le açılan, görseli yüklenmemiş şema); `schematic_parts.x`, `y` boş olabilir (yeri işaretlenmemiş numara; ikisi birden); numara 1–999 |
 | `0033_is-kaydi.sql` | İş kaydı (5.1; K-153): `service_requests`'e `work_technician`, `work_finding`, `work_labor_minutes` (0–6000), `work_coverage` (`warranty`, `paid`); maliyet listesindeki ücretler `service_request_charges` (işçilik, kurulum, yol) |
+| `0034_ucret-onayi.sql` | Ücret onayı (5.2; K-153): yeni durum `price-pending` (`service_requests`, `service_request_events`), yeni olaylar (`price-sent`, `price-approved`, `price-rejected`, `closed-unrepaired`), onaya gönderilen listeler `service_request_approvals` |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -864,6 +865,8 @@ KARARLAR K-81; `src/forms.ts`.
     expiresAt } }` (`valid`, `checking`, `expired`, `invalid`, `none`)
     döner; alıcının adı ve VKN'si, garanti sahibinin bilgileri dönmez. Ürün
     sitede yayında değilse model dönmez.
+  - `POST /api/formlar/servis-onay`: müşterinin ücret onayı kararı (5.2;
+    K-153; ayrıntı aşağıda Teknik servis › Ücret onayı).
   - `GET /api/formlar/servis-durum?kod=…&tel=…`: üye olmayanın servis
     talebi durumu (`findServiceRequestStatus`; K-134): talep numarası ve
     talepteki telefonlardan birinin son 4 hanesi. Müşterinin gördüğü alanlar
@@ -1456,6 +1459,21 @@ K-132).
   Servis paneli verisi (`readServicePanel`) fiyat listelerini de okur.
   Garantili işte kapsam dışı nedenle parça eklenmez (`addServicePart`,
   400).
+- **Ücret onayı** (5.2; K-153, K-154; `src/service-approval.ts`):
+  `POST /api/teknik-servis/talep/onaya-gonder` (`sendServiceApproval`;
+  `{id}`), `POST /api/teknik-servis/talep/musteri-karari`
+  (`decideServiceApprovalForCustomer`; `{id, approvalId, decision, channel:
+  phone | in-person}`) ve `POST /api/teknik-servis/talep/onarmadan-kapat`
+  (`closeServiceUnrepaired`; `{id}`). Müşteri:
+  `POST /api/formlar/servis-onay` (`decideServiceApprovalAsCustomer`;
+  `{code, approvalId, decision, last4?}`): üye kendi talebinde (oturum),
+  diğerinde talep no ve telefonun son 4 hanesi; eşleşmezse 404 ve durum
+  sorgusunun yanlış deneme sayacı artar (15 dakikada 10, 429). Talep
+  kilitlenir; liste `service_request_approvals`'a, durum ve olay talebe,
+  işlem kaydına `service_request_approvals` (müşteride kişi "Müşteri")
+  yazılır. Müşteriye son liste yalnızca müşteri tutarlarıyla döner
+  (hakediş yok). `serviceRequestAct` garanti dışı işi onaysız ya da
+  onaydan sonra liste değiştiyse tamamlamaz (400).
 - **Yedek Parça ve Şemalar** ekranı (`readSparePartsPanel`;
   `src/admin-schematics.ts`): bütün parçalar, modelleri ve şemalar
   (şemalar son değişiklik anlarıyla). Sembolik örnek `db:seed` ile
@@ -1494,8 +1512,9 @@ K-132).
   `spare_parts` / "Excel yüklemesi" ve sayılar yazılır.
 - Test: `tests/db/servis-akisi.test.ts`, `tests/db/formlar.test.ts`,
   `tests/db/yedek-parca.test.ts`, `tests/db/is-kaydi.test.ts`,
-  `tests/e2e-db/servis-talebi.spec.ts`, `tests/e2e-db/yedek-parca.spec.ts`,
-  `tests/e2e-db/is-kaydi.spec.ts`.
+  `tests/db/ucret-onayi.test.ts`, `tests/e2e-db/servis-talebi.spec.ts`,
+  `tests/e2e-db/yedek-parca.spec.ts`, `tests/e2e-db/is-kaydi.spec.ts`,
+  `tests/e2e-db/ucret-onayi.spec.ts`.
 
 **Fatura Kontrol** (adım 2.3; K-133, K-142; `src/invoice-check.ts`)
 

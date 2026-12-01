@@ -1,0 +1,166 @@
+import { pointOf } from "./service";
+import { CUSTOMER_ACTOR, event, isWorking } from "./service-flow";
+import { chargeCustomerTotal, serviceCosts } from "./service-work";
+import { lineTotal } from "./spare-parts";
+import type { ApprovalChannel, ServiceApproval, ServiceApprovalLine, ServiceRequest } from "./types";
+
+/**
+ * UCRET ONAYI (teknik servis 5.2; KARARLAR K-153; docs/IS-KURALLARI.md › 32)
+ *
+ * - Garanti disi iste servis maliyet listesini musteriye onaya gonderir;
+ *   talep "Ücret onayı bekleniyor" olur, liste o sirada degismez. Gonderilen
+ *   liste (musteri tutarlariyla) kopyalanir ve kayitta kalir.
+ * - Musteri sitede (Hesabim ya da durum sorgulama) onaylar ya da reddeder;
+ *   servis musteri adina (telefonla ya da yuz yuze) isleyebilir.
+ * - Onay: talep "İşlemde". Ret: talep "İnceleniyor"; servis listeyi
+ *   degistirip yeniden gonderir ya da isi onarmadan kapatir ("İptal",
+ *   nedeni kendiliginden yazilir, musteri gorur). Tespit ucreti alinmaz.
+ * - Garanti disi is, son gonderilen liste onaylanmadan ya da liste onaydan
+ *   sonra degistiyse tamamlanamaz.
+ */
+
+export const UNREPAIRED_NOTE = "Müşteri ücreti reddetti; makine onarılmadan iade edildi.";
+
+export const APPROVAL_CHANNEL_LABELS: Record<ApprovalChannel, string> = {
+  site: "Müşteri sitede",
+  phone: "Müşteri adına: telefonla",
+  "in-person": "Müşteri adına: yüz yüze",
+};
+
+/** Onaydaki satirin turu (musteriye yazilir). */
+export const APPROVAL_LINE_LABELS: Record<ServiceApprovalLine["kind"], string> = {
+  part: "Parça",
+  operation: "İşçilik",
+  installation: "Kurulum",
+  travel: "Yol",
+};
+
+export const SERVICE_APPROVAL_ERRORS = {
+  notYours: "Bu talep size atanmamış.",
+  notWorking: "Liste yalnızca üstlendiğiniz ve bitmemiş talepte onaya gönderilir.",
+  notPaid: "Ücret onayı yalnızca garanti dışı işte istenir; iş kaydında garanti kararını “Garanti dışı” yapın.",
+  empty: "Maliyet listesi boş; önce parça ya da ücret ekleyin.",
+  notPending: "Bu talepte onay bekleyen liste yok.",
+  stale: "Bu liste artık geçerli değil; sayfayı yenileyin.",
+  decision: "Onayla ya da reddet seçin.",
+  channel: "Müşterinin kararını nasıl bildirdiğini seçin.",
+  closeNotRejected: "Onarmadan kapatma yalnızca müşteri ücreti reddettikten sonra yapılır.",
+  completeNoCoverage: "Tamamlamadan önce iş kaydında garanti kararını verin.",
+  completeNotApproved: "Garanti dışı işte liste müşteriye onaylatılmadan iş tamamlanamaz.",
+  completeChanged: "Liste onaydan sonra değişti; tamamlamadan önce yeniden onaya gönderin.",
+};
+
+export type ApprovalDecision = "approved" | "rejected";
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** Onaya gidecek satirlar: parcalar ve ucretler, musteri tutarlariyla. */
+export function approvalLines(r: Pick<ServiceRequest, "parts" | "charges">): ServiceApprovalLine[] {
+  return [
+    ...(r.parts ?? []).map((l) => ({ ref: l.id, kind: "part" as const, name: l.name, quantity: l.quantity, amount: lineTotal(l) })),
+    ...(r.charges ?? []).map((l) => ({ ref: l.id, kind: l.kind, name: l.name, quantity: l.quantity, amount: chargeCustomerTotal(l) })),
+  ];
+}
+
+/** Son gonderilen liste. */
+export const latestApproval = (r: Pick<ServiceRequest, "approvals">): ServiceApproval | undefined => r.approvals?.at(-1);
+
+type Approvable = Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId" | "parts" | "charges" | "work" | "approvals" | "events">;
+
+/** Listeyi onaya gondermenin sorunu; yoksa null. */
+export function sendApprovalError(r: Approvable, point: string | undefined): string | null {
+  if (!point || pointOf(r) !== point) return SERVICE_APPROVAL_ERRORS.notYours;
+  if (!isWorking(r)) return SERVICE_APPROVAL_ERRORS.notWorking;
+  if (r.work?.coverage !== "paid") return SERVICE_APPROVAL_ERRORS.notPaid;
+  return approvalLines(r).length ? null : SERVICE_APPROVAL_ERRORS.empty;
+}
+
+/** Onaya gonderme: liste kopyalanir, talep "Ücret onayı bekleniyor". Once sendApprovalError denetlenmis olmali. */
+export function applySendApproval<T extends Approvable>(r: T, by: { point: string; actor: string }, at: Date, id: string): T {
+  const approval: ServiceApproval = { id, sentAt: at.toISOString(), sentBy: by.actor, lines: approvalLines(r), total: serviceCosts(r).customerPays ?? 0 };
+  return {
+    ...r,
+    status: "price-pending",
+    approvals: [...(r.approvals ?? []), approval],
+    events: [...(r.events ?? []), event(at, by.actor, "price-sent", "price-pending", { point: by.point })],
+  };
+}
+
+/**
+ * Kararin sorunu; yoksa null. Karar yalnizca bekleyen son listeye verilir.
+ * Servis musteri adina isliyorsa (by.point) talep onun olmali ve kanal
+ * (telefonla / yuz yuze) secilmeli.
+ */
+export function decideApprovalError(
+  r: Approvable,
+  approvalId: string,
+  decision: unknown,
+  by: { customer: true } | { point: string | undefined; channel: unknown },
+): string | null {
+  if (!("customer" in by) && (!by.point || pointOf(r) !== by.point)) return SERVICE_APPROVAL_ERRORS.notYours;
+  if (r.status !== "price-pending") return SERVICE_APPROVAL_ERRORS.notPending;
+  const latest = latestApproval(r);
+  if (!latest || latest.id !== approvalId || latest.decision) return SERVICE_APPROVAL_ERRORS.stale;
+  if (decision !== "approved" && decision !== "rejected") return SERVICE_APPROVAL_ERRORS.decision;
+  if (!("customer" in by) && by.channel !== "phone" && by.channel !== "in-person") return SERVICE_APPROVAL_ERRORS.channel;
+  return null;
+}
+
+/**
+ * Kararin sonucu: onayda "İşlemde", retde "İnceleniyor". actor: "Müşteri"
+ * ya da servis (musteri adina; kanal olay notunda). Once decideApprovalError
+ * denetlenmis olmali.
+ */
+export function applyApprovalDecision<T extends Approvable>(
+  r: T,
+  decision: ApprovalDecision,
+  by: { actor: string; channel: ApprovalChannel; point?: string },
+  at: Date,
+): T {
+  const approvals = [...(r.approvals ?? [])];
+  approvals[approvals.length - 1] = { ...approvals[approvals.length - 1], decision, decidedAt: at.toISOString(), decidedBy: by.actor, channel: by.channel };
+  const status = decision === "approved" ? "in-progress" : "inspecting";
+  const extra = { ...(by.point ? { point: by.point } : {}), ...(by.channel !== "site" ? { note: APPROVAL_CHANNEL_LABELS[by.channel] } : {}) };
+  return {
+    ...r,
+    status,
+    approvals,
+    events: [...(r.events ?? []), event(at, by.actor, decision === "approved" ? "price-approved" : "price-rejected", status, extra)],
+  };
+}
+
+/** Musterinin karari (sitede). */
+export const customerDecision = <T extends Approvable>(r: T, decision: ApprovalDecision, at: Date): T =>
+  applyApprovalDecision(r, decision, { actor: CUSTOMER_ACTOR, channel: "site" }, at);
+
+/** Onarmadan kapatmanin sorunu: yalnizca ucreti reddedilmis, servisin suren isinde. */
+export function closeUnrepairedError(r: Approvable, point: string | undefined): string | null {
+  if (!point || pointOf(r) !== point) return SERVICE_APPROVAL_ERRORS.notYours;
+  if (!isWorking(r) || latestApproval(r)?.decision !== "rejected") return SERVICE_APPROVAL_ERRORS.closeNotRejected;
+  return null;
+}
+
+/** Onarmadan kapatma: "İptal", nedeni kendiliginden (musteri gorur; analizde ayri sayilir). */
+export function applyCloseUnrepaired<T extends Approvable>(r: T, by: { point: string; actor: string }, at: Date): T {
+  return { ...r, status: "cancelled", events: [...(r.events ?? []), event(at, by.actor, "closed-unrepaired", "cancelled", { point: by.point, note: UNREPAIRED_NOTE })] };
+}
+
+/**
+ * "Tamamlandı"nin ek sorunu (K-153): listesi olan iste garanti karari
+ * verilmeli; garanti disi iste son liste onaylanmis ve onaydan sonra
+ * degismemis olmali. Sorun yoksa null.
+ */
+export function completionError(r: Pick<ServiceRequest, "parts" | "charges" | "work" | "approvals">): string | null {
+  const lines = approvalLines(r);
+  const coverage = r.work?.coverage;
+  if (lines.length && !coverage) return SERVICE_APPROVAL_ERRORS.completeNoCoverage;
+  if (coverage !== "paid") return null;
+  const latest = latestApproval(r);
+  if (!latest || latest.decision !== "approved") return SERVICE_APPROVAL_ERRORS.completeNotApproved;
+  const key = (list: readonly ServiceApprovalLine[]) =>
+    list
+      .map((l) => `${l.ref}:${l.quantity}:${l.amount}`)
+      .sort()
+      .join("|");
+  return key(latest.lines) === key(lines) && round(latest.total) === round(serviceCosts(r).customerPays ?? 0) ? null : SERVICE_APPROVAL_ERRORS.completeChanged;
+}

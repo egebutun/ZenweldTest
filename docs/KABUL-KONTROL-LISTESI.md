@@ -1435,6 +1435,25 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       müşteri ₺0, Zenweld parça bedeli + hakediş.
 - [ ] Panel › Servis Kayıtları'nda iş kaydı, ücretler ve özet salt
       okunur (Sil ve ekleme yok).
+- [ ] **Ücret onayı** (5.2; K-153, K-154): garanti dışı, listesi olan işte
+      **Tamamlandı** → "Garanti dışı işte liste müşteriye onaylatılmadan iş
+      tamamlanamaz."; **Müşteriye onaya gönder** → durum "Ücret onayı
+      bekleniyor", parça ve ücret ekleme kapanır, "Ücret onayı" kutusunda
+      "Onay bekliyor".
+- [ ] Üye olmayan müşteri `/servis-talebi/durum`'da talep no ve son 4
+      haneyle listeyi ve toplamı görür (hakediş yok); **Reddediyorum**
+      (onay sorusu) → "Ücreti reddettiniz", durum İnceleniyor. Servis
+      **Onarmadan kapat** → İptal; müşteri sorguda "Kapanış nedeni: Müşteri
+      ücreti reddetti; makine onarılmadan iade edildi." görür.
+- [ ] Üye Hesabım › Servis Taleplerim'de **Ücreti onaylıyorum** → "Ücreti
+      onayladınız", durum İşlemde; servis işi tamamlar.
+- [ ] Servis müşteri adına işler: kanal seçmeden "Müşterinin kararını nasıl
+      bildirdiğini seçin."; Telefonla → İşlemde, geçmişte "Müşteri adına:
+      telefonla". Onaydan sonra yol ücreti eklenirse **Tamamlandı** → "Liste
+      onaydan sonra değişti; …"; yeniden onaylanınca tamamlanır.
+- [ ] Panel › Servis Kayıtları'nda ücret onayı geçmişi ve değişiklik
+      kaydında "Onarmadan kapattı"; Duruma müdahale listesinde "Ücret onayı
+      bekleniyor" yok.
 - [ ] Panel › Teknik Servis › **Fiyat Listeleri**: örnek işlemler (Arıza
       tespiti 750 / 600 ₺ …) görünür; **İşlem ekle** ile aynı ad
       (büyük/küçük harf farkıyla da) kaydedilmez ("Bu adla bir işlem

@@ -1,6 +1,17 @@
 import { after, type NextRequest } from "next/server";
 import { readServiceSession } from "@zenweld/auth/server";
-import { addServiceCharge, addServicePart, createServiceWalkIn, removeServiceCharge, removeServicePart, saveServiceWork, serviceRequestAct } from "@zenweld/db";
+import {
+  addServiceCharge,
+  addServicePart,
+  closeServiceUnrepaired,
+  createServiceWalkIn,
+  decideServiceApprovalForCustomer,
+  removeServiceCharge,
+  removeServicePart,
+  saveServiceWork,
+  sendServiceApproval,
+  serviceRequestAct,
+} from "@zenweld/db";
 import { getDatabaseCatalog } from "@/lib/server/catalog";
 import { database, usesDatabase } from "@/lib/server/db";
 import { notifyServiceAssigned } from "@/lib/server/service-mail";
@@ -16,12 +27,15 @@ import { SERVICE_SESSION_COOKIE, clientInfo, json, notFound, sameOrigin } from "
  *   POST /api/teknik-servis/talep/is-kaydi   is kaydi {id, technician, finding, laborMinutes?, coverage?} (5.1; K-153)
  *   POST /api/teknik-servis/talep/ucret      ucret satiri {id, kind: operation | installation | travel, operationId?, quantity?, km?}
  *   POST /api/teknik-servis/talep/ucret-sil  ucret satiri silme {id, lineId}
+ *   POST /api/teknik-servis/talep/onaya-gonder     garanti disi isin listesi musteriye onaya {id} (5.2; K-153)
+ *   POST /api/teknik-servis/talep/musteri-karari   musteri adina karar {id, approvalId, decision, channel: phone | in-person}
+ *   POST /api/teknik-servis/talep/onarmadan-kapat  ucreti reddedilen is onarilmadan kapanir {id}
  *
  * Servis oturumu gerekir (401); servis yalnizca kendisine atanmis talepte
  * islem yapar. Reddedilen talep sirada sonraki noktaya, devredilen talep
  * merkez servise atanir; atanan noktaya "yeni talebiniz var" e-postasi
  * gider. Kurallar: packages/db › service-flow.ts, spare-parts.ts,
- * service-work.ts.
+ * service-work.ts, service-approval.ts.
  */
 
 export const runtime = "nodejs";
@@ -30,7 +44,7 @@ type Context = { params: Promise<{ islem: string }> };
 
 export async function POST(request: NextRequest, context: Context) {
   const { islem } = await context.params;
-  if (!usesDatabase() || !["islem", "yeni", "parca", "parca-sil", "is-kaydi", "ucret", "ucret-sil"].includes(islem)) return notFound();
+  if (!usesDatabase() || !["islem", "yeni", "parca", "parca-sil", "is-kaydi", "ucret", "ucret-sil", "onaya-gonder", "musteri-karari", "onarmadan-kapat"].includes(islem)) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "İzin verilmeyen istek." }, 403);
   const db = database();
   const session = await readServiceSession(db, request.cookies.get(SERVICE_SESSION_COOKIE)?.value);
@@ -45,8 +59,18 @@ export async function POST(request: NextRequest, context: Context) {
     return result.ok ? json({ ok: true, id: result.request.id, code: result.request.code }) : json({ ok: false, error: result.error }, result.status);
   }
 
-  if (islem === "parca" || islem === "parca-sil" || islem === "is-kaydi" || islem === "ucret" || islem === "ucret-sil") {
-    const run = { parca: addServicePart, "parca-sil": removeServicePart, "is-kaydi": saveServiceWork, ucret: addServiceCharge, "ucret-sil": removeServiceCharge }[islem];
+  const RECORD_ACTIONS = {
+    parca: addServicePart,
+    "parca-sil": removeServicePart,
+    "is-kaydi": saveServiceWork,
+    ucret: addServiceCharge,
+    "ucret-sil": removeServiceCharge,
+    "onaya-gonder": sendServiceApproval,
+    "musteri-karari": decideServiceApprovalForCustomer,
+    "onarmadan-kapat": closeServiceUnrepaired,
+  };
+  if (Object.hasOwn(RECORD_ACTIONS, islem)) {
+    const run = RECORD_ACTIONS[islem as keyof typeof RECORD_ACTIONS];
     const result = await db.transaction((tx) => run(tx, session.account, body, at, clientInfo(request).ip));
     return result.ok ? json({ ok: true }) : json({ ok: false, error: result.error }, result.status);
   }

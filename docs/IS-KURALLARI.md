@@ -61,7 +61,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 29. [Makine seri numaraları](#29-makine-seri-numaraları)
 30. [Yedek parça ve maliyet listesi](#30-yedek-parça-ve-maliyet-listesi)
 31. [Servis fiyat listeleri](#31-servis-fiyat-listeleri)
-32. [İş kaydı ve tutarlar](#32-iş-kaydı-ve-tutarlar)
+32. [İş kaydı, tutarlar ve ücret onayı](#32-iş-kaydı-ve-tutarlar)
 
 ---
 
@@ -633,10 +633,11 @@ aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 | Talep alındı | Atanacak servis noktası yok (hepsi reddetti ya da hiç nokta yok); yönetici atar |
 | Servise atandı | Talep bir noktaya atandı; servis üstlenecek ya da reddedecek |
 | Servis üstlendi | Servis talebi üstlendi |
-| İnceleniyor | Servis makineyi inceliyor |
-| İşlemde | Servis işi yapıyor |
+| İnceleniyor | Servis makineyi inceliyor (müşteri ücreti reddedince de buraya döner) |
+| Ücret onayı bekleniyor | Garanti dışı işte liste müşterinin onayında (5.2; K-153) |
+| İşlemde | Servis işi yapıyor (müşteri ücreti onaylayınca da buraya geçer) |
 | Tamamlandı | İş bitti |
-| İptal | Servis ya da yönetici nedenini yazarak iptal etti |
+| İptal | Servis ya da yönetici nedenini yazarak iptal etti; ya da ücreti reddedilen işi servis onarmadan kapattı |
 
 Panelde, servis panelinde ve müşteride aynı yazı görünür. Eski kayıtlar
 3. aşamada çevrildi: "Yetkili servis atanması bekleniyor" → servisi
@@ -666,6 +667,8 @@ seçilmişse Servise atandı, değilse Talep alındı; "Yetkili servis atandı"
   reddetmiş olsa da) ve durumu değiştirebilir (nedeni kayda yazılır).
   Servisi olmayan talep Servise atandı, Servis üstlendi, İnceleniyor ya
   da İşlemde yapılamaz ("Önce talebi bir servis noktasına atayın.");
+  "Ücret onayı bekleniyor" seçilemez (yalnızca servisin onaya
+  göndermesiyle olur);
   Talep alındı yapılınca atama kalkar; Servise atandı'ya geri alınan
   talepte 24 saat yeniden başlar.
 - **24 saat:** Servise atanalı 24 saatten fazla olmuş, üstlenilmemiş ve
@@ -684,7 +687,10 @@ Ankara'dan gelen talep Ostim'deki servise atanır.
 - Servise atandı'da: **Üstlen** ya da **Reddet** (neden zorunlu).
 - Üstlendikten sonra: İnceleniyor, İşlemde, Tamamlandı; **İptal et**
   (neden zorunlu); yetkili serviste **Merkez servise devret** (neden
-  zorunlu). Notlar en fazla 500 karakter.
+  zorunlu). Notlar en fazla 500 karakter. Garanti dışı işte
+  **Tamamlandı** için müşteri onayı gerekir; ücret onayı beklerken durum
+  değişmez ve devredilmez, iptal edilebilir
+  ([32](#32-iş-kaydı-ve-tutarlar); K-153, K-154).
 - Müşterinin iletişim bilgileri (firma, yetkili kişi, GSM, telefon,
   e-posta, adres) yalnızca talebi **üstlenen** servise görünür; atanmış
   ama üstlenmemiş servis ve başka servisler görmez. İç not servislere hiç
@@ -712,7 +718,11 @@ yok).
 - Talep no, durum, makine, seri numarası, neden, konum, şikayet, durum
   geçmişi.
 - **Servisiniz:** servisin adı, adresi ve telefonu yalnızca servis
-  üstlendikten sonra (Servis üstlendi, İnceleniyor, İşlemde, Tamamlandı).
+  üstlendikten sonra (Servis üstlendi, İnceleniyor, Ücret onayı
+  bekleniyor, İşlemde, Tamamlandı).
+- **Ücret onayı** (garanti dışı iş; [32](#32-iş-kaydı-ve-tutarlar)): son
+  gönderilen liste ve toplamı; bekliyorsa onaylar ya da reddeder.
+  Onarılmadan kapanan talepte nedeni yazar.
 - İç not, atama ayrıntısı ve servislerin notları görünmez.
 - **Durum sorgusu** (`/servis-talebi/durum`; üye olmayan için): talep
   numarası (büyük/küçük harf ve boşluk önemsiz) ve talepteki telefonlardan
@@ -2740,16 +2750,58 @@ kopyalanır; [31](#31-servis-fiyat-listeleri); TL, KDV dahil):
     öder; garantili işte Zenweld servise 2.000 + 600 + 1.050 = 3.650 ₺
     öder.
 
-**Sonra gelecek (5. aşamanın devamı):** müşterinin garanti dışı işte
-maliyet listesini görüp onaylaması ya da reddetmesi (ret → İnceleniyor;
-servis listeyi değiştirir ya da işi onarmadan kapatır: İptal, nedeni
-yazılır; tespit ücreti alınmaz), servisin müşteri adına onayı, e-postalar,
-km'nin Google Maps ile hesaplanması (K-153).
+**Ücret onayı** (garanti dışı iş; 5.2; K-153, K-154):
+
+- **Onaya gönderme:** talebi üstlenen servis, iş "Garanti dışı" ve listede
+  en az bir parça ya da ücret varken **Müşteriye onaya gönder** der.
+  Aksi halde: "Ücret onayı yalnızca garanti dışı işte istenir; …" /
+  "Maliyet listesi boş; önce parça ya da ücret ekleyin."
+  - Liste o anki haliyle kopyalanır: her satırın adı, adedi (yolda km) ve
+    müşteri tutarı; toplam = müşteriden alınacak. Hakediş gönderilmez.
+  - Talep **Ücret onayı bekleniyor** olur. Bu sırada parça, ücret ve iş
+    kaydı değişmez ("Liste müşterinin onayını bekliyor; bu sırada
+    değiştirilemez."), durum değişmez, devredilmez; servis iptal
+    edebilir.
+- **Müşterinin kararı:** yalnızca bekleyen son listeye; Hesabım › Servis
+  Taleplerim'de (kendi talebi) ya da durum sorgusunda (talep no ve
+  telefonun son 4 hanesi). Eski ya da karar verilmiş listede: "Bu liste
+  artık geçerli değil; sayfayı yenileyin."
+- **Servis müşteri adına:** müşteri kararını telefonla ya da yüz yüze
+  bildirdiyse servis **Müşteri onayladı** / **Müşteri reddetti** ile işler;
+  nasıl bildirdiği seçilir ("Müşterinin kararını nasıl bildirdiğini
+  seçin."). Kim, ne zaman, nasıl kaydedilir.
+- **Onay:** talep **İşlemde** olur. **Ret:** talep **İnceleniyor**'a
+  döner; servis listeyi değiştirip yeniden gönderebilir ya da **Onarmadan
+  kapat** der.
+- **Onarmadan kapat:** yalnızca son liste reddedilmişken. Talep **İptal**
+  olur; neden kendiliğinden yazılır: "Müşteri ücreti reddetti; makine
+  onarılmadan iade edildi." Müşteri bu nedeni görür. Tespit ücreti alınmaz.
+- Gönderilen bütün listeler (reddedilenler de) kararlarıyla kayıtta kalır;
+  değişiklik kaydında "Ücreti onaya gönderdi", "Ücret onaylandı", "Ücret
+  reddedildi", "Onarmadan kapattı" yazar. Değişmeyen parça raporda
+  sayılmaz (K-148).
+- **Tamamlandı** (K-154): listesi olan işte garanti kararı verilmiş
+  olmalı ("Tamamlamadan önce iş kaydında garanti kararını verin.").
+  Garanti dışı işte son liste onaylanmış olmalı ("Garanti dışı işte liste
+  müşteriye onaylatılmadan iş tamamlanamaz.") ve onaydan sonra liste
+  değişmemiş olmalı ("Liste onaydan sonra değişti; tamamlamadan önce
+  yeniden onaya gönderin."). Garantili iş onaysız tamamlanır.
+  - **Örnek:** Arıza tespiti (750 ₺) onaylandı; servis sonra 10 km yol
+    ekledi (300 ₺) → tamamlanmaz; yeni liste (1.050 ₺) onaylanınca
+    tamamlanır.
+- Veritabanı modunda üye olmayanın kararı durum sorgusunun yanlış deneme
+  sınırına tabidir.
+
+**Sonra gelecek (5.3):** müşteriye e-postalar (ücret onayı, tamamlandı) ve
+km'nin Google Maps ile hesaplanması (K-150, K-153).
 
 Kod: `packages/data/src/service-work.ts` (kurallar, tutarlar, süreler),
+`packages/data/src/service-approval.ts` (ücret onayı, tamamlama),
 `apps/zenweld-web/src/components/service/WorkRecord.tsx`,
 `apps/zenweld-web/src/components/service/ChargeList.tsx`; demo:
 `packages/store/src/repo/service.ts`; sunucu:
-`packages/db/src/service-work.ts`. Testler: `tests/unit/is-kaydi.test.ts`,
-`tests/db/is-kaydi.test.ts`, `tests/e2e/is-kaydi.spec.ts`,
-`tests/e2e-db/is-kaydi.spec.ts`.
+`packages/db/src/service-work.ts`, `packages/db/src/service-approval.ts`.
+Testler: `tests/unit/is-kaydi.test.ts`, `tests/unit/ucret-onayi.test.ts`,
+`tests/db/is-kaydi.test.ts`, `tests/db/ucret-onayi.test.ts`,
+`tests/e2e/is-kaydi.spec.ts`, `tests/e2e/ucret-onayi.spec.ts`,
+`tests/e2e-db/is-kaydi.spec.ts`, `tests/e2e-db/ucret-onayi.spec.ts`.

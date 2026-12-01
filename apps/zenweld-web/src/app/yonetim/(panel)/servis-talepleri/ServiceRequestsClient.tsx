@@ -23,6 +23,7 @@ import { formatDateTime, localDateKey } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { RecordEmails } from "@/components/admin/EmailParts";
 import { ListPager, useListQuery } from "@/components/admin/ListControls";
+import { ApprovalHistory } from "@/components/service/ApprovalHistory";
 import { ChargeList, CostSummary } from "@/components/service/ChargeList";
 import { CostList } from "@/components/service/CostList";
 import { WorkRecord } from "@/components/service/WorkRecord";
@@ -223,6 +224,10 @@ function RequestDetail({
           <ChargeList request={request} />
           <CostSummary request={request} />
         </div>
+        <div>
+          <div className="mb-1 text-xs font-bold uppercase tracking-wide text-zw-grey-600">Ücret onayı</div>
+          <ApprovalHistory approvals={request.approvals} />
+        </div>
       </div>
 
       <div className="space-y-3">
@@ -253,7 +258,8 @@ function RequestDetail({
         <div className="space-y-2 rounded-[4px] border border-zw-grey-200 bg-white p-3 text-sm">
           <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Duruma müdahale</div>
           <Select aria-label="Durum" value={status} onChange={(e) => setStatus(e.target.value as ServiceRequestStatus)}>
-            {SERVICE_STATUS_LIST.map((s) => (
+            {/* "Ücret onayı bekleniyor" yalnizca servisin listeyi onaya gondermesiyle olur. */}
+            {SERVICE_STATUS_LIST.filter((s) => s !== "price-pending" || s === request.status).map((s) => (
               <option key={s} value={s}>
                 {SERVICE_STATUS_LABELS[s]}
               </option>

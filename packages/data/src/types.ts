@@ -1107,7 +1107,7 @@ export type ServiceReason = "kurulum" | "bakim" | "onarim" | "egitim";
  * bekleniyor) → Servis ustlendi → Inceleniyor → Islemde → Tamamlandi; ya da
  * Iptal. Kurallar: packages/data/src/service-flow.ts.
  */
-export type ServiceRequestStatus = "received" | "assigned" | "accepted" | "inspecting" | "in-progress" | "done" | "cancelled";
+export type ServiceRequestStatus = "received" | "assigned" | "accepted" | "inspecting" | "price-pending" | "in-progress" | "done" | "cancelled";
 
 /** Talebi acan: musteri (site formu) ya da servis (elden getirilen makine). */
 export type ServiceRequestOrigin = "site" | "service";
@@ -1117,7 +1117,19 @@ export interface ServiceRequestEvent {
   at: string;
   /** "Müşteri", "Yönetici · Ad", "<servis noktası> · Ad" ya da "Sistem" */
   actor: string;
-  action: "created" | "assigned" | "accepted" | "rejected" | "status" | "transferred" | "cancelled";
+  action:
+    | "created"
+    | "assigned"
+    | "accepted"
+    | "rejected"
+    | "status"
+    | "transferred"
+    | "cancelled"
+    /** Ucret onayi (5.2; K-153): liste onaya gonderildi, onaylandi, reddedildi; ret sonrasi onarmadan kapatildi */
+    | "price-sent"
+    | "price-approved"
+    | "price-rejected"
+    | "closed-unrepaired";
   /** Degisiklikten sonraki durum */
   status: ServiceRequestStatus;
   /** Ilgili servis noktasi: bayi kimligi ya da "merkez" */
@@ -1165,6 +1177,8 @@ export interface ServiceRequest {
   work?: ServiceWorkRecord;
   /** Maliyet listesindeki ucretler: iscilik islemleri, kurulum, yol (K-146, K-153) */
   charges?: ServiceChargeLine[];
+  /** Ucret onaylari (garanti disi is; 5.2): musteriye gonderilen listeler, eskiden yeniye */
+  approvals?: ServiceApproval[];
   adminNote?: string;
   createdAt: string;
   updatedAt: string;
@@ -1753,6 +1767,40 @@ export interface ServiceWorkRecord {
   /** Teknisyenin girdigi iscilik suresi (dakika) */
   laborMinutes?: number;
   coverage?: ServiceCoverage;
+}
+
+/** Ucret onayinin karari kim adina, nasil verildi: musteri sitede ya da servis musteri adina. */
+export type ApprovalChannel = "site" | "phone" | "in-person";
+
+/** Onaya gonderilen listedeki satir: musteriye yansiyan tutar (hakedis yok). */
+export interface ServiceApprovalLine {
+  /** Maliyet listesindeki satirin kimligi (onaydan sonra liste degisti mi) */
+  ref: string;
+  kind: "part" | ServiceChargeKind;
+  name: string;
+  quantity: number;
+  /** Musteri tutari (TL, KDV dahil) */
+  amount: number;
+}
+
+/**
+ * Garanti disi iste musteriye onaya gonderilen maliyet listesi (5.2;
+ * K-153). Gonderildigi anki satirlarin kopyasidir; karar verilince
+ * degismez. Reddedilen liste de kayitta kalir.
+ */
+export interface ServiceApproval {
+  id: string;
+  sentAt: string;
+  /** "<servis noktasi> · <yetkili kisi>" */
+  sentBy: string;
+  lines: ServiceApprovalLine[];
+  /** Musteriden alinacak toplam (TL, KDV dahil) */
+  total: number;
+  decision?: "approved" | "rejected";
+  decidedAt?: string;
+  /** "Müşteri" ya da "<servis noktasi> · <yetkili kisi>" (musteri adina) */
+  decidedBy?: string;
+  channel?: ApprovalChannel;
 }
 
 /** Ucret satirinin turu: iscilik islemi, kurulum, yol. */

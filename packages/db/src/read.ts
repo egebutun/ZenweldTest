@@ -994,6 +994,34 @@ export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowW
     });
     chargesOf.set(l.requestId, list);
   }
+  // Ucret onaylari (5.2; K-153), gonderilme sirasiyla.
+  const approvalRows = ids.length
+    ? await db
+        .select()
+        .from(s.serviceRequestApprovals)
+        .where(inArray(s.serviceRequestApprovals.requestId, ids))
+        .orderBy(asc(s.serviceRequestApprovals.sentAt), asc(s.serviceRequestApprovals.id))
+    : [];
+  const approvalsOf = new Map<string, NonNullable<Request["approvals"]>>();
+  for (const a of approvalRows) {
+    const list = approvalsOf.get(a.requestId) ?? [];
+    list.push({
+      id: a.id,
+      sentAt: iso(a.sentAt),
+      sentBy: a.sentBy,
+      lines: a.lines,
+      total: a.total,
+      ...(a.decision
+        ? {
+            decision: a.decision as "approved" | "rejected",
+            decidedAt: isoOpt(a.decidedAt),
+            decidedBy: opt(a.decidedBy),
+            channel: (a.channel ?? undefined) as NonNullable<Request["approvals"]>[number]["channel"],
+          }
+        : {}),
+    });
+    approvalsOf.set(a.requestId, list);
+  }
   const workOf = (r: (typeof services)[number]): Request["work"] => {
     const work = {
       ...(r.workTechnician ? { technician: r.workTechnician } : {}),
@@ -1030,6 +1058,7 @@ export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowW
     ...(partsOf.has(r.id) ? { parts: partsOf.get(r.id) } : {}),
     ...(workOf(r) ? { work: workOf(r) } : {}),
     ...(chargesOf.has(r.id) ? { charges: chargesOf.get(r.id) } : {}),
+    ...(approvalsOf.has(r.id) ? { approvals: approvalsOf.get(r.id) } : {}),
     adminNote: opt(r.adminNote),
     createdAt: iso(r.createdAt),
     updatedAt: iso(r.updatedAt),

@@ -641,6 +641,21 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
       actor: l.actor,
     })),
   );
+  // Ucret onaylari (5.2; K-153).
+  const serviceRequestApprovals = data.serviceRequests.flatMap((r) =>
+    (r.approvals ?? []).map((a) => ({
+      id: a.id,
+      requestId: r.id,
+      sentAt: required(a.sentAt),
+      sentBy: a.sentBy,
+      lines: a.lines,
+      total: a.total,
+      decision: a.decision,
+      decidedAt: date(a.decidedAt),
+      decidedBy: a.decidedBy,
+      channel: a.channel,
+    })),
+  );
   // Yedek parcalar ve patlak semalar (sembolik ornek; K-147).
   const spareParts = data.spareParts.map((p) => ({ id: p.id, code: p.code, name: p.name, price: p.price }));
   const sparePartModels = data.spareParts.flatMap((p) => p.productIds.filter((id) => productIds.has(id)).map((productId) => ({ partId: p.id, productId })));
@@ -866,6 +881,7 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     entry(s.schematicParts, schematicParts),
     entry(s.serviceRequestParts, serviceRequestParts),
     entry(s.serviceRequestCharges, serviceRequestCharges),
+    entry(s.serviceRequestApprovals, serviceRequestApprovals),
     entry(s.serviceOperations, serviceOperations),
     entry(s.installationPrices, installationPrices),
     entry(s.serviceRates, serviceRates),

@@ -8,7 +8,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-153.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-154.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı),
@@ -35,12 +35,15 @@ liste ve şemalar sahibinden gelecek. 5. aşamadan önce sahibinin isteğiyle
 sitede satılan makinenin garanti kaydına **siparişteki e-posta kontrolü**
 eklendi (garanti formu ve servis talebi formu; K-152).
 [5. aşama](#5-i̇ş-kaydı-ve-ücret-onayı) üç parçada yapılıyor; **5.1 (iş
-kaydı ve tutarlar)** bitti, sahibinin onayını bekliyor: teknisyen, tespit,
-işçilik süresi, garanti kararı (K-153), maliyet listesinde işçilik,
-kurulum ve yol (km şimdilik servis yazar), müşterinin ve Zenweld'in
-ödeyeceği tutar. Sırada 5.2 (ücret onayı), 5.3 (e-postalar ve Google
-Maps km), ardından 7. aşama (Analiz) ve en son 6. aşama (parça siparişi;
-sahibinin isteğiyle sıra değişti) ([9](#9-açık-konular)).
+kaydı ve tutarlar)** bitti: teknisyen, tespit, işçilik süresi, garanti
+kararı (K-153), maliyet listesinde işçilik, kurulum ve yol (km şimdilik
+servis yazar), müşterinin ve Zenweld'in ödeyeceği tutar. **5.2 (ücret
+onayı)** bitti, sahibinin onayını bekliyor: servis garanti dışı işin
+listesini onaya gönderir, müşteri sitede onaylar ya da reddeder, servis
+müşteri adına işleyebilir; ret sonrası onarmadan kapatma; garanti dışı iş
+onaysız tamamlanmaz (K-154). Sırada 5.3 (e-postalar ve Google Maps km),
+ardından 7. aşama (Analiz) ve en son 6. aşama (parça siparişi; sahibinin
+isteğiyle sıra değişti) ([9](#9-açık-konular)).
 
 ---
 
@@ -190,6 +193,9 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   parça yerine konmaz, bedeli hakedişe eklenir.
 - **K-150 · Km Google Maps ile; fiyat listeleri panelde** (TL, KDV dahil;
   örnek değerler canlıya yüklenmez).
+- **K-154 · Garanti dışı iş onaysız tamamlanmaz:** son liste onaylanmış
+  ve onaydan sonra değişmemiş olmalı; listesi olan işte garanti kararı
+  verilmiş olmalı. Yönetici panelden yine müdahale edebilir.
 - **K-153 · İş kaydı ve ücret onayı**
   - Garanti kararı işin tamamı için, servis seçer; "Garantili" yalnızca
     garantisi geçerli makinede ve bütün parça nedenleri garanti
@@ -261,7 +267,7 @@ Talep iki yoldan açılır:
 7. İş bitince kayıt **Tamamlandı** olur.
 
 **Durumlar:** Talep alındı · Servise atandı · Servis üstlendi ·
-İnceleniyor · Ücret onayı bekleniyor (yalnızca garanti dışı; 5. aşamada) ·
+İnceleniyor · Ücret onayı bekleniyor (yalnızca garanti dışı; 5.2) ·
 İşlemde · Tamamlandı · İptal.
 
 **Ücret onayı**
@@ -521,6 +527,12 @@ Bugün olanlar (1., 2.3 ve 3. aşama):
   ücreti ekle**; müşteriye mesafe (tek yön, km) → **Yol ücreti ekle**.
   Altta özet: parçalar, ücretlerin müşteri fiyatı ve hakedişi; garanti
   kararına göre müşteriden alınacak ve Zenweld'in servise ödeyeceği.
+- **Ücret onayı** (5.2; K-153): garanti dışı işte İşlem kutusunda
+  **Müşteriye onaya gönder**; onay beklerken liste kilitli, **Müşteri adına
+  işle** (Nasıl bildirdi: Telefonla / Yüz yüze; **Müşteri onayladı** /
+  **Müşteri reddetti**); ret sonrası **Onarmadan kapat**. "Ücret onayı"
+  kutusunda gönderilen bütün listeler ve kararları. Talepler listesinde
+  onay bekleyen iş "Üstlendiklerim"dedir.
 - **Elden gelen makine** (`/teknik-servis/talepler/yeni`): seri numarası
   (satış kaydındaysa model kendiliğinden), makine türü ve model, neden,
   şikayet, müşterinin bilgileri. **Kaydı aç** talebi servisin üstlendiği
@@ -579,8 +591,8 @@ Sonraki aşamalarda eklenecekler:
   şema numaraları Excel'le yüklenir; modele göre şema ekleme, görsel
   yükleme, numara ekleme ve silme, numaranın yerini görsele tıklayarak
   işaretleme, şemanın adını değiştirme ve silme.
-- Servis Kayıtları'nda talebin iş kaydı ve maliyet listesi (parçalar,
-  ücretler, özet) salt okunur (var).
+- Servis Kayıtları'nda talebin iş kaydı, maliyet listesi (parçalar,
+  ücretler, özet) ve ücret onayı geçmişi salt okunur (var).
 - Parça Siparişleri.
 - Analiz (parça değişim raporu dahil: model, parça, neden, kaç kez).
 
@@ -847,7 +859,7 @@ bildirildi; istenirse değişir):
 ### 5. İş kaydı ve ücret onayı
 
 Üç parçada yapılıyor: **5.1** iş kaydı ve tutarlar (bitti), **5.2** ücret
-onayı, **5.3** e-postalar ve km'nin Google Maps ile hesaplanması.
+onayı (bitti), **5.3** e-postalar ve km'nin Google Maps ile hesaplanması.
 
 - [x] İş kaydı (servis panelinde talebin sayfasında; 5.1): teknisyen
       (noktanın listesinden), tespit, işçilik süresi, garanti kararı.
@@ -878,12 +890,18 @@ onayı, **5.3** e-postalar ve km'nin Google Maps ile hesaplanması.
       parça bedeli, işçilik ve yol hakedişe; K-135, K-146, K-149).
 - [x] Yol ücreti şimdilik elle (K-153): servis müşteriye olan tek yön
       mesafeyi yazar, km gidiş-dönüş sayılır.
-- [ ] 5.2 Ücret onayı: garanti dışı işte servis listeyi onaya gönderir
-      (durum "Ücret onayı bekleniyor"); müşteri sitede (Hesabım, durum
-      sorgulama) listeyi görür, onaylar ya da reddeder; servis müşteri
-      adına (telefonla / yüz yüze) işler. Ret → İnceleniyor; servis
-      listeyi değiştirip yeniden gönderir ya da onarmadan kapatır (İptal,
-      neden kendiliğinden; K-153). Tespit ücreti alınmaz.
+- [x] 5.2 Ücret onayı: garanti dışı işte servis listeyi onaya gönderir
+      (durum "Ücret onayı bekleniyor"; liste o sırada değişmez); müşteri
+      sitede (Hesabım, durum sorgulama) listeyi ve toplamı görür, onaylar
+      ya da reddeder; servis müşteri adına (telefonla / yüz yüze) işler.
+      Onay → İşlemde; ret → İnceleniyor; servis listeyi değiştirip
+      yeniden gönderir ya da **Onarmadan kapat** der (İptal, neden
+      kendiliğinden, müşteri görür; K-153). Tespit ücreti alınmaz. Bütün
+      listeler kararlarıyla kayıtta kalır (servis paneli ve Panel › Servis
+      Kayıtları › Ücret onayı).
+- [x] Garanti dışı iş müşteri onayı olmadan, ya da onaydan sonra liste
+      değiştiyse tamamlanmaz; listesi olan işte garanti kararı gerekir
+      (sahibinin kararı, K-154).
 - [ ] 5.3 Müşteriye bilgi e-postaları (ücret onayı, tamamlandı).
 - [ ] 5.3 Yol ücreti Google Maps ile: müşterinin adresi → koordinat;
       servis noktasından karayolu, en kısa rota; gidiş-dönüş. Adres
@@ -1061,8 +1079,11 @@ onayı, **5.3** e-postalar ve km'nin Google Maps ile hesaplanması.
 - **Yedek parça ve şema sembolik:** Bugün tek parça ("Dijital panel") ve
   her makineye aynı sembolik şema var; fiyatlar ve garantiye etki örnek.
   Bunlar canlıya yüklenmez (`db:yukle`); gerçek liste Excel'le panelden
-  gelecek (K-147). Maliyet listesini (parçalar, işçilik, kurulum, yol)
-  müşteri henüz görmez; ücret onayıyla gelecek (5.2).
+  gelecek (K-147). Müşteri maliyet listesini yalnızca garanti dışı işte,
+  servis onaya gönderince görür (5.2); garantili işin listesini görmez.
+- **Ücret onayı e-postası yok:** Müşteriye "listeniz onayınızı bekliyor"
+  e-postası 5.3'te gelecek; o zamana kadar müşteri Hesabım'a ya da durum
+  sorgusuna bakar ya da servis arar.
 - **Km elle:** Google Maps bağlanana kadar yol ücretindeki mesafeyi servis
   yazar; sistem denetlemez (K-153).
 - **Garanti kararı sonradan:** İş "Garantili" kaydedildikten sonra

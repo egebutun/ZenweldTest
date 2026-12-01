@@ -37,6 +37,8 @@ export const SERVICE_FLOW_ERRORS = {
   unknownPoint: "Seçilen servis noktası bulunamadı.",
   assignFirst: "Önce talebi bir servis noktasına atayın.",
   noteLength: "Not en fazla 500 karakter olabilir.",
+  /** Liste musterinin onayindayken degismez (5.2; K-153). */
+  priceLocked: "Liste müşterinin onayını bekliyor; bu sırada değiştirilemez.",
 };
 
 export const SERVICE_NOTE_MAX = 500;
@@ -48,6 +50,8 @@ export type ServiceWorkStatus = (typeof SERVICE_WORK_STATUSES)[number];
 /** Ustlenilmis ve bitmemis: servis is yapabilir. */
 const WORKING: readonly ServiceRequestStatus[] = ["accepted", "inspecting", "in-progress"];
 export const isWorking = (r: Pick<ServiceRequest, "status">) => WORKING.includes(r.status);
+/** Servisin ustlendigi ve kapanmamis talep: is suruyor ya da ucret onayi bekleniyor. */
+export const isTaken = (r: Pick<ServiceRequest, "status">) => isWorking(r) || r.status === "price-pending";
 /** Kapanmamis talep (tamamlanmamis, iptal edilmemis). */
 export const isOpenRequest = (r: Pick<ServiceRequest, "status">) => r.status !== "done" && r.status !== "cancelled";
 
@@ -66,7 +70,7 @@ export const serviceActor = (point: Pick<ServicePoint, "name">, contactName: str
 export const SYSTEM_ACTOR = "Sistem";
 export const CUSTOMER_ACTOR = "Müşteri";
 
-const event = (at: Date, actor: string, action: ServiceRequestEvent["action"], status: ServiceRequestStatus, extra: Partial<ServiceRequestEvent> = {}): ServiceRequestEvent => ({
+export const event = (at: Date, actor: string, action: ServiceRequestEvent["action"], status: ServiceRequestStatus, extra: Partial<ServiceRequestEvent> = {}): ServiceRequestEvent => ({
   at: at.toISOString(),
   actor,
   action,
@@ -129,11 +133,13 @@ export function serviceActionError(r: Pick<ServiceRequest, "status" | "serviceCe
       if (r.status !== "assigned") return SERVICE_FLOW_ERRORS.notAssigned;
       return note ? null : SERVICE_FLOW_ERRORS.rejectNote;
     case "status":
+      if (r.status === "price-pending") return SERVICE_FLOW_ERRORS.priceLocked;
       if (!isWorking(r)) return SERVICE_FLOW_ERRORS.notOpen;
       if (!SERVICE_WORK_STATUSES.includes(action.status)) return SERVICE_FLOW_ERRORS.invalidStatus;
       return action.status === r.status ? SERVICE_FLOW_ERRORS.sameStatus : null;
     case "cancel":
-      if (!isWorking(r)) return SERVICE_FLOW_ERRORS.notOpen;
+      // Ucret onayi beklerken de (musteriye ulasilamazsa) iptal edilir.
+      if (!isTaken(r)) return SERVICE_FLOW_ERRORS.notOpen;
       return note ? null : SERVICE_FLOW_ERRORS.cancelNote;
     case "transfer":
       if (by.point === CENTER_POINT) return SERVICE_FLOW_ERRORS.transferCenter;
@@ -180,14 +186,15 @@ export function adminServiceActionError(r: Pick<ServiceRequest, "status" | "serv
     if (!points.some((p) => p.id === action.point)) return SERVICE_FLOW_ERRORS.unknownPoint;
     return null;
   }
-  if (!(["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"] as const).includes(action.status)) return SERVICE_FLOW_ERRORS.invalidStatus;
+  // "Ücret onayı bekleniyor" yalnizca servisin listeyi onaya gondermesiyle olur.
+  if (!(["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"] as const).includes(action.status as never)) return SERVICE_FLOW_ERRORS.invalidStatus;
   if ((action.note ?? "").trim().length > SERVICE_NOTE_MAX) return SERVICE_FLOW_ERRORS.noteLength;
   // Servisin isi olan durumlar bir servis noktasi ister (yoksa talebi hicbir servis goremez).
   if (NEEDS_POINT.includes(action.status) && !pointOf(r)) return SERVICE_FLOW_ERRORS.assignFirst;
   return action.status === r.status ? SERVICE_FLOW_ERRORS.sameStatus : null;
 }
 
-const NEEDS_POINT: readonly ServiceRequestStatus[] = ["assigned", "accepted", "inspecting", "in-progress"];
+const NEEDS_POINT: readonly ServiceRequestStatus[] = ["assigned", "accepted", "inspecting", "price-pending", "in-progress"];
 
 /**
  * Yonetici atamasi: secilen noktaya "Servise atandı" (onceki retler dikkate

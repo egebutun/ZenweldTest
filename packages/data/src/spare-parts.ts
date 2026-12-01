@@ -1,4 +1,4 @@
-import { isWorking } from "./service-flow";
+import { SERVICE_FLOW_ERRORS, isWorking } from "./service-flow";
 import { pointOf } from "./service";
 import type { PartChangeReason, Schematic, ServicePartLine, ServiceRequest, SparePart } from "./types";
 
@@ -123,6 +123,7 @@ export function partLineError(
   point: string | undefined,
 ): string | null {
   if (!point || pointOf(r) !== point) return SPARE_PART_ERRORS.notYours;
+  if (r.status === "price-pending") return SERVICE_FLOW_ERRORS.priceLocked;
   if (!isWorking(r)) return SPARE_PART_ERRORS.notWorking;
   if (!part) return SPARE_PART_ERRORS.unknownPart;
   if (!r.productId || !part.productIds.includes(r.productId)) return SPARE_PART_ERRORS.notForModel;
@@ -144,6 +145,7 @@ export function partLine(part: SparePart, input: PartInput & { reason: PartChang
 /** Satir silmenin sorunu; yoksa null. */
 export function removeLineError(r: Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId" | "parts">, lineId: string, point: string | undefined): string | null {
   if (!point || pointOf(r) !== point) return SPARE_PART_ERRORS.notYours;
+  if (r.status === "price-pending") return SERVICE_FLOW_ERRORS.priceLocked;
   if (!isWorking(r)) return SPARE_PART_ERRORS.notWorking;
   return (r.parts ?? []).some((l) => l.id === lineId) ? null : SPARE_PART_ERRORS.lineNotFound;
 }

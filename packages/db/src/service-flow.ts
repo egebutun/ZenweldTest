@@ -5,6 +5,7 @@ import {
   adminServiceActionError,
   applyAdminServiceAction,
   applyServiceAction,
+  completionError,
   matchesStatusQuery,
   memberServiceRequest,
   pointOf,
@@ -84,7 +85,7 @@ export async function insertEvents(db: AuditDb, requestId: string, events: Servi
   );
 }
 
-async function lockRequest(db: AuditDb, id: string): Promise<Request | undefined> {
+export async function lockRequest(db: AuditDb, id: string): Promise<Request | undefined> {
   const [row] = id ? await db.select({ id: s.serviceRequests.id }).from(s.serviceRequests).where(eq(s.serviceRequests.id, id)).for("update") : [];
   if (!row) return undefined;
   const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
@@ -149,7 +150,8 @@ export async function serviceRequestAct(
   const point = accountPoint(account);
   const current = await lockRequest(db, text(input.id, 100));
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
-  const problem = serviceActionError(current, action, { point });
+  // Garanti disi is onaylanmadan tamamlanmaz (5.2; K-153).
+  const problem = serviceActionError(current, action, { point }) ?? (action.type === "status" && action.status === "done" ? completionError(current) : null);
   if (problem) return fail(400, problem);
   const points = await readServicePoints(db);
   const me = points.find((p) => p.id === point) ?? { name: account.serviceName };

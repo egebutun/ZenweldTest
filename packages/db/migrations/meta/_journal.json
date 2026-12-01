@@ -239,6 +239,13 @@
       "when": 1796136508847,
       "tag": "0033_is-kaydi",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796138855060,
+      "tag": "0034_ucret-onayi",
+      "breakpoints": true
     }
   ]
 }

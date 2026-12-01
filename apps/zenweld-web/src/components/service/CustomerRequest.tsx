@@ -1,17 +1,28 @@
 "use client";
 
-import { SERVICE_REASON_LABELS, SERVICE_STATUS_LABELS, type MemberServiceRequest } from "@zenweld/data";
+import { SERVICE_REASON_LABELS, SERVICE_STATUS_LABELS, type ApprovalDecision, type MemberServiceRequest } from "@zenweld/data";
 import { formatDate, formatDateTime } from "@zenweld/utils";
 import { useT } from "@/lib/i18n-client";
+import { CustomerApprovalBox } from "./CustomerApproval";
 import { ServiceStatusBadge } from "./RequestParts";
 
 /**
  * MUSTERININ GORDUGU SERVIS TALEBI (Hesabim › Servis Taleplerim ve uye
  * olmayanin durum sorgusu; KARARLAR K-134): durum, makine ve seri numarasi,
- * servis ustlendikten sonra servisin adi, adresi ve telefonu, durum gecmisi.
- * Ic not ve atama gecmisi gorunmez.
+ * servis ustlendikten sonra servisin adi, adresi ve telefonu, durum gecmisi;
+ * garanti disi iste ucret onayi (onDecide verilirse musteri karar verir;
+ * 5.2) ve onarilmadan kapanan talepte nedeni. Ic not ve atama gecmisi
+ * gorunmez.
  */
-export function CustomerRequestCard({ request: r, categoryName }: { request: MemberServiceRequest; categoryName?: string }) {
+export function CustomerRequestCard({
+  request: r,
+  categoryName,
+  onDecide,
+}: {
+  request: MemberServiceRequest;
+  categoryName?: string;
+  onDecide?: (approvalId: string, decision: ApprovalDecision) => Promise<{ ok: true } | { ok: false; error: string }>;
+}) {
   const t = useT();
   return (
     <div data-servis-talebi={r.code} className="rounded-[4px] border border-zw-grey-200 p-5">
@@ -56,6 +67,12 @@ export function CustomerRequestCard({ request: r, categoryName }: { request: Mem
         )}
       </dl>
       <p className="mt-3 whitespace-pre-line text-sm text-zw-grey-600">{r.complaint}</p>
+      {r.closedReason && (
+        <p className="mt-3 text-sm" data-kapanis-nedeni>
+          <span className="font-semibold">{t.service.closedReason}:</span> {r.closedReason}
+        </p>
+      )}
+      {r.approval && <CustomerApprovalBox approval={r.approval} {...(onDecide ? { onDecide: (decision: ApprovalDecision) => onDecide(r.approval!.id, decision) } : {})} />}
       {r.history.length > 0 && (
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer font-semibold text-zw-grey-700">{t.service.history}</summary>
