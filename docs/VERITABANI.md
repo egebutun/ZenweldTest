@@ -1213,11 +1213,14 @@ Her okumada bütün kayıtların ürün ve bayi eşleşmesi yeniden hesaplanır
 
 ### Yedek parça ve patlak şema: `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts` (yeni)
 
-Yedek parça listesi ve modellerin patlak şemaları (KARARLAR K-140, K-147;
-kurallar [IS-KURALLARI.md › 30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi)).
+Yedek parça listesi ve modellerin patlak şemaları (KARARLAR K-140, K-147,
+K-151; kurallar [IS-KURALLARI.md › 30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi)).
 Bugün sembolik örnek: tek parça ("Dijital panel") ve her makineye bir
-şema. Gerçek liste sahibinin Excel dosyasıyla panelden yüklenecek; dosya
-yüklenince satırlar bu tablolara yazılır, parça koduyla eşleşir.
+şema. Gerçek liste sahibinin Excel dosyasıyla panelden yüklenir; dosya
+yüklenince satırlar bu tablolara yazılır, parça koduyla eşleşir. Şema
+numaraları da Excel'le (`schematics` ve `schematic_parts`), şema görseli
+panelden dosyayla (dosya deposu; adresi `image_url`), numaranın yeri
+panelde görsele tıklanarak (`x`, `y`) yazılır.
 
 **`spare_parts`** — yedek parça
 
@@ -1243,7 +1246,7 @@ yüklenince satırlar bu tablolara yazılır, parça koduyla eşleşir.
 | `id` | text | anahtar | |
 | `product_id` | text | zorunlu; → `products` (ürün silinince silinir); dizinli (`product_id`, `position`) | |
 | `title` | text | zorunlu | Ör. "Gövde", "Güç kartı" |
-| `image_url` | text | zorunlu | Görselin adresi (dosya deposu ya da sitenin sabit görseli; sembolik örnek `/images/sema/ornek-patlak-sema.svg`) |
+| `image_url` | text | boş olabilir | Görselin adresi: panelden yüklenen görsel (`/dosya/gorsel/…`) ya da sitenin sabit görseli (sembolik örnek `/images/sema/ornek-patlak-sema.svg`). Excel'le açılıp görseli henüz yüklenmemiş şemada boş; böyle şema servise gösterilmez |
 | `position` | integer | zorunlu; varsayılan 0 | Modelin şemaları arasındaki sıra |
 | `created_at`, `updated_at` | timestamptz | zorunlu | |
 
@@ -1252,12 +1255,20 @@ yüklenince satırlar bu tablolara yazılır, parça koduyla eşleşir.
 | Kolon | Tür | Kural | Açıklama |
 |---|---|---|---|
 | `schematic_id` | text | → `schematics` (şema silinince silinir); anahtarın parçası | |
-| `number` | integer | ≥ 1; anahtarın parçası | Şemadaki numara |
+| `number` | integer | 1–999; anahtarın parçası | Şemadaki numara |
 | `part_id` | text | zorunlu; → `spare_parts` (parça silinince numara da silinir) | |
-| `x`, `y` | numeric(5,2) | zorunlu; 0–100 | Numaranın yeri: görselin genişliğinin ve yüksekliğinin yüzdesi |
+| `x`, `y` | numeric(5,2) | ikisi birden boş ya da ikisi birden 0–100 | Numaranın yeri: görselin genişliğinin ve yüksekliğinin yüzdesi. Panelde işaretlenene kadar boş (yeri işaretlenmemiş numara şemada gösterilmez) |
 
 Tarayıcıdaki veride (demo) `spareParts` (`productIds` listesiyle) ve
-`schematics` (`parts` listesiyle) olarak durur.
+`schematics` (`parts` listesiyle) olarak durur; görselsiz şemada
+`imageUrl`, yeri işaretlenmemiş numarada `x` ve `y` yoktur. Demo modunda
+yüklenen görsel kaydın içindedir (data: adresi).
+
+Panelde şema eklenir, adı, görseli ve numaraları değişir, silinir; her
+değişiklik işlem kaydına (`audit_log`, `schematics`) yazılır: eklenen,
+silinen, parçası ya da yeri değişen numaralar. Excel yüklemesi tek kayıt
+("Excel yüklemesi": yeni şema, eklenen, güncellenen, değişmeyen sayısı).
+Geçiş betiği: `0032_sema-yukleme.sql`.
 
 ### `service_request_parts` — servis talebinin maliyet listesi (yeni)
 

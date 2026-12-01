@@ -2,13 +2,24 @@ import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
 import type { ServiceSessionAccount } from "@zenweld/data";
-import { addServicePart, adminImportSpareParts, readServicePanel, readSparePartsPanel, removeServicePart } from "../../packages/db/src";
+import { tr } from "@zenweld/i18n";
+import {
+  addServicePart,
+  adminDeleteSchematic,
+  adminImportSchematicNumbers,
+  adminImportSpareParts,
+  adminSaveSchematic,
+  readServicePanel,
+  readSparePartsPanel,
+  removeServicePart,
+} from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
 import { category, closePool, expectFailure, group, inTransaction, product } from "./ortak";
 
 /*
  * YEDEK PARCA, PATLAK SEMA VE MALIYET LISTESI SUNUCUDA
- * (packages/db/src/spare-parts.ts; KARARLAR K-140, K-141, K-147). Her test
+ * (packages/db/src/spare-parts.ts, admin-schematics.ts; KARARLAR K-140,
+ * K-141, K-147, K-151). Her test
  * kendi isleminde calisir ve geri alinir.
  */
 
@@ -65,7 +76,9 @@ describe("parçalar ve şemalar", () => {
         { id: "p1", code: "YP-0001", name: "Dijital panel", price: 1000, productIds: ["m1", "m2"] },
         { id: "p2", code: "YP-0002", name: "Fan", price: 350.5, productIds: ["m2"] },
       ]);
-      expect(panel.schematics).toEqual([{ id: "s1", productId: "m1", title: "Gövde", imageUrl: "/images/sema/ornek-patlak-sema.svg", parts: [{ number: 1, partId: "p1", x: 82, y: 20 }] }]);
+      expect(panel.schematics).toEqual([
+        { id: "s1", productId: "m1", title: "Gövde", imageUrl: "/images/sema/ornek-patlak-sema.svg", parts: [{ number: 1, partId: "p1", x: 82, y: 20 }], updatedAt: expect.any(String) },
+      ]);
       const service = await readServicePanel(db, konya);
       expect(service.spareParts.map((p) => p.code)).toEqual(["YP-0001"]);
       expect(service.schematics.map((s) => s.id)).toEqual(["s1"]);
@@ -76,6 +89,11 @@ describe("parçalar ve şemalar", () => {
     await withParts(async (_db, client) => {
       expect((await expectFailure(client, "INSERT INTO spare_parts (id, code, name, price) VALUES ('p3', 'yp-0001', 'x', 1)")).code).toBe("23505");
       expect((await expectFailure(client, "INSERT INTO schematic_parts (schematic_id, number, part_id, x, y) VALUES ('s1', 2, 'p1', 120, 20)")).code).toBe("23514");
+      // Yer ya ikisiyle birden isaretli ya da hic isaretli degil; numara 1-999.
+      expect((await expectFailure(client, "INSERT INTO schematic_parts (schematic_id, number, part_id, x, y) VALUES ('s1', 2, 'p1', 10, NULL)")).code).toBe("23514");
+      expect((await expectFailure(client, "INSERT INTO schematic_parts (schematic_id, number, part_id) VALUES ('s1', 1000, 'p1')")).code).toBe("23514");
+      await client.query("INSERT INTO schematic_parts (schematic_id, number, part_id) VALUES ('s1', 2, 'p1')");
+      await client.query("INSERT INTO schematics (id, product_id, title) VALUES ('s9', 'm1', 'Görselsiz')");
     });
   });
 });
@@ -157,6 +175,100 @@ describe("Excel'le yükleme", () => {
       expect((await readSparePartsPanel(db)).schematics[0].parts).toEqual([{ number: 1, partId: "p1", x: 82, y: 20 }]);
       const [audit] = (await client.query("SELECT entity_type, entity_label, changes FROM audit_log WHERE actor_user_id = $1", [admin.id])).rows;
       expect(audit).toEqual({ entity_type: "spare_parts", entity_label: "Excel yüklemesi", changes: { eklenen: 1, guncellenen: 1, degismeyen: 1 } });
+    });
+  });
+});
+
+describe("patlak şemanın panelden yüklenmesi (K-151)", () => {
+  const admin = { id: "u-yonetici-sema", name: "Yönetici Bir" };
+  const image = "/dosya/gorsel/2026/12/0123456789abcdef.webp";
+  const audits = async (client: PoolClient) =>
+    (await client.query("SELECT action, entity_label, changes FROM audit_log WHERE actor_user_id = $1 ORDER BY id", [admin.id])).rows;
+
+  it("şema eklenir; görseli ve numaraları kaydedilir; değişmeyen yazılmaz; eski ekrandan gelen 409; silinir", async () => {
+    await withParts(async (db, client) => {
+      const created = await adminSaveSchematic(db, admin, { productId: "m1", title: "  Ön   panel ", parts: [] }, T0);
+      if (!created.ok) throw new Error(created.error);
+      const saved = await adminSaveSchematic(
+        db,
+        admin,
+        { id: created.id, updatedAt: created.updatedAt, productId: "m2", title: "Ön panel", imageUrl: image, parts: [{ number: 2, partId: "p1", x: 10.555, y: 20 }, { number: 1, partId: "p1" }] },
+        T1,
+      );
+      if (!saved.ok) throw new Error(saved.error);
+      const panel = await readSparePartsPanel(db);
+      // Model degismez; numaralar sirali, yer iki haneye yuvarlanir; yeri isaretlenmemis numarada x ve y yok.
+      expect(panel.schematics.find((s) => s.id === created.id)).toEqual({
+        id: created.id,
+        productId: "m1",
+        title: "Ön panel",
+        imageUrl: image,
+        parts: [{ number: 1, partId: "p1" }, { number: 2, partId: "p1", x: 10.56, y: 20 }],
+        updatedAt: T1.toISOString(),
+      });
+      // Servis gorselsiz semayi da okur; ekranda gosterilmez (schematicsForService).
+      expect((await readServicePanel(db, konya)).schematics.map((s) => s.id)).toEqual(["s1", created.id]);
+
+      const again = { id: created.id, updatedAt: T1.toISOString(), productId: "m1", title: "Ön panel", imageUrl: image, parts: [{ number: 1, partId: "p1" }, { number: 2, partId: "p1", x: 10.56, y: 20 }] };
+      expect(await adminSaveSchematic(db, admin, again, new Date("2026-12-01T11:00:00Z"))).toEqual({ ok: true, updatedAt: T1.toISOString(), id: created.id });
+      expect(await adminSaveSchematic(db, admin, { ...again, updatedAt: T0.toISOString(), title: "X" }, T1)).toMatchObject({ ok: false, status: 409 });
+
+      expect(await audits(client)).toEqual([
+        { action: "create", entity_label: "Ürün m1 · Ön panel", changes: { title: "Ön panel" } },
+        { action: "update", entity_label: "Ürün m1 · Ön panel", changes: { eklenen: [1, 2], imageUrl: [null, image] } },
+      ]);
+
+      expect(await adminDeleteSchematic(db, admin, { id: created.id, updatedAt: T0.toISOString() }, T1)).toMatchObject({ ok: false, status: 409 });
+      expect(await adminDeleteSchematic(db, admin, { id: created.id, updatedAt: T1.toISOString() }, T1)).toEqual({ ok: true });
+      expect((await client.query("SELECT count(*)::int AS n FROM schematic_parts WHERE schematic_id = $1", [created.id])).rows[0].n).toBe(0);
+    });
+  });
+
+  it("kabul edilmeyenler: aynı ad, tarayıcı deposundaki görsel, modelde olmayan parça, yarım yer, olmayan model", async () => {
+    await withParts(async (db, client) => {
+      const save = async (input: Record<string, unknown>) => {
+        const result = await adminSaveSchematic(db, admin, { productId: "m1", title: "Yeni", parts: [], ...input }, T1);
+        return result.ok ? "kaydedildi" : result.error;
+      };
+      expect(await save({ title: "gövde" })).toBe("Bu modelde aynı adla bir şema var.");
+      expect(await save({ imageUrl: "data:image/png;base64,iVBORw0KGgo=" })).toMatch(/görseli yüklenemedi/);
+      expect(await save({ imageUrl: "/dosya/belge/2026/12/0123456789abcdef/a.pdf" })).toMatch(/görseli yüklenemedi/);
+      expect(await save({ parts: [{ number: 1, partId: "p2" }] })).toMatch(/YP-0002 bu modelin parça listesinde yok/);
+      expect(await save({ parts: [{ number: 1, partId: "p1", x: 5 }] })).toBe(tr.panel.invalidRequest);
+      expect(await save({ parts: "x" })).toBe(tr.panel.invalidRequest);
+      expect(await save({ productId: "yok" })).toBe("Model bulunamadı.");
+      expect((await client.query("SELECT count(*)::int AS n FROM schematics")).rows[0].n).toBe(1);
+    });
+  });
+
+  it("numaralar Excel'le: yeni şema görselsiz açılır, var olan numaranın yeri korunur; hatalı satırda hiçbiri yazılmaz", async () => {
+    await withParts(async (db, client) => {
+      expect(await adminImportSchematicNumbers(db, admin, { rows: [{ productId: "m1", title: "Gövde", number: 3, partId: "p2" }] }, T1)).toMatchObject({
+        ok: false,
+        status: 400,
+      });
+      const result = await adminImportSchematicNumbers(
+        db,
+        admin,
+        {
+          rows: [
+            { productId: "m1", title: "Gövde", number: 1, partId: "p1" },
+            { productId: "m1", title: "GÖVDE", number: 2, partId: "p1" },
+            { productId: "m2", title: "Ön panel", number: 1, partId: "p2" },
+            { productId: "m2", title: "Ön panel", number: 4, partId: "p1" },
+          ],
+        },
+        T1,
+      );
+      expect(result).toEqual({ ok: true, schematics: 1, added: 3, updated: 0, unchanged: 1 });
+      const { schematics } = await readSparePartsPanel(db);
+      expect(schematics.map(({ productId, title, imageUrl, parts }) => ({ productId, title, imageUrl, parts }))).toEqual([
+        { productId: "m1", title: "Gövde", imageUrl: "/images/sema/ornek-patlak-sema.svg", parts: [{ number: 1, partId: "p1", x: 82, y: 20 }, { number: 2, partId: "p1" }] },
+        { productId: "m2", title: "Ön panel", imageUrl: undefined, parts: [{ number: 1, partId: "p2" }, { number: 4, partId: "p1" }] },
+      ]);
+      expect(schematics[0].updatedAt).toBe(T1.toISOString());
+      const [audit] = await audits(client);
+      expect(audit).toEqual({ action: "update", entity_label: "Excel yüklemesi", changes: { yeni_sema: 1, eklenen: 3, guncellenen: 0, degismeyen: 1 } });
     });
   });
 });

@@ -15,7 +15,7 @@ import {
 import { tr } from "@zenweld/i18n";
 import { writeAudit, type Actor, type AuditDb } from "./audit";
 import { fail, newId, text, type PanelResult } from "./panel";
-import { readSchematics, readServiceRequests, readSpareParts } from "./read";
+import { readServiceRequests, readSpareParts } from "./read";
 import { accountPoint, readServicePoints } from "./service-flow";
 import * as s from "./schema";
 
@@ -102,11 +102,6 @@ export async function removeServicePart(db: AuditDb, account: ServiceSessionAcco
   );
   const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, current.id));
   return { ok: true, request };
-}
-
-/** Panel › Yedek Parca ve Semalar: butun parcalar ve semalar (salt okunur; Excel yuklemesi sonra). */
-export async function readSparePartsPanel(db: AuditDb) {
-  return { spareParts: await readSpareParts(db), schematics: await readSchematics(db) };
 }
 
 /**

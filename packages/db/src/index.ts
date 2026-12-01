@@ -32,3 +32,4 @@ export * from "./admin-pages";
 export type { PanelFailure, PanelResult, Saved } from "./panel";
 export * from "./spare-parts";
 export * from "./admin-prices";
+export * from "./admin-schematics";

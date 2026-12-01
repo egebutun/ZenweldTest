@@ -3014,18 +3014,20 @@ kullanır (`/teknik-servis/fatura-kontrol`). Kurallar:
 
 ### Yedek Parça ve Şemalar (`/yonetim/yedek-parcalar`)
 
-Yedek parça listesi ve modellerin patlak şemaları (KARARLAR K-140, K-147).
-Bugün sembolik örnekle doludur; yedek parça listesi Excel dosyasıyla
-yüklenir. Parçalar tek tek düzenlenmez; şema yükleme sonra gelecek.
+Yedek parça listesi ve modellerin patlak şemaları (KARARLAR K-140, K-147,
+K-151). Bugün sembolik örnekle doludur. Yedek parça listesi ve şema
+numaraları Excel dosyasıyla yüklenir; şema görseli ve numaraların yeri
+**Modele göre** bölümünde girilir. Parçalar tek tek düzenlenmez.
 Kurallar:
 [IS-KURALLARI.md › 30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi).
 
 Açıklama: "<N> parça · <N> patlak şema".
 
 - Üstteki not: "Bugünkü parça ve şema sistemi denemek için sembolik
-  örnektir. Gerçek yedek parça listesi, fiyatlar ve modeller aşağıdan
-  Excel dosyasıyla yüklenir; yüklenince değerler hemen veritabanına
-  yazılır."
+  örnektir. Gerçek yedek parça listesi, fiyatlar, modeller ve şema
+  numaraları aşağıdan Excel dosyasıyla yüklenir; şemaların görselleri ve
+  numaraların yerleri “Modele göre” bölümünden girilir. Yüklenince
+  değerler hemen veritabanına yazılır."
 - **Excel'le yükle:** sütunların açıklaması, **Şablonu indir (CSV)**
   (başlık ve ilk parçadan örnek satır) ve dosya seçme. Dosya seçilince
   önizleme: "<dosya>: <N> yeni parça, <N> güncellenecek, <N> değişmeyecek,
@@ -3035,17 +3037,54 @@ Açıklama: "<N> parça · <N> patlak şema".
   parça, <N> güncellendi, <N> değişmedi." Kurallar: [IS-KURALLARI.md ›
   30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi). Veritabanı
   modunda yükleme işlem kaydına "Excel yüklemesi" olarak yazılır.
+- **Şema numaralarını Excel'le yükle:** sütunların açıklaması (Model,
+  Şema Adı, Numara, Parça Kodu), **Şablonu indir (CSV)** (başlık ve bir
+  şemadan örnek satır; dosya adı `sema-numaralari-sablonu.csv`) ve dosya
+  seçme. Önizleme: "<dosya>: <N> yeni şema, <N> numara eklenecek, <N>
+  numaranın parçası değişecek, <N> değişmeyecek, <N> hatalı satır" ve
+  "Açılacak şemalar: <model> · <şema>, …". Hatalı satırlar parça
+  yüklemesindeki gibi listelenir; hatalı dosya yüklenmez. **Yükle**
+  sonrası: "Yüklendi: <N> yeni şema, <N> numara eklendi, <N> numaranın
+  parçası değişti, <N> değişmedi. Görselleri ve numaraların yerlerini
+  aşağıda “Modele göre” bölümünden işaretleyin." Veritabanı modunda
+  işlem kaydına "Excel yüklemesi" (şemalar) olarak yazılır.
 - **Parçalar** tablosu: Kod, Ad, Fiyat (KDV dahil), Kullanıldığı modeller
   ("<N> model"; tıklayınca modellerin adları açılır). Boşsa "Henüz yedek
   parça yok."
-- **Modele göre:** model seçilince o modelin patlak şemaları ve
-  parçaları görünür. Şemada fare bir numaranın üzerine gelince önizleme
-  çıkar: numara, ad, kod, fiyat. Şeması yoksa "Bu modelin patlak şeması
-  yok.", parçası yoksa "Bu modelde kayıtlı parça yok."
+- **Modele göre:** model seçilir (Ekipmanlar'daki makineler ve parçası ya
+  da şeması olan ürünler); o modelin patlak şemaları ve parçaları
+  görünür. Şeması yoksa "Bu modelin patlak şeması yok.", parçası yoksa
+  "Bu modelde kayıtlı parça yok."
+  - **Şema ekle:** "Yeni şemanın adı" (örn. Gövde, Ön panel) ve **Şema
+    ekle** → "“<ad>” şeması eklendi; görselini yükleyin."
+  - Her şemanın kutusunda adı ve "<N> numara · <N> yeri işaretli" (görseli
+    yoksa "· görsel yüklenmedi (servis bu şemayı görmez)"); **Görsel
+    yükle** / **Görseli değiştir** (dosya seçilir; "Şemanın görseli
+    kaydedildi."), **Adını değiştir** (Kaydet / Vazgeç), **Şemayı sil**
+    ("“<ad>” şeması numaralarıyla birlikte silinsin mi?"). Veritabanı
+    modunda dosya deposu ayarlı değilse görsel düğmesi yerine
+    yüklemenin kapalı olduğu yazar.
+  - Görsel yoksa yerinde "Görsel yüklenmedi" yazar. Görselde fare bir
+    numaranın üzerine gelince önizleme çıkar: numara, ad, kod, fiyat.
+  - Numaralar tablosu: Numara, Parça (kod ve ad; parça modelin listesinde
+    değilse "Parça bu modelin parça listesinde yok."), Yeri ("İşaretli" /
+    "İşaretlenmedi"), **Yerini işaretle** / **Yerini değiştir** (yalnızca
+    görsel varken), **Sil** ("<N> numarası şemadan silinsin mi?"). Boşsa
+    "Şemada numara yok."
+  - **Yerini işaretle:** görselin çerçevesi kırmızı olur ve "<N>
+    numarasının yerini işaretlemek için görselde parçanın üzerine
+    tıklayın." yazar (**Vazgeç**). Görsele tıklanınca yer kaydedilir:
+    "<N> numarasının yeri kaydedildi."
+  - **Numara ekle:** Numara (boşsa sıradaki numara) ve Parça (modelin
+    parçaları). Görsel varsa eklenen numaranın yerini işaretleme hemen
+    başlar: "<N> numarası eklendi; yerini görsele tıklayarak işaretleyin."
+  - Her değişiklik hemen kaydedilir; veritabanı modunda işlem kaydına
+    yazılır (eklenen, silinen, parçası ya da yeri değişen numaralar) ve
+    ekran açıldıktan sonra başkası şemayı değiştirdiyse kaydedilmez.
 - Örnek veride 1 parça ("Dijital panel", YP-0001, 1.000 ₺) bütün
   makinelerde ve her makineye bir sembolik şema ("1") vardır.
 - Veritabanı modunda parçalar, modelleri ve şemalar her açılışta
-  veritabanından okunur.
+  veritabanından okunur; şema görseli dosya deposuna yazılır.
 
 ### Fiyat Listeleri (`/yonetim/fiyat-listeleri`)
 

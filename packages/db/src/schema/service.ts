@@ -182,15 +182,15 @@ export const schematics = pgTable(
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
-    /** Gorselin adresi (dosya deposu ya da sitenin sabit gorseli) */
-    imageUrl: text("image_url").notNull(),
+    /** Gorselin adresi (dosya deposu ya da sitenin sabit gorseli); Excel'le acilip gorseli yuklenmemis semada bos (K-151) */
+    imageUrl: text("image_url"),
     position: integer("position").notNull().default(0),
     ...timestamps(),
   },
   (t) => [index("schematics_product").on(t.productId, t.position)],
 );
 
-/** Semadaki numara: yedek parcaya bagli; yeri gorselin yuzdesiyle. */
+/** Semadaki numara: yedek parcaya bagli; yeri gorselin yuzdesiyle (panelde isaretlenene kadar bos; K-151). */
 export const schematicParts = pgTable(
   "schematic_parts",
   {
@@ -201,13 +201,14 @@ export const schematicParts = pgTable(
     partId: text("part_id")
       .notNull()
       .references(() => spareParts.id, { onDelete: "cascade" }),
-    x: numeric("x", { precision: 5, scale: 2, mode: "number" }).notNull(),
-    y: numeric("y", { precision: 5, scale: 2, mode: "number" }).notNull(),
+    x: numeric("x", { precision: 5, scale: 2, mode: "number" }),
+    y: numeric("y", { precision: 5, scale: 2, mode: "number" }),
   },
   (t) => [
     primaryKey({ columns: [t.schematicId, t.number] }),
-    check("schematic_parts_number", sql`${t.number} >= 1`),
-    check("schematic_parts_place", sql`${t.x} BETWEEN 0 AND 100 AND ${t.y} BETWEEN 0 AND 100`),
+    check("schematic_parts_number", sql`${t.number} BETWEEN 1 AND 999`),
+    // Yer ya ikisiyle birden isaretlidir ya da hic isaretli degildir; isaretliyse gorselin icinde.
+    check("schematic_parts_place", sql`(${t.x} IS NULL) = (${t.y} IS NULL) AND (${t.x} IS NULL OR (${t.x} BETWEEN 0 AND 100 AND ${t.y} BETWEEN 0 AND 100))`),
   ],
 );
 

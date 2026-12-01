@@ -1676,13 +1676,17 @@ export interface SparePart {
   productIds: string[];
 }
 
-/** Semadaki parca: numarasi, yedek parca listesindeki parcasi ve sema uzerindeki yeri. */
+/**
+ * Semadaki parca: numarasi, yedek parca listesindeki parcasi ve sema
+ * uzerindeki yeri. Yer panelde gorsele tiklayarak isaretlenir (K-151);
+ * isaretlenmemis numarada x ve y yoktur, semada gosterilmez.
+ */
 export interface SchematicPart {
   number: number;
   partId: string;
   /** Numaranin yeri: gorselin genisliginin ve yuksekliginin yuzdesi (0-100) */
-  x: number;
-  y: number;
+  x?: number;
+  y?: number;
 }
 
 /** Modelin patlak semasi (parcalanmis urun cizimi ya da fotografi); bir modelin birden cok semasi olabilir. */
@@ -1690,8 +1694,11 @@ export interface Schematic {
   id: string;
   productId: string;
   title: string;
-  imageUrl: string;
+  /** Gorselin adresi; Excel'le acilip gorseli henuz yuklenmemis semada yok (servis bu semayi gormez). */
+  imageUrl?: string;
   parts: SchematicPart[];
+  /** Son degisiklik ani (yalnizca panelin veritabani okumasinda; "baskasi degistirdi" denetimi) */
+  updatedAt?: string;
 }
 
 /** Parca degisim nedeni (sabit liste; K-141). */

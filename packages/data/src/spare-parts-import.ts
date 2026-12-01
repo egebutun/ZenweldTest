@@ -24,7 +24,8 @@ const NAME_MAX = 200;
 const CODE_MAX = 60;
 
 const text = (value: unknown) => (value == null ? "" : String(value).trim());
-const simplify = (s: string) =>
+/** Hucre karsilastirmasi: kucuk harf, Turkce karakterler sadelesir, isaretler bosluk olur. */
+export const simplifyCell = (s: string) =>
   s
     .toLocaleLowerCase("tr")
     .replace(/[ıi̇]/g, "i")
@@ -65,15 +66,15 @@ export interface SparePartImportResult {
 export const partCodeKey = (code: string) => code.trim().toLocaleUpperCase("tr");
 
 /** Model hucresindeki bir deger: urun kodu ya da adi (buyuk/kucuk harf ve Turkce karakter farki gozetilmez). */
-function findProduct(value: string, products: readonly Pick<Product, "id" | "sku" | "name">[]): string | undefined {
-  const key = simplify(value);
-  return products.find((p) => simplify(p.sku) === key || simplify(p.name) === key)?.id;
+export function findProductByCell(value: string, products: readonly Pick<Product, "id" | "sku" | "name">[]): string | undefined {
+  const key = simplifyCell(value);
+  return products.find((p) => simplifyCell(p.sku) === key || simplifyCell(p.name) === key)?.id;
 }
 
 /** Tablonun basligi; bulunamazsa null. */
 function detectColumns(table: unknown[][]) {
   for (let r = 0; r < Math.min(table.length, 10); r++) {
-    const cells = table[r].map((c) => simplify(text(c)));
+    const cells = table[r].map((c) => simplifyCell(text(c)));
     const find = (names: string[]) => cells.findIndex((c) => names.includes(c));
     const columns = { headerRow: r, code: find(HEADERS.code), name: find(HEADERS.name), price: find(HEADERS.price), models: find(HEADERS.models) };
     if (columns.code >= 0 && columns.name >= 0 && columns.price >= 0 && columns.models >= 0) return columns;
@@ -123,7 +124,7 @@ export function readSparePartTable(
     if (!modelNames.length) problems.push("model yok");
     const productIds: string[] = [];
     for (const m of modelNames) {
-      const id = findProduct(m, products);
+      const id = findProductByCell(m, products);
       if (id) {
         if (!productIds.includes(id)) productIds.push(id);
       } else problems.push(`model bulunamadı: “${m}”`);
@@ -166,12 +167,17 @@ export function applySparePartImport(existing: readonly SparePart[], rows: reado
   return list.sort((a, b) => a.code.localeCompare(b.code, "tr"));
 }
 
+/** Tablo CSV olarak (Excel acar): noktali virgul, Turkce karakterler icin BOM. */
+export function toCsv(rows: readonly (readonly string[])[]): string {
+  const cell = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  return "\uFEFF" + rows.map((r) => r.map(cell).join(";")).join("\r\n") + "\r\n";
+}
+
 /** Sablon (CSV; Excel acar): baslik ve ornek satir. */
 export function sparePartTemplateCsv(sample?: { code: string; name: string; price: number; models: string[] }): string {
   const rows: string[][] = [[...SPARE_PART_TEMPLATE_HEADERS]];
   if (sample) rows.push([sample.code, sample.name, String(sample.price).replace(".", ","), sample.models.join(", ")]);
-  const cell = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  return "﻿" + rows.map((r) => r.map(cell).join(";")).join("\r\n") + "\r\n";
+  return toCsv(rows);
 }
 
 /**

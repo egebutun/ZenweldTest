@@ -2467,8 +2467,10 @@ Zamanlanmış okuma: [SUNUCU.md › 11](SUNUCU.md#11-sap).
 modeller tutulur; her modelin patlak şeması olabilir. Talebi üstlenen
 servis değiştirdiği parçayı şemadan seçip talebin maliyet listesine
 ekler; değişim nedeni sabit listeden zorunludur (KARARLAR K-140, K-141,
-K-147, K-148). Bugünkü parça ve şema semboliktir; gerçek liste Excel
-dosyasıyla panelden yüklenecek ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
+K-147, K-148). Parça listesi ve şema numaraları Excel'le, şema görseli
+dosyayla panelden yüklenir; numaranın yeri panelde görsele tıklanarak
+işaretlenir (K-151). Bugünkü parça ve şema semboliktir
+([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 
 **Parça ve şema**
 
@@ -2477,7 +2479,9 @@ dosyasıyla panelden yüklenecek ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 - Bir parça birden çok modelde kullanılabilir; bir modelin birden çok
   şeması olabilir.
 - Şemadaki her numara listedeki bir parçaya bağlıdır; numaranın yeri
-  görselin genişliğinin ve yüksekliğinin yüzdesiyle tutulur (0–100).
+  görselin genişliğinin ve yüksekliğinin yüzdesiyle tutulur (0–100, iki
+  hane). Yeri işaretlenmemiş numara şemada gösterilmez; görseli
+  yüklenmemiş şema servise gösterilmez.
 - **Örnek (sembolik, K-147):** her makinede "Dijital panel", kod
   YP-0001, 1.000 ₺ (KDV dahil); her makinenin şemasında "1" numarası bu
   parçadır.
@@ -2505,6 +2509,46 @@ dosyasıyla panelden yüklenecek ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
   fiyattır).
   - **Örnek:** "yp-0001;Dijital panel;1.100;ZW-…" satırı YP-0001'in
     fiyatını 1.100 ₺ yapar; "YP-0050;Fan;350,50;…" yeni parça ekler.
+
+**Patlak şema** (panel; K-151)
+
+- **Şema adı** zorunlu, en fazla 120 karakter; bir modelde aynı adla iki
+  şema olmaz (büyük/küçük harf ve fazla boşluk gözetilmez): "Bu modelde
+  aynı adla bir şema var."
+- **Görsel** panelden dosyayla yüklenir: JPG, PNG ya da WebP (PDF önce
+  görsele çevrilir). Tarayıcıda küçültülür (uzun kenar en fazla 1.600
+  piksel). Veritabanı modunda dosya deposuna yazılır (`/dosya/gorsel/…`;
+  depo ayarlı değilse yükleme kapalı), demo modunda tarayıcı deposuna.
+  Başka adres (dış site, belge) kabul edilmez: "Şema görseli yüklenemedi;
+  JPG, PNG ya da WebP dosyası seçin."
+- **Numara** 1–999 tam sayı; bir şemada tekrar edemez ("<N> numarası bu
+  şemada zaten var."); bir şemada en çok 300 numara.
+- Numaranın **parçası o modelin parça listesinde** olmalı: "<kod> bu
+  modelin parça listesinde yok; önce parça listesinde modele ekleyin."
+- **Yer:** "Yerini işaretle" sonrası görsele tıklanan nokta; görselin
+  dışına taşmaz. Görsel varken eklenen numaranın yeri hemen işaretlenmeye
+  başlar.
+- Şema numaralarıyla birlikte silinir; servisin maliyet listesindeki
+  satırlar değişmez.
+
+**Şema numaralarını Excel'le yükleme** (panel; K-151)
+
+- Dosya parça listesindekiyle aynı biçimde (`.xlsx` ya da `.csv`, en fazla
+  5.000 satır). Sütunlar: **Model** (ürün kodu ya da adı), **Şema Adı**,
+  **Numara**, **Parça Kodu**. Şablon panelden indirilir (CSV). Önce parça
+  listesi yüklenmelidir.
+- Modelde o adla şema yoksa **görselsiz açılır**; numara varsa parçası
+  dosyadakiyle değişir (**yeri korunur**), yoksa yeri işaretlenmemiş
+  olarak eklenir. **Dosyada olmayan şema ve numara silinmez.**
+- Satır hataları satır numarasıyla: model boş ya da bulunamadı, şema adı
+  boş, numara 1–999 değil, parça kodu boş ya da bulunamadı, parça bu
+  modelin parça listesinde yok, aynı şemada aynı numara iki kez.
+  **Hatalı satır varsa hiçbir satır yazılmaz.**
+- Önizleme "<N> yeni şema, <N> numara eklenecek, <N> numaranın parçası
+  değişecek, <N> değişmeyecek" der ve açılacak şemaları sayar.
+  - **Örnek:** "ZW-…;Gövde;1;YP-0001" satırı o modelde Gövde şeması
+    yoksa şemayı açar ve 1 numarasını Dijital panele bağlar; görseli ve
+    numaranın yeri panelden girilir.
 
 **Maliyet listesine parça ekleme**
 
@@ -2548,10 +2592,12 @@ dosyasıyla panelden yüklenecek ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 
 Kod: `packages/data/src/spare-parts.ts` (nedenler, garantiye etki,
 kurallar, toplam), `packages/data/src/spare-parts-import.ts` (Excel'le
-yükleme), `packages/data/src/seed/spare-parts.seed.ts` (sembolik
-örnek), `apps/zenweld-web/src/components/service/CostList.tsx`,
+yükleme), `packages/data/src/schematics.ts` (patlak şema ve numaralarının
+Excel'le yüklenmesi), `packages/data/src/seed/spare-parts.seed.ts`
+(sembolik örnek), `apps/zenweld-web/src/components/service/CostList.tsx`,
 `apps/zenweld-web/src/components/service/Schematic.tsx`; sunucu:
-`packages/db/src/spare-parts.ts`. Testler: `tests/unit/yedek-parca.test.ts`,
+`packages/db/src/spare-parts.ts`, `packages/db/src/admin-schematics.ts`.
+Testler: `tests/unit/yedek-parca.test.ts`, `tests/unit/patlak-sema.test.ts`,
 `tests/db/yedek-parca.test.ts`, `tests/e2e/yedek-parca.spec.ts`,
 `tests/e2e-db/yedek-parca.spec.ts`.
 

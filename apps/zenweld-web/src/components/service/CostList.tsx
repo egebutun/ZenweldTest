@@ -10,7 +10,7 @@ import {
   lineTotal,
   partsForProduct,
   partsTotal,
-  schematicsForProduct,
+  schematicsForService,
   type PartChangeReason,
   type PartInput,
   type Schematic,
@@ -51,7 +51,7 @@ export function CostList({
   const lines = request.parts ?? [];
   const editable = Boolean(onAdd);
   const modelParts = partsForProduct(request.productId, spareParts);
-  const modelSchematics = schematicsForProduct(request.productId, schematics);
+  const modelSchematics = schematicsForService(request.productId, schematics);
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState(0);
   const [picked, setPicked] = useState<{ part: SparePart; number?: number } | null>(null);

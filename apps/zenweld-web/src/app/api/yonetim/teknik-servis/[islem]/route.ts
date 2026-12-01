@@ -1,12 +1,15 @@
 import type { NextRequest } from "next/server";
 import { serviceAccountPassword } from "@zenweld/auth/server";
 import {
+  adminDeleteSchematic,
   adminDeleteServiceAccount,
   adminDeleteServiceOperation,
   adminDeleteServiceTechnician,
+  adminImportSchematicNumbers,
   adminImportSpareParts,
   adminSaveInstallationPrice,
   adminSaveKmPrice,
+  adminSaveSchematic,
   adminSaveServiceAccount,
   adminSaveServiceOperation,
   adminSaveServiceTechnician,
@@ -26,8 +29,13 @@ import { runPanelAction, type PanelAction } from "@/lib/server/admin";
  *   POST /api/yonetim/teknik-servis/kurulum        {productId, customerPrice, servicePay} (+ updatedAt)
  *   POST /api/yonetim/teknik-servis/km             {price} (+ updatedAt)
  *   POST /api/yonetim/teknik-servis/parca-yukle    yedek parca listesi (Excel'den okunan satirlar; K-147)
+ *   POST /api/yonetim/teknik-servis/sema           patlak sema {productId, title, imageUrl?, parts} (+ id, updatedAt; K-151)
+ *   POST /api/yonetim/teknik-servis/sema-sil       {id, updatedAt}
+ *   POST /api/yonetim/teknik-servis/sema-yukle     sema numaralari (Excel'den okunan satirlar; K-151)
  *
- * Kurallar: packages/db/src/admin-service.ts. Seri numaralari panelden
+ * Kurallar: packages/db/src/admin-service.ts, admin-prices.ts,
+ * spare-parts.ts, admin-schematics.ts. Sema gorseli once /api/yonetim/dosya
+ * ile depoya yuklenir; semaya adresi yazilir. Seri numaralari panelden
  * degistirilmez (yalnizca SAP okumasi yazar; K-132). Sifre
  * uyelikteki kuralla denetlenir ve sunucuda ozetlenir (packages/auth).
  */
@@ -45,6 +53,10 @@ const ACTIONS: Record<string, PanelAction> = {
   kurulum: adminSaveInstallationPrice,
   km: adminSaveKmPrice,
   "parca-yukle": adminImportSpareParts,
+  // Patlak semalar (K-151; packages/db/src/admin-schematics.ts)
+  sema: adminSaveSchematic,
+  "sema-sil": adminDeleteSchematic,
+  "sema-yukle": adminImportSchematicNumbers,
 };
 
 type Context = { params: Promise<{ islem: string }> };

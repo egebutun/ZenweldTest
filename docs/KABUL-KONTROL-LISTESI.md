@@ -1394,6 +1394,25 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       parça, 1 güncellenecek" önizlemesi, yükleyince yeni parça tabloda
       (₺350,50, "2 model") ve güncellenen parçanın fiyatı değişmiş olur
       (K-147).
+- [ ] Panel › Yedek Parça ve Şemalar › **Modele göre**: modelde aynı adla
+      şema eklenmez ("Bu modelde aynı adla bir şema var."); yeni şema
+      "Görsel yüklenmedi" der; görselsiz eklenen numara "İşaretlenmedi"
+      olur ve "Yerini işaretle" düğmesi çıkmaz. **Görsel yükle** ile PNG
+      seçilince görsel görünür; **Yerini işaretle** → görsele tıklanınca
+      "1 numarasının yeri kaydedildi." ve numara tıklanan yerde durur;
+      üzerine gelince önizleme çıkar (K-151).
+- [ ] Görseli yüklenmiş şema servisin talebinde **Şemadan parça ekle**'de
+      şema düğmesi olarak çıkar ve numarası seçilir; görselsiz şema
+      servise çıkmaz (K-151).
+- [ ] **Şema numaralarını Excel'le yükle**: **Şablonu indir (CSV)**
+      (`sema-numaralari-sablonu.csv`); "0" numaralı ya da olmayan parça
+      kodlu satırda hata ve **Yükle** yok; doğru dosyada "1 yeni şema, 2
+      numara eklenecek, …" ve "Açılacak şemalar: …"; yükleyince yeni şema
+      görselsiz açılır, var olan numaranın yeri korunur. Şemanın **Adını
+      değiştir**, numara **Sil** ve **Şemayı sil** çalışır (K-151).
+- [ ] Veritabanı modunda şema görseli dosya deposuna yazılır (görselin
+      adresi `/dosya/gorsel/…`), numaranın yeri `schematic_parts`'a ve her
+      değişiklik işlem kaydına yazılır (K-151).
 - [ ] Panel › Teknik Servis › **Fiyat Listeleri**: örnek işlemler (Arıza
       tespiti 750 / 600 ₺ …) görünür; **İşlem ekle** ile aynı ad
       (büyük/küçük harf farkıyla da) kaydedilmez ("Bu adla bir işlem

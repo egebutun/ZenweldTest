@@ -3,13 +3,14 @@ import { SESSION, expect, field, readDb, serviceAccount, test } from "./yardimci
 
 /**
  * YEDEK PARCA, PATLAK SEMA VE MALIYET LISTESI (demo modu; KARARLAR K-140,
- * K-141, K-147)
+ * K-141, K-147, K-151)
  *
  * Sembolik ornek: her makinede ayni "Dijital panel" (1.000 TL, KDV dahil) ve
  * her makineye ayni patlak sema ("1"). Servis ustlendigi talepte semada "1"in
  * uzerine gelince onizleme gorur, tiklayinca secer; degisim nedeni zorunlu.
- * Panelde Yedek Parca ve Semalar salt okunur; Servis Kayitlari'nda maliyet
- * listesi salt okunur. Veritabani modundaki hali: tests/e2e-db/yedek-parca.spec.ts.
+ * Panelde parca listesi ve sema numaralari Excel'le yuklenir; sema eklenir,
+ * gorseli yuklenir, numaranin yeri gorsele tiklanarak isaretlenir. Servis
+ * Kayitlari'nda maliyet listesi salt okunur. Veritabani modundaki hali: tests/e2e-db/yedek-parca.spec.ts.
  */
 test.use({ storageState: SESSION.admin });
 
@@ -138,5 +139,115 @@ test("panel › Excel'le yükleme: önizleme, hatalı dosya yüklenmez, doğru d
   const parts = (await readDb(page)).spareParts;
   expect(parts.find((p) => p.code.toUpperCase() === "YP-0001")).toMatchObject({ price: 1100, productIds: [m1.id] });
   expect(parts.find((p) => p.code === "YP-0050")).toMatchObject({ name: "Fan", price: 350.5 });
+  expect(problems).toEqual([]);
+});
+
+/** 1x1 PNG: tarayici gorseli kucultmeden oldugu gibi saklar. */
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+
+test("panel › şema: eklenir, görseli yüklenir, numaranın yeri görsele tıklanarak işaretlenir; servis yalnızca görselli şemayı görür", async ({ page, problems }) => {
+  await page.goto("/yonetim/yedek-parcalar");
+  const db = await readDb(page);
+  const request = db.serviceRequests.find((r) => r.serviceCenter && r.status === "accepted" && r.productId)!;
+  await page.getByLabel("Model").selectOption(request.productId!);
+  const model = page.locator(`[data-model-parcalari="${request.productId}"]`);
+
+  // Ayni adla ikinci sema eklenmez.
+  await model.getByLabel("Yeni şemanın adı").fill("Patlak şema (ÖRNEK)");
+  await model.getByRole("button", { name: "Şema ekle" }).click();
+  await expect(model.locator("[data-sema-ekle]")).toContainText("Bu modelde aynı adla bir şema var.");
+  await model.getByLabel("Yeni şemanın adı").fill("Gövde");
+  await model.getByRole("button", { name: "Şema ekle" }).click();
+  await expect(model.locator("[data-sema-ekle]")).toContainText("“Gövde” şeması eklendi; görselini yükleyin.");
+  const box = model.locator('[data-sema-kutusu="Gövde"]');
+  await expect(box.locator("[data-sema-gorsel-yok]")).toBeVisible();
+
+  // Gorsel yokken numara eklenir; yeri isaretlenemez.
+  await box.getByRole("combobox", { name: "Parça", exact: true }).selectOption({ label: "YP-0001 · Dijital panel" });
+  await box.getByRole("button", { name: "Numara ekle" }).click();
+  await expect(box).toContainText("1 numarası eklendi.");
+  await expect(box.locator('[data-sema-satiri="1"]')).toContainText("İşaretlenmedi");
+  await expect(box.getByRole("button", { name: "1 numarasının yerini işaretle" })).toHaveCount(0);
+
+  await box.getByLabel("Gövde görseli").setInputFiles({ name: "sema.png", mimeType: "image/png", buffer: PNG });
+  await expect(box).toContainText("Şemanın görseli kaydedildi.");
+  const image = box.locator("[data-sema] img");
+  await expect(image).toBeVisible();
+
+  await box.getByRole("button", { name: "1 numarasının yerini işaretle" }).click();
+  await expect(box.locator("[data-isaretleme-notu]")).toContainText("1 numarasının yerini işaretlemek için");
+  await expect(box.locator('[data-sema-isaretleme="1"]')).toBeVisible();
+  const size = (await image.boundingBox())!;
+  await image.click({ position: { x: size.width * 0.25, y: size.height * 0.5 } });
+  await expect(box).toContainText("1 numarasının yeri kaydedildi.");
+  await expect(box.locator('[data-sema-satiri="1"]')).toContainText("İşaretli");
+  await box.locator('[data-sema-numara="1"]').hover();
+  await expect(box.locator('[data-sema-onizleme="1"]')).toContainText("Dijital panel");
+  const saved = (await readDb(page)).schematics.find((s) => s.productId === request.productId && s.title === "Gövde")!;
+  expect(saved.imageUrl).toMatch(/^data:image\/png/);
+  expect(saved.parts).toHaveLength(1);
+  expect(saved.parts[0].x).toBeCloseTo(25, 0);
+  expect(saved.parts[0].y).toBeCloseTo(50, 0);
+
+  // Gorseli olmayan sema servise gosterilmez.
+  await model.getByLabel("Yeni şemanın adı").fill("Ön panel");
+  await model.getByRole("button", { name: "Şema ekle" }).click();
+  await expect(model.locator('[data-sema-kutusu="Ön panel"]')).toBeVisible();
+
+  await signInCenter(page);
+  await page.goto(`/teknik-servis/talepler/${request.id}`);
+  const list = page.locator("[data-maliyet-listesi]");
+  await list.getByRole("button", { name: "Şemadan parça ekle" }).click();
+  await expect(list.getByRole("button", { name: "Ön panel", exact: true })).toHaveCount(0);
+  await list.getByRole("button", { name: "Gövde", exact: true }).click();
+  await list.locator(`[data-sema="${saved.id}"] [data-sema-numara="1"]`).click();
+  await expect(list.locator('[data-secilen-parca="YP-0001"]')).toContainText("Seçilen parça: 1 · Dijital panel");
+  expect(problems).toEqual([]);
+});
+
+test("panel › şema numaraları Excel'le: önizleme, hatalı dosya yüklenmez; yeni şema görselsiz açılır; şemanın adı değişir, şema silinir", async ({ page, problems }) => {
+  await page.goto("/yonetim/yedek-parcalar");
+  const db = await readDb(page);
+  const [m1] = db.products.filter((p) => p.section === "ekipmanlar");
+  const box = page.locator("[data-sema-excel]");
+  const file = (lines: string[]) => ({ name: "sema.csv", mimeType: "text/csv", buffer: Buffer.from(["Model;Şema Adı;Numara;Parça Kodu", ...lines].join("\n")) });
+
+  const download = page.waitForEvent("download");
+  await box.getByRole("button", { name: "Şablonu indir (CSV)" }).click();
+  expect((await download).suggestedFilename()).toBe("sema-numaralari-sablonu.csv");
+
+  await box.getByLabel("Şema numaraları dosyası").setInputFiles(file([`${m1.sku};Gövde;0;YP-0001`, `${m1.sku};Gövde;2;YP-9999`]));
+  const errors = box.locator("[data-sema-hatalari]");
+  await expect(errors).toContainText("2. satır: numara 1 ile 999 arasında tam sayı olmalı (0)");
+  await expect(errors).toContainText("3. satır: parça bulunamadı: YP-9999");
+  await expect(box.getByRole("button", { name: "Yükle" })).toHaveCount(0);
+
+  await box.getByLabel("Şema numaraları dosyası").setInputFiles(file([`${m1.sku};Gövde;1;YP-0001`, `${m1.name};gövde;2;yp-0001`, `${m1.sku};Patlak şema (örnek);1;YP-0001`]));
+  const preview = box.locator("[data-sema-onizleme]");
+  await expect(preview).toContainText("1 yeni şema, 2 numara eklenecek, 0 numaranın parçası değişecek, 1 değişmeyecek");
+  await expect(preview).toContainText(`Açılacak şemalar: ${m1.name} · Gövde.`);
+  await box.getByRole("button", { name: "Yükle" }).click();
+  await expect(box).toContainText("Yüklendi: 1 yeni şema, 2 numara eklendi, 0 numaranın parçası değişti, 1 değişmedi.");
+
+  const created = (await readDb(page)).schematics.find((s) => s.productId === m1.id && s.title === "Gövde")!;
+  expect(created).toMatchObject({ parts: [{ number: 1, partId: "yp-dijital-panel" }, { number: 2, partId: "yp-dijital-panel" }] });
+  expect(created.imageUrl).toBeUndefined();
+
+  await page.getByLabel("Model").selectOption(m1.id);
+  const sheet = page.locator('[data-sema-kutusu="Gövde"]');
+  await expect(sheet).toContainText("2 numara · 0 yeri işaretli · görsel yüklenmedi (servis bu şemayı görmez)");
+  await sheet.getByRole("button", { name: "Adını değiştir" }).click();
+  await sheet.getByLabel("Şema adı").fill("Gövde ve fan");
+  await sheet.getByRole("button", { name: "Kaydet" }).click();
+  const renamed = page.locator('[data-sema-kutusu="Gövde ve fan"]');
+  await expect(renamed).toContainText("Şemanın adı kaydedildi.");
+
+  page.once("dialog", (d) => void d.accept());
+  await renamed.getByRole("button", { name: "2 numarasını sil" }).click();
+  await expect(renamed.locator("[data-sema-satiri]")).toHaveCount(1);
+  page.once("dialog", (d) => void d.accept());
+  await renamed.getByRole("button", { name: "Şemayı sil" }).click();
+  await expect(page.locator('[data-sema-kutusu="Gövde ve fan"]')).toHaveCount(0);
+  expect((await readDb(page)).schematics.filter((s) => s.productId === m1.id).map((s) => s.title)).toEqual(["Patlak şema (örnek)"]);
   expect(problems).toEqual([]);
 });

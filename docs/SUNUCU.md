@@ -310,6 +310,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0029_bayi-e-postasi-kaldirildi.sql` | `dealers.email` kaldırıldı (sahibinin kararı, K-145; servis e-postaları servis hesaplarının adresine gider) |
 | `0030_yedek-parca-ve-sema.sql` | Yedek parça ve patlak şema (K-140, K-147): `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts`; servis talebinin maliyet listesi `service_request_parts` |
 | `0031_servis-fiyat-listeleri.sql` | Servis fiyat listeleri (K-146, K-150): `service_operations` (işçilik, işlem başına), `installation_prices` (kurulum, modele göre), `service_rates` (km ücreti) |
+| `0032_sema-yukleme.sql` | Patlak şema yükleme (K-151): `schematics.image_url` boş olabilir (Excel'le açılan, görseli yüklenmemiş şema); `schematic_parts.x`, `y` boş olabilir (yeri işaretlenmemiş numara; ikisi birden); numara 1–999 |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -1362,7 +1363,8 @@ yazılır. Kuralların yöneticinin gördüğü hali:
 
 `src/admin-service.ts`; uç `/api/yonetim/teknik-servis/<işlem>` (`hesap`,
 `hesap-sil`, `teknisyen`, `teknisyen-sil`; fiyat listeleri için `islem`,
-`islem-sil`, `kurulum`, `km`); KARARLAR K-131. Seri
+`islem-sil`, `kurulum`, `km`; yedek parça ve şemalar için `parca-yukle`,
+`sema`, `sema-sil`, `sema-yukle`); KARARLAR K-131. Seri
 numaraları için panel işlemi yoktur: kayıtları yalnızca SAP okuması yazar,
 bu modda panelde ekranı yoktur ([SAP seri numarası okuma](#sap-seri-numarası-okuma);
 K-132).
@@ -1434,9 +1436,33 @@ K-132).
   `service_request_parts` olarak yazılır. Servis panelinin verisi
   (`readServicePanel`) taleplerdeki modellerin parçalarını ve şemalarını
   da okur.
-- **Yedek Parça ve Şemalar** ekranı (`readSparePartsPanel`): bütün
-  parçalar, modelleri ve şemalar. Sembolik örnek `db:seed` ile yüklenir,
-  `db:yukle` ile yüklenmez.
+- **Yedek Parça ve Şemalar** ekranı (`readSparePartsPanel`;
+  `src/admin-schematics.ts`): bütün parçalar, modelleri ve şemalar
+  (şemalar son değişiklik anlarıyla). Sembolik örnek `db:seed` ile
+  yüklenir, `db:yukle` ile yüklenmez.
+- **Patlak şema** (K-151; `src/admin-schematics.ts`): `POST
+  /api/yonetim/teknik-servis/sema` (`adminSaveSchematic`; `{productId,
+  title, imageUrl?, parts: [{number, partId, x?, y?}]}`, düzenlemede `id`
+  ve `updatedAt`; numaraların tamamı gelir, kayıttakilerin yerine yazılır;
+  model değişmez) ve `POST /api/yonetim/teknik-servis/sema-sil` (`{id,
+  updatedAt}`; numaralarıyla silinir). Görsel önce panelin dosya
+  yükleme ucuyla depoya yazılır (`/api/yonetim/dosya?tur=gorsel`);
+  şemaya yalnızca `/dosya/gorsel/…` ya da `/images/sema/…` adresi
+  yazılır (data: adresi ve dış adres 400). Kurallar `packages/data` ›
+  `schematics.ts` (`schematicDraftError`): ad bir modelde tekrar edemez,
+  numara 1–999 ve tekrar etmez, parçası modelin parça listesinde, yer
+  0–100. Ekran açıldıktan sonra değişmiş şema 409. İşlem kaydına
+  `schematics` olarak eklenen, silinen, parçası ya da yeri değişen
+  numaralar yazılır. Değiştirilen eski görsel depoda kalır.
+- **Şema numaralarını Excel'le yükleme** (`adminImportSchematicNumbers`;
+  `POST /api/yonetim/teknik-servis/sema-yukle`, `{rows: [{productId,
+  title, number, partId}]}`): dosyayı tarayıcı okur
+  (`readSchematicTable`); sunucu satırları yeniden denetler
+  (`schematicRowsError`; hata varsa 400, hiçbir satır yazılmaz). Modelde
+  o adla şema yoksa görselsiz açılır; numara varsa parçası değişir
+  (yeri korunur), yoksa yeri boş eklenir; dosyada olmayan şema ve numara
+  silinmez. İşlem kaydına `schematics` / "Excel yüklemesi" ve sayılar.
+  Şema işlemleri sırayla yapılır (veritabanı kilidi).
 - **Excel'le yükleme** (`adminImportSpareParts`; `POST
   /api/yonetim/teknik-servis/parca-yukle`, `{rows: [{code, name, price,
   productIds}]}`): dosyayı tarayıcı okur (`lib/stock-file.ts`, kural
@@ -1447,7 +1473,8 @@ K-132).
   yenilenir, yenisi eklenir; dosyada olmayan silinmez. İşlem kaydına
   `spare_parts` / "Excel yüklemesi" ve sayılar yazılır.
 - Test: `tests/db/servis-akisi.test.ts`, `tests/db/formlar.test.ts`,
-  `tests/e2e-db/servis-talebi.spec.ts`.
+  `tests/db/yedek-parca.test.ts`, `tests/e2e-db/servis-talebi.spec.ts`,
+  `tests/e2e-db/yedek-parca.spec.ts`.
 
 **Fatura Kontrol** (adım 2.3; K-133, K-142; `src/invoice-check.ts`)
 

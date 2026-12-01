@@ -601,7 +601,12 @@ export async function readSpareParts(db: ReadDb, productIds?: readonly string[])
 }
 
 /** Patlak semalar ve numaralari; productIds verilirse yalnizca o modellerinkiler. */
-export async function readSchematics(db: ReadDb, productIds?: readonly string[]): Promise<ZenweldDatabase["schematics"]> {
+/**
+ * Patlak semalar ve numaralari. Gorseli yuklenmemis semada imageUrl,
+ * yeri isaretlenmemis numarada x ve y yoktur (K-151). stamps: paneldeki
+ * "baskasi degistirdi" denetimi icin son degisiklik ani da okunur.
+ */
+export async function readSchematics(db: ReadDb, productIds?: readonly string[], stamps = false): Promise<ZenweldDatabase["schematics"]> {
   if (productIds && !productIds.length) return [];
   const rows = await db
     .select()
@@ -619,8 +624,11 @@ export async function readSchematics(db: ReadDb, productIds?: readonly string[])
     id: r.id,
     productId: r.productId,
     title: r.title,
-    imageUrl: r.imageUrl,
-    parts: parts.filter((p) => p.schematicId === r.id).map((p) => ({ number: p.number, partId: p.partId, x: p.x, y: p.y })),
+    ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+    parts: parts
+      .filter((p) => p.schematicId === r.id)
+      .map((p) => ({ number: p.number, partId: p.partId, ...(p.x !== null && p.y !== null ? { x: p.x, y: p.y } : {}) })),
+    ...(stamps ? { updatedAt: r.updatedAt.toISOString() } : {}),
   }));
 }
 

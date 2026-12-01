@@ -8,7 +8,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-150.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-151.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı),
@@ -27,8 +27,11 @@ isteğiyle, sembolik örnekle; K-147, K-148): her makinede "Dijital panel"
 (şemadan parça seçme, değişim nedeni zorunlu). Sahibinin onayını bekliyor.
 Panel › Teknik Servis › **Fiyat Listeleri** (işçilik işlem başına, kurulum
 modele göre, km ücreti; örnek değerlerle; K-150) ve yedek parça listesinin
-**Excel'le yüklenmesi** eklendi; sahibinin onayını bekliyor. 4. aşamada
-kalan: patlak şemaları yükleme (biçimi sahibine soruldu). Sonra 5. aşama (km Google Maps ile), ardından 7.
+**Excel'le yüklenmesi** eklendi; sahibinin onayını bekliyor. Son olarak
+**patlak şemaların yüklenmesi** eklendi (görsel panelden dosyayla,
+numaralar Excel'le ya da panelde, yerleri görsele tıklanarak; K-151);
+böylece 4. aşamanın işleri bitti, sahibinin onayını bekliyor. Gerçek
+liste ve şemalar sahibinden gelecek. Sonra 5. aşama (km Google Maps ile), ardından 7.
 aşama (Analiz) ve en son 6. aşama (parça siparişi; sahibinin isteğiyle
 sıra değişti) ([9](#9-açık-konular)).
 
@@ -180,6 +183,10 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   parça yerine konmaz, bedeli hakedişe eklenir.
 - **K-150 · Km Google Maps ile; fiyat listeleri panelde** (TL, KDV dahil;
   örnek değerler canlıya yüklenmez).
+- **K-151 · Patlak şema yükleme:** görsel panelden dosyayla (JPG, PNG,
+  WebP; PDF önce görsele çevrilir); numaralar ve parça kodları Excel'le
+  (Model, Şema Adı, Numara, Parça Kodu) ya da panelde; numaranın yeri
+  panelde görsele tıklanarak işaretlenir.
 - **K-144 · Siparişte seri numarası gösterilmez:** 2.4'ten vazgeçildi;
   sitede makine alan müşteri de garanti kaydını seri numarasını yazarak
   yapar.
@@ -358,9 +365,14 @@ Sahibinin kararı: K-140, K-141.
 - Her model için patlatılmış şema (parçalanmış ürün fotoğrafı)
   yüklenir. Bir modelin birden çok şeması olabilir (ör. gövde, güç kartı,
   tel sürme ünitesi).
-- Şemadaki her parçanın şemadaki numarası ve adı vardır.
-- Parçanın şema üzerindeki yeri işaretlenir ve yedek parça listesindeki
-  parçaya bağlanır; kodu ve fiyatı oradan gelir.
+- Şemadaki her numara yedek parça listesindeki bir parçaya bağlıdır;
+  adı, kodu ve fiyatı oradan gelir. Parça o modelin parça listesinde
+  olmalı.
+- Nasıl yüklenir (K-151): görsel panelden dosyayla; numaralar Excel'le
+  (Model, Şema Adı, Numara, Parça Kodu) ya da panelde tek tek; numaranın
+  yeri panelde görsele tıklanarak.
+- Yeri işaretlenmemiş numara şemada görünmez; görseli yüklenmemiş şema
+  servise gösterilmez.
 
 **Şemadan parça seçme** (5. aşama, servis iş kaydı)
 
@@ -470,7 +482,8 @@ Bugün olanlar (1., 2.3 ve 3. aşama):
   parçalar (parça, değişim nedeni ve garantiye etkisi, açıklama, adet,
   birim fiyat, tutar) ve toplam (KDV dahil). Talebi üstlenen servis,
   iş bitene kadar **Şemadan parça ekle** ile makinenin patlak şemasını
-  açar: numaranın üzerine gelince önizleme, tıklayınca seçim; ya da
+  açar (yalnızca görseli yüklenmiş şemalar; yeri işaretlenmemiş numara
+  görünmez): numaranın üzerine gelince önizleme, tıklayınca seçim; ya da
   modelin parça listesinden seçer; adet, değişim nedeni (zorunlu) ve
   açıklama yazıp **Maliyet listesine ekle**. Satır **Sil** ile kalkar.
   Başka noktanın ya da bitmiş talebin listesi yalnızca görünür.
@@ -527,9 +540,11 @@ Sonraki aşamalarda eklenecekler:
   ([ADMIN-KULLANIM.md › 17](ADMIN-KULLANIM.md#17-garantiler)).
 - Fatura Kontrol (var; 2.3): liste, fatura, müşterinin yazdıkları, SAP
   satış kaydı, uyarılar, karar.
-- Yedek Parça ve Şemalar (var; salt okunur, sembolik örnekle; K-147):
-  parçalar (kod, ad, KDV dahil fiyat, kullanıldığı modeller) ve modele
-  göre parçalar ile patlak şemalar. Excel'le yükleme sonra.
+- Yedek Parça ve Şemalar (var; sembolik örnekle; K-147, K-151): parçalar
+  (kod, ad, KDV dahil fiyat, kullanıldığı modeller) Excel'le yüklenir;
+  şema numaraları Excel'le yüklenir; modele göre şema ekleme, görsel
+  yükleme, numara ekleme ve silme, numaranın yerini görsele tıklayarak
+  işaretleme, şemanın adını değiştirme ve silme.
 - Servis Kayıtları'nda talebin maliyet listesi salt okunur (var).
 - Parça Siparişleri.
 - Analiz (parça değişim raporu dahil: model, parça, neden, kaç kez).
@@ -744,8 +759,13 @@ değişir):
 - [x] Patlatılmış şema: modele birden çok şema; şemadaki her parçanın
       numarası ve yeri, yedek parça listesine bağlı. Bugün her makineye
       aynı sembolik şema (K-147).
-- [ ] Patlak şemaları yükleme (görsel dosya deposuna; numaraların yeri
-      Excel'de yoksa panelde görselin üstüne tıklayarak işaretlenir).
+- [x] Patlak şemaları yükleme (K-151): görsel panelden dosyayla (demo
+      modunda tarayıcıya, veritabanı modunda dosya deposuna); numaralar
+      Excel'le (Model, Şema Adı, Numara, Parça Kodu; şablon panelden
+      indirilir) ya da panelde tek tek; numaranın yeri panelde görsele
+      tıklanarak. Excel'de modelde o adla şema yoksa görselsiz açılır;
+      numara varsa parçası değişir (yeri korunur); dosyada olmayan şema
+      ve numara silinmez; hatalı satır varsa hiçbiri yazılmaz.
 - [x] İşçilik fiyat listesi: şimdilik **işlem başına** (K-146); her
       işlemin müşteri fiyatı ve servis hakedişi; aktif / pasif (Panel ›
       Fiyat Listeleri). Örnek 4 işlem. İleride makine modeline ve işleme
@@ -770,6 +790,19 @@ bildirildi; istenirse değişir):
 - Tutar Türkçe yazımla girilir ("1.250,50"); en çok iki kuruş hanesi.
 - İşlem silinebilir (kullanıldığı iş kaydı 5. aşamada gelecek; o zaman
   kullanılmış işlem için pasif yapma önerilecek).
+
+Patlak şema yüklemesinde sahibine sorulmadan seçilenler (sahibine
+bildirildi; istenirse değişir):
+
+- Görsel tarayıcıda küçültülür (uzun kenar en fazla 1.600 piksel; diğer
+  panel görselleri gibi). Değiştirilen eski görsel dosya deposunda kalır.
+- Numara 1–999; bir şemada en çok 300 numara. Şema adı bir modelde tekrar
+  edemez (büyük/küçük harf gözetilmez).
+- Şema numaralarıyla birlikte silinir; servisin maliyet listesindeki
+  satırlar etkilenmez (parçanın kodu, adı ve fiyatı satıra kopyalıdır).
+- Parça listesinde parçanın modeli sonradan çıkarılırsa şemadaki numara
+  kalır; panelde "Parça bu modelin parça listesinde yok" uyarısı çıkar,
+  servis o parçayı ekleyemez.
 
 ### 5. İş kaydı ve ücret onayı
 
@@ -875,7 +908,8 @@ bildirildi; istenirse değişir):
       (sahibinin kararı, K-148).
 - [ ] Gerçek yedek parça listesi, fiyatlar, parçaların modelleri ve patlak
       şemalar: sahibi Excel dosyasıyla verecek; kolonları dosyaya göre
-      kesinleşir.
+      kesinleşir. Şema görselleri ayrı dosya olarak (JPG ya da PNG; PDF ise
+      sayfa sayfa görsele çevrilerek) gelecek.
 - [ ] Garanti Koşulları metni (`/garanti/kosullar`; panelden
       düzenlenir) "garanti fatura tarihinden itibaren başlar" diyor; 2.2'deki
       kural farklı: fatura tarihinden sonraki 30 gün içindeki kayıtta garanti
@@ -974,6 +1008,10 @@ bildirildi; istenirse değişir):
   Bunlar canlıya yüklenmez (`db:yukle`); gerçek liste Excel'le panelden
   gelecek (K-147). Maliyet listesi bugün yalnızca parçalardan oluşur;
   müşteri henüz görmez.
+- **Şema görseli demo modunda:** Görsel tarayıcının deposuna yazılır;
+  depo küçük olduğundan birkaç büyük görselden sonra kaydedilemeyebilir
+  ("Kaydedilemedi"). Veritabanı modunda görsel dosya deposuna yazılır;
+  depo ayarlı değilse (`DOSYA_KLASORU`) görsel yüklenemez.
 - **Alt satıcı zinciri:** Bayiden alt satıcıya geçiş SAP'ta yoktur; son
   halka müşterinin faturasından (satıcı VKN) anlaşılır.
 - **Durum sorgusu sınırı:** Yanlış deneme sayacı sunucunun belleğinde

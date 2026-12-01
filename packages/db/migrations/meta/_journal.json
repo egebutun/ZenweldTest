@@ -225,6 +225,13 @@
       "when": 1796126657752,
       "tag": "0031_servis-fiyat-listeleri",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796130573416,
+      "tag": "0032_sema-yukleme",
+      "breakpoints": true
     }
   ]
 }

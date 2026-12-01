@@ -34,6 +34,7 @@ export * from "./service-flow";
 export * from "./spare-parts";
 export * from "./service-prices";
 export * from "./spare-parts-import";
+export * from "./schematics";
 export { SAMPLE_PART_ID, SAMPLE_SCHEMATIC_IMAGE } from "./seed/spare-parts.seed";
 export { categories, categoryGroups } from "./seed/categories.seed";
 export { products } from "./seed/products.seed";
@@ -77,7 +78,7 @@ import { createSampleSerials } from "./seed/serials.seed";
 import { createSampleSchematics, createSampleServicePrices, createSampleSpareParts } from "./seed/spare-parts.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 108;
+export const DB_VERSION = 109;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida

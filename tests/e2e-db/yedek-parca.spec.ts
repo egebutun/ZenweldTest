@@ -9,7 +9,9 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * Sembolik parca ve semalar tablolardan okunur. Merkez servis ustlendigi
  * talepte semadan parcayi secip nedenle ekler: satir service_request_parts'a
  * ve islem kaydina yazilir; panelde salt okunur gorunur. Servis oturumu test
- * sonunda kapatilir. (Demo modundaki hali: tests/e2e/yedek-parca.spec.ts.)
+ * sonunda kapatilir. Panelde sema eklenir, gorseli dosya deposuna yuklenir,
+ * numaranin yeri isaretlenir; numaralar Excel'le de yuklenir (K-151).
+ * (Demo modundaki hali: tests/e2e/yedek-parca.spec.ts.)
  */
 test.describe.configure({ mode: "serial" });
 
@@ -17,6 +19,7 @@ const admin = demoAccount("Yönetici");
 const center = serviceAccount("Merkez Servis");
 
 test.afterAll(async () => {
+  await sql("DELETE FROM schematics WHERE title LIKE 'E2E %'");
   await sql("DELETE FROM service_request_parts WHERE actor LIKE 'Zenweld Merkez Servis%' AND note = 'e2e'");
   await sql("DELETE FROM service_sessions WHERE account_id IN (SELECT id FROM service_accounts WHERE username = $1)", [center.username]);
   await closeDatabase();
@@ -107,5 +110,74 @@ test("panel › Excel'le yükleme veritabanına yazar: yeni parça ve modelleri"
     { name: "Deneme fanı", price: "350.50", product_id: m1.id },
   ]);
   await sql("DELETE FROM spare_parts WHERE code = 'E2E-YP-1'");
+  expect(problems).toEqual([]);
+});
+
+/** 1x1 PNG. */
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+
+test("panel › şema veritabanına yazar: görsel dosya deposuna, numara ve yeri tabloya, işlem kaydına; Excel'le numara", async ({ page, problems }) => {
+  const [m1] = await sql<{ id: string; sku: string }>("SELECT p.id, p.sku FROM products p JOIN spare_part_models m ON m.product_id = p.id WHERE m.part_id = 'yp-dijital-panel' ORDER BY p.id LIMIT 1");
+  await panelLogin(page);
+  await page.goto("/yonetim/yedek-parcalar");
+  await page.getByLabel("Model").selectOption(m1.id);
+  const model = page.locator(`[data-model-parcalari="${m1.id}"]`);
+  await model.getByLabel("Yeni şemanın adı").fill("E2E Gövde");
+  await model.getByRole("button", { name: "Şema ekle" }).click();
+  const box = model.locator('[data-sema-kutusu="E2E Gövde"]');
+  await expect(box.locator("[data-sema-gorsel-yok]")).toBeVisible();
+
+  await box.getByLabel("E2E Gövde görseli").setInputFiles({ name: "sema.png", mimeType: "image/png", buffer: PNG });
+  await expect(box).toContainText("Şemanın görseli kaydedildi.");
+  const image = box.locator("[data-sema] img");
+  await expect(image).toHaveAttribute("src", /^\/dosya\/gorsel\//);
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+
+  await box.getByRole("combobox", { name: "Parça", exact: true }).selectOption({ label: "YP-0001 · Dijital panel" });
+  await box.getByRole("button", { name: "Numara ekle" }).click();
+  // Gorsel varken eklenen numaranin yeri hemen isaretlenir.
+  await expect(box.locator("[data-isaretleme-notu]")).toContainText("1 numarasının yerini işaretlemek için");
+  await expect(box.locator('[data-sema-isaretleme="1"]')).toBeVisible();
+  const size = (await image.boundingBox())!;
+  await image.click({ position: { x: size.width * 0.75, y: size.height * 0.25 } });
+  await expect(box).toContainText("1 numarasının yeri kaydedildi.");
+  await expect(box.locator('[data-sema-satiri="1"]')).toContainText("İşaretli");
+
+  const [row] = await sql<{ id: string; image_url: string; x: string; y: string }>(
+    "SELECT s.id, s.image_url, p.x, p.y FROM schematics s JOIN schematic_parts p ON p.schematic_id = s.id WHERE s.title = 'E2E Gövde' AND p.number = 1",
+  );
+  expect(row.image_url).toMatch(/^\/dosya\/gorsel\/\d{4}\/\d{2}\/[0-9a-f]{16}\.png$/);
+  expect(Number(row.x)).toBeCloseTo(75, 0);
+  expect(Number(row.y)).toBeCloseTo(25, 0);
+  expect(await sql("SELECT action, changes FROM audit_log WHERE entity_type = 'schematics' AND entity_id = $1 ORDER BY id", [row.id])).toEqual([
+    { action: "create", changes: { title: "E2E Gövde" } },
+    { action: "update", changes: { imageUrl: [null, row.image_url] } },
+    { action: "update", changes: { eklenen: [1] } },
+    { action: "update", changes: { yer: [1] } },
+  ]);
+
+  // Numaralar Excel'le: yeni sema gorselsiz acilir; var olanin yeri korunur.
+  const excel = page.locator("[data-sema-excel]");
+  await excel.getByLabel("Şema numaraları dosyası").setInputFiles({
+    name: "sema.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(`Model;Şema Adı;Numara;Parça Kodu\n${m1.sku};E2E Gövde;1;YP-0001\n${m1.sku};E2E Gövde;2;YP-0001\n${m1.sku};E2E Ön panel;1;YP-0001\n`),
+  });
+  await expect(excel.locator("[data-sema-onizleme]")).toContainText("1 yeni şema, 2 numara eklenecek, 0 numaranın parçası değişecek, 1 değişmeyecek");
+  await excel.getByRole("button", { name: "Yükle" }).click();
+  await expect(excel).toContainText("Yüklendi: 1 yeni şema, 2 numara eklendi");
+  expect(
+    await sql("SELECT s.title, s.image_url IS NULL AS no_image, p.number, p.x IS NULL AS unplaced FROM schematics s JOIN schematic_parts p ON p.schematic_id = s.id WHERE s.title LIKE 'E2E %' ORDER BY s.title, p.number"),
+  ).toEqual([
+    { title: "E2E Gövde", no_image: false, number: 1, unplaced: false },
+    { title: "E2E Gövde", no_image: false, number: 2, unplaced: true },
+    { title: "E2E Ön panel", no_image: true, number: 1, unplaced: true },
+  ]);
+  await expect(model.locator('[data-sema-kutusu="E2E Ön panel"] [data-sema-gorsel-yok]')).toBeVisible();
+
+  page.once("dialog", (d) => void d.accept());
+  await model.locator('[data-sema-kutusu="E2E Ön panel"]').getByRole("button", { name: "Şemayı sil" }).click();
+  await expect(model.locator('[data-sema-kutusu="E2E Ön panel"]')).toHaveCount(0);
+  expect(await sql("SELECT count(*)::int AS n FROM schematics WHERE title = 'E2E Ön panel'")).toEqual([{ n: 0 }]);
   expect(problems).toEqual([]);
 });

@@ -627,10 +627,10 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
   const sparePartModels = data.spareParts.flatMap((p) => p.productIds.filter((id) => productIds.has(id)).map((productId) => ({ partId: p.id, productId })));
   const schematics = data.schematics
     .filter((sc) => productIds.has(sc.productId))
-    .map((sc, i) => ({ id: sc.id, productId: sc.productId, title: sc.title, imageUrl: sc.imageUrl, position: i }));
+    .map((sc, i) => ({ id: sc.id, productId: sc.productId, title: sc.title, imageUrl: sc.imageUrl ?? null, position: i }));
   const schematicParts = data.schematics
     .filter((sc) => productIds.has(sc.productId))
-    .flatMap((sc) => sc.parts.filter((p) => sparePartIds.has(p.partId)).map((p) => ({ schematicId: sc.id, number: p.number, partId: p.partId, x: p.x, y: p.y })));
+    .flatMap((sc) => sc.parts.filter((p) => sparePartIds.has(p.partId)).map((p) => ({ schematicId: sc.id, number: p.number, partId: p.partId, x: p.x ?? null, y: p.y ?? null })));
   // Servis fiyat listeleri (ornek; K-150).
   const serviceOperations = data.servicePrices.operations.map((o, i) => ({
     id: o.id,
