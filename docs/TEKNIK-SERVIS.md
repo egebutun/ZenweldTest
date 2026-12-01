@@ -107,6 +107,8 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
 - **K-134 · Talep akışı** (K-117'nin yerine)
   - Talep en yakın yetkili servise kendiliğinden atanır; her servis her
     makineye bakar.
+  - Merkez servis de yakınlık sıralamasına bir servis noktası olarak
+    girer; merkeze en yakın müşterinin talebi doğrudan merkeze atanır.
   - Servis talebi üstlenir ya da reddeder.
   - Müşteri ara durumları ve servisin bilgisini görür.
   - Müşteri makineyi servise elden getirirse kaydı servis kendisi açar.
@@ -143,9 +145,10 @@ Talep iki yoldan açılır:
 
 1. Müşteri servis talebi formunda **seri numarasını** yazar. Garanti kaydı
    yoksa faturasını orada ekleyebilir; eklemezse iş garanti dışı yürür.
-2. Talep **en yakın yetkili servise** kendiliğinden atanır: önce aynı
-   ilçe, sonra aynı il, sonra kuş uçuşu en yakın (bugünkü kural,
+2. Talep **en yakın servise** kendiliğinden atanır: önce aynı ilçe, sonra
+   aynı il, sonra kuş uçuşu en yakın (bugünkü kural,
    [IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi)).
+   Merkez servis de bu sıralamada bir servis noktasıdır (K-134).
 3. Servise "yeni talebiniz var" e-postası gider; içinde müşterinin kişisel
    bilgisi olmaz.
 4. Servis talebi **üstlenir** ya da **reddeder**.
@@ -467,9 +470,10 @@ değişir):
 - [ ] Yedek parça listesi, fiyatları ve patlatılmış şemalar nereden
       gelecek (SAP, Excel, PDF)? (4. aşamadan önce)
 - [ ] Parça siparişinde ödeme ve teslimat nasıl olacak? (6. aşamadan önce)
-- [ ] Merkez servis yakınlık sıralamasına bir servis noktası olarak
-      girecek mi, yoksa yalnızca devir ve yedek olarak mı kalacak?
-      (3. aşamadan önce)
+- [x] Merkez servis yakınlık sıralamasına bir servis noktası olarak
+      girer (sahibinin kararı, K-134).
+- [ ] Merkez servisin adresi, ilçesi ve konumu (yakınlık sıralaması için;
+      3. aşamadan önce).
 - [ ] Canlıya çıkmadan: yetkili servislerin ve merkez servisin gerçek
       hesapları, e-posta adresleri ve teknisyen isimleri panelden girilir
       (Teknik Servis › Servis Hesapları).

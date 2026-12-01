@@ -906,6 +906,10 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kalır.
 - Talep **en yakın yetkili servise kendiliğinden** atanır. Her yetkili
   servis her makineye bakar.
+- **Merkez servis de yakınlık sıralamasına girer:** bir servis noktası
+  sayılır; merkeze en yakın müşterinin talebi doğrudan merkeze atanır
+  (sahibinin kararı). Bunun için merkez servisin adresi ve konumu
+  girilir.
 - Servis talebi **üstlenir** ya da **reddeder**; müşterinin iletişim
   bilgilerini üstlenince görür. Reddedilen talep sıradaki servise, yoksa
   merkez servise geçer. Yetkili servis çözemediği işi merkez servise
