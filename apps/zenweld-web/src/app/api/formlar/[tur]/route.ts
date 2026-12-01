@@ -9,6 +9,7 @@ import {
   memberSupportMessages,
   memberWarranties,
   registerWarranty,
+  submitWarrantyInvoice,
   warrantySerialBasis,
   type FormFailure,
 } from "@zenweld/db";
@@ -29,6 +30,8 @@ import { json, notFound, sameOrigin } from "@/lib/server/session-cookie";
  *   POST /api/formlar/teklif   Teklif Al          -> {code}
  *   POST /api/formlar/servis   servis talebi      -> {code}
  *   POST /api/formlar/garanti  garanti kaydi
+ *   POST /api/formlar/garanti-fatura  Fatura Kontrol'un istedigi yeni fatura (garanti
+ *                              sorgulama; seri no + kayittaki e-posta; KARARLAR K-142)
  *   POST /api/formlar/yorum    urun yorumu (panel onayi bekler)
  *   GET  /api/formlar/garanti?seri=...  garanti sorgulama (herkes)
  *   GET  /api/formlar/seri?no=...       garanti formu: seri numarasinin satis kaydi (herkes;
@@ -85,7 +88,8 @@ export async function GET(request: NextRequest, context: Context) {
     : json({ ok: true, warranties: await memberWarranties(db, member.email) });
 }
 
-const TYPES = { teklif: "teklif", servis: "servis", garanti: "garanti", yorum: "yorum" } as const;
+// Yeni fatura (Fatura Kontrol'un istedigi) garanti kaydinin turundedir (e-posta kaydi, bot tuzagi).
+const TYPES = { teklif: "teklif", servis: "servis", garanti: "garanti", "garanti-fatura": "garanti", yorum: "yorum" } as const;
 
 export async function POST(request: NextRequest, context: Context) {
   const { tur } = await context.params;
@@ -103,6 +107,13 @@ export async function POST(request: NextRequest, context: Context) {
   const member = await siteMember(request);
   const db = database();
   const at = new Date();
+
+  if (tur === "garanti-fatura") {
+    const result = await db.transaction((tx) => submitWarrantyInvoice(tx, body, at, catalog, fileStorage()));
+    if (!result.ok) return failure(result);
+    const { warranty } = result;
+    return json({ ok: true, check: warranty.check, startsAt: warranty.startsAt, expiresAt: warranty.expiresAt });
+  }
 
   switch (type) {
     case "teklif": {

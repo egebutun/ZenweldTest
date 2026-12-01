@@ -143,7 +143,7 @@ describe("garanti kaydı", () => {
 
   it("kontrol durumu etiketleri: eski kayıtta durum yok", () => {
     expect(warrantyCheckOf({})).toBe("legacy");
-    expect(Object.values(WARRANTY_CHECK_LABELS)).toEqual(["Onaylı", "Kontrol bekliyor", "Eski kayıt"]);
+    expect(Object.values(WARRANTY_CHECK_LABELS)).toEqual(["Onaylı", "Kontrol bekliyor", "Yeni fatura bekleniyor", "Reddedildi", "Eski kayıt"]);
   });
 });
 

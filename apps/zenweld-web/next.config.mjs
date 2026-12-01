@@ -20,7 +20,9 @@ const isDev = process.env.NODE_ENV === "development";
  *   tarayicida bu bicimde tutulur.
  * - frame-src: iletisim sayfasindaki Google Haritalar; anasayfa videolari
  *   (cerezsiz YouTube, yalnizca Oynat'a basilinca; KARARLAR K-125); 'self':
- *   panelin Anasayfa Tanıtım ekranindaki onizleme cercevesi.
+ *   panelin Anasayfa Tanıtım ekranindaki onizleme cercevesi ve Fatura
+ *   Kontrol'deki fatura (veritabani modu); blob: Fatura Kontrol'de demo
+ *   modundaki fatura (sayfanin kendi olusturdugu dosya).
  * - frame-ancestors 'none': site baska bir sitenin icinde (cerceve)
  *   acilamaz. Tek istisna onizleme sayfasi (asagida PREVIEW): yalnizca ayni
  *   sitenin icinde cerceveye girer.
@@ -33,7 +35,7 @@ const contentSecurityPolicy = [
   "media-src 'self' data: blob:",
   "font-src 'self' data:",
   `connect-src 'self'${isDev ? " ws:" : ""}`,
-  "frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube-nocookie.com",
+  "frame-src 'self' blob: https://maps.google.com https://www.google.com https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -41,9 +43,10 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 /**
- * Panelin onizleme sayfalari (/yonetim/onizleme/...): yalnizca ayni sitenin
- * icinde cerceveye girebilir (Anasayfa Tanıtım ekrani masaustu ve telefon
- * genisligini cercevede gosterir).
+ * Panelin onizleme sayfalari (/yonetim/onizleme/...) ve garanti faturasi
+ * (/api/garanti/fatura/...): yalnizca ayni sitenin icinde cerceveye
+ * girebilir (Anasayfa Tanıtım ekrani masaustu ve telefon genisligini,
+ * Fatura Kontrol faturayi cercevede gosterir).
  */
 const previewHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
@@ -115,6 +118,8 @@ const nextConfig = {
       { source: "/icons/:path*", headers: siteFiles },
       // Ayni baslik iki kurala uyarsa sonraki gecerlidir.
       { source: "/yonetim/onizleme/:path*", headers: previewHeaders },
+      // Garanti faturasi (yetkiyle acilan uc) Fatura Kontrol ekraninda ayni sitenin cercevesinde gorunur (KARARLAR K-142).
+      { source: "/api/garanti/fatura/:path*", headers: previewHeaders },
       { source: "/yonetim", headers: noindex },
       { source: "/yonetim/:path*", headers: noindex },
       // Teknik servis paneli de arama motorlarina her zaman kapali (KARARLAR K-131).

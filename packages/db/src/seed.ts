@@ -613,6 +613,9 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     purchaseDate: w.purchaseDate,
     startsAt: w.startsAt,
     invoiceNo: w.invoiceNo,
+    checkNote: w.checkNote,
+    checkedAt: w.checkedAt ? new Date(w.checkedAt) : undefined,
+    checkedBy: w.checkedBy,
     // Ornek kayitlarda fatura dosyasi yoktur (demo modunda dosya tarayicidadir).
   }));
   const reviews = data.reviews.map((r) => ({

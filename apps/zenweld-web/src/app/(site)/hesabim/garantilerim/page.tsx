@@ -6,9 +6,11 @@ import { findProductById, useDatabase } from "@zenweld/store";
 import { Badge, Button, EmptyState } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
+import { WARRANTY_CHECK_LABELS, isWarrantyValid } from "@zenweld/data";
+import { CHECK_TONE } from "@/components/warranty/check-tone";
 import { useMemberRecords } from "@/lib/member-records";
 import { openStoredFile } from "@/lib/stored-file";
-import { formatDate } from "@zenweld/utils";
+import { formatDate, localDateKey } from "@zenweld/utils";
 
 export default function MyWarrantiesPage() {
   const t = useT();
@@ -47,6 +49,13 @@ export default function MyWarrantiesPage() {
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-display text-lg font-bold">{product?.name ?? w.productId}</span>
               {w.extended && <Badge tone="green">{t.warranty.extended}</Badge>}
+              {/* Fatura Kontrol durumu (KARARLAR K-142); eski kayitta yok. */}
+              {w.check && (
+                <Badge tone={CHECK_TONE[w.check]}>
+                  {t.warranty.checkStatus}: {WARRANTY_CHECK_LABELS[w.check]}
+                </Badge>
+              )}
+              {w.check === "rejected" && <Badge tone="red">{t.warranty.invalid}</Badge>}
             </div>
             <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
               <div>
@@ -65,11 +74,30 @@ export default function MyWarrantiesPage() {
               )}
               <div>
                 <dt className="text-zw-grey-500">{t.warranty.expiresAt}</dt>
-                <dd className="font-semibold text-zw-red-600">
+                <dd className={`font-semibold ${isWarrantyValid(w, localDateKey()) ? "text-zw-red-600" : "text-zw-grey-500 line-through"}`}>
                   {formatDate(w.expiresAt)}
                 </dd>
               </div>
             </dl>
+            {(w.check === "rejected" || w.check === "invoice-requested") && (
+              <p className="mt-3 text-sm text-zw-grey-700" data-kontrol-notu>
+                {w.check === "rejected" ? t.warranty.rejectedNotice : t.warranty.requestedNoticeAccount}
+                {w.checkNote && (
+                  <>
+                    {" "}
+                    <b>{t.warranty.checkNote}:</b> {w.checkNote}
+                  </>
+                )}
+                {w.check === "invoice-requested" && (
+                  <>
+                    {" "}
+                    <Link href="/garanti/sorgulama" className="font-semibold text-zw-red-600 hover:underline">
+                      {t.nav.warrantyCheck}
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
             {w.invoiceFile && (
               <button
                 type="button"

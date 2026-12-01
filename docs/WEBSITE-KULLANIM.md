@@ -1444,6 +1444,11 @@ gelir; gelene kadar "…" yazar.
   (KARARLAR K-133). Veritabanı modunda fatura yalnızca kaydın sahibine
   (aynı e-postayla giriş yapmış üye), yöneticiye ve teknik servislere
   açılır.
+- **Fatura kontrolü:** Kartta "Fatura kontrolü: <durum>" rozeti (eski
+  kayıtta yok). Reddedilen kayıtta "Geçersiz" rozeti, bitiş tarihi üstü
+  çizili; ret ya da yeni fatura isteminde açıklama ve Zenweld'in notu.
+  Yeni fatura istendiyse "… Garanti Sorgulama sayfasından yükleyin." ve
+  **Garanti Sorgulama** bağlantısı (K-142).
 - **Yeni Garanti Kaydı** düğmesi kayıt formuna gider.
 - **Boşsa:** "Kayıtlı garanti bulunamadı." ve Garanti Kaydı.
 - Veritabanı modunda garantiler sunucudan okunur.
@@ -1695,10 +1700,9 @@ olmayan için durum sorgulama; KARARLAR K-134):
 
 ## 17. Garanti
 
-Garanti kaydında seri numarası, fatura ve 30 gün kuralı teknik servis
-modülüyle geldi (KARARLAR K-133, K-139); faturanın kontrolü (Fatura
-Kontrol) ve kontrol durumunun sitede gösterilmesi sonraki adımdır:
-[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+Garanti kaydında seri numarası, fatura, 30 gün kuralı ve Fatura Kontrol
+teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 
 **Adresler ve seçim:**
 
@@ -1786,12 +1790,26 @@ Kontrol) ve kontrol durumunun sitede gösterilmesi sonraki adımdır:
 - **Bulunamazsa:** "Bu seri numarası ile kayıtlı bir garanti bulunamadı." ve
   **Garanti Kaydı →** (kayıt formuna geçer).
 - **Bulunursa:** "Garanti kaydı bulundu" başlığı altında ürün, seri numarası,
-  kayıt sahibi, kayıt tarihi ve garanti bitişi gösterilir.
+  kayıt sahibi, kayıt tarihi, garanti bitişi ve (faturalı ya da doğrudan
+  satış kaydında) **Fatura kontrolü** durumu gösterilir: Onaylı, Kontrol
+  bekliyor, Yeni fatura bekleniyor, Reddedildi.
   - Rozetler: Uzatılmış garantide "Uzatılmış garanti".
   - Bitiş günü geçmişse "Süresi Doldu". Bitiş günü dahil garanti geçerli
     sayılır.
+  - Kontrol bekliyorsa: "Faturanız Zenweld tarafından kontrol ediliyor."
+  - **Reddedildi:** "Geçersiz" rozeti ve "Faturanız kontrolde
+    onaylanmadı; bu kaydın garantisi geçerli değildir." altında
+    Zenweld'in notu (K-142).
+  - **Yeni fatura bekleniyor:** "Zenweld faturanız için yeni bir belge
+    istiyor. …" ve Zenweld'in notu; altında **Yeni fatura yükle** formu:
+    Kayıttaki e-posta adresi, Fatura No, Fatura Tarihi, Satıcı VKN,
+    fatura dosyası (kayıt formundaki kurallarla) ve **Yeni Faturayı
+    Gönder**. E-posta kayıttakiyle tutmazsa "Seri numarası ve e-posta
+    adresi eşleşen bir garanti kaydı bulunamadı."; gönderilince "Yeni
+    faturanız alındı; Zenweld kontrol edecek." ve durum "Kontrol
+    bekliyor" olur. Üyelik gerekmez.
 - Veritabanı modunda sorgu sunucuya gider ve yalnızca bu kartta
-  görünen bilgiler döner; e-posta, telefon ve adres dönmez.
+  görünen bilgiler döner; e-posta, telefon, adres ve fatura dönmez.
 
 ---
 

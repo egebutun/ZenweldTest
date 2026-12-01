@@ -3,12 +3,20 @@
 import { useState } from "react";
 import { ShieldCheck, ShieldX } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
-import { findProductById, findWarranty, useDatabase } from "@zenweld/store";
-import type { WarrantyRecord } from "@zenweld/data";
+import { findProductById, findWarranty, submitNewInvoice, useDatabase } from "@zenweld/store";
+import {
+  INVOICE_FILE,
+  INVOICE_FILE_ERRORS,
+  WARRANTY_CHECK_LABELS,
+  isWarrantyValid,
+  type WarrantyRecord,
+} from "@zenweld/data";
 import { Alert, Badge, Button, FormRow, Input } from "@zenweld/ui";
 import { accountRequest } from "@/lib/account-api";
 import { useT } from "@/lib/i18n-client";
-import { formatDate, localDateKey } from "@zenweld/utils";
+import { readInvoiceFile } from "@/lib/stored-file";
+import { CHECK_TONE } from "./check-tone";
+import { formatDate, localDateKey, optimizeImageFile } from "@zenweld/utils";
 
 /**
  * GARANTI SORGULAMA
@@ -18,9 +26,17 @@ import { formatDate, localDateKey } from "@zenweld/utils";
  * arasinda kolayca gecer. Veritabani modunda sorgu sunucuya gider
  * (/api/formlar/garanti; Asama 5.3) ve yalnizca bu kartta gorunen bilgiler
  * doner.
+ *
+ * Fatura Kontrol (adim 2.3; KARARLAR K-142): kartta kontrol durumu durur;
+ * reddedilen kaydin garantisi gecersizdir. Zenweld yeni fatura istediyse
+ * notu gorunur ve musteri yeni faturayi buradan, kayittaki e-postasini
+ * yazarak yukler (uyelik gerekmez).
  */
 
-type WarrantyResult = Pick<WarrantyRecord, "serialNumber" | "productId" | "ownerName" | "registeredAt" | "expiresAt" | "extended">;
+type WarrantyResult = Pick<
+  WarrantyRecord,
+  "serialNumber" | "productId" | "ownerName" | "registeredAt" | "expiresAt" | "extended" | "check" | "checkNote"
+>;
 export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
   const t = useT();
   const db = useDatabase();
@@ -28,10 +44,13 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
   const [serial, setSerial] = useState("");
   const [result, setResult] = useState<WarrantyResult | null | undefined>(undefined);
   const [failed, setFailed] = useState<string | null>(null);
+  // Yeni fatura gonderilince kayit "Kontrol bekliyor" olur, form kapanir; mesaj burada kalir.
+  const [invoiceSent, setInvoiceSent] = useState(false);
 
   const product = result ? findProductById(result.productId, db) : undefined;
-  // Bitis gunu dahil gecerli (panelle ayni kural).
+  // Bitis gunu dahil gecerli; faturasi reddedilen kayit gecersiz (panelle ayni kural).
   const expired = result ? result.expiresAt < localDateKey() : false;
+  const valid = result ? isWarrantyValid(result, localDateKey()) : false;
 
   return (
     <div className="max-w-xl">
@@ -39,6 +58,7 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
         onSubmit={async (e) => {
           e.preventDefault();
           setFailed(null);
+          setInvoiceSent(false);
           if (api === null) return setResult(findWarranty(serial, db) ?? null);
           const answer = await accountRequest<{ warranty: WarrantyResult | null }>(
             "/api/formlar",
@@ -97,7 +117,7 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
             <ShieldCheck size={22} className="text-emerald-600" />
             <h2 className="font-display text-xl font-bold uppercase">{t.warranty.found}</h2>
             {result.extended && <Badge tone="green">{t.warranty.extended}</Badge>}
-            {expired && <Badge tone="outline">Süresi Doldu</Badge>}
+            {result.check === "rejected" ? <Badge tone="red">{t.warranty.invalid}</Badge> : expired && <Badge tone="outline">Süresi Doldu</Badge>}
           </div>
 
           <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
@@ -119,13 +139,137 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
             </div>
             <div>
               <dt className="text-zw-grey-500">{t.warranty.expiresAt}</dt>
-              <dd className={`font-semibold ${expired ? "text-zw-grey-500" : "text-emerald-700"}`}>
+              <dd className={`font-semibold ${valid ? "text-emerald-700" : "text-zw-grey-500"}`}>
                 {formatDate(result.expiresAt)}
               </dd>
             </div>
+            {result.check && (
+              <div data-kontrol-durumu={result.check}>
+                <dt className="text-zw-grey-500">{t.warranty.checkStatus}</dt>
+                <dd>
+                  <Badge tone={CHECK_TONE[result.check]}>{WARRANTY_CHECK_LABELS[result.check]}</Badge>
+                </dd>
+              </div>
+            )}
           </dl>
+
+          {invoiceSent && (
+            <div className="mt-4" data-yeni-fatura-sonuc>
+              <Alert tone="success">{t.warranty.newInvoiceSent}</Alert>
+            </div>
+          )}
+          {result.check === "pending" && !invoiceSent && <p className="mt-4 text-sm text-zw-grey-600">{t.warranty.pendingNotice}</p>}
+          {(result.check === "rejected" || result.check === "invoice-requested") && (
+            <div className="mt-4">
+              <Alert tone={result.check === "rejected" ? "danger" : "warning"}>
+                {result.check === "rejected" ? t.warranty.rejectedNotice : t.warranty.requestedNotice}
+                {result.checkNote && (
+                  <span className="mt-1 block" data-kontrol-notu>
+                    <b>{t.warranty.checkNote}:</b> {result.checkNote}
+                  </span>
+                )}
+              </Alert>
+            </div>
+          )}
+          {result.check === "invoice-requested" && (
+            <NewInvoiceForm
+              serialNumber={result.serialNumber}
+              server={api !== null}
+              onSent={(next) => {
+                setResult({ ...result, ...next });
+                setInvoiceSent(true);
+              }}
+            />
+          )}
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Yeni fatura (Fatura Kontrol istedi): kayittaki e-posta, fatura no, tarih,
+ * satici VKN ve dosya. Gonderilince kayit yeniden "Kontrol bekliyor" olur.
+ */
+function NewInvoiceForm({
+  serialNumber,
+  server,
+  onSent,
+}: {
+  serialNumber: string;
+  server: boolean;
+  onSent: (next: Pick<WarrantyRecord, "check" | "checkNote" | "expiresAt">) => void;
+}) {
+  const t = useT();
+  const [form, setForm] = useState({ email: "", invoiceNo: "", invoiceDate: "", sellerTaxNumber: "" });
+  const [file, setFile] = useState<{ dataUrl: string; name: string; size: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
+  const max = server ? INVOICE_FILE.maxBytes : INVOICE_FILE.demoMaxBytes;
+
+  const pick = async (picked: File | undefined) => {
+    setError(null);
+    if (!picked) return setFile(null);
+    if (!picked.type.startsWith("image/") && picked.type !== "application/pdf") return setError(INVOICE_FILE_ERRORS.type);
+    const read = await readInvoiceFile(picked, (f) => optimizeImageFile(f));
+    if (read.size > max) return setError(server ? INVOICE_FILE_ERRORS.size : INVOICE_FILE_ERRORS.demoSize);
+    setFile({ dataUrl: read.dataUrl, name: picked.name, size: read.size });
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (server) {
+      setSending(true);
+      const answer = await accountRequest<{ check: WarrantyRecord["check"]; expiresAt: string }>("/api/formlar", "garanti-fatura", {
+        ...form,
+        serialNumber,
+        invoiceFile: file ? { dataUrl: file.dataUrl, name: file.name } : undefined,
+      });
+      setSending(false);
+      if (!answer.ok) return setError(answer.error);
+      return onSent({ check: answer.check, checkNote: undefined, expiresAt: answer.expiresAt });
+    }
+    const saved = submitNewInvoice({ ...form, serialNumber, hasInvoiceFile: Boolean(file) }, file ? { url: file.dataUrl, name: file.name, size: file.size } : undefined);
+    if (saved === null) return setError(t.common.storageFull);
+    if (saved === "notFound") return setError(t.warranty.newInvoiceNotFound);
+    if (typeof saved === "string") return setError(t.warranty[saved]);
+    onSent({ check: saved.check, checkNote: undefined, expiresAt: saved.expiresAt });
+  };
+
+  return (
+    <form onSubmit={(e) => void submit(e)} className="mt-5 space-y-3 border-t border-zw-grey-200 pt-4" data-yeni-fatura>
+      <h3 className="font-display text-lg font-bold">{t.warranty.newInvoiceTitle}</h3>
+      <p className="text-sm text-zw-grey-600">{t.warranty.newInvoiceIntro}</p>
+      <FormRow label={t.warranty.newInvoiceEmail} required>
+        <Input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} />
+      </FormRow>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <FormRow label={t.warranty.invoiceNo} required>
+          <Input required maxLength={40} value={form.invoiceNo} onChange={(e) => set("invoiceNo", e.target.value)} />
+        </FormRow>
+        <FormRow label={t.warranty.invoiceDate} required>
+          <Input type="date" required max={localDateKey()} value={form.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />
+        </FormRow>
+      </div>
+      <FormRow label={t.warranty.sellerTaxNumber} required hint={t.warranty.sellerTaxNumberHint}>
+        <Input
+          required
+          inputMode="numeric"
+          maxLength={11}
+          value={form.sellerTaxNumber}
+          onChange={(e) => set("sellerTaxNumber", e.target.value.replace(/\D/g, ""))}
+        />
+      </FormRow>
+      <FormRow label={t.warranty.invoiceFile} required hint={t.warranty.invoiceFileHint.replace("{max}", String(max / (1024 * 1024)))}>
+        <Input type="file" accept="image/*,application/pdf" onChange={(e) => void pick(e.target.files?.[0])} />
+      </FormRow>
+      {file && <p className="text-xs text-zw-grey-600">{t.warranty.invoiceFileChosen.replace("{name}", file.name)}</p>}
+      {error && <Alert tone="danger">{error}</Alert>}
+      <Button type="submit" disabled={sending}>
+        {t.warranty.newInvoiceSubmit}
+      </Button>
+    </form>
   );
 }

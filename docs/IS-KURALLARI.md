@@ -667,8 +667,8 @@ fatura zorunludur ve kayıt Zenweld'in kontrolünü bekler. Kayıt fatura
 tarihinden sonraki 30 gün içindeyse garanti kayıt gününden başlar ve 12 ay
 uzatma istenebilir; daha geçse fatura tarihinden başlar, uzatma verilmez.
 Zenweld ürünlerinin garanti süresi 24 aydır; uzatmayla 36 ay (KARARLAR
-K-133, K-139). Faturanın kontrolü (Fatura Kontrol) sonraki adımdır:
-[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+K-133, K-139). Faturayı merkez servis ya da yönetici kontrol eder (Fatura
+Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
 
 **Kayıt:**
 
@@ -695,7 +695,7 @@ K-133, K-139). Faturanın kontrolü (Fatura Kontrol) sonraki adımdır:
   kaydından alınır; satıcı VKN boş kalır. Kayıt **Onaylı**dır.
 - **Diğer makine** (bayiye satılan ya da seri numarası satış kayıtlarında
   bulunamayan): fatura zorunludur. Kayıt **Kontrol bekliyor** olur; kararı
-  merkez servis ve yönetici verir (Fatura Kontrol, sonraki adım).
+  merkez servis ve yönetici verir (aşağıda Fatura Kontrol).
   - Fatura No (en fazla 40 karakter), Fatura Tarihi (bugünden sonra
     olamaz), Satıcı VKN (10 ya da 11 hane) ve fatura dosyası zorunludur.
   - Dosya: fotoğraf (JPG, PNG, WebP) ya da PDF; tür dosyanın içeriğinden
@@ -727,6 +727,9 @@ K-133, K-139). Faturanın kontrolü (Fatura Kontrol) sonraki adımdır:
 - Günler **Türkiye saatine** göredir (sunucu UTC'de çalışsa da gece 00:00–
   03:00 arasındaki kayıtta gün kaymaz).
 - **Bitiş günü dahil** garanti geçerlidir; ertesi gün "Süresi Doldu".
+- **Faturası reddedilen** kaydın garantisi bitiş tarihinden önce de
+  geçersizdir (K-142): sorgulamada "Geçersiz", panelde "Geçersiz"; panelin
+  "Garantisi devam eden" süzgecinde ve geçerli sayısında yer almaz.
 
 **Örnekler:**
 
@@ -736,6 +739,49 @@ K-133, K-139). Faturanın kontrolü (Fatura Kontrol) sonraki adımdır:
   01.05.2024, bitiş 01.05.2026: garanti bitmiş, tamir ücretli.
 - Zenweld'in doğrudan sattığı makine, satış 01.09.2026, kayıt 20.11.2026
   (80 gün) → başlangıç 01.09.2026, bitiş 01.09.2028; uzatma yok.
+
+**Fatura Kontrol** (adım 2.3; KARARLAR K-133, K-142):
+
+- Yalnızca faturayla yapılmış kayıtlar kontrol edilir. Kararı yönetici
+  (panel) ya da merkez servis (teknik servis paneli) verir; yetkili servis
+  vermez.
+- **Sistemin uyarıları** (karar yine kontrol edenindir):
+  - Seri numarası satış kayıtlarında yok.
+  - Model uyuşmuyor: SAP'taki model kayıttakinden farklı ("Model
+    uyuşmuyor: SAP'ta <X>, kayıtta <Y>."); SAP'taki kalem sitedeki bir
+    ürünle eşleşmiyorsa ayrı uyarı.
+  - Fatura tarihi makinenin Zenweld'den çıkışından önce.
+  - Satıcı VKN, makinenin SAP'ta satıldığı bayininki değil ("Alt satıcı
+    olabilir."); son kullanıcıya satışta bakılmaz.
+  - Aynı satıcının (aynı VKN) aynı fatura numarası başka kayıtta var
+    (büyük/küçük harf ve boşluk önemsiz).
+- **Karar:**
+  - **Onayla** → "Onaylı". Not isteğe bağlı.
+  - **Yeni fatura iste** → "Yeni fatura bekleniyor". Not zorunlu
+    ("Müşteriden ne istendiğini yazın; müşteri bu notu görür.").
+  - **Reddet** → "Reddedildi"; garanti geçersiz. Not zorunlu ("Reddetme
+    nedenini yazın; müşteri bu notu görür.").
+  - Not en fazla 500 karakter. Kayıtta kararın sahibi ("Yönetici · <ad>"
+    ya da "Merkez servis · <ad>") ve anı tutulur. Karar sonradan
+    değiştirilebilir; aynı karar aynı notla yeniden verilirse kayıt
+    değişmez.
+- **Liste:** varsayılan "Kontrol bekleyenler", en eski kayıttan; öteki
+  süzgeçler (Yeni fatura beklenenler, Reddedilenler, Onaylananlar, Tümü)
+  son karardan geriye.
+- **Yeni fatura** (müşteri, garanti sorgulamadan; üyelik gerekmez):
+  - Seri numarası ve **kayıttaki e-posta** tutmalı (büyük/küçük harf
+    önemsiz); tutmazsa "Seri numarası ve e-posta adresi eşleşen bir
+    garanti kaydı bulunamadı."
+  - Yalnızca yeni fatura istenmiş kayıtta: "Bu kayıt için yeni fatura
+    istenmemiş."
+  - Fatura alanları ve dosya kuralları kayıttakiyle aynı.
+  - Gönderilince fatura bilgileri ve dosyası yenilenir; garanti
+    başlangıcı ve bitişi yeni fatura tarihine göre yeniden hesaplanır
+    (30 gün kuralı, kayıt günü aynı; kayıtta uzatma varsa ve yeni tarihe
+    göre de 30 gün içindeyse kalır, değilse düşer); karar notu silinir;
+    kayıt yeniden "Kontrol bekliyor" olur.
+- **Müşterinin gördüğü:** sorgulamada ve Garantilerim'de kontrol durumu
+  (eski kayıtta yok); ret ve yeni fatura isteminde Zenweld'in notu.
 
 **Panelde değişiklik:**
 
@@ -766,16 +812,28 @@ K-133, K-139). Faturanın kontrolü (Fatura Kontrol) sonraki adımdır:
   adı ve VKN'si dönmez.
 - **Garanti sorgulama** sunucuya sorulur ve yalnızca sorgulama kartında
   görünen bilgiler döner: seri no, model, sahibi, kayıt ve bitiş tarihi,
-  uzatma. E-posta, telefon ve adres dönmez.
+  uzatma, kontrol durumu ve (ret ya da yeni fatura isteminde) Zenweld'in
+  notu. E-posta, telefon, adres ve fatura dönmez.
+- Fatura Kontrol kararı sunucuda denetlenir (ekran açıldıktan sonra kayıt
+  değiştiyse kaydedilmez) ve işlem kaydına yazılır. Merkez servis dışındaki
+  servis hesabı ve ziyaretçi karar veremez.
+- Yeni fatura sunucunun dosya deposuna yazılır; eski dosya depoda kalır.
 - Garantilerim sunucudan okunur (üyenin e-postasıyla).
 
 Kod: `packages/data/src/warranty.ts` (`planWarranty`, `warrantyTerms`,
-`warrantyBasis`), `packages/data/src/file-rules.ts` (`checkInvoiceFile`),
+`warrantyBasis`, `checkInvoiceFields`, `isWarrantyValid`),
+`packages/data/src/invoice-check.ts` (Fatura Kontrol: `invoiceWarnings`,
+`invoiceDecisionError`, `invoiceCheckList`, `newInvoiceFields`),
+`packages/data/src/file-rules.ts` (`checkInvoiceFile`),
 `packages/store/src/repo/warranties.ts`, `packages/data/src/forms.ts`
 (`normalizeSerial`), `packages/utils/src/format.ts` › `addMonthsToDate`;
 sunucu: `packages/db/src/forms.ts` (`registerWarranty`, `findWarranty`,
-`warrantySerialBasis`). Testler: `tests/unit/garanti-kaydi.test.ts`,
-`tests/e2e/garanti-kaydi.spec.ts`, `tests/e2e-db/garanti-kaydi.spec.ts`.
+`warrantySerialBasis`, `submitWarrantyInvoice`),
+`packages/db/src/invoice-check.ts` (`readInvoiceChecks`,
+`decideInvoiceCheck`). Testler: `tests/unit/garanti-kaydi.test.ts`,
+`tests/unit/fatura-kontrol.test.ts`, `tests/db/fatura-kontrol.test.ts`,
+`tests/e2e/garanti-kaydi.spec.ts`, `tests/e2e/fatura-kontrol.spec.ts`,
+`tests/e2e-db/garanti-kaydi.spec.ts`, `tests/e2e-db/fatura-kontrol.spec.ts`.
 
 ---
 

@@ -231,7 +231,7 @@ describe("Garanti", () => {
         error: "Bu seri numarası daha önce kaydedilmiş.",
       });
 
-      // Sorgulama: yalnizca karttaki bilgiler; buyuk/kucuk harf ve bosluk fark etmez.
+      // Sorgulama: yalnizca karttaki bilgiler (Fatura Kontrol durumu dahil; K-142); buyuk/kucuk harf ve bosluk fark etmez.
       expect(await findWarranty(db, "  zw-2026-001")).toEqual({
         serialNumber: "ZW-2026-001",
         productId: "p1",
@@ -239,6 +239,8 @@ describe("Garanti", () => {
         registeredAt: at.toISOString(),
         expiresAt: "2029-03-15",
         extended: true,
+        check: "pending",
+        checkNote: undefined,
       });
       expect(await findWarranty(db, "YOK")).toBeNull();
       expect(await memberWarranties(db, "A@ORNEK.COM")).toHaveLength(1);

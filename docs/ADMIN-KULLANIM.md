@@ -56,7 +56,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 25. [Siteden panele gelenler](#25-siteden-panele-gelenler) (Bayilik Başvuruları, Mesajlar, E-posta dahil)
 26. [Bütün panel adresleri](#26-bütün-panel-adresleri)
 27. [Bilinen durumlar](#27-bilinen-durumlar)
-28. [Teknik Servis](#28-teknik-servis) (Seri Numaraları — yalnızca demo modu, Servis Hesapları)
+28. [Teknik Servis](#28-teknik-servis) (Seri Numaraları — yalnızca demo modu, Fatura Kontrol, Servis Hesapları)
 
 ---
 
@@ -112,7 +112,8 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
     - **Müşteriler ve Servis:** Üyeler
       ([Veritabanı modunda Üyeler](#veritabanı-modunda-üyeler)) ve
       **E-posta** ([25](#e-posta-yonetime-posta)).
-    - **Teknik Servis:** Servis Hesapları ([28](#28-teknik-servis)). Seri
+    - **Teknik Servis:** Fatura Kontrol ve Servis Hesapları
+      ([28](#28-teknik-servis)). Seri
       Numaraları bu modda yoktur (yalnızca demo modunda, salt okunur;
       K-132).
     - **İçerik:** Anasayfa Tanıtım ([24](#anasayfa-tanıtım)), Videolar
@@ -158,7 +159,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 | Ürünler | Ürünler · Kategoriler · Seçenek Tanımları · Stok Matrisi · Yorumlar |
 | Bayi ve Satış Ağı | Bayiler · Bayilik Başvuruları · Online Satıcılar · Satış Temsilcileri |
 | Müşteriler ve Servis | Üyeler · Garantiler · Mesajlar · E-posta |
-| Teknik Servis | Servis Talepleri · Seri Numaraları (yalnızca demo modunda) · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
+| Teknik Servis | Servis Talepleri · Seri Numaraları (yalnızca demo modunda) · Fatura Kontrol · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
 | İçerik | Anasayfa Tanıtım · Videolar · Haberler · Etkinlikler · Blog · Hakkımızda · Sık Sorulan Sorular · Belgeler · Yasal Metinler · Sayfa SEO |
 | Ayarlar | Görünüm · İşlem Kaydı (yalnızca veritabanı modunda kayıt tutar) |
 
@@ -2019,11 +2020,13 @@ isteği). Buradaki değişiklik müşterinin Hesabım › Garantilerim sayfasın
 sitedeki garanti sorgulamaya anında yansır (aynı veri). Kurallar:
 [IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti).
 
-- **Kontrol durumu** (KARARLAR K-133): Zenweld'in doğrudan sattığı makine
-  **Onaylı** (fatura gerekmez); faturalı kayıt **Kontrol bekliyor**
-  (faturanın kontrolü, Fatura Kontrol ekranı sonraki adımda gelecek:
-  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)); faturalı kayıttan önce açılmış
-  kayıtlar **Eski kayıt**.
+- **Kontrol durumu** (KARARLAR K-133, K-142): Zenweld'in doğrudan sattığı
+  makine **Onaylı** (fatura gerekmez); faturalı kayıt Fatura Kontrol'ün
+  kararına göre **Kontrol bekliyor**, **Onaylı**, **Yeni fatura
+  bekleniyor** ya da **Reddedildi** ([28](#fatura-kontrol-yonetimfatura-kontrol));
+  faturalı kayıttan önce açılmış kayıtlar **Eski kayıt**. Reddedilen
+  kaydın garantisi geçersizdir: bitiş sütununda "Geçersiz", "Garantisi
+  devam eden" süzgecinde ve başlıktaki geçerli sayısında yer almaz.
 - Garanti, fatura tarihinden sonraki 30 gün içinde kayıtta **kayıt
   gününden**, daha geç kayıtta **fatura tarihinden** başlar: başlangıç +
   ürünün garanti süresi + (istendiyse ve 30 gün içindeyse) 12 ay.
@@ -2045,10 +2048,12 @@ sitedeki garanti sorgulamaya anında yansır (aynı veri). Kurallar:
   - **Dayanak / Kayıt:** kontrol durumu (Onaylı, Kontrol bekliyor, Eski
     kayıt); doğrudan satışta "Doğrudan satış (fatura gerekmez)", faturalı
     kayıtta "Fatura <no> · <tarih>"; satıcı VKN; faturalı kayıtta
-    **Faturayı aç** (fatura yeni sekmede açılır); "Kayıt: <tarih>"; garanti
-    kayıt gününden başlamıyorsa "Başlangıç: <tarih>".
+    **Faturayı aç** (fatura yeni sekmede açılır); karar notu varsa "Not:
+    <not>"; "Kayıt: <tarih>"; garanti kayıt gününden başlamıyorsa
+    "Başlangıç: <tarih>".
   - **Garanti Bitişi:** Tarih kutusu; değişince hemen kaydedilir. Altında
-    "Geçerli" ya da "Süresi doldu" (bitiş bugünden önceyse).
+    "Geçerli", "Süresi doldu" (bitiş bugünden önceyse) ya da "Geçersiz"
+    (faturası reddedilmiş).
   - **Uzatılmış:** "+12 ay" kutusu. İşaretlenince bitiş tarihine 12 ay
     eklenir, kaldırılınca 12 ay çıkarılır; elle girilmiş tarih bu şekilde
     korunur.
@@ -2880,6 +2885,7 @@ sayfayı yenileyin."); her değişiklik işlem kaydına yazılır.
 | `/yonetim/servis-talepleri` | Servis Talepleri |
 | `/yonetim/garantiler` | Garantiler |
 | `/yonetim/seri-numaralari?ara=…&durum=…&sayfa=…` | Teknik Servis › Seri Numaraları (yalnızca demo modu; canlıda "Sayfa bulunamadı") |
+| `/yonetim/fatura-kontrol` | Teknik Servis › Fatura Kontrol |
 | `/yonetim/servis-hesaplari` | Teknik Servis › Servis Hesapları |
 | `/yonetim/mesajlar` | Mesajlar |
 | `/yonetim/e-posta?tur=<tür>[&sekme=adresler]` | E-posta (Yazışmalar / Adresler) |
@@ -2932,9 +2938,9 @@ Bugünkü panelde bilinen, karar bekleyen ya da sonraya bırakılmış durumlar:
 Teknik servis modülünün paneldeki bölümü (KARARLAR K-131). Modülün özeti,
 aşamaları ve kalan işler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Menüdeki
 Teknik Servis grubunda bugün **Servis Talepleri**
-([16](#16-servis-talepleri)) ve **Servis Hesapları** vardır; demo modunda
-ayrıca salt okunur **Seri Numaraları** listesi durur. Fatura Kontrol,
-yedek parçalar ve patlatılmış şemalar, fiyat listeleri, parça siparişleri
+([16](#16-servis-talepleri)), **Fatura Kontrol** ve **Servis Hesapları**
+vardır; demo modunda ayrıca salt okunur **Seri Numaraları** listesi durur.
+Yedek parçalar ve patlatılmış şemalar, fiyat listeleri, parça siparişleri
 ve analiz (parça değişim raporu dahil) sonraki aşamalarda eklenir; değişim
 nedenleri sabit listedir, panelden düzenlenmez (K-140, K-141). Analizi yalnızca Zenweld görür ve bu grubun altında olacaktır
 (K-135).
@@ -2972,6 +2978,38 @@ Açıklama: "<N> seri numarası · <N> eşleşmeyen".
 - Boşsa: "Henüz seri numarası yok." Arama sonuç vermezse: "Aramanıza uygun
   kayıt yok."
 - Örnek veride 65 seri numarası vardır (1'i eşleşmeyen).
+
+### Fatura Kontrol (`/yonetim/fatura-kontrol`)
+
+Faturayla yapılmış garanti kayıtlarının kontrolü (adım 2.3; KARARLAR
+K-133, K-142). Teknik servis panelinde merkez servis de aynı ekranı
+kullanır (`/teknik-servis/fatura-kontrol`). Kurallar:
+[IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti).
+
+- **Süzgeç düğmeleri** (sayılarıyla): Kontrol bekleyenler (varsayılan, en
+  eski kayıt önce), Yeni fatura beklenenler, Reddedilenler, Onaylananlar,
+  Tümü (son karar önce). Zenweld'in doğrudan satışı ve eski kayıtlar
+  listede yoktur.
+- **Tablo:** Ürün / Seri No; Müşteri (ad, kayıt tarihi); Fatura (no ·
+  tarih, satıcı VKN); Uyarı (sayısı ya da "Yok"); Durum; **İncele**.
+- Boşsa: "Kontrol bekleyen fatura yok." / "Bu süzgece uyan kayıt yok."
+- **İncele** kaydı listenin üstünde açar (**Kapat** ile kapanır):
+  - Solda fatura (PDF ya da fotoğraf) çerçevede; altında **Faturayı yeni
+    sekmede aç**.
+  - Sağda **Müşterinin yazdıkları** (ad soyad, e-posta, telefon, adres,
+    model, fatura no ve tarihi, satıcı VKN, kayıt, garanti
+    başlangıcı–bitişi), **SAP satış kaydı** (model, Zenweld'den çıkış,
+    alıcı ve türü, alıcı VKN, SAP belge no, varsa site siparişi; kayıt
+    yoksa "Bu seri numarası satış kayıtlarında yok.") ve **Sistemin
+    uyarıları**.
+  - **Karar:** son karar varsa "Son karar: <durum> · <kim> · <ne zaman> —
+    “<not>”". Not kutusu (ret nedeni ya da müşteriden istenen; müşteri
+    görür; en fazla 500 karakter) ve **Onayla**, **Yeni fatura iste**,
+    **Reddet**. Ret ve yeni fatura isteminde not yoksa hata verir.
+    Kaydedilince "Karar kaydedildi: <durum>." yazar.
+- Veritabanı modunda veri her açılışta ve her karardan sonra sunucudan
+  okunur; karar işlem kaydına yazılır, ekran açıldıktan sonra kayıt
+  değiştiyse kaydedilmez ("sayfayı yenileyin").
 
 ### Servis Hesapları (`/yonetim/servis-hesaplari`)
 

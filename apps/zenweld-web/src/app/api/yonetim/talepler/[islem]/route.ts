@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import {
   adminDeleteQuote,
   adminDeleteReview,
+  adminDecideInvoice,
   adminDeleteWarranty,
   adminSaveDealerApplication,
   adminSaveQuote,
@@ -22,6 +23,7 @@ import { refreshSite } from "@/lib/server/refresh";
  *   POST /api/yonetim/talepler/servis          {id, updatedAt, status, adminNote}
  *   POST /api/yonetim/talepler/garanti         {id, updatedAt, expiresAt? | extended?}
  *   POST /api/yonetim/talepler/garanti-sil     {id, updatedAt}
+ *   POST /api/yonetim/talepler/fatura-karar    {id, updatedAt, decision, note}: Fatura Kontrol (K-142)
  *   POST /api/yonetim/talepler/yorum-onay      {id, updatedAt, approved}
  *   POST /api/yonetim/talepler/yorum-anasayfa  {id, updatedAt, featured}
  *   POST /api/yonetim/talepler/yorum-sil       {id, updatedAt}
@@ -40,6 +42,7 @@ const ACTIONS = {
   servis: adminSaveServiceRequest,
   garanti: adminSaveWarranty,
   "garanti-sil": adminDeleteWarranty,
+  "fatura-karar": adminDecideInvoice,
   "yorum-onay": adminSetReviewApproved,
   "yorum-anasayfa": adminSetReviewFeatured,
   "yorum-sil": adminDeleteReview,

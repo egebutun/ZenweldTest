@@ -567,6 +567,21 @@ export const tr = {
     successPending: "Faturanız Zenweld tarafından kontrol edilecek.",
     startsAt: "Garanti Başlangıcı",
     openInvoice: "Faturayı aç",
+    // Fatura Kontrol (adim 2.3; KARARLAR K-142)
+    checkStatus: "Fatura kontrolü",
+    checkNote: "Zenweld'in notu",
+    invalid: "Geçersiz",
+    rejectedNotice: "Faturanız kontrolde onaylanmadı; bu kaydın garantisi geçerli değildir.",
+    requestedNotice: "Zenweld faturanız için yeni bir belge istiyor. Yeni faturanızı aşağıdan yükleyin.",
+    requestedNoticeAccount: "Zenweld faturanız için yeni bir belge istiyor. Yeni faturanızı Garanti Sorgulama sayfasından yükleyin.",
+    pendingNotice: "Faturanız Zenweld tarafından kontrol ediliyor.",
+    newInvoiceTitle: "Yeni fatura yükle",
+    newInvoiceIntro: "Garanti kaydındaki e-posta adresinizi yazın ve yeni faturanızı ekleyin.",
+    newInvoiceEmail: "Kayıttaki e-posta adresi",
+    newInvoiceSubmit: "Yeni Faturayı Gönder",
+    newInvoiceSent: "Yeni faturanız alındı; Zenweld kontrol edecek.",
+    newInvoiceNotFound: "Seri numarası ve e-posta adresi eşleşen bir garanti kaydı bulunamadı.",
+    notRequested: "Bu kayıt için yeni fatura istenmemiş.",
   },
   footer: {
     legal: "Politikalar & Yasal",
@@ -1128,7 +1143,14 @@ export const tr = {
     loading: "Yükleniyor…",
     redirecting: "Giriş sayfasına yönlendiriliyor…",
     logout: "Çıkış",
-    nav: { overview: "Genel Bakış", account: "Hesabım" },
+    nav: { overview: "Genel Bakış", invoiceCheck: "Fatura Kontrol", account: "Hesabım" },
+    invoiceCheck: {
+      title: "Fatura Kontrol",
+      intro:
+        "Faturayla yapılan garanti kayıtları. Fatura, müşterinin yazdıkları ve SAP satış kaydı yan yana; kararınız onay, ret ya da yeni fatura isteme. Ret ve yeni fatura isteminde yazdığınız notu müşteri görür.",
+      centerOnly: "Fatura Kontrol yalnızca merkez servis içindir.",
+      failed: "Karar kaydedilemedi. Lütfen tekrar deneyin.",
+    },
     overview: {
       welcome: "Hoş geldiniz, {name}",
       servicePoint: "Servis noktası",

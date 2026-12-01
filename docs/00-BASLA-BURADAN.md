@@ -56,8 +56,9 @@ Site dört işi birlikte yapar:
   oturumu vardır, site üyeliğinden ayrıdır.
 - **Teknik servis modülü** aşama aşama kuruluyor: yetkili servisler ve
   merkez servis için ayrı giriş ve panel (`/teknik-servis`). Bugün girişi,
-  panel çerçevesi, yönetim panelindeki Servis Hesapları ekranı ve SAP'tan
-  seri numarası okuma (arka planda) vardır; kapsamı ve kalan aşamalar
+  panel çerçevesi, yönetim panelindeki Servis Hesapları ekranı, SAP'tan
+  seri numarası okuma (arka planda), faturalı garanti kaydı ve Fatura
+  Kontrol (panelde ve merkez servisin panelinde) vardır; kapsamı ve kalan aşamalar
   [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)'dedir.
 - **Dil:** Site ve panel yalnızca Türkçedir.
 - **Bugünkü durum:** Site iki modda çalışır; ekranlar ve kurallar ikisinde büyük ölçüde

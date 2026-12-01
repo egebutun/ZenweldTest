@@ -69,8 +69,13 @@ export const warranties = pgTable(
     extended: boolean("extended").notNull().default(false),
     /** Garantinin dayanagi (K-133): sap (dogrudan satis) ya da invoice (fatura); bossa eski kayit */
     proof: text("proof"),
-    /** Fatura Kontrol durumu: approved, pending; bossa eski kayit */
+    /** Fatura Kontrol durumu: approved, pending, rejected (garanti gecersiz), invoice-requested; bossa eski kayit */
     checkStatus: text("check_status"),
+    /** Fatura Kontrol kararinin notu (ret nedeni ya da musteriden istenen; musteri gorur) */
+    checkNote: text("check_note"),
+    checkedAt: tstz("checked_at"),
+    /** Karari veren: "Yönetici · Ad" ya da "Merkez servis · Ad" */
+    checkedBy: text("checked_by"),
     /** Fatura tarihi ya da SAP satis tarihi */
     purchaseDate: date("purchase_date", { mode: "string" }),
     /** Garanti baslangici: 30 gun icinde kayitta kayit gunu, gec kayitta fatura tarihi */
@@ -86,7 +91,7 @@ export const warranties = pgTable(
     uniqueIndex("warranties_serial").on(sql`upper(${t.serialNumber})`),
     index("warranties_email").on(sql`lower(${t.email})`),
     check("warranties_proof", oneOf(t.proof, ["sap", "invoice"])),
-    check("warranties_check_status", oneOf(t.checkStatus, ["approved", "pending"])),
+    check("warranties_check_status", oneOf(t.checkStatus, ["approved", "pending", "rejected", "invoice-requested"])),
   ],
 );
 

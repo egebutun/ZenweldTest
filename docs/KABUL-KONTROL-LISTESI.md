@@ -72,7 +72,8 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       filtreleri, ekran genişlikleri, form kayıtları, liste sayfalaması,
       yapısal veri, eski site yönlendirmeleri, Panel › E-posta, Force
       sayfası, anasayfa ve tanıtım alanı, Destek, panel listeleri, teknik
-      servis girişi, Servis Hesapları ve Seri Numaraları.
+      servis girişi, Servis Hesapları, Seri Numaraları, garanti kaydı ve
+      Fatura Kontrol.
 - [ ] Veritabanı: boş bir PostgreSQL'de `npm run db:migrate` hatasız biter
       ve 71 tablo kurulur; ikinci çalıştırmada bir şey değişmez.
       `npm run db:generate` "No schema changes" der.
@@ -758,6 +759,26 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Fatura tarihi 30 günden eskiyse "… gün önce kesilmiş" uyarısı çıkar,
       uzatma kutusu kapanır; garanti fatura tarihinden başlar (bitiş =
       fatura tarihi + 24 ay). Fatura tarihi bugünden sonra seçilemez.
+- [ ] **Fatura Kontrol** (Panel › Teknik Servis; KARARLAR K-142): faturalı
+      bir kayıt "Kontrol bekleyenler"de görünür. **İncele**: solda fatura
+      çerçevede açılır, sağda müşterinin yazdıkları, SAP satış kaydı ve
+      uyarılar (ör. satıcı VKN bayininki değilse "Alt satıcı olabilir.").
+- [ ] Not yazmadan **Reddet** ya da **Yeni fatura iste** hata verir;
+      **Onayla** not istemez. Karar "Son karar: … · Yönetici · <ad>"
+      olarak görünür.
+- [ ] Yeni fatura istenen kayıt garanti sorgulamada "Yeni fatura
+      bekleniyor" ve Zenweld'in notuyla görünür; yükleme formunda yanlış
+      e-posta "… eşleşen bir garanti kaydı bulunamadı." der; kayıttaki
+      e-postayla gönderilince "Yeni faturanız alındı" ve kayıt yeniden
+      "Kontrol bekliyor".
+- [ ] Reddedilen kayıt sorgulamada "Geçersiz", panel Garantiler'de
+      "Geçersiz" ve "Not: …"; "Garantisi devam eden" süzgecinde yoktur.
+      Garantilerim'de durum rozeti ve not görünür.
+- [ ] Teknik servis panelinde merkez servisin menüsünde **Fatura Kontrol**
+      vardır ve karar verir (kayıtta "Merkez servis · <ad>"); yetkili
+      servisin menüsünde yoktur, adres açılırsa "Fatura Kontrol yalnızca
+      merkez servis içindir." yazar. Veritabanı modunda yetkili servisin
+      ve ziyaretçinin karar isteği reddedilir.
 - [ ] 2.2'den önceki kayıtlar (örnek veri) panelde "Eski kayıt" yazar ve
       geçerli kalır.
 - [ ] Hesabım › Garantilerim'de faturalı kaydın **Faturayı aç** düğmesi
@@ -1616,7 +1637,8 @@ Servis).
 **Panel › Teknik Servis › Servis Hesapları**
 
 - [ ] Panel menüsünde **Teknik Servis** grubu vardır; içinde **Servis
-      Talepleri**, **Seri Numaraları** ve **Servis Hesapları** durur
+      Talepleri**, **Seri Numaraları** (yalnızca demo), **Fatura Kontrol**
+      ve **Servis Hesapları** durur
       (Servis Talepleri artık Müşteriler ve Servis grubunda değildir). Servis Hesapları'nda örnek
       hesaplar (merkez, ege, ostim) listelenir.
 - [ ] **Hesap ekle:** boş formda "Kullanıcı adı, yetkili kişi ve e-posta

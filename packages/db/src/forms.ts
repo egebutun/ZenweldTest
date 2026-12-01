@@ -6,6 +6,7 @@ import {
   INVOICE_FILE,
   INVOICE_FILE_ERRORS,
   invoiceFileKey,
+  newInvoiceFields,
   planWarranty,
   warrantyBasis,
   type MachineSerial,
@@ -241,6 +242,34 @@ export async function memberServiceRequests(db: OrderDb, userId: string): Promis
  * herkese acik adresle sunulmaz. Depo yoksa faturali kayit alinmaz (503).
  * Ayni seri numarasi ikinci kez kaydedilmez (409).
  */
+type StoredInvoice = { key: string; name: string; size: number };
+
+/**
+ * Tarayicidan data: adresi olarak gelen faturayi depoya yazar: tur ve boyut
+ * dosyanin iceriginden denetlenir; anahtar fatura/… (herkese acik adresi
+ * yok). Depo ayarli degilse faturali kayit alinmaz (503).
+ */
+async function storeInvoiceFile(
+  input: unknown,
+  at: Date,
+  storage: FileStorage | null,
+): Promise<{ ok: true; file: StoredInvoice } | FormFailure> {
+  const sent = record(input);
+  const data = typeof sent.dataUrl === "string" ? parseDataUrl(sent.dataUrl) : null;
+  if (!data) return fail(400, tr.warranty.invoiceFileRequired);
+  if (data.base64.length > Math.ceil((INVOICE_FILE.maxBytes * 4) / 3) + 4) return fail(400, INVOICE_FILE_ERRORS.size);
+  const bytes = Buffer.from(data.base64, "base64");
+  const checked = checkInvoiceFile(bytes);
+  if (!checked.ok) return fail(400, checked.error);
+  if (!storage) {
+    console.warn("Dosya deposu tanımlı değil (DOSYA_KLASORU): garanti faturası alınamadı.");
+    return fail(503, tr.warranty.invoiceUploadFailed);
+  }
+  const file = { key: invoiceFileKey(at, randomBytes(8).toString("hex"), checked.ext), name: text(sent.name, 120) || `fatura.${checked.ext}`, size: bytes.length };
+  await storage.put(file.key, bytes);
+  return { ok: true, file };
+}
+
 export async function registerWarranty(
   db: OrderDb,
   input: Record<string, unknown>,
@@ -281,22 +310,12 @@ export async function registerWarranty(
   const [taken] = await db.select({ id: s.warranties.id }).from(s.warranties).where(sql`upper(${s.warranties.serialNumber}) = ${serialNumber}`);
   if (taken) return fail(409, tr.warranty.duplicateSerial);
 
-  // Fatura (dogrudan satista gelse de alinmaz): tur ve boyut dosyanin iceriginden denetlenir.
-  let file: { key: string; name: string; size: number } | null = null;
+  // Fatura (dogrudan satista gelse de alinmaz).
+  let file: StoredInvoice | null = null;
   if (plan.record.proof === "invoice") {
-    const sent = record(input.invoiceFile);
-    const data = typeof sent.dataUrl === "string" ? parseDataUrl(sent.dataUrl) : null;
-    if (!data) return fail(400, tr.warranty.invoiceFileRequired);
-    if (data.base64.length > Math.ceil((INVOICE_FILE.maxBytes * 4) / 3) + 4) return fail(400, INVOICE_FILE_ERRORS.size);
-    const bytes = Buffer.from(data.base64, "base64");
-    const checked = checkInvoiceFile(bytes);
-    if (!checked.ok) return fail(400, checked.error);
-    if (!storage) {
-      console.warn("Dosya deposu tanımlı değil (DOSYA_KLASORU): faturalı garanti kaydı alınamadı.");
-      return fail(503, tr.warranty.invoiceUploadFailed);
-    }
-    file = { key: invoiceFileKey(at, randomBytes(8).toString("hex"), checked.ext), name: text(sent.name, 120) || `fatura.${checked.ext}`, size: bytes.length };
-    await storage.put(file.key, bytes);
+    const stored = await storeInvoiceFile(input.invoiceFile, at, storage);
+    if (!stored.ok) return stored;
+    file = stored.file;
   }
 
   const { record: w } = plan;
@@ -369,9 +388,13 @@ export async function warrantyInvoiceFile(db: OrderDb, warrantyId: string): Prom
 }
 
 /** Garanti sorgulamada gosterilen bilgi (seri numarasini bilen herkes gorur). */
+/**
+ * Garanti sorgulamada gorunenler: kontrol durumu (K-142) ve ret ya da yeni
+ * fatura isteminde Zenweld'in notu. Fatura, e-posta ve adres donmez.
+ */
 export type WarrantyLookup = Pick<
   WarrantyRecord,
-  "serialNumber" | "productId" | "ownerName" | "registeredAt" | "expiresAt" | "extended"
+  "serialNumber" | "productId" | "ownerName" | "registeredAt" | "expiresAt" | "extended" | "check" | "checkNote"
 >;
 
 /** Seri numarasiyla garanti sorgulama (buyuk/kucuk harf ve bas/son bosluk fark etmez). */
@@ -380,8 +403,70 @@ export async function findWarranty(db: OrderDb, serial: unknown): Promise<Warran
   if (!target) return null;
   const [w] = await readWarranties(db, sql`upper(${s.warranties.serialNumber}) = ${target}`);
   if (!w) return null;
-  const { serialNumber, productId, ownerName, registeredAt, expiresAt, extended } = w;
-  return { serialNumber, productId, ownerName, registeredAt, expiresAt, extended };
+  const { serialNumber, productId, ownerName, registeredAt, expiresAt, extended, check } = w;
+  const checkNote = check === "rejected" || check === "invoice-requested" ? w.checkNote : undefined;
+  return { serialNumber, productId, ownerName, registeredAt, expiresAt, extended, check, checkNote };
+}
+
+/**
+ * Fatura Kontrol'un istedigi yeni fatura (garanti sorgulama; KARARLAR
+ * K-142): seri numarasi ve kayittaki e-posta tutmali, kayitta yeni fatura
+ * istenmis olmali. Fatura bilgileri ve dosyasi yenilenir, garanti tarihleri
+ * yeni fatura tarihine gore yeniden hesaplanir, kayit "Kontrol bekliyor"
+ * olur (packages/data › newInvoiceFields). Eski dosya depoda kalir.
+ */
+export async function submitWarrantyInvoice(
+  db: OrderDb,
+  input: Record<string, unknown>,
+  at: Date,
+  catalog: FormCatalog,
+  storage: FileStorage | null,
+): Promise<{ ok: true; warranty: WarrantyRecord } | FormFailure> {
+  const serialNumber = normalizeSerial(text(input.serialNumber, 60));
+  const email = text(input.email).toLowerCase();
+  const [row] =
+    serialNumber && email
+      ? await db
+          .select({ id: s.warranties.id, email: s.warranties.email })
+          .from(s.warranties)
+          .where(sql`upper(${s.warranties.serialNumber}) = ${serialNumber}`)
+          .for("update")
+      : [];
+  if (!row || row.email.trim().toLowerCase() !== email) return fail(404, tr.warranty.newInvoiceNotFound);
+  const [current] = await readWarranties(db, eq(s.warranties.id, row.id));
+  const form = {
+    invoiceNo: text(input.invoiceNo, 40),
+    invoiceDate: text(input.invoiceDate, 10),
+    sellerTaxNumber: text(input.sellerTaxNumber, 11),
+    hasInvoiceFile: Boolean(record(input.invoiceFile).dataUrl),
+  };
+  const months = catalog.products.find((p) => p.id === current.productId)?.warrantyMonths;
+  const plan = newInvoiceFields(current, form, { warrantyMonths: months, at });
+  if (!plan.ok) return fail(plan.problem === "notRequested" ? 409 : 400, tr.warranty[plan.problem]);
+  const stored = await storeInvoiceFile(input.invoiceFile, at, storage);
+  if (!stored.ok) return stored;
+  const f = plan.fields;
+  await db
+    .update(s.warranties)
+    .set({
+      invoiceNo: f.invoiceNo,
+      sellerTaxNumber: f.sellerTaxNumber,
+      purchaseDate: f.purchaseDate,
+      startsAt: f.startsAt,
+      expiresAt: f.expiresAt,
+      extended: f.extended,
+      checkStatus: "pending",
+      checkNote: null,
+      checkedAt: null,
+      checkedBy: null,
+      invoiceFileKey: stored.file.key,
+      invoiceFileName: stored.file.name,
+      invoiceFileSize: stored.file.size,
+      updatedAt: at,
+    })
+    .where(eq(s.warranties.id, row.id));
+  const [updated] = await readWarranties(db, eq(s.warranties.id, row.id));
+  return { ok: true, warranty: updated };
 }
 
 /** Uyenin garantileri: kayittaki e-posta buyuk/kucuk harf gozetmeden eslesir. */

@@ -1,4 +1,4 @@
-import { isUnmatchedSerial } from "@zenweld/data";
+import { isUnmatchedSerial, isWarrantyValid } from "@zenweld/data";
 import type {
   MachineSerial,
   Order,
@@ -138,7 +138,7 @@ export function warrantyListFilter(get: ParamReader, today: string): WarrantyLis
 export function matchingWarranties(warranties: WarrantyRecord[], filter: Omit<WarrantyListFilter, "page">): WarrantyRecord[] {
   return newestFirst(warranties, (w) => w.registeredAt, (w) => w.id).filter((w) => {
     const expired = w.expiresAt < filter.today;
-    if (filter.state === "valid" && expired) return false;
+    if (filter.state === "valid" && !isWarrantyValid(w, filter.today)) return false;
     if (filter.state === "expired" && !expired) return false;
     if (filter.state === "extended" && !w.extended) return false;
     return searchMatches(filter.q ?? "", [w.serialNumber, w.ownerName, w.email]);
@@ -152,7 +152,7 @@ export function warrantyListPage(warranties: WarrantyRecord[], users: User[], fi
   return {
     ...page,
     all: warranties.length,
-    valid: warranties.filter((w) => w.expiresAt >= filter.today).length,
+    valid: warranties.filter((w) => isWarrantyValid(w, filter.today)).length,
     members: shown.filter((e) => memberEmails.has(e)),
   };
 }

@@ -6,6 +6,7 @@ import {
   toggledWarrantyExpiry,
   type Dealer,
   type DealerApplication,
+  type InvoiceDecision,
   type ProductReview,
   type Quote,
   type ServiceRequest,
@@ -14,6 +15,7 @@ import {
   type WarrantyRecord,
 } from "@zenweld/data";
 import {
+  decideInvoice,
   deleteQuote,
   deleteReview,
   deleteWarranty,
@@ -81,6 +83,15 @@ export function useRequestActions() {
         : (saveWarranty({ ...w, extended, expiresAt: toggledWarrantyExpiry(w.expiresAt, extended) }), localAnswer()),
     deleteWarranty: (w: WarrantyRecord) =>
       server ? call("garanti-sil", warranty(w)) : (deleteWarranty(w.id), localAnswer()),
+    /**
+     * Fatura Kontrol karari (KARARLAR K-142). by: demo modunda kayitta gorunen
+     * karar sahibi; veritabani modunda sunucu oturumdaki yoneticiden yazar.
+     */
+    decideInvoice: async (w: WarrantyRecord, decision: InvoiceDecision, note: string, by: string): Promise<PanelAnswer> => {
+      if (server) return call("fatura-karar", { ...warranty(w), decision, note }, "warranties");
+      const result = decideInvoice(w.id, decision, note, by);
+      return typeof result === "string" ? { ok: false, error: result } : { ok: true };
+    },
 
     /** Onayla ya da yayindan kaldir (kaldirilan yorum anasayfadan da cikar). */
     setReviewApproved: (r: ProductReview, approved: boolean) =>

@@ -890,6 +890,9 @@ export async function readWarranties(db: ReadDb, where?: SQL, window?: RowWindow
     invoiceFile: w.invoiceFileKey
       ? { url: warrantyInvoiceAddress(w.id), name: w.invoiceFileName ?? "fatura", size: w.invoiceFileSize ?? 0 }
       : undefined,
+    checkNote: opt(w.checkNote),
+    checkedAt: w.checkedAt ? iso(w.checkedAt) : undefined,
+    checkedBy: opt(w.checkedBy),
   }));
 }
 

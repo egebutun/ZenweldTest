@@ -2,9 +2,15 @@
 
 import {
   DEFAULT_WARRANTY_MONTHS,
+  invoiceDecisionError,
+  invoiceDecisionFields,
+  newInvoiceFields,
   normalizeSerial,
   planWarranty,
   warrantyExpiryDate,
+  type InvoiceDecision,
+  type InvoiceFields,
+  type NewInvoiceProblem,
   type WarrantyForm,
   type WarrantyInvoiceFile,
   type WarrantyProblem,
@@ -86,4 +92,59 @@ export function deleteWarranty(id: string): void {
 export function findWarranty(serialNumber: string, db: ZenweldDatabase = getSnapshot()) {
   const target = normalizeSerial(serialNumber);
   return db.warranties.find((w) => normalizeSerial(w.serialNumber) === target);
+}
+
+/* ------------------------------------------------------------------ */
+/* Fatura Kontrol (adim 2.3; kurallar packages/data › invoice-check.ts) */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Merkez servisin ya da yoneticinin karari. by: "Yönetici · Ad" ya da
+ * "Merkez servis · Ad". Sonuc: guncel kayit ya da hata metni.
+ */
+export function decideInvoice(
+  id: string,
+  decision: InvoiceDecision,
+  note: string,
+  by: string,
+  db: ZenweldDatabase = getSnapshot(),
+): WarrantyRecord | string {
+  const current = db.warranties.find((w) => w.id === id);
+  if (!current) return "Kayıt bulunamadı.";
+  const problem = invoiceDecisionError(current, decision, note);
+  if (problem) return problem;
+  const next: WarrantyRecord = { ...current, ...invoiceDecisionFields(decision, note, by, new Date()) };
+  if (!next.checkNote) delete next.checkNote;
+  return mutate((draft) => {
+    const idx = draft.warranties.findIndex((w) => w.id === id);
+    if (idx >= 0) draft.warranties[idx] = next;
+  })
+    ? next
+    : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/**
+ * Musterinin yeni faturasi (garanti sorgulama): seri numarasi ve kayittaki
+ * e-posta tutmali, kayitta yeni fatura istenmis olmali. Sonuc: guncel kayit,
+ * "notFound" (seri no ve e-posta eslesmedi), sorun anahtari ya da depo
+ * doluysa null.
+ */
+export function submitNewInvoice(
+  form: InvoiceFields & { serialNumber: string; email: string },
+  invoiceFile: WarrantyInvoiceFile | undefined,
+  db: ZenweldDatabase = getSnapshot(),
+): WarrantyRecord | "notFound" | NewInvoiceProblem | null {
+  const current = findWarranty(form.serialNumber, db);
+  if (!current || current.email.trim().toLowerCase() !== form.email.trim().toLowerCase()) return "notFound";
+  const months = db.products.find((p) => p.id === current.productId)?.warrantyMonths;
+  const plan = newInvoiceFields(current, { ...form, hasInvoiceFile: Boolean(invoiceFile) }, { warrantyMonths: months, at: new Date() });
+  if (!plan.ok) return plan.problem;
+  const next: WarrantyRecord = { ...current, ...plan.fields, invoiceFile };
+  for (const key of ["checkNote", "checkedAt", "checkedBy"] as const) delete next[key];
+  return mutate((draft) => {
+    const idx = draft.warranties.findIndex((w) => w.id === current.id);
+    if (idx >= 0) draft.warranties[idx] = next;
+  })
+    ? next
+    : null;
 }

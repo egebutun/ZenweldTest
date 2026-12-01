@@ -8,16 +8,18 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-141.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-142.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı)
 ve 2.2 (garanti kaydı: seri numarasından model, bayiden alınan makinede
-fatura, 30 gün kuralı) bitti; 2.2 sahibinin onayını bekliyor. Garanti
-süresi 24 ay (K-139). Sahibinin isteğiyle plana yedek parça listesi,
-şemadan parça seçme, parça değişim kaydı ve değişim raporu eklendi
+fatura, 30 gün kuralı) bitti. 2.3 (Fatura Kontrol: panelde ve merkez
+servisin panelinde kontrol ekranı, uyarılar, karar; müşteride durum ve
+yeni fatura) bitti, sahibinin onayını bekliyor. Garanti süresi 24 ay
+(K-139). Sahibinin isteğiyle plana yedek parça listesi, şemadan parça
+seçme, parça değişim kaydı ve değişim raporu eklendi
 ([6](#6-yedek-parça-şema-ve-parça-değişimi); K-140, K-141). Sıradaki iş:
-adım 2.3 (Fatura Kontrol).
+adım 2.4 (site siparişinde seri numarası).
 
 ---
 
@@ -140,6 +142,10 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     kaydedilir; analizde modele, parçaya ve nedene göre rapor.
 - **K-141 · Değişim nedenleri sabit listedir**: panelden eklenmez,
   çıkarılmaz.
+- **K-142 · Fatura Kontrol: ret ve yeni fatura**
+  - Faturası reddedilen kaydın garantisi geçersizdir.
+  - Yeni fatura istenen kaydın sahibi faturayı garanti sorgulamadan, seri
+    numarası ve kayıttaki e-postayla yükler (üyelik gerekmez).
 
 Bir aşama bitene kadar o aşamanın değiştireceği eski karar geçerlidir
 (ör. 3. aşamaya kadar K-117).
@@ -248,21 +254,30 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
 - Örnek: Fatura 01.05.2024, kayıt 30.11.2026 (arıza çıkınca) → garanti
   01.05.2026'da bitmiş sayılır; tamir ücretlidir.
 
-**Fatura Kontrol (FT Kontrol)**
+**Fatura Kontrol (FT Kontrol)** (2.3'te yapıldı; ayrıntı:
+[IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti))
 
-- Ekranda bir yanda fatura görseli, diğer yanda müşterinin yazdıkları ve
-  SAP'taki değerler durur.
+- Ekranda bir yanda fatura (PDF ya da fotoğraf), diğer yanda müşterinin
+  yazdıkları ve SAP'taki satış kaydı durur.
 - Sistemin kendiliğinden işaretledikleri:
-  - Seri numarası listede yok ya da model uyuşmuyor.
+  - Seri numarası listede yok ya da model uyuşmuyor (SAP'taki kalem
+    sitede eşleşmiyorsa ayrı uyarı).
   - Fatura tarihi makinenin Zenweld'den çıkışından önce.
   - Satıcı VKN, makinenin satıldığı bayininki değil (alt satıcı olabilir;
     yalnızca uyarı).
-  - Aynı fatura numarası başka kayıtta kullanılmış.
+  - Aynı satıcının aynı fatura numarası başka kayıtta kullanılmış.
 - Karar: onay, ret ya da yeni fatura isteme. Kararı **merkez servis ve
-  yönetici** verir; yetkili servis karar vermez.
+  yönetici** verir; yetkili servis karar vermez. Ret ve yeni fatura
+  isteminde not zorunlu, müşteri görür. Karar sonradan değiştirilebilir.
+- Reddedilen kaydın garantisi geçersizdir (K-142).
+- Yeni fatura istenen kaydın sahibi faturayı garanti sorgulamadan, seri
+  numarası ve kayıttaki e-postayla yükler; kayıt yeniden "Kontrol
+  bekliyor" olur, garanti tarihleri yeni fatura tarihine göre yeniden
+  hesaplanır (K-142).
 - Fatura dosyasını yönetici, müşteri (kendi faturasını), merkez servis ve
   bütün yetkili servisler görür.
-- Arıza talebi gelen makine kontrol sırasının başına geçer.
+- Arıza talebi gelen makine kontrol sırasının başına geçer (3. aşamada,
+  servis talebi seri numarasıyla gelince).
 - Zenweld'in doğrudan sattığı makinede (site siparişi ya da SAP'ta alıcısı
   son kullanıcı olan satış) fatura yüklemesi istenmez: satış tarihi ve
   alıcı SAP kaydından bilinir, kontrol kendiliğinden onaylıdır. Bayiden ya
@@ -363,7 +378,8 @@ Bugün olanlar (1. aşama):
   olmasa da aynı mesaj çıkar.
 - **Yeni şifre** (`/teknik-servis/sifre-sifirla?anahtar=…`): e-postadaki
   bağlantıyla açılır; yeni şifre iki kez yazılır.
-- **Çerçeve:** solda menü (Genel Bakış, Hesabım, Çıkış), üstte servisin
+- **Çerçeve:** solda menü (Genel Bakış, merkez serviste Fatura Kontrol,
+  Hesabım, Çıkış), üstte servisin
   adı, hesap türü, ilçe / il ve yetkili kişi. Sitenin üst menüsü ve alt
   bilgisi yoktur. Telefonda menü düğmeyle açılır.
 - **Genel Bakış** (`/teknik-servis`): servis noktası, hesap türü, kullanıcı
@@ -371,6 +387,13 @@ Bugün olanlar (1. aşama):
   yalnızca görür.
 - **Hesabım** (`/teknik-servis/hesap`): şifre değiştirme (mevcut şifre,
   yeni şifre, tekrar).
+- **Fatura Kontrol** (`/teknik-servis/fatura-kontrol`; 2.3): yalnızca
+  merkez servis hesabında menüde görünür; yönetim panelindeki Fatura
+  Kontrol ekranının aynısı
+  ([ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#fatura-kontrol-yonetimfatura-kontrol)).
+  Yetkili servis adresi açarsa "Fatura Kontrol yalnızca merkez servis
+  içindir." yazar. Karar kayıtta "Merkez servis · <yetkili kişi>" olarak
+  görünür.
 
 Sonraki aşamalarda eklenecekler:
 
@@ -379,7 +402,6 @@ Sonraki aşamalarda eklenecekler:
   önizleyip tıklayarak ya da kodla), her değişen parçanın değişim nedeni
   ve açıklaması, maliyet listesi, ücret onayı
   ([6](#6-yedek-parça-şema-ve-parça-değişimi)).
-- Fatura Kontrol (yalnızca merkez servis).
 - Yedek parça siparişi.
 
 **Müşteri tarafı (site)**
@@ -390,8 +412,10 @@ Sonraki aşamalarda eklenecekler:
 - Garanti kaydı: seri numarasından model, bayiden alınan makinede fatura,
   30 gün kuralı (var:
   [WEBSITE-KULLANIM.md › 17](WEBSITE-KULLANIM.md#17-garanti)).
-- Hesabım › Garantilerim: **Faturayı aç**, geç kayıtta garanti başlangıcı
-  (var). Kontrol durumu 2.3'te eklenecek.
+- Hesabım › Garantilerim: **Faturayı aç**, geç kayıtta garanti
+  başlangıcı, fatura kontrol durumu ve Zenweld'in notu (var).
+- Garanti sorgulama: fatura kontrol durumu; ret ve yeni fatura isteminde
+  Zenweld'in notu; yeni fatura istendiyse yükleme formu (var).
 - Hesabım › Servis Taleplerim: yeni durumlar, servis bilgisi, ücret onayı.
 - Hesabım › Siparişlerim: makinenin seri numarası, tek tıkla garanti
   kaydı.
@@ -412,7 +436,8 @@ Sonraki aşamalarda eklenecekler:
 - Garantiler (Talepler grubunda; var): kontrol durumu (Onaylı, Kontrol
   bekliyor, Eski kayıt), dayanak, fatura no ve tarihi, **Faturayı aç**
   ([ADMIN-KULLANIM.md › 17](ADMIN-KULLANIM.md#17-garantiler)).
-- Fatura Kontrol.
+- Fatura Kontrol (var; 2.3): liste, fatura, müşterinin yazdıkları, SAP
+  satış kaydı, uyarılar, karar.
 - Yedek Parçalar: kod, ad, fiyat, kullanıldığı modeller; parçadan
   modellerine ve modelden parçalarına bakma.
 - Şemalar: modele birden çok patlatılmış şema; şemadaki parçaların
@@ -522,8 +547,36 @@ değişir):
 
 **2.3 Fatura Kontrol**
 
-- [ ] Fatura Kontrol ekranı (merkez servis ve yönetici).
-- [ ] Garanti sorgulamada ve Hesabım › Garantilerim'de kontrol durumu.
+- [x] Fatura Kontrol ekranı: yönetim panelinde (Teknik Servis › Fatura
+      Kontrol) ve teknik servis panelinde yalnızca merkez serviste.
+      Fatura, müşterinin yazdıkları ve SAP satış kaydı yan yana;
+      sistemin uyarıları; karar onay, ret ya da yeni fatura isteme.
+- [x] Garanti sorgulamada ve Hesabım › Garantilerim'de kontrol durumu ve
+      Zenweld'in notu; reddedilen kaydın garantisi geçersiz (K-142).
+- [x] Yeni fatura: müşteri garanti sorgulamadan seri numarası ve kayıttaki
+      e-postayla yükler (K-142).
+
+Bu adımda sahibine sorulmadan seçilenler (sahibine bildirildi; istenirse
+değişir):
+
+- Liste varsayılan olarak "Kontrol bekleyenler"i en eski kayıttan başlayarak
+  gösterir; süzgeçler: Yeni fatura beklenenler, Reddedilenler,
+  Onaylananlar, Tümü.
+- "Aynı fatura" yalnızca aynı satıcı VKN'si ve aynı numarayla sayılır
+  (farklı firmaların numaraları çakışabilir).
+- Onayda not isteğe bağlı; aynı karar aynı notla yeniden verilirse kayıt
+  değişmez.
+- Yeni fatura yüklenince garanti başlangıcı ve bitişi yeni fatura
+  tarihine göre yeniden hesaplanır (30 gün kuralı, kayıt günü aynı);
+  eski fatura dosyası depoda kalır.
+- Müşteriye kararla ilgili e-posta gitmez (e-posta servisi kurulunca
+  eklenecek; aşağıda yapılacak).
+- Fatura ekranda çerçeve içinde açılır; bunun için sitenin güvenlik
+  başlığında iki izin açıldı: demo modunda tarayıcının oluşturduğu dosya
+  (`blob:`), veritabanı modunda fatura ucunun yalnızca aynı sitenin
+  çerçevesinde açılması ([SUNUCU.md](SUNUCU.md)).
+- [ ] Müşteriye karar e-postası (ret, yeni fatura isteme; e-posta servisi
+      kurulunca).
 
 **2.4 Site siparişinde seri numarası**
 
@@ -675,7 +728,8 @@ değişir):
   bağlıdır.
 - **SAP:** Bağlı değil; seri numaraları SAP görünümü hazır olana kadar
   okuma işinin okuduğu deneme dosyasından gelir.
-  - Seri numaralarını bugün garanti kaydı kullanır (model, doğrudan satış);
+  - Seri numaralarını bugün garanti kaydı (model, doğrudan satış) ve
+    Fatura Kontrol (SAP satış kaydı, uyarılar) kullanır;
     servis talebi 3. aşamada kullanmaya başlar.
   - **Yalnızca bir modda görünen ekran (K-110):** Seri Numaraları listesi
     yalnızca demo modunda (yayındaki site) var, salt okunurdur; canlıda
@@ -687,9 +741,15 @@ değişir):
   durur (en fazla 2 MB); yalnızca o tarayıcıda açılır. Veritabanı modunda
   sunucunun dosya deposuna yazılır; depo (`DOSYA_KLASORU`) ayarlı değilse
   faturalı garanti kaydı alınmaz.
-  - **Yalnızca bir modda (K-110):** Teknik servis hesaplarının faturayı
-    açabilmesi yalnızca veritabanı modunda vardır; servis panelinde
-    faturayı gösteren ekran henüz yok (2.3 ve 3. aşama).
+  - Merkez servis faturayı Fatura Kontrol'de görür. Yetkili servislerin
+    faturayı göreceği ekran 3. aşamada (servis talebi) gelir; yetki
+    veritabanı modunda bugün de vardır.
+  - Demo modunda Fatura Kontrol kararı ve yeni fatura yalnızca o
+    tarayıcıda görünür (müşterinin sorgulaması da aynı tarayıcıda
+    yapılmalı); veritabanı modunda her yerde görünür.
+- **Yeni fatura yükleme:** Garanti sorgulamadan, seri numarası ve kayıttaki
+  e-postayla yapılır (K-142). Canlıdan önce bu uç da istek sınırına
+  alınmalı ([SUNUCU.md](SUNUCU.md) › 9).
 - **Alt satıcı zinciri:** Bayiden alt satıcıya geçiş SAP'ta yoktur; son
   halka müşterinin faturasından (satıcı VKN) anlaşılır.
 

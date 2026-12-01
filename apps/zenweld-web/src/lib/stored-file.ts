@@ -23,7 +23,7 @@ export function openStoredFile(url: string): void {
 }
 
 /** data:<tur>;base64,<icerik> → Blob */
-function dataUrlBlob(url: string): Blob {
+export function dataUrlBlob(url: string): Blob {
   const comma = url.indexOf(",");
   const type = url.slice(5, comma).split(";")[0];
   const binary = atob(url.slice(comma + 1));

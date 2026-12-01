@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { FileText, Trash2 } from "lucide-react";
-import { WARRANTY_CHECK_LABELS, warrantyCheckOf, type WarrantyCheckState, type WarrantyRecord } from "@zenweld/data";
+import { WARRANTY_CHECK_LABELS, isWarrantyValid, warrantyCheckOf, type WarrantyRecord } from "@zenweld/data";
 import type { WarrantyListPage } from "@zenweld/db";
 import { listUsers, useDatabase } from "@zenweld/store";
 import { Alert, Badge, Button, Select } from "@zenweld/ui";
@@ -13,9 +13,8 @@ import { warrantyCsvRows } from "@/lib/admin-csv";
 import { matchingWarranties, warrantyListFilter, warrantyListPage } from "@/lib/admin-lists";
 import { useRequestActions, type PanelAnswer } from "@/lib/admin-requests";
 import { istanbulDateKey } from "@/lib/admin-stats";
+import { CHECK_TONE } from "@/components/warranty/check-tone";
 import { openStoredFile } from "@/lib/stored-file";
-
-const CHECK_TONE: Record<WarrantyCheckState, "green" | "amber" | "outline"> = { approved: "green", pending: "amber", legacy: "outline" };
 
 /**
  * GARANTI KAYITLARI
@@ -25,10 +24,12 @@ const CHECK_TONE: Record<WarrantyCheckState, "green" | "amber" | "outline"> = { 
  * sitedeki garanti sorgulamaya aninda yansir; ayni veriyi kullanirlar.
  * Veritabani modunda degisiklik sunucuya yazilir (lib/admin-requests.ts).
  *
- * Kontrol durumu (KARARLAR K-133): Zenweld'in dogrudan satisi "Onaylı",
- * faturali kayit "Kontrol bekliyor" (karar Fatura Kontrol'de, adim 2.3),
- * faturasiz eski kayit "Eski kayıt". Fatura dosyasi yeni sekmede acilir
- * (demo: kaydin icinde; veritabani modu: yetki denetleyen uc).
+ * Kontrol durumu (KARARLAR K-133, K-142): Zenweld'in dogrudan satisi
+ * "Onaylı"; faturali kayit Fatura Kontrol'un kararina gore "Kontrol
+ * bekliyor", "Onaylı", "Yeni fatura bekleniyor" ya da "Reddedildi"
+ * (garanti gecersiz); faturasiz eski kayit "Eski kayıt". Fatura dosyasi
+ * yeni sekmede acilir (demo: kaydin icinde; veritabani modu: yetki
+ * denetleyen uc).
  *
  * Sayfa basina 50 kayit; arama, durum ve sayfa adreste durur. Veritabani
  * modunda sunucu yalnizca bu sayfayi okur (page prop); CSV suzgece uyan
@@ -121,6 +122,7 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
           <tbody className="divide-y divide-zw-grey-100">
             {records.map((w) => {
               const expired = w.expiresAt < today;
+              const rejected = w.check === "rejected";
               return (
                 <tr key={w.id}>
                   <td className="px-4 py-2.5">
@@ -164,6 +166,7 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
                         Faturayı aç
                       </button>
                     )}
+                    {w.checkNote && <div className="text-zw-grey-600">Not: {w.checkNote}</div>}
                     <div className="text-zw-grey-400">Kayıt: {formatDate(w.registeredAt)}</div>
                     {w.startsAt && w.startsAt !== w.registeredAt.slice(0, 10) && (
                       <div className="text-zw-grey-400">Başlangıç: {formatDate(w.startsAt)}</div>
@@ -179,8 +182,8 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
                       aria-label="Garanti bitiş tarihi"
                     />
                     <div className="mt-1">
-                      <Badge tone={expired ? "outline" : "green"}>
-                        {expired ? "Süresi doldu" : "Geçerli"}
+                      <Badge tone={isWarrantyValid(w, today) ? "green" : "outline"}>
+                        {rejected ? "Geçersiz" : expired ? "Süresi doldu" : "Geçerli"}
                       </Badge>
                     </div>
                   </td>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LogOut, Menu, UserRound, X, type LucideIcon } from "lucide-react";
+import { FileCheck, LayoutDashboard, LogOut, Menu, UserRound, X, type LucideIcon } from "lucide-react";
 import { useServiceAuth } from "@zenweld/auth";
 import { SERVICE_KIND_LABELS } from "@zenweld/data";
 import { ZenweldLogo } from "@zenweld/ui";
@@ -49,6 +49,8 @@ export function ServiceShell({ children }: { children: React.ReactNode }) {
 
   const nav: NavItem[] = [
     { href: "/teknik-servis", label: t.nav.overview, Icon: LayoutDashboard },
+    // Fatura Kontrol karari merkez servisindir; yetkili servis gormez (KARARLAR K-133).
+    ...(account.kind === "center" ? [{ href: "/teknik-servis/fatura-kontrol", label: t.nav.invoiceCheck, Icon: FileCheck }] : []),
     { href: "/teknik-servis/hesap", label: t.nav.account, Icon: UserRound },
   ];
   const signOut = async () => {

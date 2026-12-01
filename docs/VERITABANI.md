@@ -1027,8 +1027,8 @@ Teknik servis modülü bu bölüme aşama aşama tablo ve kolon ekler (KARARLAR
 K-131–K-135; plan: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Bugün olanlar:
 [servis hesapları, teknisyenler ve servis oturumları](#teknik-servis-hesapları-service_accounts-service_technicians-service_sessions-service_password_reset_tokens-yeni)
 ve [seri numaraları](#machine_serials--satılmış-makinelerin-seri-numaraları-yeni),
-garanti kaydında dayanak ve fatura (`warranties`). Sıradakiler: Fatura
-Kontrol kararı, servis talebinde seri numarası ve yeni durumlar; yedek
+garanti kaydında dayanak, fatura ve Fatura Kontrol kararı (`warranties`).
+Sıradakiler: servis talebinde seri numarası ve yeni durumlar; yedek
 parça listesi ve parçanın kullanıldığı modeller, patlatılmış şemalar ve
 şemadaki parçalar; iş kaydı ve parça değişim kaydı (değişim nedeni sabit
 listeden; K-140, K-141). Tabloları, kodu yazıldığı adımda bu belgeye
@@ -1069,7 +1069,10 @@ Silme: panelde silinmez.
 | `expires_at` | date | zorunlu | Başlangıç + ürünün garanti süresi (24 ay) + istendiyse 12 ay; panelde elle değişebilir |
 | `extended` | boolean | zorunlu | 12 ay uzatma |
 | `proof` | text | `sap`, `invoice` ya da boş (yeni) | Garantinin dayanağı: `sap` Zenweld'in doğrudan satışı (satış kaydı), `invoice` bayiden alınan makinenin faturası; boşsa eski kayıt (K-133) |
-| `check_status` | text | `approved`, `pending` ya da boş (yeni) | Kontrol durumu: doğrudan satış `approved` ("Onaylı"), faturalı kayıt `pending` ("Kontrol bekliyor"); boşsa "Eski kayıt" |
+| `check_status` | text | `approved`, `pending`, `rejected`, `invoice-requested` ya da boş (yeni) | Kontrol durumu: doğrudan satış `approved` ("Onaylı"); faturalı kayıt `pending` ("Kontrol bekliyor"), Fatura Kontrol'ün kararıyla `approved`, `rejected` ("Reddedildi"; garanti geçersiz, K-142) ya da `invoice-requested` ("Yeni fatura bekleniyor"); boşsa "Eski kayıt" |
+| `check_note` | text | (yeni) | Kararın notu (ret nedeni ya da müşteriden istenen; en çok 500 karakter). Sorgulamada yalnızca `rejected` ve `invoice-requested` kayıtta döner |
+| `checked_at` | timestamptz | (yeni) | Kararın anı |
+| `checked_by` | text | (yeni) | Kararın sahibi: "Yönetici · <ad>" ya da "Merkez servis · <yetkili kişi>" |
 | `purchase_date` | date | (yeni) | Fatura tarihi ya da SAP'taki satış tarihi |
 | `starts_at` | date | (yeni) | Garanti başlangıcı: alımdan sonraki 30 gün içinde kayıtta kayıt günü, daha geç kayıtta fatura tarihi |
 | `invoice_no` | text | (yeni) | Fatura numarası (en çok 40 karakter) |
@@ -1083,6 +1086,9 @@ Garanti kaydında üye kimliği tutulmaz; üyeyle e-posta üzerinden eşleşir
 - 2.2'den önceki kayıtlarda (örnek veri dahil) `proof`, `check_status`,
   `purchase_date`, `starts_at` boştur; panelde "Eski kayıt" yazar ve
   garantileri geçerli kalır. Başlangıç olarak kayıt günü okunur.
+- Müşterinin yeni faturası (K-142) kaydın fatura kolonlarını, `purchase_date`,
+  `starts_at`, `expires_at`, `extended`'i yeniler; `check_status`
+  `pending` olur, `check_note`, `checked_at`, `checked_by` boşalır.
 - Fatura dosyası yalnızca `/api/garanti/fatura/<id>` ucundan açılır:
   yönetici, merkez ve yetkili servisler ile e-postası kayıttakiyle aynı
   olan üye görür (K-133; [SUNUCU.md](SUNUCU.md)). Kayıt silinince dosya
@@ -1886,7 +1892,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 103).
+- `packages/data/src/index.ts`'tedir (bugün 104).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**

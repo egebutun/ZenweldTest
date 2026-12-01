@@ -119,10 +119,14 @@ export interface WarrantyListPage extends ListPage<WarrantyRecord> {
   members: string[];
 }
 
+/** Garantisi gecerli: bitis gunu dahil, faturasi reddedilmemis (packages/data › isWarrantyValid). */
+const validWarranty = (today: string) =>
+  and(gte(s.warranties.expiresAt, today), sql`${s.warranties.checkStatus} IS DISTINCT FROM 'rejected'`);
+
 function warrantyWhere(filter: Omit<WarrantyListFilter, "page">): SQL | undefined {
   const t = s.warranties;
   return and(
-    filter.state === "valid" ? gte(t.expiresAt, filter.today) : undefined,
+    filter.state === "valid" ? validWarranty(filter.today) : undefined,
     filter.state === "expired" ? lt(t.expiresAt, filter.today) : undefined,
     filter.state === "extended" ? eq(t.extended, true) : undefined,
     searchLike([t.serialNumber, t.ownerName, t.email], filter.q),
@@ -151,7 +155,7 @@ export async function readWarrantiesPage(db: AuditDb, filter: WarrantyListFilter
     total,
     page: w.page,
     all: await countRows(db, t),
-    valid: await countRows(db, t, gte(t.expiresAt, filter.today)),
+    valid: await countRows(db, t, validWarranty(filter.today)),
     members: members.map((m) => m.email),
   };
 }

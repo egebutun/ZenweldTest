@@ -33,7 +33,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-141
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-142
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
@@ -986,6 +986,19 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   (sahibinin isteğiyle önerildi).
 - **Neden:** Sahibinin kararı: değişim sebepleri hep aynı olabilir; sabit
   liste kayıtları ve raporları karşılaştırılabilir tutar.
+
+### K-142 · Fatura Kontrol: ret garantiyi geçersiz yapar, yeni fatura sorgulamadan yüklenir
+- Faturası **reddedilen** garanti kaydının garantisi geçersizdir: garanti
+  sorgulamada "Geçersiz" yazar, Garantilerim'de ret nedeni görünür, panelde
+  "geçerli" sayılmaz. Karar sonradan değiştirilebilir.
+- **Yeni fatura istenen** kaydın sahibi yeni faturayı garanti
+  sorgulamadan yükler: seri numarası ve kayıttaki e-posta adresiyle;
+  üyelik gerekmez. Yükleyince kayıt yeniden "Kontrol bekliyor" olur.
+- Ret ve yeni fatura isteminde karar notu zorunludur; müşteri bu notu
+  görür.
+- **Neden:** Sahibinin kararı. Yükleme kolay olsun diye üyelik
+  istenmedi; seri numarasını ve kayıttaki e-postayı bilen başkasının da
+  yükleyebileceği sahibine söylendi (yüklenen fatura yine kontrol edilir).
 
 ---
 

@@ -95,7 +95,7 @@ Veritabanı gerektiren komutların kurulumu aşağıda
 | **Yönetici** | `admin@zenweld.com` | `admin123` | Yalnızca yönetim paneli (`/yonetim`) |
 | **Bireysel** | `bireysel@demo.com` | `demo123` | Site: online alışveriş, sipariş takibi, teklif talepleri, favoriler, garanti kayıtları |
 | **Kurumsal** | `kurumsal@demo.com` | `demo123` | Bireysel ile aynı; ödemede kurumsal fatura önceden seçili gelir |
-| **Merkez Servis** | `merkez` | `servis123` | Yalnızca teknik servis paneli (`/teknik-servis`); kullanıcı adıyla girilir |
+| **Merkez Servis** | `merkez` | `servis123` | Yalnızca teknik servis paneli (`/teknik-servis`; Fatura Kontrol dahil); kullanıcı adıyla girilir |
 | **Yetkili Servis** | `ostim` | `servis123` | Yalnızca teknik servis paneli; Ostim Kaynak Ekipmanları'nın hesabı (ikinci örnek hesap `ege`, aynı şifre) |
 
 - Tarayıcı testleri giriş bilgilerini bu tablodan okur; bilgiler başka

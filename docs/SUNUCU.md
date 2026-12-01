@@ -207,7 +207,7 @@ açılınca çalışır), işlem kaydının 2 yıldan eskisini silme
 |---|---|
 | `Content-Security-Policy` | Sayfanın hangi adreslerden kod, görsel, çerçeve yükleyebileceğini ve formun nereye gönderilebileceğini belirler |
 | `Strict-Transport-Security` | Tarayıcı siteye bir yıl boyunca yalnızca https ile bağlanır. Alt alan adlarını kapsamaz |
-| `X-Frame-Options: DENY` | Site başka bir sitenin içinde (çerçevede) açılamaz. Tek istisna panelin önizleme sayfaları (`/yonetim/onizleme/…`, ör. Anasayfa Tanıtım önizlemesi): yalnızca sitenin kendi sayfalarında çerçeveye girer (`SAMEORIGIN`, CSP'de `frame-ancestors 'self'`) |
+| `X-Frame-Options: DENY` | Site başka bir sitenin içinde (çerçevede) açılamaz. İstisnalar panelin önizleme sayfaları (`/yonetim/onizleme/…`, ör. Anasayfa Tanıtım önizlemesi) ve garanti faturası ucu (`/api/garanti/fatura/…`, Fatura Kontrol ekranı; K-142): yalnızca sitenin kendi sayfalarında çerçeveye girer (`SAMEORIGIN`, CSP'de `frame-ancestors 'self'`) |
 | `X-Content-Type-Options: nosniff` | Tarayıcı dosya türünü tahmin etmez |
 | `Referrer-Policy` | Dış sitelere yalnızca alan adı gider, sayfa yolu gitmez |
 | `Permissions-Policy` | Kamera, mikrofon, ödeme ve USB kapalı; konum yalnızca sitenin kendisine açık (bayi ağı sayfasındaki **Konumumu Kullan**) |
@@ -219,8 +219,10 @@ Güvenlik politikasının (CSP) bugün izin verdiği dış adresler:
   tarayıcıda tutulan yüklenmiş görseller (`data:`, `blob:`).
 - **Çerçeve:** `maps.google.com` ve `www.google.com` (iletişim sayfasındaki
   harita), `www.youtube-nocookie.com` (anasayfa videoları; oynatıcı
-  yalnızca ziyaretçi Oynat'a basınca açılır, K-125) ve sitenin kendisi (panelin Anasayfa Tanıtım ekranındaki
-  önizleme çerçevesi).
+  yalnızca ziyaretçi Oynat'a basınca açılır, K-125), sitenin kendisi (panelin Anasayfa Tanıtım ekranındaki
+  önizleme çerçevesi; veritabanı modunda Fatura Kontrol'deki fatura) ve
+  sayfanın kendi oluşturduğu dosya (`blob:`; demo modunda Fatura
+  Kontrol'deki fatura).
 - **Kod, bağlantı (istek), yazı tipi:** yalnızca sitenin kendisi. E-posta
   servisine sunucu bağlandığı için tarayıcıya izin gerekmez.
 
@@ -303,6 +305,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0024_seri-alici-turu.sql` | Alıcının türü SAP kaydından gelir (K-132): `machine_serials.buyer_kind` yalnızca `dealer` ya da `customer` ("belirsiz" kalktı, varsayılanı yok); `buyer_kind_manual` kaldırıldı. Türü belirsiz kalmış kayıt `dealer` olur; SAP kaydıysa bir sonraki okuma SAP'taki türü yazar |
 | `0025_seri-kaynak-kaldirildi.sql` | Seri numaraları yalnızca SAP'tan gelir, panelden eklenmez (K-132): `machine_serials.source` kaldırıldı |
 | `0026_garanti-fatura.sql` | Teknik servis modülü, adım 2.2 (K-133): `warranties`'e garantinin dayanağı (`proof`), kontrol durumu (`check_status`), alım tarihi, garanti başlangıcı, fatura numarası ve fatura dosyası kolonları. Eski kayıtlarda boş kalır ("Eski kayıt") |
+| `0027_fatura-kontrol.sql` | Teknik servis modülü, adım 2.3 (K-142): `warranties.check_status` `rejected` ve `invoice-requested` değerlerini de kabul eder; kararın notu, anı ve sahibi (`check_note`, `checked_at`, `checked_by`) |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -848,7 +851,15 @@ KARARLAR K-81; `src/forms.ts`.
     yazar (`yorum/<yıl>/<ay>/<16 hane>.<tür>`), `media`'ya adreslerini
     yazar (K-128). Depo yoksa dosyalar alınmaz, yorum kaydedilir.
   - `GET /api/formlar/garanti?seri=…`: garanti sorgulama (`findWarranty`);
-    yalnızca sorgulama kartındaki alanlar döner.
+    yalnızca sorgulama kartındaki alanlar döner: kontrol durumu dahil; ret
+    ve yeni fatura isteminde Zenweld'in notu (K-142).
+  - `POST /api/formlar/garanti-fatura`: Fatura Kontrol'ün istediği yeni
+    fatura (`submitWarrantyInvoice`; K-142): seri numarası ve kayıttaki
+    e-posta tutmalı (404), kayıtta yeni fatura istenmiş olmalı (409);
+    fatura kuralları ve dosya deposu kayıttakiyle aynı (400, 503). Kayıt
+    `pending` olur, garanti tarihleri yeni fatura tarihine göre yeniden
+    hesaplanır, karar notu silinir. Yanıt `{ ok, check, startsAt,
+    expiresAt }`. Bot tuzağı garanti kaydındaki gibidir.
   - `GET /api/formlar/teklifler`, `GET /api/formlar/garantiler`: üyenin
     teklifleri (`user_id`; `memberQuotes`; iç not ve atanan temsilci
     dönmez) ve garantileri (e-posta).
@@ -983,8 +994,9 @@ girilir ([2](#2-ortam-değişkenleri)).
     tarayıcı kaydı kendisi oluşturup e-posta ucuna haber veriyor). Sipariş
     e-postası ödeme kuruluşunun onayından sonra gitmeli.
   - Sepet kuponunu deneyen uç (`/api/siparis/kupon`), garanti sorgulama
-    (`/api/formlar/garanti`) ve seri numarası araması (`/api/formlar/seri`)
-    da istek sınırına alınmalı (kod ve seri numarası
+    (`/api/formlar/garanti`), seri numarası araması (`/api/formlar/seri`) ve
+    yeni fatura yükleme (`/api/formlar/garanti-fatura`; seri numarası ve
+    e-posta denemesi, K-142) da istek sınırına alınmalı (kod ve seri numarası
     denemesini zorlaştırmak için). Formlar veritabanına yazıldığı için
     istek sınırı ve bot koruması canlıdan önce şarttır; o zamana kadar
     yalnızca görünmez bot tuzağı vardır (KARARLAR K-98).
@@ -1344,6 +1356,29 @@ K-132).
 - Tarayıcı tarafı: `apps/zenweld-web/src/lib/admin-service.ts`
   (`useServiceAdminActions`).
 - Test: `tests/db/teknik-servis.test.ts`, `tests/e2e-db/teknik-servis.spec.ts`.
+
+**Fatura Kontrol** (adım 2.3; K-133, K-142; `src/invoice-check.ts`)
+
+- Ekran (`readInvoiceChecks`) faturayla yapılmış garanti kayıtlarını (son
+  değişiklik anlarıyla) ve makinelerinin satış kayıtlarını (`machine_serials`)
+  okur; uyarılar ve sıra tarayıcıda ortak kuralla hesaplanır
+  (`packages/data/src/invoice-check.ts`).
+- Karar (`decideInvoiceCheck`): kayıt kilitlenir, ekran açıldıktan sonra
+  değiştiyse 409; geçersiz karar 400; ret ve yeni fatura isteminde not
+  zorunlu (400); faturasız kayıtta karar yok (400). `check_status`,
+  `check_note`, `checked_at`, `checked_by` yazılır, işlem kaydına
+  (`warranties`) düşer; aynı karar aynı notla yazılmaz.
+- Yönetici: `POST /api/yonetim/talepler/fatura-karar` (`adminDecideInvoice`;
+  karar sahibi "Yönetici · <ad>").
+- Merkez servis: `POST /api/teknik-servis/fatura-kontrol`
+  (`apps/zenweld-web/src/app/api/teknik-servis/fatura-kontrol/route.ts`):
+  servis oturumu (401), merkez servis hesabı (yetkili servis 403), aynı
+  siteden (403). Karar sahibi ve işlem kaydında kişi "Merkez servis ·
+  <yetkili kişi>". Teknik servis panelindeki sayfa veriyi yalnızca merkez
+  servis oturumuna gönderir.
+- Fatura ekranda çerçevede açılır: fatura ucu yalnızca sitenin kendi
+  sayfasında çerçeveye girer ([Güvenlik başlıkları](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları)).
+- Test: `tests/db/fatura-kontrol.test.ts`, `tests/e2e-db/fatura-kontrol.spec.ts`.
 
 ### Stok Matrisi
 

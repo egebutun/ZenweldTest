@@ -44,6 +44,7 @@ import {
   TicketPercent,
   Users,
   Wrench,
+  FileCheck,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
@@ -130,6 +131,7 @@ const NAV_GROUPS: NavGroup[] = [
       // SAP'tan okunan seri numaralari arka plan verisidir: canlida (veritabani
       // modu) panelde gosterilmez; demo modunda salt okunur liste (K-132).
       ...(DATABASE_MODE ? [] : [{ href: "/yonetim/seri-numaralari", label: "Seri Numaraları", Icon: ScanBarcode }]),
+      { href: "/yonetim/fatura-kontrol", label: "Fatura Kontrol", Icon: FileCheck },
       { href: "/yonetim/servis-hesaplari", label: "Servis Hesapları", Icon: KeyRound },
     ],
   },

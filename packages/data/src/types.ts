@@ -890,8 +890,12 @@ export interface NewsItem {
  * makinede SAP satis kaydi, bayiden alinan makinede musterinin faturasi.
  */
 export type WarrantyProof = "sap" | "invoice";
-/** Fatura Kontrol durumu: Onayli ya da Kontrol bekliyor (2.3'te karar verilir). */
-export type WarrantyCheck = "approved" | "pending";
+/**
+ * Fatura Kontrol durumu (adim 2.3; KARARLAR K-133, K-142): onayli, kontrol
+ * bekliyor, reddedildi (garanti gecersiz) ya da musteriden yeni fatura
+ * istendi.
+ */
+export type WarrantyCheck = "approved" | "pending" | "rejected" | "invoice-requested";
 
 /** Garanti kaydindaki fatura dosyasi (fotograf ya da PDF). */
 export interface WarrantyInvoiceFile {
@@ -931,6 +935,12 @@ export interface WarrantyRecord {
   startsAt?: string;
   invoiceNo?: string;
   invoiceFile?: WarrantyInvoiceFile;
+  /** Fatura Kontrol kararinin notu: ret nedeni ya da musteriden istenen (musteri gorur) */
+  checkNote?: string;
+  /** Kararin ani */
+  checkedAt?: string;
+  /** Karari veren: "Yönetici · Ad" ya da "Merkez servis · Ad" */
+  checkedBy?: string;
   /**
    * Son degisiklik ani. Yalnizca veritabani modunda panelin okudugu kayitta
    * dolu (ayni kaydi iki yonetici duzenlerse; KARARLAR K-99).

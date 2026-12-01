@@ -30,10 +30,21 @@ export type WarrantyCheckState = WarrantyCheck | "legacy";
 export const WARRANTY_CHECK_LABELS: Record<WarrantyCheckState, string> = {
   approved: "Onaylı",
   pending: "Kontrol bekliyor",
+  "invoice-requested": "Yeni fatura bekleniyor",
+  rejected: "Reddedildi",
   legacy: "Eski kayıt",
 };
 
 export const warrantyCheckOf = (w: Pick<WarrantyRecord, "check">): WarrantyCheckState => w.check ?? "legacy";
+
+/**
+ * Garanti gecerli mi: bitis gunu dahil (today: Turkiye gunu, YYYY-AA-GG).
+ * Fatura Kontrol'de faturasi reddedilen kaydin garantisi gecersizdir
+ * (KARARLAR K-142); sorgulama, Garantilerim, panel ve sayilar bu kurali
+ * kullanir.
+ */
+export const isWarrantyValid = (w: Pick<WarrantyRecord, "expiresAt" | "check">, today: string): boolean =>
+  w.check !== "rejected" && w.expiresAt >= today;
 
 const TURKEY_OFFSET_MS = 3 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -139,6 +150,29 @@ export function warrantyProduct<P extends CatalogProduct>(form: Pick<WarrantyFor
   return fromSale ?? products.find((p) => p.id === form.productId && p.categorySlug === form.categorySlug && p.active);
 }
 
+/** Fatura alanlari (garanti kaydinda ve Fatura Kontrol'un istedigi yeni faturada ayni kural). */
+export interface InvoiceFields {
+  invoiceNo: string;
+  invoiceDate: string;
+  sellerTaxNumber: string;
+  hasInvoiceFile: boolean;
+}
+
+/** Fatura alanlarinin denetimi; today: Turkiye gunu (fatura tarihi bundan sonra olamaz). */
+export function checkInvoiceFields(
+  form: InvoiceFields,
+  today: string,
+): { ok: true; invoice: Required<Pick<WarrantyRecord, "invoiceNo" | "sellerTaxNumber" | "purchaseDate">> } | { ok: false; problem: WarrantyProblem } {
+  const invoiceNo = form.invoiceNo.trim();
+  const invoiceDate = form.invoiceDate.trim();
+  if (!invoiceNo) return { ok: false, problem: "invoiceNoRequired" };
+  if (!isValidDateKey(invoiceDate)) return { ok: false, problem: "invoiceDateInvalid" };
+  if (invoiceDate > today) return { ok: false, problem: "invoiceDateFuture" };
+  if (!isValidSellerTaxNumber(form.sellerTaxNumber.trim())) return { ok: false, problem: "invalidSellerTaxNumber" };
+  if (!form.hasInvoiceFile) return { ok: false, problem: "invoiceFileRequired" };
+  return { ok: true, invoice: { invoiceNo: invoiceNo.slice(0, 40), sellerTaxNumber: form.sellerTaxNumber.trim(), purchaseDate: invoiceDate } };
+}
+
 /** Formdan garanti kaydi; sorun varsa ilk sorun. */
 export function planWarranty(
   form: WarrantyForm,
@@ -165,14 +199,9 @@ export function planWarranty(
     // Zenweld'in dogrudan satisi: satis tarihi SAP'tan, fatura istenmez.
     invoice = { sellerTaxNumber: "", purchaseDate: basis.saleDate };
   } else {
-    const invoiceNo = form.invoiceNo.trim();
-    const invoiceDate = form.invoiceDate.trim();
-    if (!invoiceNo) return { ok: false, problem: "invoiceNoRequired" };
-    if (!isValidDateKey(invoiceDate)) return { ok: false, problem: "invoiceDateInvalid" };
-    if (invoiceDate > registeredDay) return { ok: false, problem: "invoiceDateFuture" };
-    if (!isValidSellerTaxNumber(form.sellerTaxNumber.trim())) return { ok: false, problem: "invalidSellerTaxNumber" };
-    if (!form.hasInvoiceFile) return { ok: false, problem: "invoiceFileRequired" };
-    invoice = { invoiceNo: invoiceNo.slice(0, 40), sellerTaxNumber: form.sellerTaxNumber.trim(), purchaseDate: invoiceDate };
+    const checked = checkInvoiceFields(form, registeredDay);
+    if (!checked.ok) return checked;
+    invoice = checked.invoice;
   }
 
   const terms = warrantyTerms({
