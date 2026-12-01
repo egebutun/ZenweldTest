@@ -16,6 +16,12 @@ describe("Kayıt numaraları", () => {
     typeof createServiceRequest
   >[0];
   const numberOf = (code: string) => Number(code.split("-").at(-1));
+  /** Seri numarasiz talep: acik talep kurali (K-159) devreye girmez. */
+  const newRequest = () => {
+    const r = createServiceRequest(request);
+    if (!r || r === "open") throw new Error("talep açılamadı");
+    return r;
+  };
 
   afterEach(() => {
     vi.useRealTimers();
@@ -24,7 +30,7 @@ describe("Kayıt numaraları", () => {
   it("biçim: TKL-<yıl>-<4 hane>, SRV-<yıl>-<4 hane>", () => {
     const year = new Date().getFullYear();
     expect(createQuote(quote)!.code).toMatch(new RegExp(`^TKL-${year}-\\d{4}$`));
-    expect(createServiceRequest(request)!.code).toMatch(new RegExp(`^SRV-${year}-\\d{4}$`));
+    expect(newRequest().code).toMatch(new RegExp(`^SRV-${year}-\\d{4}$`));
   });
 
   it("numara bir öncekinin bir fazlasıdır", () => {
@@ -38,11 +44,11 @@ describe("Kayıt numaraları", () => {
     deleteQuote(latest.id);
     expect(numberOf(createQuote(quote)!.code)).toBe(numberOf(latest.code) + 1);
 
-    const service = createServiceRequest(request)!;
+    const service = newRequest();
     mutate((db) => {
       db.serviceRequests = db.serviceRequests.filter((r) => r.id !== service.id);
     });
-    expect(numberOf(createServiceRequest(request)!.code)).toBe(numberOf(service.code) + 1);
+    expect(numberOf(newRequest().code)).toBe(numberOf(service.code) + 1);
   });
 
   it("her yıl 1'den başlar", () => {

@@ -1067,6 +1067,8 @@ export const tr = {
     serial: "Seri Numarası",
     serialHint: "Makinenin arka etiketinde yazar. Yazınca model kendiliğinden gelir.",
     serialRequired: "Makinenin seri numarasını yazın.",
+    openRequest:
+      "Bu makine için açık bir servis talebi var; tamamlanmadan ya da iptal edilmeden aynı makine için yeni talep açılamaz. Talebinizin durumunu Talep Durumu sayfasından ya da üyeyseniz Hesabım › Servis Taleplerim'den izleyebilirsiniz.",
     serialFound: "Makineniz kayıtlarımızda: {model}.",
     warrantyStatus: "Garanti durumu",
     warrantyNone:

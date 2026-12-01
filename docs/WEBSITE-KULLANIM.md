@@ -1720,7 +1720,12 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
   nedeni seçin.", "Devam etmek için gizlilik sözleşmesini onaylayın.";
   fatura eklenmişse garanti kaydının hataları (ör. "Faturanızın
   fotoğrafını ya da PDF'ini ekleyin."). Garanti kaydı alınamazsa talep de
-  kaydedilmez.
+  kaydedilmez. Makinenin açık talebi varsa (tamamlanmamış, iptal
+  edilmemiş): "Bu makine için açık bir servis talebi var; tamamlanmadan ya
+  da iptal edilmeden aynı makine için yeni talep açılamaz. Talebinizin
+  durumunu Talep Durumu sayfasından ya da üyeyseniz Hesabım › Servis
+  Taleplerim'den izleyebilirsiniz."; bu durumda faturayla garanti kaydı da
+  açılmaz (K-159).
 - **Gönderince:**
   - Fatura eklendiyse önce garanti kaydı açılır (Kontrol bekliyor; Fatura
     Kontrol'de en üstte).

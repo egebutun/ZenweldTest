@@ -18,6 +18,7 @@ import {
   isPartChangeReason,
   matchesStatusQuery,
   memberServiceRequest,
+  openRequestFor,
   partLine,
   partLineError,
   removeChargeError,
@@ -71,11 +72,13 @@ type NewRequest = Omit<ServiceRequest, "id" | "code" | "status" | "createdAt" | 
 /**
  * Yeni talep. Siteden gelen talep en yakin servis noktasina kendiliginden
  * atanir; servisin kendi actigi kayit (elden getirilen makine) o servisin
- * ustlendigi is olarak baslar. Tarayici deposuna yazilamazsa null.
+ * ustlendigi is olarak baslar. Ayni makinede acik talep varsa acilmaz
+ * ("open"; K-159). Tarayici deposuna yazilamazsa null.
  */
-export function createServiceRequest(request: NewRequest, by?: ServiceActor): ServiceRequest | null {
+export function createServiceRequest(request: NewRequest, by?: ServiceActor): ServiceRequest | "open" | null {
   const at = new Date();
   const db = getSnapshot();
+  if (openRequestFor(request.serialNumber, db.serviceRequests)) return "open";
   const base: ServiceRequest = {
     ...request,
     id: uid("srv"),

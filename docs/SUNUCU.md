@@ -834,7 +834,10 @@ KARARLAR K-81; `src/forms.ts`.
     zorunlu (büyük harfle); `machine_serials`'ta yayındaki bir ürünle
     eşleşirse model oradan, yoksa formdan; model adı katalogdan; numara
     `SRV-<yıl>-<4 hane>`; il 81 illik listeden (listedeki yazımıyla
-    saklanır). İstekte `warranty` (posta kodu ve fatura) varsa ve makinenin
+    saklanır). Makinenin açık talebi (aynı seri numarası, durumu `done` ya
+    da `cancelled` değil) varsa 409 (K-159); denetim garanti kaydından önce
+    yapılır, aynı makine için aynı anda gelen iki istek seri numarasına göre
+    kilitle sıraya girer (`pg_advisory_xact_lock`). İstekte `warranty` (posta kodu ve fatura) varsa ve makinenin
     garanti kaydı yoksa aynı işlemde garanti kaydı açılır (garanti kaydının
     kuralları ve dosya deposu; hata olursa talep de kaydedilmez). Talep en
     yakın servis noktasına atanır (`autoAssign`). Kayıttan sonra Zenweld'e
@@ -1432,7 +1435,8 @@ K-132).
   noktanın aktif hesaplarına "yeni talebiniz var" e-postası gider.
 - `POST /api/teknik-servis/talep/yeni` (`createServiceWalkIn`): servisin
   elden gelen makine için açtığı kayıt; servis talebi formunun kuralları,
-  `origin` `service`, durum `accepted`.
+  `origin` `service`, durum `accepted`. Makinenin açık talebi varsa 409
+  (K-159; aynı kilitle).
 - **Maliyet listesi** (K-140, K-147; `src/spare-parts.ts`):
   `POST /api/teknik-servis/talep/parca` (`addServicePart`; `{id, partId,
   quantity, reason, note}`) ve `POST /api/teknik-servis/talep/parca-sil`

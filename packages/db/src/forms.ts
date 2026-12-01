@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, ne, notInArray, sql } from "drizzle-orm";
 import {
   checkInvoiceFile,
   checkReviewMedia,
@@ -32,6 +32,7 @@ import {
   memberSupportMessage,
   CENTER_POINT,
   CUSTOMER_ACTOR,
+  SERVICE_FLOW_ERRORS,
   autoAssign,
   serviceActor,
   type ServiceSessionAccount,
@@ -224,6 +225,22 @@ export async function serviceRequestFields(
   };
 }
 
+/**
+ * Makinenin acik talebi var mi (K-159): ayni seri numarasinda tamamlanmamis
+ * ve iptal edilmemis talep. Ayni makine icin ayni anda gelen iki istek
+ * siraya girer (islem sonuna kadar kilit); ikincisi ilkini gorur.
+ */
+async function hasOpenRequest(db: OrderDb, serialNumber: string | undefined): Promise<boolean> {
+  if (!serialNumber) return false;
+  await db.execute(sql`select pg_advisory_xact_lock(hashtext(${`servis-seri:${serialNumber}`}))`);
+  const [open] = await db
+    .select({ id: s.serviceRequests.id })
+    .from(s.serviceRequests)
+    .where(and(sql`upper(${s.serviceRequests.serialNumber}) = ${serialNumber}`, notInArray(s.serviceRequests.status, ["done", "cancelled"])))
+    .limit(1);
+  return Boolean(open);
+}
+
 /** Talebi ve ilk olaylarini yazar; okunmus halini dondurur. */
 async function insertServiceRequest(
   db: OrderDb,
@@ -280,6 +297,8 @@ export async function createServiceRequest(
   if (!checked.ok) return checked;
   if (input.consent !== true) return fail(400, tr.service.consentRequired);
   const { fields } = checked;
+  // Ayni makinede acik talep varken yeni talep acilmaz (K-159); garanti kaydindan once.
+  if (await hasOpenRequest(db, fields.serialNumber)) return fail(409, tr.service.openRequest);
 
   // Garanti kaydi yoksa ve fatura geldiyse garanti kaydi (2.2'nin kurallariyla).
   let warranty: WarrantyRecord | undefined;
@@ -341,6 +360,7 @@ export async function createServiceWalkIn(
   if (!point) return fail(404, tr.panel.recordNotFound);
   const checked = await serviceRequestFields(db, input, catalog);
   if (!checked.ok) return checked;
+  if (await hasOpenRequest(db, checked.fields.serialNumber)) return fail(409, SERVICE_FLOW_ERRORS.openRequest);
   const points = await readServicePoints(db);
   const me = points.find((p) => p.id === point) ?? { name: account.serviceName };
   const actor = serviceActor(me, account.contactName);

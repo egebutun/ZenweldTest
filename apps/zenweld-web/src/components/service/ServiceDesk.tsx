@@ -6,6 +6,7 @@ import { useServiceAuth } from "@zenweld/auth";
 import {
   CENTER_POINT,
   PROVINCE_NAMES,
+  SERVICE_FLOW_ERRORS,
   SERVICE_REASON_LABELS,
   SERVICE_REASONS,
   SERVICE_STATUS_LABELS,
@@ -124,6 +125,7 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
     if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
     if (!SERVER_DATA) {
       const saved = createServiceRequest(fields, { point, actor });
+      if (saved === "open") return { ok: false, error: SERVICE_FLOW_ERRORS.openRequest };
       return saved ? { ok: true, id: saved.id } : { ok: false, error: "Kaydedilemedi: tarayıcının deposu dolu." };
     }
     setSending(true);

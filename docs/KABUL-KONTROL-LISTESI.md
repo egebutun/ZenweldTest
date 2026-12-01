@@ -1490,6 +1490,12 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Teknik servis panelinde **Elden gelen makine için kayıt aç** ile
       açılan kayıt "Servis üstlendi" başlar; panelde "Serviste açıldı"
       yazar.
+- [ ] Açık talebi olan makinenin seri numarasıyla (küçük harfle de) sitede
+      servis talebi gönderilince "Bu makine için açık bir servis talebi
+      var; …" çıkar, talep ve garanti kaydı eklenmez; servis panelinde
+      aynı seri numarasıyla elden kayıt da açılmaz. Talep tamamlanınca ya da
+      iptal edilince aynı makine için talep açılır (K-159;
+      `tests/e2e/servis-talebi.spec.ts`, `tests/e2e-db/formlar.spec.ts`).
 - [ ] Hesabım › Servis Taleplerim'de üyenin talepleri, seri numarası ve
       durum geçmişi görünür; Servise atandı talepte servisin adı görünmez,
       servis üstlenince **Servisiniz** (ad, adres, telefon) çıkar. Demo

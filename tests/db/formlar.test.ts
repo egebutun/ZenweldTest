@@ -195,6 +195,8 @@ describe("Servis talebi", () => {
       const first = await createServiceRequest(db, null, { ...request, warranty: invoice }, at, catalog, files);
       if (!first.ok) throw new Error(first.error);
       expect(first.warranty).toMatchObject({ serialNumber: "ZW-2026-500", ownerName: "Yetkili", email: "firma@ornek.com", proof: "invoice", check: "pending" });
+      // Ilk talep kapandiktan sonra ayni makineye yeni talep (K-159): garanti kaydi zaten var.
+      await client.query("UPDATE service_requests SET status = 'done' WHERE id = $1", [first.request.id]);
       const second = await createServiceRequest(db, null, { ...request, warranty: invoice }, at, catalog, files);
       expect(second.ok && second.warranty).toBeUndefined();
       expect((await client.query("SELECT count(*)::int AS n FROM warranties")).rows[0].n).toBe(1);
@@ -224,6 +226,26 @@ describe("Servis talebi", () => {
     });
   });
 
+  it("aynı makinede açık talep varken yeni talep açılmaz (409), garanti kaydı da açılmaz; talep kapanınca açılır (K-159)", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      const at = new Date();
+      const first = await createServiceRequest(db, null, request, at, catalog);
+      if (!first.ok) throw new Error(first.error);
+      const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: at.toISOString().slice(0, 10), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
+      const files = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-acik-")));
+      // Seri numarasinin yazilisi farkli olsa da ayni makine.
+      const again = await createServiceRequest(db, null, { ...request, serialNumber: "ZW-2026-500", warranty: invoice }, at, catalog, files);
+      expect(again).toMatchObject({ ok: false, status: 409, error: expect.stringMatching(/^Bu makine için açık bir servis talebi var/) });
+      expect((await client.query("SELECT (SELECT count(*) FROM warranties)::int AS w, (SELECT count(*) FROM service_requests)::int AS r")).rows[0]).toEqual({ w: 0, r: 1 });
+      // Ucret onayi bekleyen talep de aciktir.
+      await client.query("UPDATE service_requests SET status = 'price-pending' WHERE id = $1", [first.request.id]);
+      expect((await createServiceRequest(db, null, request, at, catalog)).ok).toBe(false);
+      await client.query("UPDATE service_requests SET status = 'cancelled' WHERE id = $1", [first.request.id]);
+      const next = await createServiceRequest(db, null, request, at, catalog);
+      expect(next.ok && next.request.serialNumber).toBe("ZW-2026-500");
+    });
+  });
+
   it("il 81 illik listeden: yazılan il listedeki yazımıyla saklanır, listede olmayan kabul edilmez (K-117)", async () => {
     await withCatalog(async (db, _client, catalog) => {
       const at = new Date();
@@ -241,7 +263,7 @@ describe("Servis talebi", () => {
       const at = new Date();
       const member = { id: "u-servis", role: "individual" as const, email: "servis-uye@ornek.com", firstName: "Ad", lastName: "Soyad", phone: "05550000000" };
       const mine = await createServiceRequest(db, member, request, at, catalog);
-      await createServiceRequest(db, null, request, at, catalog);
+      await createServiceRequest(db, null, { ...request, serialNumber: "ZW-2026-599" }, at, catalog);
       if (!mine.ok) throw new Error(mine.error);
       await client.query("UPDATE service_requests SET admin_note = 'İç not' WHERE id = $1", [mine.request.id]);
       const list = await memberServiceRequests(db, "u-servis");

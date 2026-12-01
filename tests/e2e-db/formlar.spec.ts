@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { tr } from "@zenweld/i18n";
 import { field } from "../e2e/yardimci";
 import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
 
@@ -79,9 +80,10 @@ test("servis talebi, garanti kaydı ve ürün yorumu sunucuda; garanti sorgulama
       JOIN category_groups g ON g.id = c.group_id WHERE p.active AND g.section = 'ekipmanlar' ORDER BY p.position LIMIT 1`,
   );
 
+  const serviceSerial = `e2e-srv-${Date.now()}`;
   const service = await page.request.post("/api/formlar/servis", {
     data: {
-      serialNumber: `e2e-srv-${Date.now()}`,
+      serialNumber: serviceSerial,
       categorySlug: p.category,
       productId: p.id,
       complaint: "Ark oluşmuyor",
@@ -111,6 +113,12 @@ test("servis talebi, garanti kaydı ve ürün yorumu sunucuda; garanti sorgulama
   const mine = (await (await page.request.get("/api/formlar/servis-talepleri")).json()) as { serviceRequests: Record<string, unknown>[] };
   expect(mine.serviceRequests.map((r) => r.code)).toEqual([code]);
   for (const key of ["serviceDealerId", "events", "service", "adminNote"]) expect(Object.keys(mine.serviceRequests[0])).not.toContain(key);
+  // Ayni makinede acik talep varken yeni talep acilmaz (K-159): 409, kayit eklenmez.
+  const secondRequest = await page.request.post("/api/formlar/servis", {
+    data: { serialNumber: serviceSerial.toUpperCase(), categorySlug: p.category, productId: p.id, complaint: "Yine", companyName: "F", address: "A", city: "Konya", district: "Selçuklu", email, phone: "0555", contactName: "Y", contactGsm: "0532", reasons: ["onarim"], consent: true },
+  });
+  expect([secondRequest.status(), (await secondRequest.json()).error]).toEqual([409, tr.service.openRequest]);
+  expect(await sql("SELECT count(*)::int AS n FROM service_requests WHERE upper(serial_number) = upper($1)", [serviceSerial])).toEqual([{ n: 1 }]);
   // Il listede yoksa ve eksik bilgi sunucuda da reddedilir.
   const otherCity = await page.request.post("/api/formlar/servis", {
     data: { serialNumber: "E2E-1", categorySlug: p.category, productId: p.id, complaint: "x", companyName: "F", address: "A", city: "Ostim", district: "D", email, phone: "0555", contactName: "Y", contactGsm: "0532", reasons: ["onarim"], consent: true },

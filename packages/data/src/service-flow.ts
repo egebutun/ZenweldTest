@@ -39,6 +39,8 @@ export const SERVICE_FLOW_ERRORS = {
   noteLength: "Not en fazla 500 karakter olabilir.",
   /** Liste musterinin onayindayken degismez (5.2; K-153). */
   priceLocked: "Liste müşterinin onayını bekliyor; bu sırada değiştirilemez.",
+  /** Ayni makinede acik talep varken yeni kayit acilmaz (K-159). */
+  openRequest: "Bu makine için açık bir servis talebi var; aynı makine için yeni kayıt açılamaz. Talep size atanmışsa Talepler listenizdedir; değilse Zenweld'e bildirin.",
 };
 
 export const SERVICE_NOTE_MAX = 500;
@@ -294,6 +296,16 @@ export function matchesStatusQuery(r: Pick<ServiceRequest, "code" | "phone" | "c
   if (digits.length !== 4) return false;
   if (r.code.toUpperCase() !== code.trim().toUpperCase()) return false;
   return lastDigits(r.phone) === digits || lastDigits(r.contactGsm) === digits;
+}
+
+/**
+ * Makinenin acik talebi (K-159): ayni seri numarasinda (buyuk/kucuk harf ve
+ * bosluk gozetilmez) tamamlanmamis ve iptal edilmemis talep. Varken ayni
+ * makine icin yeni talep acilmaz (site formu ve servisin elden kaydi).
+ */
+export function openRequestFor<T extends Pick<ServiceRequest, "status" | "serialNumber">>(serialNumber: string | undefined, requests: readonly T[]): T | undefined {
+  const key = serialNumber ? normalizeSerial(serialNumber) : "";
+  return key ? requests.find((r) => isOpenRequest(r) && Boolean(r.serialNumber) && normalizeSerial(r.serialNumber!) === key) : undefined;
 }
 
 /** Talebin acik seri numaralari: Fatura Kontrol'de bu makineler once (K-143). */

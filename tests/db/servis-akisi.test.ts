@@ -226,6 +226,12 @@ describe("servisin elden kaydı", () => {
       const mine = (await readServicePanel(db, konya)).serviceRequests.find((r) => r.id === created.request.id);
       expect(mine).toMatchObject({ email: "elden@ornek.com" });
       expect(await createServiceWalkIn(db, konya, { ...input, serialNumber: "" }, T1, catalog)).toMatchObject({ ok: false, status: 400 });
+      // Ayni makinede acik talep varken servis de yeni kayit acamaz (K-159).
+      expect(await createServiceWalkIn(db, konya, { ...input, serialNumber: " zw-elden-1 " }, T1, catalog)).toMatchObject({
+        ok: false,
+        status: 409,
+        error: expect.stringMatching(/^Bu makine için açık bir servis talebi var; aynı makine için yeni kayıt açılamaz/),
+      });
     });
   });
 });

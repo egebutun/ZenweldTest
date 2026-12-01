@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { PROVINCE_NAMES, isUnanswered } from "@zenweld/data";
+import { PROVINCE_NAMES, SERVICE_FLOW_ERRORS, isOpenRequest, isUnanswered } from "@zenweld/data";
 import { SESSION, expect, field, readDb, serviceAccount, test } from "./yardimci";
 
 /**
@@ -127,6 +127,27 @@ test.describe("üye", () => {
   });
 });
 
+test.describe("aynı makinede açık talep (K-159)", () => {
+  test.use({ storageState: SESSION.member });
+
+  test("açık talebi olan makineye site formundan talep açılmaz; garanti kaydı da açılmaz", async ({ page, problems }) => {
+    await page.goto("/servis-talebi");
+    const before = await readDb(page);
+    // Satis kaydindaki makine (model oradan gelir) ve acik talebi var.
+    const open = before.serviceRequests.find((r) => isOpenRequest(r) && r.serialNumber && before.machineSerials.some((m) => m.serialNumber === r.serialNumber && m.productId))!;
+    const main = page.locator("main");
+    await input(page, tr.service.serial).fill(open.serialNumber!.toLowerCase());
+    await expect(main.locator("[data-servis-seri]")).toBeVisible();
+    await fillRequest(page, { city: "İstanbul", district: "Maltepe" });
+    await page.getByRole("button", { name: tr.service.submit }).click();
+    await expect(main).toContainText(tr.service.openRequest);
+    const after = await readDb(page);
+    expect(after.serviceRequests.length).toBe(before.serviceRequests.length);
+    expect(after.warranties.length).toBe(before.warranties.length);
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe("servis", () => {
   test.use({ storageState: SESSION.service });
 
@@ -218,6 +239,27 @@ test.describe("servis", () => {
     await expect(detail.locator("[data-musteri-bilgisi]")).toContainText(`elden-${stamp}@ornek.com`);
     const saved = (await readDb(page)).serviceRequests.find((r) => r.email === `elden-${stamp}@ornek.com`);
     expect(saved).toMatchObject({ origin: "service", serviceDealerId: "d-ostim-kaynak", serialNumber: "ZW-2026-900002", status: "accepted" });
+
+    // Ayni makine icin ikinci kayit acilmaz: is acikken (K-159).
+    await page.goto("/teknik-servis/talepler/yeni");
+    await field(form, "Seri Numarası").fill("ZW-2026-900002");
+    await expect(form).toContainText("Makine kayıtlarımızda: Ultimate 250 MTC");
+    await field(form, "Şikayet").fill("Yine arıza");
+    for (const [label, value] of [
+      ["Firma / Şahıs Adı", "Elden Firma"],
+      ["Yetkili Kişi", "Elden Kişi"],
+      ["Yetkili Kişi GSM", "0532 000 00 00"],
+      ["Telefon", "0312 000 00 00"],
+      ["E-posta", `elden2-${stamp}@ornek.com`],
+      ["Adres", "Ostim"],
+      ["İlçe", "Yenimahalle"],
+    ]) {
+      await field(form, label).fill(value);
+    }
+    await form.getByRole("combobox", { name: /^İl/ }).selectOption("Ankara");
+    await form.getByRole("button", { name: "Kaydı aç" }).click();
+    await expect(form).toContainText(SERVICE_FLOW_ERRORS.openRequest);
+    expect((await readDb(page)).serviceRequests.filter((r) => r.serialNumber === "ZW-2026-900002")).toHaveLength(1);
     expect(problems).toEqual([]);
   });
 });

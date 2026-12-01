@@ -10,6 +10,7 @@ import {
   SERVICE_WARRANTY_LABELS,
   emailSettingOf,
   normalizeSerial,
+  openRequestFor,
   PROVINCE_NAMES,
   provinceName,
   serialWarranty,
@@ -176,6 +177,8 @@ export default function ServiceRequestPage() {
       return;
     }
 
+    // Ayni makinede acik talep varken yeni talep acilmaz (K-159); garanti kaydindan once.
+    if (openRequestFor(serial, db.serviceRequests)) return setError(t.service.openRequest);
     // Garanti kaydi (demo; sunucu da ayni kurali uygular): kayit formun bilgileriyle.
     if (warrantyForm) {
       const saved = registerWarranty(
@@ -206,6 +209,7 @@ export default function ServiceRequestPage() {
       reasons,
       userId: user?.id,
     });
+    if (record === "open") return setError(t.service.openRequest);
     if (!record) return setError(t.common.storageFull);
     // Talep panelde Servis Kayitlari'na duser; info@zenweld.com'a da haber verilir.
     void notifyZenweld("servis", serviceNotice(record, t), bot.website);

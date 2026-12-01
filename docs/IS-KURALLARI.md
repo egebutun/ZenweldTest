@@ -608,11 +608,25 @@ aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
   dosya) istenir; Zenweld'in doğrudan sattığı makinede yalnızca posta
   kodu. Talep kaydedilirken garanti kaydı da [Garanti](#10-garanti)
   kurallarıyla açılır (sahibi, e-postası, telefonu, ili ve adresi
-  talepteki bilgiler; uzatma istenmez) ve Fatura Kontrol'e düşer. Sitede
+  talepteki bilgiler; uzatma istenmez). Bayiden alınan ya da satış
+  kayıtlarında olmayan makinede kayıt Fatura Kontrol'e düşer (Kontrol
+  bekliyor); Zenweld'in doğrudan sattığı makinede fatura istenmez, kayıt
+  hemen onaylı olur ve Fatura Kontrol'e gitmez. Sitede
   satılan makinede talepteki e-posta siparişteki e-postayla aynı olmalıdır
   (K-152). Garanti kaydı alınamazsa (ör. fatura eksik, e-posta siparişle
   uyuşmuyor) talep de kaydedilmez. Kutuyu
   işaretlemeyen müşterinin işi garanti dışı yürür (K-143).
+- **Aynı makine için tek açık talep (K-159):** makinenin (aynı seri
+  numarası; büyük/küçük harf ve boşluk önemsiz) tamamlanmamış ve iptal
+  edilmemiş talebi varken yeni talep açılmaz: "Bu makine için açık bir
+  servis talebi var; tamamlanmadan ya da iptal edilmeden aynı makine için
+  yeni talep açılamaz. Talebinizin durumunu Talep Durumu sayfasından ya da
+  üyeyseniz Hesabım › Servis Taleplerim'den izleyebilirsiniz." Bu denetim
+  garanti kaydından önce yapılır: faturayla garanti kaydı da açılmaz.
+  Talep tamamlanınca ya da iptal edilince yeni talep açılabilir.
+  - **Örnek:** ZW-2026-900002'nin "Ücret onayı bekleniyor" talebi varken
+    "zw-2026-900002" yazılan yeni talep kaydedilmez; talep tamamlanınca
+    kaydedilir.
 - Talep nedeni en az bir tanedir: Kurulum, Bakım, Onarım, Kullanım/Bakım
   Eğitimi.
 - Bütün alanlar zorunludur; model, seçilen kategorideki yayındaki bir ürün
@@ -704,7 +718,10 @@ Ankara'dan gelen talep Ostim'deki servise atanır.
 - **Elden gelen makine:** müşteri makineyi servise getirdiyse kaydı servis
   açar (aynı alanlar; seri numarası zorunlu). Kayıt o servisin üstlendiği
   iş olarak başlar (Servis üstlendi; atama ve üstlenme adımı yok);
-  panelde "Serviste açıldı" yazar.
+  panelde "Serviste açıldı" yazar. Makinenin açık talebi varsa kayıt
+  açılmaz: "Bu makine için açık bir servis talebi var; aynı makine için
+  yeni kayıt açılamaz. Talep size atanmışsa Talepler listenizdedir; değilse
+  Zenweld'e bildirin." (K-159).
 
 **Değişiklik kaydı:** Her değişiklik talebin kaydına kim, ne zaman, ne
 yaptı, hangi nokta ve not olarak yazılır. Yazanlar: "Müşteri", "Sistem"

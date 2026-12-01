@@ -25,12 +25,14 @@ kampanya fiyatının hesabı yalnızca IS-KURALLARI'nda yazar).
 | Bir özellik doğru çalışıyor mu, nasıl denenir? | [KABUL-KONTROL-LISTESI.md](KABUL-KONTROL-LISTESI.md) |
 | Ne kaldı, kimi bekliyor; şirketten ne öğrenilecek? | [YAPILACAKLAR.md](YAPILACAKLAR.md) |
 | Teknik servis modülü: ne kurulacak, hangi kararlar verildi, hangi aşamadayız, ne kaldı? | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) |
+| Teknik serviste hangi durumda ne olur (garanti kaydı, servis talebi, servis paneli)? | [teknik-servis-durumlar.md](teknik-servis-durumlar.md) |
 | Kurulum, komutlar, demo hesaplar, iki modun farkları | [README.md](../README.md) (proje kökünde) |
 | Claude oturumlarının çalışma kuralları | [CLAUDE.md](../CLAUDE.md) (proje kökünde) |
 
 İlk kez okuyan için sıra: bu dosya → WEBSITE-KULLANIM → ADMIN-KULLANIM →
 IS-KURALLARI → VERITABANI → SUNUCU → STOK → SEO → KARARLAR →
-KABUL-KONTROL-LISTESI → YAPILACAKLAR → TEKNIK-SERVIS.
+KABUL-KONTROL-LISTESI → YAPILACAKLAR → TEKNIK-SERVIS →
+teknik-servis-durumlar.
 
 ---
 

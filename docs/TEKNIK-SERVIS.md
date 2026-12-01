@@ -8,7 +8,9 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-158.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-159.
+- Bütün durumlar (garanti kaydı, servis talebi, servis paneli; kodla aynı,
+  güncel): [teknik-servis-durumlar.md](teknik-servis-durumlar.md).
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı),
@@ -49,8 +51,9 @@ sahibinin onayını bekliyor: panel ana sayfasında **Teknik Servis**
 sekmesi (K-157); gelen ve açık iş, üstlenme ve tamir süresi, hakediş,
 servis noktaları, teknisyenler, parça değişim raporu (aynı işte aynı
 parça bir kez; K-156), modele göre arıza, ücret onayı, garanti
-kayıtları. Sırada en son 6. aşama (parça siparişi; sahibinin isteğiyle
-sıra değişti) ([9](#9-açık-konular)).
+kayıtları. Ardından sahibinin isteğiyle aynı makine için açık talep
+varken yeni talep açılmaması eklendi (K-159). Sırada en son 6. aşama
+(parça siparişi; sahibinin isteğiyle sıra değişti) ([9](#9-açık-konular)).
 
 ---
 
@@ -210,6 +213,9 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   siteden verilen siparişin numarası satış belgesinde tutulur, seri
   numarasının seçildiği belgeye taşınır ve ürün–seri numarası görünümünde
   kolon olarak gelir. K-152'deki e-posta kontrolü buna bağlıdır.
+- **K-159 · Aynı makine için tek açık talep:** makinenin tamamlanmamış ve
+  iptal edilmemiş talebi varken yeni talep açılmaz (site formu ve servisin
+  elden kaydı); talep kapanınca açılır.
 - **K-154 · Garanti dışı iş onaysız tamamlanmaz:** son liste onaylanmış
   ve onaydan sonra değişmemiş olmalı; listesi olan işte garanti kararı
   verilmiş olmalı. Yönetici panelden yine müdahale edebilir.
@@ -556,7 +562,7 @@ Bugün olanlar (1., 2.3 ve 3. aşama):
 - **Elden gelen makine** (`/teknik-servis/talepler/yeni`): seri numarası
   (satış kaydındaysa model kendiliğinden), makine türü ve model, neden,
   şikayet, müşterinin bilgileri. **Kaydı aç** talebi servisin üstlendiği
-  iş olarak açar.
+  iş olarak açar. Makinenin açık talebi varsa kayıt açılmaz (K-159).
 
 Sonraki aşamalarda eklenecekler:
 
@@ -789,6 +795,8 @@ Bitti; sahibinin onayını bekliyor.
 - [x] Merkez servisin adresi ve konumu (İstanbul, İkitelli OSB; panelden
       değişir; K-143).
 - [x] Fatura Kontrol'de açık servis talebi olan makine önce (K-143).
+- [x] Aynı makine için açık talep varken yeni talep açılmaz (site formu ve
+      servisin elden kaydı; K-159; 7. aşamadan sonra eklendi).
 
 Bu aşamada sahibine sorulmadan seçilenler (sahibine bildirildi; istenirse
 değişir):
@@ -970,6 +978,24 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
 ## 9. Açık konular
 
 **Sahibinden**
+
+- [x] Aynı makine için açık talep varken yeni talep açılabiliyordu (kodda
+      engel yoktu). Sahibinin kararı: açılmasın (K-159; yapıldı).
+- [ ] İş "Garantili" kaydedildikten sonra makinenin garantisi biterse ya da
+      Fatura Kontrol faturayı reddederse karar kendiliğinden değişmez; iş
+      garantili olarak tamamlanabilir ([10](#10-bilinen-sınırlar) › Garanti
+      kararı sonradan). Bu durumda ne olsun: tamamlanırken engel mi, uyarı
+      mı, böyle mi kalsın?
+- [ ] Fatura Kontrol reddedince ya da yeni fatura isteyince müşteriye
+      e-posta gitmiyor; müşteri ancak garanti sorgulamada ya da Hesabım ›
+      Garantilerim'de görüyor. (2.3'te yapılacak olarak da duruyor: e-posta
+      servisi kurulunca.)
+- [ ] Garanti dışı işte ödeme: müşteri parayı servise öder; sistemde
+      tahsilat, fatura ya da "ödendi" bilgisi yok. Böyle mi kalacak?
+- [ ] Yetkili servisin bayi kaydı pasif yapılınca, "Yetkili Servis" rozeti
+      kaldırılınca ya da hesabı askıya alınınca üzerindeki açık talepler
+      kendiliğinden başka servise geçsin mi? Bugün geçmez; yönetici elle
+      atar.
 
 - [ ] Öneri: SAP seri numarası okuması üst üste başarısız olursa (ör. SAP
       görünümüne ulaşılamıyor) panelin ana sayfasında uyarı çıksın mı?
@@ -1169,3 +1195,4 @@ Modülün bir parçası bitince ayrıntısı şu belgelere yazılır:
 | Nasıl denenir | [KABUL-KONTROL-LISTESI.md](KABUL-KONTROL-LISTESI.md) |
 | Şirketten öğrenilecekler | [YAPILACAKLAR.md](YAPILACAKLAR.md) |
 | Servis panelinin ekranları | Bu dosya › [7](#7-ekranlar) (ayrıntı aşama bittikçe eklenir) |
+| Bütün durumlar (garanti kaydı, servis talebi, servis paneli), kodla aynı ve güncel | [teknik-servis-durumlar.md](teknik-servis-durumlar.md) |

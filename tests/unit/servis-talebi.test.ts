@@ -10,6 +10,7 @@ import {
   isUnanswered,
   matchesStatusQuery,
   memberServiceRequest,
+  openRequestFor,
   openRequestSerials,
   PROVINCE_NAMES,
   PROVINCES,
@@ -31,6 +32,7 @@ import {
   type ServiceRequest,
   type WarrantyRecord,
 } from "@zenweld/data";
+import { createServiceRequest, mutate } from "@zenweld/store";
 import { TURKIYE_ILLERI } from "@/lib/turkiye-haritasi";
 
 /**
@@ -318,6 +320,49 @@ describe("garanti durumu, durum sorgusu ve Fatura Kontrol sırası", () => {
   it("açık talebi olan makineler Fatura Kontrol'de önce; kapanmış talepler sayılmaz", () => {
     const serials = openRequestSerials([request, { status: "done", serialNumber: "ZW-1" }, { status: "accepted", serialNumber: undefined }]);
     expect([...serials]).toEqual(["ZW-2026-100001"]);
+  });
+});
+
+describe("aynı makinede tek açık talep (K-159)", () => {
+  it("açık talep: aynı seri numarasında (büyük/küçük harf, boşluk önemsiz) tamamlanmamış ve iptal edilmemiş", () => {
+    const requests = [
+      { status: "done", serialNumber: "ZW-1" },
+      { status: "cancelled", serialNumber: "ZW-1" },
+      { status: "price-pending", serialNumber: "ZW-2" },
+      { status: "received", serialNumber: undefined },
+    ] as Pick<ServiceRequest, "status" | "serialNumber">[];
+    expect(openRequestFor("ZW-1", requests)).toBeUndefined();
+    expect(openRequestFor(" zw-2 ", requests)).toBe(requests[2]);
+    expect(openRequestFor(undefined, requests)).toBeUndefined();
+    expect(openRequestFor("", requests)).toBeUndefined();
+  });
+
+  it("demo: açık talebi olan makineye site talebi de servisin elden kaydı da açılmaz; talep kapanınca açılır", () => {
+    const fields = {
+      categorySlug: "mig-mag",
+      productId: "p1",
+      productName: "Ürün",
+      reasons: ["onarim"],
+      complaint: "Ark kesiliyor",
+      companyName: "Firma",
+      address: "Adres",
+      city: "Konya",
+      district: "Selçuklu",
+      email: "a@ornek.com",
+      phone: "05551112233",
+      contactName: "Ad",
+      contactGsm: "05551112233",
+      serialNumber: "ZW-TEK-ACIK-1",
+    } as Parameters<typeof createServiceRequest>[0];
+    const first = createServiceRequest(fields);
+    if (!first || first === "open") throw new Error("ilk talep açılamadı");
+    expect(createServiceRequest({ ...fields, serialNumber: " zw-tek-acik-1 " })).toBe("open");
+    expect(createServiceRequest(fields, { point: CENTER_POINT, actor: "Merkez · Usta" })).toBe("open");
+    mutate((db) => {
+      db.serviceRequests.find((r) => r.id === first.id)!.status = "done";
+    });
+    const second = createServiceRequest(fields);
+    expect(second && second !== "open" ? second.serialNumber : second).toBe("ZW-TEK-ACIK-1");
   });
 });
 
