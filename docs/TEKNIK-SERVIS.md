@@ -573,6 +573,8 @@ değişir):
       (sabit listeden, zorunlu) ve açıklama.
 - [ ] Değişim nedenlerinin sabit listesi (panelden değiştirilmez;
       K-141).
+- [ ] Nedene göre garanti: garantiyi bozan nedenler ve garanti kapsamına
+      girmeyen nedenler (listeleri sahibi verecek; [9](#9-açık-konular)).
 - [ ] Maliyet listesi: parça, işçilik, kurulum, yol; müşteriye yansıyan
       ve servis hakedişi.
 - [ ] Ücret onayı: müşteri sitede; servis müşteri adına.
@@ -612,10 +614,14 @@ değişir):
 - [ ] Değişim nedenlerinin ilk listesi
       ([6](#6-yedek-parça-şema-ve-parça-değişimi)): eklenecek,
       çıkarılacak ya da adı değişecek neden var mı? (5. aşamadan önce)
-- [ ] Bazı değişim nedenleri (hatalı kullanım, darbe, su, şebeke,
-      yetkisiz müdahale) garantiyi bozar mı; garantili makinede bu
-      nedenle değişen parça ücretli mi sayılsın? Garanti Koşulları
-      metniyle uyumlu olmalı. (5. aşamadan önce)
+- [ ] Sahibi verecek (5. aşamadan önce): değişim nedenlerinden hangileri
+      **garantiyi bozar** ve hangileri **garanti kapsamına girmez**.
+      Garanti Koşulları metni de buna göre gözden geçirilir.
+- [ ] Garanti Koşulları metni (`/garanti/kosullar`; panelden
+      düzenlenir) "garanti fatura tarihinden itibaren başlar" diyor; 2.2'deki
+      kural farklı: fatura tarihinden sonraki 30 gün içindeki kayıtta garanti
+      kayıt gününden başlar (K-133). Metin sahibi ve hukuk danışmanıyla
+      güncellenecek.
 - [ ] Raporda "kaç kez": aynı işte aynı parçadan birden çok adet değişirse
       (ör. 2 kondansatör) adet mi sayılsın, iş mi? (7. aşamadan önce)
 - [ ] Parça siparişinde ödeme ve teslimat nasıl olacak? (6. aşamadan önce)

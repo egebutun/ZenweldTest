@@ -2933,8 +2933,10 @@ Teknik servis modülünün paneldeki bölümü (KARARLAR K-131). Modülün özet
 aşamaları ve kalan işler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Menüdeki
 Teknik Servis grubunda bugün **Servis Talepleri**
 ([16](#16-servis-talepleri)) ve **Servis Hesapları** vardır; demo modunda
-ayrıca salt okunur **Seri Numaraları** listesi durur; Fatura Kontrol, fiyat listeleri ve analiz sonraki aşamalarda
-eklenir. Analizi yalnızca Zenweld görür ve bu grubun altında olacaktır
+ayrıca salt okunur **Seri Numaraları** listesi durur. Fatura Kontrol,
+yedek parçalar ve patlatılmış şemalar, fiyat listeleri, parça siparişleri
+ve analiz (parça değişim raporu dahil) sonraki aşamalarda eklenir; değişim
+nedenleri sabit listedir, panelden düzenlenmez (K-140, K-141). Analizi yalnızca Zenweld görür ve bu grubun altında olacaktır
 (K-135).
 
 ### Seri Numaraları (`/yonetim/seri-numaralari`; yalnızca demo modu)

@@ -114,6 +114,8 @@ Site dört işi birlikte yapar:
 | **Teknik servis paneli** | Yetkili servislerin ve merkez servisin girdiği ayrı bölüm (`/teknik-servis`); kendi girişi ve oturumu vardır, sitenin sayfalarını içermez (K-131; [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). |
 | **Servis hesabı** | Teknik servis paneline giriş hesabı: kullanıcı adı ve şifre. Yönetici panelden açar (Teknik Servis › Servis Hesapları). |
 | **Teknisyen** | Servis iş kaydında seçilen bir isim; giriş yapmaz. Servis noktasına bağlıdır. |
+| **Patlatılmış şema** | Bir makine modelinin parçalarına ayrılmış çizimi ya da fotoğrafı; her parçanın numarası ve adı vardır. Servis iş kaydında parça buradan seçilir (planlanan; K-140, [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 6). |
+| **Parça değişim kaydı** | Servis işinde değiştirilen her parça için parça, model, seri numarası ve değişim nedeni (sabit listeden; K-141). "Hangi modelde hangi parça, hangi nedenle, kaç kez değişti" raporu bundan çıkar (planlanan). |
 | **Seri numarası kaydı** | Satılmış bir makinenin seri numarası, Zenweld'den çıkış tarihi ve alıcısı (bayi ya da doğrudan son kullanıcı). SAP satış kayıtlarından okunur ve arka planda tutulur; canlıda panelde ekranı yoktur, demoda salt okunur listelenir (K-132). Garanti kaydından ayrıdır. |
 | **İade talebi** | Üyenin (bireysel ya da kurumsal) teslim edilen siparişindeki ürünleri geri göndermek için teslimden itibaren 14 gün içinde Hesabım'dan açtığı talep (cayma). Panelde İade Talepleri'nden takip edilir. |
 | **Bayilik başvurusu** | Bayi olmak isteyen firmanın formu. Zenweld'e e-postayla gider; panelde Bayilik Başvuruları'nda görünür. |

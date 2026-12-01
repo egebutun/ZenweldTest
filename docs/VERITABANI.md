@@ -1028,7 +1028,11 @@ K-131–K-135; plan: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Bugün olanlar:
 [servis hesapları, teknisyenler ve servis oturumları](#teknik-servis-hesapları-service_accounts-service_technicians-service_sessions-service_password_reset_tokens-yeni)
 ve [seri numaraları](#machine_serials--satılmış-makinelerin-seri-numaraları-yeni),
 garanti kaydında dayanak ve fatura (`warranties`). Sıradakiler: Fatura
-Kontrol kararı, servis talebinde seri numarası ve yeni durumlar, iş kaydı.
+Kontrol kararı, servis talebinde seri numarası ve yeni durumlar; yedek
+parça listesi ve parçanın kullanıldığı modeller, patlatılmış şemalar ve
+şemadaki parçalar; iş kaydı ve parça değişim kaydı (değişim nedeni sabit
+listeden; K-140, K-141). Tabloları, kodu yazıldığı adımda bu belgeye
+eklenir.
 
 ### `service_requests` — servis talepleri
 
