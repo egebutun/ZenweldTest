@@ -49,6 +49,8 @@ export function loadableData(data: ZenweldDatabase, target: LoadTarget): Zenweld
     // Sembolik yedek parca ve sema yuklenmez; gercek liste panelden Excel'le gelir (K-147).
     spareParts: [],
     schematics: [],
+    // Ornek fiyatlar yuklenmez; Zenweld gercek fiyatlari panelden girer (K-150).
+    servicePrices: { operations: [], installations: [], kmPrice: 0 },
     quotes: [],
     orders: [],
     returnRequests: [],

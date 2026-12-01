@@ -159,7 +159,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 | Ürünler | Ürünler · Kategoriler · Seçenek Tanımları · Stok Matrisi · Yorumlar |
 | Bayi ve Satış Ağı | Bayiler · Bayilik Başvuruları · Online Satıcılar · Satış Temsilcileri |
 | Müşteriler ve Servis | Üyeler · Garantiler · Mesajlar · E-posta |
-| Teknik Servis | Servis Kayıtları · Seri Numaraları (yalnızca demo modunda) · Fatura Kontrol · Yedek Parça ve Şemalar · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
+| Teknik Servis | Servis Kayıtları · Seri Numaraları (yalnızca demo modunda) · Fatura Kontrol · Yedek Parça ve Şemalar · Fiyat Listeleri · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
 | İçerik | Anasayfa Tanıtım · Videolar · Haberler · Etkinlikler · Blog · Hakkımızda · Sık Sorulan Sorular · Belgeler · Yasal Metinler · Sayfa SEO |
 | Ayarlar | Görünüm · İşlem Kaydı (yalnızca veritabanı modunda kayıt tutar) |
 
@@ -2881,6 +2881,7 @@ sayfayı yenileyin."); her değişiklik işlem kaydına yazılır.
 | `/yonetim/uyeler` | Üyeler |
 | `/yonetim/servis-talepleri` | Servis Kayıtları |
 | `/yonetim/yedek-parcalar` | Yedek Parça ve Şemalar |
+| `/yonetim/fiyat-listeleri` | Fiyat Listeleri |
 | `/yonetim/garantiler` | Garantiler |
 | `/yonetim/seri-numaralari?ara=…&durum=…&sayfa=…` | Teknik Servis › Seri Numaraları (yalnızca demo modu; canlıda "Sayfa bulunamadı") |
 | `/yonetim/fatura-kontrol` | Teknik Servis › Fatura Kontrol |
@@ -2937,7 +2938,7 @@ Teknik servis modülünün paneldeki bölümü (KARARLAR K-131). Modülün özet
 aşamaları ve kalan işler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Menüdeki
 Teknik Servis grubunda bugün **Servis Kayıtları**
 ([16](#16-servis-kayıtları)), **Fatura Kontrol**, **Yedek Parça ve
-Şemalar** ve **Servis Hesapları** vardır; demo modunda ayrıca salt okunur
+Şemalar**, **Fiyat Listeleri** ve **Servis Hesapları** vardır; demo modunda ayrıca salt okunur
 **Seri Numaraları** listesi durur.
 Yedek parçalar ve patlatılmış şemalar, fiyat listeleri, parça siparişleri
 ve analiz (parça değişim raporu dahil) sonraki aşamalarda eklenir; değişim
@@ -3035,6 +3036,36 @@ Açıklama: "<N> parça · <N> patlak şema".
   makinelerde ve her makineye bir sembolik şema ("1") vardır.
 - Veritabanı modunda parçalar, modelleri ve şemalar her açılışta
   veritabanından okunur.
+
+### Fiyat Listeleri (`/yonetim/fiyat-listeleri`)
+
+Teknik servisin ücretleri (KARARLAR K-146, K-150). Açıklama: "İşçilik,
+kurulum ve yol ücreti · tutarlar TL, KDV dahil". Kurallar:
+[IS-KURALLARI.md › 31](IS-KURALLARI.md#31-servis-fiyat-listeleri).
+
+- Üstteki not: "Bugünkü fiyatlar sistemi denemek için örnektir;
+  Zenweld'in fiyatlarıyla değiştirin. Fiyatlar servisin iş kaydında ve
+  hakedişinde kullanılacak."
+- **İşçilik (işlem başına):** tablo İşlem, Müşteri fiyatı, Servis
+  hakedişi, Durum (Aktif / Pasif), **Düzenle**, **Sil** ("“<ad>” işlemi
+  fiyat listesinden silinsin mi?"). **İşlem ekle** penceresi: İşlem adı,
+  Müşteri fiyatı (₺), Servis hakedişi (₺), "Aktif (yeni işte
+  seçilebilir)". Hatalar: "İşlemin adını yazın.", "Bu adla bir işlem
+  var.", "Fiyatlar 0 ya da daha büyük bir tutar olmalı (en çok iki kuruş
+  hanesi)." Boşsa "Henüz işlem yok."
+- **Kurulum (modele göre):** Ekipmanlar'daki her makinenin satırında
+  müşteri fiyatı ve servis hakedişi kutuları ve **Kaydet** (yalnızca
+  değişen satırda açık). Fiyatı girilmemiş modelde "—" yazar. Kaydedilince
+  "<model> kurulum fiyatı kaydedildi."
+- **Yol ücreti:** "Km ücreti (₺/km)" ("Km gidiş-dönüş sayılır; bütün
+  servislerde aynıdır.") ve **Kaydet**; altında: yalnızca servis müşterinin
+  adresine gidince çıkar, müşteri makineyi getirirse çıkmaz, garantili işte
+  Zenweld öder, km'yi sistem Google Haritalar ile hesaplayacak.
+- Tutarlar Türkçe yazımla girilir ("1.250,50"); ekranda "₺1.250,50".
+- Veritabanı modunda her açılışta ve her kayıttan sonra veritabanından
+  okunur; ekran açıldıktan sonra değişen kayıt kaydedilmez ("Bu kayıt siz
+  açtıktan sonra değişti; sayfayı yenileyin."); her değişiklik işlem
+  kaydına yazılır.
 
 ### Servis Hesapları (`/yonetim/servis-hesaplari`)
 

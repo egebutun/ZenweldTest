@@ -51,6 +51,7 @@ const PANEL = [
   "/servis-hesaplari",
   "/seri-numaralari",
   "/yedek-parcalar",
+  "/fiyat-listeleri",
   "/haberler",
   "/haberler/yeni",
   "/etkinlikler",

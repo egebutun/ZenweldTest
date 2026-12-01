@@ -623,6 +623,38 @@ export async function readSchematics(db: ReadDb, productIds?: readonly string[])
   }));
 }
 
+/**
+ * Servis fiyat listeleri: iscilik islemleri (eklenme sirasiyla), kurulum
+ * (modele gore), km ucreti. stamps: paneldeki "baskasi degistirdi" denetimi
+ * icin son degisiklik anlari da okunur.
+ */
+export async function readServicePrices(db: ReadDb, stamps = false): Promise<ZenweldDatabase["servicePrices"]> {
+  const [operations, installations, rates] = await serial(
+    () => db.select().from(s.serviceOperations).orderBy(asc(s.serviceOperations.createdAt), asc(s.serviceOperations.id)),
+    () => db.select().from(s.installationPrices).orderBy(asc(s.installationPrices.productId)),
+    () => db.select().from(s.serviceRates),
+  );
+  const km = rates.find((r) => r.key === "km");
+  return {
+    operations: operations.map((o) => ({
+      id: o.id,
+      name: o.name,
+      customerPrice: o.customerPrice,
+      servicePay: o.servicePay,
+      active: o.active,
+      ...(stamps ? { updatedAt: iso(o.updatedAt) } : {}),
+    })),
+    installations: installations.map((i) => ({
+      productId: i.productId,
+      customerPrice: i.customerPrice,
+      servicePay: i.servicePay,
+      ...(stamps ? { updatedAt: iso(i.updatedAt) } : {}),
+    })),
+    kmPrice: km?.price ?? 0,
+    ...(stamps && km ? { kmUpdatedAt: iso(km.updatedAt) } : {}),
+  };
+}
+
 /* ------------------------- Teklif, siparis, iade ------------------------- */
 
 /** Teklifler, yeniden eskiye; where verilirse yalnizca o teklifler (or. bir uyeninkiler; Asama 5.3). */
@@ -1206,7 +1238,7 @@ export async function readRecordCounters(db: ReadDb): Promise<Record<string, num
  * sayfalari yalnizca ihtiyac duydugu parcalari okur.
  */
 export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
-  const [catalog, dealers, retailers, stock, warehouseStock, settings, people, service, machineSerials, spareParts, schematics, quotes, orders, returns, coupons, support, content, recordCounters] =
+  const [catalog, dealers, retailers, stock, warehouseStock, settings, people, service, machineSerials, spareParts, schematics, servicePrices, quotes, orders, returns, coupons, support, content, recordCounters] =
     await serial(
       () => readCatalog(db),
       () => readDealers(db),
@@ -1219,6 +1251,7 @@ export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
       () => readMachineSerials(db),
       () => readSpareParts(db),
       () => readSchematics(db),
+      () => readServicePrices(db),
       () => readQuotes(db),
       () => readOrders(db),
       () => readReturnRequests(db),
@@ -1239,6 +1272,7 @@ export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
     machineSerials,
     spareParts,
     schematics,
+    servicePrices,
     quotes,
     orders,
     ...coupons,

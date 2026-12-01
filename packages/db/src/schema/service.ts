@@ -210,3 +210,47 @@ export const schematicParts = pgTable(
     check("schematic_parts_place", sql`${t.x} BETWEEN 0 AND 100 AND ${t.y} BETWEEN 0 AND 100`),
   ],
 );
+
+/* ------------------------- Servis fiyat listeleri ------------------------- */
+
+/** Iscilik: islem basina fiyat (K-146). Tutarlar TL, KDV dahil. */
+export const serviceOperations = pgTable(
+  "service_operations",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    customerPrice: numeric("customer_price", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    servicePay: numeric("service_pay", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    active: boolean("active").notNull().default(true),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("service_operations_name").on(trKey(t.name)),
+    check("service_operations_prices", sql`${t.customerPrice} >= 0 AND ${t.servicePay} >= 0`),
+  ],
+);
+
+/** Kurulum: modele gore fiyat. */
+export const installationPrices = pgTable(
+  "installation_prices",
+  {
+    productId: text("product_id")
+      .primaryKey()
+      .references(() => products.id, { onDelete: "cascade" }),
+    customerPrice: numeric("customer_price", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    servicePay: numeric("service_pay", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    updatedAt: tstz("updated_at").notNull().defaultNow(),
+  },
+  (t) => [check("installation_prices_prices", sql`${t.customerPrice} >= 0 AND ${t.servicePay} >= 0`)],
+);
+
+/** Tek degerli servis ucretleri; bugun yalnizca km ucreti ("km", TL/km; K-146). */
+export const serviceRates = pgTable(
+  "service_rates",
+  {
+    key: text("key").primaryKey(),
+    price: numeric("price", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    updatedAt: tstz("updated_at").notNull().defaultNow(),
+  },
+  (t) => [check("service_rates_key", oneOf(t.key, ["km"])), check("service_rates_price", sql`${t.price} >= 0`)],
+);

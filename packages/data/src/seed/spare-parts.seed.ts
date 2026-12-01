@@ -1,4 +1,4 @@
-import type { Product, Schematic, SparePart } from "../types";
+import type { Product, Schematic, ServiceOperation, ServicePriceList, SparePart } from "../types";
 
 /**
  * SEMBOLIK YEDEK PARCA VE PATLAK SEMA (KARARLAR K-147)
@@ -29,4 +29,25 @@ export function createSampleSchematics(products: readonly Product[]): Schematic[
     // "1" numarasi cizimdeki okun ucunda.
     parts: [{ number: 1, partId: SAMPLE_PART_ID, x: 82, y: 20 }],
   }));
+}
+
+/**
+ * ORNEK FIYAT LISTELERI (K-150): sahibi gercek fiyatlari panelden girene
+ * kadar sistemi denemek icin. Tutarlar TL, KDV dahil.
+ */
+export const SAMPLE_OPERATIONS: ServiceOperation[] = [
+  { id: "islem-ariza-tespiti", name: "Arıza tespiti", customerPrice: 750, servicePay: 600, active: true },
+  { id: "islem-kart-degisimi", name: "Kart değişimi işçiliği", customerPrice: 1500, servicePay: 1200, active: true },
+  { id: "islem-periyodik-bakim", name: "Periyodik bakım", customerPrice: 1250, servicePay: 1000, active: true },
+  { id: "islem-kullanim-egitimi", name: "Kullanım eğitimi", customerPrice: 1000, servicePay: 800, active: true },
+];
+
+export function createSampleServicePrices(products: readonly Product[]): ServicePriceList {
+  return {
+    operations: SAMPLE_OPERATIONS,
+    installations: machines(products)
+      .map((p) => ({ productId: p.id, customerPrice: 2000, servicePay: 1600 }))
+      .sort((a, b) => a.productId.localeCompare(b.productId)),
+    kmPrice: 15,
+  };
 }

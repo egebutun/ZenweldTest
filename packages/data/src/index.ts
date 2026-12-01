@@ -32,6 +32,7 @@ export * from "./warranty";
 export * from "./invoice-check";
 export * from "./service-flow";
 export * from "./spare-parts";
+export * from "./service-prices";
 export { SAMPLE_PART_ID, SAMPLE_SCHEMATIC_IMAGE } from "./seed/spare-parts.seed";
 export { categories, categoryGroups } from "./seed/categories.seed";
 export { products } from "./seed/products.seed";
@@ -72,10 +73,10 @@ import { createSampleCoupons } from "./seed/coupons.seed";
 import { createSampleEmails } from "./seed/emails.seed";
 import { createSampleMessages } from "./seed/messages.seed";
 import { createSampleSerials } from "./seed/serials.seed";
-import { createSampleSchematics, createSampleSpareParts } from "./seed/spare-parts.seed";
+import { createSampleSchematics, createSampleServicePrices, createSampleSpareParts } from "./seed/spare-parts.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 107;
+export const DB_VERSION = 108;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida
@@ -124,6 +125,7 @@ export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
       machineSerials: createSampleSerials({ warranties: [...warranties, ...sample.warranties], products, dealers }, now),
       spareParts: createSampleSpareParts(products),
       schematics: createSampleSchematics(products),
+      servicePrices: createSampleServicePrices(products),
       returnRequests: [],
       supportMessages,
       emailMessages: createSampleEmails(
@@ -188,6 +190,7 @@ export function createEmptyDatabase(): ZenweldDatabase {
     machineSerials: [],
     spareParts: [],
     schematics: [],
+    servicePrices: { operations: [], installations: [], kmPrice: 0 },
     returnRequests: [],
     recordCounters: {},
     settings: structuredClone(defaultSettings),

@@ -1632,6 +1632,8 @@ export interface ZenweldDatabase {
   /** Yedek parca listesi ve patlak semalar (KARARLAR K-140, K-147) */
   spareParts: SparePart[];
   schematics: Schematic[];
+  /** Servis fiyat listeleri: iscilik (islem basina), kurulum (modele gore), km ucreti (K-146, K-150) */
+  servicePrices: ServicePriceList;
   returnRequests: ReturnRequest[];
   /**
    * Son verilen kayit numaralari (on ek -> sayi; "TKL-2026-" -> 49).
@@ -1726,4 +1728,37 @@ export interface ServicePartLine {
   at: string;
   /** "<servis noktasi> · <yetkili kisi>" */
   actor: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Servis fiyat listeleri (KARARLAR K-135, K-146, K-150)                */
+/* ------------------------------------------------------------------ */
+
+/** Iscilik: islem basina fiyat (ör. "Arıza tespiti"). Tutarlar TL, KDV dahil. */
+export interface ServiceOperation {
+  id: string;
+  name: string;
+  /** Garanti disi iste musteriye yansiyan */
+  customerPrice: number;
+  /** Servisin hakedisi (garantili iste Zenweld oder) */
+  servicePay: number;
+  /** Pasif islem yeni iste secilemez */
+  active: boolean;
+  updatedAt?: string;
+}
+
+/** Kurulum: modele gore fiyat. */
+export interface InstallationPrice {
+  productId: string;
+  customerPrice: number;
+  servicePay: number;
+  updatedAt?: string;
+}
+
+export interface ServicePriceList {
+  operations: ServiceOperation[];
+  installations: InstallationPrice[];
+  /** Yol ucreti, TL/km (gidis-donus km; butun servislerde ayni; K-146) */
+  kmPrice: number;
+  kmUpdatedAt?: string;
 }

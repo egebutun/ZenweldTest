@@ -46,6 +46,7 @@ import {
   Wrench,
   FileCheck,
   Cog,
+  Banknote,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
@@ -134,6 +135,7 @@ const NAV_GROUPS: NavGroup[] = [
       ...(DATABASE_MODE ? [] : [{ href: "/yonetim/seri-numaralari", label: "Seri Numaraları", Icon: ScanBarcode }]),
       { href: "/yonetim/fatura-kontrol", label: "Fatura Kontrol", Icon: FileCheck },
       { href: "/yonetim/yedek-parcalar", label: "Yedek Parça ve Şemalar", Icon: Cog },
+      { href: "/yonetim/fiyat-listeleri", label: "Fiyat Listeleri", Icon: Banknote },
       { href: "/yonetim/servis-hesaplari", label: "Servis Hesapları", Icon: KeyRound },
     ],
   },

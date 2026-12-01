@@ -218,6 +218,13 @@
       "when": 1796123887705,
       "tag": "0030_yedek-parca-ve-sema",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796126657752,
+      "tag": "0031_servis-fiyat-listeleri",
+      "breakpoints": true
     }
   ]
 }

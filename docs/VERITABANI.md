@@ -1279,6 +1279,44 @@ Satırlar eklenir ve silinir; değiştirilmez.
 
 Tarayıcıdaki veride (demo) talebin `parts` alanında durur.
 
+### Servis fiyat listeleri: `service_operations`, `installation_prices`, `service_rates` (yeni)
+
+Teknik servisin ücretleri (KARARLAR K-146, K-150; kurallar
+[IS-KURALLARI.md › 31](IS-KURALLARI.md#31-servis-fiyat-listeleri)).
+Tutarlar TL, KDV dahil. Örnek değerler `db:seed` ile yüklenir, `db:yukle`
+ile yüklenmez.
+
+**`service_operations`** — işçilik, işlem başına
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | |
+| `name` | text | zorunlu; benzersiz (Türkçe büyük/küçük harf duyarsız) | Ör. "Arıza tespiti" |
+| `customer_price` | numeric(12,2) | zorunlu; ≥ 0 | Garanti dışı işte müşteriye yansıyan |
+| `service_pay` | numeric(12,2) | zorunlu; ≥ 0 | Servisin hakedişi |
+| `active` | boolean | zorunlu; varsayılan `true` | Pasif işlem yeni işte seçilemez |
+| `created_at`, `updated_at` | timestamptz | zorunlu | Liste eklenme sırasıyla okunur |
+
+**`installation_prices`** — kurulum, modele göre
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `product_id` | text | anahtar; → `products` (ürün silinince silinir) | Model |
+| `customer_price` | numeric(12,2) | zorunlu; ≥ 0 | |
+| `service_pay` | numeric(12,2) | zorunlu; ≥ 0 | |
+| `updated_at` | timestamptz | zorunlu | |
+
+**`service_rates`** — tek değerli ücretler
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `key` | text | anahtar; `km` | Bugün yalnızca km ücreti |
+| `price` | numeric(12,2) | zorunlu; ≥ 0 | TL/km (gidiş-dönüş km; bütün servislerde aynı) |
+| `updated_at` | timestamptz | zorunlu | |
+
+Tarayıcıdaki veride (demo) `servicePrices` (`operations`, `installations`,
+`kmPrice`) olarak durur.
+
 ### `reviews` — ürün yorumları
 
 | Kolon | Tür | Kural | Açıklama |
@@ -1823,12 +1861,12 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Sipariş, kargo ve iade | `orders`, `order_items`, `order_status_history`, `payment_transactions`, `shipments`, `return_requests`, `return_request_items` | 7 |
 | Kuponlar | `coupons`, `coupon_targets`, `coupon_customers`, `coupon_redemptions` | 4 |
 | Servis, garanti, yorum | `service_requests`, `service_request_events`, `service_request_parts`, `warranties`, `reviews` | 5 |
-| Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens`, `machine_serials`, `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts` | 9 |
+| Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens`, `machine_serials`, `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts`, `service_operations`, `installation_prices`, `service_rates` | 12 |
 | İçerik | `blog_posts`, `news`, `events`, `faqs`, `videos`, `sales_reps`, `legal_pages`, `about_page`, `page_seo`, `document_pages`, `documents` | 11 |
 | Ayarlar, ödeme ve kargo | `settings`, `payment_pos`, `bank_accounts`, `carriers` | 4 |
 | Formlar | `dealer_applications`, `support_messages` | 2 |
 | Sistem | `email_settings`, `email_log`, `mailbox_state`, `record_counters`, `audit_log` | 5 |
-| **Toplam** | | **77** |
+| **Toplam** | | **80** |
 
 ---
 
@@ -1942,7 +1980,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 | Silinen | Engel | Birlikte silinen / değişen |
 |---|---|---|
-| Ürün | — | Bayi ve satıcı stok satırları, kod eşleştirmeleri, varyantlar, favoriler, yönlendirmeler, kuponların kapsamındaki ürün. Belgelerdeki ve videolardaki ürün bağı kalkar (belge ve video kalır). Sipariş, teklif, iade, garanti, servis ve yorum kayıtları kalır (bağ boşalır). Seri numaraları kalır, ürün bağı boşalır (panelde "Eşleşmeyen" olur). Yedek parçanın bu modelle bağı ve modelin patlak şemaları silinir |
+| Ürün | — | Bayi ve satıcı stok satırları, kod eşleştirmeleri, varyantlar, favoriler, yönlendirmeler, kuponların kapsamındaki ürün. Belgelerdeki ve videolardaki ürün bağı kalkar (belge ve video kalır). Sipariş, teklif, iade, garanti, servis ve yorum kayıtları kalır (bağ boşalır). Seri numaraları kalır, ürün bağı boşalır (panelde "Eşleşmeyen" olur). Yedek parçanın bu modelle bağı, modelin patlak şemaları ve kurulum fiyatı silinir |
 | Ürünün bir varyantı (kombinasyonu) | — | O varyantın stok satırları ve kod eşleştirmeleri; eski ürün linki yönlendirmesi. Ürünün seçenek listesi (tanımları) değişirse bütün varyantlı stok satırları |
 | Kategori | İçinde ürün varsa silinmez | Kuponların kapsamındaki kategori; servis talebi ve garantideki kategori bağı boşalır |
 | Kupon | Siparişte kullanıldıysa silinmez (pasife alınır) | — |
@@ -1994,7 +2032,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 107).
+- `packages/data/src/index.ts`'tedir (bugün 108).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
@@ -2018,6 +2056,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Zenweld depo stoğu (SAP kalemi) | 50 | 3'ü stoksuz ([4](#warehouse_stock-ve-sap_sync_runs--zenweld-depo-stoğu-sap-yeni)) |
 | Üye | 69 | 1 yönetici, 46 bireysel, 22 kurumsal |
 | Teknik servis hesabı / teknisyen | 3 / 7 | 1 merkez servis (İstanbul / Başakşehir, İkitelli O.S.B.; konumuyla, K-143), 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi); teknisyenler: merkez 3, diğerleri 2'şer. `db:seed` yükler, `db:yukle` yüklemez (K-131) |
+| Servis fiyat listeleri | 4 işlem, 40 kurulum, km | Örnek (K-150): Arıza tespiti 750 / 600 ₺, Kart değişimi işçiliği 1.500 / 1.200 ₺, Periyodik bakım 1.250 / 1.000 ₺, Kullanım eğitimi 1.000 / 800 ₺ (müşteri / hakediş); her makineye kurulum 2.000 / 1.600 ₺; km 15 ₺. `db:seed` yükler, `db:yukle` yüklemez |
 | Yedek parça / patlak şema | 1 / 40 | Sembolik (K-147): her makinede "Dijital panel" (YP-0001, 1.000 ₺ KDV dahil); her makineye aynı şema, "1" numarası bu parça. `db:seed` yükler, `db:yukle` yüklemez |
 | Seri numarası | 65 | SAP'tan okunmuş gibi: 54'ü örnek garanti kayıtlarının makineleri (çıkış, kayıttan 5–45 gün önce), 10'u henüz garanti kaydı yapılmamış makine, 1'i ürünü sitede olmayan kalem (eşleşmeyen). Alıcı: 53 bayi (biri Bayiler'de kayıtlı olmayan), 12 son kullanıcı (biri fiziki satış). `db:seed` yükler, `db:yukle` yüklemez (K-132) |
 | Sipariş / teklif | 133 / 48 | |

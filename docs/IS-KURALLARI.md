@@ -60,6 +60,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 28. [Teknik servis hesapları](#28-teknik-servis-hesapları)
 29. [Makine seri numaraları](#29-makine-seri-numaraları)
 30. [Yedek parça ve maliyet listesi](#30-yedek-parça-ve-maliyet-listesi)
+31. [Servis fiyat listeleri](#31-servis-fiyat-listeleri)
 
 ---
 
@@ -2528,3 +2529,55 @@ kurallar, toplam), `packages/data/src/seed/spare-parts.seed.ts` (sembolik
 `packages/db/src/spare-parts.ts`. Testler: `tests/unit/yedek-parca.test.ts`,
 `tests/db/yedek-parca.test.ts`, `tests/e2e/yedek-parca.spec.ts`,
 `tests/e2e-db/yedek-parca.spec.ts`.
+
+---
+
+## 31. Servis fiyat listeleri
+
+**Kısaca:** Teknik servisin ücretleri panelde, Teknik Servis › Fiyat
+Listeleri'nde tutulur: işçilik işlem başına, kurulum modele göre, yol
+ücreti tek bir km fiyatı. Tutarlar TL, KDV dahil (KARARLAR K-135, K-146,
+K-150). Fiyatların servis işinde kullanılması (maliyet listesi, ücret
+onayı, hakediş) 5. aşamadadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
+
+**İşçilik (işlem başına)**
+
+- Her işlemin adı, **müşteri fiyatı** (garanti dışı işte müşteriye
+  yansır) ve **servis hakedişi** (servise ödenir; garantili işte Zenweld
+  öder) vardır.
+- Ad zorunlu, en fazla 120 karakter; aynı ad iki kez olmaz (boşluk ve
+  Türkçe büyük/küçük harf farkı gözetilmez): "Bu adla bir işlem var."
+- Pasif işlem yeni işte seçilemez.
+- İleride işçilik modele ve işleme göre değişebilir (sahibine
+  sorulacak).
+
+**Kurulum (modele göre):** Ekipmanlar'daki her makine için müşteri
+fiyatı ve servis hakedişi. Girilmemiş modelde fiyat yoktur.
+
+**Yol ücreti**
+
+- Tek bir km fiyatı, bütün servislerde aynı (K-146); müşteriye yansıyan
+  ve servise ödenen aynıdır.
+- Km gidiş-dönüş sayılır; yalnızca servis müşterinin adresine gittiğinde
+  çıkar (yerinde yapıldığını servis belirler). Müşteri makineyi servise
+  getirirse ya da kargoyla gönderirse çıkmaz; garantili işte Zenweld öder.
+- Km'yi sistem Google Maps ile hesaplayacak: müşterinin adresinden servis
+  noktasına karayolu, kurallara uyan en kısa rota (K-150; 5. aşama).
+  - **Örnek:** servis 42 km uzaktaysa ve km ücreti 15 ₺ ise yol ücreti
+    2 × 42 × 15 = 1.260 ₺.
+
+**Tutar yazımı:** Türkçe yazım okunur: "1.250,50" → 1.250,50 ₺; "2.750"
+→ 2.750 ₺; "1250.5" → 1.250,50 ₺. Tutar 0 ya da daha büyük olmalı, en çok
+iki kuruş hanesi: "Fiyatlar 0 ya da daha büyük bir tutar olmalı (en çok
+iki kuruş hanesi)."
+
+**Örnek değerler** (Zenweld'in fiyatları girilene kadar; canlıya
+yüklenmez): Arıza tespiti 750 / 600 ₺, Kart değişimi işçiliği 1.500 /
+1.200 ₺, Periyodik bakım 1.250 / 1.000 ₺, Kullanım eğitimi 1.000 / 800 ₺
+(müşteri / hakediş); her makineye kurulum 2.000 / 1.600 ₺; km 15 ₺.
+
+Kod: `packages/data/src/service-prices.ts`,
+`apps/zenweld-web/src/app/yonetim/(panel)/fiyat-listeleri/`; sunucu:
+`packages/db/src/admin-prices.ts`. Testler:
+`tests/unit/fiyat-listeleri.test.ts`, `tests/db/fiyat-listeleri.test.ts`,
+`tests/e2e/fiyat-listeleri.spec.ts`, `tests/e2e-db/fiyat-listeleri.spec.ts`.

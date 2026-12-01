@@ -631,6 +631,20 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
   const schematicParts = data.schematics
     .filter((sc) => productIds.has(sc.productId))
     .flatMap((sc) => sc.parts.filter((p) => sparePartIds.has(p.partId)).map((p) => ({ schematicId: sc.id, number: p.number, partId: p.partId, x: p.x, y: p.y })));
+  // Servis fiyat listeleri (ornek; K-150).
+  const serviceOperations = data.servicePrices.operations.map((o, i) => ({
+    id: o.id,
+    name: o.name,
+    customerPrice: o.customerPrice,
+    servicePay: o.servicePay,
+    active: o.active,
+    // Ekleme sirasi okunurken korunsun diye saniye arayla.
+    createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)),
+  }));
+  const installationPrices = data.servicePrices.installations
+    .filter((p) => productIds.has(p.productId))
+    .map((p) => ({ productId: p.productId, customerPrice: p.customerPrice, servicePay: p.servicePay }));
+  const serviceRates = [{ key: "km", price: data.servicePrices.kmPrice }];
   const warranties = data.warranties.map((w) => ({
     id: w.id,
     serialNumber: w.serialNumber,
@@ -832,6 +846,9 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     entry(s.schematics, schematics),
     entry(s.schematicParts, schematicParts),
     entry(s.serviceRequestParts, serviceRequestParts),
+    entry(s.serviceOperations, serviceOperations),
+    entry(s.installationPrices, installationPrices),
+    entry(s.serviceRates, serviceRates),
     entry(s.supportMessages, supportMessages),
     entry(s.warranties, warranties),
     entry(s.reviews, reviews),

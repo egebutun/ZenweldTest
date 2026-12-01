@@ -8,7 +8,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-149.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-150.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı),
@@ -25,11 +25,12 @@ isteğiyle, sembolik örnekle; K-147, K-148): her makinede "Dijital panel"
 (1.000 ₺, KDV dahil) ve sembolik patlak şema; Panel › Yedek Parça ve
 Şemalar (salt okunur); servis panelinde talebin **maliyet listesi**
 (şemadan parça seçme, değişim nedeni zorunlu). Sahibinin onayını bekliyor.
-4. aşamada kalanlar: Excel'le yükleme (yedek parça ve şemalar), işçilik
-(işlem başına), kurulum ve yol ücreti (km başına, gidiş-dönüş; K-146)
-fiyat listeleri. Sonra 5. aşama, ardından 7. aşama (Analiz) ve en son 6.
-aşama (parça siparişi; sahibinin isteğiyle sıra değişti)
-([9](#9-açık-konular)).
+Panel › Teknik Servis › **Fiyat Listeleri** eklendi (işçilik işlem
+başına, kurulum modele göre, km ücreti; örnek değerlerle; K-150);
+sahibinin onayını bekliyor. 4. aşamada kalan: Excel'le yükleme (yedek
+parça ve şemalar). Sonra 5. aşama (km Google Maps ile), ardından 7.
+aşama (Analiz) ve en son 6. aşama (parça siparişi; sahibinin isteğiyle
+sıra değişti) ([9](#9-açık-konular)).
 
 ---
 
@@ -177,6 +178,8 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   sayılmaz.
 - **K-149 · Servisin parça stoğu tutulmaz**; garantili işte kullanılan
   parça yerine konmaz, bedeli hakedişe eklenir.
+- **K-150 · Km Google Maps ile; fiyat listeleri panelde** (TL, KDV dahil;
+  örnek değerler canlıya yüklenmez).
 - **K-144 · Siparişte seri numarası gösterilmez:** 2.4'ten vazgeçildi;
   sitede makine alan müşteri de garanti kaydını seri numarasını yazarak
   yapar.
@@ -508,6 +511,9 @@ Sonraki aşamalarda eklenecekler:
   [ADMIN-KULLANIM.md › 16](ADMIN-KULLANIM.md#16-servis-kayıtları)):
   atanmamış ve 24 saattir yanıtsız talep uyarısı, başka noktaya atama,
   duruma müdahale, iç not, değişiklik kaydı.
+- Fiyat Listeleri (var; K-150): işçilik işlemleri (ekle, düzenle, sil;
+  müşteri fiyatı, servis hakedişi, aktif), kurulum fiyatı (modele göre),
+  km ücreti. Örnek değerlerle.
 - Servis Hesapları ve teknisyen isimleri (var:
   [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#28-teknik-servis)); merkez
   servis hesabında adres, il, ilçe, telefon ve konum (3. aşama).
@@ -525,7 +531,6 @@ Sonraki aşamalarda eklenecekler:
   parçalar (kod, ad, KDV dahil fiyat, kullanıldığı modeller) ve modele
   göre parçalar ile patlak şemalar. Excel'le yükleme sonra.
 - Servis Kayıtları'nda talebin maliyet listesi salt okunur (var).
-- Fiyat Listeleri (işçilik, kurulum, yol ücreti).
 - Parça Siparişleri.
 - Analiz (parça değişim raporu dahil: model, parça, neden, kaç kez).
 
@@ -738,15 +743,30 @@ değişir):
       aynı sembolik şema (K-147).
 - [ ] Patlak şemaları yükleme (görsel dosya deposuna; numaraların yeri
       Excel'de yoksa panelde görselin üstüne tıklayarak işaretlenir).
-- [ ] İşçilik fiyat listesi: şimdilik **işlem başına** (K-146); her
-      işlemin müşteri fiyatı ve servis hakedişi. İleride makine modeline
-      ve işleme göre değişebilir: sahibine sorulacak, ona göre yeniden
-      yapılacak.
-- [ ] Kurulum fiyat listesi (makine modeline göre).
-- [ ] Yol ücreti: **km başına** tek bir ücret, bütün servislerde aynı
-      (K-146). Km gidiş-dönüş; sistem karayolu mesafesini hesaplar.
-      Müşteri makineyi servise getirdiyse çıkmaz; garantili işte Zenweld
-      öder. Harita servisi [9](#9-açık-konular)'da.
+- [x] İşçilik fiyat listesi: şimdilik **işlem başına** (K-146); her
+      işlemin müşteri fiyatı ve servis hakedişi; aktif / pasif (Panel ›
+      Fiyat Listeleri). Örnek 4 işlem. İleride makine modeline ve işleme
+      göre değişebilir: sahibine sorulacak, ona göre yeniden yapılacak.
+- [x] Kurulum fiyat listesi (makine modeline göre; müşteri fiyatı ve
+      hakediş).
+- [x] Yol ücreti: **km başına** tek bir ücret, bütün servislerde aynı
+      (K-146); panelde girilir. Km gidiş-dönüş; Google Maps ile
+      hesaplanması 5. aşamada (K-150). Müşteri makineyi servise
+      getirdiyse çıkmaz; garantili işte Zenweld öder.
+
+Fiyat Listeleri için sahibine sorulmadan seçilenler (sahibine
+bildirildi; istenirse değişir):
+
+- Km ücreti tek bir tutardır: garanti dışı işte müşteriye yansıyan ve
+  garantili işte servise ödenen aynıdır (işçilik ve kurulumdaki gibi
+  ayrı hakediş tutarı yok).
+- Örnek değerler: Arıza tespiti 750 / 600 ₺, Kart değişimi işçiliği
+  1.500 / 1.200 ₺, Periyodik bakım 1.250 / 1.000 ₺, Kullanım eğitimi
+  1.000 / 800 ₺ (müşteri / hakediş); her makineye kurulum 2.000 /
+  1.600 ₺; km 15 ₺. Canlıya yüklenmez.
+- Tutar Türkçe yazımla girilir ("1.250,50"); en çok iki kuruş hanesi.
+- İşlem silinebilir (kullanıldığı iş kaydı 5. aşamada gelecek; o zaman
+  kullanılmış işlem için pasif yapma önerilecek).
 
 ### 5. İş kaydı ve ücret onayı
 
@@ -772,6 +792,10 @@ değişir):
       K-135, K-146, K-149).
 - [ ] Müşterinin maliyet listesini görmesi (garanti dışı işte; ücret
       onayıyla birlikte).
+- [ ] Yol ücreti: servis "yerinde yapıldı" işaretleyince km'yi Google Maps
+      hesaplar (müşterinin adresi → koordinat; servis noktasından karayolu,
+      en kısa rota; gidiş-dönüş); adres bulunamazsa servis düzeltir.
+      Google Cloud hesabı ve anahtar gerekir (K-150).
 - [ ] Ücret onayı: müşteri sitede; servis müşteri adına.
 - [ ] Müşteriye bilgi e-postaları (ücret onayı, tamamlandı).
 
@@ -816,8 +840,10 @@ değişir):
   - [x] Km gidiş-dönüş; sistem hesaplar (karayolu, kurallara uyan en kısa
     rota); km ücreti bütün servislerde aynı; garantili işte Zenweld öder
     (sahibinin kararı, K-146).
-  - [ ] Hangi harita/rota servisi bağlanacak? Anahtarı yalnızca sunucuda
-    durur. (5. aşamadan önce) Seçenekler:
+  - [x] Harita/rota servisi: **Google Maps** (sahibinin kararı, K-150).
+    Bağlamadan önce Google Cloud hesabı açılıp ödeme bilgisi tanımlanmalı
+    ve anahtar sunucuya ortam değişkeni olarak girilmeli. Değerlendirilen
+    seçenekler:
     - **Google Maps** (adres bulma + rota): ayda 10.000 adres bulma ve
       10.000 rota hesabı ücretsiz, sonrası her 1.000 istek için yaklaşık
       5 $. Yerinde iş başına 2 istek; ayda 5.000 yerinde işe kadar

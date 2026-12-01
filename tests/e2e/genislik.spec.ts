@@ -42,6 +42,7 @@ const PANEL = [
   "/yonetim/garantiler",
   "/yonetim/servis-hesaplari",
   "/yonetim/yedek-parcalar",
+  "/yonetim/fiyat-listeleri",
   "/yonetim/seri-numaralari",
   "/yonetim/mesajlar",
   "/yonetim/bayilik-basvurulari",

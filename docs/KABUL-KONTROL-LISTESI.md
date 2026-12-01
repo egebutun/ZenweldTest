@@ -1388,6 +1388,13 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       patlak şema"; Dijital panel 1.000 ₺, "<N> model"; model seçilince
       şema ve önizleme. Servis Kayıtları'nda talebin maliyet listesi salt
       okunurdur (Sil yok).
+- [ ] Panel › Teknik Servis › **Fiyat Listeleri**: örnek işlemler (Arıza
+      tespiti 750 / 600 ₺ …) görünür; **İşlem ekle** ile aynı ad
+      (büyük/küçük harf farkıyla da) kaydedilmez ("Bu adla bir işlem
+      var."); "1.250,50" yazılan fiyat ₺1.250,50 olarak kaydedilir;
+      işlem düzenlenip pasif yapılır, silinir. Kurulumda "-5"
+      kaydedilmez, "2.750" 2.750 ₺ olur. Km ücreti 15 → 17,5 kaydedilir
+      (K-146, K-150).
 - [ ] Teknik servis panelinde **Elden gelen makine için kayıt aç** ile
       açılan kayıt "Servis üstlendi" başlar; panelde "Serviste açıldı"
       yazar.

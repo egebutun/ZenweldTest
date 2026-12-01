@@ -309,6 +309,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0028_servis-talep-akisi.sql` | Teknik servis modülü, 3. aşama (K-134, K-143): `service_requests`'e `serial_number`, `service_center`, `assigned_at`, `origin`; yeni durumlar (`received`, `assigned`, `accepted`, `inspecting`, `in-progress`, `done`, `cancelled`); `service_request_events` (değişiklik kaydı); `service_accounts`'a merkez servisin adresi ve konumu. Eski kayıtlar çevrilir: servisi seçilmiş `new` → `assigned`, seçilmemiş `new` → `received`, `assigned` → `accepted`; her talebe bir başlangıç ve (gerekirse) bir durum satırı; merkez servis hesabına İstanbul / Başakşehir adresi ve konumu |
 | `0029_bayi-e-postasi-kaldirildi.sql` | `dealers.email` kaldırıldı (sahibinin kararı, K-145; servis e-postaları servis hesaplarının adresine gider) |
 | `0030_yedek-parca-ve-sema.sql` | Yedek parça ve patlak şema (K-140, K-147): `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts`; servis talebinin maliyet listesi `service_request_parts` |
+| `0031_servis-fiyat-listeleri.sql` | Servis fiyat listeleri (K-146, K-150): `service_operations` (işçilik, işlem başına), `installation_prices` (kurulum, modele göre), `service_rates` (km ücreti) |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -1360,7 +1361,8 @@ yazılır. Kuralların yöneticinin gördüğü hali:
 ### Teknik Servis
 
 `src/admin-service.ts`; uç `/api/yonetim/teknik-servis/<işlem>` (`hesap`,
-`hesap-sil`, `teknisyen`, `teknisyen-sil`); KARARLAR K-131. Seri
+`hesap-sil`, `teknisyen`, `teknisyen-sil`; fiyat listeleri için `islem`,
+`islem-sil`, `kurulum`, `km`); KARARLAR K-131. Seri
 numaraları için panel işlemi yoktur: kayıtları yalnızca SAP okuması yazar,
 bu modda panelde ekranı yoktur ([SAP seri numarası okuma](#sap-seri-numarası-okuma);
 K-132).
@@ -1385,6 +1387,20 @@ K-132).
 - Tarayıcı tarafı: `apps/zenweld-web/src/lib/admin-service.ts`
   (`useServiceAdminActions`).
 - Test: `tests/db/teknik-servis.test.ts`, `tests/e2e-db/teknik-servis.spec.ts`.
+
+**Fiyat Listeleri** (4. aşama; K-146, K-150; `src/admin-prices.ts`)
+
+- Ekran `readServicePricesPanel` ile işlemleri, kurulum fiyatlarını ve km
+  ücretini son değişiklik anlarıyla okur.
+- `islem` (`adminSaveServiceOperation`; ekle ya da `{id, updatedAt}` ile
+  düzenle), `islem-sil`, `kurulum` (`adminSaveInstallationPrice`;
+  `{productId, customerPrice, servicePay}`; kayıtlıysa `updatedAt`), `km`
+  (`adminSaveKmPrice`; `{price}`). Kurallar `packages/data` ›
+  `service-prices.ts`; ekran açıldıktan sonra değişmiş kayıt 409; işlem
+  kaydına `service_operations`, `installation_prices`, `service_rates`
+  olarak yazılır. Aynı işlem adı tabloda da iki kez olamaz (Türkçe
+  büyük/küçük harf duyarsız).
+- Test: `tests/db/fiyat-listeleri.test.ts`, `tests/e2e-db/fiyat-listeleri.spec.ts`.
 
 **Servis talepleri** (3. aşama; K-134, K-143; `src/service-flow.ts`,
 `src/forms.ts`)
@@ -2226,7 +2242,7 @@ listesi [YAPILACAKLAR.md](YAPILACAKLAR.md)'dedir.
 
 | Konu | Bugün | Gereken |
 |---|---|---|
-| **Rota ve mesafe servisi (yol ücreti)** | Yok | Teknik servisin yol ücreti için müşterinin adresi ile servis noktası arasındaki karayolu mesafesi (kurallara uyan en kısa rota, gidiş-dönüş; KARARLAR K-146). Adresi koordinata çeviren ve rota hesaplayan bir servis (ör. Google Maps ya da OpenRouteService) seçilecek; anahtarı yalnızca sunucuda ortam değişkeni olur. Modülün 5. aşamasında ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)) |
+| **Google Maps (yol ücretinin km'si)** | Yok; seçildi (KARARLAR K-150) | Teknik servisin yol ücreti için müşterinin adresi ile servis noktası arasındaki karayolu mesafesi (adres bulma + rota; kurallara uyan en kısa rota, gidiş-dönüş; K-146). Google Cloud hesabı ve ödeme bilgisi (ayda 10.000 adres bulma ve 10.000 rota ücretsiz); anahtar yalnızca sunucuda ortam değişkeni olur. Modülün 5. aşamasında ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)) |
 | **Canlı sunucu ve veritabanı** | Veritabanı modu hazır, yayındaki site demo modunda | Sunucunun ve PostgreSQL'in kurulması, tabloların (`db:migrate`) ve verinin (`db:yukle canli`) yüklenmesi, ilk yönetici (`yonetici:olustur`) |
 | **SAP Business One (depo stoğu)** | Okuma işi hazır, SAP yerine deneme dosyasını okuyor (`/api/sap/stok`, `SAP_STOK_DOSYASI`) | SAP ekibinin hazırladığı "kullanılabilir stok" görünümünü (`AVAILABLE_STOCK`, ad kesinleşmedi) okuyan bağlantı parçası (KARARLAR K-82, K-84). Bağlantı yolu (Service Layer ya da veritabanına salt okunur kullanıcı) ve görünümün kolonları SAP ekibinden gelecek; bağlantı bilgileri yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması |
 | **SAP Business One (seri numaraları)** | Okuma işi hazır, SAP yerine deneme dosyasını okuyor (`/api/sap/seri`, `SAP_SERI_DOSYASI`, `machine_serials`; K-132). Panelde Teknik Servis › Seri Numaraları | SAP ekibinin SAP veritabanında hazırlayacağı satış kayıtları görünümünü (view) okuyan bağlantı parçası (`packages/db/src/serials.ts` › `SerialReadSource`). Görünümde alıcının türü (bayi / son kullanıcı) de gelir. Görünümün adı ve kolonları, geçmiş satışların kapsamı ve site sipariş numarasının gelip gelmeyeceği SAP ekibinden öğrenilecek; bağlantı bilgileri yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması |

@@ -1,6 +1,15 @@
 import type { NextRequest } from "next/server";
 import { serviceAccountPassword } from "@zenweld/auth/server";
-import { adminDeleteServiceAccount, adminDeleteServiceTechnician, adminSaveServiceAccount, adminSaveServiceTechnician } from "@zenweld/db";
+import {
+  adminDeleteServiceAccount,
+  adminDeleteServiceOperation,
+  adminDeleteServiceTechnician,
+  adminSaveInstallationPrice,
+  adminSaveKmPrice,
+  adminSaveServiceAccount,
+  adminSaveServiceOperation,
+  adminSaveServiceTechnician,
+} from "@zenweld/db";
 import { runPanelAction, type PanelAction } from "@/lib/server/admin";
 
 /**
@@ -11,6 +20,10 @@ import { runPanelAction, type PanelAction } from "@/lib/server/admin";
  *   POST /api/yonetim/teknik-servis/hesap-sil      {id, updatedAt}
  *   POST /api/yonetim/teknik-servis/teknisyen      {dealerId?, name, active} (+ id, updatedAt)
  *   POST /api/yonetim/teknik-servis/teknisyen-sil  {id, updatedAt}
+ *   POST /api/yonetim/teknik-servis/islem          iscilik islemi {name, customerPrice, servicePay, active} (+ id, updatedAt)
+ *   POST /api/yonetim/teknik-servis/islem-sil      {id, updatedAt}
+ *   POST /api/yonetim/teknik-servis/kurulum        {productId, customerPrice, servicePay} (+ updatedAt)
+ *   POST /api/yonetim/teknik-servis/km             {price} (+ updatedAt)
  *
  * Kurallar: packages/db/src/admin-service.ts. Seri numaralari panelden
  * degistirilmez (yalnizca SAP okumasi yazar; K-132). Sifre
@@ -24,6 +37,11 @@ const ACTIONS: Record<string, PanelAction> = {
   "hesap-sil": adminDeleteServiceAccount,
   teknisyen: adminSaveServiceTechnician,
   "teknisyen-sil": adminDeleteServiceTechnician,
+  // Fiyat listeleri (K-146, K-150; packages/db/src/admin-prices.ts)
+  islem: adminSaveServiceOperation,
+  "islem-sil": adminDeleteServiceOperation,
+  kurulum: adminSaveInstallationPrice,
+  km: adminSaveKmPrice,
 };
 
 type Context = { params: Promise<{ islem: string }> };
