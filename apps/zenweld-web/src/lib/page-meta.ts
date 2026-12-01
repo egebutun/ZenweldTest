@@ -85,6 +85,7 @@ const PAGES = {
   "/garanti/sorgulama": { name: "Garanti Sorgulama", title: "Garanti Sorgulama", description: "Zenweld makinenizin garanti durumunu ve bitiş tarihini seri numarasıyla sorgulayın.", group: SUPPORT },
 
   // Aramada cikmamasi gereken sayfalar (site acik olsa bile).
+  "/servis-talebi/durum": { name: "Servis Talebi Durumu", title: "Servis Talebi Durumu", description: "Servis talebinizin durumunu talep numaranız ve telefonunuzun son 4 hanesiyle sorgulayın.", noindex: true },
   "/giris": { name: "Giriş Yap", title: "Giriş Yap", description: "Zenweld hesabınıza giriş yapın.", noindex: true },
   "/kayit": { name: "Üye Ol", title: "Üye Ol", description: "Zenweld hesabı oluşturun.", noindex: true },
   "/sifremi-unuttum": { name: "Şifremi Unuttum", title: "Şifremi Unuttum", description: "Şifre sıfırlama.", noindex: true },

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, integer, jsonb, pgTable, smallint, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, integer, jsonb, pgTable, smallint, text, uniqueIndex } from "drizzle-orm/pg-core";
 import type { ReviewMedia } from "@zenweld/data";
 import { oneOf, subsetOf, timestamps, tstz } from "./columns";
 import { categories, products } from "./catalog";
@@ -16,7 +16,8 @@ export const serviceRequests = pgTable(
     id: text("id").primaryKey(),
     /** SRV-<yil>-<4 hane> */
     code: text("code").notNull().unique("service_requests_code"),
-    status: text("status").notNull().default("new"),
+    /** Durum (K-134): received, assigned, accepted, inspecting, in-progress, done, cancelled */
+    status: text("status").notNull().default("received"),
     categoryId: text("category_id").references(() => categories.id, { onDelete: "set null" }),
     productId: text("product_id").references(() => products.id, { onDelete: "set null" }),
     /** Kopya */
@@ -33,16 +34,56 @@ export const serviceRequests = pgTable(
     contactGsm: text("contact_gsm").notNull(),
     /** Giris yapmissa */
     userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
-    /** Talebin yetkili servisi (K-117); musteriye gosterilmez */
+    /** Makinenin seri numarasi (buyuk harf); 3. asamadan onceki taleplerde bos */
+    serialNumber: text("serial_number"),
+    /** Talebin servis noktasi: yetkili servis (bayi) ya da merkez servis (K-134); servis ustlenmeden musteriye gosterilmez */
     serviceDealerId: text("service_dealer_id").references(() => dealers.id, { onDelete: "set null" }),
+    serviceCenter: boolean("service_center").notNull().default(false),
+    /** Servise atandigi an (24 saat yanitsiz uyarisi; K-143) */
+    assignedAt: tstz("assigned_at"),
+    /** Talebi acan: site (musteri) ya da service (servis, elden getirilen makine) */
+    origin: text("origin").notNull().default("site"),
     adminNote: text("admin_note"),
     ...timestamps(),
   },
   (t) => [
     index("service_requests_created").on(t.createdAt.desc()),
     index("service_requests_user").on(t.userId),
-    check("service_requests_status", oneOf(t.status, ["new", "assigned", "done"])),
+    index("service_requests_dealer").on(t.serviceDealerId),
+    index("service_requests_serial").on(sql`upper(${t.serialNumber})`),
+    check("service_requests_status", oneOf(t.status, ["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"])),
+    check("service_requests_origin", oneOf(t.origin, ["site", "service"])),
+    // Talep ya yetkili servise ya merkeze atanir; ikisine birden degil.
+    check("service_requests_point", sql`NOT (${t.serviceCenter} AND ${t.serviceDealerId} IS NOT NULL)`),
     check("service_requests_reasons", subsetOf(t.reasons, ["kurulum", "bakim", "onarim", "egitim"])),
+  ],
+);
+
+/**
+ * Servis talebinin degisiklik kaydi (K-134): kim, ne zaman, ne yapti.
+ * Talep silinince kaydi da silinir. point: bayi kimligi ya da "merkez"
+ * (bayiye baglanmaz: bayi silinse de kayit okunur).
+ */
+export const serviceRequestEvents = pgTable(
+  "service_request_events",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => serviceRequests.id, { onDelete: "cascade" }),
+    at: tstz("at").notNull(),
+    /** "Müşteri", "Yönetici · Ad", "<nokta> · Ad", "Sistem" */
+    actor: text("actor").notNull(),
+    action: text("action").notNull(),
+    /** Degisiklikten sonraki durum */
+    status: text("status").notNull(),
+    point: text("point"),
+    note: text("note"),
+  },
+  (t) => [
+    index("service_request_events_request").on(t.requestId, t.at, t.id),
+    check("service_request_events_action", oneOf(t.action, ["created", "assigned", "accepted", "rejected", "status", "transferred", "cancelled"])),
+    check("service_request_events_status", oneOf(t.status, ["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"])),
   ],
 );
 

@@ -181,7 +181,21 @@ export function ServiceAccountsClient() {
                           setError(null);
                           setEditing({
                             stored: a,
-                            form: { username: a.username, kind: a.kind, dealerId: a.dealerId, contactName: a.contactName, email: a.email, status: a.status, password: "" },
+                            form: {
+                            username: a.username,
+                            kind: a.kind,
+                            dealerId: a.dealerId,
+                            contactName: a.contactName,
+                            email: a.email,
+                            status: a.status,
+                            address: a.address,
+                            city: a.city,
+                            district: a.district,
+                            phone: a.phone,
+                            lat: a.lat,
+                            lng: a.lng,
+                            password: "",
+                          },
                           });
                         }}
                         className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
@@ -309,6 +323,35 @@ export function ServiceAccountsClient() {
                 <option value="center">{SERVICE_KIND_LABELS.center}</option>
               </Select>
             </FormRow>
+            {form.kind === "center" && (
+              <fieldset className="space-y-3 rounded-[4px] border border-zw-grey-200 p-3" data-merkez-konumu>
+                <legend className="px-1 text-sm font-semibold">Servis noktası</legend>
+                <p className="text-xs text-zw-grey-500">
+                  Talepler en yakın servis noktasına atanır; merkez servis de bu sıralamadadır. Konum (enlem ve boylam) girilmezse merkeze uzaklık bilinmez: merkez yalnızca aynı ildeki taleplerde ya da başka nokta kalmazsa atanır.
+                </p>
+                <FormRow label="Adres">
+                  <Input value={form.address ?? ""} onChange={(e) => setForm({ address: e.target.value })} />
+                </FormRow>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <FormRow label="İl">
+                    <Input value={form.city ?? ""} onChange={(e) => setForm({ city: e.target.value })} />
+                  </FormRow>
+                  <FormRow label="İlçe">
+                    <Input value={form.district ?? ""} onChange={(e) => setForm({ district: e.target.value })} />
+                  </FormRow>
+                  <FormRow label="Telefon">
+                    <Input value={form.phone ?? ""} onChange={(e) => setForm({ phone: e.target.value })} />
+                  </FormRow>
+                  <div />
+                  <FormRow label="Enlem" hint="ör. 41.0703">
+                    <CoordinateInput value={form.lat} onChange={(lat) => setForm({ lat })} />
+                  </FormRow>
+                  <FormRow label="Boylam" hint="ör. 28.7966">
+                    <CoordinateInput value={form.lng} onChange={(lng) => setForm({ lng })} />
+                  </FormRow>
+                </div>
+              </fieldset>
+            )}
             {form.kind === "authorized" && (
               <FormRow label="Yetkili servis" required hint="Bayiler'de türü “Yetkili Servis” olan kayıtlar">
                 <Select value={form.dealerId ?? ""} onChange={(e) => setForm({ dealerId: e.target.value || undefined })}>
@@ -403,5 +446,25 @@ export function ServiceAccountsClient() {
         )}
       </Modal>
     </>
+  );
+}
+
+/**
+ * Enlem / boylam alani: yazilan metin ayrica tutulur (her tusta sayiya
+ * cevrilse "41." yazilirken nokta silinirdi). Virgul noktaya cevrilir; bos
+ * alan "konum yok"tur, sayi olmayan yazi kayitta hata verir.
+ */
+function CoordinateInput({ value, onChange }: { value: number | undefined; onChange: (value: number | undefined) => void }) {
+  const [text, setText] = useState(value === undefined ? "" : String(value));
+  return (
+    <Input
+      inputMode="decimal"
+      value={text}
+      onChange={(e) => {
+        const next = e.target.value.replace(",", ".");
+        setText(next);
+        onChange(next.trim() === "" ? undefined : Number(next));
+      }}
+    />
   );
 }

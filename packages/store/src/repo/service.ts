@@ -1,38 +1,71 @@
 "use client";
 
-import { memberServiceRequest, turkeyYear, type MemberServiceRequest, type ServiceRequest, type ZenweldDatabase } from "@zenweld/data";
+import {
+  CUSTOMER_ACTOR,
+  adminServiceActionError,
+  applyAdminServiceAction,
+  applyServiceAction,
+  autoAssign,
+  matchesStatusQuery,
+  memberServiceRequest,
+  pointFields,
+  serviceActionError,
+  servicePoints,
+  turkeyYear,
+  type AdminServiceAction,
+  type MemberServiceRequest,
+  type ServiceAction,
+  type ServiceActor,
+  type ServicePoint,
+  type ServiceRequest,
+  type ZenweldDatabase,
+} from "@zenweld/data";
 import { getSnapshot, mutate, uid } from "../database";
 import { nextCode, nowIso } from "./shared";
 import { newestFirst } from "@zenweld/utils";
 
 /* ------------------------------------------------------------------ */
-/* Servis talepleri                                                    */
+/* Servis talepleri (demo modu; kurallar packages/data › service-flow.ts) */
 /* ------------------------------------------------------------------ */
 
 export function listServiceRequests(db: ZenweldDatabase = getSnapshot()): ServiceRequest[] {
   return [...db.serviceRequests].sort((a, b) => newestFirst(a.createdAt, b.createdAt));
 }
 
-/** Uyenin talepleri (Hesabim › Servis Taleplerim): ic not ve atanan servis yok (KARARLAR K-117). */
+/** Servis noktalari: yayindaki yetkili servisler ve merkez servis (K-134). */
+export const servicePointsOf = (db: ZenweldDatabase = getSnapshot()): ServicePoint[] => servicePoints(db.dealers, db.serviceAccounts);
+
+/** Uyenin talepleri (Hesabim › Servis Taleplerim): ic not yok; servis ustlendikten sonra servis bilgisi. */
 export function serviceRequestsForUser(userId: string, db: ZenweldDatabase = getSnapshot()): MemberServiceRequest[] {
+  const points = servicePointsOf(db);
   return listServiceRequests(db)
     .filter((r) => r.userId === userId)
-    .map(memberServiceRequest);
+    .map((r) => memberServiceRequest(r, points));
 }
 
-/** Tarayici deposuna yazilamazsa (depo dolu) kayit yapilmaz ve null doner. */
-export function createServiceRequest(
-  request: Omit<ServiceRequest, "id" | "code" | "status" | "createdAt" | "updatedAt">,
-): ServiceRequest | null {
-  const at = nowIso();
-  const record: ServiceRequest = {
+type NewRequest = Omit<ServiceRequest, "id" | "code" | "status" | "createdAt" | "updatedAt" | "events" | "serviceDealerId" | "serviceCenter" | "assignedAt" | "origin">;
+
+/**
+ * Yeni talep. Siteden gelen talep en yakin servis noktasina kendiliginden
+ * atanir; servisin kendi actigi kayit (elden getirilen makine) o servisin
+ * ustlendigi is olarak baslar. Tarayici deposuna yazilamazsa null.
+ */
+export function createServiceRequest(request: NewRequest, by?: ServiceActor): ServiceRequest | null {
+  const at = new Date();
+  const db = getSnapshot();
+  const base: ServiceRequest = {
     ...request,
     id: uid("srv"),
     code: "",
-    status: "new",
-    createdAt: at,
-    updatedAt: at,
+    status: "received",
+    origin: by ? "service" : "site",
+    createdAt: at.toISOString(),
+    updatedAt: at.toISOString(),
+    events: [{ at: at.toISOString(), actor: by?.actor ?? CUSTOMER_ACTOR, action: "created", status: by ? "accepted" : "received", ...(by ? { point: by.point } : {}) }],
   };
+  const record: ServiceRequest = by
+    ? { ...base, ...pointFields(by.point), status: "accepted", assignedAt: at.toISOString() }
+    : autoAssign(base, servicePointsOf(db), at);
   const saved = mutate((draft) => {
     // Numara kayit aninda en guncel listeden verilir.
     record.code = nextCode(draft, draft.serviceRequests.map((r) => r.code), `SRV-${turkeyYear(new Date())}-`, 4);
@@ -41,10 +74,41 @@ export function createServiceRequest(
   return saved ? record : null;
 }
 
-/** Tarayici deposuna yazilamazsa false. */
-export function saveServiceRequest(request: ServiceRequest): boolean {
+function replace(next: ServiceRequest): boolean {
   return mutate((db) => {
-    const idx = db.serviceRequests.findIndex((r) => r.id === request.id);
-    if (idx >= 0) db.serviceRequests[idx] = { ...request, updatedAt: nowIso() };
+    const idx = db.serviceRequests.findIndex((r) => r.id === next.id);
+    if (idx >= 0) db.serviceRequests[idx] = { ...next, updatedAt: nowIso() };
   });
+}
+
+/** Servisin islemi (ustlen, reddet, durum, iptal, devir). Sonuc: guncel talep ya da hata metni. */
+export function runServiceAction(id: string, action: ServiceAction, by: ServiceActor, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const problem = serviceActionError(current, action, by);
+  if (problem) return problem;
+  const next = applyServiceAction(current, action, by, servicePointsOf(db), new Date());
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/** Yoneticinin islemi (atama, durum). actor: "Yönetici · Ad". */
+export function runAdminServiceAction(id: string, action: AdminServiceAction, actor: string, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const problem = adminServiceActionError(current, action, servicePointsOf(db));
+  if (problem) return problem;
+  const next = applyAdminServiceAction(current, action, actor, new Date());
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/** Yoneticinin ic notu (musteri ve servis gormez). Tarayici deposuna yazilamazsa false. */
+export function saveServiceAdminNote(id: string, adminNote: string): boolean {
+  const current = getSnapshot().serviceRequests.find((r) => r.id === id);
+  return current ? replace({ ...current, adminNote: adminNote.trim() || undefined }) : false;
+}
+
+/** Uye olmayan musterinin durum sorgusu: talep no ve telefonun son 4 hanesi. */
+export function findServiceRequestStatus(code: string, last4: string, db: ZenweldDatabase = getSnapshot()): MemberServiceRequest | null {
+  const found = db.serviceRequests.find((r) => matchesStatusQuery(r, code, last4));
+  return found ? memberServiceRequest(found, servicePointsOf(db)) : null;
 }

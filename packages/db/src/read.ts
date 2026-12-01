@@ -528,6 +528,12 @@ export function serviceAccountRecord(a: typeof s.serviceAccounts.$inferSelect): 
     dealerId: opt(a.dealerId),
     contactName: a.contactName,
     email: a.email,
+    address: opt(a.address),
+    city: opt(a.city),
+    district: opt(a.district),
+    phone: opt(a.phone),
+    lat: opt(a.lat),
+    lng: opt(a.lng),
     status: a.status as ZenweldDatabase["serviceAccounts"][number]["status"],
     createdAt: iso(a.createdAt),
     lastLoginAt: isoOpt(a.lastLoginAt),
@@ -832,10 +838,33 @@ export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowW
     () => db.select({ id: s.categories.id, slug: s.categories.slug }).from(s.categories),
   );
   const slugOfCategory = (id: string | null) => (id ? (categories.find((c) => c.id === id)?.slug ?? "") : "");
+  // Degisiklik kaydi (K-134), eskiden yeniye.
+  const ids = services.map((r) => r.id);
+  const events = ids.length
+    ? await db
+        .select()
+        .from(s.serviceRequestEvents)
+        .where(inArray(s.serviceRequestEvents.requestId, ids))
+        .orderBy(asc(s.serviceRequestEvents.at), asc(s.serviceRequestEvents.id))
+    : [];
+  type Request = ZenweldDatabase["serviceRequests"][number];
+  const eventsOf = new Map<string, NonNullable<Request["events"]>>();
+  for (const e of events) {
+    const list = eventsOf.get(e.requestId) ?? [];
+    list.push({
+      at: iso(e.at),
+      actor: e.actor,
+      action: e.action as NonNullable<Request["events"]>[number]["action"],
+      status: e.status as Request["status"],
+      ...(e.point ? { point: e.point } : {}),
+      ...(e.note ? { note: e.note } : {}),
+    });
+    eventsOf.set(e.requestId, list);
+  }
   return services.map((r) => ({
     id: r.id,
     code: r.code,
-    status: r.status as ZenweldDatabase["serviceRequests"][number]["status"],
+    status: r.status as Request["status"],
     categorySlug: slugOfCategory(r.categoryId),
     productId: r.productId ?? "",
     productName: r.productName,
@@ -850,7 +879,12 @@ export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowW
     contactName: r.contactName,
     contactGsm: r.contactGsm,
     userId: opt(r.userId),
+    serialNumber: opt(r.serialNumber),
     serviceDealerId: opt(r.serviceDealerId),
+    serviceCenter: r.serviceCenter,
+    assignedAt: isoOpt(r.assignedAt),
+    origin: r.origin as Request["origin"],
+    events: eventsOf.get(r.id) ?? [],
     adminNote: opt(r.adminNote),
     createdAt: iso(r.createdAt),
     updatedAt: iso(r.updatedAt),

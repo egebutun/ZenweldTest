@@ -78,7 +78,11 @@ async function dealerBadges(db: AuditDb, dealerId: string | undefined): Promise<
 
 /* ------------------------------ Hesap ------------------------------ */
 
-const ACCOUNT_FIELDS = ["username", "kind", "dealerId", "contactName", "email", "status"] as const satisfies readonly (keyof ServiceAccount)[];
+const ACCOUNT_FIELDS = ["username", "kind", "dealerId", "contactName", "email", "status", "address", "city", "district", "phone", "lat", "lng"] as const satisfies readonly (keyof ServiceAccount)[];
+
+/** Istekteki sayi (enlem/boylam); bossa undefined, gecersizse NaN (kural reddeder). */
+const numberOf = (value: unknown): number | undefined =>
+  value === undefined || value === null || value === "" ? undefined : typeof value === "number" ? value : Number.NaN;
 
 /**
  * Hesap: yeni (id yok; sifre zorunlu) ya da duzenleme (sifre yazilirsa
@@ -103,6 +107,13 @@ export async function adminSaveServiceAccount(
     contactName: text(input.contactName, 200),
     email: text(input.email, 254).toLowerCase(),
     status,
+    // Merkez servis noktasi (K-134, K-143); yetkili serviste bos.
+    address: kind === "center" ? text(input.address, 300) || undefined : undefined,
+    city: kind === "center" ? text(input.city, 80) || undefined : undefined,
+    district: kind === "center" ? text(input.district, 80) || undefined : undefined,
+    phone: kind === "center" ? text(input.phone, 40) || undefined : undefined,
+    lat: kind === "center" ? numberOf(input.lat) : undefined,
+    lng: kind === "center" ? numberOf(input.lng) : undefined,
   };
   const password = typeof input.password === "string" ? input.password : "";
 
@@ -143,7 +154,17 @@ export async function adminSaveServiceAccount(
   if (row && passwordHash) changes.password = [null, "değiştirildi"];
   if (row && !Object.keys(changes).length) return { ...unchanged(row), id };
 
-  const columns = { ...draft, dealerId: draft.dealerId ?? null, updatedAt: at };
+  const columns = {
+    ...draft,
+    dealerId: draft.dealerId ?? null,
+    address: draft.address ?? null,
+    city: draft.city ?? null,
+    district: draft.district ?? null,
+    phone: draft.phone ?? null,
+    lat: draft.lat ?? null,
+    lng: draft.lng ?? null,
+    updatedAt: at,
+  };
   if (row) {
     await db
       .update(s.serviceAccounts)

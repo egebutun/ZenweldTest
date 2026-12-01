@@ -216,7 +216,7 @@ export function DealersClient() {
             </div>
             <FormRow
               label="E-posta"
-              hint="Sitede gösterilmez. Yetkili servisse servis taleplerinin e-postaları bu adrese gönderilir."
+              hint="Sitede gösterilmez. Servis talebi e-postaları bu adrese değil, Teknik Servis › Servis Hesapları'ndaki hesapların adreslerine gider."
             >
               <Input
                 type="email"

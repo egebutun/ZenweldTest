@@ -302,8 +302,8 @@ kişiye verilir; o kişi doğrudan sunucuya girer
 - [ ] İade edilip yeniden satılan makine görünümde nasıl görünür? (Site
       aynı seri numarasında tarihi en yeni satırı geçerli sayar.) [Kod]
 - [ ] Online siparişte site sipariş numarası SAP belgesine yazılıyor mu
-      (hangi alana)? Yazılırsa seri numarası siparişle kendiliğinden
-      eşleşir. [Karar] [Kod]
+      (hangi alana)? Acil değil: yazılırsa seri numarası kaydında saklanır;
+      siparişte gösterilmez (KARARLAR K-144). [Kod]
 - [ ] Geçmiş satışların seri numaraları hangi tarihten beri var? (Sahibi:
       geçmiş satışların seri numarası, çıkış tarihi ve alıcısı SAP'tan
       gelebiliyor.) [Kod]
@@ -904,7 +904,8 @@ karar verilecekler:
 
 Bugün müşteriye site kendiliğinden şifre sıfırlama ve "servis talebiniz
 alındı" e-postası gönderir (veritabanı modunda, Resend kurulunca; K-117);
-formlar info@zenweld.com'a e-posta gönderiyor. Yönetici panelden (E-posta, Servis Talepleri, Mesajlar)
+formlar info@zenweld.com'a e-posta gönderiyor; veritabanı modunda servise
+"yeni talebiniz var" e-postası gider (K-134). Yönetici panelden (E-posta, Servis Kayıtları, Mesajlar)
 müşteriye elle e-posta yazabilir (K-116).
 Sipariş bildirimleri "Online satış" 5'te. Ayrıca:
 
@@ -918,31 +919,29 @@ Hangi bildirimlerin gönderileceği ve metinleri kararlaştırılmalı. Yeni tü
 eklenince [VERITABANI.md](VERITABANI.md) › `email_settings` › E-posta
 türleri listesine ve panelin tür sekmelerine (`EMAIL_KINDS`) eklenir.
 
-### Servis talebini en yakın yetkili servise yönlendirme
+### Servis talebinin akışı
 
-Uygulandı (KARARLAR K-117; [IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi)):
-müşteriye "talebiniz alındı" e-postası, panelde en yakın yetkili servis
-önerisi, servise iki hazır e-posta (talep bildirimi; servis üstlenince
-müşteri bilgileri), Hesabım › Servis Taleplerim. Kalanlar:
+Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
+[IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi)): talep
+en yakın servis noktasına kendiliğinden atanır, servis kendi panelinden
+üstlenir; paneldeki iki hazır e-posta kalktı. Kalanlar:
 
 1. **E-posta metinleri:** Müşteriye ve servise giden metinler taslaktır
    (`packages/data/src/service.ts`); sahibiyle birlikte son hali verilir.
    İmzaya destek e-postası ve telefonu eklenebilir.
-2. **Yetkili servislerin e-posta adresleri:** Örnek veride
-   `servis@<bayi>.example.com`; gerçek adresler Bayiler'den girilir.
-3. **Servis noktalarının konumu:** Öneri il merkezinden servisin haritadaki
-   konumuna kuş uçuşu uzaklıkla yapılır; bayilerin enlem/boylamı gerçek
-   adreslerine göre girilmelidir. İlçe merkezleri listede yok; aynı ildeki
-   servisler arasında uzaklık il merkezine göre ölçülür.
+2. **Servis hesaplarının e-posta adresleri:** "Yeni talebiniz var"
+   e-postası servis hesaplarının adresine gider; gerçek hesaplar canlıdan
+   önce Servis Hesapları'ndan girilir ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)
+   › 9).
+3. **Servis noktalarının konumu:** Atama il merkezinden servisin
+   haritadaki konumuna kuş uçuşu uzaklıkla yapılır; bayilerin ve merkez
+   servisin enlem/boylamı gerçek adreslerine göre girilmelidir. İlçe
+   merkezleri listede yok; aynı ildeki servisler arasında uzaklık il
+   merkezine göre ölçülür.
 4. **Servis durumu değişince müşteriye e-posta** (yukarıda 2): bugün
-   yalnızca talep alınınca e-posta gider. Durum değişince (ör.
-   Tamamlandı) e-posta gidip gitmeyeceği sahibine sorulacak; servis
-   bilgisi müşteriye gönderilmez (K-117).
-
-Bu akış teknik servis modülüyle değişecek (KARARLAR K-134): talep servise
-kendiliğinden atanacak, servis talebi kendi ekranında görecek, paneldeki
-iki hazır e-posta kalkacak. 1 ve 4, modülün 3. ve 5. aşamalarında ele
-alınır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 8).
+   yalnızca talep alınınca e-posta gider; ücret onayı ve tamamlandı
+   e-postaları modülün 5. aşamasında ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)
+   › 8).
 
 ## Teknik servis modülü
 

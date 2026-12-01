@@ -33,6 +33,7 @@ export function serviceNotice(request: ServiceRequest, t: Dictionary) {
   return {
     code: request.code,
     productName: request.productName,
+    serialNumber: request.serialNumber ?? "",
     reasons: request.reasons.map((r) => t.service.reasons[r]),
     companyName: request.companyName,
     contactName: request.contactName,

@@ -1455,21 +1455,24 @@ gelir; gelene kadar "…" yazar.
 
 ### Servis Taleplerim
 
-`/hesabim/servis-taleplerim` (KARARLAR K-117). Teknik servis modülüyle
-değişecek (yeni durumlar, servis bilgisi, ücret onayı; K-134):
-[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+`/hesabim/servis-taleplerim` (KARARLAR K-134; teknik servis modülü 3.
+aşama).
 
 - **Kapsam:** Üyenin giriş yapmışken gönderdiği servis talepleri, en yeni
   önce.
 - **Kart:** Talep no, durum rozeti, tarih; Model (altında makine türü),
-  Servis Talep Nedeni, Konum (ilçe / il) ve şikayet.
-- **Durumlar:** Yetkili servis atanması bekleniyor → Yetkili servis
-  atandı → Tamamlandı (panelle aynı yazı).
-- Talebe atanan yetkili servisin adı ve iletişim bilgisi gösterilmez;
-  yetkili servis müşteriyle kendisi iletişime geçer.
+  Seri Numarası, Servis Talep Nedeni, Konum (ilçe / il), şikayet ve
+  açılır **Durum geçmişi** (tarih-saat ve durum).
+- **Durumlar:** Talep alındı, Servise atandı, Servis üstlendi, İnceleniyor,
+  İşlemde, Tamamlandı, İptal (panelle aynı yazı).
+- **Servisiniz:** Servis talebi üstlendikten sonra (Servis üstlendi,
+  İnceleniyor, İşlemde, Tamamlandı) servisin adı, adresi ve telefonu
+  görünür; öncesinde görünmez.
+- Durum geçmişinde ret ve yeniden atama tek "Servise atandı" satırıdır;
+  servisin adı ve notları, iç not görünmez.
 - **Boşsa:** "Henüz servis talebiniz yok." ve **Servis Talebi Oluştur**.
-- Veritabanı modunda talepler sunucudan okunur; iç not ve atanan servis
-  sunucudan da gelmez.
+- Veritabanı modunda talepler sunucudan okunur; iç not, atama ayrıntısı ve
+  servis üstlenmeden servis bilgisi sunucudan da gelmez.
 
 ### Mesajlarım
 
@@ -1651,19 +1654,34 @@ gelinir.
 
 ### Servis Talebi (`/servis-talebi`)
 
-Teknik servis modülüyle değişecek (seri numarası, gerekirse fatura; üye
-olmayan için durum sorgulama; KARARLAR K-134):
-[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
+[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Kurallar:
+[IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi).
 
-- **Üstte:** "“Garanti Koşulları” için lütfen buraya tıklayınız!" (yeni sekme).
-- **Makine bilgileri:**
+- **Üstte:** "“Garanti Koşulları” için lütfen buraya tıklayınız!" (yeni
+  sekme) ve "Açtığınız talebin durumunu öğrenmek için: **Talep Durumu**"
+  (durum sorgusu).
+- **Seri Numarası:** Zorunlu, ilk alan ("Makinenin arka etiketinde yazar.
+  Yazınca model kendiliğinden gelir."). Yazınca altında bir kutu çıkar:
+  - Satış kayıtlarında varsa "Makineniz kayıtlarımızda: <model>." ve makine
+    türü ile model alanları gizlenir.
+  - **Garanti durumu:** Garantili (bitiş tarihiyle), Garanti: fatura
+    kontrolde, Garanti süresi dolmuş, Garanti geçersiz (fatura
+    reddedildi) ya da Garanti kaydı yok.
+  - Garanti kaydı yoksa: "Bu makinenin garanti kaydı yok. Faturanızı
+    eklerseniz garanti kaydınız da açılır; Zenweld faturanızı kontrol eder.
+    Eklemezseniz servis işi garanti dışı yürür." ve **Faturamı ekle
+    (garanti kaydı açılsın)** kutusu. İşaretlenince Posta Kodu, Fatura No,
+    Fatura Tarihi, Satıcı VKN ve fatura dosyası istenir; Zenweld'in
+    doğrudan sattığı makinede yalnızca Posta Kodu.
+- **Makine bilgileri** (seri numarası satış kayıtlarında değilse):
   - **Makine Türü:** Zorunlu. Kaynak Makineleri ve Lazer Makineleri
     gruplarının kategorileri, grup başlıklarıyla listelenir.
   - **Model:** Zorunlu. Seçilen kategorinin yayındaki ürünleri, ada göre;
     önce makine türü seçilmelidir.
-  - **Servis Talep Nedeni:** Zorunlu, birden fazla seçilebilir: Kurulum, Bakım,
-    Onarım, Kullanım/Bakım Eğitimi.
-  - **Müşteri Şikayeti:** Zorunlu, en fazla 400 karakter (sayaç görünür).
+- **Servis Talep Nedeni:** Zorunlu, birden fazla seçilebilir: Kurulum,
+  Bakım, Onarım, Kullanım/Bakım Eğitimi.
+- **Müşteri Şikayeti:** Zorunlu, en fazla 400 karakter (sayaç görünür).
 - **"Servis Talebi Bulunan Firma / Şahıs Bilgileri"** (hepsi zorunlu): Firma /
   Şahıs Adı, Adres, İl, İlçe, E-posta, Telefon, Yetkili Kişi, Yetkili Kişi GSM.
   - **İl:** 81 illik açılır liste, alfabetik ("İl seçin"). Üyede hesaptaki
@@ -1674,27 +1692,56 @@ olmayan için durum sorgulama; KARARLAR K-134):
 - **Onay:** "**Gizlilik sözleşmesini** okudum, kabul ediyorum." Zorunlu;
   bağlantı yeni sekmede açılır.
 - Bot tuzağı vardır.
-- **Hata mesajları:** "Lütfen zorunlu alanları doldurun.", "İli listeden
-  seçin.", "En az bir servis talep nedeni seçin.", "Devam etmek için gizlilik
-  sözleşmesini onaylayın."
+- **Hata mesajları:** "Makinenin seri numarasını yazın.", "Lütfen zorunlu
+  alanları doldurun.", "İli listeden seçin.", "En az bir servis talep
+  nedeni seçin.", "Devam etmek için gizlilik sözleşmesini onaylayın.";
+  fatura eklenmişse garanti kaydının hataları (ör. "Faturanızın
+  fotoğrafını ya da PDF'ini ekleyin."). Garanti kaydı alınamazsa talep de
+  kaydedilmez.
 - **Gönderince:**
-  - Talep `SRV-<yıl>-<4 haneli sıra>` numarasıyla **Yetkili servis atanması
-    bekleniyor** durumunda kaydedilir ve panelde Servis Talepleri'ne düşer.
+  - Fatura eklendiyse önce garanti kaydı açılır (Kontrol bekliyor; Fatura
+    Kontrol'de en üstte).
+  - Talep `SRV-<yıl>-<4 haneli sıra>` numarasıyla kaydedilir ve en yakın
+    servis noktasına kendiliğinden atanır (**Servise atandı**); panelde
+    Servis Kayıtları'na düşer.
   - `info@zenweld.com`'a "Yeni servis talebi" e-postası gider (türün
-    alıcıları).
+    alıcıları; seri numarası dahil).
   - Müşteriye "Servis talebiniz alındı — <no>" e-postası gider: "Talebiniz
     başarıyla oluşturulmuştur. En yakın yetkili servisimiz sizinle iletişime
-    geçecektir.", talep no ve özeti; servis bilgisi yok. Demo modunda
-    gönderilmez, panelde talebin yazışmalarına "Gönderilmedi" olarak yazılır.
+    geçecektir.", talep no, özet ve durumun nasıl sorgulanacağı; servis
+    bilgisi yok. Demo modunda gönderilmez, panelde talebin yazışmalarına
+    "Gönderilmedi" olarak yazılır.
+  - Atanan servise "yeni talebiniz var" e-postası gider (veritabanı modu;
+    müşterinin kişisel bilgisi yok).
   - Ekranda "Servis talebiniz alındı — Talep numaranız <no>. Talebiniz
     başarıyla oluşturulmuştur. En yakın yetkili servisimiz sizinle iletişime
-    geçecektir." yazar. Üyeyse "Talebinizi Hesabım › Servis Taleplerim'den
-    izleyebilirsiniz." ve **Servis Taleplerim** düğmesi.
-  - **Yeni talep oluştur** düğmesi makine, model, şikayet, nedenler ve onayı
-    temizler; iletişim bilgileri kalır.
-  - Veritabanı modunda talebi sunucu kaydeder ve kuralları yeniden denetler.
-  - Talebin panelde en yakın yetkili servise yönlendirilmesi:
-    [IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi).
+    geçecektir." ve "Talebiniz en yakın servis noktamıza iletildi; servis
+    üstlenince sizinle iletişime geçecek." yazar.
+    - Üyeyse "Talebinizi Hesabım › Servis Taleplerim'den
+      izleyebilirsiniz." ve **Servis Taleplerim** düğmesi.
+    - Üye değilse "Talebinizin durumunu talep numaranız ve telefonunuzun son
+      4 hanesiyle Talep Durumu sayfasından sorgulayabilirsiniz." ve **Talep
+      Durumu** bağlantısı.
+  - **Yeni talep oluştur** düğmesi seri numarası, makine, model, şikayet,
+    nedenler, fatura ve onayı temizler; iletişim bilgileri kalır.
+  - Veritabanı modunda talebi (ve garanti kaydını) sunucu kaydeder ve
+    kuralları yeniden denetler.
+
+### Servis Talebi Durumu (`/servis-talebi/durum`)
+
+Üye olmayan müşteri talebini buradan izler (KARARLAR K-134). Arama
+motorlarına kapalıdır, site haritasında yoktur.
+
+- "Talep numaranızı ve talepte yazdığınız telefonun son 4 hanesini girin."
+- **Talep No** (örnek "SRV-2026-0001"; büyük/küçük harf önemsiz) ve
+  **Telefonun son 4 hanesi** (Telefon ya da Yetkili Kişi GSM; yalnızca
+  rakam), **Sorgula**.
+- Eşleşirse talebin kartı çıkar (Hesabım › Servis Taleplerim'deki kartla
+  aynı).
+- Eşleşmezse "Talep numarası ve telefon eşleşmedi." Veritabanı modunda aynı
+  adresten 15 dakikada 10 yanlış denemeden sonra "Çok fazla deneme
+  yapıldı. 15 dakika sonra tekrar deneyin."
+- Demo modunda sorgu yalnızca o tarayıcıdaki talepleri bulur.
 
 ---
 
@@ -2139,6 +2186,7 @@ yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kal
 | `/iletisim` | İletişim |
 | `/bayilik-basvurusu` | Bayilik Başvurusu |
 | `/servis-talebi` | Servis Talebi |
+| `/servis-talebi/durum` | Servis Talebi Durumu (arama motorlarına kapalı) |
 | `/garanti`, `/garanti/kayit`, `/garanti/sorgulama`, `/garanti/kosullar` | Garanti |
 | `/msds`, `/kaynak-rehberi`, `/parti-sertifikalari` | Belgeler |
 | `/destek` | Destek ve Garanti |

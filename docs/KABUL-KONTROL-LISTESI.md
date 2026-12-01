@@ -719,17 +719,33 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       e-postası hariç).
 - [ ] Sipariş e-postasında T.C. kimlik no ve kart bilgisi yoktur.
 - [ ] Bot tuzağı alanı doldurulmuş gönderim e-posta üretmez.
-- [ ] Servis Talebi: talep nedeni seçilmeden gönderilmez; şikayet en fazla
-      400 karakter; gizlilik onayı zorunlu; talep `SRV-<yıl>-<4 hane>`
-      numarasıyla "Yetkili servis atanması bekleniyor" durumunda panele
-      düşer.
+- [ ] Servis Talebi: seri numarası yazılmadan gönderilmez ("Makinenin seri
+      numarasını yazın."); talep nedeni seçilmeden gönderilmez; şikayet en
+      fazla 400 karakter; gizlilik onayı zorunlu; talep `SRV-<yıl>-<4 hane>`
+      numarasıyla en yakın servis noktasında "Servise atandı" durumunda
+      panele düşer (K-134).
+- [ ] Servis Talebi: satış kaydındaki seri numarası (ör. ZW-2026-900001)
+      yazılınca "Makineniz kayıtlarımızda: Ultimate 250 MTC …" ve garanti
+      durumu çıkar, makine türü ve model sorulmaz. Garanti kaydı yoksa
+      **Faturamı ekle (garanti kaydı açılsın)** işaretlenip fatura eklenince
+      talep kaydedilirken garanti kaydı da açılır (Kontrol bekliyor) ve
+      Fatura Kontrol'de "Servis talebi var" yazısıyla en üstte durur
+      (K-143).
+- [ ] Servis Talebi sayfasının üstünde "Açtığınız talebin durumunu öğrenmek
+      için: **Talep Durumu**" bağlantısı vardır. Talep Durumu'nda talep no ve
+      telefonun son 4 hanesi tutmazsa "Talep numarası ve telefon
+      eşleşmedi." yazar; tutarsa talebin kartı (durum, geçmiş) çıkar.
+      Veritabanı modunda 10 yanlış denemeden sonra "Çok fazla deneme
+      yapıldı. 15 dakika sonra tekrar deneyin."
 - [ ] Servis Talebi: İl 81 illik açılır listedir; demo bireysel üyede
       İstanbul seçili gelir. Onayın üstünde "Talebinizin yerine
       getirilebilmesi için adınız, telefonunuz, e-postanız ve adresiniz,
       talebinizi üstlenecek Zenweld yetkili servis noktasıyla paylaşılır."
       yazar. Gönderince "Talebiniz başarıyla oluşturulmuştur. En yakın
-      yetkili servisimiz sizinle iletişime geçecektir." yazar; üyede
-      **Servis Taleplerim** düğmesi çıkar (K-117).
+      yetkili servisimiz sizinle iletişime geçecektir." ve "Talebiniz en
+      yakın servis noktamıza iletildi; …" yazar; üyede **Servis
+      Taleplerim** düğmesi, üye olmayanda **Talep Durumu** bağlantısı çıkar
+      (K-117, K-134).
 - [ ] Servis talebi gönderilince panelde talebin yazışmalarında müşteriye
       giden "Servis talebiniz alındı — <no>" e-postası görünür; metninde
       servis bilgisi yoktur (demo: "Gönderilmedi").
@@ -929,14 +945,14 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       araması "IŞIK" adlı müşteriyi bulur. Veritabanı modunda sayfa
       kaynağında 51. sipariş yoktur (`tests/e2e/panel-listeler.spec.ts`,
       `tests/e2e-db/panel-listeler.spec.ts`).
-- [ ] Teklifler, Servis Talepleri, Garantiler ve Yorumlar da 50'şer
+- [ ] Teklifler, Servis Kayıtları, Garantiler ve Yorumlar da 50'şer
       sayfalanır. Teklifler'de durum süzgeci, Garantiler'de arama ve
       süzgeç, Yorumlar'da arama ve "Onay bekleyenler" adrese yazılır;
-      Servis Talepleri'nde süzgeç ve arama yoktur. Garantiler'de **CSV indir**
+      Servis Kayıtları'nda süzgeç ve arama yoktur. Garantiler'de **CSV indir**
       yalnızca görünen 50 kaydı değil, süzgece uyan kayıtların tamamını
       indirir (örnek veride 54 kayıt). Oturumsuz
       `/api/yonetim/csv/garantiler` 401 verir.
-- [ ] Sitede yeni gönderilen servis talebi Servis Talepleri listesinin en
+- [ ] Sitede yeni gönderilen servis talebi Servis Kayıtları listesinin en
       üstündedir; aynı günün örnek kayıtlarının altına düşmez (listeler
       saate göre sıralanır; `tests/e2e/form-kayitlari.spec.ts`).
 - [ ] Üyeler, Mesajlar ve Bayilik Başvuruları da 50'şer
@@ -1279,8 +1295,10 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       silinemez.
 - [ ] Askıdaki üyede **Aktifleştir** vardır; "Onayla" düğmesi yoktur.
 - [ ] Üye silinince kayıtlı adresleri de silinir; siparişleri kalır.
-- [ ] Servis talebinde durum ve iç not Kaydet ile kaydedilir; "Kaydedildi"
-      yazar.
+- [ ] Servis Kayıtları'nda atama (**Bu noktaya ata**), durum (**Durumu
+      değiştir**) ve iç not (**İç notu kaydet**) ayrı ayrı kaydedilir;
+      sonucu yazar ("<nokta> noktasına atandı.", "Durum: …", "İç not
+      kaydedildi.").
 - [ ] Garantiler: bitiş tarihi değişikliği sitedeki sorgulamaya yansır; "+12
       ay" bitişe 12 ay ekler, kaldırılınca çıkarır; elle girilen tarih
       korunur.
@@ -1332,30 +1350,49 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       e-posta bu adresten gönderilir. Yanlış adres kaydedilmez
       ("Gönderici: "…" geçerli bir e-posta adresi değil."). Şifre
       Sıfırlama ve Bülten'de alıcı kutusu yoktur.
-- [ ] Servis Talepleri'nde bir talep açılınca altında "Yazışmalar (<n>)"
+- [ ] Servis Kayıtları'nda bir talep açılınca altında "Yazışmalar (<n>)"
       ve **E-posta gönder** vardır; alıcı talebin e-postası, konu "Servis
       talebiniz <kod> hakkında" gelir. Mesajlar'da da aynı kutu vardır.
-- [ ] Servis Talepleri: durumlar "Yetkili servis atanması bekleniyor /
-      Yetkili servis atandı / Tamamlandı"dır; açıklamada "<N> yetkili
-      servis ataması bekliyor" yazar. İstanbul'dan gelen talepte "Önerilen:
-      Kocaeli Endüstriyel Kaynak — Gebze / Kocaeli · yaklaşık 44 km",
-      Kayseri / Kocasinan'dan gelende "Kayseri Metal Teknik … · aynı ilçe"
-      yazar; **Yetkili servis** listesi yakından uzağa sıralıdır.
-- [ ] Servis seçilmeden "Yetkili servis atandı" kaydedilince "“Yetkili
-      servis atandı” için önce yetkili servisi seçin." çıkar. Servisle
-      kaydedilince listede durumun altında servisin adı görünür.
-- [ ] **Servise talep bildirimi** e-postasında talep no, makine, şikayet ve
-      ilçe/il vardır; müşterinin adı, telefonu, e-postası ve adresi yoktur.
-      **Servise müşteri bilgileri** durum "Yetkili servis atandı" kaydedilene
-      kadar kapalıdır; açılınca metinde müşterinin iletişim bilgileri vardır.
-- [ ] Hesabım › Servis Taleplerim'de üyenin talepleri ve durumları
-      görünür; atanmış talepte de servis noktasının adı görünmez. Demo
-      bireysel üyede üç durumdan birer talep vardır. Veritabanı modunda
-      `/api/formlar/servis-talepleri` yanıtında iç not ve atanan servis
+- [ ] Servis Kayıtları: açıklamada "<N> kayıt · <N> atanmamış · <N>
+      yanıtsız (24 saat)" yazar; atanmamış ya da 24 saattir yanıtsız talep
+      varsa üstte uyarı çıkar, yanıtsız satırda "24 saattir yanıtsız"
+      yazar. İstanbul'dan gelen talep merkez servise ("aynı il"),
+      Ankara'dan gelen Ostim'e atanır; **Servis noktası** listesi yakından
+      uzağa sıralıdır. Atanan talebin satırında noktanın adı görünür;
+      **Değişiklik kaydı**'nda "Yönetici · <ad>" satırı çıkar (K-134,
+      K-143).
+- [ ] Servisi olmayan (Talep alındı) talep "İşlemde" yapılınca "Önce talebi
+      bir servis noktasına atayın." çıkar.
+- [ ] Paneldeki eski iki hazır e-posta ("Servise talep bildirimi",
+      "Servise müşteri bilgileri") yoktur; veritabanı modunda atanan
+      servise "Yeni servis talebi — <no> — <ilçe> / <il>" e-postası gider,
+      metninde müşterinin adı, telefonu, e-postası ve adresi yoktur.
+- [ ] Teknik servis panelinde (ör. ostim) **Talepler**: Yeni (bana atanan)
+      sekmesinde Ankara'dan gelen talep görünür; açılınca müşterinin
+      bilgileri gizlidir. **Reddet** nedensiz kaydedilmez; **Üstlen**
+      sonrası müşteri bilgileri görünür; **İnceleniyor**, **İşlemde**,
+      **Tamamlandı**, **İptal et** (nedenli) ve **Merkez servise devret**
+      (nedenli) çalışır. Devredilen talep merkez servisin Yeni sekmesine
+      düşer; merkezde "Merkez servise devret" yoktur.
+- [ ] Teknik servis panelinde **Elden gelen makine için kayıt aç** ile
+      açılan kayıt "Servis üstlendi" başlar; panelde "Serviste açıldı"
+      yazar.
+- [ ] Hesabım › Servis Taleplerim'de üyenin talepleri, seri numarası ve
+      durum geçmişi görünür; Servise atandı talepte servisin adı görünmez,
+      servis üstlenince **Servisiniz** (ad, adres, telefon) çıkar. Demo
+      bireysel üyede servise atandı, servis üstlendi, inceleniyor, işlemde
+      ve tamamlandı birer talep vardır. Veritabanı modunda
+      `/api/formlar/servis-talepleri` yanıtında iç not ve değişiklik kaydı
       yoktur.
-- [ ] Bayiler'de bayi penceresinde **E-posta** alanı vardır; yanlış adres
-      "E-posta adresi geçersiz görünüyor." ile kaydedilmez; büyük harfle
-      yazılan adres küçük harfle saklanır.
+- [ ] Servis Hesapları'nda merkez servis hesabı düzenlenince **Servis
+      noktası** alanları (Adres, İl, İlçe, Telefon, Enlem, Boylam) vardır;
+      örnekte İstanbul / Başakşehir. Enlem "40.99" tuş tuş yazılabilir;
+      yalnızca enlem girilirse "Konum enlem ve boylamla birlikte
+      girilmeli …" çıkar.
+- [ ] Bayiler'de bayi penceresinde **E-posta** alanı vardır (açıklaması:
+      servis talebi e-postaları Servis Hesapları'ndaki adreslere gider);
+      yanlış adres "E-posta adresi geçersiz görünüyor." ile kaydedilmez;
+      büyük harfle yazılan adres küçük harfle saklanır.
 - [ ] Veritabanı modunda: sitede teklif formu gönderilince E-posta ›
       Teklif'te satırı çıkar, açılınca e-postanın metni görünür; e-posta
       servisi ayarlı değilse durumu "Gönderilmedi"dir. Teklif numarasına
@@ -1637,9 +1674,9 @@ Servis).
 **Panel › Teknik Servis › Servis Hesapları**
 
 - [ ] Panel menüsünde **Teknik Servis** grubu vardır; içinde **Servis
-      Talepleri**, **Seri Numaraları** (yalnızca demo), **Fatura Kontrol**
+      Kayıtları**, **Seri Numaraları** (yalnızca demo), **Fatura Kontrol**
       ve **Servis Hesapları** durur
-      (Servis Talepleri artık Müşteriler ve Servis grubunda değildir). Servis Hesapları'nda örnek
+      (Servis Kayıtları Müşteriler ve Servis grubunda değildir). Servis Hesapları'nda örnek
       hesaplar (merkez, ege, ostim) listelenir.
 - [ ] **Hesap ekle:** boş formda "Kullanıcı adı, yetkili kişi ve e-posta
       zorunludur."; "Bursa Servis" gibi adda biçim uyarısı; var olan adda

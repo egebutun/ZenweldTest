@@ -134,7 +134,7 @@ test.describe("teknik servis paneli", () => {
   test.use({ storageState: SESSION.service });
 
   test("telefonda ve tablette sayfalar taşmaz; telefonda menü düğmeyle açılır", async ({ page }) => {
-    const pages = ["/teknik-servis/giris", "/teknik-servis", "/teknik-servis/hesap"];
+    const pages = ["/teknik-servis/giris", "/teknik-servis", "/teknik-servis/hesap", "/teknik-servis/talepler", "/teknik-servis/talepler/yeni"];
     await check(page, 390, pages);
     await check(page, 768, pages);
 

@@ -1,0 +1,47 @@
+import { after, type NextRequest } from "next/server";
+import { readServiceSession } from "@zenweld/auth/server";
+import { createServiceWalkIn, serviceRequestAct } from "@zenweld/db";
+import { getDatabaseCatalog } from "@/lib/server/catalog";
+import { database, usesDatabase } from "@/lib/server/db";
+import { notifyServiceAssigned } from "@/lib/server/service-mail";
+import { SERVICE_SESSION_COOKIE, clientInfo, json, notFound, sameOrigin } from "@/lib/server/session-cookie";
+
+/**
+ * TEKNIK SERVIS PANELI › TALEPLER (veritabani modu; 3. asama; KARARLAR K-134)
+ *
+ *   POST /api/teknik-servis/talep/islem  {id, action: accept | reject | status | cancel | transfer, status?, note?}
+ *   POST /api/teknik-servis/talep/yeni   elden getirilen makine icin kayit (servis talebi formunun alanlari)
+ *
+ * Servis oturumu gerekir (401); servis yalnizca kendisine atanmis talepte
+ * islem yapar. Reddedilen talep sirada sonraki noktaya, devredilen talep
+ * merkez servise atanir; atanan noktaya "yeni talebiniz var" e-postasi
+ * gider. Kurallar: packages/db › service-flow.ts.
+ */
+
+export const runtime = "nodejs";
+
+type Context = { params: Promise<{ islem: string }> };
+
+export async function POST(request: NextRequest, context: Context) {
+  const { islem } = await context.params;
+  if (!usesDatabase() || (islem !== "islem" && islem !== "yeni")) return notFound();
+  if (!sameOrigin(request)) return json({ ok: false, error: "İzin verilmeyen istek." }, 403);
+  const db = database();
+  const session = await readServiceSession(db, request.cookies.get(SERVICE_SESSION_COOKIE)?.value);
+  if (!session) return json({ ok: false, error: "Oturumunuz sona erdi. Lütfen yeniden giriş yapın." }, 401);
+  const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  const at = new Date();
+
+  if (islem === "yeni") {
+    const catalog = await getDatabaseCatalog();
+    if (!catalog) return notFound();
+    const result = await db.transaction((tx) => createServiceWalkIn(tx, session.account, body, at, catalog));
+    return result.ok ? json({ ok: true, id: result.request.id, code: result.request.code }) : json({ ok: false, error: result.error }, result.status);
+  }
+
+  const result = await db.transaction((tx) => serviceRequestAct(tx, session.account, body, at, clientInfo(request).ip));
+  if (!result.ok) return json({ ok: false, error: result.error }, result.status);
+  const { request: saved, assigned } = result;
+  if (assigned) after(() => notifyServiceAssigned(saved, assigned));
+  return json({ ok: true, status: saved.status });
+}

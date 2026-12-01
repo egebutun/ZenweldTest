@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-138; yeni karar K-139'dan başlar). K-111, K-112, K-113 ve K-129
+  numara K-144; yeni karar K-145'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -33,7 +33,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-142
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-144
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
@@ -786,11 +786,15 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Talepler panelde Servis Talepleri'ne düşer.
 - **Ek → K-117:** il 81 illik listeden seçilir; talebin durumları ve
   yetkili servise yönlendirme K-117'de.
+- **Ek → K-134:** seri numarası ilk sorulur ve zorunludur; garanti kaydı
+  yoksa fatura eklenebilir (K-143). Panel ekranının adı Servis
+  Kayıtları.
 
-### K-117 · Servis talebi en yakın yetkili servise yönlendirilir
-- **Değişecek → K-134:** teknik servis modülüyle talep servise
-  kendiliğinden atanacak, servis talebi kendi ekranında görecek, müşteri
-  ara durumları ve servis bilgisini görecek. Yakınlık kuralı kalır.
+### K-117 · Servis talebi en yakın yetkili servise yönlendirilir — Değişti → K-134
+- **Değişti → K-134** (teknik servis modülü 3. aşama): talep servise
+  kendiliğinden atanıyor, servis talebi kendi ekranında görüyor, müşteri
+  ara durumları ve servis üstlenince servisin bilgisini görüyor. Yakınlık
+  kuralı ve KVKK metni kaldı. Aşağısı eski hali.
 - **Form:** İl 81 illik listeden seçilir. KVKK metni, adın, telefonun,
   e-postanın ve adresin talebi üstlenecek yetkili servis noktasıyla
   paylaşılacağını söyler.
@@ -843,7 +847,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Oturum:** servis oturumu girişten 12 saat sonra biter, uzamaz.
 - Yönetici modülü yönetim panelinden görür ve yönetir: panel menüsünde
   **Teknik Servis** grubu. Servis Talepleri ekranı da bu gruptadır
-  (eskiden Müşteriler ve Servis grubundaydı).
+  (eskiden Müşteriler ve Servis grubundaydı; 3. aşamadan beri adı Servis
+  Kayıtları).
 - Kapsam, aşamalar ve yapılacaklar:
   [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) (K-137).
 - **Neden:** Sahibinin kararı. Zenweld üretici ve satış sonrası servis
@@ -864,7 +869,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Alıcının adı ve VKN'si ile eşleşen bayi de kayıtta tutulur: Fatura
   Kontrol, faturayı kesen firmanın makinenin satıldığı bayi olup
   olmadığına bunlarla bakar.
-- Sitede satılan makinenin seri numarası siparişe bağlanır.
+- Sitede satılan makinenin seri numarası siparişe bağlanır. **Değişti →
+  K-144:** sipariş numarası kayıtta saklanır ama siparişte (panel,
+  Hesabım) gösterilmez.
 - Seri numarası Ekipmanlar bölümündeki ürünler içindir; garanti kaydı da
   bu ürünler için açılır.
 - Kayıtlar yalnızca SAP'tan gelir: online ve fiziki satışların hepsi
@@ -931,6 +938,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Paneldeki iki hazır e-posta ("Servise talep bildirimi", "Servise
   müşteri bilgileri") kalkar; servise yalnızca kişisel bilgi içermeyen
   "yeni talebiniz var" e-postası gider.
+- **Uygulama:** atama, üstlenme ve ret, devir, durumlar, müşterinin
+  gördüğü, durum sorgusu ve elden kayıt 3. aşamada yapıldı; ücret onayı
+  5. aşamada. Ayrıntılar K-143'te.
 - **Neden:** Sahibinin kararı. Servis talebi kendi ekranında görsün;
   müşteri makineyi nereye götüreceğini ve ücreti bilsin. Teknolojiye uzak
   müşteriler (ör. yaşlı kullanıcılar) için onayı servis de işleyebilsin.
@@ -999,6 +1009,33 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Sahibinin kararı. Yükleme kolay olsun diye üyelik
   istenmedi; seri numarasını ve kayıttaki e-postayı bilen başkasının da
   yükleyebileceği sahibine söylendi (yüklenen fatura yine kontrol edilir).
+
+### K-143 · Talep akışı: merkez İstanbul'da, talepte fatura garanti kaydı açar, 24 saat uyarısı
+- **Merkez servisin yeri:** İstanbul merkez (İkitelli OSB, Başakşehir).
+  Adresi, ili, ilçesi, telefonu ve konumu panelde (Servis Hesapları ›
+  merkez servis hesabı) değiştirilebilir; yakınlık sıralaması bu konuma
+  göre yapılır.
+- **Talepte fatura:** Makinenin garanti kaydı yoksa müşteri servis talebi
+  formunda faturasını ekleyebilir; ekleyince garanti kaydı da açılır ve
+  Fatura Kontrol'e düşer. Açık servis talebi olan makinenin fatura
+  kontrolü listede en üstte durur.
+- **Yanıtsız talep:** Servis 24 saat içinde üstlenmez ya da reddetmezse
+  panelde uyarı çıkar; talep kendiliğinden başka servise geçmez,
+  yönetici atar.
+- **Neden:** Sahibinin kararı. Merkezin gerçek yeri; servise giden
+  makinenin garantisi beklemeden kontrol edilsin; atama yöneticinin
+  denetiminde kalsın.
+
+### K-144 · Siparişte seri numarası gösterilmez; garanti kaydı seri numarasıyla
+- Teknik servis modülünün 2.4 adımından (panelde sipariş detayında ve
+  Hesabım › Siparişlerim'de makinenin seri numarası, siparişten tek
+  tıkla garanti kaydı) vazgeçildi.
+- Sitede makine alan müşteri de garanti kaydını bugünkü gibi garanti
+  kaydı formunda seri numarasını yazarak yapar (Zenweld'in doğrudan
+  satışında fatura istenmez; K-133).
+- SAP kaydında site sipariş numarası varsa seri numarası kaydında
+  saklanmaya devam eder (K-132); siparişle eşleştirilip gösterilmez.
+- **Neden:** Sahibinin kararı.
 
 ---
 
@@ -1386,7 +1423,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 
 ### K-60 · Kullanılmayan alanlar kalır
 - Kategori/grup numarası (`code`), kategori simgesi (`icon`), bayi
-  e-postası (**Değişti → K-117:** yetkili servise yazılırken kullanılır),
+  e-postası (K-117'de yetkili servise yazılırken kullanıldı; **Değişti →
+  K-134:** servis e-postaları servis hesaplarının adresine gider, bayi
+  e-postası yine kullanılmıyor),
   satıcı logo adresi ve teklif satırı notu bugün kullanılmıyor
   ama **silinmez**; ileride kullanılmak üzere veritabanında da durur
   ([VERITABANI.md](VERITABANI.md#19-kullanılmayan-alanlar)).

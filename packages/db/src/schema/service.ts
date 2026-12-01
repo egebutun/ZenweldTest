@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, date, index, inet, integer, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, inet, integer, numeric, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
 import { products } from "./catalog";
 import { oneOf, timestamps, trKey, tstz } from "./columns";
 import { dealers } from "./network";
@@ -30,6 +30,13 @@ export const serviceAccounts = pgTable(
     contactName: text("contact_name").notNull(),
     /** Sifre sifirlama baglantisi buraya gider */
     email: text("email").notNull(),
+    /** Merkez servis noktasinin adresi ve konumu (en yakin servis siralamasi; K-134, K-143); yetkili serviste bos */
+    address: text("address"),
+    city: text("city"),
+    district: text("district"),
+    phone: text("phone"),
+    lat: numeric("lat", { precision: 9, scale: 6, mode: "number" }),
+    lng: numeric("lng", { precision: 9, scale: 6, mode: "number" }),
     status: text("status").notNull().default("active"),
     ...timestamps(),
     lastLoginAt: tstz("last_login_at"),

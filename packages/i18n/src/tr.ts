@@ -1062,6 +1062,29 @@ export const tr = {
     successText: "Talep numaranız {code}. Talebiniz başarıyla oluşturulmuştur. En yakın yetkili servisimiz sizinle iletişime geçecektir.",
     successMember: "Talebinizi Hesabım › Servis Taleplerim'den izleyebilirsiniz.",
     newRequest: "Yeni talep oluştur",
+    // Teknik servis modulu, 3. asama (KARARLAR K-134, K-143)
+    serial: "Seri Numarası",
+    serialHint: "Makinenin arka etiketinde yazar. Yazınca model kendiliğinden gelir.",
+    serialRequired: "Makinenin seri numarasını yazın.",
+    serialFound: "Makineniz kayıtlarımızda: {model}.",
+    warrantyStatus: "Garanti durumu",
+    warrantyNone:
+      "Bu makinenin garanti kaydı yok. Faturanızı eklerseniz garanti kaydınız da açılır; Zenweld faturanızı kontrol eder. Eklemezseniz servis işi garanti dışı yürür.",
+    addInvoice: "Faturamı ekle (garanti kaydı açılsın)",
+    postalCode: "Posta Kodu",
+    successAssigned: "Talebiniz en yakın servis noktamıza iletildi; servis üstlenince sizinle iletişime geçecek.",
+    successStatus: "Talebinizin durumunu talep numaranız ve telefonunuzun son 4 hanesiyle Talep Durumu sayfasından sorgulayabilirsiniz.",
+    statusLink: "Talep Durumu",
+    statusAsk: "Açtığınız talebin durumunu öğrenmek için:",
+    statusTitle: "Servis Talebi Durumu",
+    statusIntro: "Talep numaranızı ve talepte yazdığınız telefonun son 4 hanesini girin.",
+    statusCode: "Talep No",
+    statusPhone: "Telefonun son 4 hanesi",
+    statusSubmit: "Sorgula",
+    statusNotFound: "Talep numarası ve telefon eşleşmedi.",
+    statusTooMany: "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.",
+    serviceInfo: "Servisiniz",
+    history: "Durum geçmişi",
   },
   cookies: {
     title: "Tanımlama Bilgileri",
@@ -1143,7 +1166,7 @@ export const tr = {
     loading: "Yükleniyor…",
     redirecting: "Giriş sayfasına yönlendiriliyor…",
     logout: "Çıkış",
-    nav: { overview: "Genel Bakış", invoiceCheck: "Fatura Kontrol", account: "Hesabım" },
+    nav: { overview: "Genel Bakış", requests: "Talepler", invoiceCheck: "Fatura Kontrol", account: "Hesabım" },
     invoiceCheck: {
       title: "Fatura Kontrol",
       intro:

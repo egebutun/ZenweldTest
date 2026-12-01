@@ -16,6 +16,13 @@ export const serviceAccounts: ServiceAccount[] = [
     kind: "center",
     contactName: "Murat Kaya",
     email: "merkez.servis@zenweld.example.com",
+    // Merkez servis noktasi: sirketin Istanbul adresi (sahibinin karari, K-143); panelden degisir.
+    address: "İkitelli O.S.B. Demirciler Sitesi A1 Blok No.7",
+    city: "İstanbul",
+    district: "Başakşehir",
+    phone: "+90 212 549 61 86",
+    lat: 41.0703,
+    lng: 28.7966,
     status: "active",
     createdAt: "2026-11-02T09:00:00+03:00",
   },

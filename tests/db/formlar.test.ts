@@ -117,6 +117,7 @@ describe("Teklif Al", () => {
 
 describe("Servis talebi", () => {
   const request = {
+    serialNumber: " zw-2026-500 ",
     categorySlug: "mig",
     productId: "p1",
     complaint: "Çalışmıyor",
@@ -131,26 +132,74 @@ describe("Servis talebi", () => {
     reasons: ["onarim", "uydurma"],
     consent: true,
   };
+  const servicePoint = async (client: PoolClient) => {
+    await client.query(
+      `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, active)
+       VALUES ('d-konya', 'Konya Servis', 'Konya', 'Selçuklu', 'Adres', '0332', 37.9, 32.5, '{yetkili-servis}', '', true)`,
+    );
+    await client.query(
+      `INSERT INTO service_accounts (id, username, password_hash, kind, dealer_id, contact_name, email)
+       VALUES ('sa-konya', 'konya', 'ozet', 'authorized', 'd-konya', 'Usta', 'konya-servis@ornek.com')`,
+    );
+  };
 
-  it("kaydedilir (numara SRV, model adı katalogdan); eksik alan, neden ya da onay yoksa kabul edilmez", async () => {
+  it("kaydedilir (numara SRV, seri büyük harfle, model katalogdan); seri, eksik alan, neden ya da onay yoksa kabul edilmez", async () => {
     await withCatalog(async (db, _client, catalog) => {
       const at = new Date();
       const ok = await createServiceRequest(db, null, request, at, catalog);
       expect(ok.ok && ok.request).toMatchObject({
         code: expect.stringMatching(new RegExp(`^${serviceCodePrefix(at)}\\d{4}$`)),
+        serialNumber: "ZW-2026-500",
         categorySlug: "mig",
         productName: "Ürün p1",
         reasons: ["onarim"],
-        status: "new",
+        origin: "site",
+        // Servis noktasi yok: "Talep alındı" kalir, yonetici atar.
+        status: "received",
       });
+      expect(ok.ok && ok.request.events?.map((e) => [e.actor, e.action, e.status])).toEqual([
+        ["Müşteri", "created", "received"],
+        ["Sistem", "assigned", "received"],
+      ]);
       const error = async (input: Record<string, unknown>) => {
         const result = await createServiceRequest(db, null, { ...request, ...input }, at, catalog);
         return result.ok ? "kaydedildi" : result.error;
       };
+      expect(await error({ serialNumber: " " })).toBe("Makinenin seri numarasını yazın.");
       expect(await error({ district: " " })).toBe("Lütfen zorunlu alanları doldurun.");
       expect(await error({ categorySlug: "baska" })).toBe("Lütfen zorunlu alanları doldurun.");
       expect(await error({ reasons: [] })).toBe("En az bir servis talep nedeni seçin.");
       expect(await error({ consent: false })).toMatch(/gizlilik sözleşmesini/);
+    });
+  });
+
+  it("seri numarası satış kaydındaysa model oradan gelir; en yakın servise atanır ve servisin e-postası döner", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      await servicePoint(client);
+      await client.query("INSERT INTO machine_serials (id, serial_number, sap_item_code, product_id, buyer_kind) VALUES ('ms1', 'ZW-2026-500', 'ZW-P1', 'p1', 'customer')");
+      const at = new Date();
+      const ok = await createServiceRequest(db, null, { ...request, categorySlug: "", productId: "" }, at, catalog);
+      if (!ok.ok) throw new Error(ok.error);
+      expect(ok.request).toMatchObject({ productId: "p1", status: "assigned", serviceDealerId: "d-konya", serviceCenter: false, assignedAt: at.toISOString() });
+      expect(ok.assigned).toEqual({ point: "d-konya", name: "Konya Servis", emails: ["konya-servis@ornek.com"] });
+      const [row] = (await client.query("SELECT count(*)::int AS n FROM service_request_events WHERE request_id = $1", [ok.request.id])).rows;
+      expect(row.n).toBe(2);
+    });
+  });
+
+  it("garanti kaydı yoksa talepteki faturayla garanti kaydı açılır (Kontrol bekliyor); kaydı olan makinede açılmaz (K-143)", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      const at = new Date();
+      const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: at.toISOString().slice(0, 10), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
+      const files = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-talep-")));
+      const first = await createServiceRequest(db, null, { ...request, warranty: invoice }, at, catalog, files);
+      if (!first.ok) throw new Error(first.error);
+      expect(first.warranty).toMatchObject({ serialNumber: "ZW-2026-500", ownerName: "Yetkili", email: "firma@ornek.com", proof: "invoice", check: "pending" });
+      const second = await createServiceRequest(db, null, { ...request, warranty: invoice }, at, catalog, files);
+      expect(second.ok && second.warranty).toBeUndefined();
+      expect((await client.query("SELECT count(*)::int AS n FROM warranties")).rows[0].n).toBe(1);
+      const bad = await createServiceRequest(db, null, { ...request, serialNumber: "ZW-2026-501", warranty: { ...invoice, sellerTaxNumber: "12" } }, at, catalog, files);
+      expect(bad.ok).toBe(false);
     });
   });
 
@@ -164,8 +213,9 @@ describe("Servis talebi", () => {
     });
   });
 
-  it("Hesabım › Servis Taleplerim: yalnızca üyenin talepleri; iç not ve atanan servis gelmez (K-117)", async () => {
+  it("Hesabım › Servis Taleplerim: yalnızca üyenin talepleri; iç not ve servis üstlenmeden servis bilgisi gelmez (K-134)", async () => {
     await withCatalog(async (db, client, catalog) => {
+      await servicePoint(client);
       await user(client, "u-servis", "servis-uye@ornek.com");
       const at = new Date();
       const member = { id: "u-servis", role: "individual" as const, email: "servis-uye@ornek.com", firstName: "Ad", lastName: "Soyad", phone: "05550000000" };
@@ -175,10 +225,10 @@ describe("Servis talebi", () => {
       await client.query("UPDATE service_requests SET admin_note = 'İç not' WHERE id = $1", [mine.request.id]);
       const list = await memberServiceRequests(db, "u-servis");
       expect(list.map((r) => r.id)).toEqual([mine.request.id]);
-      expect(list[0]).not.toHaveProperty("adminNote");
-      expect(list[0]).not.toHaveProperty("serviceDealerId");
-      expect(list[0]).not.toHaveProperty("email");
-      expect(list[0]).toMatchObject({ code: mine.request.code, status: "new", city: "Konya" });
+      for (const key of ["adminNote", "serviceDealerId", "email", "events", "service"]) expect(list[0]).not.toHaveProperty(key);
+      expect(list[0]).toMatchObject({ code: mine.request.code, status: "assigned", city: "Konya", serialNumber: "ZW-2026-500" });
+      await client.query("UPDATE service_requests SET status = 'accepted' WHERE id = $1", [mine.request.id]);
+      expect((await memberServiceRequests(db, "u-servis"))[0].service).toMatchObject({ name: "Konya Servis", phone: "0332" });
     });
   });
 });

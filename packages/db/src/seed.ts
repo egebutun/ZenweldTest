@@ -305,6 +305,12 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
       dealerId: a.kind === "authorized" ? dealerOf(a.dealerId) : null,
       contactName: a.contactName,
       email: a.email,
+      address: a.address,
+      city: a.city,
+      district: a.district,
+      phone: a.phone,
+      lat: a.lat,
+      lng: a.lng,
       status: a.status,
       createdAt: required(a.createdAt),
       updatedAt: required(a.createdAt),
@@ -587,11 +593,19 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     contactName: r.contactName,
     contactGsm: r.contactGsm,
     userId: userOf(r.userId),
-    serviceDealerId: dealerOf(r.serviceDealerId),
+    serialNumber: r.serialNumber,
+    serviceDealerId: r.serviceCenter ? null : dealerOf(r.serviceDealerId),
+    serviceCenter: Boolean(r.serviceCenter),
+    assignedAt: date(r.assignedAt),
+    origin: r.origin ?? "site",
     adminNote: r.adminNote,
     createdAt: required(r.createdAt),
     updatedAt: required(r.updatedAt),
   }));
+  // Talebin degisiklik kaydi (K-134).
+  const serviceRequestEvents = data.serviceRequests.flatMap((r) =>
+    (r.events ?? []).map((e) => ({ requestId: r.id, at: required(e.at), actor: e.actor, action: e.action, status: e.status, point: e.point, note: e.note })),
+  );
   const warranties = data.warranties.map((w) => ({
     id: w.id,
     serialNumber: w.serialNumber,
@@ -787,6 +801,7 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     entry(s.couponCustomers, couponCustomers),
     entry(s.couponRedemptions, couponRedemptions),
     entry(s.serviceRequests, serviceRequests),
+    entry(s.serviceRequestEvents, serviceRequestEvents),
     entry(s.supportMessages, supportMessages),
     entry(s.warranties, warranties),
     entry(s.reviews, reviews),

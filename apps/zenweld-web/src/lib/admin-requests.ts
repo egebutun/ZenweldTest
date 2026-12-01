@@ -1,16 +1,16 @@
 "use client";
 
 import {
+  adminActor,
   featuredReviewLimitText,
-  serviceAssignmentError,
   toggledWarrantyExpiry,
-  type Dealer,
   type DealerApplication,
   type InvoiceDecision,
   type ProductReview,
   type Quote,
   type ServiceRequest,
   type ServiceRequestStatus,
+  type ServicePoint,
   type SupportMessage,
   type WarrantyRecord,
 } from "@zenweld/data";
@@ -20,8 +20,9 @@ import {
   deleteReview,
   deleteWarranty,
   saveQuote,
+  runAdminServiceAction,
   saveReview,
-  saveServiceRequest,
+  saveServiceAdminNote,
   saveWarranty,
   setDealerApplicationStatus,
   setSupportMessageStatus,
@@ -39,6 +40,9 @@ export type { PanelAnswer };
  * 2. alan, KARARLAR K-99, K-100). Demo modunda tarayicidaki veriye yazilir
  * (basvuru ve mesaj dahil; KARARLAR K-109).
  */
+/** Demo deposunun sonucu: guncel kayit ya da hata metni. */
+const answerOf = (result: object | string): PanelAnswer => (typeof result === "string" ? { ok: false, error: result } : { ok: true });
+
 export function useRequestActions() {
   const { server, pending, call } = usePanelCall("talepler");
   const quote = (q: Quote) => recordRef("quotes", q);
@@ -56,23 +60,20 @@ export function useRequestActions() {
     deleteQuote: (q: Quote) => (server ? call("teklif-sil", quote(q)) : (deleteQuote(q.id), localAnswer())),
 
     /**
-     * Durum, yetkili servis ve ic not. "Yetkili servis atandı" icin servis
-     * secilmis olmali (KARARLAR K-117); sunucu da ayni kurali denetler.
+     * Servis kaydi (KARARLAR K-134): talebi bir servis noktasina ata
+     * ("Servise atandı"), durumu degistir ya da ic notu kaydet. Demo modunda
+     * kayit tarayiciya; actorName: kayittaki "Yönetici · Ad".
      */
-    saveServiceRequest: async (
-      r: ServiceRequest,
-      next: { status: ServiceRequestStatus; serviceDealerId?: string; adminNote: string },
-      dealers: Dealer[],
-    ): Promise<PanelAnswer> => {
-      const problem = serviceAssignmentError(next.status, next.serviceDealerId, dealers, r.serviceDealerId);
-      if (problem) return { ok: false, error: problem };
-      if (server) {
-        return call("servis", { ...service(r), ...next, serviceDealerId: next.serviceDealerId ?? null }, "service_requests");
-      }
-      return localAnswer(
-        saveServiceRequest({ ...r, status: next.status, serviceDealerId: next.serviceDealerId, adminNote: next.adminNote || undefined }),
-      );
-    },
+    assignService: (r: ServiceRequest, point: ServicePoint, actorName: string): Promise<PanelAnswer> =>
+      server
+        ? call("servis", { ...service(r), action: "assign", point: point.id }, "service_requests")
+        : Promise.resolve(answerOf(runAdminServiceAction(r.id, { type: "assign", point: point.id }, adminActor(actorName)))),
+    setServiceStatus: (r: ServiceRequest, status: ServiceRequestStatus, note: string, actorName: string): Promise<PanelAnswer> =>
+      server
+        ? call("servis", { ...service(r), action: "status", status, note }, "service_requests")
+        : Promise.resolve(answerOf(runAdminServiceAction(r.id, { type: "status", status, note }, adminActor(actorName)))),
+    saveServiceNote: (r: ServiceRequest, adminNote: string): Promise<PanelAnswer> =>
+      server ? call("servis", { ...service(r), adminNote }, "service_requests") : localAnswer(saveServiceAdminNote(r.id, adminNote)),
 
     setWarrantyExpiry: (w: WarrantyRecord, expiresAt: string) =>
       server ? call("garanti", { ...warranty(w), expiresAt }, "warranties") : (saveWarranty({ ...w, expiresAt }), localAnswer()),

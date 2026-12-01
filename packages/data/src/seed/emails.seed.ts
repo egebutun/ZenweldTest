@@ -1,7 +1,8 @@
 import { formatPrice } from "@zenweld/utils";
 import { notificationText } from "../email";
-import { serviceCandidates, serviceCreatedMail, serviceNoticeMail } from "../service";
+import { pointOf, serviceAssignedMail, serviceCreatedMail, servicePoints } from "../service";
 import { dealers } from "./dealers.seed";
+import { serviceAccounts } from "./service-accounts.seed";
 import { MESSAGE_REPLIES } from "./messages.seed";
 import type { EmailMessage, Order, Quote, ServiceRequest, SupportMessage, User, WarrantyRecord } from "../types";
 
@@ -82,38 +83,26 @@ export function createSampleEmails(
       sourcePath: "/servis-talebi",
     });
     if (i !== 1) return;
-    // Servise talep bildirimi ve servisin yaniti (talebi ustleniyor).
-    const candidate = serviceCandidates(r, dealers).find((c) => c.dealer.id === r.serviceDealerId);
-    if (candidate?.dealer.email) {
-      const notice = serviceNoticeMail(r, candidate);
+    // Servise "yeni talebiniz var" (KARARLAR K-134): servis talebi panelinden ustlenir.
+    const point = servicePoints(dealers, serviceAccounts).find((p) => p.id === pointOf(r));
+    const account = serviceAccounts.find((a) => (r.serviceCenter ? a.kind === "center" : a.dealerId === r.serviceDealerId));
+    if (point && account) {
+      const notice = serviceAssignedMail(r, point, "https://zenweld.com/teknik-servis");
       list.push({
-        at: at(r.createdAt, HOUR),
+        at: at(r.createdAt, MINUTE),
         type: "servis",
         direction: "out",
         from: ZENWELD,
-        to: [candidate.dealer.email],
+        to: [account.email],
         subject: notice.subject,
         body: notice.body,
         status: "sent",
         entityType: "service_requests",
         entityId: r.id,
-        actorName: ADMIN,
-      });
-      list.push({
-        at: at(r.createdAt, 3 * HOUR),
-        type: "servis",
-        direction: "in",
-        from: candidate.dealer.email,
-        to: [ZENWELD],
-        subject: `Re: ${notice.subject}`,
-        body: `Merhaba,\n\nTalebi üstlenebiliriz. Müşteri bilgilerini gönderirseniz yarın gün içinde arayıp randevu veririz.\n\nİyi çalışmalar,\n${candidate.dealer.name}`,
-        status: "received",
-        entityType: "service_requests",
-        entityId: r.id,
       });
     }
     const subject = `Servis talebiniz ${r.code} hakkında`;
-    const question = `Merhaba ${r.contactName},\n\n${r.code} numaralı servis talebiniz bize ulaştı. Yetkili servisimizi yönlendirebilmemiz için makinenizin seri numarasını ve mümkünse arızanın bir fotoğrafını bu e-postaya yanıt olarak gönderebilir misiniz?\n\nZenweld`;
+    const question = `Merhaba ${r.contactName},\n\n${r.code} numaralı servis talebiniz bize ulaştı. Servisimizin hazırlıklı gelebilmesi için mümkünse arızanın bir fotoğrafını bu e-postaya yanıt olarak gönderebilir misiniz?\n\nZenweld`;
     list.push({
       at: at(r.createdAt, 2 * HOUR),
       type: "servis",
@@ -134,7 +123,7 @@ export function createSampleEmails(
       from: r.email,
       to: [ZENWELD],
       subject: `Re: ${subject}`,
-      body: `Merhaba,\n\nSeri numarası ZW-2026-418203. Arızanın fotoğrafı ektedir. Makine açılıyor ama ark oluşmuyor.\n\nİyi çalışmalar,\n${r.contactName}\n\n> ${question.split("\n").join("\n> ")}`,
+      body: `Merhaba,\n\nArızanın fotoğrafı ektedir. Makine açılıyor ama ark oluşmuyor.\n\nİyi çalışmalar,\n${r.contactName}\n\n> ${question.split("\n").join("\n> ")}`,
       status: "received",
       entityType: "service_requests",
       entityId: r.id,

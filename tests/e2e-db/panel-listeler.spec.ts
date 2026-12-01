@@ -104,11 +104,12 @@ test("yorumlar ve servis talepleri: sayılar ve süzgeç veritabanından", async
   await expect(page).toHaveURL(/\/yonetim\/yorumlar$/);
   await expect(page.getByText(`${total} yorum · ${pending} onay bekliyor`)).toBeVisible();
 
-  const [service] = await sql<{ total: number; fresh: number }>(
-    "SELECT count(*)::int AS total, count(*) FILTER (WHERE status = 'new')::int AS fresh FROM service_requests",
+  const [service] = await sql<{ total: number; unassigned: number; unanswered: number }>(
+    `SELECT count(*)::int AS total, count(*) FILTER (WHERE status = 'received')::int AS unassigned,
+            count(*) FILTER (WHERE status = 'assigned' AND assigned_at < now() - interval '24 hours')::int AS unanswered FROM service_requests`,
   );
   await page.goto("/yonetim/servis-talepleri");
-  await expect(page.getByText(`${service.total} talep · ${service.fresh} yetkili servis ataması bekliyor`)).toBeVisible();
+  await expect(page.getByText(`${service.total} kayıt · ${service.unassigned} atanmamış · ${service.unanswered} yanıtsız (24 saat)`)).toBeVisible();
   expect(problems).toEqual([]);
 });
 

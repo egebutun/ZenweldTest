@@ -12,10 +12,10 @@ import { InvoiceCheckClient } from "./InvoiceCheckClient";
 export default async function AdminInvoiceCheckPage() {
   if (!usesDatabase()) return <InvoiceCheckClient />;
   if (!(await hasPanelSession())) return null;
-  const { warranties, serials } = await readInvoiceChecks(database());
+  const { warranties, serials, openSerials } = await readInvoiceChecks(database());
   return (
     <PageData data={{ ...(await panelCatalog()), warranties, machineSerials: serials }}>
-      <InvoiceCheckClient />
+      <InvoiceCheckClient openSerials={openSerials} />
     </PageData>
   );
 }

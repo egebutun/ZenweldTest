@@ -1,18 +1,15 @@
 import { and, count, desc, eq, gte, inArray, lt, ne, sql, type SQL } from "drizzle-orm";
 import {
   FEATURED_REVIEW_LIMIT,
-  SERVICE_STATUS_LIST,
+  UNANSWERED_HOURS,
   featuredReviewLimitText,
-  serviceAssignmentError,
   isValidDateKey,
   toggledWarrantyExpiry,
   type ProductReview,
   type Quote,
   type QuoteStatus,
   type ServiceRequest,
-  type ServiceRequestStatus,
   type DealerApplication,
-  type DealerBadge,
   type SupportMessage,
   type WarrantyRecord,
 } from "@zenweld/data";
@@ -82,20 +79,24 @@ export async function readQuotesForExport(db: AuditDb, filter: Omit<QuoteListFil
 }
 
 export interface ServiceListPage extends ListPage<ServiceRequest> {
-  /** Yeni (islenmemis) talepler */
-  newCount: number;
+  /** Servis noktasi atanmamis talepler ("Talep alındı"; yonetici atar) */
+  unassignedCount: number;
+  /** 24 saattir yanit verilmemis atanmis talepler (K-143) */
+  unansweredCount: number;
 }
 
-/** Servis talepleri: bir sayfa (yeniden eskiye) ve yeni talep sayisi. */
-export async function readServicePage(db: AuditDb, page: number): Promise<ServiceListPage> {
+/** Servis kayitlari: bir sayfa (yeniden eskiye), atanmamis ve yanitsiz sayilari. */
+export async function readServicePage(db: AuditDb, page: number, now = new Date()): Promise<ServiceListPage> {
   const t = s.serviceRequests;
   const total = await countRows(db, t);
   const w = pageWindow(total, page);
+  const limit = new Date(now.getTime() - UNANSWERED_HOURS * 3_600_000);
   return {
     rows: total ? await readServiceRequests(db, undefined, w) : [],
     total,
     page: w.page,
-    newCount: await countRows(db, t, eq(t.status, "new")),
+    unassignedCount: await countRows(db, t, eq(t.status, "received")),
+    unansweredCount: await countRows(db, t, and(eq(t.status, "assigned"), lt(t.assignedAt, limit))),
   };
 }
 
@@ -356,48 +357,7 @@ export async function adminDeleteQuote(db: AuditDb, actor: Actor, input: Input, 
 
 /* ------------------------------ Servis talepleri ------------------------------ */
 
-/**
- * Durum, yetkili servis ve ic not. "Yetkili servis atandı" icin servis
- * secilmis olmali; yeni secilen kayit yayindaki bir yetkili servis olmali
- * (KARARLAR K-117; packages/data › serviceAssignmentError). serviceDealerId
- * gonderilmezse servis degismez; bos gonderilirse kaldirilir.
- */
-export async function adminSaveServiceRequest(
-  db: AuditDb,
-  actor: Actor,
-  input: Input,
-  at: Date,
-): Promise<PanelResult<Saved>> {
-  const status = pick(input.status, SERVICE_STATUS_LIST as ServiceRequestStatus[]);
-  const dealerInput = input.serviceDealerId;
-  if (!status || (dealerInput !== undefined && dealerInput !== null && typeof dealerInput !== "string")) {
-    return fail(400, tr.panel.invalidRequest);
-  }
-  const id = text(input.id, 100);
-  const [found] = id ? await db.select().from(s.serviceRequests).where(eq(s.serviceRequests.id, id)).for("update") : [];
-  const row = checkRow(found, input, notFound, stale);
-  if (isFailure(row)) return row;
-  const serviceDealerId = dealerInput === undefined ? row.serviceDealerId : text(dealerInput, 100) || null;
-  const dealers =
-    serviceDealerId && serviceDealerId !== row.serviceDealerId
-      ? await db.select({ id: s.dealers.id, active: s.dealers.active, badges: s.dealers.badges }).from(s.dealers).where(eq(s.dealers.id, serviceDealerId))
-      : [];
-  const problem = serviceAssignmentError(
-    status,
-    serviceDealerId ?? undefined,
-    dealers.map((d) => ({ ...d, badges: d.badges as DealerBadge[] })),
-    row.serviceDealerId ?? undefined,
-  );
-  if (problem) return fail(400, problem);
-  return update(
-    db,
-    actor,
-    at,
-    { table: "service_requests", row, label: row.code },
-    { status, serviceDealerId, adminNote: note(input.adminNote) },
-    (values) => db.update(s.serviceRequests).set(values).where(eq(s.serviceRequests.id, row.id)),
-  );
-}
+// Servis taleplerinin panel islemleri (atama, durum, ic not; K-134): service-flow.ts › adminServiceRequestAct.
 
 /* ------------------------------ Garantiler ------------------------------ */
 

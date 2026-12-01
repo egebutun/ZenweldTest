@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { FileCheck, LayoutDashboard, LogOut, Menu, UserRound, X, type LucideIcon } from "lucide-react";
+import { ClipboardList, FileCheck, LayoutDashboard, LogOut, Menu, UserRound, X, type LucideIcon } from "lucide-react";
 import { useServiceAuth } from "@zenweld/auth";
 import { SERVICE_KIND_LABELS } from "@zenweld/data";
 import { ZenweldLogo } from "@zenweld/ui";
@@ -49,6 +49,7 @@ export function ServiceShell({ children }: { children: React.ReactNode }) {
 
   const nav: NavItem[] = [
     { href: "/teknik-servis", label: t.nav.overview, Icon: LayoutDashboard },
+    { href: "/teknik-servis/talepler", label: t.nav.requests, Icon: ClipboardList },
     // Fatura Kontrol karari merkez servisindir; yetkili servis gormez (KARARLAR K-133).
     ...(account.kind === "center" ? [{ href: "/teknik-servis/fatura-kontrol", label: t.nav.invoiceCheck, Icon: FileCheck }] : []),
     { href: "/teknik-servis/hesap", label: t.nav.account, Icon: UserRound },
@@ -84,7 +85,7 @@ export function ServiceShell({ children }: { children: React.ReactNode }) {
           <div id="servis-menu" className={`${menuOpen ? "block" : "hidden"} px-3 pb-4 lg:flex lg:flex-1 lg:flex-col lg:pb-6`}>
             <nav aria-label={t.name} className="space-y-1">
               {nav.map(({ href, label, Icon }) => {
-                const active = pathname === href;
+                const active = pathname === href || (href !== "/teknik-servis" && pathname.startsWith(`${href}/`));
                 return (
                   <Link
                     key={href}

@@ -10,10 +10,10 @@ import { SESSION, expect, test } from "./yardimci";
  * yok (CLAUDE.md, KARARLAR K-01); her form etiketi bir alana bagli.
  */
 
-const OUTSIDE_SITEMAP = ["/giris", "/kayit", "/sifremi-unuttum", "/sifre-sifirla", "/arama?q=kaynak", "/sepet"];
+const OUTSIDE_SITEMAP = ["/giris", "/kayit", "/sifremi-unuttum", "/sifre-sifirla", "/arama?q=kaynak", "/sepet", "/servis-talebi/durum"];
 /** Teknik servis paneli (KARARLAR K-131): giris sayfalari herkese acik, digerleri servis oturumuyla. */
 const SERVICE_PUBLIC = ["/teknik-servis/giris", "/teknik-servis/sifremi-unuttum", "/teknik-servis/sifre-sifirla"];
-const SERVICE = ["/teknik-servis", "/teknik-servis/hesap"];
+const SERVICE = ["/teknik-servis", "/teknik-servis/hesap", "/teknik-servis/talepler", "/teknik-servis/talepler/yeni"];
 const ACCOUNT = [
   "/hesabim",
   "/hesabim/profil",

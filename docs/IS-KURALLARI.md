@@ -578,22 +578,35 @@ sunucu: `packages/db/src/forms.ts` (`createQuote`).
 
 ## 9. Servis talebi
 
-**Kısaca:** Herkes servis talebi açabilir; bütün alanlar zorunlu, il 81
-illik listeden. Müşteriye "talebiniz alındı" e-postası gider. Panel en
-yakın yetkili servisi önerir; yönetici servisle panelden yazışır. Müşteri
-durumu Hesabım › Servis Taleplerim'de görür, servis bilgisini görmez
-(KARARLAR K-117).
-
-**Planlanan değişiklik:** Bu akış teknik servis modülüyle değişecek
-(KARARLAR K-134): talep servise kendiliğinden atanacak, servis talebi
-kendi ekranında görecek, müşteri ara durumları ve ücret onayını görecek.
-Aşaması bitene kadar aşağıdaki kurallar geçerlidir; plan:
-[TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
+**Kısaca:** Herkes servis talebi açabilir; seri numarası ve bütün alanlar
+zorunlu, il 81 illik listeden. Talep en yakın servis noktasına (yetkili
+servisler ve merkez servis) kendiliğinden atanır. Servis talebi kendi
+panelinden üstlenir ya da nedenini yazarak reddeder; müşterinin iletişim
+bilgilerini üstlenince görür. Müşteri durumu Hesabım › Servis
+Taleplerim'de ya da talep numarası ve telefonunun son 4 hanesiyle görür;
+servisin bilgisini servis üstlenince görür (KARARLAR K-134, K-143;
+teknik servis modülü 3. aşama). Ücret onayı ve iş kaydı sonraki
+aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 
 **Form**
 
 - Herkes servis talebi oluşturabilir; üyede bilgiler hesaptan gelir (il,
   hesaptaki il listede varsa seçili gelir).
+- **Seri numarası** ilk sorulur ve zorunludur; büyük harfe çevrilip
+  saklanır. Seri numarası satış kayıtlarında (K-132) yayındaki bir ürünle
+  eşleşirse model oradan gelir, makine türü ve model sorulmaz; yoksa
+  müşteri seçer.
+- Seri numarası yazılınca makinenin **garanti durumu** görünür: Garantili,
+  Garanti: fatura kontrolde, Garanti süresi dolmuş, Garanti geçersiz
+  (fatura reddedildi), Garanti kaydı yok.
+- **Garanti kaydı yoksa** müşteri "Faturamı ekle (garanti kaydı açılsın)"
+  kutusunu işaretleyebilir: posta kodu ve fatura (no, tarih, satıcı VKN,
+  dosya) istenir; Zenweld'in doğrudan sattığı makinede yalnızca posta
+  kodu. Talep kaydedilirken garanti kaydı da [Garanti](#10-garanti)
+  kurallarıyla açılır (sahibi, e-postası, telefonu, ili ve adresi
+  talepteki bilgiler; uzatma istenmez) ve Fatura Kontrol'e düşer. Garanti
+  kaydı alınamazsa (ör. fatura eksik) talep de kaydedilmez. Kutuyu
+  işaretlemeyen müşterinin işi garanti dışı yürür (K-143).
 - Talep nedeni en az bir tanedir: Kurulum, Bakım, Onarım, Kullanım/Bakım
   Eğitimi.
 - Bütün alanlar zorunludur; model, seçilen kategorideki yayındaki bir ürün
@@ -608,53 +621,136 @@ Aşaması bitene kadar aşağıdaki kurallar geçerlidir; plan:
 - Veritabanı modunda talebi sunucu kaydeder, kuralları yeniden denetler ve
   numarasını (`SRV-…`) verir. Model adı katalogdan alınır.
 
-**Durumlar:** Yetkili servis atanması bekleniyor → Yetkili servis atandı →
-Tamamlandı. Panelde istenen duruma geçilir; "Yetkili servis atandı" için
-talebe yetkili servis seçilmiş olmalıdır. Müşteri Hesabım › Servis
-Taleplerim'de aynı yazıyı görür.
+**Durumlar**
 
-**En yakın yetkili servis (öneri)**
+| Durum | Ne zaman |
+|---|---|
+| Talep alındı | Atanacak servis noktası yok (hepsi reddetti ya da hiç nokta yok); yönetici atar |
+| Servise atandı | Talep bir noktaya atandı; servis üstlenecek ya da reddedecek |
+| Servis üstlendi | Servis talebi üstlendi |
+| İnceleniyor | Servis makineyi inceliyor |
+| İşlemde | Servis işi yapıyor |
+| Tamamlandı | İş bitti |
+| İptal | Servis ya da yönetici nedenini yazarak iptal etti |
 
-- Adaylar: Bayiler'de "Yetkili Servis" türü olan, yayındaki kayıtlar.
-- Sıra: önce talebin ilçesindeki servis ("aynı ilçe"), sonra ilindeki
-  ("aynı il"), sonra müşterinin il merkezine kuş uçuşu en yakın servis
+Panelde, servis panelinde ve müşteride aynı yazı görünür. Eski kayıtlar
+3. aşamada çevrildi: "Yetkili servis atanması bekleniyor" → servisi
+seçilmişse Servise atandı, değilse Talep alındı; "Yetkili servis atandı"
+→ Servis üstlendi.
+
+**Servis noktaları ve atama**
+
+- Servis noktaları: Bayiler'de "Yetkili Servis" türü olan yayındaki
+  kayıtlar ve **merkez servis** (ilk aktif merkez servis hesabının
+  adresi ve konumu; panelde Servis Hesapları'nda girilir). Merkezin il ya
+  da konumu girilmemişse merkez sıralamanın sonunda kalır.
+- Sıra: önce talebin ilçesindeki nokta ("aynı ilçe"), sonra ilindeki
+  ("aynı il"), sonra müşterinin il merkezine kuş uçuşu en yakın nokta
   ("yaklaşık 45 km"). Aynı gruptakiler uzaklığa, sonra ada göre sıralanır.
-- İl ve ilçe büyük/küçük harf ve Türkçe harf farkı gözetmeden karşılaştırılır.
-- Uzaklık il merkezinden servisin haritadaki konumuna (enlem/boylam)
-  ölçülür; il listede yoksa uzaklık bilinmez.
-- Listenin ilki önerilen servistir; yönetici başka servis seçebilir.
-- Yeni seçilen kayıt yayındaki bir yetkili servis olmalıdır; daha önce
-  kaydedilmiş servis sonradan yayından kalksa da talepte kalır.
+  İl ve ilçe büyük/küçük harf ve Türkçe harf farkı gözetmeden
+  karşılaştırılır; il listede yoksa ya da noktanın konumu yoksa uzaklık
+  bilinmez (en sonda).
+- Talep gelince **sıradaki ilk noktaya kendiliğinden atanır** (Servise
+  atandı). Nokta yoksa Talep alındı kalır.
+- **Reddedilen talep** sırada onu reddetmemiş bir sonraki noktaya geçer;
+  reddetmemiş nokta kalmazsa Talep alındı olur.
+- **Devir:** yetkili servis üstlendiği işi nedenini yazarak merkez
+  servise devreder; talep merkezde Servise atandı olur. Merkez servis
+  kendine devredemez.
+- **Yönetici** talebi herhangi bir noktaya atayabilir (daha önce
+  reddetmiş olsa da) ve durumu değiştirebilir (nedeni kayda yazılır).
+  Servisi olmayan talep Servise atandı, Servis üstlendi, İnceleniyor ya
+  da İşlemde yapılamaz ("Önce talebi bir servis noktasına atayın.");
+  Talep alındı yapılınca atama kalkar; Servise atandı'ya geri alınan
+  talepte 24 saat yeniden başlar.
+- **24 saat:** Servise atanalı 24 saatten fazla olmuş, üstlenilmemiş ve
+  reddedilmemiş talep "yanıtsız" sayılır: panelde ve servis panelinde
+  uyarı çıkar. Talep kendiliğinden başka servise geçmez; yönetici atar
+  (K-143).
 
-**Örnek:** Örnek veride İstanbul'da yetkili servis yok; İstanbul'dan gelen
-talepte öneri Kocaeli / Gebze'deki servis, "yaklaşık 44 km".
+**Örnek:** Örnek veride İstanbul'daki merkez servis bir servis noktasıdır:
+İstanbul / Maltepe'den gelen talep "aynı il" olarak merkeze atanır
+(merkez reddederse Kocaeli / Gebze'deki servise, "yaklaşık 44 km").
+Ankara'dan gelen talep Ostim'deki servise atanır.
+
+**Servisin işlemleri** (teknik servis paneli)
+
+- Servis yalnızca **kendisine atanmış** talepte işlem yapar.
+- Servise atandı'da: **Üstlen** ya da **Reddet** (neden zorunlu).
+- Üstlendikten sonra: İnceleniyor, İşlemde, Tamamlandı; **İptal et**
+  (neden zorunlu); yetkili serviste **Merkez servise devret** (neden
+  zorunlu). Notlar en fazla 500 karakter.
+- Müşterinin iletişim bilgileri (firma, yetkili kişi, GSM, telefon,
+  e-posta, adres) yalnızca talebi **üstlenen** servise görünür; atanmış
+  ama üstlenmemiş servis ve başka servisler görmez. İç not servislere hiç
+  görünmez. Makinenin garanti kaydından servise yalnızca garanti durumu,
+  tarihleri ve fatura gider; garanti sahibinin adı, e-postası, telefonu,
+  adresi ve satıcının VKN'si gitmez.
+- Yetkili servis yalnızca kendisine atanmış talepleri listeler; merkez
+  servis bütün talepleri görür (Tümü), ama yalnızca kendisininkinde işlem
+  yapar ve müşteri bilgisini görür.
+- **Elden gelen makine:** müşteri makineyi servise getirdiyse kaydı servis
+  açar (aynı alanlar; seri numarası zorunlu). Kayıt o servisin üstlendiği
+  iş olarak başlar (Servis üstlendi; atama ve üstlenme adımı yok);
+  panelde "Serviste açıldı" yazar.
+
+**Değişiklik kaydı:** Her değişiklik talebin kaydına kim, ne zaman, ne
+yaptı, hangi nokta ve not olarak yazılır. Yazanlar: "Müşteri", "Sistem"
+(kendiliğinden atama), "Yönetici · <ad>", "<servis noktası> · <yetkili
+kişi>". Önceki satırlar değişmez. Panel ve servis paneli kaydı tam
+görür; müşteri yalnızca durum değişimlerini tarih ve durumla görür (ret
+ve yeniden atama tek "Servise atandı" satırıdır; servisin adı ve notlar
+yok).
+
+**Müşterinin gördüğü** (Hesabım › Servis Taleplerim ve durum sorgusu)
+
+- Talep no, durum, makine, seri numarası, neden, konum, şikayet, durum
+  geçmişi.
+- **Servisiniz:** servisin adı, adresi ve telefonu yalnızca servis
+  üstlendikten sonra (Servis üstlendi, İnceleniyor, İşlemde, Tamamlandı).
+- İç not, atama ayrıntısı ve servislerin notları görünmez.
+- **Durum sorgusu** (`/servis-talebi/durum`; üye olmayan için): talep
+  numarası (büyük/küçük harf ve boşluk önemsiz) ve talepteki telefonlardan
+  birinin (Telefon ya da Yetkili Kişi GSM) son 4 hanesi. Eşleşmezse tek
+  mesaj: "Talep numarası ve telefon eşleşmedi." Veritabanı modunda aynı
+  adresten 15 dakikada 10 yanlış denemeden sonra sorgu 15 dakika kapanır
+  ("Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.").
+
+**Fatura Kontrol sırası:** Açık (tamamlanmamış, iptal edilmemiş) servis
+talebi olan makinenin bekleyen fatura kontrolü listede **en üstte** durur
+ve "Servis talebi var" yazar (K-143).
 
 **E-postalar** (talebin yazışmalarında; KARARLAR K-116)
 
 - **Müşteriye, talep gelince:** "Servis talebiniz alındı — `<talep no>`";
   "Talebiniz başarıyla oluşturulmuştur. En yakın yetkili servisimiz
   sizinle iletişime geçecektir." Talep no, makine, talep konusu, şikayet,
-  ilçe/il. Servis bilgisi yoktur. Demo modunda gönderilmez, "Gönderilmedi"
-  olarak yazılır.
-- **Servise talep bildirimi** (panelde hazır metin): talep no, talep
-  konusu, makine, şikayet, ilçe/il ve servise uzaklık. Müşterinin adı,
-  telefonu, e-postası ve adresi yoktur. Alıcı: servisin Bayiler'deki
-  e-posta adresi.
-- **Servise müşteri bilgileri** (panelde hazır metin): talebin kayıtlı
-  durumu "Yetkili servis atandı" ya da "Tamamlandı" olunca açılır; firma /
-  ad soyad, yetkili kişi, GSM, telefon, e-posta, adres, makine ve şikayet.
-- Hazır metinler e-posta kutusunda açılır; gönderilmeden değiştirilebilir.
-  Konuda talep numarası olduğu için servisin yanıtı talebin yazışmalarına
-  girer.
-- Servisin e-posta adresi yoksa hazır metin düğmesi kapalıdır.
+  ilçe/il ve durumun nasıl sorgulanacağı. Servis bilgisi yoktur. Demo
+  modunda gönderilmez, "Gönderilmedi" olarak yazılır.
+- **Servise "yeni talebiniz var"** (veritabanı modu): talep bir noktaya
+  her atandığında (kendiliğinden, ret sonrası, devir, yönetici ataması)
+  noktanın aktif servis hesaplarının e-posta adreslerine. Konu "Yeni
+  servis talebi — `<talep no>` — `<ilçe>` / `<il>`"; talep no, talep
+  konusu, makine, şikayet, ilçe/il ve teknik servis panelindeki talebin
+  bağlantısı. Müşterinin adı, telefonu, e-postası ve adresi yoktur. Demo
+  modunda gönderilmez ve kaydedilmez.
+- Paneldeki eski iki hazır e-posta ("Servise talep bildirimi", "Servise
+  müşteri bilgileri") kaldırıldı (K-134). Yönetici müşteriye talebin
+  yazışmalarından elle e-posta yazabilir.
+- Durum değişince müşteriye e-posta gitmez (5. aşamada).
 
-Kod: `packages/data/src/service.ts` (il listesi, `serviceCandidates`,
-`serviceAssignmentError`, e-posta metinleri),
-`apps/zenweld-web/src/app/(site)/servis-talebi/page.tsx`,
+Kod: `packages/data/src/service.ts` (il listesi, servis noktaları,
+`serviceCandidates`, e-posta metinleri, müşterinin gördüğü),
+`packages/data/src/service-flow.ts` (atama, servisin ve yöneticinin
+işlemleri, servisin gördüğü, garanti durumu, durum sorgusu),
+`apps/zenweld-web/src/app/(site)/servis-talebi/`,
+`apps/zenweld-web/src/components/service/ServiceDesk.tsx`,
 `packages/store/src/repo/service.ts`; sunucu: `packages/db/src/forms.ts`
-(`createServiceRequest`, `memberServiceRequests`),
-`packages/db/src/admin-requests.ts` (`adminSaveServiceRequest`). Testler:
-`tests/unit/servis-talebi.test.ts`.
+(`createServiceRequest`, `createServiceWalkIn`),
+`packages/db/src/service-flow.ts` (`serviceRequestAct`,
+`adminServiceRequestAct`, `readServicePanel`, `findServiceRequestStatus`).
+Testler: `tests/unit/servis-talebi.test.ts`, `tests/db/servis-akisi.test.ts`,
+`tests/e2e/servis-talebi.spec.ts`, `tests/e2e-db/servis-talebi.spec.ts`.
 
 ---
 
@@ -1157,7 +1253,8 @@ hesap 15 dakika kilitlenir. Site oturumu 30 gün, panel oturumu 8 saat.
   ve yorum için üyelik gerekmez.
 - **Hesabım'a giden bilgi:** Panelde yazılan iç bilgiler üyeye gitmez:
   teklifin iç notu ve atanan temsilcisi, siparişin ve iade talebinin iç
-  notu, servis talebinin iç notu ve atanan servisi (K-117), mesajın iç notu
+  notu, servis talebinin iç notu, atama ayrıntısı ve servislerin notları
+  (servis noktası yalnızca servis üstlendikten sonra; K-134), mesajın iç notu
   (K-130). Veritabanı modunda sunucu bunları yanıta hiç koymaz; demo
   modunda Hesabım sayfaları da aynı şekli okur. Sipariş geçmişindeki durum
   notları (ör. "Ödeme süresi doldu") üyeye görünür.
@@ -1361,7 +1458,7 @@ kaydedilmez; adları görünür, dosyalar posta kutusunda kalır.
 |---|---|---|---|
 | İletişim | "İletişim formu — <konu ya da ad>" | Ad Soyad, E-posta, Telefon, Konu; Mesaj | Mesajlar (demo modunda tarayıcıda; veritabanı modunda `support_messages`) |
 | Teklif Al | "Yeni teklif talebi — <no> — <firma ya da yetkili>" | Teklif no, Firma, Yetkili, E-posta, Telefon, Vergi no, Şehir, Ürünler ("adet × ad (seçenek) · kod"), Ödeme tercihi; Not | Teklifler |
-| Servis Talebi | "Yeni servis talebi — <no> — <makine>" | Talep no, Makine, Talep konusu, Firma / Ad Soyad, Yetkili, E-posta, Telefon, Yetkili GSM, Adres, İlçe, Şehir; Şikayet / açıklama | Servis Talepleri |
+| Servis Talebi | "Yeni servis talebi — <no> — <makine>" | Talep no, Makine, Seri no, Talep konusu, Firma / Ad Soyad, Yetkili, E-posta, Telefon, Yetkili GSM, Adres, İlçe, Şehir; Şikayet / açıklama | Servis Kayıtları |
 | Garanti Kaydı | "Yeni garanti kaydı — <model> (<seri no>)" | Model, Seri no, Ad Soyad, E-posta, Telefon, Şehir, Posta kodu, Adres, Satıcı VKN, Dayanak (doğrudan satış ya da müşterinin faturası), Fatura (no ve tarih), Garanti (başlangıç – bitiş), 12 ay uzatma. Fatura dosyası eklenmez, panelde açılır | Garantiler |
 | Ürün yorumu | "Yeni ürün yorumu — <ürün>" | Ürün, Yazan, Puan, Başlık, Fotoğraf / video; Yorum | Yorumlar (onay bekler) |
 | Üye Ol | "Yeni üye — <ad> (<tür>)" | Ad Soyad, E-posta, Telefon, Şehir, Üyelik, Firma, Bülten izni | Üyeler |
@@ -2158,7 +2255,10 @@ saattir (KARARLAR K-131). Modülün bütünü:
   - Yetkili servis hesabı Bayiler'de türü "Yetkili Servis" olan bir kayda
     bağlanır. Bir servisin birden çok hesabı olabilir.
   - Merkez servis hesabı bayiye bağlanmaz; servis noktasının adı "Zenweld
-    Merkez Servis"tir.
+    Merkez Servis"tir. Merkez servisin adresi, ili, ilçesi, telefonu ve
+    konumu (enlem ve boylam birlikte) hesabında girilir; ilk aktif merkez
+    servis hesabınınki servis noktası olarak kullanılır
+    ([9](#9-servis-talebi); KARARLAR K-143).
 - **Kullanıcı adı:** 3–32 karakter; küçük harf (a–z), rakam, nokta, tire,
   alt çizgi; harf ya da rakamla başlar. Kırpılıp küçük harfe çevrilerek
   saklanır ve karşılaştırılır; benzersizdir.

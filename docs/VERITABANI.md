@@ -1027,9 +1027,10 @@ Teknik servis modülü bu bölüme aşama aşama tablo ve kolon ekler (KARARLAR
 K-131–K-135; plan: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Bugün olanlar:
 [servis hesapları, teknisyenler ve servis oturumları](#teknik-servis-hesapları-service_accounts-service_technicians-service_sessions-service_password_reset_tokens-yeni)
 ve [seri numaraları](#machine_serials--satılmış-makinelerin-seri-numaraları-yeni),
-garanti kaydında dayanak, fatura ve Fatura Kontrol kararı (`warranties`).
-Sıradakiler: servis talebinde seri numarası ve yeni durumlar; yedek
-parça listesi ve parçanın kullanıldığı modeller, patlatılmış şemalar ve
+garanti kaydında dayanak, fatura ve Fatura Kontrol kararı (`warranties`),
+servis talebinde seri numarası, servis noktası, yeni durumlar ve
+değişiklik kaydı (`service_requests`, `service_request_events`; 3. aşama).
+Sıradakiler: yedek parça listesi ve parçanın kullanıldığı modeller, patlatılmış şemalar ve
 şemadaki parçalar; iş kaydı ve parça değişim kaydı (değişim nedeni sabit
 listeden; K-140, K-141). Tabloları, kodu yazıldığı adımda bu belgeye
 eklenir.
@@ -1040,7 +1041,7 @@ eklenir.
 |---|---|---|---|
 | `id` | text | anahtar | |
 | `code` | text | zorunlu; benzersiz | `SRV-<yıl>-<4 hane>` |
-| `status` | text | zorunlu; `new` (Yetkili servis atanması bekleniyor), `assigned` (Yetkili servis atandı), `done` (Tamamlandı) | Müşteri de Hesabım › Servis Taleplerim'de aynı yazıyı görür (K-117). Eski `in_progress` (İşlemde) kayıtları `0016` betiğiyle `assigned` oldu |
+| `status` | text | zorunlu; varsayılan `received`; `received` (Talep alındı), `assigned` (Servise atandı), `accepted` (Servis üstlendi), `inspecting` (İnceleniyor), `in-progress` (İşlemde), `done` (Tamamlandı), `cancelled` (İptal) | K-134. Eski durumlar `0028` betiğiyle çevrildi: servisi seçilmiş `new` → `assigned`, seçilmemiş `new` → `received`, `assigned` (Yetkili servis atandı) → `accepted`. Daha eski `in_progress` kayıtları `0016` betiğiyle `assigned` olmuştu |
 | `category_id` | text | → `categories` (boşalır) | Makine türü; tarayıcıdaki veride `categorySlug` |
 | `product_id` | text | → `products` (boşalır) | Model |
 | `product_name` | text | zorunlu | Kopya |
@@ -1048,11 +1049,36 @@ eklenir.
 | `complaint` | text | zorunlu | Müşteri şikayeti |
 | `company_name`, `address`, `city`, `district`, `email`, `phone`, `contact_name`, `contact_gsm` | text | zorunlu | `contact_name`, `contact_gsm`: yetkili kişi. `city`: 81 ilden biri, listedeki yazımıyla (K-117; eski kayıtlarda serbest yazı olabilir) |
 | `user_id` | text | → `users` (boşalır); dizinli | Üye giriş yapmışsa; Hesabım › Servis Taleplerim bununla okunur |
-| `service_dealer_id` | text | → `dealers` (boşalır) | Talebin yetkili servisi (K-117). `new` iken yöneticinin sorduğu servis, `assigned`/`done`'da talebi üstlenen servis. `assigned` için dolu olmalı; yeni seçilen kayıt yayındaki bir yetkili servis olmalı (sunucu denetler). Müşteriye gösterilmez |
+| `serial_number` | text | dizinli (büyük harfe çevrilerek) (yeni) | Makinenin seri numarası, büyük harfle. 3. aşamadan beri zorunlu (sunucu denetler); eski taleplerde boş |
+| `service_dealer_id` | text | → `dealers` (boşalır); dizinli | Talebin servis noktası yetkili servisse bayi (K-134). Müşteriye yalnızca servis üstlendikten sonra gösterilir |
+| `service_center` | boolean | zorunlu; varsayılan `false` (yeni) | Talep merkez servisteyse `true`. Tablo kuralı `service_requests_point`: ikisi birden dolu olamaz (talep ya yetkili serviste ya merkezde); ikisi de boşsa servis noktası yok (`received`) |
+| `assigned_at` | timestamptz | (yeni) | Talebin şu anki noktaya atandığı an; 24 saattir yanıtsız uyarısı buna bakar (K-143) |
+| `origin` | text | zorunlu; varsayılan `site`; `site`, `service` (yeni) | Talebi açan: sitedeki form ya da servis (elden gelen makine) |
 | `admin_note` | text | | İç not; müşteriye gösterilmez |
 | `created_at`, `updated_at` | timestamptz | zorunlu | |
 
 Silme: panelde silinmez.
+
+### `service_request_events` — servis talebinin değişiklik kaydı (yeni)
+
+Talebin her değişikliği bir satırdır; satırlar değişmez, yalnızca eklenir
+(K-134). Panel ve servis paneli kaydı tam görür; müşteri yalnızca durum
+değişimlerini görür.
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | bigint | anahtar; kendiliğinden artar | |
+| `request_id` | text | zorunlu; → `service_requests` (talep silinince silinir) | Dizin: (`request_id`, `at`, `id`) |
+| `at` | timestamptz | zorunlu | |
+| `actor` | text | zorunlu | "Müşteri", "Sistem" (kendiliğinden atama), "Yönetici · <ad>", "<servis noktası> · <yetkili kişi>" |
+| `action` | text | zorunlu; `created`, `assigned`, `accepted`, `rejected`, `status`, `transferred`, `cancelled` | Kayıt açıldı, atandı, üstlendi, reddetti, durum değişti, merkez servise devretti, iptal etti |
+| `status` | text | zorunlu; talebin durumlarından biri | Değişiklikten sonraki durum |
+| `point` | text | | İlgili servis noktası: bayinin kimliği ya da `merkez` |
+| `note` | text | | Ret, iptal, devir ya da yöneticinin durum nedeni (en çok 500 karakter); müşteriye gösterilmez |
+
+Tarayıcıdaki veride (demo) aynı satırlar talebin `events` alanında durur.
+`0028` betiği eski her talebe bir `created` satırı ve `received` olmayan
+talebe bir `status` satırı ("Sistem") ekledi.
 
 ### `warranties` — garanti kayıtları
 
@@ -1115,6 +1141,8 @@ Teknik servis panelinin (`/teknik-servis`) hesapları. Site üyeliğinden
 | `contact_name` | text | zorunlu | Hesabı kullanan kişi |
 | `email` | text | zorunlu | Şifre sıfırlama bağlantısı bu adrese gider; girişte sorulmaz. Benzersiz değildir (bir üyenin e-postasıyla aynı olabilir) |
 | `status` | text | zorunlu; `active`, `suspended` (Askıda) | Askıdaki hesap giremez, açık oturumu geçersiz olur |
+| `address`, `city`, `district`, `phone` | text | (yeni) | Yalnızca merkez servis hesabında: merkez servisin adresi (servis noktası; K-143). Müşteri servis üstlenince görür |
+| `lat`, `lng` | numeric(9,6) | (yeni) | Merkez servisin konumu (en yakın servis sıralaması). İkisi birlikte girilir (sunucu denetler). `0028` betiği merkez hesaplarına İstanbul / Başakşehir (İkitelli O.S.B.) yazdı |
 | `created_at`, `updated_at` | timestamptz | zorunlu | |
 | `last_login_at`, `password_changed_at` | timestamptz | | |
 | `failed_login_count`, `failed_login_since`, `login_locked_until` | integer, timestamptz | | Yanlış şifre sayacı ve kilit (üyelikteki kural, K-94) |
@@ -1727,13 +1755,13 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Teklif | `quotes`, `quote_items` | 2 |
 | Sipariş, kargo ve iade | `orders`, `order_items`, `order_status_history`, `payment_transactions`, `shipments`, `return_requests`, `return_request_items` | 7 |
 | Kuponlar | `coupons`, `coupon_targets`, `coupon_customers`, `coupon_redemptions` | 4 |
-| Servis, garanti, yorum | `service_requests`, `warranties`, `reviews` | 3 |
+| Servis, garanti, yorum | `service_requests`, `service_request_events`, `warranties`, `reviews` | 4 |
 | Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens`, `machine_serials` | 5 |
 | İçerik | `blog_posts`, `news`, `events`, `faqs`, `videos`, `sales_reps`, `legal_pages`, `about_page`, `page_seo`, `document_pages`, `documents` | 11 |
 | Ayarlar, ödeme ve kargo | `settings`, `payment_pos`, `bank_accounts`, `carriers` | 4 |
 | Formlar | `dealer_applications`, `support_messages` | 2 |
 | Sistem | `email_settings`, `email_log`, `mailbox_state`, `record_counters`, `audit_log` | 5 |
-| **Toplam** | | **71** |
+| **Toplam** | | **72** |
 
 ---
 
@@ -1794,6 +1822,9 @@ yazar.
 | Kişiye özel kupon | Üye (e-postayla) | `customerEmails[]` | Kimlikle değil e-postayla eşleşir; kişi henüz üye olmayabilir |
 | Kupon kullanımı | Kupon, sipariş, üye | `couponId`, `orderId`, `userId` | Siparişte en fazla bir |
 | Servis talebi | Kategori, ürün, üye (isteğe bağlı) | `categorySlug`, `productId`, `userId` | Tabloda kategori kimliğiyle |
+| Servis talebi | Servis noktası: bayi ya da merkez (isteğe bağlı) | `serviceDealerId`, `serviceCenter` | İkisi birden olmaz; merkez servisin yeri ilk aktif merkez servis hesabından okunur |
+| Servis talebi | Seri numarası, garanti kaydı | `serialNumber` | Kimlikle değil seri numarasıyla (büyük harf) eşleşir |
+| Değişiklik kaydı satırı | Servis talebi | `events[]` | Tabloda `service_request_events.request_id` |
 | Garanti kaydı | Kategori, ürün | `categorySlug`, `productId` | Tabloda kategori kimliğiyle. Üyeye e-postayla eşleşir (kimlikle değil) |
 | Teknik servis hesabı | Bayi (yetkili servis hesabında) | `dealerId` | Merkez servis hesabında yok. Üyelerle bağı yoktur |
 | Teknisyen | Bayi (yetkili serviste) | `dealerId` | Boşsa merkez servisin teknisyeni; hesaba değil servis noktasına bağlı |
@@ -1892,7 +1923,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 104).
+- `packages/data/src/index.ts`'tedir (bugün 105).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
@@ -1911,17 +1942,17 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Ürün | 40 | Hepsi Ekipmanlar'da (sahibinin listeleri; fiyat temsili, Force serisi dışında içerik örnek, KARARLAR K-73, K-75). Güvenlik, Aksesuarlar ve Dolgu Metalleri'ndeki 48 örnek ürün sahibinin isteğiyle silindi; bu bölümlerin kategorileri boş (KARARLAR K-78). 17'si seçenekli (makineler). Ekipmanların 25'inde sahibinin fotoğrafı var, Force serisinin 5'inde geçici ortak fotoğraf, 10'unda kategori çizimi; soğutmalı makinede her kombinasyon kendi soğutma halinin fotoğrafını gösterir (K-77) |
 | Grup / kategori | 12 / 50 | Aksesuarlar'daki Lazer Aksesuarları grubunun 5 kategorisinde henüz ürün yok (KARARLAR K-05 eki). Ekipmanların 8 alt kategorisinde filtre var (KARARLAR K-76); ürünlere yalnızca Model Serisi eşli |
 | Seçenek tanımı | 4 | Soğutma, Torç Uzunluğu, Ara Paket Uzunluğu (temsili), Tepe Güç |
-| Bayi / online satıcı | 29 / 9 | 9 bayi yetkili servis; servislerin e-postası `servis@<bayi>.example.com` (K-117). Bayilerin VKN'si temsili (`3900000001`–`3900000029`) |
+| Bayi / online satıcı | 29 / 9 | 9 bayi yetkili servis; servislerin e-postası `servis@<bayi>.example.com` (bugün kullanılmıyor; K-60). Bayilerin VKN'si temsili (`3900000001`–`3900000029`) |
 | Stok satırı (bayi / satıcı) | ~2.750 / ~415 | Veri ilk kurulduğunda o günün tarihiyle üretilir |
 | Zenweld depo stoğu (SAP kalemi) | 50 | 3'ü stoksuz ([4](#warehouse_stock-ve-sap_sync_runs--zenweld-depo-stoğu-sap-yeni)) |
 | Üye | 69 | 1 yönetici, 46 bireysel, 22 kurumsal |
-| Teknik servis hesabı / teknisyen | 3 / 7 | 1 merkez servis, 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi); teknisyenler: merkez 3, diğerleri 2'şer. `db:seed` yükler, `db:yukle` yüklemez (K-131) |
+| Teknik servis hesabı / teknisyen | 3 / 7 | 1 merkez servis (İstanbul / Başakşehir, İkitelli O.S.B.; konumuyla, K-143), 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi); teknisyenler: merkez 3, diğerleri 2'şer. `db:seed` yükler, `db:yukle` yüklemez (K-131) |
 | Seri numarası | 65 | SAP'tan okunmuş gibi: 54'ü örnek garanti kayıtlarının makineleri (çıkış, kayıttan 5–45 gün önce), 10'u henüz garanti kaydı yapılmamış makine, 1'i ürünü sitede olmayan kalem (eşleşmeyen). Alıcı: 53 bayi (biri Bayiler'de kayıtlı olmayan), 12 son kullanıcı (biri fiziki satış). `db:seed` yükler, `db:yukle` yüklemez (K-132) |
 | Sipariş / teklif | 133 / 48 | |
-| Servis talebi / garanti | 34 / 54 | Servis talebi durumları: 3 atanması bekleniyor, 7 atandı, 24 tamamlandı; atanan ve tamamlananın yetkili servisi en yakın servis. Demo bireysel üyenin her durumdan birer talebi var (Hesabım › Servis Taleplerim; K-117) |
+| Servis talebi / garanti | 34 / 54 | Servis talebi durumları: 3 servise atandı, 2 servis üstlendi, 1 inceleniyor, 4 işlemde, 24 tamamlandı. Her talep en yakın servis noktasında (13'ü merkez servis); birinde merkez servis reddetmiş, talep sıradaki servise geçmiş. Her talebin değişiklik kaydı ve seri numarası var (23'ü örnek garanti kayıtlarının makineleri, 11'i `ZW-<yıl>-7000xx`). Demo bireysel üyenin servise atandı, servis üstlendi, inceleniyor, işlemde ve tamamlandı birer talebi var (Hesabım › Servis Taleplerim; K-134) |
 | İade talebi | 0 | Hesabım'dan açılır |
 | Mesaj | 6 | İletişim formu 3, ürün sorusu 3; durum: 2 yeni, 1 okundu, 3 yanıtlandı. İkisi demo bireysel üyenin (biri yanıtlanmış), biri demo kurumsal üyenin (yanıtlanmış), üçü ziyaretçinin (Hesabım › Mesajlarım; K-130). `db:seed` yükler, `db:yukle` yüklemez |
-| Yazışma | 41 | Örnek kayıtlara bağlı: servis (14 giden: bildirim, müşteriye "talebiniz alındı", servise talep bildirimi, müşteriye soru; 2 gelen: servisin ve müşterinin yanıtı), teklif (5 giden, 1 gelen), mesaj 9 (her mesajın Zenweld'e bildirimi ve yanıtlanan üç mesajın panelden yazılan yanıtı), sipariş 4, üyelik 3, garanti 2, şifre sıfırlama 1. `db:seed` yükler, `db:yukle` yüklemez (K-116, K-117, K-130) |
+| Yazışma | 40 | Örnek kayıtlara bağlı: servis (14 giden: bildirim, müşteriye "talebiniz alındı", servise "yeni talebiniz var", müşteriye soru; 1 gelen: müşterinin yanıtı), teklif (5 giden, 1 gelen), mesaj 9 (her mesajın Zenweld'e bildirimi ve yanıtlanan üç mesajın panelden yazılan yanıtı), sipariş 4, üyelik 3, garanti 2, şifre sıfırlama 1. `db:seed` yükler, `db:yukle` yüklemez (K-116, K-117, K-130) |
 | Kupon / kupon kullanımı | 4 / 0 | HOSGELDIN5 (%5, bütün ürünler, kişi başı 1), LAZER25000 (25.000 ₺, Lazer Kaynak Makineleri, en az 500.000 ₺, 20 kullanım, 60 gün), YAZ10 (%10, süresi dolmuş), OZEL15 (%15, kişiye özel: bir örnek kurumsal üyenin ve henüz üye olmayan bir kişinin e-postası, kişi başı 1, 30 gün); tarihler kurulum anına göre |
 | Yorum | 11 | 10'u onaylı, 1'i onay bekliyor; hepsi ekipmanlarda |
 | Video | 5 | Sahibinin YouTube Shorts videoları; hepsi Y300 QCW'ye bağlı, anasayfada; ürün sayfasında değil (K-125) |

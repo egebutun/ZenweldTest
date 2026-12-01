@@ -8,7 +8,7 @@ import { SESSION, expect, test } from "./yardimci";
  * Iletisim formu, urun destek sorusu ve bayilik basvurusu demo modunda
  * e-postayla birlikte tarayiciya da kaydedilir; panelde Mesajlar ve Bayilik
  * Basvurulari ekranlarinda ayni tarayicida gorunur, durum ve not kaydedilir.
- * Servis talebi de tarayiciya kaydedilir ve Servis Talepleri listesinin
+ * Servis talebi de tarayiciya kaydedilir ve Servis Kayitlari listesinin
  * en ustunde gorunur. (Veritabani modundaki hali:
  * tests/e2e-db/formlar.spec.ts ve panel-talepler.spec.ts.)
  */
@@ -79,12 +79,13 @@ test("formlar tarayıcıya kaydedilir; panelde görünür, durum ve not kaydedil
   await expect(page.locator("tr", { hasText: `Demo Hırdavat ${stamp}` })).toContainText("İnceleniyor");
 });
 
-test("servis talebi: gönderilen talep panelde Servis Talepleri listesinin en üstünde", async ({ page }) => {
+test("servis talebi: gönderilen talep panelde Servis Kayıtları listesinin en üstünde", async ({ page }) => {
   // Ornek talepler Turkiye saatiyle (+03:00), yeni talep UTC (Z) yazilir; liste
   // saate gore siralanir (ayni gunun ornek taleplerinin altina dusmez).
   await page.goto("/servis-talebi");
   const form = page.locator("main form");
   const input = (label: string) => form.getByLabel(new RegExp(`^${label}\\s*\\*?$`));
+  await input(tr.service.serial).fill(`ZW-FORM-${stamp}`);
   await input(tr.service.machine).selectOption({ index: 1 });
   await input(tr.service.model).selectOption({ index: 1 });
   await form.getByLabel(tr.service.reasons.onarim).check();

@@ -59,7 +59,7 @@ export async function runPanelAction(
   request: NextRequest,
   actions: Record<string, PanelAction>,
   name: string,
-  afterSuccess?: (name: string) => void,
+  afterSuccess?: (name: string, result: { ok: true } & Record<string, unknown>) => void,
 ) {
   if (!usesDatabase() || !Object.hasOwn(actions, name)) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
@@ -71,6 +71,6 @@ export async function runPanelAction(
   }
   const result = await database().transaction((tx) => actions[name](tx, actor, body as Record<string, unknown>, new Date()));
   if (!result.ok) return json({ ok: false, error: result.error }, result.status);
-  afterSuccess?.(name);
+  afterSuccess?.(name, result as { ok: true } & Record<string, unknown>);
   return json(result);
 }

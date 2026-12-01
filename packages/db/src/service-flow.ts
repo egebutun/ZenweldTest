@@ -1,0 +1,255 @@
+import { and, eq, inArray, sql } from "drizzle-orm";
+import {
+  CENTER_POINT,
+  adminActor,
+  adminServiceActionError,
+  applyAdminServiceAction,
+  applyServiceAction,
+  matchesStatusQuery,
+  memberServiceRequest,
+  pointOf,
+  serviceActionError,
+  serviceActor,
+  servicePoints,
+  serviceView,
+  serviceWarrantyView,
+  type AdminServiceAction,
+  type MemberServiceRequest,
+  type ServiceAction,
+  type ServicePoint,
+  type ServiceRequest,
+  type ServiceRequestEvent,
+  type ServiceSessionAccount,
+  type WarrantyRecord,
+} from "@zenweld/data";
+import { tr } from "@zenweld/i18n";
+import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
+import { checkRow, fail, isFailure, saved, text, type PanelResult } from "./panel";
+import { readDealers, readServiceRequests, readWarranties, serviceAccountRecord } from "./read";
+import * as s from "./schema";
+
+/**
+ * SERVIS TALEBININ AKISI SUNUCUDA (veritabani modu; 3. asama; KARARLAR
+ * K-134, K-143; kurallar packages/data › service-flow.ts)
+ *
+ * - Servis noktalari: yayindaki yetkili servisler ve merkez servis.
+ * - Servisin islemi (teknik servis paneli) ve yoneticinin islemi (panel)
+ *   kaydi kilitler, ortak kurali uygular, talebi ve degisiklik kaydini
+ *   (service_request_events) yazar, islem kaydina (audit_log) duser.
+ * - Talep baska bir noktaya atandiysa o noktanin e-posta adresleri doner
+ *   (cagiran "yeni talebiniz var" e-postasini gonderir).
+ * - Servise musterinin iletisim bilgileri yalnizca talebi ustlendiyse gider.
+ */
+
+type Request = ServiceRequest;
+
+/** Servis noktalari (atama ve en yakin servis siralamasi). */
+export async function readServicePoints(db: AuditDb): Promise<ServicePoint[]> {
+  const [dealers, accounts] = [await readDealers(db), await db.select().from(s.serviceAccounts)];
+  return servicePoints(dealers, accounts.map(serviceAccountRecord));
+}
+
+/** Noktanin aktif servis hesaplarinin e-postalari (yeni talep bildirimi). */
+export async function pointEmails(db: AuditDb, point: string): Promise<string[]> {
+  const t = s.serviceAccounts;
+  const rows = await db
+    .select({ email: t.email })
+    .from(t)
+    .where(and(eq(t.status, "active"), point === CENTER_POINT ? eq(t.kind, "center") : eq(t.dealerId, point)));
+  return [...new Set(rows.map((r) => r.email))];
+}
+
+/** Talebin yeni halini ve yeni olaylarini yazar (onceki olaylar degismez). */
+export async function writeServiceRequest(db: AuditDb, before: Pick<Request, "events">, next: Request, at: Date): Promise<void> {
+  await db
+    .update(s.serviceRequests)
+    .set({
+      status: next.status,
+      serviceDealerId: next.serviceCenter ? null : (next.serviceDealerId ?? null),
+      serviceCenter: Boolean(next.serviceCenter),
+      assignedAt: next.assignedAt ? new Date(next.assignedAt) : null,
+      updatedAt: at,
+    })
+    .where(eq(s.serviceRequests.id, next.id));
+  await insertEvents(db, next.id, (next.events ?? []).slice((before.events ?? []).length));
+}
+
+export async function insertEvents(db: AuditDb, requestId: string, events: ServiceRequestEvent[]): Promise<void> {
+  if (!events.length) return;
+  await db.insert(s.serviceRequestEvents).values(
+    events.map((e) => ({ requestId, at: new Date(e.at), actor: e.actor, action: e.action, status: e.status, point: e.point ?? null, note: e.note ?? null })),
+  );
+}
+
+async function lockRequest(db: AuditDb, id: string): Promise<Request | undefined> {
+  const [row] = id ? await db.select({ id: s.serviceRequests.id }).from(s.serviceRequests).where(eq(s.serviceRequests.id, id)).for("update") : [];
+  if (!row) return undefined;
+  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
+  return request;
+}
+
+/** Talebin atandigi nokta: "yeni talebiniz var" e-postasi icin adi ve hesaplarinin adresleri. */
+export interface AssignedPoint {
+  point: string;
+  name: string;
+  emails: string[];
+}
+
+/** Talep su anda atanmis noktaya bildirim (atama degistiyse; before yoksa yeni talep). */
+export async function assignedPoint(db: AuditDb, next: Request, points: ServicePoint[], before?: Request): Promise<AssignedPoint | undefined> {
+  const point = pointOf(next);
+  const changed = next.status === "assigned" && (!before || before.status !== "assigned" || pointOf(before) !== point);
+  if (!changed || !point) return undefined;
+  return { point, name: points.find((p) => p.id === point)?.name ?? point, emails: await pointEmails(db, point) };
+}
+
+export type ServiceActResult = PanelResult<{ request: Request; assigned?: AssignedPoint; updatedAt?: string }>;
+
+/* ------------------------------ Servisin islemi ------------------------------ */
+
+/** Hesabin servis noktasi: yetkili serviste bayi, merkez serviste "merkez". */
+export const accountPoint = (account: Pick<ServiceSessionAccount, "kind" | "dealerId">): string | undefined =>
+  account.kind === "center" ? CENTER_POINT : account.dealerId;
+
+function parseServiceAction(input: Record<string, unknown>): ServiceAction | null {
+  const note = text(input.note, 600);
+  switch (input.action) {
+    case "accept":
+      return { type: "accept" };
+    case "reject":
+      return { type: "reject", note };
+    case "cancel":
+      return { type: "cancel", note };
+    case "transfer":
+      return { type: "transfer", note };
+    case "status":
+      return input.status === "inspecting" || input.status === "in-progress" || input.status === "done" ? { type: "status", status: input.status } : null;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Teknik servis panelinden islem: {id, action: accept | reject | status |
+ * cancel | transfer, status?, note?}. Servis yalnizca kendisine atanmis
+ * talepte islem yapar.
+ */
+export async function serviceRequestAct(
+  db: AuditDb,
+  account: ServiceSessionAccount,
+  input: Record<string, unknown>,
+  at: Date,
+  ip?: string,
+): Promise<ServiceActResult> {
+  const action = parseServiceAction(input);
+  if (!action) return fail(400, tr.panel.invalidRequest);
+  const point = accountPoint(account);
+  const current = await lockRequest(db, text(input.id, 100));
+  if (!current || !point) return fail(404, tr.panel.recordNotFound);
+  const problem = serviceActionError(current, action, { point });
+  if (problem) return fail(400, problem);
+  const points = await readServicePoints(db);
+  const me = points.find((p) => p.id === point) ?? { name: account.serviceName };
+  const by = { point, actor: serviceActor(me, account.contactName) };
+  const next = applyServiceAction(current, action, by, points, at);
+  await writeServiceRequest(db, current, next, at);
+  await writeAudit(
+    db,
+    { id: account.id, name: by.actor, ip },
+    { action: "update", entityType: "service_requests", entityId: current.id, entityLabel: current.code, changes: changedFields(current, next, ["status", "serviceDealerId", "serviceCenter"]) },
+    at,
+  );
+  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, current.id));
+  return { ok: true, request, assigned: await assignedPoint(db, next, points, current) };
+}
+
+/* ------------------------------ Yoneticinin islemi ------------------------------ */
+
+/**
+ * Panelden: {id, updatedAt, action: assign | status, point?, status?, note?}
+ * ya da yalnizca ic not {id, updatedAt, adminNote}. Ekran acildiktan sonra
+ * talep degistiyse kaydedilmez (409).
+ */
+export async function adminServiceRequestAct(db: AuditDb, actor: Actor, input: Record<string, unknown>, at: Date): Promise<ServiceActResult> {
+  const id = text(input.id, 100);
+  const [row] = id ? await db.select().from(s.serviceRequests).where(eq(s.serviceRequests.id, id)).for("update") : [];
+  const checked = checkRow(row, input, tr.panel.recordNotFound, tr.panel.staleRecord);
+  if (isFailure(checked)) return checked;
+  const [current] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
+  if (input.action === undefined && typeof input.adminNote === "string") {
+    const adminNote = text(input.adminNote, 2000) || null;
+    if ((current.adminNote ?? null) === adminNote) return { ok: true, request: current, updatedAt: checked.updatedAt.toISOString() };
+    await db.update(s.serviceRequests).set({ adminNote, updatedAt: at }).where(eq(s.serviceRequests.id, id));
+    await writeAudit(db, actor, { action: "update", entityType: "service_requests", entityId: id, entityLabel: current.code, changes: { adminNote: [current.adminNote ?? null, adminNote] } }, at);
+    return { ...saved(at), request: { ...current, adminNote: adminNote ?? undefined } };
+  }
+  const action: AdminServiceAction | null =
+    input.action === "assign"
+      ? { type: "assign", point: text(input.point, 100) }
+      : input.action === "status"
+        ? { type: "status", status: text(input.status, 20) as Request["status"], note: text(input.note, 600) }
+        : null;
+  if (!action) return fail(400, tr.panel.invalidRequest);
+  const points = await readServicePoints(db);
+  const problem = adminServiceActionError(current, action, points);
+  if (problem) return fail(400, problem);
+  const next = applyAdminServiceAction(current, action, adminActor(actor.name), at);
+  await writeServiceRequest(db, current, next, at);
+  await writeAudit(
+    db,
+    actor,
+    { action: "update", entityType: "service_requests", entityId: id, entityLabel: current.code, changes: changedFields(current, next, ["status", "serviceDealerId", "serviceCenter"]) },
+    at,
+  );
+  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
+  return { ...saved(at), request, assigned: await assignedPoint(db, next, points, current) };
+}
+
+/* ------------------------------ Servis paneli ------------------------------ */
+
+export interface ServicePanelData {
+  serviceRequests: Request[];
+  /** Taleplerin makinelerinin garanti kayitlari (garanti durumu; yetkili servis faturayi acar, K-133) */
+  warranties: WarrantyRecord[];
+  points: ServicePoint[];
+}
+
+/**
+ * Teknik servis panelinin talepleri: yetkili servise kendisine atanmis
+ * olanlar; merkez servise butun talepler (yalnizca kendisininkinde islem
+ * yapar ve iletisim bilgisini gorur).
+ */
+export async function readServicePanel(db: AuditDb, account: Pick<ServiceSessionAccount, "kind" | "dealerId">): Promise<ServicePanelData> {
+  const point = accountPoint(account);
+  const where = account.kind === "center" ? undefined : eq(s.serviceRequests.serviceDealerId, point ?? "");
+  const requests = await readServiceRequests(db, where);
+  return {
+    serviceRequests: requests.map((r) => serviceView(r, point)),
+    // Garanti sahibinin kisisel bilgileri servise gitmez (yalnizca durum ve fatura).
+    warranties: (await readRequestWarranties(db, requests)).map(serviceWarrantyView),
+    points: await readServicePoints(db),
+  };
+}
+
+/** Taleplerin makinelerinin garanti kayitlari (seri numarasina gore; garanti durumu). */
+export async function readRequestWarranties(db: AuditDb, requests: readonly Pick<Request, "serialNumber">[]): Promise<WarrantyRecord[]> {
+  const serials = [...new Set(requests.map((r) => r.serialNumber?.toUpperCase()).filter((x): x is string => Boolean(x)))];
+  return serials.length ? readWarranties(db, inArray(sql`upper(${s.warranties.serialNumber})`, serials)) : [];
+}
+
+/* ------------------------------ Musteri ------------------------------ */
+
+/** Uyenin servis talepleri (Hesabim › Servis Taleplerim): ic not yok; servis ustlenince servis bilgisi. */
+export async function memberServiceRequests(db: AuditDb, userId: string): Promise<MemberServiceRequest[]> {
+  const points = await readServicePoints(db);
+  return (await readServiceRequests(db, eq(s.serviceRequests.userId, userId))).map((r) => memberServiceRequest(r, points));
+}
+
+/** Uye olmayan musterinin durum sorgusu: talep no ve telefonun son 4 hanesi; eslesmezse null. */
+export async function findServiceRequestStatus(db: AuditDb, code: unknown, last4: unknown): Promise<MemberServiceRequest | null> {
+  const wanted = text(code, 40).toUpperCase();
+  if (!wanted) return null;
+  const [found] = await readServiceRequests(db, sql`upper(${s.serviceRequests.code}) = ${wanted}`);
+  if (!found || !matchesStatusQuery(found, wanted, text(last4, 8))) return null;
+  return memberServiceRequest(found, await readServicePoints(db));
+}

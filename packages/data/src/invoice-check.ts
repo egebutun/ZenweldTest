@@ -1,5 +1,5 @@
 import { formatDate } from "@zenweld/utils";
-import { DEFAULT_WARRANTY_MONTHS } from "./forms";
+import { DEFAULT_WARRANTY_MONTHS, normalizeSerial } from "./forms";
 import type { MachineSerial, WarrantyCheck, WarrantyRecord } from "./types";
 import { checkInvoiceFields, turkeyDateKey, warrantyTerms, type InvoiceFields, type WarrantyProblem } from "./warranty";
 
@@ -148,12 +148,14 @@ export const isInvoiceCheckFilter = (value: unknown): value is InvoiceCheckFilte
 
 /**
  * Fatura Kontrol listesi: yalnizca faturayla yapilmis kayitlar. Bekleyenler
- * en eski kayittan baslar (sirayla kontrol edilir); karar verilmisler son
- * karardan geriye.
+ * en eski kayittan baslar (sirayla kontrol edilir); acik servis talebi olan
+ * makine (priority: seri numaralari, normalizeSerial) siranin basina gecer
+ * (K-143). Karar verilmisler son karardan geriye.
  */
-export function invoiceCheckList(warranties: readonly WarrantyRecord[], filter: InvoiceCheckFilter): WarrantyRecord[] {
+export function invoiceCheckList(warranties: readonly WarrantyRecord[], filter: InvoiceCheckFilter, priority?: ReadonlySet<string>): WarrantyRecord[] {
   const rows = warranties.filter((w) => w.proof === "invoice" && (filter === "all" || w.check === filter));
-  if (filter === "pending") return rows.sort((a, b) => a.registeredAt.localeCompare(b.registeredAt) || a.id.localeCompare(b.id));
+  const urgent = (w: WarrantyRecord) => (priority?.has(normalizeSerial(w.serialNumber)) ? 0 : 1);
+  if (filter === "pending") return rows.sort((a, b) => urgent(a) - urgent(b) || a.registeredAt.localeCompare(b.registeredAt) || a.id.localeCompare(b.id));
   const when = (w: WarrantyRecord) => w.checkedAt ?? w.registeredAt;
   return rows.sort((a, b) => when(b).localeCompare(when(a)) || b.id.localeCompare(a.id));
 }

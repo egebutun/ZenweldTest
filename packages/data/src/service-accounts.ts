@@ -30,6 +30,7 @@ export const SERVICE_ACCOUNT_ERRORS = {
     "Kullanıcı adı 3–32 karakter olmalı; yalnızca küçük harf (a–z), rakam, nokta, tire ve alt çizgi içerebilir.",
   usernameTaken: "Bu kullanıcı adı başka bir hesapta kullanılıyor.",
   email: "E-posta adresi geçersiz görünüyor.",
+  location: "Konum enlem ve boylamla birlikte girilmeli (ör. 41.0703 ve 28.7966).",
   dealerRequired: "Yetkili servis hesabı için Bayiler'deki yetkili servisi seçin.",
   dealerInvalid: "Seçilen kayıt bir yetkili servis değil (Bayiler'de “Yetkili Servis” türü).",
   passwordRequired: "Yeni hesap için şifre belirleyin.",
@@ -37,7 +38,14 @@ export const SERVICE_ACCOUNT_ERRORS = {
   technicianTaken: "Bu serviste aynı adla bir teknisyen var.",
 };
 
-export type ServiceAccountDraft = Pick<ServiceAccount, "username" | "kind" | "dealerId" | "contactName" | "email" | "status">;
+export type ServiceAccountDraft = Pick<ServiceAccount, "username" | "kind" | "dealerId" | "contactName" | "email" | "status"> &
+  /** Merkez servis noktasinin adresi ve konumu (K-134, K-143); yetkili serviste bos */
+  Partial<Pick<ServiceAccount, "address" | "city" | "district" | "phone" | "lat" | "lng">>;
+
+/** Konum: enlem -90..90, boylam -180..180; ikisi birlikte girilir. */
+export const validLocation = (lat: number | undefined, lng: number | undefined): boolean =>
+  (lat === undefined && lng === undefined) ||
+  (lat !== undefined && lng !== undefined && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180);
 
 /**
  * Hesap formunun dogrulamasi; sorun yoksa null.
@@ -58,6 +66,7 @@ export function serviceAccountDraftError(
     if (!draft.dealerId) return SERVICE_ACCOUNT_ERRORS.dealerRequired;
     if (!isServiceDealer(check.dealer)) return SERVICE_ACCOUNT_ERRORS.dealerInvalid;
   }
+  if (!validLocation(draft.lat, draft.lng)) return SERVICE_ACCOUNT_ERRORS.location;
   return null;
 }
 

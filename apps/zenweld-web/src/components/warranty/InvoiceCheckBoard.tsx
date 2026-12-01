@@ -43,16 +43,18 @@ interface BoardProps {
   decide: InvoiceDecide;
   /** Istek surerken dugmeler kapali */
   busy?: boolean;
+  /** Acik servis talebi olan makineler: bekleyenlerde once (K-143) */
+  priority?: ReadonlySet<string>;
 }
 
 const FILTERS = Object.keys(INVOICE_CHECK_FILTERS) as InvoiceCheckFilter[];
 
-export function InvoiceCheckBoard({ warranties, serials, productName, decide, busy }: BoardProps) {
+export function InvoiceCheckBoard({ warranties, serials, productName, decide, busy, priority }: BoardProps) {
   const [filter, setFilter] = useState<InvoiceCheckFilter>("pending");
   const [openId, setOpenId] = useState<string | null>(null);
   const serialOf = (w: WarrantyRecord) => serials.find((m) => normalizeSerial(m.serialNumber) === normalizeSerial(w.serialNumber));
   const warningsOf = (w: WarrantyRecord) => invoiceWarnings(w, { serial: serialOf(w), warranties, productName });
-  const rows = invoiceCheckList(warranties, filter);
+  const rows = invoiceCheckList(warranties, filter, priority);
   const open = openId ? warranties.find((w) => w.id === openId) : undefined;
 
   return (
@@ -108,6 +110,11 @@ export function InvoiceCheckBoard({ warranties, serials, productName, decide, bu
                   <td className="px-4 py-2.5">
                     <div className="font-semibold">{productName(w.productId)}</div>
                     <div className="font-mono text-xs text-zw-grey-500">{w.serialNumber}</div>
+                    {priority?.has(normalizeSerial(w.serialNumber)) && (
+                      <div className="mt-1" data-servis-talebi-var>
+                        <Badge tone="red">Servis talebi var</Badge>
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-2.5">
                     <div className="font-semibold">{w.ownerName}</div>

@@ -81,6 +81,7 @@ test("servis talebi, garanti kaydı ve ürün yorumu sunucuda; garanti sorgulama
 
   const service = await page.request.post("/api/formlar/servis", {
     data: {
+      serialNumber: `e2e-srv-${Date.now()}`,
       categorySlug: p.category,
       productId: p.id,
       complaint: "Ark oluşmuyor",
@@ -98,20 +99,21 @@ test("servis talebi, garanti kaydı ve ürün yorumu sunucuda; garanti sorgulama
   });
   const { code } = (await service.json()) as { code: string };
   expect(code).toMatch(/^SRV-\d{4}-\d{4}$/);
-  expect(await sql("SELECT product_name, reasons, status FROM service_requests WHERE code = $1", [code])).toEqual([
-    { product_name: p.name, reasons: ["onarim"], status: "new" },
+  // Konya / Selcuklu: ayni ilcedeki yetkili servise kendiliginden atanir (K-134).
+  expect(await sql("SELECT product_name, reasons, status, service_dealer_id FROM service_requests WHERE code = $1", [code])).toEqual([
+    { product_name: p.name, reasons: ["onarim"], status: "assigned", service_dealer_id: "d-konya-teknik" },
   ]);
   // Musteriye "talebiniz alindi" e-postasi talebin yazismalarina yazilir; servis bilgisi yok (K-117).
   await expect
     .poll(async () => (await sql<{ to: string[]; body: string }>("SELECT recipients AS to, body FROM email_log WHERE subject = $1", [`Servis talebiniz alındı — ${code}`]))[0])
     .toMatchObject({ to: [email], body: expect.stringContaining("En yakın yetkili servisimiz sizinle iletişime geçecektir.") });
-  // Hesabim › Servis Taleplerim: uyenin talebi; ic not ve servis gelmez.
+  // Hesabim › Servis Taleplerim: uyenin talebi; ic not, kayit ve servis ustlenmeden servis gelmez.
   const mine = (await (await page.request.get("/api/formlar/servis-talepleri")).json()) as { serviceRequests: Record<string, unknown>[] };
   expect(mine.serviceRequests.map((r) => r.code)).toEqual([code]);
-  expect(Object.keys(mine.serviceRequests[0])).not.toContain("serviceDealerId");
+  for (const key of ["serviceDealerId", "events", "service", "adminNote"]) expect(Object.keys(mine.serviceRequests[0])).not.toContain(key);
   // Il listede yoksa ve eksik bilgi sunucuda da reddedilir.
   const otherCity = await page.request.post("/api/formlar/servis", {
-    data: { categorySlug: p.category, productId: p.id, complaint: "x", companyName: "F", address: "A", city: "Ostim", district: "D", email, phone: "0555", contactName: "Y", contactGsm: "0532", reasons: ["onarim"], consent: true },
+    data: { serialNumber: "E2E-1", categorySlug: p.category, productId: p.id, complaint: "x", companyName: "F", address: "A", city: "Ostim", district: "D", email, phone: "0555", contactName: "Y", contactGsm: "0532", reasons: ["onarim"], consent: true },
   });
   expect([otherCity.status(), (await otherCity.json()).error]).toEqual([400, "İli listeden seçin."]);
   expect((await page.request.post("/api/formlar/servis", { data: { productId: p.id } })).status()).toBe(400);

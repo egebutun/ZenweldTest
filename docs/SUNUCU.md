@@ -306,6 +306,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0025_seri-kaynak-kaldirildi.sql` | Seri numaraları yalnızca SAP'tan gelir, panelden eklenmez (K-132): `machine_serials.source` kaldırıldı |
 | `0026_garanti-fatura.sql` | Teknik servis modülü, adım 2.2 (K-133): `warranties`'e garantinin dayanağı (`proof`), kontrol durumu (`check_status`), alım tarihi, garanti başlangıcı, fatura numarası ve fatura dosyası kolonları. Eski kayıtlarda boş kalır ("Eski kayıt") |
 | `0027_fatura-kontrol.sql` | Teknik servis modülü, adım 2.3 (K-142): `warranties.check_status` `rejected` ve `invoice-requested` değerlerini de kabul eder; kararın notu, anı ve sahibi (`check_note`, `checked_at`, `checked_by`) |
+| `0028_servis-talep-akisi.sql` | Teknik servis modülü, 3. aşama (K-134, K-143): `service_requests`'e `serial_number`, `service_center`, `assigned_at`, `origin`; yeni durumlar (`received`, `assigned`, `accepted`, `inspecting`, `in-progress`, `done`, `cancelled`); `service_request_events` (değişiklik kaydı); `service_accounts`'a merkez servisin adresi ve konumu. Eski kayıtlar çevrilir: servisi seçilmiş `new` → `assigned`, seçilmemiş `new` → `received`, `assigned` → `accepted`; her talebe bir başlangıç ve (gerekirse) bir durum satırı; merkez servis hesabına İstanbul / Başakşehir adresi ve konumu |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -822,11 +823,19 @@ KARARLAR K-81; `src/forms.ts`.
   ucundan kaydeder ve okur; giriş yapmışsa üye oturum çerezinden bulunur.
   - `POST /api/formlar/teklif`: `quotes` + `quote_items` (`createQuote`);
     ürün adı, kodu ve seçenek adı katalogdan; numara `TKL-<yıl>-<4 hane>`.
-  - `POST /api/formlar/servis`: `service_requests` (`createServiceRequest`);
-    model adı katalogdan; numara `SRV-<yıl>-<4 hane>`; il 81 illik
-    listeden (listedeki yazımıyla saklanır). Kayıttan sonra Zenweld'e
-    bildirim ve müşteriye "Servis talebiniz alındı" e-postası gider
-    (servis bilgisi yok; K-117).
+  - `POST /api/formlar/servis`: `service_requests` + `service_request_events`
+    (`createServiceRequest`; 3. aşama, K-134, K-143). Seri numarası
+    zorunlu (büyük harfle); `machine_serials`'ta yayındaki bir ürünle
+    eşleşirse model oradan, yoksa formdan; model adı katalogdan; numara
+    `SRV-<yıl>-<4 hane>`; il 81 illik listeden (listedeki yazımıyla
+    saklanır). İstekte `warranty` (posta kodu ve fatura) varsa ve makinenin
+    garanti kaydı yoksa aynı işlemde garanti kaydı açılır (garanti kaydının
+    kuralları ve dosya deposu; hata olursa talep de kaydedilmez). Talep en
+    yakın servis noktasına atanır (`autoAssign`). Kayıttan sonra Zenweld'e
+    bildirim (seri numarası dahil), müşteriye "Servis talebiniz alındı"
+    (servis bilgisi yok) ve atanan noktaya "yeni talebiniz var"
+    e-postası gider. Talepte açılan garanti kaydı için ayrıca "Yeni garanti
+    kaydı" e-postası gitmez.
   - `POST /api/formlar/garanti`: `warranties` (`registerWarranty`). Kurallar
     tarayıcıdakiyle aynı ortak kuraldan (`packages/data` › `planWarranty`;
     [IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti)): seri numarası
@@ -840,11 +849,21 @@ KARARLAR K-81; `src/forms.ts`.
     kayıt alınmaz (503). Aynı seri numarası (büyük harfe çevrilerek) ikinci
     kez yazılmaz (409; yazılan fatura silinir). Başlangıç ve bitiş Türkiye
     gününe göre. Yanıt `{ ok, serialNumber, startsAt, expiresAt, check }`.
-  - `GET /api/formlar/seri?no=…`: garanti formunun seri numarası araması
-    (`warrantySerialBasis`). Yalnızca `{ serial: null }` ya da
-    `{ serial: { direct, saleDate, productId, categorySlug, productName } }`
-    döner; alıcının adı ve VKN'si dönmez. Ürün sitede yayında değilse
-    model dönmez.
+  - `GET /api/formlar/seri?no=…`: garanti ve servis talebi formunun seri
+    numarası araması (`warrantySerialBasis`). Yalnızca `{ serial: null }`
+    ya da `{ serial: { direct, saleDate, productId, categorySlug,
+    productName } }` ve makinenin garanti durumu `{ warranty: { state,
+    expiresAt } }` (`valid`, `checking`, `expired`, `invalid`, `none`)
+    döner; alıcının adı ve VKN'si, garanti sahibinin bilgileri dönmez. Ürün
+    sitede yayında değilse model dönmez.
+  - `GET /api/formlar/servis-durum?kod=…&tel=…`: üye olmayanın servis
+    talebi durumu (`findServiceRequestStatus`; K-134): talep numarası ve
+    talepteki telefonlardan birinin son 4 hanesi. Müşterinin gördüğü alanlar
+    döner (iç not, değişiklik kaydı, iletişim bilgileri yok; servis bilgisi
+    servis üstlenince). Eşleşmezse 404; aynı adresten 15 dakikada 10 yanlış
+    denemeden sonra 15 dakika 429. Sayaç sunucunun belleğindedir
+    (`lib/server/attempts.ts`): sunucu yeniden başlayınca sıfırlanır,
+    birden çok sunucuda her biri ayrı sayar.
   - `POST /api/formlar/yorum`: `reviews` (`createReview`); onaysız.
     Fotoğraf ve videolar tarayıcıdan `data:` adresi olarak gelir; sunucu
     türünü (içerikten), boyutunu ve toplamını denetler, dosya deposuna
@@ -864,8 +883,9 @@ KARARLAR K-81; `src/forms.ts`.
     teklifleri (`user_id`; `memberQuotes`; iç not ve atanan temsilci
     dönmez) ve garantileri (e-posta).
   - `GET /api/formlar/servis-talepleri`: üyenin servis talepleri
-    (`user_id`; `memberServiceRequests`). İç not, atanan servis ve
-    iletişim alanları dönmez (K-117).
+    (`user_id`; `memberServiceRequests`). İç not, değişiklik kaydı, atama
+    ayrıntısı ve iletişim alanları dönmez; servisin adı, adresi ve telefonu
+    yalnızca servis üstlendikten sonra (K-134).
   - `GET /api/formlar/mesajlar`: üyenin mesajları (`user_id`;
     `memberSupportMessages`) ve her mesajın panelden yazılan yanıtları
     (mesaja bağlı, `actor_name` dolu, gönderilemedi olmayan giden e-postalar;
@@ -878,7 +898,7 @@ KARARLAR K-81; `src/forms.ts`.
   Yanıtta `saved: true` döner; e-posta gitmese de form ulaşmış sayılır.
   Demo modunda bu kayıtları tarayıcı yazar (K-109).
 - Bot tuzağı doluysa kayıt yapılmaz; `email_log`'a `skipped` yazılır.
-- Panelin Teklifler, Servis Talepleri, Garantiler, Yorumlar, Bayilik
+- Panelin Teklifler, Servis Kayıtları, Garantiler, Yorumlar, Bayilik
   Başvuruları ve Mesajlar ekranları: [Panel › Talepler](#talepler).
 - Test: `tests/db/formlar.test.ts` (teklif kuralları ve katalogdan alınan
   ürün bilgisi, servis talebi, garanti kaydı: fatura ve dosya deposu, geç
@@ -898,7 +918,7 @@ KARARLAR K-81; `src/forms.ts`.
 müşteriye de e-posta gider: şifre sıfırlama bağlantısı
 ([Şifre ve oturum](#şifre-ve-oturum)) ve servis talebi alınınca "Servis
 talebiniz alındı" (K-117). Panelden de e-posta yazılır ve
-yanıtlanır (Panel › E-posta, Servis Talepleri ve Mesajlar'daki E-posta
+yanıtlanır (Panel › E-posta, Servis Kayıtları ve Mesajlar'daki E-posta
 gönder; K-116).
 
 **Bugün:** Kurulu değil; `RESEND_API_KEY` hiçbir yerde tanımlı olmadığı
@@ -997,7 +1017,9 @@ girilir ([2](#2-ortam-değişkenleri)).
     (`/api/formlar/garanti`), seri numarası araması (`/api/formlar/seri`) ve
     yeni fatura yükleme (`/api/formlar/garanti-fatura`; seri numarası ve
     e-posta denemesi, K-142) da istek sınırına alınmalı (kod ve seri numarası
-    denemesini zorlaştırmak için). Formlar veritabanına yazıldığı için
+    denemesini zorlaştırmak için). Servis talebi durum sorgusunun
+    (`/api/formlar/servis-durum`) yanlış deneme sınırı var ama sayacı
+    sunucunun belleğinde; canlıda paylaşılan depoya taşınmalı. Formlar veritabanına yazıldığı için
     istek sınırı ve bot koruması canlıdan önce şarttır; o zamana kadar
     yalnızca görünmez bot tuzağı vardır (KARARLAR K-98).
 
@@ -1165,8 +1187,9 @@ yazılır. Kuralların yöneticinin gördüğü hali:
 2. alan; KARARLAR K-100; `src/admin-requests.ts`.
 
 - **Okuma (sayfalı, 50; `panel-lists.ts`):** `readQuotesPage` (durum),
-  `readServicePage` (atanması bekleyen talep sayısıyla; ekran bayileri de
-  okur: en yakın yetkili servis önerisi, K-117), `readWarrantiesPage` (arama,
+  `readServicePage` (atanmamış ve 24 saattir yanıtsız talep sayısıyla,
+  K-143; ekran servis noktalarını `readServicePoints` ve sayfadaki
+  makinelerin garanti kayıtlarını `readRequestWarranties` ile okur), `readWarrantiesPage` (arama,
   geçerli / süresi dolan / uzatılmış — Türkiye günüyle, son değişiklik anı,
   toplam ve geçerli sayısı, yalnızca sayfadaki kayıtların üye olan
   e-postaları; yöneticiler sayılmaz), `readReviewsPage` (arama, onay
@@ -1185,9 +1208,13 @@ yazılır. Kuralların yöneticinin gördüğü hali:
 - **Yazma:** `POST /api/yonetim/talepler/<işlem>`
   (`apps/zenweld-web/src/app/api/yonetim/talepler/[islem]/route.ts`):
   `teklif` (durum, atanan temsilci ya da iç not; istekte olmayan alan
-  değişmez), `teklif-sil` (satırlarıyla), `servis` (durum, yetkili servis
-  ve iç not; "atandı" servissiz, yeni seçilen servis yayında bir yetkili
-  servis değilse 400 — K-117), `garanti` (bitiş tarihi
+  değişmez), `teklif-sil` (satırlarıyla), `servis`
+  (`adminServiceRequestAct`; `{action: "assign", point}` herhangi bir
+  servis noktasına atama, `{action: "status", status, note}` durum
+  değişikliği ya da yalnızca `{adminNote}`; değişiklik kaydına "Yönetici ·
+  <ad>"; olmayan nokta, aynı durum, servissiz talepte servisin işi olan
+  durum 400; atanan noktaya "yeni talebiniz var" e-postası — K-134, K-143),
+  `garanti` (bitiş tarihi
   ya da uzatılmış garanti; +12 ay kayıttaki güncel tarihten), `garanti-sil`,
   `yorum-onay` (kaldırılan yorumun `featured`'ı da kalkar), `yorum-anasayfa`,
   `yorum-sil`, `basvuru`, `mesaj`.
@@ -1357,10 +1384,36 @@ K-132).
   (`useServiceAdminActions`).
 - Test: `tests/db/teknik-servis.test.ts`, `tests/e2e-db/teknik-servis.spec.ts`.
 
+**Servis talepleri** (3. aşama; K-134, K-143; `src/service-flow.ts`,
+`src/forms.ts`)
+
+- Servis noktaları (`readServicePoints`): yayındaki yetkili servisler ve
+  ilk aktif merkez servis hesabının adresi ve konumu.
+- Teknik servis panelinin talepleri (`readServicePanel`): yetkili servise
+  kendisine atanmış talepler, merkez servise bütün talepler; müşterinin
+  iletişim bilgileri yalnızca talebi üstlenen servise, iç not hiçbir
+  servise gönderilmez (`serviceView`). Makinelerin garanti kayıtları da
+  okunur (garanti durumu, **Faturayı aç**); garanti sahibinin adı,
+  e-postası, telefonu, adresi ve satıcı VKN'si boşaltılarak gönderilir
+  (`serviceWarrantyView`).
+- `POST /api/teknik-servis/talep/islem` (`serviceRequestAct`): `{id,
+  action: accept | reject | status | cancel | transfer, status?, note?}`.
+  Servis oturumu (401), aynı site (403). Talep kilitlenir; servis yalnızca
+  kendisine atanmış talepte işlem yapar (400). Reddedilen talep sıradaki
+  noktaya, devredilen talep merkeze atanır; talep, değişiklik kaydı ve
+  işlem kaydı ("<nokta> · <yetkili kişi>", adres) yazılır; yeni atanan
+  noktanın aktif hesaplarına "yeni talebiniz var" e-postası gider.
+- `POST /api/teknik-servis/talep/yeni` (`createServiceWalkIn`): servisin
+  elden gelen makine için açtığı kayıt; servis talebi formunun kuralları,
+  `origin` `service`, durum `accepted`.
+- Test: `tests/db/servis-akisi.test.ts`, `tests/db/formlar.test.ts`,
+  `tests/e2e-db/servis-talebi.spec.ts`.
+
 **Fatura Kontrol** (adım 2.3; K-133, K-142; `src/invoice-check.ts`)
 
 - Ekran (`readInvoiceChecks`) faturayla yapılmış garanti kayıtlarını (son
-  değişiklik anlarıyla) ve makinelerinin satış kayıtlarını (`machine_serials`)
+  değişiklik anlarıyla), makinelerinin satış kayıtlarını (`machine_serials`)
+  ve açık servis talebi olan seri numaralarını (K-143: bunlar listede önce)
   okur; uyarılar ve sıra tarayıcıda ortak kuralla hesaplanır
   (`packages/data/src/invoice-check.ts`).
 - Karar (`decideInvoiceCheck`): kayıt kilitlenir, ekran açıldıktan sonra

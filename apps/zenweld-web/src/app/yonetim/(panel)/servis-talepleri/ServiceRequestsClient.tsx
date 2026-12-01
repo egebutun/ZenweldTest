@@ -1,87 +1,98 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { AlertTriangle, ChevronDown } from "lucide-react";
+import { useAuth } from "@zenweld/auth";
 import {
   SERVICE_REASON_LABELS,
   SERVICE_STATUS_LABELS,
   SERVICE_STATUS_LIST,
+  isUnanswered,
+  pointOf,
   serviceCandidates,
-  serviceCustomerMail,
   serviceMatchText,
-  serviceNoticeMail,
-  type Dealer,
-  type ServiceCandidate,
+  type ServicePoint,
   type ServiceRequest,
   type ServiceRequestStatus,
 } from "@zenweld/data";
 import type { ServiceListPage } from "@zenweld/db";
-import { listServiceRequests, useDatabase } from "@zenweld/store";
-import { Alert, Badge, Button, Select, Textarea } from "@zenweld/ui";
+import { listServiceRequests, servicePointsOf, useDatabase } from "@zenweld/store";
+import { Alert, Button, Select, Textarea } from "@zenweld/ui";
 import { formatDateTime } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
-import { RecordEmails, type EmailTemplate } from "@/components/admin/EmailParts";
+import { RecordEmails } from "@/components/admin/EmailParts";
 import { ListPager, useListQuery } from "@/components/admin/ListControls";
+import { ServiceHistory, ServiceStatusBadge, WarrantyState } from "@/components/service/RequestParts";
 import { pageParam, serviceListPage } from "@/lib/admin-lists";
 import { useRequestActions } from "@/lib/admin-requests";
 
-const STATUS_TONE: Record<ServiceRequestStatus, "amber" | "grey" | "green"> = {
-  new: "amber",
-  assigned: "grey",
-  done: "green",
-};
-
 /**
- * SERVIS TALEPLERI — sitedeki Servis Talebi formundan gelenler. Veritabani
- * modunda kayit sunucuya yazilir. Sayfa basina 50 talep; veritabani modunda
- * sunucu yalnizca bu sayfayi okur (page prop). Talebin yazismalari ve
- * "E-posta gönder" detayin altindadir (KARARLAR K-116).
+ * SERVIS KAYITLARI (Panel › Teknik Servis; KARARLAR K-134, K-143)
  *
- * Yetkili servis (KARARLAR K-117): en yakin servis onerilir (ayni ilce, ayni
- * il, sonra il merkezine kus ucusu); yonetici baska servis secebilir. Servise
- * once kisisel bilgi icermeyen talep bildirimi gider; servis ustlenince durum
- * "Yetkili servis atandı" yapilir ve musteri bilgileri gonderilir.
+ * Siteden gelen talepler ve servislerin elden gelen makine icin actigi
+ * kayitlar. Talep en yakin servis noktasina kendiliginden atanir; servis
+ * kendi panelinden ustlenir ya da reddeder (reddedilen talep sirada
+ * sonrakine gecer). Yonetici burada talebi herhangi bir noktaya atar, duruma
+ * mudahale eder, ic not yazar; her degisiklik talebin kaydina (kim, ne
+ * zaman) yazilir. 24 saattir yanit verilmeyen atanmis talep uyari olarak
+ * gorunur; kendiliginden baska servise gecmez.
+ *
+ * Sayfa basina 50 kayit; veritabani modunda sunucu yalnizca bu sayfayi okur
+ * (page), servis noktalari (points) ve makinelerin garanti kayitlari sunucudan
+ * gelir. Talebin yazismalari detayin altindadir (K-116).
  */
-export function ServiceRequestsClient({ page }: { page?: ServiceListPage }) {
+export function ServiceRequestsClient({ page, points: serverPoints }: { page?: ServiceListPage; points?: ServicePoint[] }) {
   const db = useDatabase();
   const list = useListQuery();
   const data = page ?? serviceListPage(listServiceRequests(db), pageParam(list.get));
+  const points = serverPoints ?? servicePointsOf(db);
   const requests = data.rows;
+  const now = useMemo(() => new Date(), []);
   const [open, setOpen] = useState<string | null>(null);
-  // Kayittan sonra detay yeniden kurulur (key: updatedAt); "Kaydedildi" bu yuzden burada tutulur.
-  const [savedId, setSavedId] = useState<string | null>(null);
+  // Islemden sonra detay yeniden kurulur (key: updatedAt); sonuc mesaji bu yuzden burada tutulur.
+  const [notice, setNotice] = useState<{ id: string; text: string } | null>(null);
   const category = (slug: string) => db.categories.find((c) => c.slug === slug)?.name ?? slug;
-  const dealerName = (id?: string) => (id ? db.dealers.find((d) => d.id === id)?.name : undefined);
+  const pointName = (r: ServiceRequest) => points.find((p) => p.id === pointOf(r))?.name;
 
   return (
     <>
       <AdminPageHeader
-        title="Servis Talepleri"
-        description={`${data.total} talep · ${data.newCount} yetkili servis ataması bekliyor`}
+        title="Servis Kayıtları"
+        description={`${data.total} kayıt · ${data.unassignedCount} atanmamış · ${data.unansweredCount} yanıtsız (24 saat)`}
       />
+
+      {data.unansweredCount + data.unassignedCount > 0 && (
+        <div className="mb-4" data-servis-uyarisi>
+          <Alert tone="warning">
+            {data.unassignedCount > 0 && <>Servis noktası atanmamış {data.unassignedCount} talep var. </>}
+            {data.unansweredCount > 0 && <>{data.unansweredCount} talep 24 saattir servisin yanıtını bekliyor; gerekirse başka servise atayın.</>}
+          </Alert>
+        </div>
+      )}
 
       <div
         className={`overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
         aria-busy={list.pending}
       >
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[900px] text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
               <th className="px-4 py-3">Talep</th>
               <th className="px-4 py-3">Firma / Şahıs</th>
               <th className="px-4 py-3">Makine</th>
               <th className="px-4 py-3">Neden</th>
-              <th className="px-4 py-3">Durum</th>
+              <th className="px-4 py-3">Durum / Servis</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody className="divide-y divide-zw-grey-100">
             {requests.map((r) => (
               <Fragment key={r.id}>
-                <tr className="cursor-pointer hover:bg-zw-grey-50" onClick={() => setOpen(open === r.id ? null : r.id)}>
+                <tr className="cursor-pointer hover:bg-zw-grey-50" onClick={() => setOpen(open === r.id ? null : r.id)} data-servis-kaydi={r.code}>
                   <td className="px-4 py-2.5">
                     <div className="font-semibold">{r.code}</div>
                     <div className="text-xs text-zw-grey-500">{formatDateTime(r.createdAt)}</div>
+                    {r.origin === "service" && <div className="text-xs text-zw-grey-500">Serviste açıldı</div>}
                   </td>
                   <td className="px-4 py-2.5">
                     <div className="font-semibold">{r.companyName}</div>
@@ -91,12 +102,17 @@ export function ServiceRequestsClient({ page }: { page?: ServiceListPage }) {
                   </td>
                   <td className="px-4 py-2.5">
                     <div>{r.productName}</div>
-                    <div className="text-xs text-zw-grey-500">{category(r.categorySlug)}</div>
+                    <div className="font-mono text-xs text-zw-grey-500">{r.serialNumber ?? category(r.categorySlug)}</div>
                   </td>
                   <td className="px-4 py-2.5 text-xs text-zw-grey-600">{r.reasons.map((x) => SERVICE_REASON_LABELS[x]).join(", ")}</td>
                   <td className="px-4 py-2.5">
-                    <Badge tone={STATUS_TONE[r.status]}>{SERVICE_STATUS_LABELS[r.status]}</Badge>
-                    {dealerName(r.serviceDealerId) && <div className="mt-1 text-xs text-zw-grey-500">{dealerName(r.serviceDealerId)}</div>}
+                    <ServiceStatusBadge status={r.status} />
+                    {pointName(r) && <div className="mt-1 text-xs text-zw-grey-500">{pointName(r)}</div>}
+                    {isUnanswered(r, now) && (
+                      <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-700" data-yanitsiz>
+                        <AlertTriangle size={12} /> 24 saattir yanıtsız
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     <ChevronDown size={16} className={`inline transition-transform ${open === r.id ? "rotate-180" : ""}`} />
@@ -108,11 +124,9 @@ export function ServiceRequestsClient({ page }: { page?: ServiceListPage }) {
                       <RequestDetail
                         key={r.updatedAt}
                         request={r}
-                        dealers={db.dealers}
-                        categoryName={db.categories.find((c) => c.slug === r.categorySlug)?.name}
-                        saved={savedId === r.id}
-                        onSaved={() => setSavedId(r.id)}
-                        onEdit={() => setSavedId(null)}
+                        points={points}
+                        done={notice?.id === r.id ? notice.text : null}
+                        setDone={(text) => setNotice(text ? { id: r.id, text } : null)}
                       />
                     </td>
                   </tr>
@@ -122,7 +136,7 @@ export function ServiceRequestsClient({ page }: { page?: ServiceListPage }) {
             {requests.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-4 py-10 text-center text-zw-grey-500">
-                  Henüz servis talebi yok.
+                  Henüz servis kaydı yok.
                 </td>
               </tr>
             )}
@@ -136,163 +150,122 @@ export function ServiceRequestsClient({ page }: { page?: ServiceListPage }) {
 
 function RequestDetail({
   request,
-  dealers,
-  categoryName,
-  saved,
-  onSaved,
-  onEdit,
+  points,
+  done,
+  setDone,
 }: {
   request: ServiceRequest;
-  dealers: Dealer[];
-  categoryName?: string;
-  saved: boolean;
-  onSaved: () => void;
-  onEdit: () => void;
+  points: ServicePoint[];
+  done: string | null;
+  setDone: (text: string | null) => void;
 }) {
+  const db = useDatabase();
+  const { user } = useAuth();
   const actions = useRequestActions();
-  // Yakindan uzaga yayindaki yetkili servisler; ilki onerilen servis.
-  const candidates = useMemo(() => serviceCandidates(request, dealers), [request, dealers]);
-  const suggestion = candidates[0];
-  // Kayitli servis artik yayinda degilse (ya da yetkili servis degilse) listede yine gorunur.
-  const assigned = request.serviceDealerId ? dealers.find((d) => d.id === request.serviceDealerId) : undefined;
-  const options: ServiceCandidate[] =
-    assigned && !candidates.some((c) => c.dealer.id === assigned.id)
-      ? [...candidates, ...serviceCandidates(request, [{ ...assigned, active: true, badges: ["yetkili-servis"] }])]
-      : candidates;
-  const [status, setStatus] = useState(request.status);
-  const [dealerId, setDealerId] = useState(request.serviceDealerId ?? suggestion?.dealer.id ?? "");
+  const actorName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Yönetici";
+  // Yakindan uzaga servis noktalari (merkez dahil); ilki talebin kendiliginden atanacagi nokta.
+  const candidates = useMemo(() => serviceCandidates(request, points), [request, points]);
+  const current = pointOf(request);
+  const [pointId, setPointId] = useState(current ?? candidates[0]?.point.id ?? "");
+  const [status, setStatus] = useState<ServiceRequestStatus>(request.status);
+  const [statusNote, setStatusNote] = useState("");
   const [note, setNote] = useState(request.adminNote ?? "");
   const [error, setError] = useState<string | null>(null);
-  const selected = options.find((c) => c.dealer.id === dealerId);
 
-  const save = async () => {
+  const run = async (label: string, action: Promise<{ ok: boolean; error?: string }>) => {
     setError(null);
-    const answer = await actions.saveServiceRequest(
-      request,
-      { status, serviceDealerId: dealerId || undefined, adminNote: note.trim() },
-      dealers,
-    );
-    if (answer.ok) onSaved();
-    else setError(answer.error);
+    setDone(null);
+    const answer = await action;
+    if (answer.ok) setDone(label);
+    else setError(answer.error ?? "Kaydedilemedi.");
   };
-  const row = (label: string, value: string) => (
+  const selected = candidates.find((c) => c.point.id === pointId)?.point;
+  const row = (label: string, value: React.ReactNode) => (
     <div className="grid grid-cols-[130px_1fr] gap-2">
       <dt className="text-zw-grey-500">{label}</dt>
-      <dd>{value}</dd>
+      <dd>{value || "—"}</dd>
     </div>
   );
 
-  // Servise iki hazir e-posta: talep bildirimi (kisisel bilgi yok) ve servis
-  // ustlenince musteri bilgileri (kayitli durum "atandı" ya da "tamamlandı").
-  const savedService = request.status !== "new" ? options.find((c) => c.dealer.id === request.serviceDealerId) : undefined;
-  const noEmail = "Servisin e-posta adresi yok; Bayi ve Satış Ağı › Bayiler'den ekleyin.";
-  const templates: EmailTemplate[] = [
-    {
-      label: "Servise talep bildirimi",
-      draft: { to: selected?.dealer.email ?? "", ...(selected ? serviceNoticeMail(request, selected, categoryName) : { subject: "", body: "" }) },
-      disabled: !selected ? "Önce yetkili servisi seçin." : !selected.dealer.email ? noEmail : undefined,
-    },
-    {
-      label: "Servise müşteri bilgileri",
-      draft: {
-        to: savedService?.dealer.email ?? "",
-        ...(savedService ? serviceCustomerMail(request, savedService.dealer, categoryName) : { subject: "", body: "" }),
-      },
-      disabled: !savedService
-        ? "Servis talebi üstlenince gönderilir; önce durumu “Yetkili servis atandı” yapıp kaydedin."
-        : !savedService.dealer.email
-          ? noEmail
-          : undefined,
-    },
-  ];
-
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2" data-servis-detay={request.code}>
       <div className="space-y-4 text-sm">
         <div>
           <div className="mb-1 text-xs font-bold uppercase tracking-wide text-zw-grey-600">Müşteri şikayeti</div>
           <p className="whitespace-pre-line">{request.complaint}</p>
         </div>
         <dl className="space-y-1">
+          {row("Seri numarası", <span className="font-mono">{request.serialNumber}</span>)}
+          {row("Garanti", <WarrantyState serialNumber={request.serialNumber} warranties={db.warranties} />)}
           {row("Adres", `${request.address}, ${request.district} / ${request.city}`)}
           {row("E-posta", request.email)}
           {row("Telefon", request.phone)}
           {row("Yetkili kişi", request.contactName)}
           {row("Yetkili GSM", request.contactGsm)}
         </dl>
+        <div>
+          <div className="mb-1 text-xs font-bold uppercase tracking-wide text-zw-grey-600">Değişiklik kaydı</div>
+          <ServiceHistory events={request.events} points={points} />
+        </div>
       </div>
+
       <div className="space-y-3">
-        <div data-yetkili-servis className="space-y-2 rounded-[4px] border border-zw-grey-200 bg-white p-3 text-sm">
-          <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Yetkili servis</div>
-          {suggestion ? (
-            <p data-onerilen>
-              Önerilen: <span className="font-semibold">{suggestion.dealer.name}</span> — {suggestion.dealer.district} /{" "}
-              {suggestion.dealer.city} · {serviceMatchText(suggestion)}
-            </p>
-          ) : (
-            <p className="text-zw-grey-500">Yayında yetkili servis yok (Bayiler’de “Yetkili Servis” türü).</p>
-          )}
-          <Select
-            aria-label="Yetkili servis"
-            value={dealerId}
-            onChange={(e) => {
-              setDealerId(e.target.value);
-              onEdit();
-            }}
-          >
-            <option value="">Seçilmedi</option>
-            {options.map((c) => (
-              <option key={c.dealer.id} value={c.dealer.id}>
-                {c.dealer.name} — {c.dealer.district} / {c.dealer.city} ({serviceMatchText(c)})
+        <div className="space-y-2 rounded-[4px] border border-zw-grey-200 bg-white p-3 text-sm" data-servis-atama>
+          <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Servis noktası</div>
+          <p>
+            Şu anda: <b>{points.find((p) => p.id === current)?.name ?? "Atanmadı"}</b> · <ServiceStatusBadge status={request.status} />
+          </p>
+          <Select aria-label="Servis noktası" value={pointId} onChange={(e) => setPointId(e.target.value)}>
+            {candidates.map((c) => (
+              <option key={c.point.id} value={c.point.id}>
+                {c.point.name} — {[c.point.district, c.point.city].filter(Boolean).join(" / ")} ({serviceMatchText(c)})
               </option>
             ))}
           </Select>
-          {selected && (
-            <p className="text-xs text-zw-grey-500">
-              {selected.dealer.phone}
-              {selected.dealer.email ? ` · ${selected.dealer.email}` : " · e-posta adresi yok"}
-            </p>
-          )}
-        </div>
-        <Select
-          aria-label="Durum"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as ServiceRequestStatus);
-            onEdit();
-          }}
-        >
-          {SERVICE_STATUS_LIST.map((s) => (
-            <option key={s} value={s}>
-              {SERVICE_STATUS_LABELS[s]}
-            </option>
-          ))}
-        </Select>
-        <Textarea
-          value={note}
-          onChange={(e) => {
-            setNote(e.target.value);
-            onEdit();
-          }}
-          placeholder="İç not (yalnızca panelde görünür)"
-          className="min-h-20 bg-white"
-        />
-        <div className="flex items-center gap-3">
-          <Button size="sm" disabled={actions.pending} onClick={() => void save()}>
-            Kaydet
+          {selected?.phone && <p className="text-xs text-zw-grey-500">{selected.phone}</p>}
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={actions.pending || !selected}
+            onClick={() => selected && void run(`${selected.name} noktasına atandı.`, actions.assignService(request, selected, actorName))}
+          >
+            Bu noktaya ata
           </Button>
-          {saved && <span className="text-xs text-emerald-700">Kaydedildi</span>}
+          <p className="text-xs text-zw-grey-500">Atanan servise “yeni talebiniz var” e-postası gider; servis talebi kendi panelinden üstlenir.</p>
         </div>
+
+        <div className="space-y-2 rounded-[4px] border border-zw-grey-200 bg-white p-3 text-sm">
+          <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Duruma müdahale</div>
+          <Select aria-label="Durum" value={status} onChange={(e) => setStatus(e.target.value as ServiceRequestStatus)}>
+            {SERVICE_STATUS_LIST.map((s) => (
+              <option key={s} value={s}>
+                {SERVICE_STATUS_LABELS[s]}
+              </option>
+            ))}
+          </Select>
+          <Textarea value={statusNote} onChange={(e) => setStatusNote(e.target.value)} placeholder="Neden (kayıtta görünür)" className="min-h-16 bg-white" />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={actions.pending || status === request.status}
+            onClick={() => void run(`Durum: ${SERVICE_STATUS_LABELS[status]}.`, actions.setServiceStatus(request, status, statusNote, actorName))}
+          >
+            Durumu değiştir
+          </Button>
+        </div>
+
+        <div className="space-y-2">
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="İç not (yalnızca panelde görünür)" className="min-h-20 bg-white" />
+          <Button size="sm" disabled={actions.pending} onClick={() => void run("İç not kaydedildi.", actions.saveServiceNote(request, note))}>
+            İç notu kaydet
+          </Button>
+        </div>
+        {done && <Alert tone="success">{done}</Alert>}
         {error && <Alert tone="danger">{error}</Alert>}
       </div>
+
       <div className="lg:col-span-2">
-        <RecordEmails
-          emailType="servis"
-          entity={{ type: "service_requests", id: request.id }}
-          to={request.email}
-          subject={`Servis talebiniz ${request.code} hakkında`}
-          templates={templates}
-        />
+        <RecordEmails emailType="servis" entity={{ type: "service_requests", id: request.id }} to={request.email} subject={`Servis talebiniz ${request.code} hakkında`} />
       </div>
     </div>
   );

@@ -1,15 +1,16 @@
-import type { Dealer, ServiceReason, ServiceRequest, ServiceRequestStatus } from "./types";
+import type { Dealer, ServiceAccount, ServiceReason, ServiceRequest, ServiceRequestStatus } from "./types";
 
 /**
- * SERVIS TALEPLERI (KARARLAR K-117; docs/IS-KURALLARI.md › Servis talepleri)
+ * SERVIS TALEPLERI (KARARLAR K-134; docs/IS-KURALLARI.md › 9. Servis talebi)
  *
  * - Il, 81 illik listeden secilir (PROVINCES).
- * - Durumlar: Yetkili servis atanmasi bekleniyor → Yetkili servis atandi →
- *   Tamamlandi. Musteri de ayni durumu gorur; servis bilgisi gosterilmez.
- * - Panel en yakin yetkili servisi onerir: once ayni ilce, sonra ayni il,
- *   sonra musterinin il merkezine kus ucusu en yakin servis.
- * - Servise iki hazir e-posta: once kisisel bilgi icermeyen talep bildirimi,
- *   servis talebi ustlenince (durum "atandi") musteri bilgileri.
+ * - Servis noktalari: Bayiler'deki yayindaki yetkili servisler ve merkez
+ *   servis (konumu merkez servis hesabinda; K-134). Talep en yakin noktaya
+ *   kendiliginden atanir: once ayni ilce, sonra ayni il, sonra musterinin il
+ *   merkezine kus ucusu en yakin nokta.
+ * - Durumlar ve gecisler: service-flow.ts.
+ * - Servise "yeni talebiniz var" e-postasi musterinin kisisel bilgisini
+ *   icermez; servis talebi panelinden ustlenince gorur.
  */
 
 /** 81 il ve il merkezinin enlem/boylami (plaka sirasiyla). */
@@ -132,13 +133,17 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
 
 /* ------------------------------ Durumlar ------------------------------ */
 
-export const SERVICE_STATUS_LIST: readonly ServiceRequestStatus[] = ["new", "assigned", "done"];
+export const SERVICE_STATUS_LIST: readonly ServiceRequestStatus[] = ["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"];
 
-/** Panelde ve Hesabim › Servis Taleplerim'de ayni yazilir. */
+/** Panelde, servis panelinde ve musteride ayni yazilir. */
 export const SERVICE_STATUS_LABELS: Record<ServiceRequestStatus, string> = {
-  new: "Yetkili servis atanması bekleniyor",
-  assigned: "Yetkili servis atandı",
+  received: "Talep alındı",
+  assigned: "Servise atandı",
+  accepted: "Servis üstlendi",
+  inspecting: "İnceleniyor",
+  "in-progress": "İşlemde",
   done: "Tamamlandı",
+  cancelled: "İptal",
 };
 
 export const SERVICE_REASON_LABELS: Record<ServiceReason, string> = {
@@ -150,57 +155,100 @@ export const SERVICE_REASON_LABELS: Record<ServiceReason, string> = {
 
 export const isServicePoint = (d: Pick<Dealer, "active" | "badges">) => d.active && d.badges.includes("yetkili-servis");
 
-/**
- * Panelde kaydedilmeden once: "Yetkili servis atandı" icin servis secilmis
- * olmali ve secilen kayit yetkili servis olmali. Sorun yoksa null.
- */
-export function serviceAssignmentError(
-  status: ServiceRequestStatus,
-  serviceDealerId: string | undefined,
-  dealers: Pick<Dealer, "id" | "active" | "badges">[],
-  previousDealerId?: string,
-): string | null {
-  if (status === "assigned" && !serviceDealerId) return "“Yetkili servis atandı” için önce yetkili servisi seçin.";
-  if (serviceDealerId && serviceDealerId !== previousDealerId) {
-    const dealer = dealers.find((d) => d.id === serviceDealerId);
-    if (!dealer || !isServicePoint(dealer)) return "Seçilen kayıt yayında bir yetkili servis değil.";
-  }
-  return null;
+/* ---------------------------- Servis noktalari ---------------------------- */
+
+/** Merkez servisin nokta kimligi (talepte serviceCenter). */
+export const CENTER_POINT = "merkez";
+export const CENTER_NAME = "Zenweld Merkez Servis";
+
+/** Talebin atanabildigi yer: yetkili servis (bayi) ya da merkez servis. */
+export interface ServicePoint {
+  /** Bayi kimligi ya da "merkez" */
+  id: string;
+  name: string;
+  center: boolean;
+  city: string;
+  district: string;
+  address?: string;
+  phone?: string;
+  lat?: number;
+  lng?: number;
 }
 
-/* ---------------------------- En yakin servis ---------------------------- */
+/**
+ * Servis noktalari: yayindaki yetkili servisler ve merkez servis. Merkezin
+ * adresi ve konumu ilk aktif merkez servis hesabindadir; konumu girilmemisse
+ * merkez listenin sonunda kalir (yalnizca baska nokta yoksa atanir).
+ */
+export function servicePoints(dealers: Dealer[], accounts: Pick<ServiceAccount, "kind" | "status" | "address" | "city" | "district" | "phone" | "lat" | "lng">[]): ServicePoint[] {
+  const points: ServicePoint[] = dealers.filter(isServicePoint).map((d) => ({
+    id: d.id,
+    name: d.name,
+    center: false,
+    city: d.city,
+    district: d.district ?? "",
+    address: d.address,
+    phone: d.phone,
+    lat: d.lat,
+    lng: d.lng,
+  }));
+  const center = accounts.find((a) => a.kind === "center" && a.status === "active");
+  if (center) {
+    points.push({
+      id: CENTER_POINT,
+      name: CENTER_NAME,
+      center: true,
+      city: center.city ?? "",
+      district: center.district ?? "",
+      address: center.address,
+      phone: center.phone,
+      lat: center.lat,
+      lng: center.lng,
+    });
+  }
+  return points;
+}
+
+/** Talebin servis noktasi ("merkez" ya da bayi kimligi); atanmamissa undefined. */
+export const pointOf = (r: Pick<ServiceRequest, "serviceCenter" | "serviceDealerId">): string | undefined =>
+  r.serviceCenter ? CENTER_POINT : r.serviceDealerId;
+
+/** Nokta kimligini talebin alanlarina cevirir. */
+export const pointFields = (point: string | undefined): Pick<ServiceRequest, "serviceCenter" | "serviceDealerId"> =>
+  point === CENTER_POINT ? { serviceCenter: true, serviceDealerId: undefined } : { serviceCenter: false, serviceDealerId: point };
 
 export type ServiceMatch = "district" | "city" | "distance";
 
 export interface ServiceCandidate {
-  dealer: Dealer;
+  point: ServicePoint;
   match: ServiceMatch;
-  /** Musterinin il merkezinden servise kus ucusu (km); il listede yoksa null */
+  /** Musterinin il merkezinden noktaya kus ucusu (km); il ya da noktanin konumu bilinmiyorsa null */
   km: number | null;
 }
 
 const RANK: Record<ServiceMatch, number> = { district: 0, city: 1, distance: 2 };
 
 /**
- * Yayindaki yetkili servisler, talebe yakindan uzaga: once ayni ilce, sonra
- * ayni il, sonra il merkezine kus ucusu uzaklik. Ilk satir onerilen servistir.
+ * Servis noktalari, talebe yakindan uzaga: once ayni ilce, sonra ayni il,
+ * sonra il merkezine kus ucusu uzaklik (uzakligi bilinmeyen en sonda). Ilk
+ * satir talebin atanacagi noktadir.
  */
-export function serviceCandidates(location: { city: string; district: string }, dealers: Dealer[]): ServiceCandidate[] {
+export function serviceCandidates(location: { city: string; district: string }, points: ServicePoint[]): ServiceCandidate[] {
   const province = BY_KEY.get(placeKey(location.city));
   const city = placeKey(location.city);
   const district = placeKey(location.district);
-  return dealers
-    .filter(isServicePoint)
-    .map((dealer) => {
-      const sameCity = placeKey(dealer.city) === city;
-      const match: ServiceMatch = sameCity && placeKey(dealer.district) === district ? "district" : sameCity ? "city" : "distance";
-      return { dealer, match, km: province ? Math.round(distanceKm(province, dealer)) : null };
+  return points
+    .map((point) => {
+      const sameCity = Boolean(point.city) && placeKey(point.city) === city;
+      const match: ServiceMatch = sameCity && placeKey(point.district) === district ? "district" : sameCity ? "city" : "distance";
+      const located = point.lat !== undefined && point.lng !== undefined;
+      return { point, match, km: province && located ? Math.round(distanceKm(province, { lat: point.lat!, lng: point.lng! })) : null };
     })
     .sort(
       (a, b) =>
         RANK[a.match] - RANK[b.match] ||
         (a.km ?? Number.MAX_SAFE_INTEGER) - (b.km ?? Number.MAX_SAFE_INTEGER) ||
-        a.dealer.name.localeCompare(b.dealer.name, "tr"),
+        a.point.name.localeCompare(b.point.name, "tr"),
     );
 }
 
@@ -246,7 +294,7 @@ export function serviceCreatedMail(r: RequestFields, categoryName?: string): Ser
       `Şikayet: ${r.complaint}`,
       `Konum: ${r.district} / ${r.city}`,
       "",
-      "Bu e-postayı yanıtlayarak bize ulaşabilirsiniz. Üyeyseniz talebinizi Hesabım › Servis Taleplerim'den izleyebilirsiniz.",
+      "Bu e-postayı yanıtlayarak bize ulaşabilirsiniz. Talebinizin durumunu sitemizdeki Servis Talebi › Talep Durumu sayfasından talep numaranız ve telefonunuzun son 4 hanesiyle sorgulayabilirsiniz; üyeyseniz Hesabım › Servis Taleplerim'den izleyebilirsiniz.",
       "",
       "Zenweld",
     ].join("\n"),
@@ -254,54 +302,25 @@ export function serviceCreatedMail(r: RequestFields, categoryName?: string): Ser
 }
 
 /**
- * Servise talep bildirimi: musterinin kisisel bilgileri yok; talep no,
- * makine, sikayet ve ilce/il (KARARLAR K-117).
+ * Servise "yeni talebiniz var" (atanma, devir, yonetici atamasi): musterinin
+ * kisisel bilgileri yok; talep no, makine, sikayet ve ilce/il. Servis talebi
+ * teknik servis panelinden ustlenir ya da reddeder (KARARLAR K-134).
  */
-export function serviceNoticeMail(r: RequestFields, candidate: Pick<ServiceCandidate, "dealer" | "match" | "km">, categoryName?: string): ServiceMail {
-  const distance = candidate.match === "distance" && candidate.km !== null ? ` · size uzaklığı yaklaşık ${candidate.km} km` : "";
+export function serviceAssignedMail(r: RequestFields, point: Pick<ServicePoint, "name">, panelUrl: string, categoryName?: string): ServiceMail {
   return {
-    subject: `Zenweld servis talebi — ${r.code} — ${r.district} / ${r.city}`,
+    subject: `Yeni servis talebi — ${r.code} — ${r.district} / ${r.city}`,
     body: [
-      `Merhaba ${candidate.dealer.name},`,
+      `Merhaba ${point.name},`,
       "",
-      "Bölgenizdeki bir müşterimiz Zenweld'e servis talebi gönderdi. Talebi size en yakın yetkili servis noktası olarak yönlendiriyoruz.",
+      "Size yeni bir servis talebi atandı. Talebi teknik servis panelinizden üstlenin ya da nedenini yazarak reddedin; müşterinin iletişim bilgileri üstlenince görünür.",
       "",
       `Talep no: ${r.code}`,
       `Talep konusu: ${reasonsText(r)}`,
       `Makine: ${machineText(r, categoryName)}`,
       `Müşteri şikayeti: ${r.complaint}`,
-      `Konum: ${r.district} / ${r.city}${distance}`,
+      `Konum: ${r.district} / ${r.city}`,
       "",
-      "Bu talebi üstlenip üstlenemeyeceğinizi bu e-postayı yanıtlayarak bildirir misiniz? Uygun değilseniz nedenini kısaca yazmanız yeterli; talebi başka bir servis noktasına yönlendiririz.",
-      "",
-      "Talebi üstlenirseniz müşterinin iletişim bilgilerini ayrı bir e-postayla göndereceğiz.",
-      "",
-      "Zenweld",
-    ].join("\n"),
-  };
-}
-
-/** Servis talebi ustlenince musteri bilgileri (KARARLAR K-117). */
-export function serviceCustomerMail(r: RequestFields, dealer: Pick<Dealer, "name">, categoryName?: string): ServiceMail {
-  return {
-    subject: `Talep ${r.code} size verildi — ${r.companyName}`,
-    body: [
-      `Merhaba ${dealer.name},`,
-      "",
-      `${r.code} numaralı talebi üstlendiğiniz için teşekkür ederiz. Müşterinin bilgileri:`,
-      "",
-      `Firma / Ad Soyad: ${r.companyName}`,
-      `Yetkili kişi: ${r.contactName}`,
-      `Yetkili GSM: ${r.contactGsm}`,
-      `Telefon: ${r.phone}`,
-      `E-posta: ${r.email}`,
-      `Adres: ${r.address}, ${r.district} / ${r.city}`,
-      "",
-      `Makine: ${machineText(r, categoryName)}`,
-      `Talep konusu: ${reasonsText(r)}`,
-      `Müşteri şikayeti: ${r.complaint}`,
-      "",
-      "Lütfen müşteriyle en kısa sürede iletişime geçin. Talep tamamlanınca bu e-postayı yanıtlayarak bize bildirin.",
+      `Teknik servis paneli: ${panelUrl}`,
       "",
       "Zenweld",
     ].join("\n"),
@@ -310,24 +329,46 @@ export function serviceCustomerMail(r: RequestFields, dealer: Pick<Dealer, "name
 
 /* ------------------------- Hesabim › Servis Taleplerim ------------------------- */
 
-/** Musterinin gordugu alanlar: ic not ve atanan servis yok (KARARLAR K-117). */
+/** Musterinin gordugu servis: yalnizca servis ustlendikten sonra (K-134). */
+export type CustomerServiceInfo = Pick<ServicePoint, "name" | "address" | "phone" | "city" | "district">;
+
+/**
+ * Musterinin gordugu alanlar (Hesabim › Servis Taleplerim, durum
+ * sorgulama): ic not, atama gecmisi ve servisin kim oldugu (ustlenmeden
+ * once) yok. Durum gecmisi yalnizca tarih ve durumla.
+ */
 export type MemberServiceRequest = Pick<
   ServiceRequest,
-  "id" | "code" | "status" | "categorySlug" | "productName" | "reasons" | "complaint" | "city" | "district" | "createdAt" | "updatedAt"
->;
+  "id" | "code" | "status" | "categorySlug" | "productName" | "serialNumber" | "reasons" | "complaint" | "city" | "district" | "createdAt" | "updatedAt"
+> & {
+  service?: CustomerServiceInfo;
+  history: { at: string; status: ServiceRequestStatus }[];
+};
 
-export function memberServiceRequest(r: ServiceRequest): MemberServiceRequest {
+/** Servis bilgisi gorunen durumlar: servis ustlendikten sonra. */
+const SERVICE_VISIBLE: readonly ServiceRequestStatus[] = ["accepted", "inspecting", "in-progress", "done"];
+
+export function memberServiceRequest(r: ServiceRequest, points: ServicePoint[]): MemberServiceRequest {
+  const point = SERVICE_VISIBLE.includes(r.status) ? points.find((p) => p.id === pointOf(r)) : undefined;
+  // Musteri yalnizca durum degisimlerini gorur (ret ve yeniden atama "Servise atandı" olarak tek satir).
+  const history: { at: string; status: ServiceRequestStatus }[] = [];
+  for (const e of r.events ?? []) {
+    if (history.at(-1)?.status !== e.status) history.push({ at: e.at, status: e.status });
+  }
   return {
     id: r.id,
     code: r.code,
     status: r.status,
     categorySlug: r.categorySlug,
     productName: r.productName,
+    serialNumber: r.serialNumber,
     reasons: r.reasons,
     complaint: r.complaint,
     city: r.city,
     district: r.district,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
+    ...(point ? { service: { name: point.name, address: point.address, phone: point.phone, city: point.city, district: point.district } } : {}),
+    history,
   };
 }

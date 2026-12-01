@@ -142,21 +142,24 @@ describe("Teklifler listesi (demo modu)", () => {
   });
 });
 
-describe("Servis talepleri listesi (demo modu)", () => {
-  it("sayfa ve yeni talep sayısı", () => {
-    const requests = ["s1:new", "s2:done", "s3:new"].map((x) => {
-      const [id, status] = x.split(":");
-      return { id, code: `SRV-${id}`, status, createdAt: T0 } as ServiceRequest;
-    });
-    const page = serviceListPage(requests, 1);
-    expect(page).toMatchObject({ total: 3, newCount: 2, page: 1 });
-    expect(page.rows.map((r) => r.code)).toEqual(["SRV-s3", "SRV-s2", "SRV-s1"]);
+describe("Servis kayıtları listesi (demo modu)", () => {
+  it("sayfa, atanmamış ve 24 saattir yanıtsız talep sayısı", () => {
+    const now = new Date("2026-03-12T12:00:00.000Z");
+    const requests = [
+      { id: "s1", status: "received" },
+      { id: "s2", status: "done" },
+      { id: "s3", status: "assigned", assignedAt: "2026-03-10T12:00:00.000Z" },
+      { id: "s4", status: "assigned", assignedAt: "2026-03-12T08:00:00.000Z" },
+    ].map((x) => ({ ...x, code: `SRV-${x.id}`, createdAt: T0 }) as ServiceRequest);
+    const page = serviceListPage(requests, 1, now);
+    expect(page).toMatchObject({ total: 4, unassignedCount: 1, unansweredCount: 1, page: 1 });
+    expect(page.rows.map((r) => r.code)).toEqual(["SRV-s4", "SRV-s3", "SRV-s2", "SRV-s1"]);
   });
 
   it("yeni talep en üstte: örnek veri Türkiye saatiyle (+03:00), yeni kayıt UTC (Z) yazılır; sıra saate göre", () => {
     const requests = [
-      { id: "ornek", code: "SRV-ornek", status: "new", createdAt: "2026-03-10T17:30:00+03:00" },
-      { id: "yeni", code: "SRV-yeni", status: "new", createdAt: "2026-03-10T15:00:00.000Z" }, // 18:00 TR
+      { id: "ornek", code: "SRV-ornek", status: "received", createdAt: "2026-03-10T17:30:00+03:00" },
+      { id: "yeni", code: "SRV-yeni", status: "received", createdAt: "2026-03-10T15:00:00.000Z" }, // 18:00 TR
     ] as ServiceRequest[];
     expect(serviceListPage(requests, 1).rows.map((r) => r.code)).toEqual(["SRV-yeni", "SRV-ornek"]);
   });

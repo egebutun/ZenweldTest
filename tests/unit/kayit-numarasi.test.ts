@@ -12,7 +12,7 @@ describe("Kayıt numaraları", () => {
     paymentPreference: "talk",
     status: "new",
   } as unknown as Parameters<typeof createQuote>[0];
-  const request = { name: "Test", email: "test@ornek.com", reasons: [] } as unknown as Parameters<
+  const request = { name: "Test", email: "test@ornek.com", reasons: [], city: "Ankara", district: "Çankaya" } as unknown as Parameters<
     typeof createServiceRequest
   >[0];
   const numberOf = (code: string) => Number(code.split("-").at(-1));

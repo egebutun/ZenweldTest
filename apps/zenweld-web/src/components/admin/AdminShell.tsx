@@ -122,12 +122,12 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     // Teknik servis modulu (docs/TEKNIK-SERVIS.md): asamalar bittikce ekranlari buraya eklenir.
-    // Servis Talepleri de sahibinin karariyla bu gruptadir (KARARLAR K-131).
+    // Servis Kayitlari (eski Servis Talepleri) de sahibinin karariyla bu gruptadir (KARARLAR K-131, K-134).
     id: "teknik-servis",
     label: "Teknik Servis",
     Icon: Wrench,
     items: [
-      { href: "/yonetim/servis-talepleri", label: "Servis Talepleri", Icon: ClipboardList },
+      { href: "/yonetim/servis-talepleri", label: "Servis Kayıtları", Icon: ClipboardList },
       // SAP'tan okunan seri numaralari arka plan verisidir: canlida (veritabani
       // modu) panelde gosterilmez; demo modunda salt okunur liste (K-132).
       ...(DATABASE_MODE ? [] : [{ href: "/yonetim/seri-numaralari", label: "Seri Numaraları", Icon: ScanBarcode }]),

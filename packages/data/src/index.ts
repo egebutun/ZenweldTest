@@ -30,6 +30,7 @@ export * from "./orders";
 export * from "./forms";
 export * from "./warranty";
 export * from "./invoice-check";
+export * from "./service-flow";
 export { categories, categoryGroups } from "./seed/categories.seed";
 export { products } from "./seed/products.seed";
 export { dealers } from "./seed/dealers.seed";
@@ -71,7 +72,7 @@ import { createSampleMessages } from "./seed/messages.seed";
 import { createSampleSerials } from "./seed/serials.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 104;
+export const DB_VERSION = 105;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida

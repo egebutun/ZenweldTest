@@ -29,11 +29,14 @@ import {
   SERVICE_COMPLAINT_MAX,
   SERVICE_REASONS,
   memberQuote,
-  memberServiceRequest,
   memberSupportMessage,
+  CENTER_POINT,
+  CUSTOMER_ACTOR,
+  autoAssign,
+  serviceActor,
+  type ServiceSessionAccount,
   provinceName,
   serviceCodePrefix,
-  type MemberServiceRequest,
   type MemberSupportMessage,
   type ProductReview,
   type ReviewMedia,
@@ -48,6 +51,7 @@ import { emailMessageOf } from "./email-log";
 import type { FileStorage } from "./file-storage";
 import type { Member, OrderDb } from "./orders";
 import { readQuotes, readServiceRequests, readWarranties, reviewRecord } from "./read";
+import { accountPoint, assignedPoint, insertEvents, readServicePoints, type AssignedPoint } from "./service-flow";
 import * as s from "./schema";
 
 /**
@@ -174,14 +178,17 @@ export const memberQuotes = async (db: OrderDb, userId: string) => (await readQu
 
 /* ---------------------------- Servis talebi ---------------------------- */
 
-/** Servis talebi: butun alanlar, en az bir neden ve gizlilik onayi zorunlu; model secilen kategoride. */
-export async function createServiceRequest(
+/**
+ * Servis talebinin alanlari (site formu ve servisin elden gelen makine icin
+ * actigi kayit ayni kurali kullanir). Seri numarasi zorunlu; satis
+ * kayitlarinda varsa model oradan gelir (urun yayindaysa), yoksa formda
+ * secilen model (KARARLAR K-134).
+ */
+export async function serviceRequestFields(
   db: OrderDb,
-  member: Member | null,
   input: Record<string, unknown>,
-  at: Date,
   catalog: FormCatalog,
-): Promise<{ ok: true; request: ServiceRequest } | FormFailure> {
+): Promise<{ ok: true; fields: Omit<ServiceRequest, "id" | "code" | "status" | "createdAt" | "updatedAt" | "userId"> & { categoryId: string } } | FormFailure> {
   const fields = {
     complaint: text(input.complaint, SERVICE_COMPLAINT_MAX),
     companyName: text(input.companyName),
@@ -193,9 +200,16 @@ export async function createServiceRequest(
     contactName: text(input.contactName),
     contactGsm: text(input.contactGsm, 40),
   };
-  const categorySlug = text(input.categorySlug);
+  const serialNumber = normalizeSerial(text(input.serialNumber, 60));
+  if (!serialNumber) return fail(400, tr.service.serialRequired);
+  const [sold] = await db
+    .select({ productId: s.machineSerials.productId })
+    .from(s.machineSerials)
+    .where(sql`upper(${s.machineSerials.serialNumber}) = ${serialNumber}`);
+  const fromSale = sold?.productId ? catalog.products.find((p) => p.id === sold.productId && p.active) : undefined;
+  const categorySlug = fromSale?.categorySlug ?? text(input.categorySlug);
   const category = catalog.categories.find((c) => c.slug === categorySlug);
-  const product = catalog.products.find((p) => p.id === input.productId && p.active && p.categorySlug === categorySlug);
+  const product = fromSale ?? catalog.products.find((p) => p.id === input.productId && p.active && p.categorySlug === categorySlug);
   if (!category || !product || Object.values(fields).some((v) => !v)) return fail(400, tr.service.required);
   // Il 81 illik listeden (KARARLAR K-117); listedeki yazimiyla saklanir.
   const city = provinceName(fields.city);
@@ -204,30 +218,145 @@ export async function createServiceRequest(
   if (!isEmail(fields.email)) return fail(400, tr.quote.invalidEmail);
   const reasons = SERVICE_REASONS.filter((r) => Array.isArray(input.reasons) && input.reasons.includes(r));
   if (reasons.length === 0) return fail(400, tr.service.reasonRequired);
-  if (input.consent !== true) return fail(400, tr.service.consentRequired);
+  return {
+    ok: true,
+    fields: { ...fields, serialNumber, categorySlug: category.slug, categoryId: category.id, productId: product.id, productName: product.name, reasons },
+  };
+}
 
-  const id = newId("srv");
+/** Talebi ve ilk olaylarini yazar; okunmus halini dondurur. */
+async function insertServiceRequest(
+  db: OrderDb,
+  record: Omit<ServiceRequest, "code"> & { categoryId: string },
+): Promise<ServiceRequest> {
+  const at = new Date(record.createdAt);
   const code = await nextRecordCode(db, s.serviceRequests, serviceCodePrefix(at), FORM_CODE_DIGITS);
   await db.insert(s.serviceRequests).values({
-    id,
+    id: record.id,
     code,
-    status: "new",
-    categoryId: category.id,
-    productId: product.id,
-    productName: product.name,
-    reasons,
-    ...fields,
-    userId: member?.id ?? null,
+    status: record.status,
+    categoryId: record.categoryId,
+    productId: record.productId,
+    productName: record.productName,
+    reasons: record.reasons,
+    complaint: record.complaint,
+    companyName: record.companyName,
+    address: record.address,
+    city: record.city,
+    district: record.district,
+    email: record.email,
+    phone: record.phone,
+    contactName: record.contactName,
+    contactGsm: record.contactGsm,
+    userId: record.userId ?? null,
+    serialNumber: record.serialNumber,
+    serviceDealerId: record.serviceCenter ? null : (record.serviceDealerId ?? null),
+    serviceCenter: Boolean(record.serviceCenter),
+    assignedAt: record.assignedAt ? new Date(record.assignedAt) : null,
+    origin: record.origin ?? "site",
     createdAt: at,
     updatedAt: at,
   });
-  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
-  return { ok: true, request };
+  await insertEvents(db, record.id, record.events ?? []);
+  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, record.id));
+  return request;
 }
 
-/** Uyenin servis talepleri (Hesabim › Servis Taleplerim): ic not ve atanan servis yok (KARARLAR K-117). */
-export async function memberServiceRequests(db: OrderDb, userId: string): Promise<MemberServiceRequest[]> {
-  return (await readServiceRequests(db, eq(s.serviceRequests.userId, userId))).map(memberServiceRequest);
+/**
+ * Siteden servis talebi (K-134): en yakin servis noktasina kendiliginden
+ * atanir. Makinenin garanti kaydi yoksa ve musteri faturasini eklediyse
+ * garanti kaydi da acilir (Fatura Kontrol'de bu makine once; K-143).
+ * assigned: atanan noktanin e-postalari ("yeni talebiniz var").
+ */
+export async function createServiceRequest(
+  db: OrderDb,
+  member: Member | null,
+  input: Record<string, unknown>,
+  at: Date,
+  catalog: FormCatalog,
+  storage: FileStorage | null = null,
+): Promise<{ ok: true; request: ServiceRequest; warranty?: WarrantyRecord; assigned?: AssignedPoint } | FormFailure> {
+  const checked = await serviceRequestFields(db, input, catalog);
+  if (!checked.ok) return checked;
+  if (input.consent !== true) return fail(400, tr.service.consentRequired);
+  const { fields } = checked;
+
+  // Garanti kaydi yoksa ve fatura geldiyse garanti kaydi (2.2'nin kurallariyla).
+  let warranty: WarrantyRecord | undefined;
+  const sentInvoice = record(input.warranty);
+  if (Object.keys(sentInvoice).length) {
+    const [taken] = await db.select({ id: s.warranties.id }).from(s.warranties).where(sql`upper(${s.warranties.serialNumber}) = ${fields.serialNumber}`);
+    if (!taken) {
+      const registered = await registerWarranty(
+        db,
+        {
+          ...sentInvoice,
+          ownerName: fields.contactName,
+          email: fields.email,
+          phone: fields.contactGsm,
+          city: fields.city,
+          address: `${fields.address}, ${fields.district}`,
+          serialNumber: fields.serialNumber,
+          categorySlug: fields.categorySlug,
+          productId: fields.productId,
+          extended: false,
+        },
+        at,
+        catalog,
+        storage,
+      );
+      if (!registered.ok) return registered;
+      warranty = registered.warranty;
+    }
+  }
+
+  const points = await readServicePoints(db);
+  const base: ServiceRequest & { categoryId: string } = {
+    ...fields,
+    id: newId("srv"),
+    code: "",
+    status: "received",
+    userId: member?.id,
+    origin: "site",
+    createdAt: at.toISOString(),
+    updatedAt: at.toISOString(),
+    events: [{ at: at.toISOString(), actor: CUSTOMER_ACTOR, action: "created", status: "received" }],
+  };
+  const request = await insertServiceRequest(db, autoAssign(base, points, at));
+  return { ok: true, request, warranty, assigned: await assignedPoint(db, request, points) };
+}
+
+/**
+ * Servisin kendisine elden getirilen makine icin actigi kayit (K-134): o
+ * servisin ustlendigi is olarak baslar; atama ve ustlenme adimi yoktur.
+ */
+export async function createServiceWalkIn(
+  db: OrderDb,
+  account: ServiceSessionAccount,
+  input: Record<string, unknown>,
+  at: Date,
+  catalog: FormCatalog,
+): Promise<{ ok: true; request: ServiceRequest } | FormFailure> {
+  const point = accountPoint(account);
+  if (!point) return fail(404, tr.panel.recordNotFound);
+  const checked = await serviceRequestFields(db, input, catalog);
+  if (!checked.ok) return checked;
+  const points = await readServicePoints(db);
+  const me = points.find((p) => p.id === point) ?? { name: account.serviceName };
+  const actor = serviceActor(me, account.contactName);
+  const request = await insertServiceRequest(db, {
+    ...checked.fields,
+    id: newId("srv"),
+    status: "accepted",
+    serviceCenter: point === CENTER_POINT,
+    serviceDealerId: point === CENTER_POINT ? undefined : point,
+    assignedAt: at.toISOString(),
+    origin: "service",
+    createdAt: at.toISOString(),
+    updatedAt: at.toISOString(),
+    events: [{ at: at.toISOString(), actor, action: "created", status: "accepted", point }],
+  });
+  return { ok: true, request };
 }
 
 /* ------------------------------- Garanti ------------------------------- */

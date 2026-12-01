@@ -3,26 +3,19 @@
 import Link from "@/components/common/Link";
 import { Wrench } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
-import { SERVICE_REASON_LABELS, SERVICE_STATUS_LABELS, type ServiceRequestStatus } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
-import { Badge, Button, EmptyState } from "@zenweld/ui";
-import { formatDate } from "@zenweld/utils";
+import { Button, EmptyState } from "@zenweld/ui";
+import { CustomerRequestCard } from "@/components/service/CustomerRequest";
 import { useT } from "@/lib/i18n-client";
 import { useMemberRecords } from "@/lib/member-records";
 
-const STATUS_TONE: Record<ServiceRequestStatus, "amber" | "grey" | "green"> = {
-  new: "amber",
-  assigned: "grey",
-  done: "green",
-};
-
 /**
- * HESABIM › SERVIS TALEPLERIM (KARARLAR K-117)
+ * HESABIM › SERVIS TALEPLERIM (KARARLAR K-134)
  *
- * Uyenin gonderdigi servis talepleri ve durumlari (panelle ayni yazilir:
- * Yetkili servis atanmasi bekleniyor → Yetkili servis atandi → Tamamlandi).
- * Atanan servisin bilgisi gosterilmez; yetkili servis musteriyle kendisi
- * iletisime gecer.
+ * Uyenin servis talepleri: durum (Talep alındı, Servise atandı, Servis
+ * üstlendi, İnceleniyor, İşlemde, Tamamlandı, İptal), makine ve seri
+ * numarasi; servis talebi ustlendikten sonra servisin adi, adresi ve
+ * telefonu; durum gecmisi. Ic not ve atama gecmisi gorunmez.
  */
 export default function MyServiceRequestsPage() {
   const t = useT();
@@ -51,27 +44,7 @@ export default function MyServiceRequestsPage() {
   return (
     <div className="space-y-4">
       {serviceRequests.map((r) => (
-        <div key={r.id} data-servis-talebi className="rounded-[4px] border border-zw-grey-200 p-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-display text-lg font-bold">{r.code}</span>
-            <Badge tone={STATUS_TONE[r.status]}>{SERVICE_STATUS_LABELS[r.status]}</Badge>
-            <span className="ml-auto text-sm text-zw-grey-500">{formatDate(r.createdAt)}</span>
-          </div>
-          <dl className="mt-3 grid gap-1 text-sm text-zw-grey-700 sm:grid-cols-[140px_1fr]">
-            <dt className="text-zw-grey-500">{t.service.model}</dt>
-            <dd>
-              {r.productName}
-              {category(r.categorySlug) && <span className="text-zw-grey-500"> — {category(r.categorySlug)}</span>}
-            </dd>
-            <dt className="text-zw-grey-500">{t.service.reason}</dt>
-            <dd>{r.reasons.map((x) => SERVICE_REASON_LABELS[x]).join(", ")}</dd>
-            <dt className="text-zw-grey-500">{t.service.location}</dt>
-            <dd>
-              {r.district} / {r.city}
-            </dd>
-          </dl>
-          <p className="mt-3 whitespace-pre-line text-sm text-zw-grey-600">{r.complaint}</p>
-        </div>
+        <CustomerRequestCard key={r.id} request={r} categoryName={category(r.categorySlug)} />
       ))}
     </div>
   );

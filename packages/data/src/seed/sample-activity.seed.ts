@@ -8,6 +8,7 @@ import type {
   QuoteStatus,
   ServiceReason,
   ServiceRequest,
+  ServiceRequestEvent,
   ServiceRequestStatus,
   User,
   WarrantyRecord,
@@ -23,7 +24,9 @@ import { optionDefinitions } from "./options.seed";
 import { defaultSettings } from "./settings.seed";
 import { dealers } from "./dealers.seed";
 import { users as demoUsers } from "./users.seed";
-import { SERVICE_STATUS_LIST, serviceCandidates } from "../service";
+import { SERVICE_STATUS_LIST, pointFields, serviceCandidates, servicePoints } from "../service";
+import { SYSTEM_ACTOR, CUSTOMER_ACTOR } from "../service-flow";
+import { serviceAccounts } from "./service-accounts.seed";
 
 /**
  * ORNEK SATIS HAREKETLERI
@@ -337,8 +340,22 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
       const p = pick(machines.length ? machines : sellable);
       const category = machineCategories.find((c) => c.slug === p.categorySlug) ?? machineCategories[0];
       const reason = weighted<ServiceReason>([["onarim", 45], ["bakim", 30], ["kurulum", 15], ["egitim", 10]]);
+      // Rastgele sayi cagrilarinin sayisi eskisiyle ayni (oteki ornekler degismesin);
+      // yeni durumlar siraya gore dagitilir (KARARLAR K-134).
+      const drawn: string =
+        daysAgo < 3 ? "new" : daysAgo < 12 ? weighted<string>([["assigned", 70], ["done", 30]]) : weighted<string>([["done", 90], ["assigned", 10]]);
       const status: ServiceRequestStatus =
-        daysAgo < 3 ? "new" : daysAgo < 12 ? weighted<ServiceRequestStatus>([["assigned", 70], ["done", 30]]) : weighted<ServiceRequestStatus>([["done", 90], ["assigned", 10]]);
+        drawn === "new"
+          ? daysAgo < 1 || i % 2 === 0
+            ? "assigned"
+            : "accepted"
+          : drawn === "done"
+            ? "done"
+            : daysAgo < 12
+              ? (["accepted", "inspecting", "in-progress"] as const)[i % 3]
+              : i % 2 === 0
+                ? "cancelled"
+                : "in-progress";
       const [c, district] = city();
       const name = `${pick(FIRST)} ${pick(LAST)}`;
       return {
@@ -384,10 +401,32 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
       district: "Maltepe",
     });
   }
-  // Yetkili servis: atanan ve tamamlanan talepte en yakin servis; ikinci en
-  // yeni talepte de (servise soruldu; ornek yazismalar) (KARARLAR K-117).
+  // Servis noktasi ve degisiklik kaydi (KARARLAR K-134): talep en yakin
+  // noktaya atanir; ucuncu en yeni talepte ilk nokta reddetti, talep
+  // sonrakine gecti. Zamanlar talebin anindan sabit araliklarla.
+  const points = servicePoints(dealers, serviceAccounts);
+  const thirdNewest = newestFirst[2];
   for (const r of serviceRequests) {
-    if (r.status !== "new" || r === secondNewest) r.serviceDealerId = serviceCandidates(r, dealers)[0]?.dealer.id;
+    const candidates = serviceCandidates(r, points);
+    const rejected = r === thirdNewest && candidates.length > 1 ? candidates[0].point : undefined;
+    const point = rejected ? candidates[1].point : candidates[0].point;
+    const created = Date.parse(r.createdAt);
+    const end = Math.min(Date.parse(r.updatedAt), nowMs - 60_000);
+    const stamp = (plus: number) => new Date(Math.min(created + plus, end)).toISOString();
+    const events: ServiceRequestEvent[] = [{ at: stamp(0), actor: CUSTOMER_ACTOR, action: "created", status: "received" }];
+    if (rejected) {
+      events.push({ at: stamp(60_000), actor: SYSTEM_ACTOR, action: "assigned", status: "assigned", point: rejected.id });
+      events.push({ at: stamp(2 * 3_600_000), actor: `${rejected.name} · Servis`, action: "rejected", status: "assigned", point: rejected.id, note: "Bu hafta ekibimiz dolu." });
+    }
+    const assignedAt = stamp(rejected ? 2 * 3_600_000 + 60_000 : 60_000);
+    events.push({ at: assignedAt, actor: SYSTEM_ACTOR, action: "assigned", status: "assigned", point: point.id });
+    const by = `${point.name} · Servis`;
+    const steps: [ServiceRequestStatus, number][] = [["accepted", 4 * 3_600_000], ["inspecting", DAY], ["in-progress", 2 * DAY]];
+    const reached = r.status === "done" || r.status === "cancelled" ? 3 : ["accepted", "inspecting", "in-progress"].indexOf(r.status) + 1;
+    for (const [status, plus] of steps.slice(0, reached)) events.push({ at: stamp(plus), actor: by, action: status === "accepted" ? "accepted" : "status", status, point: point.id });
+    if (r.status === "done") events.push({ at: stamp(3 * DAY), actor: by, action: "status", status: "done", point: point.id });
+    if (r.status === "cancelled") events.push({ at: stamp(3 * DAY), actor: by, action: "cancelled", status: "cancelled", point: point.id, note: "Müşteri makineyi kendisi tamir ettirdi." });
+    Object.assign(r, pointFields(point.id), { assignedAt, origin: "site", events, updatedAt: events.at(-1)!.at });
   }
 
   /* ---------------- Garanti kayitlari ---------------- */
@@ -417,6 +456,15 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
         extended,
       } satisfies WarrantyRecord;
     });
+
+  // Talebin makinesi: ayni modelin ornek garanti kaydindaki seri numarasi
+  // (garanti durumu gorunsun); yoksa garanti kaydi olmayan bir makine.
+  const used = new Set<string>();
+  serviceRequests.forEach((sr, i) => {
+    const w = warranties.find((x) => x.productId === sr.productId && !used.has(x.serialNumber));
+    if (w) used.add(w.serialNumber);
+    sr.serialNumber = w?.serialNumber ?? `ZW-${sr.createdAt.slice(0, 4)}-${String(700001 + i)}`;
+  });
 
   return { users, orders, quotes, serviceRequests, warranties };
 }

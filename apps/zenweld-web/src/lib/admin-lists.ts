@@ -1,4 +1,4 @@
-import { isUnmatchedSerial, isWarrantyValid } from "@zenweld/data";
+import { isUnanswered, isUnmatchedSerial, isWarrantyValid } from "@zenweld/data";
 import type {
   MachineSerial,
   Order,
@@ -117,10 +117,11 @@ export function quoteListPage(quotes: Quote[], filter: QuoteListFilter): ListPag
 
 /* ------------------------------ Servis talepleri ------------------------------ */
 
-export function serviceListPage(requests: ServiceRequest[], page: number): ServiceListPage {
+export function serviceListPage(requests: ServiceRequest[], page: number, now = new Date()): ServiceListPage {
   return {
     ...pageOf(newestFirst(requests, (r) => r.createdAt, (r) => r.code), page),
-    newCount: requests.filter((r) => r.status === "new").length,
+    unassignedCount: requests.filter((r) => r.status === "received").length,
+    unansweredCount: requests.filter((r) => isUnanswered(r, now)).length,
   };
 }
 

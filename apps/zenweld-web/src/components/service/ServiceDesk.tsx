@@ -1,0 +1,454 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useServiceAuth } from "@zenweld/auth";
+import {
+  CENTER_POINT,
+  PROVINCE_NAMES,
+  SERVICE_REASON_LABELS,
+  SERVICE_REASONS,
+  SERVICE_STATUS_LABELS,
+  SERVICE_WORK_STATUSES,
+  isUnanswered,
+  isWorking,
+  normalizeSerial,
+  pointOf,
+  seesContact,
+  serialWarranty,
+  serviceActor,
+  serviceView,
+  visibleToService,
+  type ServiceAction,
+  type ServicePoint,
+  type ServiceReason,
+  type ServiceRequest,
+  type ServiceSessionAccount,
+} from "@zenweld/data";
+import { createServiceRequest, runServiceAction, servicePointsOf, useDatabase } from "@zenweld/store";
+import { formatDateTime, localDateKey } from "@zenweld/utils";
+import Link from "@/components/common/Link";
+import { openStoredFile } from "@/lib/stored-file";
+import { ServiceHistory, ServiceStatusBadge, WarrantyState } from "./RequestParts";
+import { ServiceButton, ServiceField, ServiceNotice, ServicePanel } from "./ui";
+
+/**
+ * TEKNIK SERVIS PANELI › TALEPLER (3. asama; KARARLAR K-134, K-143)
+ *
+ * Yetkili servis kendisine atanmis talepleri, merkez servis butun talepleri
+ * gorur; islemi yalnizca kendisine atanmis talepte yapar: ustlen, reddet
+ * (neden zorunlu; talep sirada sonrakine gecer), durumu ilerlet, iptal et,
+ * merkez servise devret (yetkili servis). Musterinin iletisim bilgileri
+ * talebi ustlenince gorunur. Elden getirilen makine icin kaydi servis acar.
+ *
+ * Demo modunda veri ve islemler tarayicidadir (servisin noktasi ve adi
+ * oturumdan); veritabani modunda veri sayfanin sunucu bileseninden gelir
+ * (yalnizca bu servise gorunenler), islem /api/teknik-servis/talep'e gider.
+ */
+
+const SERVER_DATA = process.env.NEXT_PUBLIC_DATA_SOURCE === "database";
+
+const accountPoint = (a: Pick<ServiceSessionAccount, "kind" | "dealerId">) => (a.kind === "center" ? CENTER_POINT : a.dealerId);
+
+type Answer = { ok: true; id?: string } | { ok: false; error: string };
+
+async function post(action: string, body: unknown): Promise<Answer & { id?: string }> {
+  try {
+    const response = await fetch(`/api/teknik-servis/talep/${action}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const answer = (await response.json().catch(() => null)) as { ok: boolean; error?: string; id?: string } | null;
+    return answer?.ok ? { ok: true, id: answer.id } : { ok: false, error: answer?.error ?? "İşlem yapılamadı. Lütfen tekrar deneyin." };
+  } catch {
+    return { ok: false, error: "İşlem yapılamadı. Lütfen tekrar deneyin." };
+  }
+}
+
+/** Servisin talepleri ve islemleri (iki modda ayni arayuz). */
+export function useServiceDesk(serverPoints?: ServicePoint[]) {
+  const db = useDatabase();
+  const { account } = useServiceAuth();
+  const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  const [sending, setSending] = useState(false);
+  const point = account ? accountPoint(account) : undefined;
+  const points = serverPoints ?? servicePointsOf(db);
+  const me = points.find((p) => p.id === point);
+  const actor = account ? serviceActor(me ?? { name: account.serviceName }, account.contactName) : "";
+  // Veritabani modunda sunucu yalnizca bu servise gorunenleri, gorunur haliyle gonderir.
+  const requests = SERVER_DATA ? db.serviceRequests : db.serviceRequests.filter((r) => visibleToService(r, point)).map((r) => serviceView(r, point));
+
+  const act = async (id: string, action: ServiceAction): Promise<Answer> => {
+    if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
+    if (!SERVER_DATA) {
+      const result = runServiceAction(id, action, { point, actor });
+      return typeof result === "string" ? { ok: false, error: result } : { ok: true };
+    }
+    setSending(true);
+    const answer = await post("islem", { id, action: action.type, ...("status" in action ? { status: action.status } : {}), ...("note" in action ? { note: action.note } : {}) });
+    setSending(false);
+    if (answer.ok) startRefresh(() => router.refresh());
+    return answer;
+  };
+
+  const walkIn = async (fields: Omit<ServiceRequest, "id" | "code" | "status" | "createdAt" | "updatedAt" | "events" | "serviceDealerId" | "serviceCenter" | "assignedAt" | "origin">): Promise<Answer> => {
+    if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
+    if (!SERVER_DATA) {
+      const saved = createServiceRequest(fields, { point, actor });
+      return saved ? { ok: true, id: saved.id } : { ok: false, error: "Kaydedilemedi: tarayıcının deposu dolu." };
+    }
+    setSending(true);
+    const answer = await post("yeni", fields);
+    setSending(false);
+    return answer;
+  };
+
+  return { account, point, points, requests, warranties: db.warranties, act, walkIn, busy: sending || refreshing };
+}
+
+/* ------------------------------ Liste ------------------------------ */
+
+type Tab = "new" | "open" | "closed" | "all";
+
+export function ServiceRequestList({ points: serverPoints }: { points?: ServicePoint[] }) {
+  const desk = useServiceDesk(serverPoints);
+  const [tab, setTab] = useState<Tab>("new");
+  const now = useMemo(() => new Date(), []);
+  if (!desk.account) return null;
+  const mine = desk.requests.filter((r) => pointOf(r) === desk.point);
+  const groups: Record<Tab, ServiceRequest[]> = {
+    new: mine.filter((r) => r.status === "assigned"),
+    open: mine.filter(isWorking),
+    closed: mine.filter((r) => r.status === "done" || r.status === "cancelled"),
+    all: desk.requests,
+  };
+  const tabs: [Tab, string][] = [
+    ["new", "Yeni (bana atanan)"],
+    ["open", "Üstlendiklerim"],
+    ["closed", "Bitenler"],
+    ...(desk.account.kind === "center" ? ([["all", "Tümü"]] as [Tab, string][]) : []),
+  ];
+  const rows = [...groups[tab]].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-display text-4xl font-semibold leading-tight">Talepler</h1>
+        <Link href="/teknik-servis/talepler/yeni">
+          <ServiceButton variant="quiet">Elden gelen makine için kayıt aç</ServiceButton>
+        </Link>
+      </div>
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Talepler">
+        {tabs.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={`rounded-md border px-3.5 py-2 text-sm font-semibold ${tab === key ? "border-sv-ink bg-sv-ink text-white" : "border-sv-line bg-white text-sv-ink"}`}
+          >
+            {label} ({groups[key].length})
+          </button>
+        ))}
+      </div>
+      <ServicePanel>
+        {rows.length === 0 ? (
+          <p className="text-sv-steel">{tab === "new" ? "Size atanmış yeni talep yok." : "Bu listede talep yok."}</p>
+        ) : (
+          <ul className="divide-y divide-sv-line">
+            {rows.map((r) => (
+              <li key={r.id} data-servis-talebi={r.code}>
+                <Link href={`/teknik-servis/talepler/${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 hover:bg-sv-sheet/60">
+                  <span className="w-32 font-semibold">{r.code}</span>
+                  <span className="min-w-48 flex-1">
+                    {r.productName}
+                    <span className="block font-mono text-xs text-sv-steel">{r.serialNumber}</span>
+                  </span>
+                  <span className="w-40 text-sm text-sv-steel">
+                    {r.district} / {r.city}
+                  </span>
+                  <span className="flex flex-col items-start gap-1">
+                    <ServiceStatusBadge status={r.status} />
+                    {isUnanswered(r, now) && pointOf(r) === desk.point && <span className="text-xs font-semibold text-amber-700">24 saattir yanıt bekliyor</span>}
+                  </span>
+                  <span className="text-xs text-sv-steel">{formatDateTime(r.createdAt)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </ServicePanel>
+    </div>
+  );
+}
+
+/* ------------------------------ Talep ------------------------------ */
+
+export function ServiceRequestView({ id, points: serverPoints }: { id: string; points?: ServicePoint[] }) {
+  const desk = useServiceDesk(serverPoints);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  if (!desk.account) return null;
+  const r = desk.requests.find((x) => x.id === id);
+  if (!r) return <ServiceNotice tone="info">Talep bulunamadı ya da size atanmamış.</ServiceNotice>;
+
+  const mine = pointOf(r) === desk.point;
+  const { warranty } = serialWarranty(r.serialNumber, desk.warranties, localDateKey());
+  const contact = seesContact(r, desk.point);
+  const run = async (label: string, action: ServiceAction) => {
+    setError(null);
+    setDone(null);
+    const answer = await desk.act(r.id, action);
+    if (!answer.ok) return setError(answer.error);
+    setDone(label);
+    setNote("");
+  };
+  const fact = (label: string, value: React.ReactNode) => (
+    <div className="grid grid-cols-[140px_1fr] gap-3 py-1.5">
+      <dt className="text-sv-steel">{label}</dt>
+      <dd className="font-semibold">{value || "—"}</dd>
+    </div>
+  );
+
+  return (
+    <div className="max-w-5xl space-y-5" data-servis-talep-detayi={r.code}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Link href="/teknik-servis/talepler" className="text-sm font-semibold text-sv-steel hover:text-sv-ink">
+          ← Talepler
+        </Link>
+        <h1 className="font-display text-3xl font-semibold">{r.code}</h1>
+        <ServiceStatusBadge status={r.status} />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <ServicePanel title="Makine ve arıza">
+          <dl className="text-sm">
+            {fact("Makine", r.productName)}
+            {fact("Seri numarası", <span className="font-mono">{r.serialNumber}</span>)}
+            {fact("Garanti", <WarrantyState serialNumber={r.serialNumber} warranties={desk.warranties} />)}
+            {fact("Talep nedeni", r.reasons.map((x) => SERVICE_REASON_LABELS[x]).join(", "))}
+            {fact("Şikayet", <span className="whitespace-pre-line font-normal">{r.complaint}</span>)}
+            {fact("Konum", `${r.district} / ${r.city}`)}
+          </dl>
+          {warranty?.invoiceFile && (
+            <button type="button" onClick={() => openStoredFile(warranty.invoiceFile!.url)} className="mt-3 text-sm font-semibold text-zw-red-600 hover:underline">
+              Faturayı aç
+            </button>
+          )}
+        </ServicePanel>
+        <ServicePanel title="Müşteri">
+          {contact ? (
+            <dl className="text-sm" data-musteri-bilgisi>
+              {fact("Firma / Şahıs", r.companyName)}
+              {fact("Yetkili kişi", r.contactName)}
+              {fact("Yetkili GSM", r.contactGsm)}
+              {fact("Telefon", r.phone)}
+              {fact("E-posta", r.email)}
+              {fact("Adres", `${r.address}, ${r.district} / ${r.city}`)}
+            </dl>
+          ) : (
+            <p className="text-sm text-sv-steel" data-musteri-gizli>
+              {mine ? "Müşterinin iletişim bilgileri talebi üstlenince görünür." : "Bu talep başka bir servis noktasında; müşterinin bilgileri o serviste görünür."}
+            </p>
+          )}
+        </ServicePanel>
+      </div>
+
+      {mine && (r.status === "assigned" || isWorking(r)) && (
+        <ServicePanel title="İşlem">
+          <div className="space-y-3">
+            <label htmlFor="servis-notu" className="block text-sm font-semibold">
+              Not (reddetme, iptal ya da devir nedeni)
+            </label>
+            <textarea
+              id="servis-notu"
+              value={note}
+              maxLength={500}
+              onChange={(e) => setNote(e.target.value)}
+              className="block min-h-20 w-full rounded-md border border-sv-line bg-white p-3 text-base outline-none focus:border-sv-tint-blue"
+            />
+            <div className="flex flex-wrap gap-2">
+              {r.status === "assigned" && (
+                <>
+                  <ServiceButton disabled={desk.busy} onClick={() => void run("Talebi üstlendiniz.", { type: "accept" })}>
+                    Üstlen
+                  </ServiceButton>
+                  <ServiceButton variant="quiet" disabled={desk.busy} onClick={() => void run("Talebi reddettiniz; sıradaki servise geçti.", { type: "reject", note })}>
+                    Reddet
+                  </ServiceButton>
+                </>
+              )}
+              {isWorking(r) &&
+                SERVICE_WORK_STATUSES.filter((s) => s !== r.status).map((s) => (
+                  <ServiceButton key={s} variant={s === "done" ? "primary" : "quiet"} disabled={desk.busy} onClick={() => void run(`Durum: ${SERVICE_STATUS_LABELS[s]}.`, { type: "status", status: s })}>
+                    {SERVICE_STATUS_LABELS[s]}
+                  </ServiceButton>
+                ))}
+              {isWorking(r) && desk.point !== CENTER_POINT && (
+                <ServiceButton variant="quiet" disabled={desk.busy} onClick={() => void run("Talep merkez servise devredildi.", { type: "transfer", note })}>
+                  Merkez servise devret
+                </ServiceButton>
+              )}
+              {isWorking(r) && (
+                <ServiceButton variant="quiet" disabled={desk.busy} onClick={() => void run("Talep iptal edildi.", { type: "cancel", note })}>
+                  İptal et
+                </ServiceButton>
+              )}
+            </div>
+            {error && <ServiceNotice tone="danger">{error}</ServiceNotice>}
+            {done && <ServiceNotice tone="success">{done}</ServiceNotice>}
+          </div>
+        </ServicePanel>
+      )}
+      {!mine && done && <ServiceNotice tone="success">{done}</ServiceNotice>}
+
+      <ServicePanel title="Değişiklik kaydı">
+        <ServiceHistory events={r.events} points={desk.points} />
+      </ServicePanel>
+    </div>
+  );
+}
+
+/* ------------------------------ Elden gelen makine ------------------------------ */
+
+const EMPTY = {
+  serialNumber: "",
+  categorySlug: "",
+  productId: "",
+  complaint: "",
+  companyName: "",
+  contactName: "",
+  contactGsm: "",
+  phone: "",
+  email: "",
+  address: "",
+  city: "",
+  district: "",
+};
+
+/**
+ * Musteri makineyi servise elden getirdiyse kaydi servis acar: kayit o
+ * servisin ustlendigi is olarak baslar (atama ve ustlenme adimi yok).
+ */
+export function ServiceWalkInForm() {
+  const desk = useServiceDesk();
+  const db = useDatabase();
+  const router = useRouter();
+  const [form, setForm] = useState(EMPTY);
+  const [reasons, setReasons] = useState<ServiceReason[]>(["onarim"]);
+  const [error, setError] = useState<string | null>(null);
+  const set = (key: keyof typeof EMPTY, value: string) => setForm((f) => ({ ...f, [key]: value }));
+  if (!desk.account) return null;
+
+  // Seri numarasi satis kayitlarindaysa (demo modu) model oradan gelir; sunucu da ayni kurali uygular.
+  const sold = db.machineSerials.find((m) => normalizeSerial(m.serialNumber) === normalizeSerial(form.serialNumber));
+  const soldProduct = sold?.productId ? db.products.find((p) => p.id === sold.productId && p.active) : undefined;
+  const machines = db.categories.filter((c) => c.section === "ekipmanlar");
+  const models = db.products.filter((p) => p.active && p.categorySlug === form.categorySlug);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const product = soldProduct ?? db.products.find((p) => p.id === form.productId);
+    if (!form.serialNumber.trim()) return setError("Makinenin seri numarasını yazın.");
+    if (!product && !SERVER_DATA) return setError("Makinenin modelini seçin.");
+    if (reasons.length === 0) return setError("En az bir talep nedeni seçin.");
+    const answer = await desk.walkIn({
+      ...form,
+      serialNumber: normalizeSerial(form.serialNumber),
+      categorySlug: product?.categorySlug ?? form.categorySlug,
+      productId: product?.id ?? form.productId,
+      productName: product?.name ?? "",
+      reasons,
+    });
+    if (!answer.ok) return setError(answer.error);
+    router.push(answer.id ? `/teknik-servis/talepler/${answer.id}` : "/teknik-servis/talepler");
+  };
+
+  return (
+    <form onSubmit={(e) => void submit(e)} className="max-w-3xl space-y-5" data-elden-kayit>
+      <div>
+        <h1 className="font-display text-4xl font-semibold leading-tight">Elden gelen makine</h1>
+        <p className="mt-2 text-sv-steel">Müşteri makineyi servisinize getirdiyse kaydı burada açın; kayıt sizin üstlendiğiniz iş olarak başlar.</p>
+      </div>
+      <ServicePanel title="Makine">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ServiceField label="Seri Numarası" required value={form.serialNumber} onChange={(e) => set("serialNumber", e.target.value)} />
+          {soldProduct ? (
+            <p className="self-end text-sm text-sv-steel">Makine kayıtlarımızda: {soldProduct.name}.</p>
+          ) : (
+            <>
+              <label className="block text-sm font-semibold">
+                Makine Türü
+                <select required className="mt-1.5 block h-12 w-full rounded-md border border-sv-line bg-white px-3" value={form.categorySlug} onChange={(e) => setForm((f) => ({ ...f, categorySlug: e.target.value, productId: "" }))}>
+                  <option value="">Seçin</option>
+                  {machines.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-sm font-semibold">
+                Model
+                <select required className="mt-1.5 block h-12 w-full rounded-md border border-sv-line bg-white px-3" value={form.productId} onChange={(e) => set("productId", e.target.value)}>
+                  <option value="">Seçin</option>
+                  {models.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
+        </div>
+        <fieldset className="mt-4">
+          <legend className="mb-1.5 text-sm font-semibold">Talep nedeni</legend>
+          <div className="flex flex-wrap gap-4">
+            {SERVICE_REASONS.map((x) => (
+              <label key={x} className="inline-flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={reasons.includes(x)} onChange={() => setReasons((list) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]))} />
+                {SERVICE_REASON_LABELS[x]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="mt-4 block text-sm font-semibold">
+          Şikayet
+          <textarea required maxLength={400} value={form.complaint} onChange={(e) => set("complaint", e.target.value)} className="mt-1.5 block min-h-20 w-full rounded-md border border-sv-line bg-white p-3" />
+        </label>
+      </ServicePanel>
+      <ServicePanel title="Müşteri">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ServiceField label="Firma / Şahıs Adı" required value={form.companyName} onChange={(e) => set("companyName", e.target.value)} />
+          <ServiceField label="Yetkili Kişi" required value={form.contactName} onChange={(e) => set("contactName", e.target.value)} />
+          <ServiceField label="Yetkili Kişi GSM" required value={form.contactGsm} onChange={(e) => set("contactGsm", e.target.value)} />
+          <ServiceField label="Telefon" required value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+          <ServiceField label="E-posta" type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} />
+          <ServiceField label="Adres" required value={form.address} onChange={(e) => set("address", e.target.value)} />
+          <label className="block text-sm font-semibold">
+            İl
+            <select required className="mt-1.5 block h-12 w-full rounded-md border border-sv-line bg-white px-3" value={form.city} onChange={(e) => set("city", e.target.value)}>
+              <option value="">Seçin</option>
+              {PROVINCE_NAMES.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ServiceField label="İlçe" required value={form.district} onChange={(e) => set("district", e.target.value)} />
+        </div>
+      </ServicePanel>
+      {error && <ServiceNotice tone="danger">{error}</ServiceNotice>}
+      <ServiceButton type="submit" disabled={desk.busy}>
+        Kaydı aç
+      </ServiceButton>
+    </form>
+  );
+}

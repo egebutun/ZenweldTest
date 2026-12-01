@@ -1102,7 +1102,30 @@ export interface ReturnRequest {
 
 export type ServiceReason = "kurulum" | "bakim" | "onarim" | "egitim";
 /** Yetkili servis atanmasi bekleniyor → Yetkili servis atandi → Tamamlandi (KARARLAR K-117) */
-export type ServiceRequestStatus = "new" | "assigned" | "done";
+/**
+ * Servis talebinin durumu (teknik servis modulu, 3. asama; KARARLAR K-134):
+ * Talep alindi (servis atanmamis) → Servise atandi (servisin yaniti
+ * bekleniyor) → Servis ustlendi → Inceleniyor → Islemde → Tamamlandi; ya da
+ * Iptal. Kurallar: packages/data/src/service-flow.ts.
+ */
+export type ServiceRequestStatus = "received" | "assigned" | "accepted" | "inspecting" | "in-progress" | "done" | "cancelled";
+
+/** Talebi acan: musteri (site formu) ya da servis (elden getirilen makine). */
+export type ServiceRequestOrigin = "site" | "service";
+
+/** Talepteki bir degisiklik: kim, ne zaman, ne yapti (KARARLAR K-134). */
+export interface ServiceRequestEvent {
+  at: string;
+  /** "Müşteri", "Yönetici · Ad", "<servis noktası> · Ad" ya da "Sistem" */
+  actor: string;
+  action: "created" | "assigned" | "accepted" | "rejected" | "status" | "transferred" | "cancelled";
+  /** Degisiklikten sonraki durum */
+  status: ServiceRequestStatus;
+  /** Ilgili servis noktasi: bayi kimligi ya da "merkez" */
+  point?: string;
+  /** Ret nedeni, iptal nedeni, devir notu */
+  note?: string;
+}
 
 export interface ServiceRequest {
   id: string;
@@ -1124,12 +1147,19 @@ export interface ServiceRequest {
   contactGsm: string;
   /** Uye giris yapmissa */
   userId?: string;
+  /** Makinenin seri numarasi (3. asamadan once acilan taleplerde yok) */
+  serialNumber?: string;
   /**
-   * Talebin yetkili servisi (Bayiler'deki yetkili servis kaydi). Durum
-   * "atanmasi bekleniyor"ken yonetici sectiyse sorulan servis, "atandi"da
-   * talebi ustlenen servis. Musteriye gosterilmez (KARARLAR K-117).
+   * Talebin servis noktasi: yetkili servis (Bayiler'deki kayit) ya da merkez
+   * servis (serviceCenter). Servis ustlenmeden musteriye gosterilmez.
    */
   serviceDealerId?: string;
+  serviceCenter?: boolean;
+  /** Servise atandigi an (yanitsiz talep uyarisi; 24 saat) */
+  assignedAt?: string;
+  origin?: ServiceRequestOrigin;
+  /** Degisikliklerin kaydi, eskiden yeniye */
+  events?: ServiceRequestEvent[];
   adminNote?: string;
   createdAt: string;
   updatedAt: string;
@@ -1157,6 +1187,16 @@ export interface ServiceAccount {
   kind: ServiceAccountKind;
   /** Yetkili servis hesabinda: Bayiler'deki yetkili servis kaydi. Merkez serviste yok. */
   dealerId?: string;
+  /**
+   * Merkez servis hesabinda servis noktasinin adresi ve konumu (en yakin
+   * servis siralamasi; K-134). Yetkili serviste Bayiler'deki kayittadir.
+   */
+  address?: string;
+  city?: string;
+  district?: string;
+  phone?: string;
+  lat?: number;
+  lng?: number;
   /** Hesabi kullanan kisi */
   contactName: string;
   /** Sifre sifirlama baglantisi bu adrese gider; giriste sorulmaz */

@@ -130,6 +130,11 @@ describe("liste", () => {
     expect(invoiceCheckList(rows, "all").map((w) => w.id)).toEqual(["w-4", "w-3", "w-1", "w-2"]);
     expect(invoiceCheckList(rows, "rejected").map((w) => w.id)).toEqual(["w-4"]);
   });
+
+  it("açık servis talebi olan makine bekleyenlerde en üstte (K-143)", () => {
+    const urgent = [{ ...rows[0], serialNumber: "zw-2026-555555" }, ...rows.slice(1)];
+    expect(invoiceCheckList(urgent, "pending", new Set(["ZW-2026-555555"])).map((w) => w.id)).toEqual(["w-1", "w-2"]);
+  });
 });
 
 describe("yeni fatura", () => {

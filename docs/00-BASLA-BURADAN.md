@@ -111,7 +111,8 @@ Site dört işi birlikte yapar:
 | **Sipariş** | Sitede ödemesi yapılan (ya da havale beklenen) satın alma. Durumu panelden ilerletilir. |
 | **Teklif** | Ekipmanlar için fiyat teklifi talebi (ödeme tercihi: vadeli, çek, havale ya da görüşelim). Kurumsal müşteriler içindir; satış ekibi panelden takip eder. |
 | **Garanti kaydı** | Müşterinin aldığı makineyi seri numarasıyla kaydetmesi. Bayiden alınan makinede faturası da eklenir; Zenweld'in doğrudan sattığı makinede fatura istenmez (K-133). Garanti bitiş tarihi sorgulanabilir. |
-| **Servis talebi** | Kurulum, bakım, onarım ya da eğitim için gönderilen talep. Yönetici talebi en yakın yetkili servise yönlendirir; müşteri durumu Hesabım › Servis Taleplerim'de izler (K-117). |
+| **Servis talebi** | Kurulum, bakım, onarım ya da eğitim için seri numarasıyla gönderilen talep. En yakın servis noktasına (yetkili servis ya da merkez servis) kendiliğinden atanır; servis teknik servis panelinden üstlenir ya da reddeder. Müşteri durumu Hesabım › Servis Taleplerim'de ya da talep no ve telefonla izler (K-134). Panelde Servis Kayıtları. |
+| **Servis noktası** | Talebin atanabildiği yer: Bayiler'de "Yetkili Servis" türündeki yayındaki bayiler ve merkez servis (adresi ve konumu Servis Hesapları'nda; K-143). |
 | **Teknik servis paneli** | Yetkili servislerin ve merkez servisin girdiği ayrı bölüm (`/teknik-servis`); kendi girişi ve oturumu vardır, sitenin sayfalarını içermez (K-131; [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). |
 | **Servis hesabı** | Teknik servis paneline giriş hesabı: kullanıcı adı ve şifre. Yönetici panelden açar (Teknik Servis › Servis Hesapları). |
 | **Teknisyen** | Servis iş kaydında seçilen bir isim; giriş yapmaz. Servis noktasına bağlıdır. |

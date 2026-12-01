@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@zenweld/auth";
+import { openRequestSerials } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { InvoiceCheckBoard } from "@/components/warranty/InvoiceCheckBoard";
@@ -14,7 +15,7 @@ import { useRequestActions } from "@/lib/admin-requests";
  * InvoiceCheckBoard.tsx). Demo modunda karar tarayiciya, veritabani
  * modunda sunucuya yazilir (/api/yonetim/talepler/fatura-karar).
  */
-export function InvoiceCheckClient() {
+export function InvoiceCheckClient({ openSerials }: { openSerials?: string[] }) {
   const db = useDatabase();
   const { user } = useAuth();
   const actions = useRequestActions();
@@ -32,6 +33,7 @@ export function InvoiceCheckClient() {
         serials={db.machineSerials}
         productName={productName}
         busy={actions.pending}
+        priority={openSerials ? new Set(openSerials) : openRequestSerials(db.serviceRequests)}
         decide={(w, decision, note) => actions.decideInvoice(w, decision, note, by)}
       />
     </>

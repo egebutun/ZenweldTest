@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
+import { isUnanswered } from "@zenweld/data";
 import { SESSION, expect, readDb, test } from "./yardimci";
 
 /**
@@ -97,7 +98,7 @@ test("teklifler: durum süzgeci adreste; CSV süzgece uyan tekliflerin tamamı",
   expect(problems).toEqual([]);
 });
 
-test("yorumlar: onay bekleyenler adreste; servis talepleri: sayılar", async ({ page, problems }) => {
+test("yorumlar: onay bekleyenler adreste; servis kayıtları: sayılar", async ({ page, problems }) => {
   await page.goto("/yonetim/yorumlar");
   const db = await readDb(page);
   const pending = db.reviews.filter((r) => !r.approved).length;
@@ -106,8 +107,9 @@ test("yorumlar: onay bekleyenler adreste; servis talepleri: sayılar", async ({ 
   await expect(page.getByText(`${pending} yorum · ${pending} onay bekliyor`)).toBeVisible();
 
   await page.goto("/yonetim/servis-talepleri");
-  const fresh = db.serviceRequests.filter((r) => r.status === "new").length;
-  await expect(page.getByText(`${db.serviceRequests.length} talep · ${fresh} yetkili servis ataması bekliyor`)).toBeVisible();
+  const unassigned = db.serviceRequests.filter((r) => r.status === "received").length;
+  const unanswered = db.serviceRequests.filter((r) => isUnanswered(r, new Date())).length;
+  await expect(page.getByText(`${db.serviceRequests.length} kayıt · ${unassigned} atanmamış · ${unanswered} yanıtsız (24 saat)`)).toBeVisible();
   expect(problems).toEqual([]);
 });
 

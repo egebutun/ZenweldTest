@@ -50,6 +50,7 @@ const TEMPLATES = {
     fields: [
       ["code", "Talep no"],
       ["productName", "Makine"],
+      ["serialNumber", "Seri no"],
       ["reasons", "Talep konusu"],
       ["companyName", "Firma / Ad Soyad"],
       ["contactName", "Yetkili"],

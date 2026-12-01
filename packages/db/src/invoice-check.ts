@@ -1,4 +1,4 @@
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import {
   INVOICE_NOTE_MAX,
   invoiceDecisionError,
@@ -29,12 +29,14 @@ export interface InvoiceCheckData {
   warranties: WarrantyRecord[];
   /** Bu kayitlarin makinelerinin satis kayitlari */
   serials: MachineSerial[];
+  /** Acik servis talebi olan makineler (buyuk harf): kontrol sirasinda once (K-143) */
+  openSerials: string[];
 }
 
 export async function readInvoiceChecks(db: AuditDb): Promise<InvoiceCheckData> {
   const t = s.warranties;
   const warranties = await readWarranties(db, eq(t.proof, "invoice"));
-  if (!warranties.length) return { warranties: [], serials: [] };
+  if (!warranties.length) return { warranties: [], serials: [], openSerials: [] };
   const ids = warranties.map((w) => w.id);
   const stamps = await db.select({ id: t.id, updatedAt: t.updatedAt }).from(t).where(inArray(t.id, ids));
   const updatedAt = new Map(stamps.map((r) => [r.id, r.updatedAt.toISOString()]));
@@ -43,9 +45,14 @@ export async function readInvoiceChecks(db: AuditDb): Promise<InvoiceCheckData> 
     .select()
     .from(s.machineSerials)
     .where(inArray(sql`upper(${s.machineSerials.serialNumber})`, serialNumbers));
+  const open = await db
+    .select({ serial: sql<string>`upper(${s.serviceRequests.serialNumber})` })
+    .from(s.serviceRequests)
+    .where(and(inArray(sql`upper(${s.serviceRequests.serialNumber})`, serialNumbers), notInArray(s.serviceRequests.status, ["done", "cancelled"])));
   return {
     warranties: warranties.map((w) => ({ ...w, updatedAt: updatedAt.get(w.id) })),
     serials: serials.map(machineSerialRecord),
+    openSerials: [...new Set(open.map((r) => r.serial))],
   };
 }
 

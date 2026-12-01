@@ -54,6 +54,17 @@ export function useServiceAdminActions() {
         contactName: form.contactName.trim(),
         email: form.email.trim().toLowerCase(),
         status: form.status,
+        // Merkez servis noktasinin adresi ve konumu (en yakin servis siralamasi; K-134, K-143).
+        ...(form.kind === "center"
+          ? {
+              address: form.address?.trim() || undefined,
+              city: form.city?.trim() || undefined,
+              district: form.district?.trim() || undefined,
+              phone: form.phone?.trim() || undefined,
+              lat: form.lat,
+              lng: form.lng,
+            }
+          : {}),
       };
       if (server) {
         const fields = { ...draft, ...(form.password ? { password: form.password } : {}) };

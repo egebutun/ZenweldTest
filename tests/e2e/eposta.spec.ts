@@ -8,7 +8,7 @@ import { SESSION, expect, test } from "./yardimci";
  * Menude Müşteriler ve Servis altinda. Her e-posta turunun sekmesi,
  * yazismalari (ornek yazismalar), adresleri ve Yeni e-posta / Yanitla
  * vardir. Demo modunda e-posta gonderilmez: "Gönderilmedi" olarak
- * kaydedilir. Servis Talepleri ve Mesajlar'da kaydin yazismalari ve
+ * kaydedilir. Servis Kayitlari ve Mesajlar'da kaydin yazismalari ve
  * "E-posta gönder". (Veritabani modundaki hali: tests/e2e-db/eposta.spec.ts.)
  */
 test.use({ storageState: SESSION.admin });
@@ -33,7 +33,7 @@ test("menüden açılır; her türün sekmesi var; örnek yazışma açılır, y
   await expect(incoming).toContainText("Re: Servis talebiniz");
   await expect(incoming).toContainText("Geldi");
   await incoming.locator("td").first().click();
-  await expect(page.locator("[data-eposta-metni]")).toContainText("Seri numarası");
+  await expect(page.locator("[data-eposta-metni]")).toContainText("Makine açılıyor ama ark oluşmuyor.");
   await expect(page.getByText("Ekler (posta kutusunda): ariza-foto.jpg")).toBeVisible();
 
   // Yanitla: alici gonderen, konu "Re:", onceki metin alintili.
@@ -80,15 +80,15 @@ test("Adresler: türün göndericisi ve alıcıları kaydedilir; yanlış adres 
   await expect(page.getByLabel("Alıcı adresleri")).toHaveCount(0);
 });
 
-test("Servis Talepleri: talebin yazışmaları görünür; talepten e-posta gönderilir", async ({ page }) => {
+test("Servis Kayıtları: talebin yazışmaları görünür; talepten e-posta gönderilir", async ({ page }) => {
   await page.goto("/yonetim/servis-talepleri");
   // Ornek yazismasi olan talep: listede ikinci (en yeni ikinci) talep. Yazismalar:
-  // Zenweld'e bildirim, musteriye "talebiniz alindi", servise bildirim ve
-  // servisin yaniti, musteriye soru ve musterinin yaniti (K-117).
+  // Zenweld'e bildirim, musteriye "talebiniz alindi", servise "yeni talebiniz
+  // var", musteriye soru ve musterinin yaniti (K-117, K-134).
   await page.locator("tbody tr").nth(1).click();
   const box = page.locator("[data-kayit-yazismalari]");
-  await expect(box).toContainText("Yazışmalar (6)");
-  await expect(box.locator("tr[data-eposta]", { hasText: "Gelen" })).toHaveCount(2);
+  await expect(box).toContainText("Yazışmalar (5)");
+  await expect(box.locator("tr[data-eposta]", { hasText: "Gelen" })).toHaveCount(1);
 
   await box.getByRole("button", { name: "E-posta gönder" }).click();
   const composer = box.locator("[data-eposta-yaz]");
@@ -97,7 +97,7 @@ test("Servis Talepleri: talebin yazışmaları görünür; talepten e-posta gön
   await composer.getByLabel("Metin").fill(`Servis noktamız yarın arayacak. ${stamp}`);
   await composer.getByRole("button", { name: "Gönder" }).click();
   await expect(box.getByText(tr.panel.emailNotSent)).toBeVisible();
-  await expect(box).toContainText("Yazışmalar (7)");
+  await expect(box).toContainText("Yazışmalar (6)");
 
   // Ayni e-posta E-posta › Servis'te de gorunur.
   await page.goto("/yonetim/e-posta?tur=servis");

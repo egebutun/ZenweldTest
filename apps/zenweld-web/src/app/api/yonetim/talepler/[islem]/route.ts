@@ -1,4 +1,5 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
+import type { ServiceRequest } from "@zenweld/data";
 import {
   adminDeleteQuote,
   adminDeleteReview,
@@ -6,21 +7,23 @@ import {
   adminDeleteWarranty,
   adminSaveDealerApplication,
   adminSaveQuote,
-  adminSaveServiceRequest,
   adminSaveSupportMessage,
   adminSaveWarranty,
   adminSetReviewApproved,
   adminSetReviewFeatured,
+  adminServiceRequestAct,
 } from "@zenweld/db";
 import { runPanelAction } from "@/lib/server/admin";
 import { refreshSite } from "@/lib/server/refresh";
+import { notifyServiceAssigned } from "@/lib/server/service-mail";
 
 /**
  * PANEL › TALEPLER (veritabani modu; Asama 5, 2. alan; KARARLAR K-99, K-100)
  *
  *   POST /api/yonetim/talepler/teklif          {id, updatedAt, status? | assignedTo? | adminNote?}
  *   POST /api/yonetim/talepler/teklif-sil      {id, updatedAt}
- *   POST /api/yonetim/talepler/servis          {id, updatedAt, status, adminNote}
+ *   POST /api/yonetim/talepler/servis          {id, updatedAt, action: assign | status, point?, status?, note?}
+ *                                              ya da {id, updatedAt, adminNote}: servis kaydi (K-134)
  *   POST /api/yonetim/talepler/garanti         {id, updatedAt, expiresAt? | extended?}
  *   POST /api/yonetim/talepler/garanti-sil     {id, updatedAt}
  *   POST /api/yonetim/talepler/fatura-karar    {id, updatedAt, decision, note}: Fatura Kontrol (K-142)
@@ -39,7 +42,7 @@ export const runtime = "nodejs";
 const ACTIONS = {
   teklif: adminSaveQuote,
   "teklif-sil": adminDeleteQuote,
-  servis: adminSaveServiceRequest,
+  servis: adminServiceRequestAct,
   garanti: adminSaveWarranty,
   "garanti-sil": adminDeleteWarranty,
   "fatura-karar": adminDecideInvoice,
@@ -53,7 +56,10 @@ const ACTIONS = {
 type Context = { params: Promise<{ islem: string }> };
 
 export async function POST(request: NextRequest, context: Context) {
-  return runPanelAction(request, ACTIONS, (await context.params).islem, (name) => {
+  return runPanelAction(request, ACTIONS, (await context.params).islem, (name, result) => {
     if (name.startsWith("yorum-")) refreshSite(["yorumlar"]);
+    // Yonetici talebi bir noktaya atadiysa servise "yeni talebiniz var" (K-134).
+    const { request: saved, assigned } = result as { request?: ServiceRequest; assigned?: { name: string; emails: string[] } };
+    if (name === "servis" && saved && assigned) after(() => notifyServiceAssigned(saved, assigned));
   });
 }
