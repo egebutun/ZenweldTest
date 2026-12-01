@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import {
+  DEFAULT_WARRANTY_MONTHS,
   optionsError,
   productCodeError,
   productSlugTakenText,
@@ -65,7 +66,7 @@ export function ProductForm({ product }: { product?: Product }) {
       specs: [],
       inTheBox: [],
       highlights: [],
-      warrantyMonths: 12,
+      warrantyMonths: DEFAULT_WARRANTY_MONTHS,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       active: true,

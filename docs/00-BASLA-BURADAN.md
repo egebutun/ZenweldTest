@@ -56,8 +56,8 @@ Site dört işi birlikte yapar:
   oturumu vardır, site üyeliğinden ayrıdır.
 - **Teknik servis modülü** aşama aşama kuruluyor: yetkili servisler ve
   merkez servis için ayrı giriş ve panel (`/teknik-servis`). Bugün girişi,
-  panel çerçevesi ve yönetim panelindeki Servis Hesapları ile Seri
-  Numaraları ekranları vardır; kapsamı ve kalan aşamalar
+  panel çerçevesi, yönetim panelindeki Servis Hesapları ekranı ve SAP'tan
+  seri numarası okuma (arka planda) vardır; kapsamı ve kalan aşamalar
   [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)'dedir.
 - **Dil:** Site ve panel yalnızca Türkçedir.
 - **Bugünkü durum:** Site iki modda çalışır; ekranlar ve kurallar ikisinde büyük ölçüde
@@ -114,7 +114,7 @@ Site dört işi birlikte yapar:
 | **Teknik servis paneli** | Yetkili servislerin ve merkez servisin girdiği ayrı bölüm (`/teknik-servis`); kendi girişi ve oturumu vardır, sitenin sayfalarını içermez (K-131; [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). |
 | **Servis hesabı** | Teknik servis paneline giriş hesabı: kullanıcı adı ve şifre. Yönetici panelden açar (Teknik Servis › Servis Hesapları). |
 | **Teknisyen** | Servis iş kaydında seçilen bir isim; giriş yapmaz. Servis noktasına bağlıdır. |
-| **Seri numarası kaydı** | Satılmış bir makinenin seri numarası, Zenweld'den çıkış tarihi ve alıcısı (bayi ya da doğrudan son kullanıcı). SAP satış kayıtlarından okunur; panelde Teknik Servis › Seri Numaraları'nda durur (K-132). Garanti kaydından ayrıdır. |
+| **Seri numarası kaydı** | Satılmış bir makinenin seri numarası, Zenweld'den çıkış tarihi ve alıcısı (bayi ya da doğrudan son kullanıcı). SAP satış kayıtlarından okunur ve arka planda tutulur; canlıda panelde ekranı yoktur, demoda salt okunur listelenir (K-132). Garanti kaydından ayrıdır. |
 | **İade talebi** | Üyenin (bireysel ya da kurumsal) teslim edilen siparişindeki ürünleri geri göndermek için teslimden itibaren 14 gün içinde Hesabım'dan açtığı talep (cayma). Panelde İade Talepleri'nden takip edilir. |
 | **Bayilik başvurusu** | Bayi olmak isteyen firmanın formu. Zenweld'e e-postayla gider; panelde Bayilik Başvuruları'nda görünür. |
 | **Belgeler** | MSDS (güvenlik bilgi formları), Kaynak Rehberi ve Parti Sertifikaları sayfalarındaki dosyalar. Panelden yönetilir. |

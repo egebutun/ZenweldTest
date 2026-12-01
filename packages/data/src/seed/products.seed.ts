@@ -1,3 +1,4 @@
+import { DEFAULT_WARRANTY_MONTHS } from "../forms";
 import type { Product, ProductImage, ProductOptions, ProductVariant } from "../types";
 import { categories } from "./categories.seed";
 import { machineContent } from "./machine-content.seed";
@@ -321,11 +322,11 @@ machineSeeds.forEach((seed) => {
       ...(seed.options && !("power" in seed.options) ? ["1 x Torç (seçilen uzunlukta)"] : []),
       "1 x Kullanım kılavuzu",
     ],
-    highlights: content?.highlights ?? [...phrases, "12 ay garanti", "Yetkili bayi ve servis ağı"].slice(0, 3),
+    highlights: content?.highlights ?? [...phrases, `${DEFAULT_WARRANTY_MONTHS} ay garanti`, "Yetkili bayi ve servis ağı"].slice(0, 3),
     ...(options ? { options } : {}),
     ...(series ? { filterValues: { "model-serisi": [series] } } : {}),
     manualUrl: "#",
-    warrantyMonths: 12,
+    warrantyMonths: DEFAULT_WARRANTY_MONTHS,
     createdAt: now,
     updatedAt: now,
     active: true,

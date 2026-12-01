@@ -69,7 +69,7 @@ import { createSampleMessages } from "./seed/messages.seed";
 import { createSampleSerials } from "./seed/serials.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 101;
+export const DB_VERSION = 102;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida

@@ -13,6 +13,7 @@ import type {
   WarrantyRecord,
 } from "../types";
 import { salePriceExVat } from "../discount";
+import { DEFAULT_WARRANTY_MONTHS, warrantyExpiryDate } from "../forms";
 import { isQuotable } from "../catalog";
 import { productOptionsView } from "../variants";
 import { CARD_PROGRAMS, cardInstallments, installmentQuote, posCommission } from "../checkout";
@@ -397,8 +398,8 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
       const p = pick(machines.length ? machines : sellable);
       const extended = r() < 0.55;
       const [c, district] = city();
-      const expires = new Date(ms);
-      expires.setUTCMonth(expires.getUTCMonth() + (p.warrantyMonths ?? 12) + (extended ? 12 : 0));
+      // Sitedeki kuralla ayni hesap (Turkiye gunu; IS-KURALLARI › 10).
+      const expiresAt = warrantyExpiryDate(new Date(ms), p.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS, extended);
       return {
         id: `w-ornek-${i + 1}`,
         serialNumber: `ZW-${isoTR(ms).slice(0, 4)}-${String(between(100000, 999999))}`,
@@ -412,7 +413,7 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
         address: `Örnek Mah. ${between(1, 90)}. Sok. No:${between(1, 50)} ${district}`,
         sellerTaxNumber: String(between(1_000_000_000, 9_999_999_999)),
         registeredAt: isoTR(ms),
-        expiresAt: expires.toISOString().slice(0, 10),
+        expiresAt,
         extended,
       } satisfies WarrantyRecord;
     });

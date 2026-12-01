@@ -8,14 +8,14 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [10](#10-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-138.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-139.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamanın](#2-seri-numarası-fatura-ve-garanti) ilk adımı (2.1, seri
-numarası kaydı) bitti; sahibinin isteğiyle panelden dosya yükleme
-kaldırıldı, kendiliğinden bulunan bayi kilitlendi, alıcının türü
-("Belirsiz" kalktı) SAP'tan gelir oldu. Sıradaki iş: adım 2.2 (garanti
-kaydı); **sahibi "henüz başlama" dedi**, onayı bekleniyor.
+numarası kaydı) bitti. Sahibinin isteğiyle seri numaraları arka plan
+verisi oldu: canlıda panelde ekranı yok, demoda salt okunur liste; alıcının
+türü SAP'tan gelir. Garanti süresi 24 ay oldu (K-139). Sıradaki iş: adım
+2.2 (garanti kaydı).
 
 ---
 
@@ -60,7 +60,7 @@ kaydı); **sahibi "henüz başlama" dedi**, onayı bekleniyor.
 | **Müşteri (üye değil)** | `/servis-talebi` | Talep açar; talep numarası ve telefonunun son 4 hanesiyle durumu sorgular, ücreti onaylar |
 | **Yetkili servis** | `/teknik-servis` | Kendisine atanan talebi üstlenir, iş kaydını tutar, parça ister. Yalnızca kendi kayıtlarını görür |
 | **Merkez servis** | `/teknik-servis` | Bütün kayıtları görür, devredilen işi yapar, Fatura Kontrol'ü yapar |
-| **Yönetici** | `/yonetim` › Teknik Servis | Her şeyi görür ve yönetir: hesaplar, atama, seri numaraları, fiyat listeleri, şemalar, analiz |
+| **Yönetici** | `/yonetim` › Teknik Servis | Her şeyi görür ve yönetir: hesaplar, atama, fiyat listeleri, şemalar, analiz. Seri numaraları SAP'tan gelir; panelde gösterilmez |
 | **Teknisyen** | Giriş yapmaz | İş kaydında seçilen bir isimdir |
 
 ---
@@ -87,9 +87,14 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     satış kayıtlarının görünümünü (view) hazırlar, site oradan okur.
   - Alıcının bayi mi son kullanıcı mı olduğu SAP'ta kayıtlıdır ve oradan
     gelir; site tahmin etmez, "belirsiz" alıcı yoktur.
+  - Seri numaraları sistemin arka plan verisidir: canlıda panelde ekranı
+    yoktur; panelden eklenmez, düzenlenmez, silinmez. Demoda salt okunur
+    liste.
   - Site SAP'a seri numarası yazmaz. Sitede satılan makinenin seri
     numarası siparişe bağlanır.
 - **K-133 · Garanti: fatura zorunlu, Fatura Kontrol, 30 gün**
+  - Garanti süresi **24 ay**; online kayıtta istenirse +12 ay uzatma
+    (toplam 36 ay; K-139).
   - Garanti kaydında fatura zorunludur.
   - Kayıt fatura tarihinden sonraki 30 gün içinde yapılırsa garanti kayıt
     gününden başlar ve +12 ay uzatma hakkı vardır. Daha geç yapılırsa
@@ -191,18 +196,13 @@ atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
 - SAP kaydındaki ürün kodu sitedeki ürünle, alıcı bayiyse VKN'si
   Bayiler'deki bayiyle eşleşir. Site sipariş numarası (varsa) kayıtta
   saklanır; siparişle eşleşmesi 2.4'te yapılacak.
-- Ürünü sitede bulunamayan kayıt panelde "Eşleşmeyen" listesinde durur;
-  ürünü yönetici seçer. SAP'ta
-  olmayan makine gerekirse panelden tek tek eklenir; panelden dosya
-  yüklenmez.
-- Ürünü kalem kodundan, bayisi VKN'den kendiliğinden bulunan SAP kaydında
-  bu alanlar panelde değiştirilemez; yalnızca bulunamayan elle seçilir.
+- Ürünü sitede bulunamayan kayıt "eşleşmeyen" kalır (ör. sitede
+  satılmayan eski model); ürün siteye eklenince sonraki okumada
+  kendiliğinden eşleşir. Her okumada bütün kayıtların eşleşmesi yenilenir.
 - Alıcının türü (bayi ya da son kullanıcı) SAP kaydında yazar; online ve
-  fiziki satışta aynıdır. Tür panelde değiştirilmez; yanlışsa SAP'ta
-  düzeltilir.
-- SAP okuması kayıt silmez: bir kez okunan seri numarası listede kalır.
-  SAP'tan gelen kayıt panelden silinemez; yalnızca eşleşmeyen ürün ve
-  bayi seçilir. Seçilecek bir şey yoksa kayıt panelde düzenlenmez.
+  fiziki satışta aynıdır. Yanlışsa SAP'ta düzeltilir.
+- SAP okuması kayıt silmez: bir kez okunan seri numarası kalır. Kayıtlar
+  panelden eklenmez, düzenlenmez, silinmez.
 
 Bu kuralların ayrıntısı (2.1'de yapıldı):
 [IS-KURALLARI.md › 29](IS-KURALLARI.md#29-makine-seri-numaraları).
@@ -215,9 +215,10 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
   kayıt gününden başlar (bugünkü kural); +12 ay uzatma istenebilir.
 - Kayıt **daha geç** yapılırsa garanti fatura tarihinden sayılır; uzatma
   verilmez.
+- Garanti süresi 24 ay; uzatma +12 ay (K-139).
 - Örnek: Fatura 01.11.2026, kayıt 20.11.2026 → garanti 20.11.2026'da
-  başlar, 20.11.2027'de biter (uzatmayla 20.11.2028).
-- Örnek: Fatura 01.05.2025, kayıt 30.11.2026 (arıza çıkınca) → garanti
+  başlar, 20.11.2028'de biter (uzatmayla 20.11.2029).
+- Örnek: Fatura 01.05.2024, kayıt 30.11.2026 (arıza çıkınca) → garanti
   01.05.2026'da bitmiş sayılır; tamir ücretlidir.
 
 **Fatura Kontrol (FT Kontrol)**
@@ -297,8 +298,10 @@ Sonraki aşamalarda eklenecekler:
   aşamada Servis Kayıtları'na dönüşür.
 - Servis Hesapları ve teknisyen isimleri (var:
   [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#28-teknik-servis)).
-- Seri Numaraları (var: arama, eşleşmeyenler, elle ekleme ve düzeltme;
-  [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#seri-numaraları-yonetimseri-numaralari)).
+- Seri Numaraları: **yalnızca demo modunda**, salt okunur liste (arama,
+  süzgeç). Canlıda ekran yoktur; seri numaraları arka planda kullanılır
+  (sahibinin kararı, K-132;
+  [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#seri-numaraları-yonetimseri-numaralari-yalnızca-demo-modu)).
   Bayiler ekranına VKN alanı eklendi.
 - Fatura Kontrol.
 - Yedek Parçalar ve Şemalar.
@@ -349,17 +352,19 @@ gelmedi, istenirse değişir). Oturum süresini (12 saat) sahibi onayladı
 
 Dört adımda yapılır; her adım bitince sahibine gösterilir.
 
-**2.1 Seri numarası kaydı** — bitti; sahibinin onayı bekleniyor.
+**2.1 Seri numarası kaydı** — bitti.
 
 - [x] SAP satış kayıtlarından seri numarası okuma (SAP görünümü hazır
       olana kadar deneme dosyası). Veritabanı modunda zamanlanmış iş ve
       `npm run sap:seri`.
 - [x] Panelden dosya yükleme kaldırıldı (sahibinin kararı: kayıtlar
       yalnızca SAP'tan gelir).
-- [x] Panel › Teknik Servis › Seri Numaraları: arama, eşleşmeyen kayıtlar,
-      elle ekleme ve düzeltme, "Eşleşmeleri yenile".
+- [x] Seri numaraları arka plan verisi (sahibinin kararı): canlıda panelde
+      ekran yok; demoda Teknik Servis › Seri Numaraları salt okunur liste
+      (arama, süzgeç). Elle ekleme, düzenleme, silme ve "Eşleşmeleri
+      yenile" kaldırıldı; eşleşme her SAP okumasında kendiliğinden
+      yenilenir.
 - [x] Bayilerde VKN alanı (SAP'taki alıcının bayiyle eşleşmesi için).
-- [x] SAP kaydında kendiliğinden bulunan ürün ve bayi panelde kilitli.
 - [x] Alıcının türü SAP'tan gelir; "Belirsiz" türü ve elle tür belirleme
       kaldırıldı (sahibinin kararı: SAP'ta alıcının bayi mi son kullanıcı
       mı olduğu kayıtlıdır).
@@ -373,14 +378,9 @@ değişir):
   (seri, kod ve tür zorunlu). SAP görünümünün gerçek kolonları gelince
   okuyan parça ona göre yazılır.
 - Bozuk bir satır varsa okumanın tamamı reddedilir (yarım okuma olmaz).
-- SAP'ta olmayan makine için elle "Seri no ekle" duruyor (ekranın sağ
-  üstündeki düğme).
-- Okuma kayıt silmez; SAP'tan gelen kayıt panelden silinemez.
+- Okuma kayıt silmez.
 - Alıcı türü yazmayan satır varsa okumanın tamamı reddedilir.
-- Düzenlenecek bir şeyi olmayan SAP kaydında Düzenle düğmesi görünmez.
 - Zamanlanmış okuma saatte bir (SAP ekibiyle kesinleşir).
-- "Son SAP okuması" satırı yalnızca veritabanı modunda görünür (demo
-  modunda zamanlanmış okuma yoktur).
 
 **2.2 Garanti kaydı**
 
@@ -454,6 +454,10 @@ değişir):
 
 **Sahibinden**
 
+- [ ] Öneri: SAP seri numarası okuması üst üste başarısız olursa (ör. SAP
+      görünümüne ulaşılamıyor) panelin ana sayfasında uyarı çıksın mı?
+      Canlıda Seri Numaraları ekranı olmadığı için bugün yalnızca sunucu
+      kaydında görünür.
 - [ ] Önerilen ekler (istenenler seçilecek): makine geçmişi (seri
       numarasının önceki servis kayıtları), arıza türü listesi, fotoğraf
       ekleme, yazdırılabilir servis formu, gecikme uyarısı, memnuniyet
@@ -472,11 +476,8 @@ değişir):
 - [ ] Canlıya çıkmadan: bayilerin gerçek VKN'leri Panel › Bayiler'e
       girilir (SAP'taki alıcı bayiyle bu numarayla eşleşir; örnek
       veridekiler temsilidir).
-- [ ] 2.2'den önce: garanti süresi. Sistemde bugün 12 ay ve online
-      kayıtta istenirse +12 ay uzatma var (toplam 2 yıl; K-119, K-38).
-      Sahibi süreyi 2 yıl + 1 yıl uzatma olarak hatırlıyor; hangisi
-      geçerli olacak? Onayı bekleniyor (K-119 değişirse ürün verisi, SSS
-      ve bu dosyadaki örnekler de değişir).
+- [x] Garanti süresi: 24 ay + online kayıtta 12 ay uzatma (sahibinin
+      kararı, K-139; ürün verisi, SSS ve örnekler değişti).
 - [ ] 2.2'den önce: seri numarası kaydında alıcının adı, VKN'si ve bayi
       bağlantısı tutulsun mu? Kesin gereken yalnızca alıcının türüdür
       (bayi / son kullanıcı: fatura istenip istenmeyeceğini belirler). Ad,
@@ -517,11 +518,14 @@ değişir):
   bağlıdır.
 - **SAP:** Bağlı değil; seri numaraları SAP görünümü hazır olana kadar
   okuma işinin okuduğu deneme dosyasından gelir.
-  - Seri numarası listesi bugün yalnızca panelde görünür; garanti kaydı ve
-    servis talebi listeyi 2.2 ve 3. aşamada kullanmaya başlar.
-  - Zamanlanmış okuma ve "Son SAP okuması" satırı yalnızca veritabanı
-    modunda vardır; demo modunda (yayındaki site) örnek kayıtlar görünür,
-    yeni kayıt yalnızca elle eklenir.
+  - Seri numaraları bugün hiçbir ekranda kullanılmıyor; garanti kaydı ve
+    servis talebi 2.2 ve 3. aşamada kullanmaya başlar.
+  - **Yalnızca bir modda görünen ekran (K-110):** Seri Numaraları listesi
+    yalnızca demo modunda (yayındaki site) var, salt okunurdur; canlıda
+    (veritabanı modu) yoktur. Zamanlanmış SAP okuması yalnızca veritabanı
+    modunda çalışır.
+  - SAP okuması başarısız olursa bugün panelde uyarı çıkmaz; sonuç
+    `sap_sync_runs`'ta kalır ([8](#8-açık-konular)'de öneri).
 - **Alt satıcı zinciri:** Bayiden alt satıcıya geçiş SAP'ta yoktur; son
   halka müşterinin faturasından (satıcı VKN) anlaşılır.
 

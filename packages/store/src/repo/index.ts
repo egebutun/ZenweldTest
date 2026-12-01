@@ -21,7 +21,6 @@ export * from "./email";
 export * from "./legal";
 export * from "./service";
 export * from "./service-accounts";
-export * from "./serials";
 export * from "./faqs";
 export * from "./videos";
 export * from "./documents";

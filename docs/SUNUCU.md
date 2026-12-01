@@ -259,7 +259,7 @@ konsolda "Content Security Policy" uyarısı çıkar.
 | `src/mailbox.ts` | Posta kutusunu okuma ([Posta kutusu](#posta-kutusu)) |
 | `src/admin-*.ts`, `src/audit.ts`, `src/panel.ts`, `src/panel-lists.ts`, `src/links.ts` | Panelin okuma ve yazma işlemleri ([10](#10-panel)) |
 | `src/sap-stock.ts`, `src/sap-orders.ts` | SAP stok okuma ve sipariş aktarımı ([11](#11-sap)) |
-| `src/serials.ts` | Makine seri numaraları: SAP'tan okuma işi ve panel ([11](#11-sap), [10 › Teknik Servis](#teknik-servis)) |
+| `src/serials.ts` | Makine seri numaraları: SAP'tan okuma işi ([11](#11-sap)) |
 | `src/file-storage.ts` | Dosya deposu ([12](#12-görseller-ve-dosyalar)) |
 | `src/codes.ts` | Kayıt numarası (`nextRecordCode`; sipariş, iade, teklif, servis) |
 | `packages/auth/src/server/` | Şifre özeti, oturumlar, hesap verisi; teknik servis girişi (`service.ts`) (yalnızca sunucu, `@zenweld/auth/server`; [7](#7-üyelik)) |
@@ -301,6 +301,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0022_teknik-servis-hesaplari.sql` | Teknik servis modülünün 1. aşaması (K-131): `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` |
 | `0023_seri-numaralari.sql` | Teknik servis modülü, adım 2.1 (K-132): `machine_serials` (satılmış makinelerin seri numaraları), `dealers.tax_number` (bayinin VKN'si); `sap_sync_runs.kind` `serials` değerini de kabul eder |
 | `0024_seri-alici-turu.sql` | Alıcının türü SAP kaydından gelir (K-132): `machine_serials.buyer_kind` yalnızca `dealer` ya da `customer` ("belirsiz" kalktı, varsayılanı yok); `buyer_kind_manual` kaldırıldı. Türü belirsiz kalmış kayıt `dealer` olur; SAP kaydıysa bir sonraki okuma SAP'taki türü yazar |
+| `0025_seri-kaynak-kaldirildi.sql` | Seri numaraları yalnızca SAP'tan gelir, panelden eklenmez (K-132): `machine_serials.source` kaldırıldı |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -1297,10 +1298,11 @@ yazılır. Kuralların yöneticinin gördüğü hali:
 
 ### Teknik Servis
 
-`src/admin-service.ts` (hesaplar, teknisyenler) ve `src/serials.ts` (seri
-numaraları); uç `/api/yonetim/teknik-servis/<işlem>` (`hesap`, `hesap-sil`,
-`teknisyen`, `teknisyen-sil`, `seri`, `seri-sil`, `seri-esle`); KARARLAR
-K-131, K-132.
+`src/admin-service.ts`; uç `/api/yonetim/teknik-servis/<işlem>` (`hesap`,
+`hesap-sil`, `teknisyen`, `teknisyen-sil`); KARARLAR K-131. Seri
+numaraları için panel işlemi yoktur: kayıtları yalnızca SAP okuması yazar,
+bu modda panelde ekranı yoktur ([SAP seri numarası okuma](#sap-seri-numarası-okuma);
+K-132).
 
 **Servis Hesapları**
 
@@ -1322,34 +1324,6 @@ K-131, K-132.
 - Tarayıcı tarafı: `apps/zenweld-web/src/lib/admin-service.ts`
   (`useServiceAdminActions`).
 - Test: `tests/db/teknik-servis.test.ts`, `tests/e2e-db/teknik-servis.spec.ts`.
-
-**Seri Numaraları** (kurallar:
-[IS-KURALLARI.md › 29](IS-KURALLARI.md#29-makine-seri-numaraları))
-
-- Ekran (`readSerialsPage`) adresteki arama, durum ve sayfayla yalnızca
-  bir sayfayı (50 kayıt, yeniden eskiye), toplam ve eşleşmeyen sayısını ve
-  son SAP okumasını (`sap_sync_runs`, tür `serials`) okur. Ürün adları
-  sitenin kataloğundan, bayiler ayrıca gelir.
-- Panelden dosya yüklenmez: kayıtlar SAP okumasından gelir
-  ([SAP seri numarası okuma](#sap-seri-numarası-okuma)).
-- `seri` (`adminSaveSerial`): elle ekleme ya da düzeltme. SAP'tan gelen
-  kayıtta tarayıcıdan gelen seri numarası, tarih, belge, alıcı türü, alıcı
-  adı, VKN ve sipariş numarası yok sayılır; yalnızca eşleşmeyen ürün ve
-  bayi yazılır.
-  Kodu sitede bir ürünle eşleşen SAP kaydında ürün de koddan
-  (`serialProductLock`), alıcısının VKN'si tek bir bayide olan SAP
-  kaydında bayi de VKN'den alınır (`serialDealerLock`).
-  Seri numarasının tekilliği sunucuda da denetlenir; aynı anda gelen iki
-  kayıt çakışmasın diye kayıtlar sırayla yapılır (veritabanı kilidi).
-- `seri-sil` (`adminDeleteSerial`): yalnızca kaynağı "panel" olan kayıt.
-- `seri-esle` (`adminRematchSerials`): bütün kayıtlarda eksik ürün ve
-  bayi eşleşmelerini tamamlar.
-- İşlem kaydı: `machine_serials`. "Eşleşmeleri yenile"de değişen kayıt
-  varsa tek satır yazılır. SAP okumasının yazdıkları işlem kaydına değil
-  okuma kaydına (`sap_sync_runs`) geçer.
-- Sitenin önbelleği yenilenmez (seri numaraları bugün sitede gösterilmez).
-- Test: `tests/db/seri-numaralari.test.ts`,
-  `tests/e2e-db/seri-numaralari.spec.ts`.
 
 ### Stok Matrisi
 
@@ -1810,6 +1784,9 @@ Kurallar (dosyanın biçimi, geçersiz okuma, ürün ve alıcı eşleşmesi):
   silinmez** (stok okumasından farkı): okumada olmayan seri numarası
   yerinde kalır. Eklenen ve güncellenen satırların `sync_run_id`'si bu
   okumadır.
+- Aynı işlemde okumada gelmeyen eski kayıtların ürün ve bayi eşleşmesi
+  yeniden hesaplanır (siteye sonradan eklenen ürün, Bayiler'e sonradan
+  girilen VKN); değişen kayıt yazılır ve "güncellenen" sayısına eklenir.
 - Geçersiz okumada (boş okuma, seri numarası ya da kodu boş satır,
   okunamayan tarih, alıcı türü boş ya da tanınmayan satır) ya da kaynağa
   ulaşılamazsa tabloya dokunulmaz.
@@ -1818,9 +1795,8 @@ Kurallar (dosyanın biçimi, geçersiz okuma, ürün ve alıcı eşleşmesi):
   okuma "Başka bir seri numarası okuması sürüyor" hatasıyla biter.
 - Alıcının türü (bayi ya da son kullanıcı) kaynaktan gelir; site tahmin
   etmez. Eşleşme okuma sırasında yapılır: ürün sitenin kataloğundan, alıcı
-  bayiyse bayisi `dealers.tax_number`'dan bulunur. Kodu ya da VKN'si
-  eşleşmeyen kayıtta yöneticinin panelde seçtiği ürün ve bayi okumayla
-  değişmez. Site sipariş numarası (varsa) kayıtta saklanır.
+  bayiyse bayisi `dealers.tax_number`'dan bulunur. Site sipariş numarası
+  (varsa) kayıtta saklanır.
 - **Kaynak:** Bugün deneme dosyası (`SAP_SERI_DOSYASI`; başlık satırı
   `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`, ayraç noktalı virgül,
   virgül ya da sekme; seri, kod ve tür zorunlu; Excel'in CSV'si okunur).
@@ -1838,15 +1814,15 @@ Kurallar (dosyanın biçimi, geçersiz okuma, ürün ve alıcı eşleşmesi):
   çağırır ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları));
   `npm run sap:seri` elle bir kez çağırır. Seri numaraları sitede
   gösterilmediği için sayfalar yenilenmez.
-- Panelden dosya yüklenmez. Panel eşleşmeyen kaydı düzeltir ve SAP'ta
-  olmayan makineyi elle ekler ([10 › Teknik Servis](#teknik-servis)); elle
-  eklenmiş seri numarası okumada da gelirse SAP kaydı olur. Son okumanın
-  zamanı ve sonucu Seri Numaraları ekranında yazar.
+- Kayıtlar sistemin arka plan verisidir: bu modda (canlı) panelde ekranı
+  yoktur; panelden eklenmez, düzenlenmez, silinmez (sahibinin kararı,
+  K-132). Okumaların sonucu `sap_sync_runs`'tadır (tür `serials`; başarı,
+  satır sayısı ya da hata metni).
 - Test: `tests/db/seri-numaralari.test.ts` (okuma kaydı, ekleme ve
-  güncelleme, kaydın silinmemesi, geçersiz okumada tablonun kalması,
-  yarıda kalan okuma, deneme dosyası, panel işlemleri);
+  güncelleme, kaydın silinmemesi, eşleşmenin yenilenmesi, geçersiz okumada
+  tablonun kalması, yarıda kalan okuma, deneme dosyası);
   `tests/e2e-db/seri-numaralari.spec.ts` (uç: anahtar, okuma, bozuk okuma;
-  panel ekranı).
+  panelde ekran ve işlem olmaması).
 
 ### SAP sipariş aktarımı
 

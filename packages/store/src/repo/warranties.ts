@@ -1,6 +1,6 @@
 "use client";
 
-import { normalizeSerial, warrantyExpiryDate, type WarrantyRecord, type ZenweldDatabase } from "@zenweld/data";
+import { DEFAULT_WARRANTY_MONTHS, normalizeSerial, warrantyExpiryDate, type WarrantyRecord, type ZenweldDatabase } from "@zenweld/data";
 import { getSnapshot, mutate, uid } from "../database";
 import { nowIso } from "./shared";
 
@@ -49,7 +49,7 @@ export function warrantyExpiry(
   extended: boolean,
   db: ZenweldDatabase = getSnapshot(),
 ): string {
-  const months = db.products.find((p) => p.id === productId)?.warrantyMonths ?? 12;
+  const months = db.products.find((p) => p.id === productId)?.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS;
   // Kural packages/data/src/forms.ts'te (Turkiye saatine gore gun; sunucu da kullanir).
   return warrantyExpiryDate(new Date(startDate), months, extended);
 }

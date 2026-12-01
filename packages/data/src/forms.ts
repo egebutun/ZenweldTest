@@ -31,6 +31,13 @@ const TURKEY_OFFSET_MS = 3 * 60 * 60 * 1000;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
+ * Zenweld urunlerinin garanti suresi (ay; KARARLAR K-139): yeni urunun
+ * baslangic degeri ve urun bulunamazsa bitis tarihinin hesabi. Online
+ * kayitta istenen uzatma (+12 ay) ayrica eklenir.
+ */
+export const DEFAULT_WARRANTY_MONTHS = 24;
+
+/**
  * Garanti bitis tarihi (YYYY-AA-GG): kayit gunu (Turkiye saati) + urunun
  * garanti suresi, uzatilmis garantide +12 ay. Formda satin alma tarihi
  * sorulmadigi icin sure kayit tarihinden baslar.

@@ -1733,7 +1733,7 @@ model, Fatura Kontrol; KARARLAR K-132, K-133):
   önce kaydedilmiş."
 - E-posta küçük harfle saklanır; Garantilerim bu e-postayla eşleşir.
 - **Garanti bitişi:** Kayıt tarihi + ürünün garanti süresi (ay; ürün bulunamazsa
-  12; KARARLAR K-119) + uzatma istendiyse 12 ay. Ayrıntı: [IS-KURALLARI.md](IS-KURALLARI.md).
+  24; KARARLAR K-139) + uzatma istendiyse 12 ay. Ayrıntı: [IS-KURALLARI.md](IS-KURALLARI.md).
 - **Hata mesajları:** "Posta kodu 5 haneli olmalıdır.", "Satıcı VKN 10 haneli
   (şahıs firmalarında 11 haneli) olmalıdır."
 

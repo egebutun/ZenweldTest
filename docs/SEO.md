@@ -32,7 +32,8 @@ haritası [16. bölüm](#16-seo-yol-haritası); hız çalışmasının tam kayd�
   kelime çalışmasından kalan işler, ayrıntısı bu belgenin
   [16. bölümünde](#16-seo-yol-haritası).
 - **Bu çalışmadan çıkan kararlar:** K-118 ("Elektrot" ve "Plazma Kesim"
-  yazımı), K-119 (garanti 12 ay), K-120 (eski linkler sunucuda 301),
+  yazımı), K-119 (garanti 12 ay; 1 Aralık 2026'da K-139 ile 24 ay oldu),
+  K-120 (eski linkler sunucuda 301),
   K-121 (eski zenweld.com adreslerinin eşleştirmesi), K-123 (Google'a
   kargo, iade, yıldız ve blog bilgisi), K-124 (uzun listelerin
   sayfalanması). Video kütüphanesinin SEO'su (Google'a video bilgisi,
@@ -696,7 +697,7 @@ geçmeli.
 | Satış Temsilcilerimiz | Satış Temsilcileri: İstanbul, Bursa, Ege \| ZENWELD | bölge ve il adları (İstanbul, Bursa, İzmir, Antalya, Ankara) |
 | Teklif Al | Kaynak Makinesi Teklif Al, Vadeli Ödeme \| ZENWELD | vadeli, çek, toplu alım, kurumsal |
 | Servis Talebi | Kaynak Makinesi Servis ve Tamir Talebi \| ZENWELD | kurulum, bakım, onarım, eğitim; en yakın yetkili servis |
-| Garanti / Kayıt / Sorgulama | Kaynak Makinesi Garanti Sorgulama \| ZENWELD | seri numarasıyla kayıt ve sorgulama; 12 ay garanti (K-119) |
+| Garanti / Kayıt / Sorgulama | Kaynak Makinesi Garanti Sorgulama \| ZENWELD | seri numarasıyla kayıt ve sorgulama; 24 ay garanti, online kayıtla +12 ay (K-139) |
 | Bayilik Başvurusu | Kaynak Makinesi Bayilik Başvurusu \| ZENWELD | bayilik şartları, başvuru adımları |
 | Sık Sorulan Sorular | Kaynak Makineleri Sık Sorulan Sorular \| ZENWELD | garanti, şebeke (220 V / 380 V), jeneratör, "hangi ülkenin markası" |
 | Ultimate Kaynak Rehberi | Ücretsiz Kaynak Rehberi (PDF) \| ZENWELD | kaynak ayarları, amper tablosu, gazaltı / argon / elektrot |
@@ -1131,6 +1132,9 @@ gerçek olup olmadığına bakar.
 - [x] İletişim, adres, satış temsilcileri, garanti, iade ve KVKK sayfaları
       var.
 - [x] Garanti süresi tek ve doğru: 12 ay (KARARLAR K-119, 19 Kasım 2026).
+      **1 Aralık 2026:** sahibinin kararıyla 24 ay oldu (K-139); ürün
+      verisi, ürün sayfası, SSS ve panelin başlangıç değeri birlikte
+      değişti, süre hâlâ her yerde tek.
 - [ ] Blog yazarı gerçek kişi ve unvan olmalı ("Zenweld Teknik Ekip"
       yerine adı ve uzmanlığı). **Sahibi**
 - [ ] Sertifikalar (CE, TSE, ISO) ve parti sertifikaları gerçek

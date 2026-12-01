@@ -7,10 +7,9 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * TEKNIK SERVIS MODULU SUNUCUDA, ADIM 2.1: SERI NUMARALARI (docs/SUNUCU.md ›
  * 11 › SAP seri numarasi okuma; IS-KURALLARI › 29, KARARLAR K-132)
  *
- * Veritabani modunda seri numaralari SAP okuma isiyle (deneme dosyasi) gelir;
- * panel eslesmeyeni duzeltir ve SAP'ta olmayan makineyi elle ekler (panelden
- * dosya yuklenmez). Testler kendi seri numaralarini kullanir ve arkasini
- * temizler.
+ * Veritabani modunda (canli) seri numaralari yalnizca SAP okuma isiyle
+ * (deneme dosyasi) gelir; sistemin arka plan verisidir, panelde ekrani
+ * yoktur. Testler kendi seri numaralarini kullanir ve arkasini temizler.
  */
 test.describe.configure({ mode: "serial" });
 
@@ -32,14 +31,13 @@ async function panelLogin(page: Page) {
   await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
 }
 
-const row = (page: Page, serial: string) => page.locator(`[data-seri-no="${serial}"]`);
 const stored = (serial: string) =>
-  sql<{ product_id: string | null; buyer_kind: string; dealer_id: string | null; source: string; sold_at: string | null }>(
-    "SELECT product_id, buyer_kind, dealer_id, source, sold_at::text AS sold_at FROM machine_serials WHERE serial_number = $1",
+  sql<{ product_id: string | null; buyer_kind: string; dealer_id: string | null; sold_at: string | null }>(
+    "SELECT product_id, buyer_kind, dealer_id, sold_at::text AS sold_at FROM machine_serials WHERE serial_number = $1",
     [serial],
   );
 
-test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okumada kayıtlara dokunulmaz", async ({ request, page }) => {
+test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okumada kayıtlara dokunulmaz", async ({ request }) => {
   // Anahtarsiz ya da yanlis anahtarla calismaz.
   expect((await request.post("/api/sap/seri")).status()).toBe(401);
   expect((await request.post("/api/sap/seri", { headers: { authorization: "Bearer yanlis" } })).status()).toBe(401);
@@ -54,9 +52,9 @@ test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okuma
   );
   const read = await request.post("/api/sap/seri", { headers: key });
   expect(read.status()).toBe(200);
-  expect(await read.json()).toMatchObject({ ok: true, satir: 2, eklenen: 2, guncellenen: 0 });
-  expect(await stored(S(1))).toEqual([{ product_id: expect.any(String), buyer_kind: "dealer", dealer_id: dealer.id, source: "sap", sold_at: "2026-11-05" }]);
-  expect(await stored(S(2))).toEqual([{ product_id: null, buyer_kind: "customer", dealer_id: null, source: "sap", sold_at: "2026-11-06" }]);
+  expect(await read.json()).toMatchObject({ ok: true, satir: 2, eklenen: 2 });
+  expect(await stored(S(1))).toEqual([{ product_id: expect.any(String), buyer_kind: "dealer", dealer_id: dealer.id, sold_at: "2026-11-05" }]);
+  expect(await stored(S(2))).toEqual([{ product_id: null, buyer_kind: "customer", dealer_id: null, sold_at: "2026-11-06" }]);
 
   // Bozuk okuma (okunamayan tarih; alici turu yazmayan satir): hata doner, kayitlar oldugu gibi kalir.
   await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;tur\n${S(1)};ZW30100000001;31.02.2026;bayi\n${S(3)};ZW30100000001;;bayi\n`);
@@ -69,77 +67,30 @@ test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okuma
   expect((await untyped.json()).error).toBe(`${S(3)}: alıcı türü boş (bayi ya da son kullanıcı).`);
   expect(await stored(S(3))).toEqual([]);
   expect((await stored(S(1)))[0].sold_at).toBe("2026-11-05");
+  const [last] = await sql<{ status: string }>("SELECT status FROM sap_sync_runs WHERE kind = 'serials' ORDER BY id DESC LIMIT 1");
+  expect(last.status).toBe("failed");
 
-  // Ekran: SAP kaydi, son okuma bilgisi; SAP kaydi silinmez.
-  await panelLogin(page);
-  await page.goto(`/yonetim/seri-numaralari?ara=E2E-${stamp}`);
-  await expect(page.locator("[data-son-okuma]")).toContainText("başarısız");
-  await expect(row(page, S(1))).toContainText("Ultimate 255 MMA");
-  await expect(row(page, S(1))).toContainText("SAP");
-  await expect(row(page, S(2))).toContainText("Ürün eşleşmedi");
-  await expect(row(page, S(2))).toContainText("Son kullanıcı");
-  await expect(page.getByRole("button", { name: `${S(2)} sil` })).toHaveCount(0);
-  // Urunu koddan, bayisi VKN'den bulunmus SAP kaydinda duzenlenecek bir sey yoktur.
-  await expect(page.getByRole("button", { name: `${S(1)} düzenle` })).toHaveCount(0);
-  // Kodu eslesmeyen kayitta yalnizca urun secilir; alicinin turu SAP'taki kalir.
-  const dialog = page.getByRole("dialog");
-  await page.getByRole("button", { name: `${S(2)} düzenle` }).click();
-  await expect(field(dialog, "Alıcı türü")).toBeDisabled();
-  await expect(field(dialog, "Alıcı türü")).toHaveValue("customer");
-  await field(dialog, "Ürün").selectOption({ label: "Ultimate 255 MMA Elektrot Kaynak Makinesi" });
-  await dialog.getByRole("button", { name: "Kaydet" }).click();
-  await expect(dialog).toBeHidden();
-  await expect(row(page, S(2))).toContainText("Ultimate 255 MMA");
-  expect(await stored(S(2))).toEqual([{ product_id: expect.any(String), buyer_kind: "customer", dealer_id: null, source: "sap", sold_at: "2026-11-06" }]);
-
-  // Sonraki dogru okuma: elle secilen urun korunur (kod eslesmiyor); tur ve bayi SAP'tan gelir.
+  // Sonraki dogru okuma: tur ve bayi SAP'tan gelir.
   await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;vkn;tur\n${S(2)};ZW39900000009;07.11.2026;${dealer.tax_number};bayi\n`);
-  expect(await (await request.post("/api/sap/seri", { headers: key })).json()).toMatchObject({ ok: true, eklenen: 0, guncellenen: 1 });
-  expect(await stored(S(2))).toEqual([{ product_id: expect.any(String), buyer_kind: "dealer", dealer_id: dealer.id, source: "sap", sold_at: "2026-11-07" }]);
-  await page.reload();
-  await expect(page.locator("[data-son-okuma]")).toContainText("1 satır");
+  expect(await (await request.post("/api/sap/seri", { headers: key })).json()).toMatchObject({ ok: true, eklenen: 0 });
+  expect(await stored(S(2))).toEqual([{ product_id: null, buyer_kind: "dealer", dealer_id: dealer.id, sold_at: "2026-11-07" }]);
 });
 
-test("panel: elle ekleme ve silme veritabanına yazar; işlem kaydına düşer; dosya yükleme yok", async ({ page, request }) => {
-  page.on("dialog", (d) => d.accept());
-  // Yonetici oturumu olmadan uclar calismaz.
-  for (const action of ["seri", "seri-sil", "seri-esle"]) {
-    expect((await request.post(`/api/yonetim/teknik-servis/${action}`, { data: {} })).status(), action).toBe(401);
-  }
-
+test("panelde Seri Numaraları ekranı ve işlemleri yoktur (arka plan verisi)", async ({ page, request }) => {
   await panelLogin(page);
+  const menu = page.locator("#panel-menu");
+  await menu.getByRole("button", { name: "Teknik Servis" }).click();
+  await expect(menu.getByRole("link", { name: "Servis Hesapları" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Seri Numaraları" })).toHaveCount(0);
+  // Panel sayfalari akisla gonderildigi icin yanit kodu degil, ekran denetlenir.
   await page.goto("/yonetim/seri-numaralari");
-  // Kayitlar SAP okumasindan gelir: panelde dosya yukleme yoktur.
-  await expect(page.getByRole("button", { name: "Seri no ekle" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Dosya yükle" })).toHaveCount(0);
-  await expect(page.locator('input[type="file"]')).toHaveCount(0);
-
-  // Elle ekleme: SAP'tan gelmis seri numarasi yeniden eklenemez.
-  const dialog = page.getByRole("dialog");
-  await page.getByRole("button", { name: "Seri no ekle" }).click();
-  await field(dialog, "Seri numarası").fill(S(1));
-  await field(dialog, "Ürün").selectOption({ label: "Ultimate 255 MMA Elektrot Kaynak Makinesi" });
-  await dialog.getByRole("button", { name: "Kaydet" }).click();
-  await expect(dialog).toContainText("Bu seri numarası zaten kayıtlı.");
-  await field(dialog, "Seri numarası").fill(S(12));
-  await field(dialog, "Çıkış tarihi").fill("2026-11-12");
-  await dialog.getByRole("button", { name: "Kaydet" }).click();
-  await expect(dialog).toBeHidden();
-  expect(await stored(S(12))).toEqual([{ product_id: expect.any(String), buyer_kind: "dealer", dealer_id: null, source: "panel", sold_at: "2026-11-12" }]);
-
-  await page.goto(`/yonetim/seri-numaralari?ara=E2E-${stamp}-1`);
-  await expect(row(page, S(12))).toContainText("12.11.2026");
-  await expect(row(page, S(12))).toContainText("Panel");
-  await page.getByRole("button", { name: `${S(12)} sil` }).click();
-  await expect(row(page, S(12))).toHaveCount(0);
-  expect(await stored(S(12))).toEqual([]);
-  expect(await sql("SELECT action FROM audit_log WHERE entity_type = 'machine_serials' AND entity_label = $1 ORDER BY id", [S(12)])).toEqual([
-    { action: "create" },
-    { action: "delete" },
-  ]);
-  // Sayfaya giden veride yalnizca bu sayfanin kayitlari var (50'ser).
-  await page.goto("/yonetim/seri-numaralari");
-  await expect(page.locator("[data-seri-no]")).toHaveCount(50);
+  await expect(page.getByText("Sayfa bulunamadı")).toBeVisible();
+  await expect(page.locator("[data-seri-no]")).toHaveCount(0);
+  // Panelin seri numarasi islemleri yoktur (yonetici oturumuyla da).
+  for (const action of ["seri", "seri-sil", "seri-esle", "seri-dosya"]) {
+    expect((await page.request.post(`/api/yonetim/teknik-servis/${action}`, { data: {} })).status(), action).toBe(404);
+  }
+  expect((await request.post("/api/yonetim/teknik-servis/seri", { data: {} })).status()).toBe(404);
 });
 
 test("Bayiler: VKN veritabanına yazılır", async ({ page }) => {

@@ -1,29 +1,19 @@
 import type { NextRequest } from "next/server";
 import { serviceAccountPassword } from "@zenweld/auth/server";
-import {
-  adminDeleteSerial,
-  adminDeleteServiceAccount,
-  adminDeleteServiceTechnician,
-  adminRematchSerials,
-  adminSaveSerial,
-  adminSaveServiceAccount,
-  adminSaveServiceTechnician,
-} from "@zenweld/db";
+import { adminDeleteServiceAccount, adminDeleteServiceTechnician, adminSaveServiceAccount, adminSaveServiceTechnician } from "@zenweld/db";
 import { runPanelAction, type PanelAction } from "@/lib/server/admin";
 
 /**
- * PANEL › TEKNIK SERVIS (veritabani modu; KARARLAR K-131, K-132)
+ * PANEL › TEKNIK SERVIS (veritabani modu; KARARLAR K-131)
  *
  *   POST /api/yonetim/teknik-servis/hesap          hesap formu (+ id, updatedAt duzenlemede;
  *                                                  password yeni hesapta zorunlu)
  *   POST /api/yonetim/teknik-servis/hesap-sil      {id, updatedAt}
  *   POST /api/yonetim/teknik-servis/teknisyen      {dealerId?, name, active} (+ id, updatedAt)
  *   POST /api/yonetim/teknik-servis/teknisyen-sil  {id, updatedAt}
- *   POST /api/yonetim/teknik-servis/seri           seri numarasi formu (+ id, updatedAt duzenlemede)
- *   POST /api/yonetim/teknik-servis/seri-sil       {id, updatedAt} (yalnizca panelden eklenen kayit)
- *   POST /api/yonetim/teknik-servis/seri-esle      {}: eksik eslesmeleri tamamlar
  *
- * Kurallar: packages/db/src/admin-service.ts ve serials.ts. Sifre
+ * Kurallar: packages/db/src/admin-service.ts. Seri numaralari panelden
+ * degistirilmez (yalnizca SAP okumasi yazar; K-132). Sifre
  * uyelikteki kuralla denetlenir ve sunucuda ozetlenir (packages/auth).
  */
 
@@ -34,9 +24,6 @@ const ACTIONS: Record<string, PanelAction> = {
   "hesap-sil": adminDeleteServiceAccount,
   teknisyen: adminSaveServiceTechnician,
   "teknisyen-sil": adminDeleteServiceTechnician,
-  seri: adminSaveSerial,
-  "seri-sil": adminDeleteSerial,
-  "seri-esle": adminRematchSerials,
 };
 
 type Context = { params: Promise<{ islem: string }> };

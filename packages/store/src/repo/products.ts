@@ -1,6 +1,6 @@
 "use client";
 
-import type { Product, ZenweldDatabase } from "@zenweld/data";
+import { DEFAULT_WARRANTY_MONTHS, type Product, type ZenweldDatabase } from "@zenweld/data";
 import { getSnapshot, mutate, uid } from "../database";
 import { findMoved, nowIso, withPreviousSlugs } from "./shared";
 
@@ -110,7 +110,7 @@ export function createProduct(partial: Partial<Product>): Product {
     highlights: partial.highlights ?? [],
     // Sira verilmediyse kategorisinin sonuna eklenir.
     order: partial.order ?? nextProductOrder(categorySlug),
-    warrantyMonths: partial.warrantyMonths ?? 12,
+    warrantyMonths: partial.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS,
     createdAt: nowIso(),
     updatedAt: nowIso(),
     active: partial.active ?? true,

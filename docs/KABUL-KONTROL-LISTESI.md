@@ -127,15 +127,15 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       Anahtarsız ya da yanlış anahtarla `/api/sap/stok` çalışmaz.
 - [ ] SAP seri numarası okuma (deneme dosyası; README › SAP seri numarası
       okuma): site veritabanı modunda, `CRON_SECRET` ve `SAP_SERI_DOSYASI`
-      tanımlıyken `npm run sap:seri` "4 satır, 4 yeni" okur; kayıtlar Panel
-      › Teknik Servis › Seri Numaraları'nda kaynağı SAP olarak görünür ve
-      ekranın başında "Son SAP okuması: …, 4 satır." yazar. Komut ikinci
-      kez çalışınca "0 yeni, 0 güncellendi" der. Dosyadan bir satır
-      silinip komut çalışınca o seri numarası listede kalır. Bir satırın
-      tarihi `31.02.2026` yapılınca ya da alıcı türü (son sütun) silinince
-      komut "Seri numaraları okunamadı, kayıtlara dokunulmadı" der, liste
-      değişmez, ekranda "Son SAP okuması: … başarısız" yazar. Anahtarsız
-      ya da yanlış anahtarla `/api/sap/seri` çalışmaz.
+      tanımlıyken `npm run sap:seri` "4 satır, 4 yeni" okur; kayıtlar
+      `db:studio`'da `machine_serials`'ta görünür ve `sap_sync_runs`'ta
+      okuma `success`, 4 satır olarak yazılır. Komut ikinci kez çalışınca
+      "0 yeni, 0 güncellendi" der. Dosyadan bir satır silinip komut
+      çalışınca o seri numarası tabloda kalır. Bir satırın tarihi
+      `31.02.2026` yapılınca ya da alıcı türü (son sütun) silinince komut
+      "Seri numaraları okunamadı, kayıtlara dokunulmadı" der, tablo
+      değişmez, `sap_sync_runs`'ta okuma `failed` ve hata metniyle yazılır.
+      Anahtarsız ya da yanlış anahtarla `/api/sap/seri` çalışmaz.
 - [ ] Veritabanı testleri (`npm run test:db`) geçer. Şunları dener: tablo
       listesi ve kolonlar [VERITABANI.md](VERITABANI.md) ile aynı; ürün ve
       varyant kodları tek havuzda; Türkçe harf duyarsız adlar; üye e-postası;
@@ -743,10 +743,13 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Garanti kaydında "12 ay ücretsiz garanti uzatması" kutusu boş gelir.
 - [ ] Aynı seri numarası ikinci kez kaydedilemez: "Bu seri numarası daha önce
       kaydedilmiş." (büyük/küçük harf ve boşluk farkı önemsiz).
-- [ ] Bitiş = kayıt tarihi + ürünün garanti süresi (+ uzatma 12 ay) (12 ay +
-      uzatma → 24 ay sonrası).
-- [ ] Sık Sorulan Sorular'da ve ürün sayfalarında garanti süresi 12 ay
-      yazar; panelde yeni ürünün garantisi 12 ay gelir.
+- [ ] Bitiş = kayıt tarihi + ürünün garanti süresi (+ uzatma 12 ay) (24 ay +
+      uzatma → 36 ay sonrası).
+- [ ] Sık Sorulan Sorular'da ve ürün sayfalarında garanti süresi 24 ay
+      yazar; panelde yeni ürünün garantisi 24 ay gelir (KARARLAR K-139).
+- [ ] Demo bireysel üyenin (Ahmet Yılmaz) uzatmalı garantisi 20.04.2026 →
+      20.04.2029 (24 + 12 ay); Hesabım › Garantilerim'de ve garanti
+      sorgulamada aynı tarih görünür.
 - [ ] Gece 00:00–03:00 arasında yapılan kayıtta bitiş tarihi bir gün erken
       çıkmaz.
 - [ ] Garanti Sorgulama seri numarasıyla kaydı bulur; bitiş günü dahil
@@ -1615,40 +1618,28 @@ Servis).
 - [ ] Veritabanı modunda: hesap açma, düzenleme ve silme İşlem Kaydı'na
       düşer; kayıtta şifre ve özeti yoktur.
 
-**Panel › Teknik Servis › Seri Numaraları** (IS-KURALLARI › 29)
+**Seri numaraları** (IS-KURALLARI › 29; KARARLAR K-132)
 
-- [ ] Ekranın başında "65 seri numarası · 1 eşleşmeyen" yazar (örnek
-      veri); listede 50 kayıt vardır, ikinci sayfada kalanı. Durum
-      süzgecinde **Eşleşmeyen** seçilince 1 kayıt kalır: "Ürün eşleşmedi"
-      (ZW-2026-900011). Süzgeç ve arama adres çubuğuna yazılır.
+- [ ] **Demo modu:** Panel › Teknik Servis › Seri Numaraları salt okunur
+      bir listedir: "65 seri numarası · 1 eşleşmeyen" yazar; listede 50
+      kayıt vardır, ikinci sayfada kalanı. Seri no ekle, Düzenle, Sil,
+      Eşleşmeleri yenile ve Dosya yükle düğmeleri yoktur.
+- [ ] Durum süzgecinde **Eşleşmeyen** seçilince 1 kayıt kalır: "Ürün
+      eşleşmedi" (ZW-2026-900011). Süzgeç ve arama adres çubuğuna yazılır.
 - [ ] Her kaydın alıcısı **Bayi** ya da **Son kullanıcı**dır; "Belirsiz"
       diye bir tür ya da süzgeç yoktur. ZW-2026-900009 (fiziki satış, site
-      sipariş numarası yok) "Son kullanıcı" görünür.
-- [ ] SAP kaynaklı kayıtta Sil düğmesi yoktur. Ürünü koddan, bayisi
-      VKN'den bulunmuş (ör. ZW-2026-900001) ya da alıcısı son kullanıcı
-      olan (ör. ZW-2026-900009) SAP kaydında Düzenle düğmesi de yoktur.
-- [ ] Eşleşmeyen kayıtta (ZW-2026-900011) Düzenle'de seri numarası, tarih,
-      belge, alıcı türü ve alıcı alanları kapalıdır; Bayi alanı seçili ve
-      kapalıdır ("VKN'den bulundu; değiştirilemez"). Ürün seçilip
-      kaydedilince kayıt Eşleşmeyen listesinden çıkar.
-- [ ] Alıcısı bayi olup VKN'si Bayiler'de olmayan kayıtta
-      (ZW-2026-900010) Düzenle'de Ürün ve Alıcı türü kapalı, Bayi alanı
-      açıktır; bayi elle seçilir.
-- [ ] Ekranda **Dosya yükle** düğmesi yoktur: kayıtlar SAP okumasından
-      gelir (K-132).
-- [ ] **Seri no ekle:** boş formda "Seri numarasını yazın."; var olan
-      numarada "Bu seri numarası zaten kayıtlı."; ürün seçilmeden
-      kaydedilmez. Eklenen kaydın kaynağı Panel'dir ve Sil düğmesi vardır;
-      silinince listeden kalkar.
+      sipariş numarası yok) "Son kullanıcı", ZW-2026-900010 (Bayiler'de
+      kayıtlı olmayan bayi) "Bayi · Örnek Ticaret A.Ş." görünür.
 - [ ] **Bayiler › Düzenle:** Vergi Kimlik No (VKN) alanına 5 haneli numara
       yazılınca "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11
-      haneli) olmalıdır." çıkar. Bayisi bağlı olmayan kaydın
-      (ZW-2026-900010) VKN'si bir bayiye yazılıp Seri Numaraları'nda
-      **Eşleşmeleri yenile**'ye basılınca "1 kaydın eşleşmesi tamamlandı."
-      çıkar ve kayıt o bayiye bağlanır; ikinci basışta "Tamamlanacak yeni
-      eşleşme yok."
+      haneli) olmalıdır." çıkar; 10 haneli numara kaydedilir.
 - [ ] Seri numarası olan bir bayi ya da ürün silinince seri numaraları
       listede kalır; ürünü silinen kayıt "Ürün eşleşmedi" olur.
-- [ ] Veritabanı modunda: elle ekleme, düzeltme ve silme İşlem Kaydı'na
-      "Seri numarası" türüyle düşer; ekranın başında son
-      SAP okuması yazar (demo modunda bu satır yoktur).
+- [ ] **Veritabanı modu (canlı):** Panel menüsündeki Teknik Servis grubunda
+      Seri Numaraları yoktur; `/yonetim/seri-numaralari` "Sayfa
+      bulunamadı" açar. Kayıtlar yalnızca SAP okumasıyla gelir (bkz. 1 ›
+      SAP seri numarası okuma); `db:studio`'da `machine_serials` ve
+      `sap_sync_runs` (tür `serials`) görünür.
+- [ ] Veritabanı modunda bir bayinin VKN'si Bayiler'e sonradan girilince
+      bir sonraki `npm run sap:seri` alıcısı o VKN'li bayi olan kayıtları
+      o bayiye bağlar ("güncellendi" sayısında görünür).

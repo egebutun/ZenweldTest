@@ -1154,8 +1154,6 @@ export interface ServiceTechnician {
  * dogrudan satisi; online ya da fiziki). Tur SAP kaydindan gelir (K-132).
  */
 export type SerialBuyerKind = "dealer" | "customer";
-/** Kaydin geldigi yer: SAP okumasi ya da panel (elle ekleme). */
-export type SerialSource = "sap" | "panel";
 
 /**
  * Satilmis bir makinenin seri numarasi: Zenweld'den ne zaman, kime ciktigi.
@@ -1180,14 +1178,11 @@ export interface MachineSerial {
   /** Alicinin vergi ya da T.C. kimlik numarasi (yalnizca rakam) */
   buyerTaxNumber?: string;
   buyerKind: SerialBuyerKind;
-  /** Alici bayiyse Bayiler'deki kaydi: VKN'si eslesen bayi, yoksa yoneticinin sectigi */
+  /** Alici bayiyse Bayiler'deki kaydi (VKN'si eslesen bayi) */
   dealerId?: string;
   /** Site siparis numarasi (SAP kaydinda varsa) */
   orderCode?: string;
-  source: SerialSource;
   createdAt: string;
-  /** Son degisiklik ani (ayni kaydi iki yonetici duzenlerse; KARARLAR K-99) */
-  updatedAt?: string;
 }
 
 /* ------------------------------------------------------------------ */

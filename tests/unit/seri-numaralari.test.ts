@@ -6,7 +6,6 @@ import {
   createSeedDatabase,
   dealerDraftError,
   dealerOfBuyer,
-  isSerialEditable,
   isUnmatchedSerial,
   mergeSerial,
   parseSerialCsv,
@@ -14,14 +13,9 @@ import {
   productOfSapCode,
   readSapSerials,
   rematchSerial,
-  serialDealerLock,
-  serialFormError,
-  serialFromForm,
-  serialProductLock,
   type MachineSerial,
   type Product,
   type SerialDraft,
-  type SerialForm,
   type SerialMatchContext,
 } from "@zenweld/data";
 
@@ -146,13 +140,8 @@ describe("alıcının bayisi", () => {
     expect(dealerOfBuyer({ buyerKind: "dealer" }, context.dealers)).toBeUndefined();
   });
 
-  it("VKN eşleşmiyorsa yöneticinin seçtiği bayi kalır; eşleşiyorsa VKN'deki bayi geçerlidir", () => {
-    expect(dealerOfBuyer({ buyerKind: "dealer", buyerTaxNumber: "4800000011" }, context.dealers, "d4")).toBe("d4");
-    expect(dealerOfBuyer({ buyerKind: "dealer", buyerTaxNumber: "3900000001" }, context.dealers, "d4")).toBe("d1");
-  });
-
   it("son kullanıcıya satışta (online ya da fiziki) bayi yoktur; VKN bir bayininkiyle aynı olsa da", () => {
-    expect(dealerOfBuyer({ buyerKind: "customer", buyerTaxNumber: "3900000001" }, context.dealers, "d1")).toBeUndefined();
+    expect(dealerOfBuyer({ buyerKind: "customer", buyerTaxNumber: "3900000001" }, context.dealers)).toBeUndefined();
     expect(dealerOfBuyer({ buyerKind: "customer" }, context.dealers)).toBeUndefined();
   });
 
@@ -171,7 +160,6 @@ describe("okunan satırın kayda uygulanması", () => {
     buyerTaxNumber: "3900000001",
     buyerKind: "dealer",
     dealerId: "d1",
-    source: "sap",
     createdAt: NOW,
     ...patch,
   });
@@ -186,119 +174,32 @@ describe("okunan satırın kayda uygulanması", () => {
       newId,
     );
     expect([result.added, result.updated, result.unchanged]).toEqual([1, 1, 1]);
-    expect(result.rows.map((r) => [r.serialNumber, r.soldAt, r.buyerKind, r.createdAt, r.updatedAt])).toEqual([
-      ["ZW-2", "2026-11-20", "dealer", NOW, LATER],
-      ["ZW-3", undefined, "customer", LATER, LATER],
+    expect(result.rows.map((r) => [r.serialNumber, r.soldAt, r.buyerKind, r.createdAt])).toEqual([
+      ["ZW-2", "2026-11-20", "dealer", NOW],
+      ["ZW-3", undefined, "customer", LATER],
     ]);
   });
 
-  it("alıcının türü okunandır; kodu eşleşmeyen kayıtta elle seçilen ürün, VKN'si eşleşmeyen kayıtta elle seçilen bayi korunur", () => {
-    const manual = stored({ sapItemCode: "ZW399", productId: "p-mig", buyerTaxNumber: "4800000011", dealerId: "d4" });
-    const merged = mergeSerial(manual, draft({ sapItemCode: "ZW399", buyerTaxNumber: "4800000011", soldAt: "2026-11-21" }), context, LATER, newId)!;
-    expect([merged.productId, merged.buyerKind, merged.dealerId, merged.soldAt]).toEqual(["p-mig", "dealer", "d4", "2026-11-21"]);
-    // Kod sitede bir urunle, VKN bir bayiyle eslesiyorsa onlar gecerlidir.
-    const matched = mergeSerial(manual, draft({ buyerTaxNumber: "3900000001" }), context, LATER, newId)!;
+  it("alıcının türü okunandır; ürün koddan, bayi VKN'den bulunur; SAP'ta tür değişirse kayıt da değişir", () => {
+    // Kod sitede bir urunle eslesmiyor: urun yok ("Eşleşmeyen"); VKN hicbir bayide degil: bayi yok.
+    const unmatched = mergeSerial(undefined, draft({ sapItemCode: "ZW399", buyerTaxNumber: "4800000011" }), context, LATER, newId)!;
+    expect([unmatched.productId, unmatched.buyerKind, unmatched.dealerId]).toEqual([undefined, "dealer", undefined]);
+    const matched = mergeSerial(stored({ productId: undefined, dealerId: undefined }), draft({ buyerTaxNumber: "3900000001" }), context, LATER, newId)!;
     expect([matched.productId, matched.dealerId]).toEqual(["p-mma", "d1"]);
-    // SAP'ta tur degisirse kayit da degisir; son kullanicida bayi kalmaz.
+    // SAP'ta alici son kullanici oldu: bayi kalmaz.
     const toCustomer = mergeSerial(stored(), draft({ buyerTaxNumber: "3900000001", buyerKind: "customer" }), context, LATER, newId)!;
     expect([toCustomer.buyerKind, toCustomer.dealerId]).toEqual(["customer", undefined]);
   });
 
-  it("okunan kayıt SAP kaydıdır: panelden elle eklenmiş seri numarası SAP'tan da gelince SAP kaydı olur", () => {
-    expect(mergeSerial(undefined, draft(), context, LATER, newId)!.source).toBe("sap");
-    const manual = stored({ source: "panel" });
-    const merged = mergeSerial(manual, draft({ buyerTaxNumber: "3900000001" }), context, LATER, newId)!;
-    expect([merged.id, merged.source, merged.createdAt]).toEqual(["ms-x", "sap", NOW]);
-  });
-
-  it("eşleşmeleri yenile: eksik eşleşme tamamlanır, var olan bozulmaz", () => {
-    // Bayinin VKN'si Bayiler'e sonradan girildi: bayisi bagli olmayan kayit baglanir.
-    expect(rematchSerial(stored({ dealerId: undefined }), context, LATER)).toMatchObject({ buyerKind: "dealer", dealerId: "d1", updatedAt: LATER });
+  it("okumada gelmeyen kaydın eşleşmesi yenilenir: siteye sonradan eklenen ürün, Bayiler'e sonradan girilen VKN", () => {
+    // Bayinin VKN'si Bayiler'e sonradan girildi: bayi baglanir.
+    expect(rematchSerial(stored({ dealerId: undefined }), context)).toMatchObject({ buyerKind: "dealer", dealerId: "d1" });
     // Urun sonradan eklendi.
-    expect(rematchSerial(stored({ productId: undefined }), context, LATER)).toMatchObject({ productId: "p-mma" });
-    // Eslesmis kayit ve yoneticinin sectigi bayi degismez.
-    expect(rematchSerial(stored(), context, LATER)).toBeNull();
-    expect(rematchSerial(stored({ dealerId: "d4" }), context, LATER)).toBeNull();
+    expect(rematchSerial(stored({ productId: undefined }), context)).toMatchObject({ productId: "p-mma" });
+    // Degisiklik yoksa yazilmaz.
+    expect(rematchSerial(stored(), context)).toBeNull();
     // Alicisi son kullanici olan kayit VKN'si bir bayiyle eslesse de bayiye baglanmaz.
-    expect(rematchSerial(stored({ buyerKind: "customer", dealerId: undefined }), context, LATER)).toBeNull();
-  });
-});
-
-describe("panel formu", () => {
-  const form = (patch: Partial<SerialForm> = {}): SerialForm => ({ serialNumber: " zw-9 ", productId: "p-mma", buyerKind: "customer", ...patch });
-  const ok = { serialTaken: false, productExists: true, dealerExists: true };
-
-  it("seri numarası ve ürün zorunlu; numara tekil; tarih ve VKN geçerli olmalı", () => {
-    expect(serialFormError(form(), ok)).toBeNull();
-    expect(serialFormError(form({ serialNumber: " " }), ok)).toBe(SERIAL_ERRORS.serialRequired);
-    expect(serialFormError(form(), { ...ok, serialTaken: true })).toBe(SERIAL_ERRORS.serialTaken);
-    expect(serialFormError(form({ productId: undefined }), ok)).toBe(SERIAL_ERRORS.productRequired);
-    expect(serialFormError(form(), { ...ok, productExists: false })).toBe(SERIAL_ERRORS.productRequired);
-    expect(serialFormError(form({ soldAt: "2026-02-31" }), ok)).toBe(SERIAL_ERRORS.date);
-    expect(serialFormError(form({ buyerTaxNumber: "12345" }), ok)).toBe(SERIAL_ERRORS.taxNumber);
-    expect(serialFormError(form({ buyerTaxNumber: "390 000 0001" }), ok)).toBeNull();
-    expect(serialFormError(form({ buyerKind: "dealer", dealerId: "yok" }), { ...ok, dealerExists: false })).toBe(SERIAL_ERRORS.dealerRequired);
-    // Bayisi Bayiler'de kayitli olmayan bayi satisi olabilir.
-    expect(serialFormError(form({ buyerKind: "dealer", dealerId: undefined }), ok)).toBeNull();
-  });
-
-  it("elle eklenen kayıt: ürünün SAP kodu, düzeltilmiş alanlar; kaynağı panel", () => {
-    const record = serialFromForm(form({ buyerKind: "dealer", dealerId: "d1", buyerTaxNumber: "39 0000 0001", orderCode: " sip-1 " }), plain, undefined, NOW, () => "ms-yeni");
-    expect(record).toMatchObject({
-      id: "ms-yeni",
-      serialNumber: "ZW-9",
-      sapItemCode: "ZW30100000001",
-      productId: "p-mma",
-      buyerTaxNumber: "3900000001",
-      buyerKind: "dealer",
-      dealerId: "d1",
-      orderCode: "SIP-1",
-      source: "panel",
-    });
-    // Son kullaniciya satista bayi baglanmaz.
-    expect(serialFromForm(form({ dealerId: "d1" }), plain, undefined, NOW, newId).dealerId).toBeUndefined();
-  });
-
-  it("SAP'tan gelen kayıtta ürün eşlenince SAP kalem kodu değişmez", () => {
-    const fromSap: MachineSerial = { id: "ms-s", serialNumber: "ZW-9", sapItemCode: "ZW399", buyerKind: "dealer", source: "sap", createdAt: NOW };
-    const record = serialFromForm(form({ buyerKind: "dealer" }), plain, fromSap, LATER, newId);
-    expect([record.sapItemCode, record.productId, record.source, record.id]).toEqual(["ZW399", "p-mma", "sap", "ms-s"]);
-  });
-
-  it("SAP kaydında kod sitede bir ürünle eşleşiyorsa ürün koddan gelir, panelde değiştirilemez", () => {
-    const sap = (code: string): MachineSerial => ({ id: "ms-s", serialNumber: "ZW-9", sapItemCode: code, buyerKind: "dealer", source: "sap", createdAt: NOW });
-    expect(serialProductLock(sap("ZW30100000001"), [plain])).toBe("p-mma");
-    // Kod eslesmiyorsa, kayit panelden eklendiyse ya da yeni kayitta urunu yonetici secer.
-    expect(serialProductLock(sap("ZW399"), [plain])).toBeUndefined();
-    expect(serialProductLock({ ...sap("ZW30100000001"), source: "panel" }, [plain])).toBeUndefined();
-    expect(serialProductLock(undefined, [plain])).toBeUndefined();
-  });
-
-  it("SAP kaydında alıcının VKN'si tek bir bayideyse bayi VKN'den gelir, panelde değiştirilemez", () => {
-    const sap = (buyerTaxNumber?: string): MachineSerial => ({ id: "ms-s", serialNumber: "ZW-9", sapItemCode: "ZW399", buyerTaxNumber, buyerKind: "dealer", source: "sap", createdAt: NOW });
-    const dealers = [{ id: "d1", taxNumber: "3900000001" }, { id: "d2", taxNumber: "3900000002" }, { id: "d3", taxNumber: "3900000002" }, { id: "d4" }];
-    expect(serialDealerLock(sap("3900000001"), dealers)).toBe("d1");
-    // VKN birden cok bayide (subeler), hicbir bayide degil ya da bos: bayiyi yonetici secer.
-    expect(serialDealerLock(sap("3900000002"), dealers)).toBeUndefined();
-    expect(serialDealerLock(sap("4800000011"), dealers)).toBeUndefined();
-    expect(serialDealerLock(sap(), dealers)).toBeUndefined();
-    // Panelden eklenen kayitta ve yeni kayitta kilit yoktur.
-    expect(serialDealerLock({ ...sap("3900000001"), source: "panel" }, dealers)).toBeUndefined();
-    expect(serialDealerLock(undefined, dealers)).toBeUndefined();
-  });
-
-  it("SAP kaydında yalnızca eşleşmeyen ürün ve bayi seçilir; seçilecek bir şey yoksa kayıt düzenlenmez", () => {
-    const sap = (patch: Partial<MachineSerial>): MachineSerial => ({ id: "ms-s", serialNumber: "ZW-9", sapItemCode: "ZW30100000001", buyerTaxNumber: "3900000001", buyerKind: "dealer", source: "sap", createdAt: NOW, ...patch });
-    // Urunu koddan, bayisi VKN'den bulunmus: duzenlenecek bir sey yok.
-    expect(isSerialEditable(sap({}), context)).toBe(false);
-    // Son kullaniciya satis: bayi secilmez.
-    expect(isSerialEditable(sap({ buyerKind: "customer", buyerTaxNumber: "4800000011" }), context)).toBe(false);
-    // Kodu eslesmeyen urun ya da VKN'si eslesmeyen bayi secilir.
-    expect(isSerialEditable(sap({ sapItemCode: "ZW399" }), context)).toBe(true);
-    expect(isSerialEditable(sap({ buyerTaxNumber: "4800000011" }), context)).toBe(true);
-    expect(isSerialEditable(sap({ buyerTaxNumber: "3900000002" }), context)).toBe(true);
-    // Panelden eklenen kayit her zaman duzenlenir.
-    expect(isSerialEditable(sap({ source: "panel" }), context)).toBe(true);
+    expect(rematchSerial(stored({ buyerKind: "customer", dealerId: undefined }), context)).toBeNull();
   });
 });
 
@@ -329,8 +230,8 @@ describe("örnek veri", () => {
     for (const serial of db.machineSerials) {
       const match = productOfSapCode(serial.sapItemCode, db.products);
       expect([match?.productId, match?.variantId], serial.serialNumber).toEqual([serial.productId, serial.variantId]);
-      // "Eşleşmeleri yenile" ornek kayitlarda degisiklik bulmaz.
-      expect(rematchSerial(serial, seedContext, "2026-12-01T00:00:00.000Z"), serial.serialNumber).toBeNull();
+      // Eslesme yenilense de ornek kayitlar degismez.
+      expect(rematchSerial(serial, seedContext), serial.serialNumber).toBeNull();
       expect(["dealer", "customer"], serial.serialNumber).toContain(serial.buyerKind);
       expect(dealerOfBuyer(serial, db.dealers), serial.serialNumber).toBe(serial.dealerId);
     }
@@ -340,7 +241,6 @@ describe("örnek veri", () => {
     const kindOf = (serial: string) => [bySerial.get(serial)?.buyerKind, bySerial.get(serial)?.orderCode, bySerial.get(serial)?.dealerId];
     expect(kindOf("ZW-2026-900009")).toEqual(["customer", undefined, undefined]);
     expect(kindOf("ZW-2026-900010")).toEqual(["dealer", undefined, undefined]);
-    expect(isSerialEditable(bySerial.get("ZW-2026-900010")!, seedContext)).toBe(true);
     expect(db.dealers.every((d) => dealerDraftError(d) === null && d.taxNumber)).toBe(true);
   });
 });

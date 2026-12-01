@@ -226,7 +226,7 @@ Demo modunda veri tarayıcıda tek bir nesnedir (`ZenweldDatabase`) ve
 | `emailMessages` (örnek yazışmalar ve panelden yazılan, gönderilmeyen e-postalar) | `email_log`, `mailbox_state` | E-postalar metniyle saklanır, posta kutusundan gelen yanıtlar da girer (K-116) |
 | Panel değişikliklerinin kaydı yok | `audit_log` | Sahibinin kararı (K-81) |
 | Teknik servis hesapları ve teknisyenler (`serviceAccounts`, `serviceTechnicians`); servis oturumu tarayıcıda | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` | Giriş, oturum ve şifre sıfırlama sunucuda; şifre özeti tarayıcıya gitmez (K-131) |
-| Seri numaraları (`machineSerials`; örnek kayıtlar ve panelden elle eklenenler) | `machine_serials`; okumaların kaydı `sap_sync_runs` | Seri numaraları SAP satış kayıtlarından zamanlanmış işle okunur (K-132). Kaydı en son yazan okuma (`sync_run_id`) ve son değişiklik anı yalnızca tabloda |
+| Seri numaraları (`machineSerials`; örnek kayıtlar) | `machine_serials`; okumaların kaydı `sap_sync_runs` | Seri numaraları SAP satış kayıtlarından zamanlanmış işle okunur (K-132). Kaydı en son yazan okuma (`sync_run_id`) ve son değişiklik anı yalnızca tabloda |
 
 Tarayıcıda kalacaklar (sepet, teklif listesi, çerez tercihi):
 [17](#17-tarayıcıda-tutulanlar).
@@ -1125,7 +1125,8 @@ hesaplar `db:seed` ile yüklenir, `db:yukle` ile yüklenmez (K-91).
 ### `machine_serials` — satılmış makinelerin seri numaraları (yeni)
 
 Makinenin Zenweld'den ne zaman, kime çıktığı (KARARLAR K-132). SAP satış
-kayıtlarından okunur; SAP'ta olmayan makine panelden elle eklenir. Kurallar:
+kayıtlarından okunur; sistemin arka plan verisidir, panelden eklenmez,
+düzenlenmez, silinmez (canlıda panelde ekranı yoktur). Kurallar:
 [IS-KURALLARI.md › 29](IS-KURALLARI.md#29-makine-seri-numaraları); okuma
 işi: [SUNUCU.md › SAP seri numarası okuma](SUNUCU.md#sap-seri-numarası-okuma).
 Koddaki adı `machineSerials`. Garanti kaydı ve servis talebi sonraki
@@ -1146,11 +1147,12 @@ bağ yoktur.
 | `buyer_kind` | text | zorunlu; `dealer` (Bayi), `customer` (Son kullanıcı) | SAP kaydından gelir; Zenweld'in doğrudan satışı (online ya da fiziki) `customer`'dır |
 | `dealer_id` | text | → `dealers` (bayi silinince boşalır) | Alıcı bayiyse Bayiler'deki kaydı: VKN'si eşleşen bayi, yoksa yöneticinin seçtiği |
 | `order_code` | text | | Site sipariş numarası (SAP kaydında varsa; büyük harf). `orders`'a bağ değildir, numarayla eşleşir |
-| `source` | text | zorunlu; `sap`, `panel` | SAP okumasıyla mı geldi, panelden elle mi eklendi. Yalnızca `panel` kaydı silinebilir; elle eklenen seri numarası SAP okumasında da gelirse `sap` olur |
-| `sync_run_id` | bigint | → `sap_sync_runs` (boşalır) | Kaydı en son yazan SAP okuması; panelden eklenende ve örnek veride boş |
+| `sync_run_id` | bigint | → `sap_sync_runs` (boşalır) | Kaydı okumayla en son yazan SAP okuması; örnek veride boş |
 | `created_at`, `updated_at` | timestamptz | zorunlu; `created_at` dizinli (yeniden eskiye) | |
 
 Okuma kayıt silmez: SAP okumasında olmayan seri numarası tabloda kalır.
+Her okumada bütün kayıtların ürün ve bayi eşleşmesi yeniden hesaplanır
+(`product_id`, `variant_id`, `dealer_id`); değişen kayıt yazılır.
 Örnek seri numaraları `db:seed` ile yüklenir, `db:yukle` ile yüklenmez
 (K-91); canlıda kayıtlar SAP okumasından gelir.
 
@@ -1821,7 +1823,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Seçenek değeri | Bir üründe kullanılıyorsa silinmez | — |
 | Bayi | — (teknik servis hesabı varsa onayda söylenir) | Stok satırları, stok işlemleri, kod eşleştirmeleri; teknik servis hesapları (oturumlarıyla) ve teknisyenleri; servis taleplerindeki yetkili servis bağı (`service_dealer_id`), başvurudaki bayi bağı ve seri numaralarındaki bayi bağı boşalır (seri numarası kalır) |
 | Teknik servis hesabı | — | Oturumları ve şifre sıfırlama anahtarları |
-| Seri numarası | SAP'tan gelen kayıt silinemez; yalnızca panelden eklenen silinir | — |
+| Seri numarası | Panelden silinmez (yalnızca SAP okuması yazar; K-132) | — |
 | Online satıcı | — | Stok satırları, stok işlemleri, kod eşleştirmeleri; bağlı bayinin `retailer_id`'si boşalır |
 | Üye (panelden ya da üyenin kendisi Hesabım'dan) | Son aktif yönetici silinemez; panelde yönetici satırı silinemez | Kayıtlı adresleri, oturumları ve favorileri. Siparişleri, teklifleri, servis talepleri, iade talepleri, yorumları, kupon kullanımları, bayilik başvuruları ve mesajları kalır (geçmiş kayıt; bağ boşalır); garanti kayıtları üyeye e-postayla bağlı olduğu için olduğu gibi kalır |
 | Teklif | — | Satırları; numarası boşta kalır (yeniden verilmez) |
@@ -1862,7 +1864,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 101).
+- `packages/data/src/index.ts`'tedir (bugün 102).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**

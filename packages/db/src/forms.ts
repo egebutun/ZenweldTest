@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import {
+  DEFAULT_WARRANTY_MONTHS,
   checkReviewMedia,
   dealerApplicationFields,
   findVariant,
@@ -267,7 +268,7 @@ export async function registerWarranty(
       productName: product.name,
       ...fields,
       registeredAt: at,
-      expiresAt: warrantyExpiryDate(at, product.warrantyMonths ?? 12, extended),
+      expiresAt: warrantyExpiryDate(at, product.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS, extended),
       extended,
       updatedAt: at,
     })

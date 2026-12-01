@@ -60,7 +60,6 @@ export function createSampleSerials(
       buyerTaxNumber: buyer === "dealer" ? dealer.taxNumber : `48000000${String(10 + (index % 80))}`,
       buyerKind: buyer === "customer" ? "customer" : "dealer",
       dealerId: buyer === "dealer" ? dealer.id : undefined,
-      source: "sap",
       createdAt,
     });
   };
@@ -84,7 +83,6 @@ export function createSampleSerials(
     buyerTaxNumber: dealers[0]?.taxNumber,
     buyerKind: "dealer",
     dealerId: dealers[0]?.id,
-    source: "sap",
     createdAt,
   });
   return rows;

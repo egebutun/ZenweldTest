@@ -2,29 +2,18 @@
 
 import { demoHash, passwordProblem } from "@zenweld/auth";
 import {
-  SERIAL_ERRORS,
   SERVICE_ACCOUNT_ERRORS,
-  normalizeSerial,
   normalizeUsername,
-  serialDealerLock,
-  serialFormError,
-  serialFromForm,
-  serialProductLock,
   serviceAccountDraftError,
   technicianDraftError,
-  type MachineSerial,
-  type SerialForm,
   type ServiceAccount,
   type ServiceAccountDraft,
   type ServiceTechnician,
 } from "@zenweld/data";
 import {
-  deleteMachineSerial,
   deleteServiceAccount,
   deleteServiceTechnician,
   getSnapshot,
-  rematchMachineSerials,
-  saveMachineSerial,
   saveServiceAccount,
   saveServiceTechnician,
   uid,
@@ -32,9 +21,6 @@ import {
 import { localAnswer, recordRef, usePanelCall, type PanelAnswer } from "./admin-panel";
 
 export type { PanelAnswer };
-
-/** "Eşleşmeleri yenile"nin sonucu: eslesmesi tamamlanan kayit sayisi. */
-export type SerialRematchAnswer = { ok: true; updated?: number } | { ok: false; error: string };
 
 /** Hesap formu: sifre yeni hesapta zorunlu; duzenlemede bos birakilirsa degismez. */
 export type ServiceAccountForm = ServiceAccountDraft & { password: string };
@@ -107,40 +93,5 @@ export function useServiceAdminActions() {
     deleteTechnician: (t: ServiceTechnician): Promise<PanelAnswer> =>
       server ? call("teknisyen-sil", technician(t)) : localAnswer(deleteServiceTechnician(t.id)),
 
-    /* ---------------- Seri numaralari (KARARLAR K-132) ---------------- */
-
-    /** Elle ekleme (stored yok) ya da duzeltme. SAP'tan gelen kayitta yalnizca urun ve alici turu degisir. */
-    saveSerial: (form: SerialForm, stored?: MachineSerial): Promise<PanelAnswer> => {
-      if (server) return call("seri", stored ? { ...form, ...recordRef("machine_serials", stored) } : { ...form }, "machine_serials");
-      const db = getSnapshot();
-      const serialNumber = normalizeSerial(form.serialNumber);
-      // SAP kaydinda alici turu SAP'taki kalir; kodu sitede bir urunle
-      // eslesen kayitta urun koddan, VKN'si tek bir bayide olan kayitta bayi
-      // VKN'den gelir.
-      const buyerKind = stored?.source === "sap" ? stored.buyerKind : form.buyerKind;
-      const productId = serialProductLock(stored, db.products) ?? form.productId;
-      const dealerId = buyerKind === "dealer" ? (serialDealerLock(stored, db.dealers) ?? form.dealerId) : undefined;
-      form = { ...form, buyerKind, productId, dealerId };
-      const product = db.products.find((p) => p.id === productId);
-      const problem = serialFormError(form, {
-        serialTaken: db.machineSerials.some((m) => m.serialNumber === serialNumber && m.id !== stored?.id),
-        productExists: Boolean(product),
-        dealerExists: db.dealers.some((d) => d.id === form.dealerId),
-      });
-      if (problem || !product) return problemAnswer(problem ?? SERIAL_ERRORS.productRequired);
-      const record = serialFromForm(form, product, stored, new Date().toISOString(), () => uid("ms"));
-      return localAnswer(saveMachineSerial(record), record.id);
-    },
-    deleteSerial: (m: MachineSerial): Promise<PanelAnswer> => {
-      if (server) return call("seri-sil", recordRef("machine_serials", m));
-      if (m.source === "sap") return problemAnswer(SERIAL_ERRORS.sapNotDeletable);
-      return localAnswer(deleteMachineSerial(m.id));
-    },
-    /** Eksik urun ve alici eslesmelerini tamamlar. */
-    rematchSerials: async (): Promise<SerialRematchAnswer> => {
-      if (server) return (await call("seri-esle", {})) as SerialRematchAnswer;
-      const updated = rematchMachineSerials();
-      return updated === null ? { ok: false, error: "Kaydedilemedi: tarayıcı deposu dolu." } : { ok: true, updated };
-    },
   };
 }

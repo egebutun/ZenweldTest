@@ -33,7 +33,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
@@ -819,7 +819,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   servisle paylaşılsın (KVKK); müşteriye servis ataması gibi ara durumlar
   gösterilmesin; yönetici servisle e-posta üzerinden, panelden konuşsun.
 
-### K-119 · Garanti süresi 12 ay
+### K-119 · Garanti süresi 12 ay — Değişti → K-139
 - Zenweld ürünlerinin garanti süresi **12 aydır**. Sık Sorulan Sorular,
   ürün verisi ve paneldeki yeni ürünün başlangıç değeri buna göredir;
   ürün bulunamazsa garanti bitişi de 12 ayla hesaplanır.
@@ -854,12 +854,12 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   son kullanıcı olabilir.
 - Site SAP'a seri numarası yazmaz; fiziki ve online satışları SAP'a
   şirketteki ekip girer.
-- Okunan kayıt sitedeki ürünle (ürün kodu) ve bayiyle (VKN) eşleşir;
-  eşleşmeyen panelde elle seçilir. Site sipariş numarası varsa kayıtta
-  saklanır.
+- Okunan kayıt sitedeki ürünle (ürün kodu) ve bayiyle (VKN) eşleşir; her
+  okumada eşleşme yenilenir (siteye sonradan eklenen ürün, Bayiler'e
+  sonradan girilen VKN). Site sipariş numarası varsa kayıtta saklanır.
 - Alıcının bayi mi son kullanıcı mı olduğu SAP'ta kayıtlıdır ve oradan
   gelir (online ve fiziki satışta aynı); site tahmin etmez, "belirsiz"
-  alıcı yoktur. Tür panelde değiştirilmez.
+  alıcı yoktur.
 - Sitede satılan makinenin seri numarası siparişe bağlanır.
 - Seri numarası Ekipmanlar bölümündeki ürünler içindir; garanti kaydı da
   bu ürünler için açılır.
@@ -868,9 +868,10 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - SAP ekibi SAP'nin veritabanında satış kayıtlarını içeren bir görünüm
   (view) hazırlar; site oradan okur. Görünüm hazır olana kadar okuma işi
   deneme dosyasını okur (depo stoğundaki gibi, K-82).
-- SAP'tan gelen kayıtta ürün (kalem kodundan) ya da bayi (VKN'den)
-  kendiliğinden bulunduysa panelde değiştirilemez; yalnızca bulunamayan
-  elle seçilir.
+- Seri numaraları sistemin **arka plan verisidir**: canlıda panelde
+  ekranı yoktur; panelden eklenmez, düzenlenmez, silinmez. Demo modunda
+  örnekler Teknik Servis › Seri Numaraları'nda salt okunur listelenir.
+  Garanti kaydı ve servis bu kayıtları kullanır.
 - **Neden:** Sahibinin kararı. Garantili ve garanti dışı ayrımı seri
   numarasıyla yapılır; bayiden alt satıcıya geçiş SAP'ta olmadığı için
   son halka müşterinin faturasından anlaşılır.
@@ -895,7 +896,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Fatura dosyasını görenler:** yönetici, müşteri (kendi faturasını),
   merkez servis ve bütün yetkili servisler. Fatura Kontrol kararını yine
   yalnızca merkez servis ve yönetici verir.
-- Garanti süresi değişmedi (12 ay, K-119).
+- Garanti süresi 24 aydır; online kayıtta istenirse +12 ay uzatma (K-139).
 - **Neden:** Sahibinin kararı. Makineyi 1,5 yıl kullanıp arıza çıkınca
   kaydolan müşteri bedelsiz tamir alamasın; zamanında kaydolan müşteri
   bugünkü hakkını korusun.
@@ -938,6 +939,17 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   inceler. **Analizi yalnızca Zenweld görür:** yönetim panelinde, Teknik
   Servis grubunun altında; servis panelinde analiz yoktur.
 - **Neden:** Sahibinin kararı (toplantıdaki "Yetkili Servis" panosu).
+
+### K-139 · Garanti süresi 24 ay (2 yıl)
+- Zenweld ürünlerinin garanti süresi **24 aydır** (K-119'daki 12 ayın
+  yerine). Ürün verisi, Sık Sorulan Sorular, ürün sayfasındaki "24 ay
+  garanti" ve paneldeki yeni ürünün başlangıç değeri buna göredir; ürün
+  bulunamazsa garanti bitişi de 24 ayla hesaplanır.
+- Online kayıtta istenen 12 ay ücretsiz uzatma (K-38) ayrıca eklenir:
+  uzatmayla toplam 36 ay (3 yıl).
+- **Neden:** Sahibinin kararı. Örnek garanti kayıtlarından ikisi 24 aya
+  göre yazılmıştı (biri uzatmayla 3 yıl), ürün verisi 12 ay diyordu;
+  sahibi süreyi 2 yıl + 1 yıl uzatma olarak belirledi.
 
 ---
 

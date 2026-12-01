@@ -1,149 +1,41 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
-import {
-  SERIAL_BUYER_LABELS,
-  SERIAL_SOURCE_LABELS,
-  isSerialEditable,
-  serialDealerLock,
-  serialProductLock,
-  type MachineSerial,
-  type SerialBuyerKind,
-  type SerialForm,
-} from "@zenweld/data";
-import type { SerialListPage } from "@zenweld/db";
+import { useMemo } from "react";
+import { SERIAL_BUYER_LABELS, type SerialBuyerKind } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
-import { Alert, Badge, Button, FormRow, Input, Modal, Select } from "@zenweld/ui";
-import { formatDate, formatDateTime } from "@zenweld/utils";
+import { Badge, Select } from "@zenweld/ui";
+import { formatDate } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { ListPager, ListSearch, useListQuery } from "@/components/admin/ListControls";
 import { serialListFilter, serialListPage } from "@/lib/admin-lists";
-import { useServiceAdminActions, type PanelAnswer } from "@/lib/admin-service";
-
-const EMPTY: SerialForm = { serialNumber: "", buyerKind: "dealer" };
 
 const KIND_TONE: Record<SerialBuyerKind, "grey" | "green"> = { dealer: "grey", customer: "green" };
 
-const formOf = (m: MachineSerial): SerialForm => ({
-  serialNumber: m.serialNumber,
-  productId: m.productId,
-  soldAt: m.soldAt,
-  sapDocNo: m.sapDocNo,
-  buyerName: m.buyerName,
-  buyerTaxNumber: m.buyerTaxNumber,
-  buyerKind: m.buyerKind,
-  dealerId: m.dealerId,
-  orderCode: m.orderCode,
-});
-
 /**
- * TEKNIK SERVIS › SERI NUMARALARI (KARARLAR K-132)
+ * TEKNIK SERVIS › SERI NUMARALARI (yalnizca demo modu; KARARLAR K-132)
  *
- * Satilmis makinelerin seri numarasi, Zenweld'den cikis tarihi ve alicisi.
- * Kayitlar SAP satis kayitlarindan okunur (veritabani modunda zamanlanmis
- * is; SAP baglanana kadar deneme dosyasi). Panelden dosya yuklenmez; SAP'ta
- * olmayan makine elle eklenir. Urunu sitede bulunamayan kayit
- * "Eşleşmeyen"dir: yonetici urunu burada secer.
- *
- * SAP'tan gelen kayitta alicinin turu ve bilgileri SAP'tan gelir; yalnizca
- * kodu eslesmeyen urun ve VKN'si eslesmeyen bayi secilir. Secilecek bir sey
- * yoksa Duzenle dugmesi gorunmez. Panelden eklenen kayit tamamen duzenlenir
- * ve silinir. Sayfa basina 50
- * kayit; arama, durum ve sayfa adreste durur.
+ * Satilmis makinelerin SAP satis kayitlarindan okunan seri numarasi,
+ * Zenweld'den cikis tarihi ve alicisi. Sistemin arka plan verisidir: garanti
+ * kaydi ve servis kullanir; panelden eklenmez, duzenlenmez, silinmez.
+ * Canlida (veritabani modu) bu ekran yoktur. Sayfa basina 50 kayit; arama,
+ * durum ve sayfa adreste durur.
  */
-export function SerialsClient({ page }: { page?: SerialListPage }) {
+export function SerialsClient() {
   const db = useDatabase();
-  const actions = useServiceAdminActions();
   const list = useListQuery();
   const filter = serialListFilter(list.get);
-  const data = page ?? serialListPage(db.machineSerials, filter);
+  const data = serialListPage(db.machineSerials, filter);
   const products = useMemo(() => new Map(db.products.map((p) => [p.id, p])), [db.products]);
   const dealers = useMemo(() => new Map(db.dealers.map((d) => [d.id, d])), [db.dealers]);
-  // Seri numarasi Ekipmanlar bolumundeki urunler icindir.
-  const machines = useMemo(
-    () => db.products.filter((p) => p.section === "ekipmanlar").sort((a, b) => a.name.localeCompare(b.name, "tr")),
-    [db.products],
-  );
-  const dealerOptions = useMemo(() => [...db.dealers].sort((a, b) => a.name.localeCompare(b.name, "tr")), [db.dealers]);
-
-  const matchContext = useMemo(() => ({ products: db.products, dealers: db.dealers }), [db.products, db.dealers]);
-  const [editing, setEditing] = useState<{ stored?: MachineSerial; form: SerialForm } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
-
-  const run = async (work: Promise<PanelAnswer>) => {
-    const answer = await work;
-    setNotice(answer.ok ? null : { tone: "danger", text: answer.error });
-  };
-
-  const rematch = async () => {
-    setNotice(null);
-    const answer = await actions.rematchSerials();
-    setNotice(
-      answer.ok
-        ? { tone: "success", text: answer.updated ? `${answer.updated} kaydın eşleşmesi tamamlandı.` : "Tamamlanacak yeni eşleşme yok." }
-        : { tone: "danger", text: answer.error },
-    );
-  };
-
-  const save = async () => {
-    if (!editing) return;
-    setError(null);
-    const answer = await actions.saveSerial(editing.form, editing.stored);
-    if (!answer.ok) return setError(answer.error);
-    setEditing(null);
-  };
-
-  const form = editing?.form;
-  const fromSap = editing?.stored?.source === "sap";
-  // Kodu sitede bir urunle eslesen SAP kaydinda urun koddan gelir.
-  const productLocked = Boolean(serialProductLock(editing?.stored, db.products));
-  // Alicinin VKN'si tek bir bayinin VKN'siyse bayi VKN'den gelir.
-  const lockedDealer = serialDealerLock(editing?.stored, db.dealers);
-  const setForm = (patch: Partial<SerialForm>) => editing && setEditing({ ...editing, form: { ...editing.form, ...patch } });
-  const lastRead = data.lastRead;
 
   return (
     <>
-      <AdminPageHeader
-        title="Seri Numaraları"
-        description={`${data.all} seri numarası · ${data.unmatched} eşleşmeyen`}
-        action={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" leftIcon={<RefreshCw size={15} />} disabled={actions.pending} onClick={() => void rematch()}>
-              Eşleşmeleri yenile
-            </Button>
-            <Button
-              leftIcon={<Plus size={16} />}
-              onClick={() => {
-                setError(null);
-                setEditing({ form: { ...EMPTY } });
-              }}
-            >
-              Seri no ekle
-            </Button>
-          </div>
-        }
-      />
+      <AdminPageHeader title="Seri Numaraları" description={`${data.all} seri numarası · ${data.unmatched} eşleşmeyen`} />
 
       <p className="mb-4 text-sm text-zw-grey-600">
-        Kayıtlar SAP satış kayıtlarından okunur; bir kez okunan seri numarası listede kalır. Ürünü sitede bulunamayan kayıt “Eşleşmeyen”
-        listesinde durur.
-        {lastRead && (
-          <span data-son-okuma>
-            {" "}
-            Son SAP okuması: {formatDateTime(lastRead.at)},{" "}
-            {lastRead.status === "success" ? `${lastRead.rowsRead ?? 0} satır` : `başarısız (${lastRead.error ?? "bilinmeyen hata"})`}.
-          </span>
-        )}
+        Kayıtlar SAP satış kayıtlarından okunur; bu ekrandan değiştirilmez. Garanti kaydı ve servis bu listeyi kullanır. Ürünü sitede
+        bulunamayan kayıt “Eşleşmeyen” listesinde durur.
       </p>
-
-      {notice && (
-        <div className="mb-4">
-          <Alert tone={notice.tone}>{notice.text}</Alert>
-        </div>
-      )}
 
       <div className="mb-4 flex flex-wrap gap-3">
         <ListSearch
@@ -167,15 +59,14 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
         className={`overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
         aria-busy={list.pending}
       >
-        <table className="w-full min-w-[980px] text-sm">
+        <table className="w-full min-w-[900px] text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
               <th className="px-4 py-3">Seri No</th>
               <th className="px-4 py-3">Ürün</th>
               <th className="px-4 py-3">Çıkış</th>
               <th className="px-4 py-3">Alıcı</th>
-              <th className="px-4 py-3">Belge / Kaynak</th>
-              <th className="px-4 py-3" />
+              <th className="px-4 py-3">Belge</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zw-grey-100">
@@ -203,46 +94,13 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
                       {m.orderCode && ` · ${m.orderCode}`}
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 text-xs">
-                    <div>{m.sapDocNo ?? "—"}</div>
-                    <div className="text-zw-grey-500">{SERIAL_SOURCE_LABELS[m.source]}</div>
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <div className="flex justify-end gap-1">
-                      {isSerialEditable(m, matchContext) && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setError(null);
-                            setEditing({ stored: m, form: formOf(m) });
-                          }}
-                          className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
-                          aria-label={`${m.serialNumber} düzenle`}
-                        >
-                          <Pencil size={16} />
-                        </button>
-                      )}
-                      {m.source === "panel" && (
-                        <button
-                          type="button"
-                          disabled={actions.pending}
-                          onClick={() => {
-                            if (window.confirm(`${m.serialNumber} seri numarası silinsin mi?`)) void run(actions.deleteSerial(m));
-                          }}
-                          className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-red-600"
-                          aria-label={`${m.serialNumber} sil`}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      )}
-                    </div>
-                  </td>
+                  <td className="px-4 py-2.5 text-xs">{m.sapDocNo ?? "—"}</td>
                 </tr>
               );
             })}
             {data.rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-zw-grey-500">
+                <td colSpan={5} className="px-4 py-10 text-center text-zw-grey-500">
                   {data.all === 0 ? "Henüz seri numarası yok." : "Aramanıza uygun kayıt yok."}
                 </td>
               </tr>
@@ -251,107 +109,6 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
         </table>
       </div>
       <ListPager page={data.page} total={data.total} hrefFor={(p) => list.hrefWith({ sayfa: p > 1 ? String(p) : undefined })} />
-
-      <Modal
-        open={Boolean(editing)}
-        onClose={() => setEditing(null)}
-        title={editing?.stored ? "Seri Numarasını Düzenle" : "Yeni Seri Numarası"}
-        size="md"
-      >
-        {form && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void save();
-            }}
-            className="space-y-4"
-          >
-            {error && <Alert tone="danger">{error}</Alert>}
-            {fromSap && (
-              <p className="text-sm text-zw-grey-600">
-                Bu kayıt SAP'tan geldi: tarih, belge, alıcı bilgileri ve alıcı türü SAP'ta değişir. Burada yalnızca eşleşmeyen ürün ve
-                bayi seçilir.
-              </p>
-            )}
-            <FormRow label="Seri numarası" required>
-              <Input value={form.serialNumber} disabled={fromSap} onChange={(e) => setForm({ serialNumber: e.target.value })} />
-            </FormRow>
-            <FormRow
-              label="Ürün"
-              required
-              hint={productLocked ? "SAP kalem kodundan bulundu; değiştirilemez" : "Ekipmanlar bölümündeki ürünler"}
-            >
-              <Select value={form.productId ?? ""} disabled={productLocked} onChange={(e) => setForm({ productId: e.target.value || undefined })}>
-                <option value="">Seçin</option>
-                {machines.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </Select>
-            </FormRow>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormRow label="Çıkış tarihi" hint="Zenweld'den çıkış (belge tarihi)">
-                <Input type="date" value={form.soldAt ?? ""} disabled={fromSap} onChange={(e) => setForm({ soldAt: e.target.value || undefined })} />
-              </FormRow>
-              <FormRow label="Belge no">
-                <Input value={form.sapDocNo ?? ""} disabled={fromSap} onChange={(e) => setForm({ sapDocNo: e.target.value || undefined })} />
-              </FormRow>
-            </div>
-            <FormRow label="Alıcı türü" required hint="Son kullanıcı: Zenweld'in doğrudan sattığı makine">
-              <Select
-                value={form.buyerKind}
-                disabled={fromSap}
-                onChange={(e) => setForm({ buyerKind: e.target.value as SerialBuyerKind, dealerId: e.target.value === "dealer" ? form.dealerId : undefined })}
-              >
-                <option value="dealer">{SERIAL_BUYER_LABELS.dealer}</option>
-                <option value="customer">{SERIAL_BUYER_LABELS.customer}</option>
-              </Select>
-            </FormRow>
-            {form.buyerKind === "dealer" && (
-              <FormRow label="Bayi" hint={lockedDealer ? "VKN'den bulundu; değiştirilemez" : "Bayiler'de kayıtlı değilse boş bırakın"}>
-                <Select
-                  value={lockedDealer ?? form.dealerId ?? ""}
-                  disabled={Boolean(lockedDealer)}
-                  onChange={(e) => setForm({ dealerId: e.target.value || undefined })}
-                >
-                  <option value="">Seçilmedi</option>
-                  {dealerOptions.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name} — {d.district} / {d.city}
-                    </option>
-                  ))}
-                </Select>
-              </FormRow>
-            )}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormRow label="Alıcı adı">
-                <Input value={form.buyerName ?? ""} disabled={fromSap} onChange={(e) => setForm({ buyerName: e.target.value || undefined })} />
-              </FormRow>
-              <FormRow label="Alıcı VKN / T.C.">
-                <Input
-                  inputMode="numeric"
-                  maxLength={11}
-                  value={form.buyerTaxNumber ?? ""}
-                  disabled={fromSap}
-                  onChange={(e) => setForm({ buyerTaxNumber: e.target.value || undefined })}
-                />
-              </FormRow>
-            </div>
-            <FormRow label="Site sipariş no" hint="Sitede satıldıysa (SIP-…)">
-              <Input value={form.orderCode ?? ""} disabled={fromSap} onChange={(e) => setForm({ orderCode: e.target.value || undefined })} />
-            </FormRow>
-            <div className="flex justify-end gap-3 pt-2">
-              <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
-                Vazgeç
-              </Button>
-              <Button type="submit" disabled={actions.pending}>
-                Kaydet
-              </Button>
-            </div>
-          </form>
-        )}
-      </Modal>
     </>
   );
 }

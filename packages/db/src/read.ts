@@ -554,7 +554,6 @@ export function machineSerialRecord(m: typeof s.machineSerials.$inferSelect): Ze
     buyerKind: m.buyerKind as ZenweldDatabase["machineSerials"][number]["buyerKind"],
     dealerId: opt(m.dealerId),
     orderCode: opt(m.orderCode),
-    source: m.source as ZenweldDatabase["machineSerials"][number]["source"],
     createdAt: iso(m.createdAt),
   };
 }

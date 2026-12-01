@@ -24,9 +24,6 @@ import type {
   ReturnListPage,
   ReviewListFilter,
   ReviewListPage,
-  SerialListFilter,
-  SerialListPage,
-  SerialListState,
   ServiceListPage,
   WarrantyListFilter,
   WarrantyListPage,
@@ -232,6 +229,22 @@ export function dealerApplicationListPage(applications: DealerApplicationRecord[
 
 /* ------------------------------ Seri numaralari ------------------------------ */
 
+/** Seri Numaralari ekrani yalnizca demo modunda vardir (salt okunur; KARARLAR K-132). */
+export type SerialListState = "unmatched" | MachineSerial["buyerKind"];
+
+export interface SerialListFilter {
+  /** Seri no, kalem kodu ve adi, alici, VKN, belge no */
+  q?: string;
+  state?: SerialListState;
+  page: number;
+}
+
+export interface SerialListPage extends ListPage<MachineSerial> {
+  all: number;
+  /** Urunu sitede bulunamayan kayitlar */
+  unmatched: number;
+}
+
 const SERIAL_STATES: SerialListState[] = ["unmatched", "dealer", "customer"];
 
 export function serialListFilter(get: ParamReader): SerialListFilter {
@@ -239,7 +252,7 @@ export function serialListFilter(get: ParamReader): SerialListFilter {
   return { q: get("ara"), state: state && SERIAL_STATES.includes(state) ? state : undefined, page: pageParam(get) };
 }
 
-/** Demo modu: suzgece uyan seri numaralari, yeniden eskiye (sunucuyla ayni sira ve arama alanlari). */
+/** Suzgece uyan seri numaralari, yeniden eskiye. */
 export function serialListPage(serials: MachineSerial[], filter: SerialListFilter): SerialListPage {
   const matching = [...serials]
     .sort((a, b) => byNewest(a.createdAt, b.createdAt) || b.serialNumber.localeCompare(a.serialNumber))

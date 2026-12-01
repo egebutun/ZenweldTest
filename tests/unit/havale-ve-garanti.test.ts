@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidDateKey, toggledWarrantyExpiry, type Order, type ZenweldDatabase } from "@zenweld/data";
+import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, isValidDateKey, toggledWarrantyExpiry, type Order, type ZenweldDatabase } from "@zenweld/data";
 import { isTransferExpired, registerWarranty, warrantiesForEmail, warrantyExpiry } from "@zenweld/store";
 
 /* docs/IS-KURALLARI.md › 6. Havale / EFT */
@@ -36,14 +36,25 @@ describe("Garanti bitiş tarihi", () => {
   const db = { products: [{ id: "p12", warrantyMonths: 12 }, { id: "p24", warrantyMonths: 24 }] } as ZenweldDatabase;
   const registered = new Date("2026-03-15T10:00:00+03:00").toISOString();
 
-  it("örnek: 15.03.2026'da kayıt, garanti 12 ay, uzatma istendi → 15.03.2028", () => {
-    expect(warrantyExpiry(registered, "p12", true, db)).toBe("2028-03-15");
+  it("örnek: 15.03.2026'da kayıt, garanti 24 ay, uzatma istendi → 15.03.2029", () => {
+    expect(warrantyExpiry(registered, "p24", true, db)).toBe("2029-03-15");
   });
 
-  it("bitiş = kayıt tarihi + ürünün garanti süresi; ürün bulunamazsa 12 ay", () => {
+  it("bitiş = kayıt tarihi + ürünün garanti süresi; ürün bulunamazsa 24 ay (K-139)", () => {
+    expect(DEFAULT_WARRANTY_MONTHS).toBe(24);
     expect(warrantyExpiry(registered, "p12", false, db)).toBe("2027-03-15");
     expect(warrantyExpiry(registered, "p24", false, db)).toBe("2028-03-15");
-    expect(warrantyExpiry(registered, "silinmis-urun", false, db)).toBe("2027-03-15");
+    expect(warrantyExpiry(registered, "silinmis-urun", false, db)).toBe("2028-03-15");
+  });
+
+  it("örnek verideki bütün ürünlerin garantisi 24 ay; örnek garanti kayıtları buna göre (uzatmalıda 36 ay)", () => {
+    const seed = createSeedDatabase(Date.parse("2026-11-30T09:00:00Z"));
+    expect(new Set(seed.products.map((p) => p.warrantyMonths))).toEqual(new Set([24]));
+    for (const w of seed.warranties) {
+      expect(w.expiresAt, `${w.ownerName} (${w.serialNumber})`).toBe(warrantyExpiry(w.registeredAt, w.productId, w.extended, seed));
+    }
+    // Demo bireysel uyenin uzatmali kaydi: 20.04.2026 + 24 + 12 ay.
+    expect(seed.warranties.find((w) => w.id === "w1")).toMatchObject({ ownerName: "Ahmet Yılmaz", extended: true, expiresAt: "2029-04-20" });
   });
 
   it("bitiş Türkiye saatine göre hesaplanır (gece yarısından sonraki kayıtta gün kaymaz)", () => {

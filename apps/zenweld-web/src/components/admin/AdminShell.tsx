@@ -70,6 +70,8 @@ import { siteUrl } from "@/lib/admin-links";
  * Sol menu gruplari. Grup basligina tiklayinca altindaki sayfalar acilir;
  * acik sayfanin grubu kendiliginden acik gelir.
  */
+const DATABASE_MODE = process.env.NEXT_PUBLIC_DATA_SOURCE === "database";
+
 const NAV_GROUPS: NavGroup[] = [
   {
     id: "satis",
@@ -125,7 +127,9 @@ const NAV_GROUPS: NavGroup[] = [
     Icon: Wrench,
     items: [
       { href: "/yonetim/servis-talepleri", label: "Servis Talepleri", Icon: ClipboardList },
-      { href: "/yonetim/seri-numaralari", label: "Seri Numaraları", Icon: ScanBarcode },
+      // SAP'tan okunan seri numaralari arka plan verisidir: canlida (veritabani
+      // modu) panelde gosterilmez; demo modunda salt okunur liste (K-132).
+      ...(DATABASE_MODE ? [] : [{ href: "/yonetim/seri-numaralari", label: "Seri Numaraları", Icon: ScanBarcode }]),
       { href: "/yonetim/servis-hesaplari", label: "Servis Hesapları", Icon: KeyRound },
     ],
   },

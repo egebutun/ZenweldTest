@@ -94,9 +94,9 @@ export const servicePasswordResetTokens = pgTable("service_password_reset_tokens
 
 /**
  * Satilmis makinelerin seri numaralari (KARARLAR K-132): Zenweld'den ne
- * zaman, kime ciktigi. SAP satis kayitlarindan okunur (packages/db ›
- * serials.ts); panelden dosyayla ya da elle de eklenir. Garanti kaydi ve
- * servis talebi seri numarasiyla bu kayda baglanir.
+ * zaman, kime ciktigi. Yalnizca SAP satis kayitlarindan okunur (packages/db
+ * › serials.ts); panelden eklenmez, duzenlenmez. Garanti kaydi ve servis
+ * talebi seri numarasiyla bu kayda baglanir.
  */
 export const machineSerials = pgTable(
   "machine_serials",
@@ -121,7 +121,6 @@ export const machineSerials = pgTable(
     dealerId: text("dealer_id").references(() => dealers.id, { onDelete: "set null" }),
     /** Site siparis numarasi (SAP kaydinda varsa) */
     orderCode: text("order_code"),
-    source: text("source").notNull(),
     /** Kaydi en son yazan SAP okumasi */
     syncRunId: bigint("sync_run_id", { mode: "number" }).references(() => sapSyncRuns.id, { onDelete: "set null" }),
     ...timestamps(),
@@ -131,6 +130,5 @@ export const machineSerials = pgTable(
     index("machine_serials_product").on(t.productId),
     index("machine_serials_created").on(t.createdAt.desc()),
     check("machine_serials_buyer_kind", oneOf(t.buyerKind, ["dealer", "customer"])),
-    check("machine_serials_source", oneOf(t.source, ["sap", "panel"])),
   ],
 );

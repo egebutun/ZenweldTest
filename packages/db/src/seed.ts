@@ -328,9 +328,8 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     buyerKind: m.buyerKind,
     dealerId: dealerOf(m.dealerId),
     orderCode: m.orderCode,
-    source: m.source,
     createdAt: required(m.createdAt),
-    updatedAt: required(m.updatedAt ?? m.createdAt),
+    updatedAt: required(m.createdAt),
   }));
   const addresses = data.addresses.map((a) => ({
     id: a.id,
