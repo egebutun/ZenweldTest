@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-157; yeni karar K-158'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-158; yeni karar K-159'dan başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -33,7 +33,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-157
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-158
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
@@ -1037,6 +1037,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   satışında fatura istenmez; K-133).
 - SAP kaydında site sipariş numarası varsa seri numarası kaydında
   saklanmaya devam eder (K-132); siparişle eşleştirilip gösterilmez.
+  **Ek → K-158:** numara BT'den şart olarak istenir.
 - **Neden:** Sahibinin kararı.
 
 ### K-145 · Bayilerin e-posta alanı silindi
@@ -1136,6 +1137,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Aynı kural servis talebi formunda "Faturamı ekle" ile açılan garanti
   kaydında da geçerlidir; kayıt alınamazsa talep de gönderilmez.
 - Fiziki satışta (sipariş numarası yok) e-posta karşılaştırılmaz.
+- **Ek → K-158:** kontrolün çalışması için site sipariş numarası SAP satış
+  kaydında tutulur ve ürün–seri numarası görünümünde gelir (BT'den şart).
 - **Neden:** Sahibinin kararı: doğrudan satışta fatura istenmediği için
   seri numarasını bilen başka biri kaydı açabiliyordu.
 
@@ -1194,6 +1197,22 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   (Bugün, Son 7 / 30 / 90 gün) kalkar.
 - **Neden:** Sahibinin kararı: özet ekranları profesyonel bir yönetim
   panosu gibi olsun.
+
+### K-158 · SAP satış kaydında site sipariş numarası tutulur (BT'den istenir)
+- Siteden verilen siparişin numarası (SIP-2026-…) SAP'taki satış
+  belgesinde bir alanda tutulur; makinenin seri numarasının seçildiği
+  belgeye (teslimat ya da fatura) de taşınır.
+- Ürün–seri numarası görünümünde (K-132) bu numara bir kolon olarak gelir.
+- Alan SAP'ın standart "müşteri referans numarası" alanı ya da eklenecek
+  bir kullanıcı tanımlı alan olabilir; hangisi olacağına BT / SAP
+  danışmanı karar verir.
+- Sipariş SAP'a site tarafından yazılsa da ekip elle girse de numara
+  doldurulur.
+- Bu bir **şart** olarak BT'den istenir (soru değil).
+- **Neden:** Sahibinin kararı: sitede satılan makinede garanti kaydının
+  siparişteki e-postayla karşılaştırılması (K-152) yalnızca bu numarayla
+  çalışır. Numara gelmezse makine mağaza satışı gibi görünür, e-posta
+  karşılaştırılmaz.
 
 ---
 

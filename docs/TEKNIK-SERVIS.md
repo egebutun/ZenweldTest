@@ -8,7 +8,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-157.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-158.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı),
@@ -206,6 +206,10 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   kez = iş sayısı).
 - **K-157 · Panel ana sayfası iki sekme** (Ana site, Teknik Servis);
   dönem: Gün, Hafta, Ay, Yıl (son 1).
+- **K-158 · SAP satış kaydında site sipariş numarası (BT'den şart):**
+  siteden verilen siparişin numarası satış belgesinde tutulur, seri
+  numarasının seçildiği belgeye taşınır ve ürün–seri numarası görünümünde
+  kolon olarak gelir. K-152'deki e-posta kontrolü buna bağlıdır.
 - **K-154 · Garanti dışı iş onaysız tamamlanmaz:** son liste onaylanmış
   ve onaydan sonra değişmemiş olmalı; listesi olan işte garanti kararı
   verilmiş olmalı. Yönetici panelden yine müdahale edebilir.
@@ -1058,9 +1062,16 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
 
 - [ ] Seri numarası SAP'ta hangi belgede seçiliyor; "seri numaralı
       satışlar" görünümü hazırlanabilir mi?
-- [ ] Online siparişte site sipariş numarası SAP belgesine yazılıyor mu?
-      (Acil değil: 2.4'ten vazgeçildi; yazılırsa yalnızca kayıtta
-      saklanır, K-144.)
+- [ ] **İstek (şart; K-158):** siteden verilen siparişin numarası
+      (SIP-2026-…) SAP satış belgesinde bir alanda tutulsun, seri
+      numarasının seçildiği belgeye (teslimat ya da fatura) taşınsın ve
+      ürün–seri numarası görünümünde kolon olarak gelsin.
+  - Neden: "Siteden aldı, siparişteki e-postayla kayıt" kontrolü (K-152)
+    yalnızca bu numarayla çalışır. Gelmezse makine merkez mağaza satışı
+    gibi görünür: fatura istenmez ama e-posta da karşılaştırılmaz.
+  - Bayiden ve merkez mağazadan satılan makineleri etkilemez.
+  - BT'den alınacak cevap: hangi alan (standart "müşteri referans
+    numarası" ya da kullanıcı tanımlı alan) ve görünümdeki kolonun adı.
 - [ ] Görünümde alıcının türü hangi kolonda, hangi değerlerle gelecek
       (SAP'ta kayıtlı; sahibi doğruladı)? Site "bayi" ve "son kullanıcı"
       değerlerini bekler.

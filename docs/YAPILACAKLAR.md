@@ -283,6 +283,11 @@ kişiye verilir; o kişi doğrudan sunucuya girer
 - [ ] Online siparişleri bugün ekip SAP'a elle giriyor. Ekip elle girmeye
       devam mı edecek, yoksa site siparişi SAP'a kendiliğinden mi
       yazılsın (K-136)? [Karar]
+- [ ] **İstek (şart; K-158):** site sipariş numarası (SIP-2026-…) satış
+      siparişinde bir alana yazılsın (standart "müşteri referans numarası"
+      ya da kullanıcı tanımlı alan; BT seçer) ve siparişten oluşturulan
+      teslimat ve faturaya taşınsın. Sipariş elle girilse de bu alan
+      doldurulsun. Hangi alan olacağı aktarıcıya yazılır. [Kod]
 
 **Seri numaraları ve satış kayıtları** (teknik servis modülü, K-132;
 [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 5)
@@ -293,17 +298,21 @@ kişiye verilir; o kişi doğrudan sunucuya girer
       hazırlanacak; site oradan okuyacak (sahibinin kararı, K-132). Kalan:
       görünümün adı, bağlantı bilgileri (salt okunur kullanıcı) ve
       kolonlar. İstenen kolonlar: seri no, kalem kodu ve adı, belge tarihi ve
-      numarası, alıcının adı ve VKN'si (bugünkü deneme dosyasının
-      sütunları: `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`). [Kod]
+      numarası, alıcının adı ve VKN'si, site sipariş numarası (K-158)
+      (bugünkü deneme dosyasının sütunları:
+      `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`). [Kod]
 - [ ] Görünümde alıcının türü de gelecek (bayi mi, doğrudan son kullanıcı
       mı; SAP'ta kayıtlı, sahibi doğruladı). Hangi kolonda, hangi
       değerlerle? Site "bayi" ve "son kullanıcı" değerlerini bekler; türü
       yazmayan satır okumanın tamamını durdurur. [Kod]
 - [ ] İade edilip yeniden satılan makine görünümde nasıl görünür? (Site
       aynı seri numarasında tarihi en yeni satırı geçerli sayar.) [Kod]
-- [ ] Online siparişte site sipariş numarası SAP belgesine yazılıyor mu
-      (hangi alana)? Acil değil: yazılırsa seri numarası kaydında saklanır;
-      siparişte gösterilmez (KARARLAR K-144). [Kod]
+- [ ] **İstek (şart; K-158):** görünümde site sipariş numarası kolon
+      olarak gelsin. "Siteden aldı, siparişteki e-postayla kayıt" kontrolü
+      (K-152) yalnızca bununla çalışır; gelmezse sitede satılan makine
+      merkez mağaza satışı gibi görünür (fatura istenmez, e-posta da
+      karşılaştırılmaz). Bayi ve merkez mağaza satışlarını etkilemez.
+      Siparişte yine gösterilmez (K-144). [Kod]
 - [ ] Geçmiş satışların seri numaraları hangi tarihten beri var? (Sahibi:
       geçmiş satışların seri numarası, çıkış tarihi ve alıcısı SAP'tan
       gelebiliyor.) [Kod]
