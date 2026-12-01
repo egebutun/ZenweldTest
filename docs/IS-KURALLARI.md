@@ -660,14 +660,14 @@ Kod: `packages/data/src/service.ts` (il listesi, `serviceCandidates`,
 
 ## 10. Garanti
 
-**Kısaca:** Aynı seri numarası bir kez kaydedilir. Garanti kayıt gününden
-başlar: ürünün garanti süresi + istenirse 12 ay uzatma. Zenweld ürünlerinin
-garanti süresi 24 aydır; uzatmayla 36 ay (KARARLAR K-139).
-
-**Planlanan değişiklik:** Teknik servis modülüyle garanti kaydında fatura
-zorunlu olacak, seri numarası SAP listesiyle eşleşecek ve geç kayıtta
-garanti fatura tarihinden sayılacak (KARARLAR K-132, K-133). Aşaması
-bitene kadar aşağıdaki kurallar geçerlidir; plan:
+**Kısaca:** Aynı seri numarası bir kez kaydedilir. Seri numarası SAP satış
+kayıtlarındaysa model oradan gelir. Zenweld'in doğrudan sattığı makinede
+fatura istenmez; bayiden alınan (ya da satış kaydı bulunamayan) makinede
+fatura zorunludur ve kayıt Zenweld'in kontrolünü bekler. Kayıt fatura
+tarihinden sonraki 30 gün içindeyse garanti kayıt gününden başlar ve 12 ay
+uzatma istenebilir; daha geçse fatura tarihinden başlar, uzatma verilmez.
+Zenweld ürünlerinin garanti süresi 24 aydır; uzatmayla 36 ay (KARARLAR
+K-133, K-139). Faturanın kontrolü (Fatura Kontrol) sonraki adımdır:
 [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
 
 **Kayıt:**
@@ -677,19 +677,65 @@ bitene kadar aşağıdaki kurallar geçerlidir; plan:
 - E-posta küçük harfle saklanır. Üyenin Garantilerim sayfası kayıtlara
   **e-postayla** eşleşir (büyük/küçük harf farkı gözetilmez); garanti kaydı
   üye olmadan da yapılabilir.
+- Zorunlu: ad soyad, e-posta, telefon, şehir, posta kodu (5 hane), adres,
+  seri numarası.
 
-**Bitiş tarihi:**
+**Seri numarası ve model** (makine seri numaraları:
+[29](#29-makine-seri-numaraları)):
 
-- Satın alma tarihi sorulmadığı için garanti **kayıt tarihinden** başlar.
-- Bitiş = kayıt tarihi + ürünün garanti süresi (ay; ürün bulunamazsa 24) +
+- Seri numarası satış kayıtlarında var ve ürünü sitede yayındaysa model
+  oradan gelir; formda kategori ve model sorulmaz.
+- Satış kayıtlarında yoksa (ya da ürünü sitede yoksa) kategori ve model
+  formda seçilir; yalnızca yayındaki ürünler.
+
+**Dayanak ve fatura:**
+
+- **Zenweld'in doğrudan sattığı makine** (satış kaydında alıcı son
+  kullanıcı; sitede ya da fiziki satış): fatura istenmez. Satış tarihi SAP
+  kaydından alınır; satıcı VKN boş kalır. Kayıt **Onaylı**dır.
+- **Diğer makine** (bayiye satılan ya da seri numarası satış kayıtlarında
+  bulunamayan): fatura zorunludur. Kayıt **Kontrol bekliyor** olur; kararı
+  merkez servis ve yönetici verir (Fatura Kontrol, sonraki adım).
+  - Fatura No (en fazla 40 karakter), Fatura Tarihi (bugünden sonra
+    olamaz), Satıcı VKN (10 ya da 11 hane) ve fatura dosyası zorunludur.
+  - Dosya: fotoğraf (JPG, PNG, WebP) ya da PDF; tür dosyanın içeriğinden
+    anlaşılır. Fotoğraf tarayıcıda küçültülür. En fazla 10 MB (demo
+    modunda 2 MB: dosya tarayıcıda durur).
+- **2.2'den önceki kayıtlar** (faturasız) olduğu gibi geçerlidir ve
+  **Eski kayıt** sayılır; kontrole düşmez.
+- Fatura dosyasını yönetici, kaydın sahibi üye (kayıttaki e-postayla
+  girmiş), merkez servis ve yetkili servisler açar (K-133); herkese açık
+  bir adresi yoktur.
+- Hata mesajları: "Fatura numarasını yazın.", "Geçerli bir fatura tarihi
+  girin.", "Fatura tarihi bugünden sonra olamaz.", "Satıcı VKN 10 haneli
+  (şahıs firmalarında 11 haneli) olmalıdır.", "Faturanızın fotoğrafını ya
+  da PDF'ini ekleyin.", "Fatura fotoğraf (JPG, PNG, WebP) ya da PDF
+  olmalı.", "Fatura dosyası en fazla 10 MB olabilir."
+
+**Başlangıç ve bitiş:**
+
+- Fatura tarihi (doğrudan satışta SAP satış tarihi) ile kayıt günü arası
+  **30 gün ya da daha azsa** garanti **kayıt gününden** başlar ve "12 ay
+  ücretsiz garanti uzatması" istenebilir.
+- **30 günden fazlaysa** garanti **fatura tarihinden** başlar; uzatma
+  verilmez (formda kutu kapanır ve neden yazar: "Faturanız <N> gün önce
+  kesilmiş. …").
+- Satış tarihi bilinmiyorsa (doğrudan satışta SAP'ta tarih yoksa) garanti
+  kayıt gününden başlar.
+- Bitiş = başlangıç + ürünün garanti süresi (ay; ürün bulunamazsa 24) +
   uzatma istendiyse 12 ay.
-- Bitiş yalnızca tarihtir (saat yok) ve kayıt gününün **Türkiye saatine**
-  göre tarihinden hesaplanır (sunucu UTC'de çalışsa da gece 00:00–03:00
-  arasındaki kayıtta gün kaymaz).
+- Günler **Türkiye saatine** göredir (sunucu UTC'de çalışsa da gece 00:00–
+  03:00 arasındaki kayıtta gün kaymaz).
 - **Bitiş günü dahil** garanti geçerlidir; ertesi gün "Süresi Doldu".
 
-**Örnek:** 15.03.2026'da kayıt, garanti 24 ay, uzatma istendi → bitiş
-15.03.2029. Uzatma istenmediyse 15.03.2028.
+**Örnekler:**
+
+- Fatura 01.11.2026, kayıt 20.11.2026 (19 gün) → başlangıç 20.11.2026,
+  bitiş 20.11.2028; uzatmayla 20.11.2029.
+- Fatura 01.05.2024, kayıt 30.11.2026 (arıza çıkınca) → başlangıç
+  01.05.2024, bitiş 01.05.2026: garanti bitmiş, tamir ücretli.
+- Zenweld'in doğrudan sattığı makine, satış 01.09.2026, kayıt 20.11.2026
+  (80 gün) → başlangıç 01.09.2026, bitiş 01.09.2028; uzatma yok.
 
 **Panelde değişiklik:**
 
@@ -709,18 +755,27 @@ bitene kadar aşağıdaki kurallar geçerlidir; plan:
 
 **Veritabanı modunda:**
 
-- Kaydı sunucu yapar; posta kodu (5 hane), satıcı VKN (10 ya da 11 hane) ve
-  zorunlu alanlar sunucuda yeniden denetlenir. Aynı seri numarası aynı anda
-  iki kez gelse de veritabanındaki tekillik kuralı ikincisini reddeder.
+- Kaydı sunucu yapar; yukarıdaki kuralların hepsi (satış kaydı, fatura,
+  30 gün) sunucuda yeniden uygulanır. Aynı seri numarası aynı anda iki kez
+  gelse de veritabanındaki tekillik kuralı ikincisini reddeder.
+- Fatura dosyası sunucunun dosya deposuna yazılır; depo ayarlı değilse
+  faturalı kayıt alınmaz: "Fatura şu anda yüklenemiyor. Lütfen daha sonra
+  tekrar deneyin." (doğrudan satışta fatura olmadığı için kayıt alınır).
+- Formda seri numarası yazılınca sunucuya sorulur; yalnızca doğrudan satış
+  olup olmadığı, model ve doğrudan satışta satış tarihi döner. Alıcının
+  adı ve VKN'si dönmez.
 - **Garanti sorgulama** sunucuya sorulur ve yalnızca sorgulama kartında
   görünen bilgiler döner: seri no, model, sahibi, kayıt ve bitiş tarihi,
   uzatma. E-posta, telefon ve adres dönmez.
 - Garantilerim sunucudan okunur (üyenin e-postasıyla).
 
-Kod: `packages/store/src/repo/warranties.ts`, `packages/data/src/forms.ts`
-(`warrantyExpiryDate`, `normalizeSerial`),
-`packages/utils/src/format.ts` › `addMonthsToDate`; sunucu:
-`packages/db/src/forms.ts` (`registerWarranty`, `findWarranty`).
+Kod: `packages/data/src/warranty.ts` (`planWarranty`, `warrantyTerms`,
+`warrantyBasis`), `packages/data/src/file-rules.ts` (`checkInvoiceFile`),
+`packages/store/src/repo/warranties.ts`, `packages/data/src/forms.ts`
+(`normalizeSerial`), `packages/utils/src/format.ts` › `addMonthsToDate`;
+sunucu: `packages/db/src/forms.ts` (`registerWarranty`, `findWarranty`,
+`warrantySerialBasis`). Testler: `tests/unit/garanti-kaydi.test.ts`,
+`tests/e2e/garanti-kaydi.spec.ts`, `tests/e2e-db/garanti-kaydi.spec.ts`.
 
 ---
 
@@ -1249,7 +1304,7 @@ kaydedilmez; adları görünür, dosyalar posta kutusunda kalır.
 | İletişim | "İletişim formu — <konu ya da ad>" | Ad Soyad, E-posta, Telefon, Konu; Mesaj | Mesajlar (demo modunda tarayıcıda; veritabanı modunda `support_messages`) |
 | Teklif Al | "Yeni teklif talebi — <no> — <firma ya da yetkili>" | Teklif no, Firma, Yetkili, E-posta, Telefon, Vergi no, Şehir, Ürünler ("adet × ad (seçenek) · kod"), Ödeme tercihi; Not | Teklifler |
 | Servis Talebi | "Yeni servis talebi — <no> — <makine>" | Talep no, Makine, Talep konusu, Firma / Ad Soyad, Yetkili, E-posta, Telefon, Yetkili GSM, Adres, İlçe, Şehir; Şikayet / açıklama | Servis Talepleri |
-| Garanti Kaydı | "Yeni garanti kaydı — <model> (<seri no>)" | Model, Seri no, Ad Soyad, E-posta, Telefon, Şehir, Posta kodu, Adres, Satıcı VKN, 12 ay uzatma isteği | Garantiler |
+| Garanti Kaydı | "Yeni garanti kaydı — <model> (<seri no>)" | Model, Seri no, Ad Soyad, E-posta, Telefon, Şehir, Posta kodu, Adres, Satıcı VKN, Dayanak (doğrudan satış ya da müşterinin faturası), Fatura (no ve tarih), Garanti (başlangıç – bitiş), 12 ay uzatma. Fatura dosyası eklenmez, panelde açılır | Garantiler |
 | Ürün yorumu | "Yeni ürün yorumu — <ürün>" | Ürün, Yazan, Puan, Başlık, Fotoğraf / video; Yorum | Yorumlar (onay bekler) |
 | Üye Ol | "Yeni üye — <ad> (<tür>)" | Ad Soyad, E-posta, Telefon, Şehir, Üyelik, Firma, Bülten izni | Üyeler |
 | Sipariş | "Yeni sipariş — <no> — <toplam>" | Sipariş no, Müşteri, E-posta, Telefon, Ürünler (adet × ad (seçenek) — tutar), Kupon (varsa: kod (−indirim)), Toplam, Ödeme, Teslimat adresi, Fatura (kurumsalda firma, vergi dairesi, VKN; bireyselde ad); Müşteri notu | Siparişler |
@@ -1757,6 +1812,16 @@ tutulur; bu kurallar uygulanmaz.
     kaydedilir.
   - Demo modunda dosyalar kaydın içinde durur; tarayıcının saklama alanı
     küçük olduğu için video en fazla 2 MB.
+- **Garanti kaydının faturası** (KARARLAR K-133; kurallar
+  [10](#10-garanti)): Fotoğraf (JPG, PNG, WebP; tarayıcıda küçültülür) ya
+  da PDF, en fazla 10 MB. Garanti formuyla gelir; sunucu kaydı yaparken
+  depoya `fatura/<yıl>/<ay>/<16 hane>.<tür>` anahtarıyla yazar.
+  - **Herkese açık adresi yoktur:** `/dosya/…` adresinden sunulmaz.
+    `/api/garanti/fatura/<garanti kaydının kimliği>` adresinden yalnızca
+    panel yöneticisi, teknik servis hesapları ve kaydın sahibi üye açar;
+    başkasına "bulunamadı" (404) döner. Tarayıcı ve ara bellekler saklamaz.
+  - Depo ayarlı değilse faturalı garanti kaydı alınmaz.
+  - Demo modunda dosya kaydın içinde durur; en fazla 2 MB.
 
 Kod: `packages/data/src/file-rules.ts` (türler, boyut, adres),
 `packages/db/src/file-storage.ts` (depo), yükleme ucu

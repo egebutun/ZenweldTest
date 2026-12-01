@@ -1026,9 +1026,9 @@ Kullanım sipariş kaydıyla aynı anda yazılır.
 Teknik servis modülü bu bölüme aşama aşama tablo ve kolon ekler (KARARLAR
 K-131–K-135; plan: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Bugün olanlar:
 [servis hesapları, teknisyenler ve servis oturumları](#teknik-servis-hesapları-service_accounts-service_technicians-service_sessions-service_password_reset_tokens-yeni)
-ve [seri numaraları](#machine_serials--satılmış-makinelerin-seri-numaraları-yeni).
-Sıradakiler: garanti kaydında fatura, servis talebinde seri numarası ve
-yeni durumlar, iş kaydı.
+ve [seri numaraları](#machine_serials--satılmış-makinelerin-seri-numaraları-yeni),
+garanti kaydında dayanak ve fatura (`warranties`). Sıradakiler: Fatura
+Kontrol kararı, servis talebinde seri numarası ve yeni durumlar, iş kaydı.
 
 ### `service_requests` — servis talepleri
 
@@ -1060,14 +1060,32 @@ Silme: panelde silinmez.
 | `product_id` | text | → `products` (boşalır) | Model |
 | `product_name` | text | (yeni) | Kopya; ürün silinse de model okunur |
 | `owner_name`, `email`, `phone`, `city`, `postal_code`, `address` | text | zorunlu | E-posta küçük harfle saklanır; posta kodu 5 hane |
-| `seller_tax_number` | text | zorunlu | Satan firmanın vergi no (10 hane, şahıs firmasında 11) |
-| `registered_at` | timestamptz | zorunlu | Garanti bu andan başlar (satın alma tarihi sorulmaz) |
-| `expires_at` | date | zorunlu | Kayıt + ürünün garanti süresi (+ istendiyse 12 ay); panelde elle değişebilir |
+| `seller_tax_number` | text | zorunlu | Satan firmanın vergi no (10 hane, şahıs firmasında 11); Zenweld'in doğrudan satışında boş |
+| `registered_at` | timestamptz | zorunlu | Kaydın yapıldığı an |
+| `expires_at` | date | zorunlu | Başlangıç + ürünün garanti süresi (24 ay) + istendiyse 12 ay; panelde elle değişebilir |
 | `extended` | boolean | zorunlu | 12 ay uzatma |
+| `proof` | text | `sap`, `invoice` ya da boş (yeni) | Garantinin dayanağı: `sap` Zenweld'in doğrudan satışı (satış kaydı), `invoice` bayiden alınan makinenin faturası; boşsa eski kayıt (K-133) |
+| `check_status` | text | `approved`, `pending` ya da boş (yeni) | Kontrol durumu: doğrudan satış `approved` ("Onaylı"), faturalı kayıt `pending` ("Kontrol bekliyor"); boşsa "Eski kayıt" |
+| `purchase_date` | date | (yeni) | Fatura tarihi ya da SAP'taki satış tarihi |
+| `starts_at` | date | (yeni) | Garanti başlangıcı: alımdan sonraki 30 gün içinde kayıtta kayıt günü, daha geç kayıtta fatura tarihi |
+| `invoice_no` | text | (yeni) | Fatura numarası (en çok 40 karakter) |
+| `invoice_file_key` | text | (yeni) | Faturanın dosya deposundaki anahtarı (`fatura/YYYY/AA/<16 hane>.<uzantı>`); herkese açık adresi yoktur |
+| `invoice_file_name`, `invoice_file_size` | text, int | (yeni) | Yüklenen dosyanın adı ve boyutu (bayt) |
 | `updated_at` | timestamptz | zorunlu (yeni) | |
 
 Garanti kaydında üye kimliği tutulmaz; üyeyle e-posta üzerinden eşleşir
 (Hesabım › Garantilerim bu e-postayla bulur).
+
+- 2.2'den önceki kayıtlarda (örnek veri dahil) `proof`, `check_status`,
+  `purchase_date`, `starts_at` boştur; panelde "Eski kayıt" yazar ve
+  garantileri geçerli kalır. Başlangıç olarak kayıt günü okunur.
+- Fatura dosyası yalnızca `/api/garanti/fatura/<id>` ucundan açılır:
+  yönetici, merkez ve yetkili servisler ile e-postası kayıttakiyle aynı
+  olan üye görür (K-133; [SUNUCU.md](SUNUCU.md)). Kayıt silinince dosya
+  depoda kalır.
+- Tarayıcıdaki veride (demo) faturanın kendisi kaydın `invoiceFile`
+  alanında durur (`url` data adresi, `name`, `size`; en fazla 2 MB);
+  veritabanı modunda `invoiceFile.url` yetkili uçtur.
 
 ### Teknik servis hesapları: `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` (yeni)
 
@@ -1864,7 +1882,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 102).
+- `packages/data/src/index.ts`'tedir (bugün 103).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**

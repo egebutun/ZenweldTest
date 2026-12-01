@@ -9,6 +9,7 @@ import {
   memberSupportMessages,
   memberWarranties,
   registerWarranty,
+  warrantySerialBasis,
   type FormFailure,
 } from "@zenweld/db";
 import { serviceCreatedMail } from "@zenweld/data";
@@ -30,6 +31,8 @@ import { json, notFound, sameOrigin } from "@/lib/server/session-cookie";
  *   POST /api/formlar/garanti  garanti kaydi
  *   POST /api/formlar/yorum    urun yorumu (panel onayi bekler)
  *   GET  /api/formlar/garanti?seri=...  garanti sorgulama (herkes)
+ *   GET  /api/formlar/seri?no=...       garanti formu: seri numarasinin satis kaydi (herkes;
+ *                                       dogrudan satis mi, model; alici bilgisi yok)
  *   GET  /api/formlar/teklifler          uyenin teklifleri
  *   GET  /api/formlar/garantiler         uyenin garantileri (e-postasiyla)
  *   GET  /api/formlar/servis-talepleri   uyenin servis talepleri (ic not ve servis yok; K-117)
@@ -54,6 +57,23 @@ export async function GET(request: NextRequest, context: Context) {
   const db = database();
   if (tur === "garanti") {
     return json({ ok: true, warranty: await findWarranty(db, request.nextUrl.searchParams.get("seri")) });
+  }
+  if (tur === "seri") {
+    const basis = await warrantySerialBasis(db, request.nextUrl.searchParams.get("no"));
+    if (!basis) return json({ ok: true, serial: null });
+    // Urun yayinda degilse model formda secilir.
+    const catalog = await getDatabaseCatalog();
+    const product = catalog?.products.find((p) => p.id === basis.productId && p.active);
+    return json({
+      ok: true,
+      serial: {
+        direct: basis.direct,
+        saleDate: basis.saleDate,
+        productId: product?.id,
+        categorySlug: product?.categorySlug,
+        productName: product?.name,
+      },
+    });
   }
   if (tur !== "teklifler" && tur !== "garantiler" && tur !== "servis-talepleri" && tur !== "mesajlar") return notFound();
   const member = await siteMember(request);
@@ -106,7 +126,7 @@ export async function POST(request: NextRequest, context: Context) {
       return json({ ok: true, code: record.code });
     }
     case "garanti": {
-      const result = await db.transaction((tx) => registerWarranty(tx, body, at, catalog));
+      const result = await db.transaction((tx) => registerWarranty(tx, body, at, catalog, fileStorage()));
       if (!result.ok) return failure(result);
       const { warranty, productName } = result;
       after(() =>
@@ -115,7 +135,7 @@ export async function POST(request: NextRequest, context: Context) {
           entity: { type: "warranties", id: warranty.id },
         }),
       );
-      return json({ ok: true, serialNumber: warranty.serialNumber });
+      return json({ ok: true, serialNumber: warranty.serialNumber, startsAt: warranty.startsAt, expiresAt: warranty.expiresAt, check: warranty.check });
     }
     case "yorum": {
       const result = await createReview(db, member, body, at, catalog, fileStorage());

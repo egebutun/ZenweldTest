@@ -885,6 +885,23 @@ export interface NewsItem {
   updatedAt?: string;
 }
 
+/**
+ * Garantinin dayanagi (KARARLAR K-133): Zenweld'in dogrudan sattigi
+ * makinede SAP satis kaydi, bayiden alinan makinede musterinin faturasi.
+ */
+export type WarrantyProof = "sap" | "invoice";
+/** Fatura Kontrol durumu: Onayli ya da Kontrol bekliyor (2.3'te karar verilir). */
+export type WarrantyCheck = "approved" | "pending";
+
+/** Garanti kaydindaki fatura dosyasi (fotograf ya da PDF). */
+export interface WarrantyInvoiceFile {
+  /** Demo modunda dosyanin kendisi (data:); veritabani modunda yetkiyle acilan adres */
+  url: string;
+  name: string;
+  /** Bayt */
+  size: number;
+}
+
 export interface WarrantyRecord {
   id: string;
   serialNumber: string;
@@ -898,12 +915,22 @@ export interface WarrantyRecord {
   city: string;
   postalCode: string;
   address: string;
-  /** Urunu satan firmanin vergi kimlik numarasi */
+  /** Urunu satan firmanin vergi kimlik numarasi; Zenweld'in dogrudan satisinda bos */
   sellerTaxNumber: string;
-  /** Garanti suresi kayit tarihinden baslar. */
+  /** Kayit ani. Eski kayitta (dayanagi yok) garanti kayit gununden baslar. */
   registeredAt: string;
   expiresAt: string;
   extended: boolean;
+  /** Garantinin dayanagi; yoksa 2.2'den (faturali kayit) onceki kayit: "Eski kayıt" */
+  proof?: WarrantyProof;
+  /** Fatura Kontrol durumu; eski kayitta yok */
+  check?: WarrantyCheck;
+  /** Fatura tarihi ya da dogrudan satista SAP satis tarihi (YYYY-AA-GG) */
+  purchaseDate?: string;
+  /** Garanti baslangici (YYYY-AA-GG): 30 gun icinde kayitta kayit gunu, gec kayitta fatura tarihi */
+  startsAt?: string;
+  invoiceNo?: string;
+  invoiceFile?: WarrantyInvoiceFile;
   /**
    * Son degisiklik ani. Yalnizca veritabani modunda panelin okudugu kayitta
    * dolu (ayni kaydi iki yonetici duzenlerse; KARARLAR K-99).

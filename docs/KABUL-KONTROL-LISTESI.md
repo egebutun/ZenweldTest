@@ -741,10 +741,36 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 ## 12. Garanti
 
 - [ ] Garanti kaydında "12 ay ücretsiz garanti uzatması" kutusu boş gelir.
+- [ ] Garanti kaydında ilk alan Seri Numarası'dır. Satış kayıtlarındaki bir
+      seri numarası yazılınca "Makineniz kayıtlarımızda: <model>." yazar,
+      kategori ve model sorulmaz (demo: `ZW-2026-900003`).
+- [ ] Zenweld'in doğrudan sattığı makinede (demo: `ZW-2026-900008`) "fatura
+      gerekmez" yazar, fatura bölümü görünmez; kayıt panelde "Onaylı",
+      "Doğrudan satış (fatura gerekmez)".
+- [ ] Bayiden alınan ya da kayıtlarda olmayan makinede Fatura No, Fatura
+      Tarihi, Satıcı VKN ve fatura dosyası (fotoğraf ya da PDF) zorunludur;
+      dosyasız kayıt "Faturanızın fotoğrafını ya da PDF'ini ekleyin." der.
+      Kayıt panelde "Kontrol bekliyor", fatura no ve tarihiyle; **Faturayı
+      aç** faturayı yeni sekmede açar. Başarı mesajında "Faturanız Zenweld
+      tarafından kontrol edilecek." yazar.
+- [ ] Kayıtlarda olmayan seri numarasında "satış kayıtlarımızda
+      bulunamadı" yazar; kategori ve model sorulur.
+- [ ] Fatura tarihi 30 günden eskiyse "… gün önce kesilmiş" uyarısı çıkar,
+      uzatma kutusu kapanır; garanti fatura tarihinden başlar (bitiş =
+      fatura tarihi + 24 ay). Fatura tarihi bugünden sonra seçilemez.
+- [ ] 2.2'den önceki kayıtlar (örnek veri) panelde "Eski kayıt" yazar ve
+      geçerli kalır.
+- [ ] Hesabım › Garantilerim'de faturalı kaydın **Faturayı aç** düğmesi
+      faturayı açar; geç kayıtta Garanti Başlangıcı da görünür.
+- [ ] Veritabanı modunda fatura `/dosya/…` adresinden açılmaz; yalnızca
+      `/api/garanti/fatura/<id>` ucundan kaydın sahibi üye, yönetici ve
+      teknik servis hesabı açar, ziyaretçi ve başka üye "bulunamadı" alır.
+      `DOSYA_KLASORU` boşsa faturalı kayıt "Fatura şu anda yüklenemiyor."
+      der.
 - [ ] Aynı seri numarası ikinci kez kaydedilemez: "Bu seri numarası daha önce
       kaydedilmiş." (büyük/küçük harf ve boşluk farkı önemsiz).
-- [ ] Bitiş = kayıt tarihi + ürünün garanti süresi (+ uzatma 12 ay) (24 ay +
-      uzatma → 36 ay sonrası).
+- [ ] Bitiş = başlangıç (30 gün içindeki kayıtta kayıt günü) + ürünün
+      garanti süresi (+ uzatma 12 ay) (24 ay + uzatma → 36 ay sonrası).
 - [ ] Sık Sorulan Sorular'da ve ürün sayfalarında garanti süresi 24 ay
       yazar; panelde yeni ürünün garantisi 24 ay gelir (KARARLAR K-139).
 - [ ] Demo bireysel üyenin (Ahmet Yılmaz) uzatmalı garantisi 20.04.2026 →

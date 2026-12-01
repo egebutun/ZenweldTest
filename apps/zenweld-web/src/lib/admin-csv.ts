@@ -1,5 +1,5 @@
 import { ROLE_LABELS } from "@zenweld/auth";
-import type { Quote, User, UserStatus, WarrantyRecord } from "@zenweld/data";
+import { WARRANTY_CHECK_LABELS, warrantyCheckOf, type Quote, type User, type UserStatus, type WarrantyRecord } from "@zenweld/data";
 
 /**
  * PANEL › CSV INDIR — SATIRLAR
@@ -54,6 +54,11 @@ export function warrantyCsvRows(warranties: WarrantyRecord[], productName: (id: 
     posta_kodu: w.postalCode,
     adres: w.address,
     satici_vkn: w.sellerTaxNumber,
+    kontrol: WARRANTY_CHECK_LABELS[warrantyCheckOf(w)],
+    dayanak: w.proof === "sap" ? "doğrudan satış" : w.proof === "invoice" ? "fatura" : "",
+    fatura_no: w.invoiceNo ?? "",
+    fatura_tarihi: w.purchaseDate ?? "",
+    baslangic: w.startsAt ?? "",
     bitis: w.expiresAt,
     uzatilmis: w.extended ? "evet" : "hayır",
     kayit: w.registeredAt,

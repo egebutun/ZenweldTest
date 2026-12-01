@@ -1,0 +1,126 @@
+import type { Page } from "@playwright/test";
+import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
+import { closeDatabase, expect, memberLogin, newVisitor, sql, test } from "./yardimci";
+
+/**
+ * GARANTI KAYDI SUNUCUDA, ADIM 2.2 (KARARLAR K-133, K-139; IS-KURALLARI › 10)
+ *
+ * Seri numarasi satis kayitlarinda (machine_serials, ornek veri) aranir:
+ * Zenweld'in dogrudan satisinda fatura istenmez; bayiye satilan makinede
+ * fatura dosyasi depoya yazilir ve herkese acik adresle sunulmaz: yalnizca
+ * kaydin sahibi uye, yonetici ve teknik servis hesaplari acar.
+ */
+test.describe.configure({ mode: "serial" });
+
+// Ornek veride garanti kaydi olmayan makineler (packages/data › serials.seed.ts).
+const DEALER_SERIAL = "ZW-2026-900002";
+const DIRECT_SERIAL = "ZW-2026-900007";
+const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
+
+test.afterAll(async () => {
+  await sql("DELETE FROM warranties WHERE serial_number = ANY($1)", [[DEALER_SERIAL, DIRECT_SERIAL]]);
+  await closeDatabase();
+});
+
+async function fillOwner(page: Page) {
+  const main = page.locator("main");
+  await field(main, "Posta Kodu").fill("06370");
+  await field(main, "Adres").fill("Deneme Mah. 1. Sok. No:1");
+  await field(main, "Şehir").fill("Ankara");
+  await field(main, "Telefon").fill("05551112233");
+}
+
+test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Kontrol bekliyor; fatura yalnızca yetkiliye açılır", async ({ page, browser }) => {
+  await memberLogin(page);
+  await page.goto("/garanti/kayit");
+  const main = page.locator("main");
+  await field(main, "Seri Numarası").fill(DEALER_SERIAL.toLowerCase());
+  await expect(main.locator("[data-seri-sonuc]")).toHaveAttribute("data-seri-sonuc", "bayi");
+  await expect(main.locator("[data-seri-sonuc]")).toContainText("Makineniz kayıtlarımızda: Ultimate 250 MTC");
+  // Model satis kaydindan geldigi icin kategori ve model secimi yok.
+  await expect(field(main, "Model")).toHaveCount(0);
+  await fillOwner(page);
+  await field(main, "Fatura No").fill("A-2026-1");
+  await field(main, "Fatura Tarihi").fill(new Date().toISOString().slice(0, 10));
+  await field(main, "Satıcı VKN").fill("3900000001");
+  await main.locator('input[type="file"]').setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: PDF });
+  await expect(main).toContainText("Seçilen dosya: fatura.pdf");
+  await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
+  await expect(main.locator("[data-garanti-sonuc]")).toContainText("Faturanız Zenweld tarafından kontrol edilecek.");
+
+  const [row] = await sql<{ id: string; check_status: string; proof: string; product_id: string; invoice_file_key: string; email: string }>(
+    "SELECT id, check_status, proof, product_id, invoice_file_key, email FROM warranties WHERE serial_number = $1",
+    [DEALER_SERIAL],
+  );
+  expect(row).toMatchObject({ check_status: "pending", proof: "invoice", product_id: "p-ultimate-250-mtc", email: demoAccount("Bireysel").email.toLowerCase() });
+  expect(row.invoice_file_key).toMatch(/^fatura\/\d{4}\/\d{2}\/[0-9a-f]{16}\.pdf$/);
+  const address = `/api/garanti/fatura/${row.id}`;
+
+  // Kaydin sahibi uye acar; herkese acik /dosya adresinden sunulmaz.
+  const own = await page.request.get(address);
+  expect([own.status(), own.headers()["content-type"], own.headers()["cache-control"]]).toEqual([200, "application/pdf", "private, no-store"]);
+  expect((await page.request.get(`/dosya/${row.invoice_file_key}`)).status()).toBe(404);
+  // Hesabim › Garantilerim'deki dugme ayni ucu acar.
+  await page.goto("/hesabim/garantilerim");
+  const popup = page.waitForEvent("popup");
+  await main.locator(`[data-garanti="${DEALER_SERIAL}"]`).getByRole("button", { name: "Faturayı aç" }).click();
+  await (await popup).waitForURL((url) => url.pathname === address);
+
+  // Ziyaretci ve baska uye acamaz.
+  const visitor = await newVisitor(browser);
+  expect((await visitor.request.get(address)).status()).toBe(404);
+  await visitor.close();
+
+  // Yonetici ve teknik servis hesaplari acar.
+  const admin = await newVisitor(browser);
+  const panel = await admin.newPage();
+  const { email, password } = demoAccount("Yönetici");
+  await panel.goto("/yonetim/giris");
+  await panel.fill("#admin-email", email);
+  await panel.fill("#admin-password", password);
+  await panel.locator("form button[type=submit]").click();
+  await expect(panel.getByRole("button", { name: "Çıkış" })).toBeVisible();
+  expect((await panel.request.get(address)).status()).toBe(200);
+  await panel.goto(`/yonetim/garantiler?ara=${DEALER_SERIAL}`);
+  await expect(panel.locator(`[data-kontrol="pending"]`)).toContainText("Kontrol bekliyor");
+  await expect(panel.locator(`[data-kontrol="pending"]`)).toContainText("Fatura A-2026-1");
+  const adminTab = panel.waitForEvent("popup");
+  await panel.getByRole("button", { name: "Faturayı aç" }).click();
+  await (await adminTab).waitForURL((url) => url.pathname === address);
+  await admin.close();
+
+  const service = await newVisitor(browser);
+  const servicePage = await service.newPage();
+  const account = serviceAccount("Yetkili Servis");
+  await servicePage.goto("/teknik-servis/giris");
+  await field(servicePage, "Kullanıcı adı").fill(account.username);
+  await field(servicePage, "Şifre").fill(account.password);
+  await servicePage.getByRole("button", { name: "Giriş Yap" }).click();
+  await expect(servicePage).toHaveURL(/\/teknik-servis$/);
+  expect((await servicePage.request.get(address)).status()).toBe(200);
+  // Oturum kapatilir: teknik-servis.spec.ts hesapta tek oturum bekler.
+  await servicePage.getByRole("button", { name: "Çıkış" }).click();
+  await expect(servicePage).toHaveURL(/\/teknik-servis\/giris$/);
+  await service.close();
+});
+
+test("Zenweld'in doğrudan sattığı makine: fatura istenmez; kayıt onaylı; satış kaydında alıcı bilgisi gelmez", async ({ page }) => {
+  const lookup = await (await page.request.get(`/api/formlar/seri?no=${DIRECT_SERIAL.toLowerCase()}`)).json();
+  expect(lookup.serial).toMatchObject({ direct: true, productId: "p-evomig-205-p" });
+  expect(Object.keys(lookup.serial).sort()).toEqual(["categorySlug", "direct", "productId", "productName", "saleDate"]);
+  expect((await (await page.request.get("/api/formlar/seri?no=YOK-123")).json()).serial).toBeNull();
+
+  await memberLogin(page);
+  await page.goto("/garanti/kayit");
+  const main = page.locator("main");
+  await field(main, "Seri Numarası").fill(DIRECT_SERIAL);
+  await expect(main.locator("[data-seri-sonuc]")).toHaveAttribute("data-seri-sonuc", "dogrudan");
+  await expect(main.locator("[data-fatura]")).toHaveCount(0);
+  await fillOwner(page);
+  await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
+  await expect(main.locator("[data-garanti-sonuc]")).toContainText("Garantiniz");
+  await expect(main.locator("[data-garanti-sonuc]")).not.toContainText("kontrol edilecek");
+  expect(await sql("SELECT check_status, proof, seller_tax_number, invoice_file_key FROM warranties WHERE serial_number = $1", [DIRECT_SERIAL])).toEqual([
+    { check_status: "approved", proof: "sap", seller_tax_number: "", invoice_file_key: null },
+  ]);
+});

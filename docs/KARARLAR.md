@@ -761,8 +761,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kategorisi, model, seri numarası, satıcı VKN ve "12 ay ücretsiz garanti
   uzatması istiyorum" (boş gelir).
 - Satın alma tarihi sorulmaz; garanti kayıt tarihinden başlar.
-- **Değişecek → K-133:** fatura zorunlu olacak; kayıt fatura tarihinden
-  30 günden sonra yapılırsa garanti fatura tarihinden sayılacak.
+- **Değişti → K-133:** bayiden alınan makinede fatura zorunlu; kayıt
+  fatura tarihinden 30 günden sonra yapılırsa garanti fatura tarihinden
+  sayılır. Seri numarası ilk sorulur; model satış kaydından gelir.
 
 ### K-39 · Aynı seri numarası iki kez kaydedilemez
 - "Bu seri numarası daha önce kaydedilmiş." uyarısıyla kayıt engellenir.

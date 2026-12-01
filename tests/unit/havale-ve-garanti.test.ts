@@ -80,31 +80,40 @@ describe("Garanti bitiş tarihi", () => {
   });
 });
 
-describe("Garanti kaydı", () => {
+describe("Garanti kaydı (demo deposu)", () => {
   const form = {
     serialNumber: "  zw-test-0001 ",
-    categorySlug: "ornek",
-    productId: "p-yok",
+    categorySlug: "mig-gazalti-kaynak-makineleri",
+    productId: "p-ultimate-250-mtc",
     ownerName: "Test",
     email: "Ali.Veli@Ornek.COM ",
-    phone: "",
-    city: "",
-    postalCode: "",
-    address: "",
-    sellerTaxNumber: "",
+    phone: "0555",
+    city: "Konya",
+    postalCode: "42000",
+    address: "Adres",
+    invoiceNo: "A-1",
+    invoiceDate: new Date().toISOString().slice(0, 10),
+    sellerTaxNumber: "1234567890",
     extended: false,
-  } as Parameters<typeof registerWarranty>[0];
+  };
+  const file = { url: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf", size: 15 };
 
-  it("seri numarası büyük harfe çevrilir ve boşlukları silinir; e-posta küçük harfle saklanır", () => {
-    const saved = registerWarranty(form);
-    expect(saved).toBeTruthy();
-    if (!saved) return;
-    expect(saved.serialNumber).toBe("ZW-TEST-0001");
-    expect(saved.email).toBe("ali.veli@ornek.com");
+  it("seri numarası büyük harfe çevrilir ve boşlukları silinir; e-posta küçük harfle saklanır; fatura kayıtta durur", () => {
+    const saved = registerWarranty(form, file);
+    expect(typeof saved).toBe("object");
+    if (!saved || typeof saved !== "object") return;
+    expect([saved.serialNumber, saved.email, saved.check, saved.proof, saved.invoiceFile?.name]).toEqual([
+      "ZW-TEST-0001",
+      "ali.veli@ornek.com",
+      "pending",
+      "invoice",
+      "fatura.pdf",
+    ]);
   });
 
-  it("aynı seri numarası ikinci kez kaydedilemez", () => {
-    expect(registerWarranty({ ...form, serialNumber: "ZW-TEST-0001" })).toBe(false);
+  it("aynı seri numarası ikinci kez kaydedilemez; faturasız kayıt alınmaz", () => {
+    expect(registerWarranty({ ...form, serialNumber: "ZW-TEST-0001" }, file)).toBe("duplicate");
+    expect(registerWarranty({ ...form, serialNumber: "ZW-TEST-0002" })).toBe("invoiceFileRequired");
   });
 
   it("Garantilerim kayıtlara e-postayla eşleşir (büyük/küçük harf farkı gözetilmez)", () => {

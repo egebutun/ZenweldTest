@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
+  warrantyInvoiceAddress,
   DB_VERSION,
   defaultSettings,
   type Category,
@@ -881,6 +882,14 @@ export async function readWarranties(db: ReadDb, where?: SQL, window?: RowWindow
     registeredAt: iso(w.registeredAt),
     expiresAt: w.expiresAt,
     extended: w.extended,
+    proof: opt(w.proof) as ZenweldDatabase["warranties"][number]["proof"],
+    check: opt(w.checkStatus) as ZenweldDatabase["warranties"][number]["check"],
+    purchaseDate: opt(w.purchaseDate),
+    startsAt: opt(w.startsAt),
+    invoiceNo: opt(w.invoiceNo),
+    invoiceFile: w.invoiceFileKey
+      ? { url: warrantyInvoiceAddress(w.id), name: w.invoiceFileName ?? "fatura", size: w.invoiceFileSize ?? 0 }
+      : undefined,
   }));
 }
 

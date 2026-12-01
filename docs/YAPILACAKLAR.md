@@ -1413,8 +1413,9 @@ sahibine hatırlatılır. Kalanlar:
      ziyaretçiye en yakın noktadan gider, sunucu yorulmaz. Kendi videolarımız
      (K-125) gelince önerilen budur. Seçilirse onun parçası eklenir
      (`packages/db/src/file-storage.ts`); panel ve site değişmez.
-2. **Kullanılmayan dosyaların temizliği:** Kayıttan kaldırılan görselin ya
-   da silinen belgenin dosyası depoda kalıyor. Hiçbir kaydın kullanmadığı
+2. **Kullanılmayan dosyaların temizliği:** Kayıttan kaldırılan görselin,
+   silinen belgenin ve silinen garanti kaydının faturasının dosyası depoda
+   kalıyor (fatura KVKK saklama süresine göre; TEKNIK-SERVIS.md › 8). Hiçbir kaydın kullanmadığı
    ve belli bir süreden eski dosyaları bulup silen bir iş (önce yalnızca
    listeleyen) yazılabilir.
 3. **Web sunucusunun istek sınırı (BT):** Sunucunun önündeki web sunucusu

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, jsonb, pgTable, smallint, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, pgTable, smallint, text, uniqueIndex } from "drizzle-orm/pg-core";
 import type { ReviewMedia } from "@zenweld/data";
 import { oneOf, subsetOf, timestamps, tstz } from "./columns";
 import { categories, products } from "./catalog";
@@ -62,16 +62,31 @@ export const warranties = pgTable(
     city: text("city").notNull(),
     postalCode: text("postal_code").notNull(),
     address: text("address").notNull(),
-    /** Satan firmanin vergi no */
+    /** Satan firmanin vergi no; Zenweld'in dogrudan satisinda bos */
     sellerTaxNumber: text("seller_tax_number").notNull(),
     registeredAt: tstz("registered_at").notNull(),
     expiresAt: date("expires_at", { mode: "string" }).notNull(),
     extended: boolean("extended").notNull().default(false),
+    /** Garantinin dayanagi (K-133): sap (dogrudan satis) ya da invoice (fatura); bossa eski kayit */
+    proof: text("proof"),
+    /** Fatura Kontrol durumu: approved, pending; bossa eski kayit */
+    checkStatus: text("check_status"),
+    /** Fatura tarihi ya da SAP satis tarihi */
+    purchaseDate: date("purchase_date", { mode: "string" }),
+    /** Garanti baslangici: 30 gun icinde kayitta kayit gunu, gec kayitta fatura tarihi */
+    startsAt: date("starts_at", { mode: "string" }),
+    invoiceNo: text("invoice_no"),
+    /** Faturanin depodaki anahtari (fatura/…); herkese acik adresi yoktur */
+    invoiceFileKey: text("invoice_file_key"),
+    invoiceFileName: text("invoice_file_name"),
+    invoiceFileSize: integer("invoice_file_size"),
     updatedAt: tstz("updated_at").notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("warranties_serial").on(sql`upper(${t.serialNumber})`),
     index("warranties_email").on(sql`lower(${t.email})`),
+    check("warranties_proof", oneOf(t.proof, ["sap", "invoice"])),
+    check("warranties_check_status", oneOf(t.checkStatus, ["approved", "pending"])),
   ],
 );
 

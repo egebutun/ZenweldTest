@@ -1,33 +1,48 @@
 "use client";
 
-import { DEFAULT_WARRANTY_MONTHS, normalizeSerial, warrantyExpiryDate, type WarrantyRecord, type ZenweldDatabase } from "@zenweld/data";
+import {
+  DEFAULT_WARRANTY_MONTHS,
+  normalizeSerial,
+  planWarranty,
+  warrantyExpiryDate,
+  type WarrantyForm,
+  type WarrantyInvoiceFile,
+  type WarrantyProblem,
+  type WarrantyRecord,
+  type ZenweldDatabase,
+} from "@zenweld/data";
 import { getSnapshot, mutate, uid } from "../database";
-import { nowIso } from "./shared";
 
 /* ------------------------------------------------------------------ */
 /* Garanti kayitlari                                                   */
 /* ------------------------------------------------------------------ */
 
 /**
- * Garanti kaydi. E-posta kucuk harfe cevrilir (Garantilerim uyenin e-postasiyla
- * eslesir). Ayni seri numarasi ikinci kez kaydedilemez: false doner.
- * Tarayici deposuna yazilamazsa (depo dolu) kayit yapilmaz: null doner.
+ * Garanti kaydi (demo modu; kurallar packages/data › warranty.ts, sunucu
+ * ayni kurali kullanir). Seri numarasi satis kayitlarinda (machineSerials)
+ * aranir: Zenweld'in dogrudan satisinda fatura istenmez; digerinde fatura
+ * zorunludur, dosya kaydin icinde durur. Sonuc: kayit; "duplicate" (seri
+ * numarasi kayitli), sorun anahtari (tr.warranty[...]) ya da depo doluysa null.
  */
 export function registerWarranty(
-  record: Omit<WarrantyRecord, "id" | "registeredAt" | "expiresAt">,
-): WarrantyRecord | false | null {
-  if (findWarranty(record.serialNumber)) return false;
-  const registeredAt = nowIso();
+  form: Omit<WarrantyForm, "hasInvoiceFile">,
+  invoiceFile?: WarrantyInvoiceFile,
+  db: ZenweldDatabase = getSnapshot(),
+): WarrantyRecord | "duplicate" | WarrantyProblem | null {
+  if (findWarranty(form.serialNumber, db)) return "duplicate";
+  const registeredAt = new Date();
+  const serial = db.machineSerials.find((m) => m.serialNumber === normalizeSerial(form.serialNumber));
+  const plan = planWarranty({ ...form, hasInvoiceFile: Boolean(invoiceFile) }, { serial, products: db.products, registeredAt });
+  if (!plan.ok) return plan.problem;
   const saved: WarrantyRecord = {
-    ...record,
-    serialNumber: normalizeSerial(record.serialNumber),
-    email: record.email.trim().toLowerCase(),
+    ...plan.record,
     id: uid("w"),
-    registeredAt,
-    expiresAt: warrantyExpiry(registeredAt, record.productId, record.extended),
+    registeredAt: registeredAt.toISOString(),
+    // Dogrudan satista fatura istenmez; gelse de saklanmaz.
+    ...(plan.record.proof === "invoice" && invoiceFile ? { invoiceFile } : {}),
   };
-  const written = mutate((db) => {
-    db.warranties.unshift(saved);
+  const written = mutate((draft) => {
+    draft.warranties.unshift(saved);
   });
   return written ? saved : null;
 }
@@ -39,9 +54,9 @@ export function warrantiesForEmail(email: string, db: ZenweldDatabase = getSnaps
 }
 
 /**
- * Garanti bitis tarihi (YYYY-AA-GG): kayit tarihi + urunun garanti
- * suresi, uzatilmis garantide +12 ay. (Formda satin alma tarihi
- * sorulmadigi icin sure kayit tarihinden baslar.)
+ * Eski kurala gore bitis tarihi (YYYY-AA-GG): kayit tarihi + urunun garanti
+ * suresi, uzatilmis garantide +12 ay. Ornek verideki eski kayitlar ve
+ * testler kullanir; yeni kayit planWarranty'dedir.
  */
 export function warrantyExpiry(
   startDate: string,

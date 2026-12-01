@@ -608,6 +608,12 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     registeredAt: required(w.registeredAt),
     expiresAt: w.expiresAt.slice(0, 10),
     extended: w.extended,
+    proof: w.proof,
+    checkStatus: w.check,
+    purchaseDate: w.purchaseDate,
+    startsAt: w.startsAt,
+    invoiceNo: w.invoiceNo,
+    // Ornek kayitlarda fatura dosyasi yoktur (demo modunda dosya tarayicidadir).
   }));
   const reviews = data.reviews.map((r) => ({
     id: r.id,

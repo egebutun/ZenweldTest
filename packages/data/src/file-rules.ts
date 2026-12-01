@@ -203,6 +203,50 @@ export function parseDataUrl(url: string): { mime: string; base64: string } | nu
   return match ? { mime: match[1].toLowerCase(), base64: match[2] } : null;
 }
 
+/* ------------------------------------------------------------------ */
+/* Garanti kaydinin faturasi (IS-KURALLARI › 10; KARARLAR K-133)       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Musterinin garanti kaydinda yukledigi fatura: fotograf ya da PDF.
+ * Fotograf tarayicida kucultulur. Veritabani modunda depoya yazilir
+ * ("fatura/2026/11/<16 hane>.<uzanti>"); herkese acik /dosya adresinden
+ * sunulmaz, yalnizca yetkiyle acilir. Demo modunda dosya kaydin icindedir
+ * (tarayici deposu kucuk).
+ */
+export const INVOICE_FILE = {
+  extensions: ["jpg", "png", "webp", "pdf"],
+  maxBytes: 10 * MB,
+  /** Demo modunda sinir (tarayici deposu) */
+  demoMaxBytes: 2 * MB,
+} as const;
+
+export const INVOICE_FILE_ERRORS = {
+  type: "Fatura fotoğraf (JPG, PNG, WebP) ya da PDF olmalı.",
+  size: `Fatura dosyası en fazla ${INVOICE_FILE.maxBytes / MB} MB olabilir.`,
+  demoSize: `Fatura dosyası en fazla ${INVOICE_FILE.demoMaxBytes / MB} MB olabilir.`,
+};
+
+/** Fatura dosyasinin denetimi: bossa, buyukse ya da fotograf/PDF degilse hata; uygunsa gercek uzanti. */
+export function checkInvoiceFile(bytes: Uint8Array, maxBytes: number = INVOICE_FILE.maxBytes): { ok: true; ext: string } | { ok: false; error: string } {
+  if (bytes.length === 0) return { ok: false, error: UPLOAD_EMPTY };
+  if (bytes.length > maxBytes) return { ok: false, error: maxBytes === INVOICE_FILE.demoMaxBytes ? INVOICE_FILE_ERRORS.demoSize : INVOICE_FILE_ERRORS.size };
+  const ext = detectFileType(bytes, "");
+  if (!ext || !(INVOICE_FILE.extensions as readonly string[]).includes(ext)) return { ok: false, error: INVOICE_FILE_ERRORS.type };
+  return { ok: true, ext };
+}
+
+/** Faturanin depodaki anahtari. random: 16 kucuk onaltilik hane. */
+export function invoiceFileKey(at: Date, random: string, ext: string): string {
+  return `fatura/${at.getUTCFullYear()}/${String(at.getUTCMonth() + 1).padStart(2, "0")}/${random}.${ext}`;
+}
+
+/** Faturanin acildigi adres (veritabani modu): yetki denetlenir (yonetici, kaydin sahibi uye, servis hesaplari). */
+export const warrantyInvoiceAddress = (warrantyId: string) => `/api/garanti/fatura/${encodeURIComponent(warrantyId)}`;
+
+/** Gecerli fatura anahtari mi. Fatura anahtari isUploadKey degildir: /dosya adresinden sunulmaz. */
+export const isInvoiceKey = (key: string) => /^fatura\/\d{4}\/\d{2}\/[0-9a-f]{16}\.(jpg|png|webp|pdf)$/.test(key);
+
 /** Sitedeki adres on eki. */
 export const UPLOAD_PREFIX = "/dosya/";
 

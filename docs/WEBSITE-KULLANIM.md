@@ -1437,8 +1437,13 @@ gelir; gelene kadar "…" yazar.
 
 - **Kapsam:** Üyenin e-posta adresiyle yapılmış garanti kayıtları
   (büyük/küçük harf farkı gözetilmez).
-- **Kart:** Ürün, seri numarası, kayıt tarihi, garanti bitişi ve uzatılmış
-  garantide "Uzatılmış garanti" rozeti.
+- **Kart:** Ürün, seri numarası, kayıt tarihi, garanti başlangıcı (kayıt
+  gününden farklıysa, geç kayıtta), garanti bitişi ve uzatılmış garantide
+  "Uzatılmış garanti" rozeti.
+- **Faturayı aç:** Faturayla yapılmış kayıtta faturayı yeni sekmede açar
+  (KARARLAR K-133). Veritabanı modunda fatura yalnızca kaydın sahibine
+  (aynı e-postayla giriş yapmış üye), yöneticiye ve teknik servislere
+  açılır.
 - **Yeni Garanti Kaydı** düğmesi kayıt formuna gider.
 - **Boşsa:** "Kayıtlı garanti bulunamadı." ve Garanti Kaydı.
 - Veritabanı modunda garantiler sunucudan okunur.
@@ -1690,8 +1695,9 @@ olmayan için durum sorgulama; KARARLAR K-134):
 
 ## 17. Garanti
 
-Teknik servis modülüyle değişecek (fatura zorunlu, seri numarasından
-model, Fatura Kontrol; KARARLAR K-132, K-133):
+Garanti kaydında seri numarası, fatura ve 30 gün kuralı teknik servis
+modülüyle geldi (KARARLAR K-133, K-139); faturanın kontrolü (Fatura
+Kontrol) ve kontrol durumunun sitede gösterilmesi sonraki adımdır:
 [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
 
 **Adresler ve seçim:**
@@ -1710,41 +1716,68 @@ model, Fatura Kontrol; KARARLAR K-132, K-133):
 - Seçim yapılınca o seçeneğin adresine gidilir ve form kartların hemen altında
   açılır. Kayıt ve sorgulamanın ayrı adresleri ve başlıkları vardır.
 
-**Garanti Kaydı formu:**
+**Garanti Kaydı formu** (sırayla):
 
-- **Kişi bilgileri:**
-  - Zorunlu: Ad Soyad, E-posta, Telefon, Şehir, Adres.
-  - Posta Kodu: Zorunlu, 5 hane, yalnızca rakam.
-- **Ürün bilgileri:**
-  - **Ürün Kategorisi:** Zorunlu. Ekipmanlar bölümünün kategorileri, grup
-    başlıklarıyla.
-  - **Model:** Zorunlu. Kategorinin yayındaki ürünleri; önce kategori
-    seçilmelidir.
-  - **Seri Numarası:** Zorunlu; ipucu "Makinenin arka etiketinde yazar".
-  - **Satıcı VKN:** Zorunlu, 10 ya da 11 hane; ipucu "Ürünü satın aldığınız
-    firmanın vergi kimlik numarası (faturada yazar)".
+- **Seri Numarası:** Zorunlu, ilk alan; ipucu "Makinenin arka etiketinde
+  yazar. Yazınca model kendiliğinden gelir." Yazılınca satış kayıtlarında
+  aranır ve altında sonucu yazar:
+  - Makine kayıtlarda: "Makineniz kayıtlarımızda: <model>." Kategori ve
+    model sorulmaz.
+  - Zenweld'den doğrudan satılan makine: ayrıca "Bu makineyi Zenweld'den
+    doğrudan satın aldınız; fatura gerekmez. Satış tarihi: <tarih>." Fatura
+    bölümü görünmez.
+  - Kayıtlarda yok: "Bu seri numarası satış kayıtlarımızda bulunamadı.
+    Modeli seçin ve faturanızı ekleyin; kaydınız Zenweld tarafından
+    kontrol edilecek."
+- **Ürün Kategorisi** ve **Model** (yalnızca model kayıtlardan gelmezse):
+  Zorunlu. Ekipmanlar bölümünün kategorileri, grup başlıklarıyla; modelde
+  kategorinin yayındaki ürünleri.
+- **Kişi bilgileri:** Zorunlu: Ad Soyad, E-posta, Telefon, Şehir, Posta
+  Kodu (5 hane, yalnızca rakam), Adres. Üye girişliyse ad, e-posta,
+  telefon ve şehir dolu gelir.
+- **Fatura** (doğrudan satış dışında): "Makineyi bayiden aldıysanız
+  faturanız gerekir; Zenweld faturanızı kontrol eder."
+  - Fatura No, Fatura Tarihi (bugünden sonrası seçilemez), Satıcı VKN
+    (10 ya da 11 hane; "Ürünü satın aldığınız firmanın vergi kimlik
+    numarası (faturada yazar)") ve **Fatura (fotoğraf ya da PDF)**: en
+    fazla 10 MB (demo modunda 2 MB). Seçilen dosyanın adı altında yazar.
+- Fatura tarihi 30 günden eskiyse uyarı çıkar: "Faturanız <N> gün önce
+  kesilmiş. Kayıt fatura tarihinden sonraki 30 gün içinde yapılmadığı için
+  garanti fatura tarihinden başlar ve uzatma yapılamaz." Uzatma kutusu
+  kapanır.
 - **"12 ay ücretsiz garanti uzatması istiyorum"** kutusu.
 - KVKK notu ve bot tuzağı vardır.
 
-**Kurallar:**
+**Kurallar** (ayrıntı: [IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti)):
 
 - Seri numarası büyük harfe çevrilip baştaki ve sondaki boşluklar silinerek
   saklanır. Aynı seri numarası ikinci kez kaydedilemez: "Bu seri numarası daha
   önce kaydedilmiş."
 - E-posta küçük harfle saklanır; Garantilerim bu e-postayla eşleşir.
-- **Garanti bitişi:** Kayıt tarihi + ürünün garanti süresi (ay; ürün bulunamazsa
-  24; KARARLAR K-139) + uzatma istendiyse 12 ay. Ayrıntı: [IS-KURALLARI.md](IS-KURALLARI.md).
+- **Garanti başlangıcı:** fatura (ya da doğrudan satışta satış) tarihinden
+  sonraki 30 gün içinde kayıtta kayıt günü; daha geç kayıtta fatura tarihi.
+- **Garanti bitişi:** başlangıç + ürünün garanti süresi (24 ay; KARARLAR
+  K-139) + uzatma istendiyse ve 30 gün içindeyse 12 ay.
 - **Hata mesajları:** "Posta kodu 5 haneli olmalıdır.", "Satıcı VKN 10 haneli
-  (şahıs firmalarında 11 haneli) olmalıdır."
+  (şahıs firmalarında 11 haneli) olmalıdır.", "Fatura numarasını yazın.",
+  "Geçerli bir fatura tarihi girin.", "Fatura tarihi bugünden sonra
+  olamaz.", "Faturanızın fotoğrafını ya da PDF'ini ekleyin.", "Fatura
+  fotoğraf (JPG, PNG, WebP) ya da PDF olmalı.", "Fatura dosyası en fazla
+  10 MB olabilir."
 
 **Gönderince:**
 
-- "Garanti kaydınız oluşturuldu." yazar; altında **Garanti Sorgula** ve
-  (üyeyse) **Garantilerim** düğmeleri vardır.
+- "Garanti kaydınız oluşturuldu." ve "Garantiniz <başlangıç> tarihinde
+  başladı, <bitiş> tarihinde bitecek." yazar; faturalı kayıtta ayrıca
+  "Faturanız Zenweld tarafından kontrol edilecek." Altında **Garanti
+  Sorgula** ve (üyeyse) **Garantilerim** düğmeleri vardır.
 - Kayıt panelde Garantiler'e düşer; `info@zenweld.com`'a "Yeni garanti kaydı"
-  e-postası gider.
+  e-postası gider (dayanak, fatura no ve tarihi, garanti başlangıcı ve
+  bitişi dahil; dosya e-postaya eklenmez, panelde açılır).
 - Veritabanı modunda kaydı sunucu yapar ve kuralları yeniden denetler; eksik
-  alan varsa "Lütfen zorunlu alanları doldurun." yazar.
+  alan varsa "Lütfen zorunlu alanları doldurun." yazar. Fatura sunucunun
+  dosya deposuna yazılır; depo ayarlı değilse faturalı kayıt alınmaz:
+  "Fatura şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin."
 
 **Garanti Sorgulama:**
 

@@ -2013,20 +2013,26 @@ Veritabanı modunda bu ekran veritabanıyla çalışır: [Veritabanı modunda Ta
 Adres: `/yonetim/garantiler`. Açıklama: "<N> garanti kaydı · <N> geçerli".
 
 Sitedeki Garanti Kaydı formundan gelen kayıtlar (ad soyad, e-posta, telefon,
-şehir, posta kodu, adres, ürün, seri numarası, satıcı VKN, 12 ay uzatma
+şehir, posta kodu, adres, ürün, seri numarası; bayiden alınan makinede
+fatura no, fatura tarihi, satıcı VKN ve fatura dosyası; 12 ay uzatma
 isteği). Buradaki değişiklik müşterinin Hesabım › Garantilerim sayfasına ve
-sitedeki garanti sorgulamaya anında yansır (aynı veri).
+sitedeki garanti sorgulamaya anında yansır (aynı veri). Kurallar:
+[IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti).
 
-Teknik servis modülüyle kayda fatura ve Fatura Kontrol durumu eklenecek
-(KARARLAR K-133): [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
-
-- Satın alma tarihi sorulmadığı için garanti süresi **kayıt tarihinden**
-  başlar: kayıt tarihi + ürünün garanti süresi + (istendiyse) 12 ay.
+- **Kontrol durumu** (KARARLAR K-133): Zenweld'in doğrudan sattığı makine
+  **Onaylı** (fatura gerekmez); faturalı kayıt **Kontrol bekliyor**
+  (faturanın kontrolü, Fatura Kontrol ekranı sonraki adımda gelecek:
+  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)); faturalı kayıttan önce açılmış
+  kayıtlar **Eski kayıt**.
+- Garanti, fatura tarihinden sonraki 30 gün içinde kayıtta **kayıt
+  gününden**, daha geç kayıtta **fatura tarihinden** başlar: başlangıç +
+  ürünün garanti süresi + (istendiyse ve 30 gün içindeyse) 12 ay.
 - Bitiş günü dahil garanti geçerlidir (site sorgulamasıyla aynı).
 
 - **CSV indir** (`garanti-kayitlari.csv`; süzgece uyan kayıtların tamamı): seri no, ürün, sahibi, e-posta,
-  telefon, şehir, posta kodu, adres, satıcı VKN, bitiş, uzatılmış
-  (evet/hayır), kayıt tarihi.
+  telefon, şehir, posta kodu, adres, satıcı VKN, kontrol (Onaylı / Kontrol
+  bekliyor / Eski kayıt), dayanak (doğrudan satış / fatura), fatura no,
+  fatura tarihi, başlangıç, bitiş, uzatılmış (evet/hayır), kayıt tarihi.
 - **Arama:** "Seri no, isim veya e-posta ara…".
 - **Süzgeç:** Tüm kayıtlar / Garantisi devam eden / Süresi dolan / Uzatılmış
   garanti. "Bugün" Türkiye günüdür.
@@ -2036,7 +2042,11 @@ Teknik servis modülüyle kayda fatura ve Fatura Kontrol durumu eklenecek
   - Sahibi: ad, e-posta, telefon; "Üye" ya da "Üye değil" (e-posta bir
     üyede kayıtlı mı; yönetici hesapları üye sayılmaz).
   - Adres: adres, posta kodu, şehir.
-  - Satıcı VKN / "Kayıt: <tarih>".
+  - **Dayanak / Kayıt:** kontrol durumu (Onaylı, Kontrol bekliyor, Eski
+    kayıt); doğrudan satışta "Doğrudan satış (fatura gerekmez)", faturalı
+    kayıtta "Fatura <no> · <tarih>"; satıcı VKN; faturalı kayıtta
+    **Faturayı aç** (fatura yeni sekmede açılır); "Kayıt: <tarih>"; garanti
+    kayıt gününden başlamıyorsa "Başlangıç: <tarih>".
   - **Garanti Bitişi:** Tarih kutusu; değişince hemen kaydedilir. Altında
     "Geçerli" ya da "Süresi doldu" (bitiş bugünden önceyse).
   - **Uzatılmış:** "+12 ay" kutusu. İşaretlenince bitiş tarihine 12 ay

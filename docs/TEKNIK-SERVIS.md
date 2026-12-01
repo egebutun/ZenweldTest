@@ -11,11 +11,10 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
 - Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-139.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
-[2. aşamanın](#2-seri-numarası-fatura-ve-garanti) ilk adımı (2.1, seri
-numarası kaydı) bitti. Sahibinin isteğiyle seri numaraları arka plan
-verisi oldu: canlıda panelde ekranı yok, demoda salt okunur liste; alıcının
-türü SAP'tan gelir. Garanti süresi 24 ay oldu (K-139). Sıradaki iş: adım
-2.2 (garanti kaydı).
+[2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı)
+ve 2.2 (garanti kaydı: seri numarasından model, bayiden alınan makinede
+fatura, 30 gün kuralı) bitti; 2.2 sahibinin onayını bekliyor. Garanti
+süresi 24 ay (K-139). Sıradaki iş: adım 2.3 (Fatura Kontrol).
 
 ---
 
@@ -209,13 +208,24 @@ atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
 
 Bu kuralların ayrıntısı (2.1'de yapıldı):
 [IS-KURALLARI.md › 29](IS-KURALLARI.md#29-makine-seri-numaraları).
-- Seri numarası listede yoksa garanti kaydı alınır ama "kontrol bekliyor"
-  kalır.
+
+**Garanti kaydı** (2.2'de yapıldı; ayrıntı:
+[IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti))
+
+- Formda ilk alan seri numarasıdır; satış kayıtlarında varsa model oradan
+  gelir, sorulmaz.
+- Zenweld'in doğrudan sattığı makine (alıcısı son kullanıcı): fatura
+  istenmez, satış tarihi SAP'tan; kayıt **Onaylı**.
+- Bayiden alınan ya da listede olmayan makine: fatura no, fatura tarihi,
+  satıcı VKN ve fatura dosyası (fotoğraf ya da PDF) zorunlu; kayıt
+  **Kontrol bekliyor** (karar 2.3'te Fatura Kontrol'de). Listede olmayan
+  seri numarasında model elle seçilir.
+- 2.2'den önce yapılmış kayıtlar **Eski kayıt** yazar ve geçerli kalır.
 
 **Garanti başlangıcı**
 
 - Kayıt, fatura tarihinden sonraki **30 gün içinde** yapılırsa garanti
-  kayıt gününden başlar (bugünkü kural); +12 ay uzatma istenebilir.
+  kayıt gününden başlar; +12 ay uzatma istenebilir.
 - Kayıt **daha geç** yapılırsa garanti fatura tarihinden sayılır; uzatma
   verilmez.
 - Garanti süresi 24 ay; uzatma +12 ay (K-139).
@@ -288,7 +298,11 @@ Sonraki aşamalarda eklenecekler:
 - `/giris`: teknik servis girişine bağlantı (var: "Yetkili servis misiniz?
   Teknik Servis Girişi").
 - Servis talebi formu: seri numarası, gerekirse fatura.
-- Garanti kaydı: fatura, seri numarasından model.
+- Garanti kaydı: seri numarasından model, bayiden alınan makinede fatura,
+  30 gün kuralı (var:
+  [WEBSITE-KULLANIM.md › 17](WEBSITE-KULLANIM.md#17-garanti)).
+- Hesabım › Garantilerim: **Faturayı aç**, geç kayıtta garanti başlangıcı
+  (var). Kontrol durumu 2.3'te eklenecek.
 - Hesabım › Servis Taleplerim: yeni durumlar, servis bilgisi, ücret onayı.
 - Hesabım › Siparişlerim: makinenin seri numarası, tek tıkla garanti
   kaydı.
@@ -306,6 +320,9 @@ Sonraki aşamalarda eklenecekler:
   (sahibinin kararı, K-132;
   [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#seri-numaraları-yonetimseri-numaralari-yalnızca-demo-modu)).
   Bayiler ekranına VKN alanı eklendi.
+- Garantiler (Talepler grubunda; var): kontrol durumu (Onaylı, Kontrol
+  bekliyor, Eski kayıt), dayanak, fatura no ve tarihi, **Faturayı aç**
+  ([ADMIN-KULLANIM.md › 17](ADMIN-KULLANIM.md#17-garantiler)).
 - Fatura Kontrol.
 - Yedek Parçalar ve Şemalar.
 - Fiyat Listeleri (işçilik, kurulum, yol ücreti).
@@ -387,11 +404,29 @@ değişir):
 
 **2.2 Garanti kaydı**
 
-- [ ] Seri numarasından model; listede olmayan seri numarası "kontrol
-      bekliyor".
-- [ ] Fatura (dosya, tarih, numara); Zenweld'in doğrudan sattığı makinede
-      fatura istenmez.
-- [ ] Yeni garanti başlangıcı kuralı (30 gün).
+- [x] Seri numarasından model; listede olmayan seri numarasında model
+      elle seçilir, kayıt "kontrol bekliyor".
+- [x] Fatura (dosya, tarih, numara, satıcı VKN); Zenweld'in doğrudan
+      sattığı makinede fatura istenmez, kayıt onaylı.
+- [x] Yeni garanti başlangıcı kuralı (30 gün; geç kayıtta uzatma yok).
+- [x] Faturayı görenler: yönetici (Panel › Garantiler), müşteri (Hesabım ›
+      Garantilerim), merkez ve yetkili servisler (veritabanı modunda
+      yetkili uç; servis panelindeki ekranı 2.3 ve 3. aşamada).
+- [x] 2.2'den önceki kayıtlar "Eski kayıt", geçerli kalır.
+
+Bu adımda sahibine sorulmadan seçilenler (sahibine bildirildi; istenirse
+değişir):
+
+- Fatura dosyası: JPG, PNG, WebP ya da PDF; en fazla 10 MB (demo modunda
+  2 MB, tarayıcıda saklandığı için). Fotoğraf yüklenmeden küçültülür.
+- Fatura tarihi bugünden sonra olamaz; fatura numarası en çok 40
+  karakter.
+- Aynı fatura numarasının başka kayıtta kullanılması kayıtta
+  engellenmez; 2.3'te Fatura Kontrol'de uyarı olarak çıkar.
+- Zenweld'e giden "Yeni garanti kaydı" e-postasına fatura eklenmez;
+  panelden açılır.
+- Garanti kaydı silinince fatura dosyası depoda kalır (silinen belgeler
+  gibi; temizlik sonraya).
 
 **2.3 Fatura Kontrol**
 
@@ -482,9 +517,10 @@ değişir):
       veridekiler temsilidir).
 - [x] Garanti süresi: 24 ay + online kayıtta 12 ay uzatma (sahibinin
       kararı, K-139; ürün verisi, SSS ve örnekler değişti).
-- [ ] 2.2'den önce: seri numarası kaydında alıcının adı, VKN'si ve bayi
+- [ ] 2.3'ten önce: seri numarası kaydında alıcının adı, VKN'si ve bayi
       bağlantısı tutulsun mu? Kesin gereken yalnızca alıcının türüdür
-      (bayi / son kullanıcı: fatura istenip istenmeyeceğini belirler). Ad,
+      (bayi / son kullanıcı: fatura istenip istenmeyeceğini belirler; 2.2
+      yalnızca bunu kullanır). Ad,
       VKN ve bayi yalnızca Fatura Kontrol'deki "faturayı kesen firma,
       makinenin satıldığı bayi mi?" uyarısı içindir. Sahibi sordu; cevabı
       bekleniyor.
@@ -522,14 +558,21 @@ değişir):
   bağlıdır.
 - **SAP:** Bağlı değil; seri numaraları SAP görünümü hazır olana kadar
   okuma işinin okuduğu deneme dosyasından gelir.
-  - Seri numaraları bugün hiçbir ekranda kullanılmıyor; garanti kaydı ve
-    servis talebi 2.2 ve 3. aşamada kullanmaya başlar.
+  - Seri numaralarını bugün garanti kaydı kullanır (model, doğrudan satış);
+    servis talebi 3. aşamada kullanmaya başlar.
   - **Yalnızca bir modda görünen ekran (K-110):** Seri Numaraları listesi
     yalnızca demo modunda (yayındaki site) var, salt okunurdur; canlıda
     (veritabanı modu) yoktur. Zamanlanmış SAP okuması yalnızca veritabanı
     modunda çalışır.
   - SAP okuması başarısız olursa bugün panelde uyarı çıkmaz; sonuç
     `sap_sync_runs`'ta kalır ([8](#8-açık-konular)'de öneri).
+- **Garanti faturası:** Demo modunda fatura kaydın içinde, tarayıcıda
+  durur (en fazla 2 MB); yalnızca o tarayıcıda açılır. Veritabanı modunda
+  sunucunun dosya deposuna yazılır; depo (`DOSYA_KLASORU`) ayarlı değilse
+  faturalı garanti kaydı alınmaz.
+  - **Yalnızca bir modda (K-110):** Teknik servis hesaplarının faturayı
+    açabilmesi yalnızca veritabanı modunda vardır; servis panelinde
+    faturayı gösteren ekran henüz yok (2.3 ve 3. aşama).
 - **Alt satıcı zinciri:** Bayiden alt satıcıya geçiş SAP'ta yoktur; son
   halka müşterinin faturasından (satıcı VKN) anlaşılır.
 

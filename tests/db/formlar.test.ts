@@ -184,6 +184,7 @@ describe("Servis talebi", () => {
 });
 
 describe("Garanti", () => {
+  const PDF = "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK";
   const warranty = {
     ownerName: "Ad Soyad",
     email: "A@Ornek.com",
@@ -194,33 +195,41 @@ describe("Garanti", () => {
     categorySlug: "mig",
     productId: "p1",
     serialNumber: " zw-2026-001 ",
+    invoiceNo: "A-100",
+    invoiceDate: "2026-03-01",
     sellerTaxNumber: "1234567890",
+    invoiceFile: { dataUrl: PDF, name: "fatura.pdf" },
     extended: true,
   };
+  // 15.03 00:30 Turkiye = 14.03 21:30 UTC: kayit gunu 15.03.
+  const at = new Date("2026-03-15T00:30:00+03:00");
+  const storage = () => diskStorage(mkdtempSync(join(tmpdir(), "zenweld-fatura-")));
 
-  it("kayıt: seri no büyük harfle, bitiş Türkiye günü + garanti + 12 ay; aynı seri ikinci kez kaydedilmez", async () => {
-    await withCatalog(async (db, _client, catalog) => {
-      // 15.03 00:30 Turkiye = 14.03 21:30 UTC.
-      const at = new Date("2026-03-15T00:30:00+03:00");
-      const saved = await registerWarranty(db, warranty, at, catalog);
-      expect(saved.ok && saved.warranty).toMatchObject({
+  it("faturalı kayıt: dosya depoya fatura/… anahtarıyla yazılır; Kontrol bekliyor; 30 gün içinde uzatma; aynı seri ikinci kez kaydedilmez", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      const files = storage();
+      const saved = await registerWarranty(db, warranty, at, catalog, files);
+      if (!saved.ok) throw new Error(saved.error);
+      expect(saved.warranty).toMatchObject({
         serialNumber: "ZW-2026-001",
         email: "a@ornek.com",
+        proof: "invoice",
+        check: "pending",
+        invoiceNo: "A-100",
+        purchaseDate: "2026-03-01",
+        startsAt: "2026-03-15",
         expiresAt: "2029-03-15",
         extended: true,
+        invoiceFile: { url: `/api/garanti/fatura/${saved.warranty.id}`, name: "fatura.pdf", size: 15 },
       });
-      expect(await registerWarranty(db, { ...warranty, serialNumber: "ZW-2026-001" }, at, catalog)).toEqual({
+      const [row] = (await client.query("SELECT invoice_file_key FROM warranties WHERE id = $1", [saved.warranty.id])).rows;
+      expect(row.invoice_file_key).toMatch(/^fatura\/2026\/03\/[0-9a-f]{16}\.pdf$/);
+      expect(new TextDecoder().decode((await files.get(row.invoice_file_key))!)).toBe("%PDF-1.4\n%%EOF\n");
+      expect(await registerWarranty(db, { ...warranty, serialNumber: "ZW-2026-001" }, at, catalog, files)).toEqual({
         ok: false,
         status: 409,
         error: "Bu seri numarası daha önce kaydedilmiş.",
       });
-      const error = async (input: Record<string, unknown>) => {
-        const result = await registerWarranty(db, { ...warranty, serialNumber: "YENI-1", ...input }, at, catalog);
-        return result.ok ? "kaydedildi" : result.error;
-      };
-      expect(await error({ postalCode: "420" })).toBe("Posta kodu 5 haneli olmalıdır.");
-      expect(await error({ sellerTaxNumber: "123" })).toMatch(/Satıcı VKN/);
-      expect(await error({ address: "" })).toBe("Lütfen zorunlu alanları doldurun.");
 
       // Sorgulama: yalnizca karttaki bilgiler; buyuk/kucuk harf ve bosluk fark etmez.
       expect(await findWarranty(db, "  zw-2026-001")).toEqual({
@@ -233,6 +242,55 @@ describe("Garanti", () => {
       });
       expect(await findWarranty(db, "YOK")).toBeNull();
       expect(await memberWarranties(db, "A@ORNEK.COM")).toHaveLength(1);
+    });
+  });
+
+  it("geç kayıt: fatura tarihinden 30 günden sonra garanti fatura tarihinden başlar, uzatma verilmez", async () => {
+    await withCatalog(async (db, _client, catalog) => {
+      const saved = await registerWarranty(db, { ...warranty, serialNumber: "GEC-1", invoiceDate: "2026-01-01" }, at, catalog, storage());
+      expect(saved.ok && saved.warranty).toMatchObject({ startsAt: "2026-01-01", expiresAt: "2028-01-01", extended: false });
+    });
+  });
+
+  it("Zenweld'in doğrudan sattığı makine: fatura istenmez, model satış kaydından; kayıt onaylı", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      await client.query("INSERT INTO machine_serials (id, serial_number, sap_item_code, product_id, sold_at, buyer_kind) VALUES ('ms1', 'DOGRUDAN-1', 'ZW-P1', 'p1', '2026-03-10', 'customer')");
+      const input = { ...warranty, serialNumber: "dogrudan-1", categorySlug: "", productId: "", invoiceNo: "", invoiceDate: "", sellerTaxNumber: "", invoiceFile: undefined };
+      // Depo olmasa da alinir: fatura yoktur.
+      const saved = await registerWarranty(db, input, at, catalog, null);
+      expect(saved.ok && saved.warranty).toMatchObject({
+        productId: "p1",
+        categorySlug: "mig",
+        proof: "sap",
+        check: "approved",
+        sellerTaxNumber: "",
+        purchaseDate: "2026-03-10",
+        startsAt: "2026-03-15",
+        expiresAt: "2029-03-15",
+        invoiceFile: undefined,
+      });
+    });
+  });
+
+  it("eksik ya da yanlış bilgi; bayiye satılan makinede fatura zorunlu; depo yoksa faturalı kayıt alınmaz", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      await client.query("INSERT INTO machine_serials (id, serial_number, sap_item_code, product_id, buyer_kind) VALUES ('ms2', 'BAYI-1', 'ZW-P1', 'p1', 'dealer')");
+      const files = storage();
+      const error = async (input: Record<string, unknown>, store: typeof files | null = files) => {
+        const result = await registerWarranty(db, { ...warranty, serialNumber: "YENI-1", ...input }, at, catalog, store);
+        return result.ok ? "kaydedildi" : `${result.status} ${result.error}`;
+      };
+      expect(await error({ postalCode: "420" })).toBe("400 Posta kodu 5 haneli olmalıdır.");
+      expect(await error({ sellerTaxNumber: "123" })).toMatch(/^400 Satıcı VKN/);
+      expect(await error({ address: "" })).toBe("400 Lütfen zorunlu alanları doldurun.");
+      expect(await error({ invoiceNo: "" })).toBe("400 Fatura numarasını yazın.");
+      expect(await error({ invoiceDate: "2026-03-16" })).toBe("400 Fatura tarihi bugünden sonra olamaz.");
+      expect(await error({ serialNumber: "bayi-1", invoiceFile: undefined })).toBe("400 Faturanızın fotoğrafını ya da PDF'ini ekleyin.");
+      expect(await error({ invoiceFile: { dataUrl: "data:text/plain;base64,bWVyaGFiYQ==", name: "x.txt" } })).toBe(
+        "400 Fatura fotoğraf (JPG, PNG, WebP) ya da PDF olmalı.",
+      );
+      expect(await error({}, null)).toBe("503 Fatura şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin.");
+      expect((await client.query("SELECT count(*)::int AS n FROM warranties")).rows[0].n).toBe(0);
     });
   });
 });

@@ -56,7 +56,14 @@ export function warrantyNotice(warranty: WarrantyRecord, productName: string) {
     city: warranty.city,
     postalCode: warranty.postalCode,
     address: warranty.address,
-    sellerTaxNumber: warranty.sellerTaxNumber,
+    sellerTaxNumber: warranty.sellerTaxNumber || "—",
+    // Dayanak ve kontrol durumu (KARARLAR K-133): dogrudan satista fatura yoktur.
+    proof:
+      warranty.proof === "sap"
+        ? "Zenweld'in doğrudan satışı (fatura gerekmez; onaylı)"
+        : "Müşterinin faturası (Fatura Kontrol bekliyor; dosya panelde)",
+    invoice: warranty.invoiceNo ? `No ${warranty.invoiceNo}, tarih ${warranty.purchaseDate ?? "—"}` : "—",
+    terms: `${warranty.startsAt ?? warranty.registeredAt.slice(0, 10)} – ${warranty.expiresAt}`,
     extended: warranty.extended ? "Evet" : "Hayır",
   };
 }

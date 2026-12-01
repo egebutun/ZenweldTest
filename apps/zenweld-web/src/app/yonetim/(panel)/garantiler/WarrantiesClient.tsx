@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
-import type { WarrantyRecord } from "@zenweld/data";
+import { FileText, Trash2 } from "lucide-react";
+import { WARRANTY_CHECK_LABELS, warrantyCheckOf, type WarrantyCheckState, type WarrantyRecord } from "@zenweld/data";
 import type { WarrantyListPage } from "@zenweld/db";
 import { listUsers, useDatabase } from "@zenweld/store";
 import { Alert, Badge, Button, Select } from "@zenweld/ui";
@@ -13,6 +13,9 @@ import { warrantyCsvRows } from "@/lib/admin-csv";
 import { matchingWarranties, warrantyListFilter, warrantyListPage } from "@/lib/admin-lists";
 import { useRequestActions, type PanelAnswer } from "@/lib/admin-requests";
 import { istanbulDateKey } from "@/lib/admin-stats";
+import { openStoredFile } from "@/lib/stored-file";
+
+const CHECK_TONE: Record<WarrantyCheckState, "green" | "amber" | "outline"> = { approved: "green", pending: "amber", legacy: "outline" };
 
 /**
  * GARANTI KAYITLARI
@@ -21,6 +24,11 @@ import { istanbulDateKey } from "@/lib/admin-stats";
  * yapilan degisiklikler musterinin "Hesabim > Garantilerim" sayfasina ve
  * sitedeki garanti sorgulamaya aninda yansir; ayni veriyi kullanirlar.
  * Veritabani modunda degisiklik sunucuya yazilir (lib/admin-requests.ts).
+ *
+ * Kontrol durumu (KARARLAR K-133): Zenweld'in dogrudan satisi "Onaylı",
+ * faturali kayit "Kontrol bekliyor" (karar Fatura Kontrol'de, adim 2.3),
+ * faturasiz eski kayit "Eski kayıt". Fatura dosyasi yeni sekmede acilir
+ * (demo: kaydin icinde; veritabani modu: yetki denetleyen uc).
  *
  * Sayfa basina 50 kayit; arama, durum ve sayfa adreste durur. Veritabani
  * modunda sunucu yalnizca bu sayfayi okur (page prop); CSV suzgece uyan
@@ -104,7 +112,7 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
               <th className="px-4 py-3">Ürün / Seri No</th>
               <th className="px-4 py-3">Sahibi</th>
               <th className="px-4 py-3">Adres</th>
-              <th className="px-4 py-3">Satıcı VKN / Kayıt</th>
+              <th className="px-4 py-3">Dayanak / Kayıt</th>
               <th className="px-4 py-3">Garanti Bitişi</th>
               <th className="px-4 py-3">Uzatılmış</th>
               <th className="px-4 py-3" />
@@ -137,11 +145,29 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
                       {w.postalCode} {w.city}
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 text-xs">
-                    <span className="font-mono">{w.sellerTaxNumber}</span>
-                    <div className="text-zw-grey-400">
-                      Kayıt: {formatDate(w.registeredAt)}
-                    </div>
+                  <td className="px-4 py-2.5 text-xs" data-kontrol={warrantyCheckOf(w)}>
+                    <Badge tone={CHECK_TONE[warrantyCheckOf(w)]}>{WARRANTY_CHECK_LABELS[warrantyCheckOf(w)]}</Badge>
+                    {w.proof === "sap" && <div className="mt-1">Doğrudan satış (fatura gerekmez)</div>}
+                    {w.proof === "invoice" && (
+                      <div className="mt-1">
+                        Fatura {w.invoiceNo} · {w.purchaseDate ? formatDate(w.purchaseDate) : "—"}
+                      </div>
+                    )}
+                    {w.sellerTaxNumber && <div className="font-mono text-zw-grey-500">VKN {w.sellerTaxNumber}</div>}
+                    {w.invoiceFile && (
+                      <button
+                        type="button"
+                        onClick={() => openStoredFile(w.invoiceFile!.url)}
+                        className="mt-1 inline-flex items-center gap-1 font-semibold text-zw-red-600 hover:underline"
+                      >
+                        <FileText size={13} />
+                        Faturayı aç
+                      </button>
+                    )}
+                    <div className="text-zw-grey-400">Kayıt: {formatDate(w.registeredAt)}</div>
+                    {w.startsAt && w.startsAt !== w.registeredAt.slice(0, 10) && (
+                      <div className="text-zw-grey-400">Başlangıç: {formatDate(w.startsAt)}</div>
+                    )}
                   </td>
                   <td className="px-4 py-2.5">
                     <input

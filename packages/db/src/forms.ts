@@ -1,14 +1,20 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import {
-  DEFAULT_WARRANTY_MONTHS,
+  checkInvoiceFile,
   checkReviewMedia,
+  INVOICE_FILE,
+  INVOICE_FILE_ERRORS,
+  invoiceFileKey,
+  planWarranty,
+  warrantyBasis,
+  type MachineSerial,
+  type WarrantyBasis,
+  type WarrantyForm,
   dealerApplicationFields,
   findVariant,
   FORM_CODE_DIGITS,
   isQuotable,
-  isValidPostalCode,
-  isValidSellerTaxNumber,
   normalizeSerial,
   parseDataUrl,
   PAYMENT_PREFERENCES,
@@ -28,7 +34,6 @@ import {
   serviceCodePrefix,
   type MemberServiceRequest,
   type MemberSupportMessage,
-  warrantyExpiryDate,
   type ProductReview,
   type ReviewMedia,
   type Quote,
@@ -64,7 +69,7 @@ export type FormCatalog = Pick<ZenweldDatabase, "products" | "categories" | "opt
 
 export interface FormFailure {
   ok: false;
-  status: 400 | 404 | 409;
+  status: 400 | 404 | 409 | 503;
   error: string;
 }
 
@@ -227,56 +232,140 @@ export async function memberServiceRequests(db: OrderDb, userId: string): Promis
 /* ------------------------------- Garanti ------------------------------- */
 
 /**
- * Garanti kaydi. Seri numarasi buyuk harfle saklanir ve ikinci kez
- * kaydedilemez; e-posta kucuk harfle (Garantilerim uyenin e-postasiyla
- * eslesir). Bitis tarihi kayit gunu + urunun garanti suresi (+12 ay).
+ * Garanti kaydi (KARARLAR K-133, K-139; kurallar packages/data ›
+ * warranty.ts, tarayicida da ayni). Seri numarasi satis kayitlarinda
+ * (machine_serials) aranir: Zenweld'in dogrudan satisinda fatura istenmez,
+ * kayit onaylidir; digerinde fatura (dosya, tarih, numara, satici VKN)
+ * zorunludur, kayit "Kontrol bekliyor" olur. Fatura dosyasi tarayicidan
+ * data: adresi olarak gelir, depoya "fatura/…" anahtariyla yazilir ve
+ * herkese acik adresle sunulmaz. Depo yoksa faturali kayit alinmaz (503).
+ * Ayni seri numarasi ikinci kez kaydedilmez (409).
  */
 export async function registerWarranty(
   db: OrderDb,
   input: Record<string, unknown>,
   at: Date,
   catalog: FormCatalog,
+  storage: FileStorage | null,
 ): Promise<{ ok: true; warranty: WarrantyRecord; productName: string } | FormFailure> {
-  const fields = {
+  const form: WarrantyForm = {
     ownerName: text(input.ownerName),
     email: text(input.email).toLowerCase(),
     phone: text(input.phone, 40),
     city: text(input.city, 80),
     postalCode: text(input.postalCode, 5),
     address: text(input.address, 500),
+    serialNumber: text(input.serialNumber, 60),
+    categorySlug: text(input.categorySlug),
+    productId: text(input.productId),
+    extended: input.extended === true,
+    invoiceNo: text(input.invoiceNo, 40),
+    invoiceDate: text(input.invoiceDate, 10),
     sellerTaxNumber: text(input.sellerTaxNumber, 11),
+    hasInvoiceFile: Boolean(record(input.invoiceFile).dataUrl),
   };
-  const serialNumber = normalizeSerial(text(input.serialNumber, 60));
-  const categorySlug = text(input.categorySlug);
-  const category = catalog.categories.find((c) => c.slug === categorySlug);
-  const product = catalog.products.find((p) => p.id === input.productId && p.active && p.categorySlug === categorySlug);
-  if (!category || !product || !serialNumber || Object.values(fields).some((v) => !v)) return fail(400, tr.warranty.required);
-  if (!isEmail(fields.email)) return fail(400, tr.quote.invalidEmail);
-  if (!isValidPostalCode(fields.postalCode)) return fail(400, tr.warranty.invalidPostalCode);
-  if (!isValidSellerTaxNumber(fields.sellerTaxNumber)) return fail(400, tr.warranty.invalidSellerTaxNumber);
-  const extended = input.extended === true;
+  if (form.email && !isEmail(form.email)) return fail(400, tr.quote.invalidEmail);
+  const serialNumber = normalizeSerial(form.serialNumber);
+  const [serial] = serialNumber
+    ? await db
+        .select({ buyerKind: s.machineSerials.buyerKind, productId: s.machineSerials.productId, soldAt: s.machineSerials.soldAt })
+        .from(s.machineSerials)
+        .where(sql`upper(${s.machineSerials.serialNumber}) = ${serialNumber}`)
+    : [];
+  const plan = planWarranty(form, {
+    serial: serial && { buyerKind: serial.buyerKind as MachineSerial["buyerKind"], productId: serial.productId ?? undefined, soldAt: serial.soldAt ?? undefined },
+    products: catalog.products,
+    registeredAt: at,
+  });
+  if (!plan.ok) return fail(400, tr.warranty[plan.problem]);
+  const [taken] = await db.select({ id: s.warranties.id }).from(s.warranties).where(sql`upper(${s.warranties.serialNumber}) = ${serialNumber}`);
+  if (taken) return fail(409, tr.warranty.duplicateSerial);
 
+  // Fatura (dogrudan satista gelse de alinmaz): tur ve boyut dosyanin iceriginden denetlenir.
+  let file: { key: string; name: string; size: number } | null = null;
+  if (plan.record.proof === "invoice") {
+    const sent = record(input.invoiceFile);
+    const data = typeof sent.dataUrl === "string" ? parseDataUrl(sent.dataUrl) : null;
+    if (!data) return fail(400, tr.warranty.invoiceFileRequired);
+    if (data.base64.length > Math.ceil((INVOICE_FILE.maxBytes * 4) / 3) + 4) return fail(400, INVOICE_FILE_ERRORS.size);
+    const bytes = Buffer.from(data.base64, "base64");
+    const checked = checkInvoiceFile(bytes);
+    if (!checked.ok) return fail(400, checked.error);
+    if (!storage) {
+      console.warn("Dosya deposu tanımlı değil (DOSYA_KLASORU): faturalı garanti kaydı alınamadı.");
+      return fail(503, tr.warranty.invoiceUploadFailed);
+    }
+    file = { key: invoiceFileKey(at, randomBytes(8).toString("hex"), checked.ext), name: text(sent.name, 120) || `fatura.${checked.ext}`, size: bytes.length };
+    await storage.put(file.key, bytes);
+  }
+
+  const { record: w } = plan;
+  const product = catalog.products.find((p) => p.id === w.productId)!;
+  const category = catalog.categories.find((c) => c.slug === w.categorySlug);
   const id = newId("w");
   // Ayni seri numarasi ayni anda iki kez gelirse veritabanindaki tekillik kurali ikincisini reddeder.
   const inserted = await db
     .insert(s.warranties)
     .values({
       id,
-      serialNumber,
-      categoryId: category.id,
+      serialNumber: w.serialNumber,
+      categoryId: category?.id ?? null,
       productId: product.id,
       productName: product.name,
-      ...fields,
+      ownerName: w.ownerName,
+      email: w.email,
+      phone: w.phone,
+      city: w.city,
+      postalCode: w.postalCode,
+      address: w.address,
+      sellerTaxNumber: w.sellerTaxNumber,
       registeredAt: at,
-      expiresAt: warrantyExpiryDate(at, product.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS, extended),
-      extended,
+      expiresAt: w.expiresAt,
+      extended: w.extended,
+      proof: w.proof,
+      checkStatus: w.check,
+      purchaseDate: w.purchaseDate ?? null,
+      startsAt: w.startsAt,
+      invoiceNo: w.invoiceNo ?? null,
+      invoiceFileKey: file?.key ?? null,
+      invoiceFileName: file?.name ?? null,
+      invoiceFileSize: file?.size ?? null,
       updatedAt: at,
     })
     .onConflictDoNothing()
     .returning({ id: s.warranties.id });
-  if (inserted.length === 0) return fail(409, tr.warranty.duplicateSerial);
+  if (inserted.length === 0) {
+    if (file && storage) await storage.remove(file.key);
+    return fail(409, tr.warranty.duplicateSerial);
+  }
   const [warranty] = await readWarranties(db, eq(s.warranties.id, id));
   return { ok: true, warranty, productName: product.name };
+}
+
+/**
+ * Garanti formunda seri numarasinin satis kaydi (herkes sorabilir): bulunduysa
+ * dogrudan satis mi, urun ve dogrudan satista satis tarihi. Alicinin adi ve
+ * VKN'si gonderilmez.
+ */
+export async function warrantySerialBasis(db: OrderDb, serial: unknown): Promise<WarrantyBasis | null> {
+  const target = normalizeSerial(text(serial, 60));
+  if (!target) return null;
+  const [row] = await db
+    .select({ buyerKind: s.machineSerials.buyerKind, productId: s.machineSerials.productId, soldAt: s.machineSerials.soldAt })
+    .from(s.machineSerials)
+    .where(sql`upper(${s.machineSerials.serialNumber}) = ${target}`);
+  if (!row) return null;
+  return warrantyBasis({ buyerKind: row.buyerKind as MachineSerial["buyerKind"], productId: row.productId ?? undefined, soldAt: row.soldAt ?? undefined });
+}
+
+/** Garanti kaydinin fatura dosyasi (yetki denetimi icin kaydin e-postasiyla); dosyasi yoksa null. */
+export async function warrantyInvoiceFile(db: OrderDb, warrantyId: string): Promise<{ key: string; name: string; email: string } | null> {
+  const [row] = await db
+    .select({ key: s.warranties.invoiceFileKey, name: s.warranties.invoiceFileName, email: s.warranties.email })
+    .from(s.warranties)
+    .where(eq(s.warranties.id, warrantyId));
+  if (!row?.key) return null;
+  return { key: row.key, name: row.name ?? "fatura", email: row.email.toLowerCase() };
 }
 
 /** Garanti sorgulamada gosterilen bilgi (seri numarasini bilen herkes gorur). */

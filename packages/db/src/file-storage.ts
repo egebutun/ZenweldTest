@@ -6,7 +6,7 @@ import { randomBytes } from "node:crypto";
 import { dirname, resolve, sep } from "node:path";
 // Dogrudan kendi dosyasindan: db:yukle (tsx) @zenweld/data'yi CommonJS yukler ve
 // paketin yeniden disa aktardigi adlar (export *) orada gorunmez.
-import { isUploadKey } from "@zenweld/data/src/file-rules";
+import { isInvoiceKey, isUploadKey } from "@zenweld/data/src/file-rules";
 
 /**
  * DOSYA DEPOSU — DEGISTIRILEBILIR PARCA (KARARLAR K-108; docs/SUNUCU.md
@@ -63,7 +63,8 @@ const missing = (error: unknown) => (error as NodeJS.ErrnoException).code === "E
 export function diskStorage(root: string): FileStorage {
   const base = resolve(root);
   const path = (key: string) => {
-    if (!isUploadKey(key)) throw new Error(`Geçersiz dosya anahtarı: ${key}`);
+    // Faturalar da bu depodadir ama herkese acik /dosya adresinden sunulmaz (isInvoiceKey).
+    if (!isUploadKey(key) && !isInvoiceKey(key)) throw new Error(`Geçersiz dosya anahtarı: ${key}`);
     const full = resolve(base, key);
     if (!full.startsWith(base + sep)) throw new Error(`Geçersiz dosya anahtarı: ${key}`);
     return full;

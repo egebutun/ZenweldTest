@@ -95,7 +95,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `CRON_SECRET` | Yönetici (gizli) | Zamanlanmış işlerin anahtarı. Tanımlıysa SAP stok okuma (`/api/sap/stok`), SAP sipariş aktarımı (`/api/sap/siparis`), SAP seri numarası okuma (`/api/sap/seri`) ve posta kutusu okuma (`/api/posta/oku`) uçları açılır; zamanlayıcı, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku` bu anahtarla çağırır. Boşsa uçlar kapalıdır |
 | `ODEME_SAGLAYICI` | Yönetici | Kartla ödemenin sağlayıcısı (K-108). Boşsa `temsili` (para çekilmez, sipariş ödenmiş sayılır; K-97). Ödeme kuruluşu bağlanınca onun adı yazılır (ör. `iyzico`); bilinmeyen ad yazılırsa sipariş alınmaz ve sunucu hata verir. Kuruluşun anahtarları ayrı değişkenlerde, yalnızca sunucuda durur |
 | `FFMPEG_PATH`, `FFPROBE_PATH` | BT (isteğe bağlı) | Kendi videolarımızı hazırlayan aracın yolu (K-125); tanımlı değilse `ffmpeg` ve `ffprobe` komutları. Sunucuda ffmpeg yoksa panelde kendi videomuz yüklenemez |
-| `DOSYA_KLASORU` | Yönetici | Panelde yüklenen görsel, belge ve videoların yazıldığı klasör (dosya deposu, K-108). Göreli yol sitenin klasörüne (`apps/zenweld-web`) göredir; sunucunun yedeğine eklenmeli. Boşsa veritabanı modunda panelde dosya yüklenmez, adres girilir |
+| `DOSYA_KLASORU` | Yönetici | Panelde yüklenen görsel, belge ve videoların, yorum fotoğraflarının ve garanti faturalarının yazıldığı klasör (dosya deposu, K-108). Göreli yol sitenin klasörüne (`apps/zenweld-web`) göredir; sunucunun yedeğine eklenmeli. Boşsa veritabanı modunda panelde dosya yüklenmez, adres girilir; faturalı garanti kaydı alınmaz |
 | `SAP_STOK_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar depo stoğunun okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-stok.csv`). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz |
 | `SAP_SIPARIS_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar SAP'a aktarılan siparişlerin yazılacağı deneme dosyası (her satıra bir sipariş, JSON; K-108). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa aktarım işi çalışmaz, siparişler sırada bekler |
 | `SAP_SERI_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar satılmış makinelerin seri numaralarının okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-seri.csv`; K-132). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz |
@@ -302,6 +302,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0023_seri-numaralari.sql` | Teknik servis modülü, adım 2.1 (K-132): `machine_serials` (satılmış makinelerin seri numaraları), `dealers.tax_number` (bayinin VKN'si); `sap_sync_runs.kind` `serials` değerini de kabul eder |
 | `0024_seri-alici-turu.sql` | Alıcının türü SAP kaydından gelir (K-132): `machine_serials.buyer_kind` yalnızca `dealer` ya da `customer` ("belirsiz" kalktı, varsayılanı yok); `buyer_kind_manual` kaldırıldı. Türü belirsiz kalmış kayıt `dealer` olur; SAP kaydıysa bir sonraki okuma SAP'taki türü yazar |
 | `0025_seri-kaynak-kaldirildi.sql` | Seri numaraları yalnızca SAP'tan gelir, panelden eklenmez (K-132): `machine_serials.source` kaldırıldı |
+| `0026_garanti-fatura.sql` | Teknik servis modülü, adım 2.2 (K-133): `warranties`'e garantinin dayanağı (`proof`), kontrol durumu (`check_status`), alım tarihi, garanti başlangıcı, fatura numarası ve fatura dosyası kolonları. Eski kayıtlarda boş kalır ("Eski kayıt") |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -823,9 +824,24 @@ KARARLAR K-81; `src/forms.ts`.
     listeden (listedeki yazımıyla saklanır). Kayıttan sonra Zenweld'e
     bildirim ve müşteriye "Servis talebiniz alındı" e-postası gider
     (servis bilgisi yok; K-117).
-  - `POST /api/formlar/garanti`: `warranties` (`registerWarranty`); aynı
-    seri numarası (büyük harfe çevrilerek) ikinci kez yazılmaz; bitiş
-    Türkiye gününe göre.
+  - `POST /api/formlar/garanti`: `warranties` (`registerWarranty`). Kurallar
+    tarayıcıdakiyle aynı ortak kuraldan (`packages/data` › `planWarranty`;
+    [IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti)): seri numarası
+    `machine_serials`'ta aranır; Zenweld'in doğrudan satışında model ve
+    satış tarihi oradan gelir, fatura istenmez (`proof` `sap`, `approved`);
+    diğerlerinde fatura numarası, tarihi, satıcı VKN ve fatura dosyası
+    zorunludur (`invoice`, `pending`). Fatura tarayıcıdan `data:` adresi
+    olarak gelir; sunucu türünü (içerikten: JPG, PNG, WebP, PDF) ve
+    boyutunu (en fazla 10 MB) denetler, dosya deposuna yazar
+    (`fatura/<yıl>/<ay>/<16 hane>.<tür>`). Depo ayarlı değilse faturalı
+    kayıt alınmaz (503). Aynı seri numarası (büyük harfe çevrilerek) ikinci
+    kez yazılmaz (409; yazılan fatura silinir). Başlangıç ve bitiş Türkiye
+    gününe göre. Yanıt `{ ok, serialNumber, startsAt, expiresAt, check }`.
+  - `GET /api/formlar/seri?no=…`: garanti formunun seri numarası araması
+    (`warrantySerialBasis`). Yalnızca `{ serial: null }` ya da
+    `{ serial: { direct, saleDate, productId, categorySlug, productName } }`
+    döner; alıcının adı ve VKN'si dönmez. Ürün sitede yayında değilse
+    model dönmez.
   - `POST /api/formlar/yorum`: `reviews` (`createReview`); onaysız.
     Fotoğraf ve videolar tarayıcıdan `data:` adresi olarak gelir; sunucu
     türünü (içerikten), boyutunu ve toplamını denetler, dosya deposuna
@@ -854,11 +870,14 @@ KARARLAR K-81; `src/forms.ts`.
 - Panelin Teklifler, Servis Talepleri, Garantiler, Yorumlar, Bayilik
   Başvuruları ve Mesajlar ekranları: [Panel › Talepler](#talepler).
 - Test: `tests/db/formlar.test.ts` (teklif kuralları ve katalogdan alınan
-  ürün bilgisi, servis talebi, garanti kaydı, tekrar eden seri no, Türkiye
-  gününe göre bitiş, sorgulama, yorum, e-postaya giden formların kaydı,
-  e-posta kaydı ve türleri); `tests/e2e-db/formlar.spec.ts` (tarayıcıda:
-  ziyaretçi ve üye teklifi, Tekliflerim, servis, garanti, sorgulama,
-  Garantilerim, yorum, iletişim, bot tuzağı).
+  ürün bilgisi, servis talebi, garanti kaydı: fatura ve dosya deposu, geç
+  kayıt, doğrudan satış, hatalar, depo yokken 503; tekrar eden seri no,
+  Türkiye gününe göre bitiş, sorgulama, yorum, e-postaya giden formların
+  kaydı, e-posta kaydı ve türleri); `tests/e2e-db/formlar.spec.ts`
+  (tarayıcıda: ziyaretçi ve üye teklifi, Tekliflerim, servis, garanti,
+  sorgulama, Garantilerim, yorum, iletişim, bot tuzağı);
+  `tests/e2e-db/garanti-kaydi.spec.ts` (bayiden alınan makine faturayla,
+  faturayı kimin açabildiği, doğrudan satış, seri numarası araması).
 
 ### E-posta (Resend)
 
@@ -963,8 +982,9 @@ girilir ([2](#2-ortam-değişkenleri)).
     kayıttan gider (veritabanı modunda böyle; demo modunda
     tarayıcı kaydı kendisi oluşturup e-posta ucuna haber veriyor). Sipariş
     e-postası ödeme kuruluşunun onayından sonra gitmeli.
-  - Sepet kuponunu deneyen uç (`/api/siparis/kupon`) ve garanti sorgulama
-    (`/api/formlar/garanti`) da istek sınırına alınmalı (kod ve seri numarası
+  - Sepet kuponunu deneyen uç (`/api/siparis/kupon`), garanti sorgulama
+    (`/api/formlar/garanti`) ve seri numarası araması (`/api/formlar/seri`)
+    da istek sınırına alınmalı (kod ve seri numarası
     denemesini zorlaştırmak için). Formlar veritabanına yazıldığı için
     istek sınırı ve bot koruması canlıdan önce şarttır; o zamana kadar
     yalnızca görünmez bot tuzağı vardır (KARARLAR K-98).
@@ -1967,8 +1987,16 @@ boyut, adres): [IS-KURALLARI.md › 23](IS-KURALLARI.md#23-yüklenen-dosyalar).
   akışla, türüyle gönderilir; bir yıl önbellekte tutulabilir
   (`immutable`). Parça parça istek (Range) 206 ile yalnızca o bölümü
   gönderir (iPhone ve Safari videoyu böyle oynatır); dosyanın dışını
-  isteyen aralık 416. Geçersiz anahtar, ayarsız depo, olmayan dosya ve
-  videonun orijinali 404.
+  isteyen aralık 416. Geçersiz anahtar, ayarsız depo, olmayan dosya,
+  videonun orijinali ve garanti faturaları (`fatura/…`) 404.
+- **Garanti faturası** (K-133): `fatura/<yıl>/<ay>/<16 hane>.<tür>`
+  anahtarıyla depoya yazılır; herkese açık adresi yoktur. Yalnızca
+  `GET /api/garanti/fatura/<garanti id>`
+  (`apps/zenweld-web/src/app/api/garanti/fatura/[id]/route.ts`) gönderir:
+  panel oturumu (yönetici), teknik servis oturumu (merkez ve bütün yetkili
+  servisler) ya da e-postası kayıttakiyle aynı üye. Başkasına, demo
+  modunda ve faturasız kayıtta 404. Önbellekte tutulmaz
+  (`private, no-store`); tarayıcıda açılır (`inline`).
 - **Panel:** Panel kabuğu depo ayarlıysa yüklemeyi açar
   (`components/admin/PanelFeatures.tsx`); görsel tarayıcıda küçültülüp
   yüklenir (`lib/admin-files.ts`).
