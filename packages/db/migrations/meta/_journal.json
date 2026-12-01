@@ -232,6 +232,13 @@
       "when": 1796130573416,
       "tag": "0032_sema-yukleme",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796136508847,
+      "tag": "0033_is-kaydi",
+      "breakpoints": true
     }
   ]
 }

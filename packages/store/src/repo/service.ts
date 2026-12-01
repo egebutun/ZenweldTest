@@ -6,23 +6,32 @@ import {
   applyAdminServiceAction,
   applyServiceAction,
   autoAssign,
+  chargeLine,
+  chargeLineError,
   isPartChangeReason,
   matchesStatusQuery,
   memberServiceRequest,
   partLine,
   partLineError,
+  removeChargeError,
   removeLineError,
   pointFields,
   serviceActionError,
+  serialWarranty,
   servicePoints,
+  turkeyDateKey,
   turkeyYear,
+  workDraftError,
+  workRecord,
   type AdminServiceAction,
+  type ChargeInput,
   type MemberServiceRequest,
   type PartInput,
   type ServiceAction,
   type ServiceActor,
   type ServicePoint,
   type ServiceRequest,
+  type WorkInput,
   type ZenweldDatabase,
 } from "@zenweld/data";
 import { getSnapshot, mutate, uid } from "../database";
@@ -116,6 +125,41 @@ export function removeServicePartLine(id: string, lineId: string, by: ServiceAct
   if (problem) return problem;
   const parts = (current.parts ?? []).filter((l) => l.id !== lineId);
   const next = { ...current, parts: parts.length ? parts : undefined, updatedAt: nowIso() };
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/**
+ * Is kaydi (5.1; K-153): teknisyen, tespit, iscilik suresi, garanti karari.
+ * technicians: servis noktasinin aktif teknisyenleri (oturumdan).
+ */
+export function saveServiceWorkRecord(id: string, input: WorkInput, by: ServiceActor, technicians: readonly string[], db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const { state } = serialWarranty(current.serialNumber, db.warranties, turkeyDateKey(new Date()));
+  const problem = workDraftError(current, input, { point: by.point, technicians, warrantyState: state });
+  if (problem) return problem;
+  const next = { ...current, work: workRecord(input), updatedAt: nowIso() };
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/** Maliyet listesine ucret satiri: iscilik islemi, kurulum ya da yol (fiyat listesinden; K-146). */
+export function addServiceChargeLine(id: string, input: ChargeInput, by: ServiceActor, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const problem = chargeLineError(current, input, { point: by.point, prices: db.servicePrices });
+  if (problem) return problem;
+  const line = chargeLine(current, input, db.servicePrices, by.actor, new Date(), uid("src"));
+  const next = { ...current, charges: [...(current.charges ?? []), line], updatedAt: nowIso() };
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+export function removeServiceChargeLine(id: string, lineId: string, by: ServiceActor, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const problem = removeChargeError(current, lineId, by.point);
+  if (problem) return problem;
+  const charges = (current.charges ?? []).filter((l) => l.id !== lineId);
+  const next = { ...current, charges: charges.length ? charges : undefined, updatedAt: nowIso() };
   return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
 }
 

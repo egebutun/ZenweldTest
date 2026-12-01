@@ -1420,6 +1420,21 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Veritabanı modunda şema görseli dosya deposuna yazılır (görselin
       adresi `/dosya/gorsel/…`), numaranın yeri `schematic_parts`'a ve her
       değişiklik işlem kaydına yazılır (K-151).
+- [ ] Teknik servis paneli › talep › **İş kaydı** (K-153): garanti kaydı
+      olmayan makinede "Garantili" kapalı, altında "Makinenin garantisi
+      geçerli değil; …" yazar. Teknisyen (noktanın listesi), tespit,
+      süre (1 sa 75 dk kaydedilmez; 1 sa 30 dk kaydedilir), "Garanti
+      dışı" → "İş kaydı kaydedildi."
+- [ ] Maliyet listesinde **İşçilik ekle** (Arıza tespiti, müşteri ₺750 /
+      hakediş ₺600), **Kurulum ücreti ekle** (bir kez), mesafe 35,5 km →
+      **Yol ücreti ekle** "71 km"; özet garanti dışı işte "Müşteriden
+      alınacak" = toplam, "Zenweld'in servise ödeyeceği" ₺0.
+- [ ] Garantisi geçerli makinede kapsam dışı nedenli parça varken
+      "Garantili" seçilemez; kapsamdaki nedenle seçilir ve kaydedilince
+      kapsam dışı nedenle parça eklenmez ("İş garantili seçili; …"). Özet:
+      müşteri ₺0, Zenweld parça bedeli + hakediş.
+- [ ] Panel › Servis Kayıtları'nda iş kaydı, ücretler ve özet salt
+      okunur (Sil ve ekleme yok).
 - [ ] Panel › Teknik Servis › **Fiyat Listeleri**: örnek işlemler (Arıza
       tespiti 750 / 600 ₺ …) görünür; **İşlem ekle** ile aynı ad
       (büyük/küçük harf farkıyla da) kaydedilmez ("Bu adla bir işlem

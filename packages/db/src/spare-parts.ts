@@ -33,14 +33,16 @@ type PartResult = PanelResult<{ request: ServiceRequest }>;
 /** Ayni anda gelen iki yukleme sirayla yapilir (veritabani kilidi). */
 const serialize = (db: AuditDb, name: string) => db.execute(sql`select pg_advisory_xact_lock(hashtext(${name}))`);
 
-async function lockRequest(db: AuditDb, id: string): Promise<ServiceRequest | undefined> {
+/** Talebi kilitler ve okur (maliyet listesi ve is kaydi islemleri). */
+export async function lockServiceRequest(db: AuditDb, id: string): Promise<ServiceRequest | undefined> {
   const [row] = id ? await db.select({ id: s.serviceRequests.id }).from(s.serviceRequests).where(eq(s.serviceRequests.id, id)).for("update") : [];
   if (!row) return undefined;
   const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
   return request;
 }
 
-async function actorOf(db: AuditDb, account: ServiceSessionAccount, point: string): Promise<string> {
+/** "<servis noktasi> · <yetkili kisi>". */
+export async function serviceActorOf(db: AuditDb, account: ServiceSessionAccount, point: string): Promise<string> {
   const me = (await readServicePoints(db)).find((p) => p.id === point) ?? { name: account.serviceName };
   return serviceActor(me, account.contactName);
 }
@@ -48,7 +50,7 @@ async function actorOf(db: AuditDb, account: ServiceSessionAccount, point: strin
 /** {id, partId, quantity, reason, note} */
 export async function addServicePart(db: AuditDb, account: ServiceSessionAccount, input: Record<string, unknown>, at: Date, ip?: string): Promise<PartResult> {
   const point = accountPoint(account);
-  const current = await lockRequest(db, text(input.id, 100));
+  const current = await lockServiceRequest(db, text(input.id, 100));
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const partId = text(input.partId, 100);
   const [part] = partId ? (await readSpareParts(db)).filter((p) => p.id === partId) : [];
@@ -56,7 +58,7 @@ export async function addServicePart(db: AuditDb, account: ServiceSessionAccount
   const note = text(input.note, PART_NOTE_MAX + 50);
   const problem = partLineError(current, part, { quantity, reason: input.reason, note }, point);
   if (problem || !part || !isPartChangeReason(input.reason)) return fail(400, problem ?? tr.panel.invalidRequest);
-  const actor = await actorOf(db, account, point);
+  const actor = await serviceActorOf(db, account, point);
   const line = partLine(part, { partId, quantity, reason: input.reason, note }, actor, at, newId("srp"));
   await db.insert(s.serviceRequestParts).values({
     id: line.id,
@@ -85,7 +87,7 @@ export async function addServicePart(db: AuditDb, account: ServiceSessionAccount
 /** {id, lineId} */
 export async function removeServicePart(db: AuditDb, account: ServiceSessionAccount, input: Record<string, unknown>, at: Date, ip?: string): Promise<PartResult> {
   const point = accountPoint(account);
-  const current = await lockRequest(db, text(input.id, 100));
+  const current = await lockServiceRequest(db, text(input.id, 100));
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const lineId = text(input.lineId, 100);
   const problem = removeLineError(current, lineId, point);
@@ -93,7 +95,7 @@ export async function removeServicePart(db: AuditDb, account: ServiceSessionAcco
   const line = current.parts!.find((l) => l.id === lineId)!;
   await db.delete(s.serviceRequestParts).where(and(eq(s.serviceRequestParts.id, lineId), eq(s.serviceRequestParts.requestId, current.id)));
   await db.update(s.serviceRequests).set({ updatedAt: at }).where(eq(s.serviceRequests.id, current.id));
-  const actor = await actorOf(db, account, point);
+  const actor = await serviceActorOf(db, account, point);
   await writeAudit(
     db,
     { id: account.id, name: actor, ip },

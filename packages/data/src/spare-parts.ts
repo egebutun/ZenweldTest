@@ -92,6 +92,8 @@ export const SPARE_PART_ERRORS = {
   otherNote: "“Diğer” nedeni için açıklama yazın.",
   noteLength: `Açıklama en fazla ${PART_NOTE_MAX} karakter olabilir.`,
   lineNotFound: "Satır bulunamadı.",
+  /** Garantili iste kapsam disi nedenle parca eklenmez; once karar degisir (K-153). */
+  notCoveredInWarranty: "İş garantili seçili; bu neden garanti kapsamında değil. Önce iş kaydında garanti kararını “Garanti dışı” yapın.",
 };
 
 /** Modelde kullanilan parcalar (koda gore). */
@@ -111,10 +113,11 @@ export interface PartInput {
 
 /**
  * Maliyet listesine parca eklemenin sorunu; yoksa null. Servis yalnizca
- * kendisine atanmis ve ustlendigi (bitmemis) talebe ekler.
+ * kendisine atanmis ve ustlendigi (bitmemis) talebe ekler. Is garantili
+ * seciliyse garanti kapsami disindaki nedenle parca eklenmez (K-153).
  */
 export function partLineError(
-  r: Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId" | "productId">,
+  r: Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId" | "productId"> & Partial<Pick<ServiceRequest, "work">>,
   part: SparePart | undefined,
   input: Omit<PartInput, "partId">,
   point: string | undefined,
@@ -128,6 +131,7 @@ export function partLineError(
   const note = (input.note ?? "").trim();
   if (note.length > PART_NOTE_MAX) return SPARE_PART_ERRORS.noteLength;
   if (input.reason === "diger" && !note) return SPARE_PART_ERRORS.otherNote;
+  if (r.work?.coverage === "warranty" && PART_REASON_WARRANTY[input.reason] !== "covered") return SPARE_PART_ERRORS.notCoveredInWarranty;
   return null;
 }
 

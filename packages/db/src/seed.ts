@@ -598,6 +598,10 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     assignedAt: date(r.assignedAt),
     origin: r.origin ?? "site",
     adminNote: r.adminNote,
+    workTechnician: r.work?.technician,
+    workFinding: r.work?.finding,
+    workLaborMinutes: r.work?.laborMinutes,
+    workCoverage: r.work?.coverage,
     createdAt: required(r.createdAt),
     updatedAt: required(r.updatedAt),
   }));
@@ -618,6 +622,21 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
       quantity: l.quantity,
       reason: l.reason,
       note: l.note,
+      at: required(l.at),
+      actor: l.actor,
+    })),
+  );
+  // Maliyet listesindeki ucretler (iscilik, kurulum, yol; K-153).
+  const serviceRequestCharges = data.serviceRequests.flatMap((r) =>
+    (r.charges ?? []).map((l) => ({
+      id: l.id,
+      requestId: r.id,
+      kind: l.kind,
+      operationId: l.operationId,
+      name: l.name,
+      customerUnit: l.customerUnit,
+      serviceUnit: l.serviceUnit,
+      quantity: l.quantity,
       at: required(l.at),
       actor: l.actor,
     })),
@@ -846,6 +865,7 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     entry(s.schematics, schematics),
     entry(s.schematicParts, schematicParts),
     entry(s.serviceRequestParts, serviceRequestParts),
+    entry(s.serviceRequestCharges, serviceRequestCharges),
     entry(s.serviceOperations, serviceOperations),
     entry(s.installationPrices, installationPrices),
     entry(s.serviceRates, serviceRates),

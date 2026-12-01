@@ -9,6 +9,7 @@ import {
   SERVICE_STATUS_LIST,
   isUnanswered,
   pointOf,
+  serialWarranty,
   serviceCandidates,
   serviceMatchText,
   type ServicePoint,
@@ -18,11 +19,13 @@ import {
 import type { ServiceListPage } from "@zenweld/db";
 import { listServiceRequests, servicePointsOf, useDatabase } from "@zenweld/store";
 import { Alert, Button, Select, Textarea } from "@zenweld/ui";
-import { formatDateTime } from "@zenweld/utils";
+import { formatDateTime, localDateKey } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { RecordEmails } from "@/components/admin/EmailParts";
 import { ListPager, useListQuery } from "@/components/admin/ListControls";
+import { ChargeList, CostSummary } from "@/components/service/ChargeList";
 import { CostList } from "@/components/service/CostList";
+import { WorkRecord } from "@/components/service/WorkRecord";
 import { ServiceHistory, ServiceStatusBadge, WarrantyState } from "@/components/service/RequestParts";
 import { pageParam, serviceListPage } from "@/lib/admin-lists";
 import { useRequestActions } from "@/lib/admin-requests";
@@ -209,9 +212,16 @@ function RequestDetail({
           <ServiceHistory events={request.events} points={points} />
         </div>
         <div>
-          <div className="mb-1 text-xs font-bold uppercase tracking-wide text-zw-grey-600">Maliyet listesi</div>
+          <div className="mb-1 text-xs font-bold uppercase tracking-wide text-zw-grey-600">İş kaydı</div>
+          {/* Panelde salt okunur: is kaydini talebi ustlenen servis tutar (K-153). */}
+          <WorkRecord request={request} warrantyState={serialWarranty(request.serialNumber, db.warranties, localDateKey()).state} />
+        </div>
+        <div className="space-y-3">
+          <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Maliyet listesi</div>
           {/* Panelde salt okunur: listeyi talebi ustlenen servis olusturur (K-140). */}
           <CostList request={request} spareParts={db.spareParts} schematics={db.schematics} />
+          <ChargeList request={request} />
+          <CostSummary request={request} />
         </div>
       </div>
 

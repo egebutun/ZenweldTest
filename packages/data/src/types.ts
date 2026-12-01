@@ -1161,6 +1161,10 @@ export interface ServiceRequest {
   events?: ServiceRequestEvent[];
   /** Maliyet listesi: servisin degistirdigi parcalar (K-140; satirlar eklenir ve silinir) */
   parts?: ServicePartLine[];
+  /** Is kaydi: teknisyen, tespit, iscilik suresi, garanti karari (5. asama; K-135, K-153) */
+  work?: ServiceWorkRecord;
+  /** Maliyet listesindeki ucretler: iscilik islemleri, kurulum, yol (K-146, K-153) */
+  charges?: ServiceChargeLine[];
   adminNote?: string;
   createdAt: string;
   updatedAt: string;
@@ -1732,6 +1736,45 @@ export interface ServicePartLine {
   quantity: number;
   reason: PartChangeReason;
   note?: string;
+  at: string;
+  /** "<servis noktasi> · <yetkili kisi>" */
+  actor: string;
+}
+
+/** Isin garanti karari (K-153): garantili (butun tutari Zenweld oder) ya da garanti disi (musteri oder). */
+export type ServiceCoverage = "warranty" | "paid";
+
+/** Servisin is kaydi (5. asama; K-135). Talebi ustlenen servis is bitene kadar degistirir. */
+export interface ServiceWorkRecord {
+  /** Isi yapan teknisyen (servis noktasinin teknisyen listesinden; ad kopyadir) */
+  technician?: string;
+  /** Tespit: arizanin nedeni ve bulunanlar */
+  finding?: string;
+  /** Teknisyenin girdigi iscilik suresi (dakika) */
+  laborMinutes?: number;
+  coverage?: ServiceCoverage;
+}
+
+/** Ucret satirinin turu: iscilik islemi, kurulum, yol. */
+export type ServiceChargeKind = "operation" | "installation" | "travel";
+
+/**
+ * Maliyet listesindeki ucret satiri (K-146, K-153). Birim tutarlar eklendigi
+ * andaki fiyat listesinden kopyalanir (TL, KDV dahil); fiyat sonradan
+ * degisse de satir degismez.
+ */
+export interface ServiceChargeLine {
+  id: string;
+  kind: ServiceChargeKind;
+  /** Iscilik isleminin kimligi (fiyat listesinde) */
+  operationId?: string;
+  /** Islemin adi; kurulumda "Kurulum", yolda "Yol ücreti" */
+  name: string;
+  /** Birim: musteriye yansiyan ve servis hakedisi */
+  customerUnit: number;
+  serviceUnit: number;
+  /** Adet; yolda gidis-donus km */
+  quantity: number;
   at: string;
   /** "<servis noktasi> · <yetkili kisi>" */
   actor: string;

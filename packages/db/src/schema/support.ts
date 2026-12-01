@@ -45,6 +45,11 @@ export const serviceRequests = pgTable(
     /** Talebi acan: site (musteri) ya da service (servis, elden getirilen makine) */
     origin: text("origin").notNull().default("site"),
     adminNote: text("admin_note"),
+    /** Is kaydi (5. asama; K-135, K-153): teknisyenin adi (kopya), tespit, iscilik suresi (dakika), garanti karari */
+    workTechnician: text("work_technician"),
+    workFinding: text("work_finding"),
+    workLaborMinutes: integer("work_labor_minutes"),
+    workCoverage: text("work_coverage"),
     ...timestamps(),
   },
   (t) => [
@@ -57,6 +62,8 @@ export const serviceRequests = pgTable(
     // Talep ya yetkili servise ya merkeze atanir; ikisine birden degil.
     check("service_requests_point", sql`NOT (${t.serviceCenter} AND ${t.serviceDealerId} IS NOT NULL)`),
     check("service_requests_reasons", subsetOf(t.reasons, ["kurulum", "bakim", "onarim", "egitim"])),
+    check("service_requests_work_minutes", sql`${t.workLaborMinutes} BETWEEN 0 AND 6000`),
+    check("service_requests_work_coverage", oneOf(t.workCoverage, ["warranty", "paid"])),
   ],
 );
 
@@ -119,6 +126,38 @@ export const serviceRequestParts = pgTable(
       "service_request_parts_reason",
       oneOf(t.reason, ["uretim-hatasi", "asinma", "asiri-yuk", "sebeke", "hatali-kullanim", "darbe", "nem", "toz", "yetkisiz-mudahale", "baska-parca", "onleyici", "diger"]),
     ),
+  ],
+);
+
+/**
+ * Maliyet listesindeki ucretler (5. asama; K-146, K-153): iscilik islemi,
+ * kurulum ve yol. Birim tutarlar eklendigi andaki fiyat listesinin
+ * kopyasidir (TL, KDV dahil); fiyat listesi degisse de satir degismez.
+ * Yolda adet gidis-donus km'dir.
+ */
+export const serviceRequestCharges = pgTable(
+  "service_request_charges",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => serviceRequests.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    /** Iscilik isleminin kimligi (islem fiyat listesinden silinse de satir kalir) */
+    operationId: text("operation_id"),
+    name: text("name").notNull(),
+    customerUnit: numeric("customer_unit", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    serviceUnit: numeric("service_unit", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    quantity: numeric("quantity", { precision: 8, scale: 1, mode: "number" }).notNull(),
+    at: tstz("at").notNull(),
+    /** "<servis noktasi> · <yetkili kisi>" */
+    actor: text("actor").notNull(),
+  },
+  (t) => [
+    index("service_request_charges_request").on(t.requestId, t.at),
+    check("service_request_charges_kind", oneOf(t.kind, ["operation", "installation", "travel"])),
+    check("service_request_charges_quantity", sql`${t.quantity} > 0 AND ${t.quantity} <= 4000`),
+    check("service_request_charges_amounts", sql`${t.customerUnit} >= 0 AND ${t.serviceUnit} >= 0`),
   ],
 );
 

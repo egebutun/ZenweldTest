@@ -23,11 +23,12 @@ import {
   type ServiceSessionAccount,
   type SparePart,
   type WarrantyRecord,
+  type ZenweldDatabase,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, fail, isFailure, saved, text, type PanelResult } from "./panel";
-import { readDealers, readSchematics, readServiceRequests, readSpareParts, readWarranties, serviceAccountRecord } from "./read";
+import { readDealers, readSchematics, readServicePrices, readServiceRequests, readSpareParts, readWarranties, serviceAccountRecord } from "./read";
 import * as s from "./schema";
 
 /**
@@ -217,6 +218,8 @@ export interface ServicePanelData {
   /** Taleplerdeki modellerin yedek parcalari ve patlak semalari (maliyet listesi; K-140) */
   spareParts: SparePart[];
   schematics: Schematic[];
+  /** Fiyat listeleri: is kaydinda iscilik, kurulum ve yol ucreti (K-146, K-153) */
+  servicePrices: ZenweldDatabase["servicePrices"];
 }
 
 /**
@@ -234,6 +237,7 @@ export async function readServicePanel(db: AuditDb, account: Pick<ServiceSession
     warranties: (await readRequestWarranties(db, requests)).map(serviceWarrantyView),
     points: await readServicePoints(db),
     ...(await requestParts(db, requests)),
+    servicePrices: await readServicePrices(db),
   };
 }
 

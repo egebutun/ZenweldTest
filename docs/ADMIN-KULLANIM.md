@@ -1971,6 +1971,16 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     etkisi, açıklama, adet, birim fiyat, tutar) ve "Toplam (KDV dahil)".
     Boşsa "Maliyet listesinde parça yok." Listeyi talebi üstlenen servis
     oluşturur ([IS-KURALLARI.md › 30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi)).
+    Altında işçilik, kurulum ve yol satırları (ücret, adet / km, müşteri
+    tutarı, servis hakedişi, ekleyen ve an; boşsa "İşçilik, kurulum ya da
+    yol ücreti yok.") ve özet: parçalar, ücretlerin müşteri fiyatı ve
+    hakedişi; garanti kararı verildiyse "Müşteriden alınacak (KDV dahil)"
+    ve "Zenweld'in servise ödeyeceği (hakediş)", verilmediyse "Garanti
+    kararı verilmedi; …" ([IS-KURALLARI.md › 32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar)).
+  - **İş kaydı** (salt okunur; K-153): teknisyen, tespit, işçilik süresi,
+    garanti kararı (Garantili / Garanti dışı / Verilmedi) ve adımların
+    süresi (talepten üstlenmeye, üstlenmeden bitişe, toplam). İş kaydını
+    talebi üstlenen servis tutar.
   - **Servis noktası:** "Şu anda: <nokta> · <durum>". Liste yakından
     uzağa bütün noktalar (yetkili servisler ve Zenweld Merkez Servis):
     "<ad> — <ilçe> / <il> (aynı ilçe | aynı il | yaklaşık <N> km)";

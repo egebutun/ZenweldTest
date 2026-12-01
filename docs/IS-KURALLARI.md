@@ -61,6 +61,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 29. [Makine seri numaraları](#29-makine-seri-numaraları)
 30. [Yedek parça ve maliyet listesi](#30-yedek-parça-ve-maliyet-listesi)
 31. [Servis fiyat listeleri](#31-servis-fiyat-listeleri)
+32. [İş kaydı ve tutarlar](#32-iş-kaydı-ve-tutarlar)
 
 ---
 
@@ -2646,6 +2647,8 @@ fiyatı ve servis hakedişi. Girilmemiş modelde fiyat yoktur.
   getirirse ya da kargoyla gönderirse çıkmaz; garantili işte Zenweld öder.
 - Km'yi sistem Google Maps ile hesaplayacak: müşterinin adresinden servis
   noktasına karayolu, kurallara uyan en kısa rota (K-150; 5. aşama).
+  Anahtar gelene kadar servis tek yön mesafeyi elle yazar (K-153;
+  [32](#32-iş-kaydı-ve-tutarlar)).
   - **Örnek:** servis 42 km uzaktaysa ve km ücreti 15 ₺ ise yol ücreti
     2 × 42 × 15 = 1.260 ₺.
 
@@ -2664,3 +2667,89 @@ Kod: `packages/data/src/service-prices.ts`,
 `packages/db/src/admin-prices.ts`. Testler:
 `tests/unit/fiyat-listeleri.test.ts`, `tests/db/fiyat-listeleri.test.ts`,
 `tests/e2e/fiyat-listeleri.spec.ts`, `tests/e2e-db/fiyat-listeleri.spec.ts`.
+
+---
+
+## 32. İş kaydı ve tutarlar
+
+**Kısaca:** Talebi üstlenen servis iş bitene kadar iş kaydını tutar:
+teknisyen, tespit, işçilik süresi ve garanti kararı. Maliyet listesine
+parçaların yanında işçilik, kurulum ve yol ücreti eklenir; her satırda
+müşteriye yansıyan tutar ve servis hakedişi vardır. Kimin ödeyeceği garanti
+kararına göredir (KARARLAR K-135, K-146, K-149, K-153; teknik servis 5.1).
+
+**Kim değiştirir:** Yalnızca talebin atandığı ve talebi üstlenmiş servis;
+talep Servis üstlendi, İnceleniyor ya da İşlemde olmalı. Aksi halde: "Bu
+talep size atanmamış." / "İş kaydı yalnızca üstlendiğiniz ve bitmemiş
+talepte değişir." Başka noktanın ve bitmiş talebin iş kaydı yalnızca
+görünür; panelde Servis Kayıtları'nda salt okunur.
+
+**İş kaydı:**
+
+- **Teknisyen:** servis noktasının aktif teknisyenlerinden (Panel › Servis
+  Hesapları); adı kayda kopyalanır. Sonradan pasif olan teknisyen eski
+  kayıtta kalır. Listede yoksa: "Teknisyeni listeden seçin."
+- **Tespit:** en fazla 1.000 karakter.
+- **İşçilik süresi:** teknisyen saat ve dakika girer; 0–100 saat, dakika
+  0–59: "İşçilik süresi 0 ile 100 saat arasında olmalı."
+- **Adımların süresi** kendiliğinden, talebin geçmişinden: talepten
+  üstlenmeye (ilk üstlenme), üstlenmeden bitişe ve toplam.
+  - **Örnek:** talep 08:00, üstlenme 09:30, tamamlanma 12:00 → 1 sa 30 dk,
+    2 sa 30 dk, 4 sa.
+- **Garanti kararı** (işin tamamı için): "Garantili" ya da "Garanti dışı".
+  "Garantili" yalnızca şunlar sağlanınca seçilir; aksi halde seçenek
+  kapalıdır ve nedeni yazar:
+  - makinenin garantisi geçerli (sorgulamada "Garantili"; fatura kontrolde,
+    süresi dolmuş, geçersiz ya da kaydı yoksa olmaz): "Makinenin garantisi
+    geçerli değil; iş garantili seçilemez.";
+  - bütün parçaların değişim nedeni "garanti kapsamında" (örnek
+    sınıflandırma, K-148): "<parça> (<neden>): garanti kapsamı dışında; iş
+    garantili seçilemez." ("garantiyi bozar" nedeninde de aynı).
+- İş garantili seçiliyse garanti kapsamı dışındaki nedenle parça eklenmez:
+  "İş garantili seçili; bu neden garanti kapsamında değil. Önce iş kaydında
+  garanti kararını “Garanti dışı” yapın."
+
+**Ücret satırları** (birim tutarlar eklendiği andaki fiyat listesinden
+kopyalanır; [31](#31-servis-fiyat-listeleri); TL, KDV dahil):
+
+- **İşçilik:** Fiyat Listeleri'ndeki aktif işlemlerden, adet 1–99.
+  Pasif işlem seçilemez: "İşlemi listeden seçin."
+- **Kurulum:** modelin kurulum fiyatı; bir işte bir kez. Fiyatı
+  girilmemiş modelde: "Bu modelin kurulum fiyatı girilmemiş; Zenweld'e
+  bildirin."
+- **Yol:** servis müşterinin adresine gittiyse; tek yön mesafe yazılır
+  (0'dan büyük, en fazla 2.000 km, en çok bir ondalık), **gidiş-dönüş**
+  sayılır. Km ücreti müşteri ve hakedişte aynıdır. Bir işte bir kez;
+  değiştirmek için satır silinir. Google Maps bağlanınca mesafe
+  kendiliğinden hesaplanacak (K-150, K-153).
+  - **Örnek:** 35,5 km, km ücreti 15 ₺ → 71 km × 15 = 1.065 ₺.
+- Satır iş bitene kadar silinir.
+
+**Tutarlar** (kuruşa yuvarlanır):
+
+- Satırın müşteri tutarı = birim müşteri fiyatı × adet; hakedişi = birim
+  hakediş × adet.
+- **Garanti dışı iş:** müşteriden alınacak = parçalar + ücretlerin müşteri
+  tutarı; Zenweld servise ödemez.
+- **Garantili iş:** müşteriden ücret alınmaz; Zenweld'in servise ödeyeceği
+  = parçaların bedeli + ücretlerin hakedişi (parça yerine konmaz, bedeli
+  hakedişe eklenir; K-149).
+- Karar verilmediyse kimin ödeyeceği yazmaz.
+  - **Örnek:** 2 adet Dijital panel (2.000 ₺), Arıza tespiti (750 / 600
+    ₺), 35 km yol (70 km × 15 = 1.050 ₺): garanti dışında müşteri 3.800 ₺
+    öder; garantili işte Zenweld servise 2.000 + 600 + 1.050 = 3.650 ₺
+    öder.
+
+**Sonra gelecek (5. aşamanın devamı):** müşterinin garanti dışı işte
+maliyet listesini görüp onaylaması ya da reddetmesi (ret → İnceleniyor;
+servis listeyi değiştirir ya da işi onarmadan kapatır: İptal, nedeni
+yazılır; tespit ücreti alınmaz), servisin müşteri adına onayı, e-postalar,
+km'nin Google Maps ile hesaplanması (K-153).
+
+Kod: `packages/data/src/service-work.ts` (kurallar, tutarlar, süreler),
+`apps/zenweld-web/src/components/service/WorkRecord.tsx`,
+`apps/zenweld-web/src/components/service/ChargeList.tsx`; demo:
+`packages/store/src/repo/service.ts`; sunucu:
+`packages/db/src/service-work.ts`. Testler: `tests/unit/is-kaydi.test.ts`,
+`tests/db/is-kaydi.test.ts`, `tests/e2e/is-kaydi.spec.ts`,
+`tests/e2e-db/is-kaydi.spec.ts`.

@@ -970,6 +970,39 @@ export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowW
     });
     partsOf.set(l.requestId, list);
   }
+  // Ucret satirlari (iscilik, kurulum, yol; K-153), eklenme sirasiyla.
+  const charges = ids.length
+    ? await db
+        .select()
+        .from(s.serviceRequestCharges)
+        .where(inArray(s.serviceRequestCharges.requestId, ids))
+        .orderBy(asc(s.serviceRequestCharges.at), asc(s.serviceRequestCharges.id))
+    : [];
+  const chargesOf = new Map<string, NonNullable<Request["charges"]>>();
+  for (const l of charges) {
+    const list = chargesOf.get(l.requestId) ?? [];
+    list.push({
+      id: l.id,
+      kind: l.kind as NonNullable<Request["charges"]>[number]["kind"],
+      ...(l.operationId ? { operationId: l.operationId } : {}),
+      name: l.name,
+      customerUnit: l.customerUnit,
+      serviceUnit: l.serviceUnit,
+      quantity: l.quantity,
+      at: iso(l.at),
+      actor: l.actor,
+    });
+    chargesOf.set(l.requestId, list);
+  }
+  const workOf = (r: (typeof services)[number]): Request["work"] => {
+    const work = {
+      ...(r.workTechnician ? { technician: r.workTechnician } : {}),
+      ...(r.workFinding ? { finding: r.workFinding } : {}),
+      ...(r.workLaborMinutes !== null ? { laborMinutes: r.workLaborMinutes } : {}),
+      ...(r.workCoverage ? { coverage: r.workCoverage as NonNullable<Request["work"]>["coverage"] } : {}),
+    };
+    return Object.keys(work).length ? work : undefined;
+  };
   return services.map((r) => ({
     id: r.id,
     code: r.code,
@@ -995,6 +1028,8 @@ export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowW
     origin: r.origin as Request["origin"],
     events: eventsOf.get(r.id) ?? [],
     ...(partsOf.has(r.id) ? { parts: partsOf.get(r.id) } : {}),
+    ...(workOf(r) ? { work: workOf(r) } : {}),
+    ...(chargesOf.has(r.id) ? { charges: chargesOf.get(r.id) } : {}),
     adminNote: opt(r.adminNote),
     createdAt: iso(r.createdAt),
     updatedAt: iso(r.updatedAt),

@@ -19,20 +19,34 @@ import {
   serviceActor,
   serviceView,
   visibleToService,
+  type ChargeInput,
   type PartInput,
   type ServiceAction,
   type ServicePoint,
   type ServiceReason,
   type ServiceRequest,
   type ServiceSessionAccount,
+  type WorkInput,
 } from "@zenweld/data";
-import { addServicePartLine, createServiceRequest, removeServicePartLine, runServiceAction, servicePointsOf, useDatabase } from "@zenweld/store";
+import {
+  addServiceChargeLine,
+  addServicePartLine,
+  createServiceRequest,
+  removeServiceChargeLine,
+  removeServicePartLine,
+  runServiceAction,
+  saveServiceWorkRecord,
+  servicePointsOf,
+  useDatabase,
+} from "@zenweld/store";
 import { formatDateTime, localDateKey } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { openStoredFile } from "@/lib/stored-file";
+import { ChargeList, CostSummary } from "./ChargeList";
 import { CostList } from "./CostList";
 import { ServiceHistory, ServiceStatusBadge, WarrantyState } from "./RequestParts";
 import { ServiceButton, ServiceField, ServiceNotice, ServicePanel } from "./ui";
+import { WorkRecord } from "./WorkRecord";
 
 /**
  * TEKNIK SERVIS PANELI › TALEPLER (3. asama; KARARLAR K-134, K-143)
@@ -107,8 +121,8 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
     return answer;
   };
 
-  // Maliyet listesi (K-140): parca ekleme ve satir silme.
-  const partCall = async (action: "parca" | "parca-sil", body: Record<string, unknown>, local: () => ServiceRequest | string): Promise<Answer> => {
+  // Maliyet listesi (K-140) ve is kaydi (5.1; K-153).
+  const partCall = async (action: "parca" | "parca-sil" | "is-kaydi" | "ucret" | "ucret-sil", body: Record<string, unknown>, local: () => ServiceRequest | string): Promise<Answer> => {
     if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
     if (!SERVER_DATA) {
       const result = local();
@@ -122,6 +136,11 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
   };
   const addPart = (id: string, input: PartInput) => partCall("parca", { id, ...input }, () => addServicePartLine(id, input, { point: point!, actor }));
   const removePart = (id: string, lineId: string) => partCall("parca-sil", { id, lineId }, () => removeServicePartLine(id, lineId, { point: point!, actor }));
+  const technicians = account?.technicians ?? [];
+  const saveWork = (id: string, input: WorkInput) =>
+    partCall("is-kaydi", { id, ...input }, () => saveServiceWorkRecord(id, input, { point: point!, actor }, technicians));
+  const addCharge = (id: string, input: ChargeInput) => partCall("ucret", { id, ...input }, () => addServiceChargeLine(id, input, { point: point!, actor }));
+  const removeCharge = (id: string, lineId: string) => partCall("ucret-sil", { id, lineId }, () => removeServiceChargeLine(id, lineId, { point: point!, actor }));
 
   return {
     account,
@@ -135,6 +154,11 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
     walkIn,
     addPart,
     removePart,
+    technicians,
+    servicePrices: db.servicePrices,
+    saveWork,
+    addCharge,
+    removeCharge,
     busy: sending || refreshing,
   };
 }
@@ -228,7 +252,8 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
   if (!r) return <ServiceNotice tone="info">Talep bulunamadı ya da size atanmamış.</ServiceNotice>;
 
   const mine = pointOf(r) === desk.point;
-  const { warranty } = serialWarranty(r.serialNumber, desk.warranties, localDateKey());
+  const { warranty, state: warrantyState } = serialWarranty(r.serialNumber, desk.warranties, localDateKey());
+  const editing = mine && isWorking(r);
   const contact = seesContact(r, desk.point);
   const run = async (label: string, action: ServiceAction) => {
     setError(null);
@@ -337,14 +362,40 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
       )}
       {!mine && done && <ServiceNotice tone="success">{done}</ServiceNotice>}
 
-      <ServicePanel title="Maliyet listesi">
-        <CostList
+      <ServicePanel title="İş kaydı">
+        <WorkRecord
+          key={`${r.id}-${editing}`}
           request={r}
-          spareParts={desk.spareParts}
-          schematics={desk.schematics}
+          warrantyState={warrantyState}
+          technicians={desk.technicians}
           busy={desk.busy}
-          {...(mine && isWorking(r) ? { onAdd: (input: PartInput) => desk.addPart(r.id, input), onRemove: (lineId: string) => desk.removePart(r.id, lineId) } : {})}
+          {...(editing ? { onSave: (input: WorkInput) => desk.saveWork(r.id, input) } : {})}
         />
+      </ServicePanel>
+
+      <ServicePanel title="Maliyet listesi">
+        <div className="space-y-5">
+          <div>
+            <h3 className="mb-2 text-sm font-bold">Parçalar</h3>
+            <CostList
+              request={r}
+              spareParts={desk.spareParts}
+              schematics={desk.schematics}
+              busy={desk.busy}
+              {...(editing ? { onAdd: (input: PartInput) => desk.addPart(r.id, input), onRemove: (lineId: string) => desk.removePart(r.id, lineId) } : {})}
+            />
+          </div>
+          <div>
+            <h3 className="mb-2 text-sm font-bold">İşçilik, kurulum ve yol</h3>
+            <ChargeList
+              request={r}
+              prices={desk.servicePrices}
+              busy={desk.busy}
+              {...(editing ? { onAdd: (input: ChargeInput) => desk.addCharge(r.id, input), onRemove: (lineId: string) => desk.removeCharge(r.id, lineId) } : {})}
+            />
+          </div>
+          <CostSummary request={r} />
+        </div>
       </ServicePanel>
 
       <ServicePanel title="Değişiklik kaydı">

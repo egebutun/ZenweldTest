@@ -1054,9 +1054,15 @@ eklenir.
 | `assigned_at` | timestamptz | (yeni) | Talebin şu anki noktaya atandığı an; 24 saattir yanıtsız uyarısı buna bakar (K-143) |
 | `origin` | text | zorunlu; varsayılan `site`; `site`, `service` (yeni) | Talebi açan: sitedeki form ya da servis (elden gelen makine) |
 | `admin_note` | text | | İç not; müşteriye gösterilmez |
+| `work_technician` | text | (yeni) | İş kaydı (K-153): işi yapan teknisyenin adı (noktanın listesinden; kopya) |
+| `work_finding` | text | (yeni) | İş kaydı: tespit (en çok 1.000 karakter) |
+| `work_labor_minutes` | integer | 0–6000 (yeni) | İş kaydı: teknisyenin girdiği işçilik süresi, dakika |
+| `work_coverage` | text | `warranty` (Garantili), `paid` (Garanti dışı) ya da boş (yeni) | İş kaydı: garanti kararı (işin tamamı için; servis seçer) |
 | `created_at`, `updated_at` | timestamptz | zorunlu | |
 
-Silme: panelde silinmez.
+Silme: panelde silinmez. Tarayıcıdaki veride (demo) iş kaydı talebin
+`work` alanında (`technician`, `finding`, `laborMinutes`, `coverage`)
+durur.
 
 ### `service_request_events` — servis talebinin değişiklik kaydı (yeni)
 
@@ -1289,6 +1295,27 @@ Satırlar eklenir ve silinir; değiştirilmez.
 | `actor` | text | zorunlu | "<servis noktası> · <yetkili kişi>" |
 
 Tarayıcıdaki veride (demo) talebin `parts` alanında durur.
+
+### `service_request_charges` — maliyet listesindeki ücretler (yeni)
+
+İşçilik işlemi, kurulum ve yol ücreti (K-146, K-153; kurallar
+[IS-KURALLARI.md › 32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar)). Birim
+tutarlar eklendiği andaki fiyat listesinin kopyasıdır; satırlar eklenir ve
+silinir, değiştirilmez. Geçiş betiği `0033_is-kaydi.sql`.
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | |
+| `request_id` | text | zorunlu; → `service_requests` (talep silinince silinir); dizinli (`request_id`, `at`) | |
+| `kind` | text | zorunlu; `operation` (işçilik), `installation` (kurulum), `travel` (yol) | |
+| `operation_id` | text | | İşçilik işleminin kimliği (`service_operations`; bağ değildir, işlem silinse de satır kalır) |
+| `name` | text | zorunlu | İşlemin adı; "Kurulum"; "Yol ücreti" |
+| `customer_unit`, `service_unit` | numeric(12,2) | zorunlu; ≥ 0 | Birim: müşteriye yansıyan ve servis hakedişi (TL, KDV dahil). Yolda ikisi de km ücreti |
+| `quantity` | numeric(8,1) | zorunlu; 0'dan büyük, en çok 4000 | Adet; yolda gidiş-dönüş km |
+| `at` | timestamptz | zorunlu | |
+| `actor` | text | zorunlu | "<servis noktası> · <yetkili kişi>" |
+
+Tarayıcıdaki veride (demo) talebin `charges` alanında durur.
 
 ### Servis fiyat listeleri: `service_operations`, `installation_prices`, `service_rates` (yeni)
 
@@ -1871,13 +1898,13 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Teklif | `quotes`, `quote_items` | 2 |
 | Sipariş, kargo ve iade | `orders`, `order_items`, `order_status_history`, `payment_transactions`, `shipments`, `return_requests`, `return_request_items` | 7 |
 | Kuponlar | `coupons`, `coupon_targets`, `coupon_customers`, `coupon_redemptions` | 4 |
-| Servis, garanti, yorum | `service_requests`, `service_request_events`, `service_request_parts`, `warranties`, `reviews` | 5 |
+| Servis, garanti, yorum | `service_requests`, `service_request_events`, `service_request_parts`, `service_request_charges`, `warranties`, `reviews` | 6 |
 | Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens`, `machine_serials`, `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts`, `service_operations`, `installation_prices`, `service_rates` | 12 |
 | İçerik | `blog_posts`, `news`, `events`, `faqs`, `videos`, `sales_reps`, `legal_pages`, `about_page`, `page_seo`, `document_pages`, `documents` | 11 |
 | Ayarlar, ödeme ve kargo | `settings`, `payment_pos`, `bank_accounts`, `carriers` | 4 |
 | Formlar | `dealer_applications`, `support_messages` | 2 |
 | Sistem | `email_settings`, `email_log`, `mailbox_state`, `record_counters`, `audit_log` | 5 |
-| **Toplam** | | **80** |
+| **Toplam** | | **81** |
 
 ---
 

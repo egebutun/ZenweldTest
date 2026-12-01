@@ -311,6 +311,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0030_yedek-parca-ve-sema.sql` | Yedek parça ve patlak şema (K-140, K-147): `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts`; servis talebinin maliyet listesi `service_request_parts` |
 | `0031_servis-fiyat-listeleri.sql` | Servis fiyat listeleri (K-146, K-150): `service_operations` (işçilik, işlem başına), `installation_prices` (kurulum, modele göre), `service_rates` (km ücreti) |
 | `0032_sema-yukleme.sql` | Patlak şema yükleme (K-151): `schematics.image_url` boş olabilir (Excel'le açılan, görseli yüklenmemiş şema); `schematic_parts.x`, `y` boş olabilir (yeri işaretlenmemiş numara; ikisi birden); numara 1–999 |
+| `0033_is-kaydi.sql` | İş kaydı (5.1; K-153): `service_requests`'e `work_technician`, `work_finding`, `work_labor_minutes` (0–6000), `work_coverage` (`warranty`, `paid`); maliyet listesindeki ücretler `service_request_charges` (işçilik, kurulum, yol) |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -1439,6 +1440,22 @@ K-132).
   `service_request_parts` olarak yazılır. Servis panelinin verisi
   (`readServicePanel`) taleplerdeki modellerin parçalarını ve şemalarını
   da okur.
+- **İş kaydı ve ücretler** (5.1; K-153; `src/service-work.ts`):
+  `POST /api/teknik-servis/talep/is-kaydi` (`saveServiceWork`; `{id,
+  technician, finding, laborMinutes?, coverage?}`; iş kaydının tamamı gelir,
+  kayıttakinin yerine yazılır), `POST /api/teknik-servis/talep/ucret`
+  (`addServiceCharge`; `{id, kind: operation | installation | travel,
+  operationId?, quantity?, km?}`) ve `POST /api/teknik-servis/talep/ucret-sil`
+  (`removeServiceCharge`; `{id, lineId}`). Talep kilitlenir; yalnızca
+  talebi üstlenen servis, bitmemiş talepte (400). Teknisyen oturumdaki
+  noktanın listesinden; "Garantili" makinenin garanti durumu (garanti
+  kaydı, Türkiye günü) ve parçaların nedenleriyle denetlenir. Ücretin
+  birim tutarları o anki fiyat listesinden (`readServicePrices`)
+  kopyalanır; yolda km gidiş-dönüş. Değişen alanlar işlem kaydına
+  `service_requests`, satırlar `service_request_charges` olarak yazılır.
+  Servis paneli verisi (`readServicePanel`) fiyat listelerini de okur.
+  Garantili işte kapsam dışı nedenle parça eklenmez (`addServicePart`,
+  400).
 - **Yedek Parça ve Şemalar** ekranı (`readSparePartsPanel`;
   `src/admin-schematics.ts`): bütün parçalar, modelleri ve şemalar
   (şemalar son değişiklik anlarıyla). Sembolik örnek `db:seed` ile
@@ -1476,8 +1493,9 @@ K-132).
   yenilenir, yenisi eklenir; dosyada olmayan silinmez. İşlem kaydına
   `spare_parts` / "Excel yüklemesi" ve sayılar yazılır.
 - Test: `tests/db/servis-akisi.test.ts`, `tests/db/formlar.test.ts`,
-  `tests/db/yedek-parca.test.ts`, `tests/e2e-db/servis-talebi.spec.ts`,
-  `tests/e2e-db/yedek-parca.spec.ts`.
+  `tests/db/yedek-parca.test.ts`, `tests/db/is-kaydi.test.ts`,
+  `tests/e2e-db/servis-talebi.spec.ts`, `tests/e2e-db/yedek-parca.spec.ts`,
+  `tests/e2e-db/is-kaydi.spec.ts`.
 
 **Fatura Kontrol** (adım 2.3; K-133, K-142; `src/invoice-check.ts`)
 
