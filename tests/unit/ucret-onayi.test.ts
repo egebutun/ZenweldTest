@@ -16,6 +16,8 @@ import {
   partLineError,
   sendApprovalError,
   serviceActionError,
+  serviceDoneMail,
+  servicePriceMail,
   workAccessError,
   type ServiceChargeLine,
   type ServicePartLine,
@@ -163,5 +165,31 @@ describe("müşterinin gördüğü", () => {
     expect(view.approval).toMatchObject({ decision: "approved", channel: "site", pending: false });
     expect(JSON.stringify(view)).not.toContain("600");
     expect(memberServiceRequest(request(), []).approval).toBeUndefined();
+  });
+});
+
+describe("müşteriye e-postalar (5.3)", () => {
+  const r = { code: "SRV-2026-0001", contactName: "Ayşe Yılmaz", productName: "Ultimate 250 MTC" };
+
+  it("ücret onayınızı bekliyor: satırlar müşteri tutarlarıyla ve toplam; onay sayfası; hakediş yok", () => {
+    const sent = applySendApproval(request({ charges: [charge, { ...charge, id: "t", kind: "travel", name: "Yol ücreti", customerUnit: 15, serviceUnit: 15, quantity: 70 }] }), by, at, "a1");
+    const mail = servicePriceMail(r, sent.approvals![0], "https://zenweld.com");
+    expect(mail.subject).toBe("Servis ücreti onayınızı bekliyor — SRV-2026-0001");
+    expect(mail.body).toContain("Merhaba Ayşe Yılmaz,");
+    expect(mail.body).toContain("- Parça: Dijital panel × 2 — ₺2.000");
+    expect(mail.body).toContain("- Yol: Yol ücreti × 70 km — ₺1.050");
+    expect(mail.body).toContain("Toplam (KDV dahil): ₺3.800");
+    expect(mail.body).toContain("https://zenweld.com/servis-talebi/durum");
+    expect(mail.body).not.toContain("600");
+  });
+
+  it("tamamlandı: garantili işte ücret alınmaz; garanti dışında onaylanan tutar", () => {
+    expect(serviceDoneMail({ ...r, work: { coverage: "warranty" } }, "https://zenweld.com")).toMatchObject({
+      subject: "Servis talebiniz tamamlandı — SRV-2026-0001",
+      body: expect.stringContaining("İş garanti kapsamında yapıldı; sizden ücret alınmaz."),
+    });
+    const approved = customerDecision(applySendApproval(request(), by, at, "a1"), "approved", later);
+    expect(serviceDoneMail({ ...r, ...approved }, "https://zenweld.com").body).toContain("Onayladığınız tutar: ₺2.750 (KDV dahil).");
+    expect(serviceDoneMail({ ...r, work: undefined }, "https://zenweld.com").body).not.toContain("tutar");
   });
 });

@@ -65,6 +65,10 @@ test("onaya gönderilen liste veritabanında; müşteri durum sorgulamada redded
   );
   expect(approval).toMatchObject({ total: "750.00", decision: null, lines: [{ kind: "operation", amount: 750 }] });
   expect(await sql("SELECT status FROM service_requests WHERE id = $1", [request.id])).toEqual([{ status: "price-pending" }]);
+  // Musteriye "ucret onayinizi bekliyor" (5.3): e-posta kaydina yazilir (gonderici info@zenweld.com).
+  await expect
+    .poll(async () => (await sql<{ from_address: string; body: string }>("SELECT from_address, body FROM email_log WHERE subject = $1", [`Servis ücreti onayınızı bekliyor — ${request.code}`]))[0])
+    .toMatchObject({ from_address: "info@zenweld.com", body: expect.stringContaining("Toplam (KDV dahil): ₺750") });
 
   // Musteri: talep no ve telefonun son 4 hanesiyle reddeder.
   const query = async () => {

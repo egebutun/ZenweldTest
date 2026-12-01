@@ -15,7 +15,7 @@ import {
 } from "@zenweld/db";
 import { runPanelAction } from "@/lib/server/admin";
 import { refreshSite } from "@/lib/server/refresh";
-import { notifyServiceAssigned } from "@/lib/server/service-mail";
+import { notifyCustomerDone, notifyServiceAssigned } from "@/lib/server/service-mail";
 
 /**
  * PANEL › TALEPLER (veritabani modu; Asama 5, 2. alan; KARARLAR K-99, K-100)
@@ -59,7 +59,9 @@ export async function POST(request: NextRequest, context: Context) {
   return runPanelAction(request, ACTIONS, (await context.params).islem, (name, result) => {
     if (name.startsWith("yorum-")) refreshSite(["yorumlar"]);
     // Yonetici talebi bir noktaya atadiysa servise "yeni talebiniz var" (K-134).
-    const { request: saved, assigned } = result as { request?: ServiceRequest; assigned?: { name: string; emails: string[] } };
+    const { request: saved, assigned, completed } = result as { request?: ServiceRequest; assigned?: { name: string; emails: string[] }; completed?: boolean };
     if (name === "servis" && saved && assigned) after(() => notifyServiceAssigned(saved, assigned));
+    // Yonetici talebi tamamladiysa musteriye bilgi (5.3).
+    if (name === "servis" && saved && completed) after(() => notifyCustomerDone(saved));
   });
 }

@@ -14,7 +14,7 @@ import {
 } from "@zenweld/db";
 import { getDatabaseCatalog } from "@/lib/server/catalog";
 import { database, usesDatabase } from "@/lib/server/db";
-import { notifyServiceAssigned } from "@/lib/server/service-mail";
+import { notifyCustomerDone, notifyCustomerPrice, notifyServiceAssigned } from "@/lib/server/service-mail";
 import { SERVICE_SESSION_COOKIE, clientInfo, json, notFound, sameOrigin } from "@/lib/server/session-cookie";
 
 /**
@@ -34,7 +34,8 @@ import { SERVICE_SESSION_COOKIE, clientInfo, json, notFound, sameOrigin } from "
  * Servis oturumu gerekir (401); servis yalnizca kendisine atanmis talepte
  * islem yapar. Reddedilen talep sirada sonraki noktaya, devredilen talep
  * merkez servise atanir; atanan noktaya "yeni talebiniz var" e-postasi
- * gider. Kurallar: packages/db › service-flow.ts, spare-parts.ts,
+ * gider. Liste onaya gidince ve is tamamlaninca musteriye e-posta gider
+ * (5.3). Kurallar: packages/db › service-flow.ts, spare-parts.ts,
  * service-work.ts, service-approval.ts.
  */
 
@@ -72,12 +73,20 @@ export async function POST(request: NextRequest, context: Context) {
   if (Object.hasOwn(RECORD_ACTIONS, islem)) {
     const run = RECORD_ACTIONS[islem as keyof typeof RECORD_ACTIONS];
     const result = await db.transaction((tx) => run(tx, session.account, body, at, clientInfo(request).ip));
-    return result.ok ? json({ ok: true }) : json({ ok: false, error: result.error }, result.status);
+    if (!result.ok) return json({ ok: false, error: result.error }, result.status);
+    // Liste onaya gidince musteriye "ucret onayinizi bekliyor" (5.3; K-153).
+    if (islem === "onaya-gonder") {
+      const saved = result.request;
+      after(() => notifyCustomerPrice(saved));
+    }
+    return json({ ok: true });
   }
 
   const result = await db.transaction((tx) => serviceRequestAct(tx, session.account, body, at, clientInfo(request).ip));
   if (!result.ok) return json({ ok: false, error: result.error }, result.status);
   const { request: saved, assigned } = result;
   if (assigned) after(() => notifyServiceAssigned(saved, assigned));
+  // Is tamamlaninca musteriye bilgi (5.3).
+  if (body.action === "status" && saved.status === "done") after(() => notifyCustomerDone(saved));
   return json({ ok: true, status: saved.status });
 }

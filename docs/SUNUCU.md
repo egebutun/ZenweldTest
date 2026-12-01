@@ -66,7 +66,7 @@ olarak tutulur. Panelde, veritabanında, tarayıcıda ya da depoda (GitHub)
 | Ofis haritası ve yol tarifi | **Bağlı** (Google Haritalar gömme ve bağlantı; anahtar gerekmez) | — |
 | Anasayfa videoları | **Bağlı** (YouTube'un çerezsiz oynatıcısı, yalnızca Oynat'a basılınca; kapak resmi `i.ytimg.com`'dan; anahtar gerekmez; K-125) | — |
 | Telefon, WhatsApp, e-posta, sosyal medya | **Bağlı** (bağlantılar ve paylaşım önizlemesi) | — |
-| Bülten, müşteriye sipariş e-postaları, analitik, e-Fatura, kargo API'si | Yok (müşteriye yalnızca şifre sıfırlama ve "servis talebiniz alındı" gidiyor) | [15](#15-henüz-bağlanmayanlar) |
+| Bülten, müşteriye sipariş e-postaları, analitik, e-Fatura, kargo API'si | Yok (müşteriye yalnızca şifre sıfırlama ve servis e-postaları gidiyor: "servis talebiniz alındı", "ücret onayınızı bekliyor", "talebiniz tamamlandı") | [15](#15-henüz-bağlanmayanlar) |
 
 ---
 
@@ -1464,7 +1464,12 @@ K-132).
   `{id}`), `POST /api/teknik-servis/talep/musteri-karari`
   (`decideServiceApprovalForCustomer`; `{id, approvalId, decision, channel:
   phone | in-person}`) ve `POST /api/teknik-servis/talep/onarmadan-kapat`
-  (`closeServiceUnrepaired`; `{id}`). Müşteri:
+  (`closeServiceUnrepaired`; `{id}`). Liste onaya gidince müşteriye
+  "Servis ücreti onayınızı bekliyor", servis `islem` ile ya da yönetici
+  panelden talebi tamamlayınca "Servis talebiniz tamamlandı" e-postası
+  gider (`lib/server/service-mail.ts`; yanıttan sonra; "servis" türünün
+  göndericisi, boşsa info@zenweld.com; K-155; `email_log`'a yazılır).
+  Müşteri:
   `POST /api/formlar/servis-onay` (`decideServiceApprovalAsCustomer`;
   `{code, approvalId, decision, last4?}`): üye kendi talebinde (oturum),
   diğerinde talep no ve telefonun son 4 hanesi; eşleşmezse 404 ve durum

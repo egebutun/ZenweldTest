@@ -29,6 +29,7 @@ import {
   toggleFeaturedReview,
 } from "@zenweld/store";
 import { localAnswer, recordRef, usePanelCall, type PanelAnswer } from "./admin-panel";
+import { recordDoneMail } from "./service-mail-demo";
 
 export type { PanelAnswer };
 
@@ -71,7 +72,16 @@ export function useRequestActions() {
     setServiceStatus: (r: ServiceRequest, status: ServiceRequestStatus, note: string, actorName: string): Promise<PanelAnswer> =>
       server
         ? call("servis", { ...service(r), action: "status", status, note }, "service_requests")
-        : Promise.resolve(answerOf(runAdminServiceAction(r.id, { type: "status", status, note }, adminActor(actorName)))),
+        : Promise.resolve(
+            answerOf(
+              (() => {
+                const result = runAdminServiceAction(r.id, { type: "status", status, note }, adminActor(actorName));
+                // Talep simdi tamamlandiysa musteriye bilgi (demo: yazismalara "Gönderilmedi"; 5.3).
+                if (typeof result !== "string" && result.status === "done" && r.status !== "done") recordDoneMail(result, "/yonetim/servis-talepleri");
+                return result;
+              })(),
+            ),
+          ),
     saveServiceNote: (r: ServiceRequest, adminNote: string): Promise<PanelAnswer> =>
       server ? call("servis", { ...service(r), adminNote }, "service_requests") : localAnswer(saveServiceAdminNote(r.id, adminNote)),
 

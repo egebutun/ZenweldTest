@@ -107,7 +107,7 @@ export async function assignedPoint(db: AuditDb, next: Request, points: ServiceP
   return { point, name: points.find((p) => p.id === point)?.name ?? point, emails: await pointEmails(db, point) };
 }
 
-export type ServiceActResult = PanelResult<{ request: Request; assigned?: AssignedPoint; updatedAt?: string }>;
+export type ServiceActResult = PanelResult<{ request: Request; assigned?: AssignedPoint; updatedAt?: string; completed?: boolean }>;
 
 /* ------------------------------ Servisin islemi ------------------------------ */
 
@@ -207,7 +207,8 @@ export async function adminServiceRequestAct(db: AuditDb, actor: Actor, input: R
     at,
   );
   const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
-  return { ...saved(at), request, assigned: await assignedPoint(db, next, points, current) };
+  // completed: yonetici talebi simdi "Tamamlandı" yaptı (musteriye bilgi e-postasi; 5.3).
+  return { ...saved(at), request, assigned: await assignedPoint(db, next, points, current), ...(next.status === "done" && current.status !== "done" ? { completed: true } : {}) };
 }
 
 /* ------------------------------ Servis paneli ------------------------------ */

@@ -2008,7 +2008,8 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     kaydet**. Servisler ve müşteri iç notu görmez.
   - İşlemden sonra sonucu yazar ("İç not kaydedildi.", "Durum: <durum>.").
   - **Yazışmalar (<n>):** talebin e-postaları (Zenweld'e bildirim,
-    müşteriye "talebiniz alındı", servise "yeni talebiniz var", panelden
+    müşteriye "talebiniz alındı", "ücret onayınızı bekliyor" ve "talebiniz
+    tamamlandı", servise "yeni talebiniz var", panelden
     yazılanlar, posta kutusundan gelen yanıtlar). **E-posta gönder:**
     alıcı talebin e-postası, konu "Servis talebiniz <kod> hakkında"
     ([25 › E-posta](#e-posta-yonetime-posta)). Eski iki hazır e-posta

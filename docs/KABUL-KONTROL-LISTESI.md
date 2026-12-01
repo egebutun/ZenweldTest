@@ -1454,6 +1454,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Panel › Servis Kayıtları'nda ücret onayı geçmişi ve değişiklik
       kaydında "Onarmadan kapattı"; Duruma müdahale listesinde "Ücret onayı
       bekleniyor" yok.
+- [ ] Liste onaya gidince ve iş tamamlanınca (servis ya da yönetici)
+      talebin Yazışmalar'ında müşteriye "Servis ücreti onayınızı bekliyor —
+      <no>" (satırlar, toplam, onay sayfası) ve "Servis talebiniz tamamlandı
+      — <no>" görünür; gönderen info@zenweld.com; demo modunda
+      "Gönderilmedi" (K-155).
 - [ ] Panel › Teknik Servis › **Fiyat Listeleri**: örnek işlemler (Arıza
       tespiti 750 / 600 ₺ …) görünür; **İşlem ekle** ile aynı ad
       (büyük/küçük harf farkıyla da) kaydedilmez ("Bu adla bir işlem

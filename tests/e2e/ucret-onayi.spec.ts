@@ -136,6 +136,16 @@ test.describe("üye olmayan müşteri", () => {
       ["approved", "phone", 750],
       ["approved", "in-person", 750 + 20 * 15],
     ]);
+    // Musteriye e-postalar (5.3): demo modunda gonderilmez, yazismalara "Gönderilmedi".
+    const mails = (await readDb(page)).emailMessages?.filter((m) => m.entityId === request.id && m.direction === "out") ?? [];
+    expect(mails.map((m) => [m.subject, m.status, m.to])).toEqual(
+      expect.arrayContaining([
+        [`Servis ücreti onayınızı bekliyor — ${request.code}`, "skipped", [request.email]],
+        [`Servis talebiniz tamamlandı — ${request.code}`, "skipped", [request.email]],
+      ]),
+    );
+    expect(mails.filter((m) => m.subject.startsWith("Servis ücreti onayınızı bekliyor")).length).toBe(2);
+    expect(mails.find((m) => m.subject.startsWith("Servis talebiniz tamamlandı"))?.body).toContain("Onayladığınız tutar: ₺1.050 (KDV dahil).");
     expect(problems).toEqual([]);
   });
 });

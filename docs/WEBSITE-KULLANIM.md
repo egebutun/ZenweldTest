@@ -1480,6 +1480,10 @@ aşama).
   "Kararınızı servis sizin adınıza işledi (telefonla | yüz yüze)." yazar.
   Kutu son gönderilen listeyi gösterir; servis hizmet bedelini (hakediş)
   göstermez.
+- **E-postalar** (5.3): liste onaya gidince müşteriye "Servis ücreti
+  onayınızı bekliyor — <no>" (satırlar, toplam ve onay sayfasının adresi),
+  iş tamamlanınca "Servis talebiniz tamamlandı — <no>" gider
+  (info@zenweld.com'dan; demo modunda gönderilmez).
 - **Kapanış nedeni:** servis ücreti reddedilen işi onarmadan kapattıysa
   "Kapanış nedeni: Müşteri ücreti reddetti; makine onarılmadan iade
   edildi."

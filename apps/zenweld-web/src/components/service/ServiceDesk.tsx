@@ -47,6 +47,7 @@ import {
 } from "@zenweld/store";
 import { formatDateTime, localDateKey } from "@zenweld/utils";
 import Link from "@/components/common/Link";
+import { recordDoneMail, recordPriceMail } from "@/lib/service-mail-demo";
 import { openStoredFile } from "@/lib/stored-file";
 import { ApprovalHistory } from "./ApprovalHistory";
 import { ChargeList, CostSummary } from "./ChargeList";
@@ -107,7 +108,10 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
     if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
     if (!SERVER_DATA) {
       const result = runServiceAction(id, action, { point, actor });
-      return typeof result === "string" ? { ok: false, error: result } : { ok: true };
+      if (typeof result === "string") return { ok: false, error: result };
+      // Musteriye "tamamlandi" (demo: yazismalara "Gönderilmedi"; 5.3).
+      if (result.status === "done") recordDoneMail(result, "/teknik-servis");
+      return { ok: true };
     }
     setSending(true);
     const answer = await post("islem", { id, action: action.type, ...("status" in action ? { status: action.status } : {}), ...("note" in action ? { note: action.note } : {}) });
@@ -153,7 +157,13 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
   const addCharge = (id: string, input: ChargeInput) => partCall("ucret", { id, ...input }, () => addServiceChargeLine(id, input, { point: point!, actor }));
   const removeCharge = (id: string, lineId: string) => partCall("ucret-sil", { id, lineId }, () => removeServiceChargeLine(id, lineId, { point: point!, actor }));
   // Ucret onayi (5.2; K-153).
-  const sendApproval = (id: string) => partCall("onaya-gonder", { id }, () => sendServiceApproval(id, { point: point!, actor }));
+  const sendApproval = (id: string) =>
+    partCall("onaya-gonder", { id }, () => {
+      const result = sendServiceApproval(id, { point: point!, actor });
+      // Musteriye "ucret onayinizi bekliyor" (demo: yazismalara "Gönderilmedi"; 5.3).
+      if (typeof result !== "string") recordPriceMail(result, "/teknik-servis");
+      return result;
+    });
   const decideForCustomer = (id: string, approvalId: string, decision: ApprovalDecision, channel: "phone" | "in-person") =>
     partCall("musteri-karari", { id, approvalId, decision, channel }, () => decideServiceApprovalForCustomer(id, approvalId, decision, channel, { point: point!, actor }));
   const closeUnrepaired = (id: string) => partCall("onarmadan-kapat", { id }, () => closeServiceUnrepaired(id, { point: point!, actor }));

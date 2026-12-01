@@ -1,4 +1,5 @@
-import { pointOf } from "./service";
+import { formatAmount } from "@zenweld/utils";
+import { pointOf, type ServiceMail } from "./service";
 import { CUSTOMER_ACTOR, event, isWorking } from "./service-flow";
 import { chargeCustomerTotal, serviceCosts } from "./service-work";
 import { lineTotal } from "./spare-parts";
@@ -163,4 +164,63 @@ export function completionError(r: Pick<ServiceRequest, "parts" | "charges" | "w
       .sort()
       .join("|");
   return key(latest.lines) === key(lines) && round(latest.total) === round(serviceCosts(r).customerPays ?? 0) ? null : SERVICE_APPROVAL_ERRORS.completeChanged;
+}
+
+/* ------------------------------ Musteriye e-postalar (5.3) ------------------------------ */
+
+type MailRequest = Pick<ServiceRequest, "code" | "contactName" | "productName">;
+
+const followUp = (siteUrl: string) =>
+  `Talebinizi ${siteUrl}/servis-talebi/durum adresinden talep numaranız ve telefonunuzun son 4 hanesiyle görebilirsiniz; üyeyseniz Hesabım › Servis Taleplerim'den izleyebilirsiniz. Bu e-postayı yanıtlayarak bize ulaşabilirsiniz.`;
+
+/**
+ * Musteriye "ucret onayinizi bekliyor" (garanti disi is; K-153): onaya
+ * gonderilen liste (musteri tutarlari) ve toplam; onay ya da ret sitede
+ * verilir. Hakedis yok.
+ */
+export function servicePriceMail(r: MailRequest, approval: Pick<ServiceApproval, "lines" | "total">, siteUrl: string): ServiceMail {
+  return {
+    subject: `Servis ücreti onayınızı bekliyor — ${r.code}`,
+    body: [
+      `Merhaba ${r.contactName},`,
+      "",
+      `${r.productName} makinenizin garanti dışı onarımı için servisimizin hazırladığı ücret aşağıdadır. Onarım onayınızdan sonra yapılır; reddederseniz sizden ücret alınmaz.`,
+      "",
+      `Talep no: ${r.code}`,
+      ...approval.lines.map((l) => `- ${APPROVAL_LINE_LABELS[l.kind]}: ${l.name} × ${l.quantity}${l.kind === "travel" ? " km" : ""} — ${formatAmount(l.amount)}`),
+      `Toplam (KDV dahil): ${formatAmount(approval.total)}`,
+      "",
+      `Onaylamak ya da reddetmek için: ${siteUrl}/servis-talebi/durum (talep numaranız ve telefonunuzun son 4 hanesiyle); üyeyseniz Hesabım › Servis Taleplerim.`,
+      "",
+      "Bu e-postayı yanıtlayarak bize ulaşabilirsiniz.",
+      "",
+      "Zenweld",
+    ].join("\n"),
+  };
+}
+
+/** Musteriye "servis talebiniz tamamlandi": garantili iste ucret yok; garanti disinda onaylanan tutar. */
+export function serviceDoneMail(r: MailRequest & Pick<ServiceRequest, "work" | "approvals">, siteUrl: string): ServiceMail {
+  const approved = latestApproval(r);
+  const cost =
+    r.work?.coverage === "warranty"
+      ? "İş garanti kapsamında yapıldı; sizden ücret alınmaz."
+      : r.work?.coverage === "paid" && approved?.decision === "approved"
+        ? `Onayladığınız tutar: ${formatAmount(approved.total)} (KDV dahil).`
+        : undefined;
+  return {
+    subject: `Servis talebiniz tamamlandı — ${r.code}`,
+    body: [
+      `Merhaba ${r.contactName},`,
+      "",
+      `${r.productName} makinenizle ilgili servis işi tamamlandı.`,
+      "",
+      `Talep no: ${r.code}`,
+      ...(cost ? [cost] : []),
+      "",
+      followUp(siteUrl),
+      "",
+      "Zenweld",
+    ].join("\n"),
+  };
 }

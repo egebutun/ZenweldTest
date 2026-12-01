@@ -749,6 +749,18 @@ ve "Servis talebi var" yazar (K-143).
   konusu, makine, şikayet, ilçe/il ve teknik servis panelindeki talebin
   bağlantısı. Müşterinin adı, telefonu, e-postası ve adresi yoktur. Demo
   modunda gönderilmez ve kaydedilmez.
+- **Müşteriye, liste onaya gidince** (garanti dışı iş; 5.3): "Servis
+  ücreti onayınızı bekliyor — `<talep no>`"; satırlar (tür: ad × adet,
+  tutar), "Toplam (KDV dahil)" ve onay sayfasının adresi
+  (`/servis-talebi/durum`; üyeyse Hesabım › Servis Taleplerim). Hakediş
+  yoktur. Her gönderimde (yeniden gönderilen listede de) gider.
+- **Müşteriye, iş tamamlanınca** (servis ya da yönetici "Tamamlandı"
+  yapınca): "Servis talebiniz tamamlandı — `<talep no>`"; garantili işte
+  "İş garanti kapsamında yapıldı; sizden ücret alınmaz.", garanti dışında
+  onaylanan tutar.
+- Müşteriye giden servis e-postaları "servis" türünün göndericisinden
+  gider; boşsa info@zenweld.com (K-155). Demo modunda gönderilmez,
+  talebin yazışmalarına "Gönderilmedi" olarak yazılır.
 - Paneldeki eski iki hazır e-posta ("Servise talep bildirimi", "Servise
   müşteri bilgileri") kaldırıldı (K-134). Yönetici müşteriye talebin
   yazışmalarından elle e-posta yazabilir.
@@ -2792,8 +2804,10 @@ kopyalanır; [31](#31-servis-fiyat-listeleri); TL, KDV dahil):
 - Veritabanı modunda üye olmayanın kararı durum sorgusunun yanlış deneme
   sınırına tabidir.
 
-**Sonra gelecek (5.3):** müşteriye e-postalar (ücret onayı, tamamlandı) ve
-km'nin Google Maps ile hesaplanması (K-150, K-153).
+Müşteriye "ücret onayınızı bekliyor" ve "talebiniz tamamlandı"
+e-postaları gider ([Servis talebi › E-postalar](#9-servis-talebi);
+5.3). **Sonra gelecek:** km'nin Google Maps ile hesaplanması (K-150,
+K-153).
 
 Kod: `packages/data/src/service-work.ts` (kurallar, tutarlar, süreler),
 `packages/data/src/service-approval.ts` (ücret onayı, tamamlama),
