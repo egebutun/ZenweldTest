@@ -110,3 +110,33 @@ test("panel › Yedek Parça ve Şemalar: Dijital panel 1.000 ₺, bütün makin
   await expect(model.locator('[data-sema-onizleme="1"]')).toContainText("Dijital panel");
   expect(problems).toEqual([]);
 });
+
+test("panel › Excel'le yükleme: önizleme, hatalı dosya yüklenmez, doğru dosyayla parça eklenir ve güncellenir", async ({ page, problems }) => {
+  await page.goto("/yonetim/yedek-parcalar");
+  const db = await readDb(page);
+  const [m1, m2] = db.products.filter((p) => p.section === "ekipmanlar");
+  const box = page.locator("[data-excel-yukle]");
+  const file = (lines: string[]) => ({ name: "parcalar.csv", mimeType: "text/csv", buffer: Buffer.from(["Parça Kodu;Parça Adı;Fiyat (KDV dahil);Modeller", ...lines].join("\n")) });
+
+  // Sablon indirilir.
+  const download = page.waitForEvent("download");
+  await box.getByRole("button", { name: "Şablonu indir (CSV)" }).click();
+  expect((await download).suggestedFilename()).toBe("yedek-parca-sablonu.csv");
+
+  await box.getByLabel("Yedek parça dosyası").setInputFiles(file([`YP-0050;Fan;abc;${m1.sku}`, `YP-0051;Kart;100;Olmayan Model`]));
+  const errors = box.locator("[data-yukleme-hatalari]");
+  await expect(errors).toContainText("2. satır: fiyat okunamadı (abc)");
+  await expect(errors).toContainText("3. satır: model bulunamadı: “Olmayan Model”");
+  await expect(box.getByRole("button", { name: "Yükle" })).toHaveCount(0);
+
+  await box.getByLabel("Yedek parça dosyası").setInputFiles(file([`YP-0050;Fan;350,50;${m1.sku}, ${m2.name}`, `yp-0001;Dijital panel;1.100;${m1.sku}`]));
+  await expect(box.locator("[data-yukleme-onizleme]")).toContainText("1 yeni parça, 1 güncellenecek, 0 değişmeyecek");
+  await box.getByRole("button", { name: "Yükle" }).click();
+  await expect(box).toContainText("Yüklendi: 1 yeni parça, 1 güncellendi, 0 değişmedi.");
+  await expect(page.locator('[data-yedek-parca="YP-0050"]')).toContainText("₺350,50");
+  await expect(page.locator('[data-yedek-parca="YP-0050"]').getByRole("button", { name: "2 model" })).toBeVisible();
+  const parts = (await readDb(page)).spareParts;
+  expect(parts.find((p) => p.code.toUpperCase() === "YP-0001")).toMatchObject({ price: 1100, productIds: [m1.id] });
+  expect(parts.find((p) => p.code === "YP-0050")).toMatchObject({ name: "Fan", price: 350.5 });
+  expect(problems).toEqual([]);
+});

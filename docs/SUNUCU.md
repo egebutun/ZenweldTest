@@ -1435,9 +1435,17 @@ K-132).
   (`readServicePanel`) taleplerdeki modellerin parçalarını ve şemalarını
   da okur.
 - **Yedek Parça ve Şemalar** ekranı (`readSparePartsPanel`): bütün
-  parçalar, modelleri ve şemalar; bugün salt okunur. Excel'le yükleme
-  sonraki iş: yüklenen satırlar parça koduyla eşleşip tablolara yazılacak.
-  Sembolik örnek `db:seed` ile yüklenir, `db:yukle` ile yüklenmez.
+  parçalar, modelleri ve şemalar. Sembolik örnek `db:seed` ile yüklenir,
+  `db:yukle` ile yüklenmez.
+- **Excel'le yükleme** (`adminImportSpareParts`; `POST
+  /api/yonetim/teknik-servis/parca-yukle`, `{rows: [{code, name, price,
+  productIds}]}`): dosyayı tarayıcı okur (`lib/stock-file.ts`, kural
+  `packages/data` › `spare-parts-import.ts`); sunucu satırları yeniden
+  denetler (`importRowsError`; hata varsa 400, hiçbir satır yazılmaz).
+  Yüklemeler sırayla yapılır (veritabanı kilidi). Parça koduyla
+  (büyük/küçük harf duyarsız) eşleşen güncellenir ve modelleri
+  yenilenir, yenisi eklenir; dosyada olmayan silinmez. İşlem kaydına
+  `spare_parts` / "Excel yüklemesi" ve sayılar yazılır.
 - Test: `tests/db/servis-akisi.test.ts`, `tests/db/formlar.test.ts`,
   `tests/e2e-db/servis-talebi.spec.ts`.
 

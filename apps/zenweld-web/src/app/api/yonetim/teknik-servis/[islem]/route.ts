@@ -4,6 +4,7 @@ import {
   adminDeleteServiceAccount,
   adminDeleteServiceOperation,
   adminDeleteServiceTechnician,
+  adminImportSpareParts,
   adminSaveInstallationPrice,
   adminSaveKmPrice,
   adminSaveServiceAccount,
@@ -24,6 +25,7 @@ import { runPanelAction, type PanelAction } from "@/lib/server/admin";
  *   POST /api/yonetim/teknik-servis/islem-sil      {id, updatedAt}
  *   POST /api/yonetim/teknik-servis/kurulum        {productId, customerPrice, servicePay} (+ updatedAt)
  *   POST /api/yonetim/teknik-servis/km             {price} (+ updatedAt)
+ *   POST /api/yonetim/teknik-servis/parca-yukle    yedek parca listesi (Excel'den okunan satirlar; K-147)
  *
  * Kurallar: packages/db/src/admin-service.ts. Seri numaralari panelden
  * degistirilmez (yalnizca SAP okumasi yazar; K-132). Sifre
@@ -42,6 +44,7 @@ const ACTIONS: Record<string, PanelAction> = {
   "islem-sil": adminDeleteServiceOperation,
   kurulum: adminSaveInstallationPrice,
   km: adminSaveKmPrice,
+  "parca-yukle": adminImportSpareParts,
 };
 
 type Context = { params: Promise<{ islem: string }> };

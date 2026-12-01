@@ -33,6 +33,7 @@ export * from "./invoice-check";
 export * from "./service-flow";
 export * from "./spare-parts";
 export * from "./service-prices";
+export * from "./spare-parts-import";
 export { SAMPLE_PART_ID, SAMPLE_SCHEMATIC_IMAGE } from "./seed/spare-parts.seed";
 export { categories, categoryGroups } from "./seed/categories.seed";
 export { products } from "./seed/products.seed";

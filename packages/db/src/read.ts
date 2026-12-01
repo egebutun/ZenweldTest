@@ -591,7 +591,8 @@ export async function readSpareParts(db: ReadDb, productIds?: readonly string[])
   const partIds = productIds ? [...new Set(links.map((l) => l.partId))] : undefined;
   if (partIds && !partIds.length) return [];
   const [parts, allLinks] = await serial(
-    () => db.select().from(s.spareParts).where(partIds ? inArray(s.spareParts.id, partIds) : undefined).orderBy(asc(s.spareParts.code)),
+    // Koda gore (buyuk/kucuk harf farki gozetilmeden; Excel'deki yazim korunur).
+    () => db.select().from(s.spareParts).where(partIds ? inArray(s.spareParts.id, partIds) : undefined).orderBy(sql`upper(${s.spareParts.code})`, asc(s.spareParts.id)),
     () => (partIds ? db.select().from(s.sparePartModels).where(inArray(s.sparePartModels.partId, partIds)) : Promise.resolve(links)),
   );
   const modelsOf = new Map<string, string[]>();

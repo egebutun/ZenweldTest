@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Schematic, SparePart } from "@zenweld/data";
-import { formatPrice } from "@zenweld/utils";
+import { formatAmount } from "@zenweld/utils";
 
 /**
  * PATLAK SEMA (KARARLAR K-140, K-147)
@@ -42,7 +42,7 @@ export function SchematicView({
             <button
               type="button"
               data-sema-numara={p.number}
-              aria-label={`${p.number} · ${part.name} · ${part.code} · ${formatPrice(part.price)}`}
+              aria-label={`${p.number} · ${part.name} · ${part.code} · ${formatAmount(part.price)}`}
               aria-pressed={onSelect ? selected === p.number : undefined}
               onMouseEnter={() => setHover(p.number)}
               onMouseLeave={() => setHover(null)}
@@ -65,7 +65,7 @@ export function SchematicView({
                   {p.number} · {part.name}
                 </div>
                 <div className="text-xs text-zw-grey-600">Kod: {part.code}</div>
-                <div className="mt-1 font-semibold">{formatPrice(part.price)} (KDV dahil)</div>
+                <div className="mt-1 font-semibold">{formatAmount(part.price)} (KDV dahil)</div>
                 {onSelect && selected !== p.number && <div className="mt-1 text-xs text-zw-grey-500">Seçmek için tıklayın.</div>}
               </div>
             )}

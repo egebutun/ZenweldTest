@@ -1,13 +1,16 @@
 "use client";
 
 import {
+  applySparePartImport,
+  importRowsError,
   installationDraftError,
   kmPriceError,
   operationDraftError,
   type InstallationPrice,
   type ServiceOperation,
+  type SparePartImportRow,
 } from "@zenweld/data";
-import { deleteServiceOperation, getSnapshot, saveInstallationPrice, saveKmPrice, saveServiceOperation, uid } from "@zenweld/store";
+import { deleteServiceOperation, getSnapshot, replaceSpareParts, saveInstallationPrice, saveKmPrice, saveServiceOperation, uid } from "@zenweld/store";
 import { localAnswer, recordRef, usePanelCall, type PanelAnswer } from "./admin-panel";
 
 const problemAnswer = (error: string): Promise<PanelAnswer> => Promise.resolve({ ok: false, error });
@@ -42,6 +45,15 @@ export function usePriceActions() {
       }
       const problem = installationDraftError(next);
       return problem ? problemAnswer(problem) : localAnswer(saveInstallationPrice(next));
+    },
+    /** Yedek parca listesi (Excel'den okunan satirlar; K-147). */
+    importParts: (rows: SparePartImportRow[]): Promise<PanelAnswer> => {
+      const body = rows.map(({ code, name, price, productIds }) => ({ code, name, price, productIds }));
+      if (server) return call("parca-yukle", { rows: body });
+      const db = getSnapshot();
+      const problem = importRowsError(body, new Set(db.products.map((p) => p.id)));
+      if (problem) return problemAnswer(problem);
+      return localAnswer(replaceSpareParts(applySparePartImport(db.spareParts, body.map((r, i) => ({ ...r, line: i + 2 })), () => uid("yp"))));
     },
     saveKm: (price: number, updatedAt?: string): Promise<PanelAnswer> => {
       if (server) return call("km", { price, id: "km", ...(updatedAt ? { updatedAt: recordRef("service_rates", { id: "km", updatedAt }).updatedAt } : {}) }, "service_rates");

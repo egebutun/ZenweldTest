@@ -3015,16 +3015,26 @@ kullanır (`/teknik-servis/fatura-kontrol`). Kurallar:
 ### Yedek Parça ve Şemalar (`/yonetim/yedek-parcalar`)
 
 Yedek parça listesi ve modellerin patlak şemaları (KARARLAR K-140, K-147).
-**Bugün salt okunur** ve sembolik örnekle doludur; gerçek liste, fiyatlar
-ve şemalar sahibinin Excel dosyasıyla bu ekrandan yüklenecek. Kurallar:
+Bugün sembolik örnekle doludur; yedek parça listesi Excel dosyasıyla
+yüklenir. Parçalar tek tek düzenlenmez; şema yükleme sonra gelecek.
+Kurallar:
 [IS-KURALLARI.md › 30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi).
 
 Açıklama: "<N> parça · <N> patlak şema".
 
 - Üstteki not: "Bugünkü parça ve şema sistemi denemek için sembolik
-  örnektir. Gerçek yedek parça listesi, fiyatlar ve patlak şemalar Excel
-  dosyasıyla bu ekrandan yüklenecek; yüklenince değerler hemen
-  veritabanına yazılır."
+  örnektir. Gerçek yedek parça listesi, fiyatlar ve modeller aşağıdan
+  Excel dosyasıyla yüklenir; yüklenince değerler hemen veritabanına
+  yazılır."
+- **Excel'le yükle:** sütunların açıklaması, **Şablonu indir (CSV)**
+  (başlık ve ilk parçadan örnek satır) ve dosya seçme. Dosya seçilince
+  önizleme: "<dosya>: <N> yeni parça, <N> güncellenecek, <N> değişmeyecek,
+  <N> hatalı satır". Hatalı satırlar "<N>. satır: <sorun>" diye listelenir
+  (en çok 20) ve "Hataları düzeltip dosyayı yeniden seçin; hatalı dosya
+  yüklenmez." yazar. Hata yoksa **Yükle**; sonra "Yüklendi: <N> yeni
+  parça, <N> güncellendi, <N> değişmedi." Kurallar: [IS-KURALLARI.md ›
+  30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi). Veritabanı
+  modunda yükleme işlem kaydına "Excel yüklemesi" olarak yazılır.
 - **Parçalar** tablosu: Kod, Ad, Fiyat (KDV dahil), Kullanıldığı modeller
   ("<N> model"; tıklayınca modellerin adları açılır). Boşsa "Henüz yedek
   parça yok."

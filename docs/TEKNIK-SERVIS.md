@@ -25,10 +25,10 @@ isteğiyle, sembolik örnekle; K-147, K-148): her makinede "Dijital panel"
 (1.000 ₺, KDV dahil) ve sembolik patlak şema; Panel › Yedek Parça ve
 Şemalar (salt okunur); servis panelinde talebin **maliyet listesi**
 (şemadan parça seçme, değişim nedeni zorunlu). Sahibinin onayını bekliyor.
-Panel › Teknik Servis › **Fiyat Listeleri** eklendi (işçilik işlem
-başına, kurulum modele göre, km ücreti; örnek değerlerle; K-150);
-sahibinin onayını bekliyor. 4. aşamada kalan: Excel'le yükleme (yedek
-parça ve şemalar). Sonra 5. aşama (km Google Maps ile), ardından 7.
+Panel › Teknik Servis › **Fiyat Listeleri** (işçilik işlem başına, kurulum
+modele göre, km ücreti; örnek değerlerle; K-150) ve yedek parça listesinin
+**Excel'le yüklenmesi** eklendi; sahibinin onayını bekliyor. 4. aşamada
+kalan: patlak şemaları yükleme (biçimi sahibine soruldu). Sonra 5. aşama (km Google Maps ile), ardından 7.
 aşama (Analiz) ve en son 6. aşama (parça siparişi; sahibinin isteğiyle
 sıra değişti) ([9](#9-açık-konular)).
 
@@ -732,10 +732,13 @@ değişir):
 - [x] Yedek parça listesi: kod, ad, fiyat (KDV dahil) ve kullanıldığı
       modeller (bir parça birden çok modelde); tablolar hazır. Bugün
       sembolik tek parça: "Dijital panel" (K-147).
-- [ ] Yedek parça listesini **Excel dosyasıyla panelden yükleme**: dosya
-      yüklenince değerler hemen veritabanına yazılır; parça koduyla
-      eşleşir (yeni eklenir, var olan güncellenir). Dosyanın kolonları
-      sahibinin Excel'i gelince kesinleşir.
+- [x] Yedek parça listesini **Excel dosyasıyla panelden yükleme** (.xlsx ya
+      da .csv; şablon panelden indirilir): Parça Kodu, Parça Adı, Fiyat
+      (KDV dahil), Modeller (ürün kodu ya da adı). Önizleme, hatalı satır
+      varsa yüklenmez; parça koduyla eşleşir (yeni eklenir, var olan
+      güncellenir; dosyada olmayan silinmez); yüklenince hemen
+      veritabanına yazılır. Sahibinin Excel'i şablondan farklı gelirse
+      kolonlar ona göre uyarlanır.
 - [x] Panelde parçadan kullanıldığı modellere, modelden parçalarına
       bakma (Panel › Yedek Parça ve Şemalar; salt okunur).
 - [x] Patlatılmış şema: modele birden çok şema; şemadaki her parçanın

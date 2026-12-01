@@ -1388,6 +1388,12 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       patlak şema"; Dijital panel 1.000 ₺, "<N> model"; model seçilince
       şema ve önizleme. Servis Kayıtları'nda talebin maliyet listesi salt
       okunurdur (Sil yok).
+- [ ] Panel › Yedek Parça ve Şemalar › **Excel'le yükle**: **Şablonu
+      indir (CSV)** dosyası iner; hatalı satırlı dosyada satır numaralı
+      hatalar çıkar ve **Yükle** düğmesi yoktur; doğru dosyada "1 yeni
+      parça, 1 güncellenecek" önizlemesi, yükleyince yeni parça tabloda
+      (₺350,50, "2 model") ve güncellenen parçanın fiyatı değişmiş olur
+      (K-147).
 - [ ] Panel › Teknik Servis › **Fiyat Listeleri**: örnek işlemler (Arıza
       tespiti 750 / 600 ₺ …) görünür; **İşlem ekle** ile aynı ad
       (büyük/küçük harf farkıyla da) kaydedilmez ("Bu adla bir işlem

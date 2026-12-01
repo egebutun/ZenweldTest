@@ -1,6 +1,6 @@
 "use client";
 
-import type { InstallationPrice, ServiceOperation } from "@zenweld/data";
+import type { InstallationPrice, ServiceOperation, SparePart } from "@zenweld/data";
 import { mutate } from "../database";
 
 /**
@@ -36,5 +36,12 @@ export function saveInstallationPrice(price: InstallationPrice): boolean {
 export function saveKmPrice(price: number): boolean {
   return mutate((db) => {
     db.servicePrices.kmPrice = price;
+  });
+}
+
+/** Yedek parca listesinin Excel'le yuklenmis hali (K-147; kural packages/data › applySparePartImport). */
+export function replaceSpareParts(parts: SparePart[]): boolean {
+  return mutate((db) => {
+    db.spareParts = parts;
   });
 }

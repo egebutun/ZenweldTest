@@ -89,3 +89,23 @@ test("panel › Yedek Parça ve Şemalar veritabanından: parça, modelleri ve �
   await expect(page.locator('[data-sema-onizleme="1"]')).toContainText("Dijital panel");
   expect(problems).toEqual([]);
 });
+
+test("panel › Excel'le yükleme veritabanına yazar: yeni parça ve modelleri", async ({ page, problems }) => {
+  const [m1] = await sql<{ id: string; sku: string }>("SELECT p.id, p.sku FROM products p JOIN schematics s ON s.product_id = p.id ORDER BY p.id LIMIT 1");
+  await panelLogin(page);
+  await page.goto("/yonetim/yedek-parcalar");
+  const box = page.locator("[data-excel-yukle]");
+  await box.getByLabel("Yedek parça dosyası").setInputFiles({
+    name: "parcalar.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(`Parça Kodu;Parça Adı;Fiyat (KDV dahil);Modeller\nE2E-YP-1;Deneme fanı;350,50;${m1.sku}\n`),
+  });
+  await expect(box.locator("[data-yukleme-onizleme]")).toContainText("1 yeni parça");
+  await box.getByRole("button", { name: "Yükle" }).click();
+  await expect(box).toContainText("Yüklendi: 1 yeni parça");
+  expect(await sql("SELECT p.name, p.price, m.product_id FROM spare_parts p JOIN spare_part_models m ON m.part_id = p.id WHERE p.code = 'E2E-YP-1'")).toEqual([
+    { name: "Deneme fanı", price: "350.50", product_id: m1.id },
+  ]);
+  await sql("DELETE FROM spare_parts WHERE code = 'E2E-YP-1'");
+  expect(problems).toEqual([]);
+});

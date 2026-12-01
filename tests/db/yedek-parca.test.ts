@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
 import type { ServiceSessionAccount } from "@zenweld/data";
-import { addServicePart, readServicePanel, readSparePartsPanel, removeServicePart } from "../../packages/db/src";
+import { addServicePart, adminImportSpareParts, readServicePanel, readSparePartsPanel, removeServicePart } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
 import { category, closePool, expectFailure, group, inTransaction, product } from "./ortak";
 
@@ -122,6 +122,41 @@ describe("maliyet listesi", () => {
       expect(
         (await expectFailure(client, "INSERT INTO service_request_parts (id, request_id, code, name, unit_price, quantity, reason, at, actor) VALUES ('x', 'r1', 'c', 'n', 1, 1, 'uydurma', now(), 'a')")).code,
       ).toBe("23514");
+    });
+  });
+});
+
+describe("Excel'le yükleme", () => {
+  const admin = { id: "u-yonetici-yp", name: "Yönetici Bir" };
+
+  it("kodla eşleşen güncellenir, yeni eklenir, dosyada olmayan kalır; modeller yenilenir; hatalı satırda hiçbiri yazılmaz", async () => {
+    await withParts(async (db, client) => {
+      expect(
+        await adminImportSpareParts(db, admin, { rows: [{ code: "YP-9", name: "X", price: 1, productIds: ["yok"] }] }, T1),
+      ).toMatchObject({ ok: false, status: 400, error: "Model bulunamadı: YP-9" });
+      const result = await adminImportSpareParts(
+        db,
+        admin,
+        {
+          rows: [
+            { code: "yp-0001", name: "Dijital panel v2", price: 1100, productIds: ["m1"] },
+            { code: "YP-0003", name: "Ana kart", price: 2500.5, productIds: ["m1", "m2"] },
+            { code: "YP-0002", name: "Fan", price: 350.5, productIds: ["m2"] },
+          ],
+        },
+        T1,
+      );
+      expect(result).toEqual({ ok: true, added: 1, updated: 1, unchanged: 1 });
+      const { spareParts } = await readSparePartsPanel(db);
+      expect(spareParts).toEqual([
+        { id: "p1", code: "yp-0001", name: "Dijital panel v2", price: 1100, productIds: ["m1"] },
+        { id: "p2", code: "YP-0002", name: "Fan", price: 350.5, productIds: ["m2"] },
+        { id: expect.stringMatching(/^yp/), code: "YP-0003", name: "Ana kart", price: 2500.5, productIds: ["m1", "m2"] },
+      ]);
+      // Semadaki numara parcaya bagli kalir.
+      expect((await readSparePartsPanel(db)).schematics[0].parts).toEqual([{ number: 1, partId: "p1", x: 82, y: 20 }]);
+      const [audit] = (await client.query("SELECT entity_type, entity_label, changes FROM audit_log WHERE actor_user_id = $1", [admin.id])).rows;
+      expect(audit).toEqual({ entity_type: "spare_parts", entity_label: "Excel yüklemesi", changes: { eklenen: 1, guncellenen: 1, degismeyen: 1 } });
     });
   });
 });

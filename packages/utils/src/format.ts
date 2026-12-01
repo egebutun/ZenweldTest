@@ -9,6 +9,15 @@ export function formatPrice(amount: number): string {
 }
 
 /**
+ * Kurusu olabilen tutar (yedek parca, servis fiyatlari): tam sayida "₺750",
+ * kuruslu tutarda "₺1.250,50". Site fiyatlari formatPrice ile yazilir.
+ */
+export function formatAmount(amount: number): string {
+  const digits = Number.isInteger(amount) ? 0 : 2;
+  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
+}
+
+/**
  * Tarih ve saat her zaman Turkiye saatiyle yazilir. Saat dilimi verilmezse
  * sayfayi onceden ureten sunucu (UTC) ile tarayici farkli gun yazar:
  * Turkiye saatiyle 00:00-03:00 arasindaki kayit sunucuda bir gun once

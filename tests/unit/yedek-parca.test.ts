@@ -4,14 +4,18 @@ import {
   PART_CHANGE_REASON_LABELS,
   PART_REASON_WARRANTY,
   SAMPLE_PART_ID,
+  applySparePartImport,
   createSeedDatabase,
+  importRowsError,
   lineTotal,
   partLine,
   partLineError,
   partsForProduct,
   partsTotal,
+  readSparePartTable,
   removeLineError,
   schematicsForProduct,
+  sparePartTemplateCsv,
   type ServiceRequest,
   type SparePart,
 } from "@zenweld/data";
@@ -99,5 +103,73 @@ describe("maliyet listesine parça ekleme", () => {
     expect(removeLineError(withLine, "l2", "d1")).toMatch(/bulunamadı/);
     expect(removeLineError(withLine, "l1", "d2")).toMatch(/size atanmamış/);
     expect(removeLineError({ ...withLine, status: "done" }, "l1", "d1")).toMatch(/üstlendiğiniz/);
+  });
+});
+
+describe("Excel'le yükleme (K-147)", () => {
+  const products = [
+    { id: "m1", sku: "ZW-M1", name: "Evomig 205" },
+    { id: "m2", sku: "ZW-M2", name: "Ultimate 250" },
+  ];
+  const existing: SparePart[] = [{ id: "p1", code: "YP-0001", name: "Dijital panel", price: 1000, productIds: ["m1", "m2"] }];
+  const header = ["Parça Kodu", "Parça Adı", "Fiyat (KDV dahil)", "Modeller"];
+
+  it("başlık sırası ve yazımı önemsiz; model ürün kodu ya da adıyla; Excel sayısı ve Türkçe tutar okunur", () => {
+    const table = [
+      ["parca adi", "MODELLER", "Parça kodu", "fiyat"],
+      ["Fan", "zw-m1; Ultimate 250", "YP-0002", "350,50"],
+      ["Dijital panel", "ZW-M1, ZW-M2", "yp-0001", 1000],
+      ["Ana kart", "Evomig 205", "YP-0003", "1.250"],
+    ];
+    const result = readSparePartTable(table, products, existing);
+    expect(result.errors).toEqual([]);
+    expect(result.rows).toEqual([
+      { line: 2, code: "YP-0002", name: "Fan", price: 350.5, productIds: ["m1", "m2"] },
+      { line: 3, code: "yp-0001", name: "Dijital panel", price: 1000, productIds: ["m1", "m2"] },
+      { line: 4, code: "YP-0003", name: "Ana kart", price: 1250, productIds: ["m1"] },
+    ]);
+    expect([result.added, result.updated, result.unchanged]).toEqual([["YP-0002", "YP-0003"], [], ["yp-0001"]]);
+  });
+
+  it("hatalı satırlar satır numarasıyla; başlık yoksa tek hata", () => {
+    const result = readSparePartTable(
+      [header, ["", "Ad", "10", "ZW-M1"], ["YP-9", "Fan", "on", "ZW-M1"], ["YP-8", "Kart", "5", "Yok Model"], ["YP-7", "A", "5", "ZW-M1"], ["yp-7", "B", "5", "ZW-M1"]],
+      products,
+      existing,
+    );
+    expect(result.errors).toEqual([
+      { line: 2, message: "parça kodu boş" },
+      { line: 3, message: "fiyat okunamadı (on)" },
+      { line: 4, message: "model bulunamadı: “Yok Model”" },
+      { line: 6, message: "aynı parça kodu 5. satırda da var" },
+    ]);
+    expect(readSparePartTable([["a", "b"], ["1", "2"]], products, existing).errors[0].message).toMatch(/Başlık bulunamadı/);
+  });
+
+  it("yükleme: kodla eşleşen güncellenir (kimliği korunur), yeni eklenir, dosyada olmayan kalır", () => {
+    const list = applySparePartImport(
+      [...existing, { id: "p9", code: "YP-0009", name: "Eski", price: 1, productIds: ["m1"] }],
+      [
+        { line: 2, code: "yp-0001", name: "Dijital panel v2", price: 1100, productIds: ["m1"] },
+        { line: 3, code: "YP-0002", name: "Fan", price: 350.5, productIds: ["m2"] },
+      ],
+      () => "yeni",
+    );
+    expect(list).toEqual([
+      { id: "p1", code: "yp-0001", name: "Dijital panel v2", price: 1100, productIds: ["m1"] },
+      { id: "yeni", code: "YP-0002", name: "Fan", price: 350.5, productIds: ["m2"] },
+      { id: "p9", code: "YP-0009", name: "Eski", price: 1, productIds: ["m1"] },
+    ]);
+  });
+
+  it("sunucu denetimi ve şablon", () => {
+    const ids = new Set(["m1"]);
+    expect(importRowsError([{ code: "A", name: "B", price: 1, productIds: ["m1"] }], ids)).toBeNull();
+    expect(importRowsError([], ids)).toMatch(/satırı yok/);
+    expect(importRowsError([{ code: "A", name: "B", price: 1, productIds: ["m9"] }], ids)).toMatch(/Model bulunamadı/);
+    expect(importRowsError([{ code: "A", name: "B", price: 1, productIds: ["m1"] }, { code: "a", name: "C", price: 2, productIds: ["m1"] }], ids)).toMatch(/iki kez/);
+    expect(sparePartTemplateCsv({ code: "YP-0001", name: "Dijital panel", price: 1000.5, models: ["ZW-M1", "ZW-M2"] })).toBe(
+      "﻿Parça Kodu;Parça Adı;Fiyat (KDV dahil);Modeller\r\nYP-0001;Dijital panel;1000,5;ZW-M1, ZW-M2\r\n",
+    );
   });
 });

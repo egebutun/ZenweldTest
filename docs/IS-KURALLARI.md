@@ -2482,6 +2482,30 @@ dosyasıyla panelden yüklenecek ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
   YP-0001, 1.000 ₺ (KDV dahil); her makinenin şemasında "1" numarası bu
   parçadır.
 
+**Excel'le yükleme** (panel; K-147)
+
+- Dosya `.xlsx` (ilk sayfa) ya da `.csv` (`;`, `,` ya da sekme), en fazla
+  5 MB ve 5.000 parça. Sütunlar: **Parça Kodu**, **Parça Adı**, **Fiyat
+  (KDV dahil)**, **Modeller**. Başlık ilk 10 satırda aranır; sütun sırası,
+  büyük/küçük harf ve Türkçe karakter farkı önemsiz. Şablon panelden
+  indirilir (CSV).
+- **Modeller:** sitedeki ürün kodu ya da ürün adı; birden çoksa virgül ya
+  da noktalı virgülle.
+- **Fiyat:** Excel sayısı ya da Türkçe yazım ("1.250,50", "2.750").
+- **Eşleşme parça koduyla** (büyük/küçük harf farkı gözetilmez): yeni kod
+  eklenir; var olan parçanın adı, fiyatı ve modelleri dosyadakiyle
+  değişir (kimliği ve şemadaki numaraları korunur). **Dosyada olmayan
+  parça silinmez.**
+- Satır hataları satır numarasıyla gösterilir: parça kodu ya da adı boş,
+  fiyat okunamadı, model yok ya da bulunamadı, aynı parça kodu iki kez.
+  **Hatalı satır varsa hiçbir satır yazılmaz.**
+- Önizleme yüklemeden önce "<N> yeni parça, <N> güncellenecek, <N>
+  değişmeyecek" der; değişen yoksa yükleme düğmesi kapalıdır.
+- Maliyet listesindeki eski satırlar değişmez (fiyat eklendiği andaki
+  fiyattır).
+  - **Örnek:** "yp-0001;Dijital panel;1.100;ZW-…" satırı YP-0001'in
+    fiyatını 1.100 ₺ yapar; "YP-0050;Fan;350,50;…" yeni parça ekler.
+
 **Maliyet listesine parça ekleme**
 
 - Yalnızca talebin atandığı ve talebi üstlenmiş servis ekler; talep
@@ -2523,7 +2547,8 @@ dosyasıyla panelden yüklenecek ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
   (K-148).
 
 Kod: `packages/data/src/spare-parts.ts` (nedenler, garantiye etki,
-kurallar, toplam), `packages/data/src/seed/spare-parts.seed.ts` (sembolik
+kurallar, toplam), `packages/data/src/spare-parts-import.ts` (Excel'le
+yükleme), `packages/data/src/seed/spare-parts.seed.ts` (sembolik
 örnek), `apps/zenweld-web/src/components/service/CostList.tsx`,
 `apps/zenweld-web/src/components/service/Schematic.tsx`; sunucu:
 `packages/db/src/spare-parts.ts`. Testler: `tests/unit/yedek-parca.test.ts`,
