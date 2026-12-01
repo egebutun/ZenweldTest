@@ -25,9 +25,11 @@ isteğiyle, sembolik örnekle; K-147, K-148): her makinede "Dijital panel"
 (1.000 ₺, KDV dahil) ve sembolik patlak şema; Panel › Yedek Parça ve
 Şemalar (salt okunur); servis panelinde talebin **maliyet listesi**
 (şemadan parça seçme, değişim nedeni zorunlu). Sahibinin onayını bekliyor.
-Sıradaki işler: gerçek yedek parça listesi ve şemaların Excel'le panelden
-yüklenmesi (dosya sahibinden), işçilik (işlem başına) ve yol ücreti (km
-başına, gidiş-dönüş; K-146) fiyatları ([9](#9-açık-konular)).
+4. aşamada kalanlar: Excel'le yükleme (yedek parça ve şemalar), işçilik
+(işlem başına), kurulum ve yol ücreti (km başına, gidiş-dönüş; K-146)
+fiyat listeleri. Sonra 5. aşama, ardından 7. aşama (Analiz) ve en son 6.
+aşama (parça siparişi; sahibinin isteğiyle sıra değişti)
+([9](#9-açık-konular)).
 
 ---
 
@@ -535,6 +537,10 @@ Sonraki aşamalarda eklenecekler:
 çalışır; testleri ve belgeleri aynı commit'te yazılır. Bir aşama bitince
 sahibine gösterilir, onayıyla sonrakine geçilir.
 
+**Sıra (sahibinin isteği):** 4 → 5 → **7 (Analiz) → 6 (Yedek parça
+siparişi)**. Analiz, parça siparişinden önce yapılır; numaralar
+değişmedi.
+
 ### 1. Giriş ve çerçeve
 
 Bitti; sahibi onayladı.
@@ -810,9 +816,20 @@ değişir):
   - [x] Km gidiş-dönüş; sistem hesaplar (karayolu, kurallara uyan en kısa
     rota); km ücreti bütün servislerde aynı; garantili işte Zenweld öder
     (sahibinin kararı, K-146).
-  - [ ] Hangi harita/rota servisi bağlanacak (Google Maps: Türkiye'de en
-    doğru, istek başına ücretli; OpenRouteService: ücretsiz kotalı)?
-    Anahtarı yalnızca sunucuda durur. (5. aşamadan önce)
+  - [ ] Hangi harita/rota servisi bağlanacak? Anahtarı yalnızca sunucuda
+    durur. (5. aşamadan önce) Seçenekler:
+    - **Google Maps** (adres bulma + rota): ayda 10.000 adres bulma ve
+      10.000 rota hesabı ücretsiz, sonrası her 1.000 istek için yaklaşık
+      5 $. Yerinde iş başına 2 istek; ayda 5.000 yerinde işe kadar
+      ücretsiz. Google hesabında ödeme bilgisi tanımlanması zorunlu.
+      Türkiye adreslerinde en doğru sonuç.
+    - **OpenRouteService** (ücretsiz anahtar): günde yaklaşık 2.000 rota
+      hesabı; OpenStreetMap verisi. Ücretsiz; Türkiye'de adres bulma
+      Google kadar doğru değil (eksik adreste ilçe merkezine düşebilir).
+    - **Kendi sunucumuzda OSRM** (OpenStreetMap): istek ücreti ve sınırı
+      yok; yalnızca sunucu maliyeti (Türkiye haritası için birkaç GB
+      bellek) ve harita verisinin ara ara yenilenmesi. Adres bulma için
+      ayrıca Nominatim (yine OpenStreetMap) gerekir.
   - [ ] Müşterinin adresi haritada bulunamazsa (eksik adres) servis
     mesafeyi elle düzeltebilsin mi?
 - [x] Yedek parça listesi, fiyatları, parçaların hangi modellerde
