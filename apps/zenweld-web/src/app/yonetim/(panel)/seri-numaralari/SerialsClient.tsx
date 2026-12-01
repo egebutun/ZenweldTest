@@ -5,6 +5,7 @@ import { Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import {
   SERIAL_BUYER_LABELS,
   SERIAL_SOURCE_LABELS,
+  isSerialEditable,
   serialDealerLock,
   serialProductLock,
   type MachineSerial,
@@ -22,7 +23,7 @@ import { useServiceAdminActions, type PanelAnswer } from "@/lib/admin-service";
 
 const EMPTY: SerialForm = { serialNumber: "", buyerKind: "dealer" };
 
-const KIND_TONE: Record<SerialBuyerKind, "grey" | "green" | "amber"> = { dealer: "grey", customer: "green", unknown: "amber" };
+const KIND_TONE: Record<SerialBuyerKind, "grey" | "green"> = { dealer: "grey", customer: "green" };
 
 const formOf = (m: MachineSerial): SerialForm => ({
   serialNumber: m.serialNumber,
@@ -42,13 +43,13 @@ const formOf = (m: MachineSerial): SerialForm => ({
  * Satilmis makinelerin seri numarasi, Zenweld'den cikis tarihi ve alicisi.
  * Kayitlar SAP satis kayitlarindan okunur (veritabani modunda zamanlanmis
  * is; SAP baglanana kadar deneme dosyasi). Panelden dosya yuklenmez; SAP'ta
- * olmayan makine elle eklenir. Urunu ya da alicisi belli olmayan kayit
- * "Eşleşmeyen"dir: yonetici urunu ve alici turunu burada belirler.
+ * olmayan makine elle eklenir. Urunu sitede bulunamayan kayit
+ * "Eşleşmeyen"dir: yonetici urunu burada secer.
  *
- * SAP'tan gelen kayitta yalnizca urun eslesmesi ve alici turu degisir
- * (kodu sitede bir urunle eslesen kayitta urun koddan, VKN'si tek bir bayide
- * olan kayitta bayi VKN'den gelir, degismez); panelden eklenen kayit tamamen
- * duzenlenir ve silinir. Sayfa basina 50
+ * SAP'tan gelen kayitta alicinin turu ve bilgileri SAP'tan gelir; yalnizca
+ * kodu eslesmeyen urun ve VKN'si eslesmeyen bayi secilir. Secilecek bir sey
+ * yoksa Duzenle dugmesi gorunmez. Panelden eklenen kayit tamamen duzenlenir
+ * ve silinir. Sayfa basina 50
  * kayit; arama, durum ve sayfa adreste durur.
  */
 export function SerialsClient({ page }: { page?: SerialListPage }) {
@@ -66,6 +67,7 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
   );
   const dealerOptions = useMemo(() => [...db.dealers].sort((a, b) => a.name.localeCompare(b.name, "tr")), [db.dealers]);
 
+  const matchContext = useMemo(() => ({ products: db.products, dealers: db.dealers }), [db.products, db.dealers]);
   const [editing, setEditing] = useState<{ stored?: MachineSerial; form: SerialForm } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
@@ -126,8 +128,8 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
       />
 
       <p className="mb-4 text-sm text-zw-grey-600">
-        Kayıtlar SAP satış kayıtlarından okunur; bir kez okunan seri numarası listede kalır. Ürünü ya da alıcısı bulunamayan kayıt
-        “Eşleşmeyen” listesinde durur.
+        Kayıtlar SAP satış kayıtlarından okunur; bir kez okunan seri numarası listede kalır. Ürünü sitede bulunamayan kayıt “Eşleşmeyen”
+        listesinde durur.
         {lastRead && (
           <span data-son-okuma>
             {" "}
@@ -199,7 +201,6 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
                     <div className="text-xs text-zw-grey-500">
                       {m.buyerTaxNumber && `VKN ${m.buyerTaxNumber}`}
                       {m.orderCode && ` · ${m.orderCode}`}
-                      {m.buyerKindManual && " · elle belirlendi"}
                     </div>
                   </td>
                   <td className="px-4 py-2.5 text-xs">
@@ -208,17 +209,19 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
                   </td>
                   <td className="px-4 py-2.5">
                     <div className="flex justify-end gap-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setError(null);
-                          setEditing({ stored: m, form: formOf(m) });
-                        }}
-                        className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
-                        aria-label={`${m.serialNumber} düzenle`}
-                      >
-                        <Pencil size={16} />
-                      </button>
+                      {isSerialEditable(m, matchContext) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setError(null);
+                            setEditing({ stored: m, form: formOf(m) });
+                          }}
+                          className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
+                          aria-label={`${m.serialNumber} düzenle`}
+                        >
+                          <Pencil size={16} />
+                        </button>
+                      )}
                       {m.source === "panel" && (
                         <button
                           type="button"
@@ -266,8 +269,8 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
             {error && <Alert tone="danger">{error}</Alert>}
             {fromSap && (
               <p className="text-sm text-zw-grey-600">
-                Bu kayıt SAP'tan geldi: tarih, belge ve alıcı bilgileri SAP'ta değişir. Burada yalnızca ürün eşleşmesi ve alıcı türü
-                belirlenir.
+                Bu kayıt SAP'tan geldi: tarih, belge, alıcı bilgileri ve alıcı türü SAP'ta değişir. Burada yalnızca eşleşmeyen ürün ve
+                bayi seçilir.
               </p>
             )}
             <FormRow label="Seri numarası" required>
@@ -298,11 +301,11 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
             <FormRow label="Alıcı türü" required hint="Son kullanıcı: Zenweld'in doğrudan sattığı makine">
               <Select
                 value={form.buyerKind}
+                disabled={fromSap}
                 onChange={(e) => setForm({ buyerKind: e.target.value as SerialBuyerKind, dealerId: e.target.value === "dealer" ? form.dealerId : undefined })}
               >
                 <option value="dealer">{SERIAL_BUYER_LABELS.dealer}</option>
                 <option value="customer">{SERIAL_BUYER_LABELS.customer}</option>
-                <option value="unknown">{SERIAL_BUYER_LABELS.unknown}</option>
               </Select>
             </FormRow>
             {form.buyerKind === "dealer" && (

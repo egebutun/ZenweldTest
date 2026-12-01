@@ -2931,37 +2931,44 @@ Açıklama: "<N> seri numarası · <N> eşleşmeyen".
 
 Satılmış makinelerin seri numarası, Zenweld'den çıkış tarihi ve alıcısı
 (KARARLAR K-132). Kayıtlar SAP satış kayıtlarından okunur; panelden dosya
-yüklenmez. SAP'ta olmayan bir makine gerekirse elle eklenir. Kurallar:
+yüklenmez. Alıcının bayi mi son kullanıcı mı olduğu SAP'tan gelir. SAP'ta
+olmayan bir makine gerekirse elle eklenir. Kurallar:
 [IS-KURALLARI.md › Makine seri numaraları](IS-KURALLARI.md#29-makine-seri-numaraları).
 Liste bugün yalnızca burada görünür; garanti kaydı ve Fatura Kontrol
 sonraki adımlarda bu listeyi kullanacak.
 
 - Üstteki not: "Kayıtlar SAP satış kayıtlarından okunur; bir kez okunan
-  seri numarası listede kalır. Ürünü ya da alıcısı bulunamayan kayıt
-  “Eşleşmeyen” listesinde durur."
+  seri numarası listede kalır. Ürünü sitede bulunamayan kayıt “Eşleşmeyen”
+  listesinde durur."
   - Veritabanı modunda ayrıca son SAP okuması yazar: "Son SAP okuması:
     <tarih-saat>, <N> satır." ya da "… başarısız (<hata>)."
-- **Eşleşmeleri yenile:** bütün kayıtlarda eksik ürün ve alıcı
+- **Eşleşmeleri yenile:** bütün kayıtlarda eksik ürün ve bayi
   eşleşmelerini tamamlar (yeni eklenen ürün, Bayiler'e sonradan girilen
   VKN). Sonuç: "<N> kaydın eşleşmesi tamamlandı." ya da "Tamamlanacak yeni
-  eşleşme yok." Elle belirlenen alıcı türü değişmez.
+  eşleşme yok."
 - **Seri no ekle** düğmesi (SAP'ta kaydı olmayan makine için).
 - **Arama:** "Seri no, ürün kodu, alıcı veya VKN ara…" (seri numarası,
   kalem kodu ve adı, alıcının adı ve vergi numarası, belge numarası).
-- **Durum süzgeci:** Tüm kayıtlar / Eşleşmeyen / Bayiye satılan / Son
-  kullanıcıya satılan. Arama, durum ve sayfa adres çubuğunda durur; sayfa
-  başına 50 kayıt, yeniden eskiye ([2](#2-ortak-davranışlar)).
+- **Durum süzgeci:** Tüm kayıtlar / Eşleşmeyen (ürünü sitede bulunamayan)
+  / Bayiye satılan / Son kullanıcıya satılan. Arama, durum ve sayfa adres
+  çubuğunda durur; sayfa başına 50 kayıt, yeniden eskiye
+  ([2](#2-ortak-davranışlar)).
 - **Tablo:**
   - Seri No.
   - Ürün: sitedeki ürünün adı, altında SAP kalem kodu. Ürün bulunamadıysa
     **Ürün eşleşmedi** ve SAP'taki kalem adı.
   - Çıkış: Zenweld'den çıkış tarihi.
-  - Alıcı: tür (**Bayi**, **Son kullanıcı**, **Belirsiz**) ve ad (bayi
-    Bayiler'de kayıtlıysa oradaki adı); altında VKN, site sipariş numarası
-    ve tür elle belirlendiyse "elle belirlendi".
+  - Alıcı: tür (**Bayi** ya da **Son kullanıcı**) ve ad (bayi Bayiler'de
+    kayıtlıysa oradaki adı, değilse SAP'taki adı); altında VKN ve site
+    sipariş numarası.
   - Belge / Kaynak: SAP belge numarası; altında **SAP** ya da **Panel**.
-  - Düzenle; yalnızca panelden eklenen kayıtta Sil ("<seri no> seri
-    numarası silinsin mi?"). SAP'tan gelen kayıt silinemez.
+  - **Düzenle:** panelden eklenen kayıtta her zaman; SAP'tan gelen kayıtta
+    yalnızca seçilecek bir şey varsa (ürünü eşleşmemiş ya da alıcısı bayi
+    olup bayisi VKN'den bulunamamış). Ürünü koddan, bayisi VKN'den
+    bulunmuş ya da alıcısı son kullanıcı olan SAP kaydında Düzenle düğmesi
+    yoktur.
+  - **Sil:** yalnızca panelden eklenen kayıtta ("<seri no> seri numarası
+    silinsin mi?"). SAP'tan gelen kayıt silinemez.
 - Boşsa: "Henüz seri numarası yok." Arama sonuç vermezse: "Aramanıza uygun
   kayıt yok."
 
@@ -2970,23 +2977,24 @@ sonraki adımlarda bu listeyi kullanacak.
 - **Seri numarası** (zorunlu): kırpılıp büyük harfe çevrilir.
 - **Ürün** (zorunlu): Ekipmanlar bölümündeki ürünler, ada göre.
 - **Çıkış tarihi** ("Zenweld'den çıkış (belge tarihi)") ve **Belge no.**
-- **Alıcı türü** (zorunlu): Bayi / Son kullanıcı / Belirsiz. "Son
-  kullanıcı: Zenweld'in doğrudan sattığı makine".
+- **Alıcı türü** (zorunlu): Bayi / Son kullanıcı. "Son kullanıcı:
+  Zenweld'in doğrudan sattığı makine".
 - **Bayi** (yalnızca tür Bayi ise): Bayiler'deki kayıtlar ("<ad> — <ilçe>
   / <il>"); "Bayiler'de kayıtlı değilse boş bırakın".
-  - SAP'tan gelen kayıtta alıcının VKN'si Bayiler'deki tek bir bayinin
-    VKN'siyse bayi kendiliğinden seçili ve kapalı gelir; altında "VKN'den
-    bulundu; değiştirilemez" yazar. Bayi yalnızca VKN hiçbir bayiyle
-    eşleşmiyorsa ya da aynı VKN birden çok bayide varsa seçilir.
 - **Alıcı adı**, **Alıcı VKN / T.C.**
 - **Site sipariş no:** "Sitede satıldıysa (SIP-…)".
 - **SAP'tan gelen kayıtta** pencerenin başında "Bu kayıt SAP'tan geldi:
-  tarih, belge ve alıcı bilgileri SAP'ta değişir. Burada yalnızca ürün
-  eşleşmesi ve alıcı türü belirlenir." yazar; seri numarası, tarih, belge,
-  alıcı adı, VKN ve sipariş numarası alanları kapalıdır.
+  tarih, belge, alıcı bilgileri ve alıcı türü SAP'ta değişir. Burada
+  yalnızca eşleşmeyen ürün ve bayi seçilir." yazar; seri numarası, tarih,
+  belge, alıcı türü, alıcı adı, VKN ve sipariş numarası alanları
+  kapalıdır.
   - Ürünü SAP kalem kodundan bulunmuş kayıtta Ürün alanı da kapalıdır;
     altında "SAP kalem kodundan bulundu; değiştirilemez" yazar. Ürün
     yalnızca "Ürün eşleşmedi" yazan kayıtta seçilir.
+  - Alıcının VKN'si Bayiler'deki tek bir bayinin VKN'siyse Bayi alanı
+    seçili ve kapalı gelir; altında "VKN'den bulundu; değiştirilemez"
+    yazar. Bayi yalnızca VKN hiçbir bayiyle eşleşmiyorsa ya da aynı VKN
+    birden çok bayide varsa seçilir.
 - Hatalar:
   - "Seri numarasını yazın."
   - "Bu seri numarası zaten kayıtlı."
@@ -2996,11 +3004,11 @@ sonraki adımlarda bu listeyi kullanacak.
     olmalıdır."
 
 **Eşleşmeyen kayıt nasıl düzeltilir:** Durum süzgecinden **Eşleşmeyen**
-seçilir. "Ürün eşleşmedi" yazan kayıtta Düzenle'den ürün seçilir; alıcısı
-"Belirsiz" olan kayıtta alıcı türü seçilir (bayiyse bayisi). Alıcı bir
-bayiyse kalıcı çözüm bayinin VKN'sini [Bayiler](#12-bayiler)'e yazıp
-**Eşleşmeleri yenile**'ye basmaktır: o bayinin sonraki satışları da
-kendiliğinden eşleşir.
+seçilir; "Ürün eşleşmedi" yazan kayıtta Düzenle'den ürün seçilir. Alıcısı
+bayi olup bayisi bağlanmamış kayıtta kalıcı çözüm bayinin VKN'sini
+[Bayiler](#12-bayiler)'e yazıp **Eşleşmeleri yenile**'ye basmaktır: o
+bayinin sonraki satışları da kendiliğinden eşleşir. Alıcının türü yanlışsa
+SAP'ta düzeltilir; bir sonraki okumada burada da değişir.
 
 **Veritabanı modunda:**
 
@@ -3014,7 +3022,7 @@ kendiliğinden eşleşir.
 - Aynı kaydı iki yönetici düzenlerse sonra kaydeden uyarı alır.
 
 **Demo notu:** Demo modunda kayıtlar tarayıcıda durur; örnek 65 seri
-numarası gelir (3'ü eşleşmeyen). SAP okuması yoktur; elle eklenen kayıt
+numarası gelir (1'i eşleşmeyen). SAP okuması yoktur; elle eklenen kayıt
 yalnızca o tarayıcıda kalır.
 
 ### Servis Hesapları (`/yonetim/servis-hesaplari`)

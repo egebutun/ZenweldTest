@@ -9,16 +9,16 @@ import { sapItemCode } from "./warehouse";
  *
  * Satilmis makinelerin seri numarasi, Zenweld'den cikis tarihi ve alicisi
  * SAP satis kayitlarindan okunur (SAP baglanana kadar deneme dosyasi).
- * Okunan kayit sitedeki urunle (kalem kodu), bayiyle (VKN) ve site
- * siparisiyle (siparis numarasi) eslesir. Panelden dosya yuklenmez; SAP'ta
- * olmayan makine elle eklenir. Tarayici (panel, demo modu) ve sunucu
- * (packages/db › serials.ts) ayni kurallari kullanir.
+ * Alicinin turu (bayi ya da son kullanici) SAP kaydinda yazar; site tahmin
+ * etmez. Okunan kayit sitedeki urunle (kalem kodu) ve bayiyle (VKN) eslesir.
+ * Panelden dosya yuklenmez; SAP'ta olmayan makine elle eklenir. Tarayici
+ * (panel, demo modu) ve sunucu (packages/db › serials.ts) ayni kurallari
+ * kullanir.
  */
 
 export const SERIAL_BUYER_LABELS: Record<SerialBuyerKind, string> = {
   dealer: "Bayi",
   customer: "Son kullanıcı",
-  unknown: "Belirsiz",
 };
 
 export const SERIAL_SOURCE_LABELS: Record<SerialSource, string> = { sap: "SAP", panel: "Panel" };
@@ -47,7 +47,7 @@ export interface SapSerialLine {
   buyerTaxNumber?: string;
   /** Site siparis numarasi (SIP-...) */
   orderCode?: string;
-  /** Alici turu SAP'tan gelirse: "bayi" ya da "son kullanici" */
+  /** Alici turu: "bayi" ya da "son kullanici" (zorunlu) */
   buyerKind?: string;
 }
 
@@ -61,8 +61,7 @@ export interface SerialDraft {
   buyerName?: string;
   buyerTaxNumber?: string;
   orderCode?: string;
-  /** Kaynak alici turunu verdiyse */
-  buyerKind?: Exclude<SerialBuyerKind, "unknown">;
+  buyerKind: SerialBuyerKind;
 }
 
 /** "2026-11-30", "30.11.2026", "30/11/2026" -> "2026-11-30"; bos ise undefined, okunamazsa null. */
@@ -84,8 +83,8 @@ const fold = (value: string) =>
     .replace(/[çğıöşü]/g, (ch) => TR_LETTERS[ch])
     .replace(/[^a-z0-9]/g, "");
 
-/** Kaynaktaki alici turu yazisi: "Bayi", "Son Kullanıcı", "müşteri" ... */
-function readBuyerKind(value: string | undefined): SerialDraft["buyerKind"] {
+/** Kaynaktaki alici turu yazisi: "Bayi", "Son Kullanıcı", "müşteri" ...; okunamazsa undefined. */
+function readBuyerKind(value: string | undefined): SerialBuyerKind | undefined {
   const text = fold(value ?? "");
   if (text === "bayi" || text === "dealer") return "dealer";
   if (["sonkullanici", "musteri", "customer"].includes(text)) return "customer";
@@ -94,8 +93,8 @@ function readBuyerKind(value: string | undefined): SerialDraft["buyerKind"] {
 
 /**
  * Okumayi kayitlara cevirir. Okuma butun olarak kabul ya da reddedilir: bos
- * okuma, seri numarasi ya da kalem kodu bos, tarihi okunamayan satir hata
- * firlatir.
+ * okuma, seri numarasi ya da kalem kodu bos, tarihi ya da alici turu
+ * okunamayan satir hata firlatir.
  * - Seri numarasi buyuk harf ve kirpilmis; kalem kodu bosluksuz, buyuk harf.
  * - Ayni seri numarasi birden fazla satirda gelirse (iade edilip yeniden
  *   satilan makine) tarihi en yeni olan satir gecerlidir.
@@ -111,6 +110,11 @@ export function readSapSerials(lines: readonly SapSerialLine[]): SerialDraft[] {
     if (!code) throw new Error(`${serialNumber}: kalem kodu boş.`);
     const soldAt = parseSerialDate(line.date);
     if (soldAt === null) throw new Error(`${serialNumber}: tarih okunamadı (${line.date}).`);
+    const buyerKind = readBuyerKind(line.buyerKind);
+    if (!buyerKind) {
+      const written = (line.buyerKind ?? "").trim();
+      throw new Error(written ? `${serialNumber}: alıcı türü okunamadı (${written}).` : `${serialNumber}: alıcı türü boş (bayi ya da son kullanıcı).`);
+    }
     const draft: SerialDraft = {
       serialNumber,
       sapItemCode: code,
@@ -120,7 +124,7 @@ export function readSapSerials(lines: readonly SapSerialLine[]): SerialDraft[] {
       buyerName: clean(line.buyerName),
       buyerTaxNumber: digits(line.buyerTaxNumber) || undefined,
       orderCode: clean(line.orderCode)?.toUpperCase(),
-      buyerKind: readBuyerKind(line.buyerKind),
+      buyerKind,
     };
     const seen = rows.get(serialNumber);
     if (!seen || (draft.soldAt ?? "") >= (seen.soldAt ?? "")) rows.set(serialNumber, draft);
@@ -155,8 +159,8 @@ function splitCsvLine(line: string, delimiter: string): string[] {
 /**
  * Deneme dosyasi (SAP baglanana kadar okuma isinin kaynagi; Excel'in "CSV"
  * olarak kaydettigi dosya): ilk satir baslik, sonra makine basina bir satir.
- * Ayirac noktali virgul, virgul ya da sekme. Zorunlu sutunlar: seri ve kod;
- * digerleri istege bagli (ad, tarih, belge, alici, vkn, siparis, tur).
+ * Ayirac noktali virgul, virgul ya da sekme. Zorunlu sutunlar: seri, kod ve
+ * tur; digerleri istege bagli (ad, tarih, belge, alici, vkn, siparis).
  */
 export function parseSerialCsv(text: string): SapSerialLine[] {
   const lines = text
@@ -178,7 +182,7 @@ export function parseSerialCsv(text: string): SapSerialLine[] {
     orderCode: column(["siparis", "siparisno", "sitesiparisno"]),
     buyerKind: column(["tur", "alicituru", "caritipi"]),
   };
-  if (at.serial < 0 || at.code < 0) throw new Error(SERIAL_ERRORS.header);
+  if (at.serial < 0 || at.code < 0 || at.buyerKind < 0) throw new Error(SERIAL_ERRORS.header);
   return lines.slice(1).map((line) => {
     const cells = splitCsvLine(line, delimiter);
     const cell = (index: number) => (index >= 0 ? cells[index] : undefined);
@@ -223,27 +227,27 @@ export function productOfSapCode(code: string, products: readonly CatalogProduct
 export interface SerialMatchContext {
   products: readonly CatalogProduct[];
   dealers: readonly Pick<Dealer, "id" | "taxNumber">[];
-  /** Sitedeki siparis numaralari (buyuk harf) */
-  orderCodes: ReadonlySet<string>;
+}
+
+/** Vergi numarasi tek bir bayinin VKN'siyse o bayi (subelerde ayni VKN: belli degil). */
+function dealerOfTaxNumber(taxNumber: string | undefined, dealers: SerialMatchContext["dealers"]): string | undefined {
+  if (!taxNumber) return undefined;
+  const sameTax = dealers.filter((d) => d.taxNumber === taxNumber);
+  return sameTax.length === 1 ? sameTax[0].id : undefined;
 }
 
 /**
- * Alicinin turu:
- * 1. Kaynak turu verdiyse o (bayiyse VKN'si eslesen bayi baglanir).
- * 2. VKN bir bayinin VKN'siyse bayi (ayni VKN tek bir bayideyse o bayi).
- * 3. Site siparis numarasi sitede varsa son kullanici (Zenweld'in kendi satisi).
- * 4. Yoksa belirsiz: panelde "Eşleşmeyen" listesinde durur, yonetici belirler.
+ * Alicisi bayi olan kaydin Bayiler'deki bayisi: alicinin VKN'si tek bir
+ * bayinin VKN'siyse o; degilse yoneticinin daha once sectigi bayi (current)
+ * kalir. Alici son kullaniciysa bayi yoktur.
  */
-export function classifyBuyer(
-  draft: Pick<SerialDraft, "buyerTaxNumber" | "orderCode" | "buyerKind">,
-  context: Pick<SerialMatchContext, "dealers" | "orderCodes">,
-): { buyerKind: SerialBuyerKind; dealerId?: string } {
-  const sameTax = draft.buyerTaxNumber ? context.dealers.filter((d) => d.taxNumber && d.taxNumber === draft.buyerTaxNumber) : [];
-  const dealerId = sameTax.length === 1 ? sameTax[0].id : undefined;
-  if (draft.buyerKind === "customer") return { buyerKind: "customer" };
-  if (draft.buyerKind === "dealer" || sameTax.length > 0) return { buyerKind: "dealer", dealerId };
-  if (draft.orderCode && context.orderCodes.has(draft.orderCode)) return { buyerKind: "customer" };
-  return { buyerKind: "unknown" };
+export function dealerOfBuyer(
+  buyer: Pick<SerialDraft, "buyerKind" | "buyerTaxNumber">,
+  dealers: SerialMatchContext["dealers"],
+  current?: string,
+): string | undefined {
+  if (buyer.buyerKind !== "dealer") return undefined;
+  return dealerOfTaxNumber(buyer.buyerTaxNumber, dealers) ?? current;
 }
 
 const SAP_FIELDS = ["sapItemCode", "itemName", "soldAt", "sapDocNo", "buyerName", "buyerTaxNumber", "orderCode"] as const;
@@ -256,7 +260,8 @@ const MATCH_FIELDS = ["productId", "variantId", "buyerKind", "dealerId"] as cons
  *   da gelince SAP kaydi olur.
  * - Urun: kod sitede bir urunle eslesiyorsa o; eslesmiyorsa yoneticinin elle
  *   sectigi urun korunur.
- * - Alici turu: yonetici elle belirlediyse korunur; degilse yeniden bulunur.
+ * - Alicinin turu okunandir (SAP'ta yazar). Bayisi: VKN'si eslesen bayi;
+ *   eslesmiyorsa yoneticinin elle sectigi bayi korunur (dealerOfBuyer).
  * Kayit degismediyse null doner (yazilmaz).
  */
 export function mergeSerial(
@@ -267,9 +272,6 @@ export function mergeSerial(
   newId: () => string,
 ): MachineSerial | null {
   const product = productOfSapCode(draft.sapItemCode, context.products);
-  const buyer = existing?.buyerKindManual
-    ? { buyerKind: existing.buyerKind, dealerId: existing.dealerId }
-    : classifyBuyer(draft, context);
   const next: MachineSerial = {
     id: existing?.id ?? newId(),
     serialNumber: draft.serialNumber,
@@ -281,9 +283,8 @@ export function mergeSerial(
     sapDocNo: draft.sapDocNo,
     buyerName: draft.buyerName,
     buyerTaxNumber: draft.buyerTaxNumber,
-    buyerKind: buyer.buyerKind,
-    buyerKindManual: existing?.buyerKindManual || undefined,
-    dealerId: buyer.dealerId,
+    buyerKind: draft.buyerKind,
+    dealerId: dealerOfBuyer(draft, context.dealers, existing?.dealerId),
     orderCode: draft.orderCode,
     source: "sap",
     createdAt: existing?.createdAt ?? now,
@@ -298,40 +299,21 @@ export function mergeSerial(
 /**
  * "Eşleşmeleri yenile": eksik eslesmeleri tamamlar, var olani bozmaz.
  * - Urun: kod sitede bir urunle eslesiyorsa o (yeni eklenen urun, degisen kod).
- * - Alici: turu belirsizse (ve elle belirlenmediyse) yeniden bulunur; turu
- *   bayi olup bayisi bagli degilse VKN'si eslesen bayi baglanir.
+ * - Bayi: alicisi bayi olup bayisi bagli olmayan kayitta VKN'si eslesen bayi
+ *   baglanir (Bayiler'e sonradan girilen VKN).
  * Degisiklik yoksa null doner.
  */
 export function rematchSerial(existing: MachineSerial, context: SerialMatchContext, now: string): MachineSerial | null {
   const product = productOfSapCode(existing.sapItemCode, context.products);
-  const found = classifyBuyer(draftOfSerial(existing), context);
-  let buyer: { buyerKind: SerialBuyerKind; dealerId?: string } = { buyerKind: existing.buyerKind, dealerId: existing.dealerId };
-  if (!existing.buyerKindManual) {
-    if (existing.buyerKind === "unknown") buyer = found;
-    else if (existing.buyerKind === "dealer" && !existing.dealerId && found.buyerKind === "dealer") buyer = found;
-  }
   const next: MachineSerial = {
     ...existing,
     productId: product ? product.productId : existing.productId,
     variantId: product ? product.variantId : existing.variantId,
-    buyerKind: buyer.buyerKind,
-    dealerId: buyer.dealerId,
+    dealerId: existing.dealerId ?? dealerOfBuyer(existing, context.dealers),
     updatedAt: now,
   };
   return MATCH_FIELDS.every((key) => (existing[key] ?? null) === (next[key] ?? null)) ? null : next;
 }
-
-/** Kaydin okunmus hali (eslesmeler yeniden hesaplanirken kullanilir). */
-export const draftOfSerial = (serial: MachineSerial): SerialDraft => ({
-  serialNumber: serial.serialNumber,
-  sapItemCode: serial.sapItemCode,
-  itemName: serial.itemName,
-  soldAt: serial.soldAt,
-  sapDocNo: serial.sapDocNo,
-  buyerName: serial.buyerName,
-  buyerTaxNumber: serial.buyerTaxNumber,
-  orderCode: serial.orderCode,
-});
 
 export interface SerialImportResult {
   /** Yazilacak kayitlar (yeni ve degisen) */
@@ -364,9 +346,8 @@ export function applySerialRead(
   return result;
 }
 
-/** Urunu ya da alicisi belli olmayan kayit: panelde "Eşleşmeyen" listesinde durur. */
-export const isUnmatchedSerial = (serial: Pick<MachineSerial, "productId" | "buyerKind">) =>
-  !serial.productId || serial.buyerKind === "unknown";
+/** Urunu sitede bulunamayan kayit: panelde "Eşleşmeyen" listesinde durur; urunu yonetici secer. */
+export const isUnmatchedSerial = (serial: Pick<MachineSerial, "productId">) => !serial.productId;
 
 /* ------------------------------ Panel formu ------------------------------ */
 
@@ -416,12 +397,24 @@ export function serialDealerLock(
   existing: Pick<MachineSerial, "source" | "buyerTaxNumber"> | undefined,
   dealers: readonly Pick<Dealer, "id" | "taxNumber">[],
 ): string | undefined {
-  if (existing?.source !== "sap" || !existing.buyerTaxNumber) return undefined;
-  const sameTax = dealers.filter((d) => d.taxNumber === existing.buyerTaxNumber);
-  return sameTax.length === 1 ? sameTax[0].id : undefined;
+  return existing?.source === "sap" ? dealerOfTaxNumber(existing.buyerTaxNumber, dealers) : undefined;
 }
 
-/** Formdan kayit: urunun SAP kodu, kirpilmis alanlar; alici turu elle belirlenmis sayilir. */
+/**
+ * Kayitta panelden degistirilebilecek bir sey var mi: panelden eklenen kayit
+ * tamamen duzenlenir; SAP'tan gelen kayitta yalnizca kodu eslesmeyen urun ve
+ * VKN'si eslesmeyen bayi secilir (digerleri SAP'tan gelir).
+ */
+export function isSerialEditable(
+  serial: Pick<MachineSerial, "source" | "sapItemCode" | "buyerKind" | "buyerTaxNumber">,
+  context: SerialMatchContext,
+): boolean {
+  if (serial.source !== "sap") return true;
+  if (!serialProductLock(serial, context.products)) return true;
+  return serial.buyerKind === "dealer" && !serialDealerLock(serial, context.dealers);
+}
+
+/** Formdan kayit: urunun SAP kodu, kirpilmis alanlar. SAP kaydinda alici turu SAP'taki kalir. */
 export function serialFromForm(
   form: SerialForm,
   product: CatalogProduct,
@@ -445,7 +438,6 @@ export function serialFromForm(
     buyerName: clean(form.buyerName),
     buyerTaxNumber: digits(form.buyerTaxNumber) || undefined,
     buyerKind: form.buyerKind,
-    buyerKindManual: true,
     dealerId: form.buyerKind === "dealer" ? form.dealerId || undefined : undefined,
     orderCode: clean(form.orderCode)?.toUpperCase(),
     source: existing?.source ?? "panel",

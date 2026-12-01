@@ -295,9 +295,10 @@ kişiye verilir; o kişi doğrudan sunucuya girer
       kolonlar. İstenen kolonlar: seri no, kalem kodu ve adı, belge tarihi ve
       numarası, alıcının adı ve VKN'si (bugünkü deneme dosyasının
       sütunları: `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`). [Kod]
-- [ ] Alıcının türü SAP'tan gelebilir mi (bayi mi, doğrudan son kullanıcı
-      mı; ör. cari grubu)? Gelmezse tür bayinin VKN'sinden bulunur,
-      bulunamayanı yönetici panelde belirler. [Kod]
+- [ ] Görünümde alıcının türü de gelecek (bayi mi, doğrudan son kullanıcı
+      mı; SAP'ta kayıtlı, sahibi doğruladı). Hangi kolonda, hangi
+      değerlerle? Site "bayi" ve "son kullanıcı" değerlerini bekler; türü
+      yazmayan satır okumanın tamamını durdurur. [Kod]
 - [ ] İade edilip yeniden satılan makine görünümde nasıl görünür? (Site
       aynı seri numarasında tarihi en yeni satırı geçerli sayar.) [Kod]
 - [ ] Online siparişte site sipariş numarası SAP belgesine yazılıyor mu

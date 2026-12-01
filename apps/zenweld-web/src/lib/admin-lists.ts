@@ -232,7 +232,7 @@ export function dealerApplicationListPage(applications: DealerApplicationRecord[
 
 /* ------------------------------ Seri numaralari ------------------------------ */
 
-const SERIAL_STATES: SerialListState[] = ["unmatched", "dealer", "customer", "unknown"];
+const SERIAL_STATES: SerialListState[] = ["unmatched", "dealer", "customer"];
 
 export function serialListFilter(get: ParamReader): SerialListFilter {
   const state = get("durum") as SerialListState | undefined;

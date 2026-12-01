@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool, type PoolClient } from "pg";
-import { DEALER_TAX_NUMBER_INVALID, SERIAL_ERRORS } from "@zenweld/data";
+import { DEALER_TAX_NUMBER_INVALID, SERIAL_ERRORS, type SerialDraft } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import {
   adminDeleteSerial,
@@ -76,30 +76,36 @@ async function withSerials(run: (db: Db, client: PoolClient) => Promise<void>) {
   });
 }
 
-const draft = (serialNumber: string, patch: Record<string, unknown> = {}) => ({ serialNumber, sapItemCode: "ZW-P1", ...patch });
+const draft = (serialNumber: string, patch: Partial<SerialDraft> = {}): SerialDraft => ({ serialNumber, sapItemCode: "ZW-P1", buyerKind: "dealer", ...patch });
 const rows = async (client: PoolClient) =>
   (await client.query("SELECT serial_number, product_id, variant_id, buyer_kind, dealer_id, source, sold_at::text AS sold_at FROM machine_serials ORDER BY serial_number")).rows;
 
 describe("okunan satırların tabloya uygulanması", () => {
-  it("ürün koddan, bayi VKN'den, son kullanıcı site sipariş numarasından bulunur; eşleşmeyen belirsiz kalır", async () => {
+  it("ürün koddan, bayi VKN'den bulunur; alıcının türü okunandır (online ya da fiziki satış)", async () => {
     await withSerials(async (db, client) => {
       const counts = await importSerials(
         db,
         [
           draft("ZW-1", { buyerTaxNumber: "3900000001", soldAt: "2026-11-01" }),
-          draft("ZW-2", { sapItemCode: "ZW-P2", orderCode: "SIP-O1" }),
+          // Sitede satilan makine (site siparis numarasiyla).
+          draft("ZW-2", { sapItemCode: "ZW-P2", orderCode: "SIP-O1", buyerKind: "customer" }),
+          // Bayiler'de kayitli olmayan bayiye satis; urunu sitede yok.
           draft("ZW-3", { sapItemCode: "ZW-YOK", buyerTaxNumber: "4800000011" }),
-          draft("ZW-4", { orderCode: "SIP-yok", buyerKind: "customer" }),
+          // Fiziki satisla dogrudan son kullaniciya (site siparisi yok).
+          draft("ZW-4", { buyerTaxNumber: "4800000012", buyerKind: "customer" }),
+          // Son kullanicinin VKN'si bir bayininkiyle ayni olsa da bayiye baglanmaz.
+          draft("ZW-5", { buyerTaxNumber: "3900000001", buyerKind: "customer" }),
         ],
         T0,
       );
-      expect(counts).toEqual({ added: 4, updated: 0, unchanged: 0 });
+      expect(counts).toEqual({ added: 5, updated: 0, unchanged: 0 });
       expect(await rows(client)).toEqual([
         { serial_number: "ZW-1", product_id: "p1", variant_id: null, buyer_kind: "dealer", dealer_id: "d1", source: "sap", sold_at: "2026-11-01" },
         // 3 m ve 5 m ayni SAP kalemini paylasir: secenek belli degil.
         { serial_number: "ZW-2", product_id: "p2", variant_id: null, buyer_kind: "customer", dealer_id: null, source: "sap", sold_at: null },
-        { serial_number: "ZW-3", product_id: null, variant_id: null, buyer_kind: "unknown", dealer_id: null, source: "sap", sold_at: null },
+        { serial_number: "ZW-3", product_id: null, variant_id: null, buyer_kind: "dealer", dealer_id: null, source: "sap", sold_at: null },
         { serial_number: "ZW-4", product_id: "p1", variant_id: null, buyer_kind: "customer", dealer_id: null, source: "sap", sold_at: null },
+        { serial_number: "ZW-5", product_id: "p1", variant_id: null, buyer_kind: "customer", dealer_id: null, source: "sap", sold_at: null },
       ]);
     });
   });
@@ -118,11 +124,14 @@ describe("okunan satırların tabloya uygulanması", () => {
     });
   });
 
-  it("seri numarası tekildir (büyük/küçük harf farkı gözetilmez)", async () => {
+  it("seri numarası tekildir (büyük/küçük harf farkı gözetilmez); alıcı türü bayi ya da son kullanıcıdır", async () => {
     await withSerials(async (db, client) => {
       await importSerials(db, [draft("ZW-1")], T0);
-      const failure = await expectFailure(client, "INSERT INTO machine_serials (id, serial_number, sap_item_code, source) VALUES ('x', 'zw-1', 'ZW-P1', 'panel')");
-      expect(failure.message).toContain("machine_serials_serial");
+      const insert = (serial: string, kind: string) =>
+        expectFailure(client, "INSERT INTO machine_serials (id, serial_number, sap_item_code, buyer_kind, source) VALUES ('x', $1, 'ZW-P1', $2, 'panel')", [serial, kind]);
+      expect((await insert("zw-1", "dealer")).message).toContain("machine_serials_serial");
+      // "Belirsiz" tur yoktur.
+      expect((await insert("ZW-2", "unknown")).message).toContain("machine_serials_buyer_kind");
     });
   });
 });
@@ -151,7 +160,7 @@ describe("SAP okuma işi", () => {
   it("deneme dosyası okunur; okuma kaydı tutulur; kayıtlar SAP kaynaklıdır", async () => {
     await withSync(async (db, pool) => {
       const file = join(mkdtempSync(join(tmpdir(), "zenweld-seri-")), "seri.csv");
-      writeFileSync(file, "seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\nsync-1;ZW-SERI-1;Ürün;30.11.2026;SF-1;Alıcı A.Ş.;4800000011;;son kullanıcı\nsync-2;ZW-SERI-1;;;;;;;\n");
+      writeFileSync(file, "seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\nsync-1;ZW-SERI-1;Ürün;30.11.2026;SF-1;Alıcı A.Ş.;4800000011;;son kullanıcı\nsync-2;ZW-SERI-1;;;;;;;bayi\n");
       expect(serialSourceFromEnv({})).toBeNull();
       const source = serialSourceFromEnv({ SAP_SERI_DOSYASI: file })!;
       const result = await syncMachineSerials(db, source);
@@ -159,7 +168,7 @@ describe("SAP okuma işi", () => {
       const stored = (await pool.query("SELECT serial_number, product_id, buyer_kind, source, sold_at::text AS sold_at, sync_run_id FROM machine_serials WHERE serial_number LIKE 'SYNC-%' ORDER BY 1")).rows;
       expect(stored).toEqual([
         { serial_number: "SYNC-1", product_id: "p-seri", buyer_kind: "customer", source: "sap", sold_at: "2026-11-30", sync_run_id: String(result.runId) },
-        { serial_number: "SYNC-2", product_id: "p-seri", buyer_kind: "unknown", source: "sap", sold_at: null, sync_run_id: String(result.runId) },
+        { serial_number: "SYNC-2", product_id: "p-seri", buyer_kind: "dealer", source: "sap", sold_at: null, sync_run_id: String(result.runId) },
       ].map((r) => ({ ...r, sync_run_id: expect.anything() })));
       const [run] = (await pool.query("SELECT kind, status, rows_read FROM sap_sync_runs WHERE id = $1", [result.runId])).rows;
       expect(run).toEqual({ kind: "serials", status: "success", rows_read: 2 });
@@ -175,21 +184,25 @@ describe("SAP okuma işi", () => {
     await withSync(async (db, pool) => {
       const dir = mkdtempSync(join(tmpdir(), "zenweld-seri-"));
       const good = join(dir, "iyi.csv");
-      writeFileSync(good, "seri;kod\nSYNC-1;ZW-SERI-1\n");
+      writeFileSync(good, "seri;kod;tur\nSYNC-1;ZW-SERI-1;bayi\n");
       await syncMachineSerials(db, fileSerialSource(good));
 
       const bad = join(dir, "bozuk.csv");
-      writeFileSync(bad, "seri;kod;tarih\nSYNC-1;ZW-SERI-1;31.02.2026\nSYNC-2;ZW-SERI-1;\n");
+      writeFileSync(bad, "seri;kod;tarih;tur\nSYNC-1;ZW-SERI-1;31.02.2026;bayi\nSYNC-2;ZW-SERI-1;;bayi\n");
       const failed = await syncMachineSerials(db, fileSerialSource(bad));
       expect(failed).toMatchObject({ status: "failed", error: "SYNC-1: tarih okunamadı (31.02.2026)." });
+      // Alici turu yazmayan satir: okumanin tamami reddedilir.
+      const untyped = join(dir, "tursuz.csv");
+      writeFileSync(untyped, "seri;kod;tur\nSYNC-1;ZW-SERI-1;bayi\nSYNC-3;ZW-SERI-1;\n");
+      expect(await syncMachineSerials(db, fileSerialSource(untyped))).toMatchObject({ status: "failed", error: "SYNC-3: alıcı türü boş (bayi ya da son kullanıcı)." });
       const missing = await syncMachineSerials(db, fileSerialSource(join(dir, "yok.csv")));
       expect(missing).toMatchObject({ status: "failed", error: expect.stringContaining("Seri numarası dosyası okunamadı") });
       const empty = join(dir, "bos.csv");
-      writeFileSync(empty, "seri;kod\n");
+      writeFileSync(empty, "seri;kod;tur\n");
       expect(await syncMachineSerials(db, fileSerialSource(empty))).toMatchObject({ status: "failed", error: SERIAL_ERRORS.empty });
 
       expect((await pool.query("SELECT count(*)::int AS n FROM machine_serials WHERE serial_number LIKE 'SYNC-%'")).rows[0].n).toBe(1);
-      expect((await pool.query("SELECT count(*)::int AS n FROM sap_sync_runs WHERE kind = 'serials' AND status = 'failed'")).rows[0].n).toBe(3);
+      expect((await pool.query("SELECT count(*)::int AS n FROM sap_sync_runs WHERE kind = 'serials' AND status = 'failed'")).rows[0].n).toBe(4);
       expect((await readSerialsPage(db, { page: 1 })).lastRead).toMatchObject({ status: "failed", error: SERIAL_ERRORS.empty });
     });
   });
@@ -200,7 +213,7 @@ describe("panel › Seri Numaraları", () => {
   const READ = [
     draft("ZW-1", { itemName: "Ürün Bir", soldAt: "2026-11-01", sapDocNo: "SF-1", buyerName: "Bayi Bir", buyerTaxNumber: "3900000001" }),
     draft("ZW-2", { sapItemCode: "ZW-YOK", itemName: "Bilinmeyen Makine", soldAt: "2026-11-02", sapDocNo: "SF-2", buyerName: "Örnek A.Ş.", buyerTaxNumber: "4800000011" }),
-    draft("ZW-3", { sapItemCode: "ZW-P2", itemName: "Ürün İki", soldAt: "2026-11-03", sapDocNo: "SF-3", buyerName: "Ad Soyad", orderCode: "SIP-O1" }),
+    draft("ZW-3", { sapItemCode: "ZW-P2", itemName: "Ürün İki", soldAt: "2026-11-03", sapDocNo: "SF-3", buyerName: "Ad Soyad", orderCode: "SIP-O1", buyerKind: "customer" }),
   ];
 
   it("ekran: süzgeç, arama, sayılar; kayıtlar son değişiklik anıyla, yeniden eskiye", async () => {
@@ -215,7 +228,7 @@ describe("panel › Seri Numaraları", () => {
       ]);
       const serialsOf = async (filter: Parameters<typeof readSerialsPage>[1]) => (await readSerialsPage(db, filter)).rows.map((r) => r.serialNumber);
       expect(await serialsOf({ state: "unmatched", page: 1 })).toEqual(["ZW-2"]);
-      expect(await serialsOf({ state: "dealer", page: 1 })).toEqual(["ZW-1"]);
+      expect(await serialsOf({ state: "dealer", page: 1 })).toEqual(["ZW-2", "ZW-1"]);
       expect(await serialsOf({ state: "customer", page: 1 })).toEqual(["ZW-3"]);
       expect(await serialsOf({ q: "zw-yok", page: 1 })).toEqual(["ZW-2"]);
       expect(await serialsOf({ q: "ÖRNEK", page: 1 })).toEqual(["ZW-2"]);
@@ -253,45 +266,51 @@ describe("panel › Seri Numaraları", () => {
     });
   });
 
-  it("SAP'tan gelen kayıt: yalnızca ürün ve alıcı türü değişir; silinemez; elle belirlenen tür sonraki okumada korunur", async () => {
+  it("SAP'tan gelen kayıt: yalnızca eşleşmeyen ürün ve bayi seçilir; alıcı türü SAP'taki kalır; silinemez", async () => {
     await withSerials(async (db, client) => {
       await importSerials(db, [draft("ZW-7", { sapItemCode: "ZW-YOK", soldAt: "2026-11-05", buyerName: "Örnek A.Ş.", buyerTaxNumber: "4800000011" })], T0);
       const [{ id }] = (await client.query("SELECT id FROM machine_serials")).rows;
       const saved = await adminSaveSerial(
         db,
         admin,
-        // Tarayicidan gelen SAP alanlari yok sayilir.
-        { ...ref(id), serialNumber: "BASKA", productId: "p1", buyerKind: "customer", soldAt: "2020-01-01", buyerName: "Uydurma" },
+        // Tarayicidan gelen SAP alanlari (alici turu dahil) yok sayilir.
+        { ...ref(id), serialNumber: "BASKA", productId: "p1", buyerKind: "customer", dealerId: "d2", soldAt: "2020-01-01", buyerName: "Uydurma" },
         T1,
       );
       expect(saved.ok).toBe(true);
-      const [row] = (await client.query("SELECT serial_number, sap_item_code, product_id, buyer_kind, buyer_kind_manual, buyer_name, sold_at::text AS sold_at, source FROM machine_serials")).rows;
-      expect(row).toEqual({
+      const read = async () =>
+        (await client.query("SELECT serial_number, sap_item_code, product_id, buyer_kind, dealer_id, buyer_name, sold_at::text AS sold_at, source FROM machine_serials")).rows[0];
+      expect(await read()).toEqual({
         serial_number: "ZW-7",
         sap_item_code: "ZW-YOK",
         product_id: "p1",
-        buyer_kind: "customer",
-        buyer_kind_manual: true,
+        buyer_kind: "dealer",
+        dealer_id: "d2",
         buyer_name: "Örnek A.Ş.",
         sold_at: "2026-11-05",
         source: "sap",
       });
       expect(await adminDeleteSerial(db, admin, ref(id, T1), T2)).toEqual({ ok: false, status: 400, error: SERIAL_ERRORS.sapNotDeletable });
 
-      // Sonraki okuma: SAP alanlari guncellenir; elle secilen urun (kod eslesmiyor) ve alici turu kalir.
+      // Sonraki okuma: SAP alanlari guncellenir; elle secilen urun (kod eslesmiyor) ve bayi (VKN eslesmiyor) kalir.
+      await importSerials(db, [draft("ZW-7", { sapItemCode: "ZW-YOK", soldAt: "2026-11-06", buyerTaxNumber: "4800000011" })], T2);
+      expect(await read()).toMatchObject({ product_id: "p1", buyer_kind: "dealer", dealer_id: "d2", sold_at: "2026-11-06" });
+      // VKN artik bir bayinin: VKN'deki bayi gecerlidir.
       await importSerials(db, [draft("ZW-7", { sapItemCode: "ZW-YOK", soldAt: "2026-11-06", buyerTaxNumber: "3900000001" })], T2);
-      const [after] = (await client.query("SELECT product_id, buyer_kind, dealer_id, sold_at::text AS sold_at FROM machine_serials")).rows;
-      expect(after).toEqual({ product_id: "p1", buyer_kind: "customer", dealer_id: null, sold_at: "2026-11-06" });
+      expect(await read()).toMatchObject({ buyer_kind: "dealer", dealer_id: "d1" });
+      // SAP'ta alici son kullanici oldu: tur degisir, bayi kalmaz.
+      await importSerials(db, [draft("ZW-7", { sapItemCode: "ZW-YOK", soldAt: "2026-11-06", buyerTaxNumber: "3900000001", buyerKind: "customer" })], T2);
+      expect(await read()).toMatchObject({ product_id: "p1", buyer_kind: "customer", dealer_id: null });
     });
   });
 
   it("SAP kaydında kod sitede bir ürünle eşleşiyorsa tarayıcıdan gelen ürün yok sayılır", async () => {
     await withSerials(async (db, client) => {
-      await importSerials(db, [draft("ZW-8", { sapItemCode: "ZW-P1" })], T0);
+      await importSerials(db, [draft("ZW-8", { sapItemCode: "ZW-P1", buyerTaxNumber: "4800000011" })], T0);
       const [{ id }] = (await client.query("SELECT id FROM machine_serials")).rows;
-      // Urunsuz gonderilse de kaydedilir: urun koddan gelir.
-      expect((await adminSaveSerial(db, admin, { ...ref(id), productId: "p2", buyerKind: "customer" }, T1)).ok).toBe(true);
-      expect((await adminSaveSerial(db, admin, { ...ref(id, T1), buyerKind: "dealer", dealerId: "d1" }, T2)).ok).toBe(true);
+      // Baska urun gonderilse de, urun hic gonderilmese de urun koddan gelir.
+      expect((await adminSaveSerial(db, admin, { ...ref(id), productId: "p2", dealerId: "d2" }, T1)).ok).toBe(true);
+      expect((await adminSaveSerial(db, admin, { ...ref(id, T1), dealerId: "d1" }, T2)).ok).toBe(true);
       expect((await client.query("SELECT product_id, buyer_kind, dealer_id FROM machine_serials")).rows).toEqual([
         { product_id: "p1", buyer_kind: "dealer", dealer_id: "d1" },
       ]);
@@ -315,14 +334,18 @@ describe("panel › Seri Numaraları", () => {
 
   it("eşleşmeleri yenile: bayinin VKN'si ve ürün sonradan girilince eksik eşleşmeler tamamlanır", async () => {
     await withSerials(async (db, client) => {
-      await importSerials(db, [draft("ZW-1", { buyerTaxNumber: "3900000002" }), draft("ZW-2", { sapItemCode: "ZW-P9" }), draft("ZW-3", { buyerTaxNumber: "3900000001" })], T0);
+      await importSerials(
+        db,
+        [draft("ZW-1", { buyerTaxNumber: "3900000002" }), draft("ZW-2", { sapItemCode: "ZW-P9", buyerKind: "customer" }), draft("ZW-3", { buyerTaxNumber: "3900000001" })],
+        T0,
+      );
       expect(await adminRematchSerials(db, admin, {}, T1)).toEqual({ ok: true, updated: 0 });
       await client.query("UPDATE dealers SET tax_number = '3900000002' WHERE id = 'd2'");
       await product(client, "p9", "ZW-P9");
       expect(await adminRematchSerials(db, admin, {}, T1)).toEqual({ ok: true, updated: 2 });
       expect((await rows(client)).map((r) => [r.serial_number, r.product_id, r.buyer_kind, r.dealer_id])).toEqual([
         ["ZW-1", "p1", "dealer", "d2"],
-        ["ZW-2", "p9", "unknown", null],
+        ["ZW-2", "p9", "customer", null],
         ["ZW-3", "p1", "dealer", "d1"],
       ]);
     });

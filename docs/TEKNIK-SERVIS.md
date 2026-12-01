@@ -13,9 +13,9 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamanın](#2-seri-numarası-fatura-ve-garanti) ilk adımı (2.1, seri
 numarası kaydı) bitti; sahibinin isteğiyle panelden dosya yükleme
-kaldırıldı, kendiliğinden bulunan bayi kilitlendi. Açık kalan: alıcının
-türü ("Belirsiz") nasıl belirlenecek ([8](#8-açık-konular)). Sıradaki iş:
-adım 2.2 (garanti kaydı).
+kaldırıldı, kendiliğinden bulunan bayi kilitlendi, alıcının türü
+("Belirsiz" kalktı) SAP'tan gelir oldu. Sıradaki iş: adım 2.2 (garanti
+kaydı); **sahibi "henüz başlama" dedi**, onayı bekleniyor.
 
 ---
 
@@ -85,6 +85,8 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   - Kayıtlar yalnızca SAP'tan gelir (online ve fiziki satışların hepsi
     SAP'tadır); panelden dosya yüklenmez. SAP ekibi SAP'nin veritabanında
     satış kayıtlarının görünümünü (view) hazırlar, site oradan okur.
+  - Alıcının bayi mi son kullanıcı mı olduğu SAP'ta kayıtlıdır ve oradan
+    gelir; site tahmin etmez, "belirsiz" alıcı yoktur.
   - Site SAP'a seri numarası yazmaz. Sitede satılan makinenin seri
     numarası siparişe bağlanır.
 - **K-133 · Garanti: fatura zorunlu, Fatura Kontrol, 30 gün**
@@ -102,6 +104,7 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     makineye bakar.
   - Servis talebi üstlenir ya da reddeder.
   - Müşteri ara durumları ve servisin bilgisini görür.
+  - Müşteri makineyi servise elden getirirse kaydı servis kendisi açar.
   - Garanti dışı işte ücreti müşteri sitede onaylar; servis de müşteri
     adına işleyebilir.
   - Üye olmayan müşteri durumu talep numarası ve telefonunun son 4
@@ -124,6 +127,14 @@ Bir aşama bitene kadar o aşamanın değiştireceği eski karar geçerlidir
 ---
 
 ## 4. Talep akışı
+
+Talep iki yoldan açılır:
+
+- **Siteden:** müşteri servis talebi formunu doldurur (aşağıdaki 1–4).
+- **Serviste:** müşteri makineyi yetkili servise ya da merkez servise
+  elden getirir; kaydı servis kendi panelinden açar. Kayıt o servisin
+  üstlendiği iş olarak başlar (atama ve üstlenme adımı yoktur), 5.
+  adımdan devam eder.
 
 1. Müşteri servis talebi formunda **seri numarasını** yazar. Garanti kaydı
    yoksa faturasını orada ekleyebilir; eklemezse iş garanti dışı yürür.
@@ -177,20 +188,21 @@ atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
 - Üç kaydı **seri numarası** bağlar.
 - Müşteri seri numarasını yazınca model SAP listesinden kendiliğinden
   gelir.
-- SAP kaydındaki ürün kodu sitedeki ürünle, alıcının VKN'si Bayiler'deki
-  bayiyle, site sipariş numarası (varsa) site siparişiyle eşleşir.
-- Eşleşmeyen kayıt panelde ayrı listede durur, elle eşlenir. SAP'ta
+- SAP kaydındaki ürün kodu sitedeki ürünle, alıcı bayiyse VKN'si
+  Bayiler'deki bayiyle eşleşir. Site sipariş numarası (varsa) kayıtta
+  saklanır; siparişle eşleşmesi 2.4'te yapılacak.
+- Ürünü sitede bulunamayan kayıt panelde "Eşleşmeyen" listesinde durur;
+  ürünü yönetici seçer. SAP'ta
   olmayan makine gerekirse panelden tek tek eklenir; panelden dosya
   yüklenmez.
 - Ürünü kalem kodundan, bayisi VKN'den kendiliğinden bulunan SAP kaydında
   bu alanlar panelde değiştirilemez; yalnızca bulunamayan elle seçilir.
-- Alıcının türü (bayi ya da son kullanıcı) sırayla şunlardan bulunur:
-  SAP'ın verdiği tür, bayinin VKN'si, site sipariş numarası. Bulunamazsa
-  "Belirsiz" kalır; yönetici belirler. Yöneticinin belirlediği tür sonraki
-  okumalarda değişmez.
+- Alıcının türü (bayi ya da son kullanıcı) SAP kaydında yazar; online ve
+  fiziki satışta aynıdır. Tür panelde değiştirilmez; yanlışsa SAP'ta
+  düzeltilir.
 - SAP okuması kayıt silmez: bir kez okunan seri numarası listede kalır.
-  SAP'tan gelen kayıt panelden silinemez; yalnızca ürün eşleşmesi ve alıcı
-  türü düzeltilir.
+  SAP'tan gelen kayıt panelden silinemez; yalnızca eşleşmeyen ürün ve
+  bayi seçilir. Seçilecek bir şey yoksa kayıt panelde düzenlenmez.
 
 Bu kuralların ayrıntısı (2.1'de yapıldı):
 [IS-KURALLARI.md › 29](IS-KURALLARI.md#29-makine-seri-numaraları).
@@ -348,20 +360,24 @@ Dört adımda yapılır; her adım bitince sahibine gösterilir.
       elle ekleme ve düzeltme, "Eşleşmeleri yenile".
 - [x] Bayilerde VKN alanı (SAP'taki alıcının bayiyle eşleşmesi için).
 - [x] SAP kaydında kendiliğinden bulunan ürün ve bayi panelde kilitli.
+- [x] Alıcının türü SAP'tan gelir; "Belirsiz" türü ve elle tür belirleme
+      kaldırıldı (sahibinin kararı: SAP'ta alıcının bayi mi son kullanıcı
+      mı olduğu kayıtlıdır).
 - [x] Örnek veri: 65 seri numarası (örnek garanti kayıtlarının makineleri
-      dahil; 3'ü eşleşmeyen); bayilerde temsili VKN.
+      dahil; 1'i eşleşmeyen); bayilerde temsili VKN.
 
 Bu adımda sahibine sorulmadan seçilenler (sahibine bildirildi; istenirse
 değişir):
 
 - Deneme dosyasının biçimi: `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`
-  (yalnızca seri ve kod zorunlu). SAP görünümünün gerçek kolonları gelince
+  (seri, kod ve tür zorunlu). SAP görünümünün gerçek kolonları gelince
   okuyan parça ona göre yazılır.
 - Bozuk bir satır varsa okumanın tamamı reddedilir (yarım okuma olmaz).
-- SAP'ta olmayan makine için elle "Seri no ekle" duruyor (sahibine
-  soruldu: kalsın mı?).
+- SAP'ta olmayan makine için elle "Seri no ekle" duruyor (ekranın sağ
+  üstündeki düğme).
 - Okuma kayıt silmez; SAP'tan gelen kayıt panelden silinemez.
-- Yöneticinin elle belirlediği alıcı türü sonraki okumalarda korunur.
+- Alıcı türü yazmayan satır varsa okumanın tamamı reddedilir.
+- Düzenlenecek bir şeyi olmayan SAP kaydında Düzenle düğmesi görünmez.
 - Zamanlanmış okuma saatte bir (SAP ekibiyle kesinleşir).
 - "Son SAP okuması" satırı yalnızca veritabanı modunda görünür (demo
   modunda zamanlanmış okuma yoktur).
@@ -391,6 +407,8 @@ değişir):
       ekleme.
 - [ ] En yakın servise otomatik atama.
 - [ ] Servis panelinde talep listesi; üstlen ya da reddet.
+- [ ] Servisin kendisine elden getirilen makine için kaydı kendisinin
+      açması (yetkili servis ve merkez servis).
 - [ ] Yeni durumlar; her değişikliğin kim tarafından, ne zaman yapıldığı.
 - [ ] Merkez servise devir.
 - [ ] Panel › Servis Kayıtları: yeniden atama, duruma müdahale.
@@ -454,16 +472,17 @@ değişir):
 - [ ] Canlıya çıkmadan: bayilerin gerçek VKN'leri Panel › Bayiler'e
       girilir (SAP'taki alıcı bayiyle bu numarayla eşleşir; örnek
       veridekiler temsilidir).
-- [ ] 2.2'den önce: alıcının türü ("Belirsiz"). SAP'ta alıcı her zaman
-      bellidir; "Belirsiz", sitenin alıcının bayi mi son kullanıcı mı
-      olduğunu çıkaramadığı kayıttır (tür SAP'tan gelmezse ve VKN
-      Bayiler'de yoksa). Öneri: görünümde alıcının türü de gelsin (SAP'taki
-      cari grubu); o zaman "Belirsiz" tamamen kalkar. Sahibinin onayı
+- [ ] 2.2'den önce: garanti süresi. Sistemde bugün 12 ay ve online
+      kayıtta istenirse +12 ay uzatma var (toplam 2 yıl; K-119, K-38).
+      Sahibi süreyi 2 yıl + 1 yıl uzatma olarak hatırlıyor; hangisi
+      geçerli olacak? Onayı bekleniyor (K-119 değişirse ürün verisi, SSS
+      ve bu dosyadaki örnekler de değişir).
+- [ ] 2.2'den önce: seri numarası kaydında alıcının adı, VKN'si ve bayi
+      bağlantısı tutulsun mu? Kesin gereken yalnızca alıcının türüdür
+      (bayi / son kullanıcı: fatura istenip istenmeyeceğini belirler). Ad,
+      VKN ve bayi yalnızca Fatura Kontrol'deki "faturayı kesen firma,
+      makinenin satıldığı bayi mi?" uyarısı içindir. Sahibi sordu; cevabı
       bekleniyor.
-- [ ] 2.2'den önce: yetkili servis bütün faturaları mı görsün, yalnızca
-      kendisine gelen işin makinesinin faturasını mı? (Karar: bütün yetkili
-      servisler görür, K-133. Faturada başka bayinin müşterisi ve satış
-      fiyatı da yazdığı için sahibine bir kez soruldu.)
 
 **SAP danışmanından** (liste:
 [YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
@@ -472,9 +491,9 @@ değişir):
 - [ ] Seri numarası SAP'ta hangi belgede seçiliyor; "seri numaralı
       satışlar" görünümü hazırlanabilir mi?
 - [ ] Online siparişte site sipariş numarası SAP belgesine yazılıyor mu?
-- [ ] Alıcının türü (bayi ya da doğrudan son kullanıcı) SAP'tan gelebilir
-      mi? Gelmezse bayinin VKN'sinden bulunur; bulunamayanı yönetici
-      belirler.
+- [ ] Görünümde alıcının türü hangi kolonda, hangi değerlerle gelecek
+      (SAP'ta kayıtlı; sahibi doğruladı)? Site "bayi" ve "son kullanıcı"
+      değerlerini bekler.
 
 **Hukuk danışmanından**
 

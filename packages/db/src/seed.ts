@@ -326,7 +326,6 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     buyerName: m.buyerName,
     buyerTaxNumber: m.buyerTaxNumber,
     buyerKind: m.buyerKind,
-    buyerKindManual: m.buyerKindManual ?? false,
     dealerId: dealerOf(m.dealerId),
     orderCode: m.orderCode,
     source: m.source,

@@ -854,9 +854,12 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   son kullanıcı olabilir.
 - Site SAP'a seri numarası yazmaz; fiziki ve online satışları SAP'a
   şirketteki ekip girer.
-- Okunan kayıt sitedeki ürünle (ürün kodu), bayiyle (VKN) ve varsa site
-  siparişiyle (sipariş numarası) eşleşir; eşleşmeyen panelde elle
-  eşlenir.
+- Okunan kayıt sitedeki ürünle (ürün kodu) ve bayiyle (VKN) eşleşir;
+  eşleşmeyen panelde elle seçilir. Site sipariş numarası varsa kayıtta
+  saklanır.
+- Alıcının bayi mi son kullanıcı mı olduğu SAP'ta kayıtlıdır ve oradan
+  gelir (online ve fiziki satışta aynı); site tahmin etmez, "belirsiz"
+  alıcı yoktur. Tür panelde değiştirilmez.
 - Sitede satılan makinenin seri numarası siparişe bağlanır.
 - Seri numarası Ekipmanlar bölümündeki ürünler içindir; garanti kaydı da
   bu ürünler için açılır.
@@ -914,6 +917,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Üye olmayan müşteri** durumu talep numarası ve telefonunun son 4
   hanesiyle sorgular.
 - Yönetici bütün kayıtları görür, talebi başka servise atayabilir.
+- Müşteri makineyi yetkili servise ya da merkez servise elden getirirse
+  kaydı servis kendi panelinden açar; kayıt o servisin işi olarak başlar.
 - Paneldeki iki hazır e-posta ("Servise talep bildirimi", "Servise
   müşteri bilgileri") kalkar; servise yalnızca kişisel bilgi içermeyen
   "yeni talebiniz var" e-postası gider.

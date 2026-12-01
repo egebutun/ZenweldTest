@@ -45,53 +45,57 @@ test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okuma
   expect((await request.post("/api/sap/seri", { headers: { authorization: "Bearer yanlis" } })).status()).toBe(401);
 
   const [dealer] = await sql<{ id: string; tax_number: string }>("SELECT id, tax_number FROM dealers WHERE tax_number IS NOT NULL ORDER BY id LIMIT 1");
+  // Alicinin turu SAP kaydinda yazar: biri bayiye, biri fiziki satisla dogrudan son kullaniciya.
   await writeFile(
     process.env.SAP_SERI_DOSYASI!,
     "seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\n" +
-      `${S(1)};ZW30100000001;Ultimate 255 MMA;05.11.2026;SF-1;Bayi;${dealer.tax_number};;\n` +
-      `${S(2)};ZW39900000009;Sitede Olmayan Makine;06.11.2026;SF-2;Örnek A.Ş.;4800000011;;\n`,
+      `${S(1)};ZW30100000001;Ultimate 255 MMA;05.11.2026;SF-1;Bayi;${dealer.tax_number};;bayi\n` +
+      `${S(2)};ZW39900000009;Sitede Olmayan Makine;06.11.2026;SF-2;Örnek A.Ş.;4800000011;;son kullanıcı\n`,
   );
   const read = await request.post("/api/sap/seri", { headers: key });
   expect(read.status()).toBe(200);
   expect(await read.json()).toMatchObject({ ok: true, satir: 2, eklenen: 2, guncellenen: 0 });
   expect(await stored(S(1))).toEqual([{ product_id: expect.any(String), buyer_kind: "dealer", dealer_id: dealer.id, source: "sap", sold_at: "2026-11-05" }]);
-  expect(await stored(S(2))).toEqual([{ product_id: null, buyer_kind: "unknown", dealer_id: null, source: "sap", sold_at: "2026-11-06" }]);
+  expect(await stored(S(2))).toEqual([{ product_id: null, buyer_kind: "customer", dealer_id: null, source: "sap", sold_at: "2026-11-06" }]);
 
-  // Bozuk okuma: hata doner, kayitlar oldugu gibi kalir.
-  await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih\n${S(1)};ZW30100000001;31.02.2026\n${S(3)};ZW30100000001;\n`);
+  // Bozuk okuma (okunamayan tarih; alici turu yazmayan satir): hata doner, kayitlar oldugu gibi kalir.
+  await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;tur\n${S(1)};ZW30100000001;31.02.2026;bayi\n${S(3)};ZW30100000001;;bayi\n`);
   const failed = await request.post("/api/sap/seri", { headers: key });
   expect(failed.status()).toBe(502);
   expect((await failed.json()).error).toBe(`${S(1)}: tarih okunamadı (31.02.2026).`);
+  await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;tur\n${S(1)};ZW30100000001;05.11.2026;bayi\n${S(3)};ZW30100000001;;\n`);
+  const untyped = await request.post("/api/sap/seri", { headers: key });
+  expect(untyped.status()).toBe(502);
+  expect((await untyped.json()).error).toBe(`${S(3)}: alıcı türü boş (bayi ya da son kullanıcı).`);
   expect(await stored(S(3))).toEqual([]);
   expect((await stored(S(1)))[0].sold_at).toBe("2026-11-05");
 
-  // Ekran: SAP kaydi, son okuma bilgisi; SAP kaydi silinmez, urunu eslenir.
+  // Ekran: SAP kaydi, son okuma bilgisi; SAP kaydi silinmez.
   await panelLogin(page);
   await page.goto(`/yonetim/seri-numaralari?ara=E2E-${stamp}`);
   await expect(page.locator("[data-son-okuma]")).toContainText("başarısız");
   await expect(row(page, S(1))).toContainText("Ultimate 255 MMA");
   await expect(row(page, S(1))).toContainText("SAP");
   await expect(row(page, S(2))).toContainText("Ürün eşleşmedi");
+  await expect(row(page, S(2))).toContainText("Son kullanıcı");
   await expect(page.getByRole("button", { name: `${S(2)} sil` })).toHaveCount(0);
+  // Urunu koddan, bayisi VKN'den bulunmus SAP kaydinda duzenlenecek bir sey yoktur.
+  await expect(page.getByRole("button", { name: `${S(1)} düzenle` })).toHaveCount(0);
+  // Kodu eslesmeyen kayitta yalnizca urun secilir; alicinin turu SAP'taki kalir.
   const dialog = page.getByRole("dialog");
-  // Urunu koddan, bayisi VKN'den bulunmus SAP kaydinda urun ve bayi degistirilemez.
-  await page.getByRole("button", { name: `${S(1)} düzenle` }).click();
-  await expect(field(dialog, "Ürün")).toBeDisabled();
-  await expect(field(dialog, "Bayi")).toBeDisabled();
-  await expect(field(dialog, "Bayi")).toHaveValue(dealer.id);
-  await dialog.getByRole("button", { name: "Vazgeç" }).click();
   await page.getByRole("button", { name: `${S(2)} düzenle` }).click();
+  await expect(field(dialog, "Alıcı türü")).toBeDisabled();
+  await expect(field(dialog, "Alıcı türü")).toHaveValue("customer");
   await field(dialog, "Ürün").selectOption({ label: "Ultimate 255 MMA Elektrot Kaynak Makinesi" });
-  await field(dialog, "Alıcı türü").selectOption({ label: "Son kullanıcı" });
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toBeHidden();
-  await expect(row(page, S(2))).toContainText("Son kullanıcı");
+  await expect(row(page, S(2))).toContainText("Ultimate 255 MMA");
   expect(await stored(S(2))).toEqual([{ product_id: expect.any(String), buyer_kind: "customer", dealer_id: null, source: "sap", sold_at: "2026-11-06" }]);
 
-  // Sonraki dogru okuma: elle belirlenen tur ve urun korunur; son okuma basarili gorunur.
-  await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;vkn\n${S(2)};ZW39900000009;07.11.2026;${dealer.tax_number}\n`);
+  // Sonraki dogru okuma: elle secilen urun korunur (kod eslesmiyor); tur ve bayi SAP'tan gelir.
+  await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;vkn;tur\n${S(2)};ZW39900000009;07.11.2026;${dealer.tax_number};bayi\n`);
   expect(await (await request.post("/api/sap/seri", { headers: key })).json()).toMatchObject({ ok: true, eklenen: 0, guncellenen: 1 });
-  expect(await stored(S(2))).toEqual([{ product_id: expect.any(String), buyer_kind: "customer", dealer_id: null, source: "sap", sold_at: "2026-11-07" }]);
+  expect(await stored(S(2))).toEqual([{ product_id: expect.any(String), buyer_kind: "dealer", dealer_id: dealer.id, source: "sap", sold_at: "2026-11-07" }]);
   await page.reload();
   await expect(page.locator("[data-son-okuma]")).toContainText("1 satır");
 });

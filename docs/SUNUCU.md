@@ -265,7 +265,7 @@ konsolda "Content Security Policy" uyarısı çıkar.
 | `packages/auth/src/server/` | Şifre özeti, oturumlar, hesap verisi; teknik servis girişi (`service.ts`) (yalnızca sunucu, `@zenweld/auth/server`; [7](#7-üyelik)) |
 | `packages/auth/scripts/create-admin.ts` | Yönetici hesabı açma (`npm run yonetici:olustur`) |
 | `deneme/sap-stok.csv` | SAP yerine okunan örnek stok dosyası (50 kalem, 3'ü stoksuz) |
-| `deneme/sap-seri.csv` | SAP yerine okunan örnek seri numarası dosyası (4 makine: bayiye, son kullanıcıya ve alıcısı belirsiz satış) |
+| `deneme/sap-seri.csv` | SAP yerine okunan örnek seri numarası dosyası (4 makine: ikisi Bayiler'deki bayiye, biri son kullanıcıya, biri Bayiler'de kayıtlı olmayan bir bayiye) |
 
 ### Geçiş betikleri
 
@@ -300,6 +300,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0021_mesajlar-uye.sql` | `support_messages.user_id` dizini (Hesabım › Mesajlarım; K-130) |
 | `0022_teknik-servis-hesaplari.sql` | Teknik servis modülünün 1. aşaması (K-131): `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` |
 | `0023_seri-numaralari.sql` | Teknik servis modülü, adım 2.1 (K-132): `machine_serials` (satılmış makinelerin seri numaraları), `dealers.tax_number` (bayinin VKN'si); `sap_sync_runs.kind` `serials` değerini de kabul eder |
+| `0024_seri-alici-turu.sql` | Alıcının türü SAP kaydından gelir (K-132): `machine_serials.buyer_kind` yalnızca `dealer` ya da `customer` ("belirsiz" kalktı, varsayılanı yok); `buyer_kind_manual` kaldırıldı. Türü belirsiz kalmış kayıt `dealer` olur; SAP kaydıysa bir sonraki okuma SAP'taki türü yazar |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -1332,8 +1333,9 @@ K-131, K-132.
 - Panelden dosya yüklenmez: kayıtlar SAP okumasından gelir
   ([SAP seri numarası okuma](#sap-seri-numarası-okuma)).
 - `seri` (`adminSaveSerial`): elle ekleme ya da düzeltme. SAP'tan gelen
-  kayıtta tarayıcıdan gelen seri numarası, tarih, belge, alıcı adı, VKN ve
-  sipariş numarası yok sayılır; yalnızca ürün, alıcı türü ve bayi yazılır.
+  kayıtta tarayıcıdan gelen seri numarası, tarih, belge, alıcı türü, alıcı
+  adı, VKN ve sipariş numarası yok sayılır; yalnızca eşleşmeyen ürün ve
+  bayi yazılır.
   Kodu sitede bir ürünle eşleşen SAP kaydında ürün de koddan
   (`serialProductLock`), alıcısının VKN'si tek bir bayide olan SAP
   kaydında bayi de VKN'den alınır (`serialDealerLock`).
@@ -1341,7 +1343,7 @@ K-131, K-132.
   kayıt çakışmasın diye kayıtlar sırayla yapılır (veritabanı kilidi).
 - `seri-sil` (`adminDeleteSerial`): yalnızca kaynağı "panel" olan kayıt.
 - `seri-esle` (`adminRematchSerials`): bütün kayıtlarda eksik ürün ve
-  alıcı eşleşmelerini tamamlar.
+  bayi eşleşmelerini tamamlar.
 - İşlem kaydı: `machine_serials`. "Eşleşmeleri yenile"de değişen kayıt
   varsa tek satır yazılır. SAP okumasının yazdıkları işlem kaydına değil
   okuma kaydına (`sap_sync_runs`) geçer.
@@ -1809,21 +1811,25 @@ Kurallar (dosyanın biçimi, geçersiz okuma, ürün ve alıcı eşleşmesi):
   yerinde kalır. Eklenen ve güncellenen satırların `sync_run_id`'si bu
   okumadır.
 - Geçersiz okumada (boş okuma, seri numarası ya da kodu boş satır,
-  okunamayan tarih) ya da kaynağa ulaşılamazsa tabloya dokunulmaz.
+  okunamayan tarih, alıcı türü boş ya da tanınmayan satır) ya da kaynağa
+  ulaşılamazsa tabloya dokunulmaz.
 - Aynı anda iki okuma uygulanmaz: yazma, veritabanı kilidi
   (`pg_try_advisory_xact_lock(82132)`) alınarak yapılır; kilit başkasındaysa
   okuma "Başka bir seri numarası okuması sürüyor" hatasıyla biter.
-- Eşleşme okuma sırasında yapılır: ürün sitenin kataloğundan, bayi
-  `dealers.tax_number`'dan, site siparişi `orders.code`'dan bulunur.
-  Yöneticinin panelde elle belirlediği alıcı türü okumayla değişmez.
+- Alıcının türü (bayi ya da son kullanıcı) kaynaktan gelir; site tahmin
+  etmez. Eşleşme okuma sırasında yapılır: ürün sitenin kataloğundan, alıcı
+  bayiyse bayisi `dealers.tax_number`'dan bulunur. Kodu ya da VKN'si
+  eşleşmeyen kayıtta yöneticinin panelde seçtiği ürün ve bayi okumayla
+  değişmez. Site sipariş numarası (varsa) kayıtta saklanır.
 - **Kaynak:** Bugün deneme dosyası (`SAP_SERI_DOSYASI`; başlık satırı
   `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`, ayraç noktalı virgül,
-  virgül ya da sekme; Excel'in CSV'si okunur). SAP ekibi SAP'nin
+  virgül ya da sekme; seri, kod ve tür zorunlu; Excel'in CSV'si okunur).
+  SAP ekibi SAP'nin
   veritabanında satış kayıtlarını (online ve fiziki satışlar) içeren bir
   görünüm (view) hazırlayacak; bağlantı bilgileri gelince o görünümü salt
   okunur kullanıcıyla okuyan kaynak eklenir (sahibinin kararı, K-132).
-  Görünümün kolonları ve alıcının türünün gelip gelmeyeceği SAP ekibinden
-  öğrenilecek
+  Alıcının türü SAP'ta kayıtlıdır ve görünümde gelecek; görünümün adı ve
+  kolonları SAP ekibinden öğrenilecek
   ([YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
   › SAP danışmanı); okuma kuralları ve yazma değişmez. Kaynak tanımlı
   değilse iş çalışmaz.
@@ -2114,7 +2120,7 @@ listesi [YAPILACAKLAR.md](YAPILACAKLAR.md)'dedir.
 |---|---|---|
 | **Canlı sunucu ve veritabanı** | Veritabanı modu hazır, yayındaki site demo modunda | Sunucunun ve PostgreSQL'in kurulması, tabloların (`db:migrate`) ve verinin (`db:yukle canli`) yüklenmesi, ilk yönetici (`yonetici:olustur`) |
 | **SAP Business One (depo stoğu)** | Okuma işi hazır, SAP yerine deneme dosyasını okuyor (`/api/sap/stok`, `SAP_STOK_DOSYASI`) | SAP ekibinin hazırladığı "kullanılabilir stok" görünümünü (`AVAILABLE_STOCK`, ad kesinleşmedi) okuyan bağlantı parçası (KARARLAR K-82, K-84). Bağlantı yolu (Service Layer ya da veritabanına salt okunur kullanıcı) ve görünümün kolonları SAP ekibinden gelecek; bağlantı bilgileri yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması |
-| **SAP Business One (seri numaraları)** | Okuma işi hazır, SAP yerine deneme dosyasını okuyor (`/api/sap/seri`, `SAP_SERI_DOSYASI`, `machine_serials`; K-132). Panelde Teknik Servis › Seri Numaraları | SAP'ın satış belgelerindeki seri numaralarını veren görünümü okuyan bağlantı parçası (`packages/db/src/serials.ts` › `SerialReadSource`). Görünümün kolonları, geçmiş satışların kapsamı, alıcının türünün (bayi / son kullanıcı) ve site sipariş numarasının gelip gelmeyeceği SAP ekibinden öğrenilecek; bağlantı bilgileri yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması |
+| **SAP Business One (seri numaraları)** | Okuma işi hazır, SAP yerine deneme dosyasını okuyor (`/api/sap/seri`, `SAP_SERI_DOSYASI`, `machine_serials`; K-132). Panelde Teknik Servis › Seri Numaraları | SAP ekibinin SAP veritabanında hazırlayacağı satış kayıtları görünümünü (view) okuyan bağlantı parçası (`packages/db/src/serials.ts` › `SerialReadSource`). Görünümde alıcının türü (bayi / son kullanıcı) de gelir. Görünümün adı ve kolonları, geçmiş satışların kapsamı ve site sipariş numarasının gelip gelmeyeceği SAP ekibinden öğrenilecek; bağlantı bilgileri yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması |
 | **SAP Business One (satış siparişi)** | Aktarım sırası ve iş hazır, SAP yerine deneme dosyasına yazıyor (`/api/sap/siparis`, `SAP_SIPARIS_DOSYASI`, `sap_order_exports`; K-108). Panelde sipariş detayında SAP Aktarımı kutusu | Siparişi SAP'a satış siparişi olarak yazan aktarıcı parça (KARARLAR K-84; `packages/db/src/sap-orders.ts` › `SapOrderExporter`). SAP'ın sipariş API'si (ör. `SALES_ORDER`), cari, KDV, kargo, kupon ve vade farkının SAP'ta nasıl yazılacağı ve bağlantı bilgileri SAP ekibinden gelecek ([YAPILACAKLAR.md › Şirketten öğrenilecekler](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı); bilgiler yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması. SAP'a geçmiş siparişin iptali ve iadesi ayrıca konuşulur |
 | **Dosya deposu** | Demo modunda görseller kaydın içinde, belgeler tarayıcıda. Veritabanı modunda dosya deposu parçası hazır (K-108): `DOSYA_KLASORU` ayarlıysa panelde görsel ve belge sunucunun diskine yüklenir, `/dosya/…` adresinden sunulur; ayarlı değilse adres girilir (K-101, K-104) | Deponun yeri ve yedeği BT ile kesinleşir (sunucunun diski ya da S3 uyumlu nesne deposu). Nesne deposu seçilirse onun parçası eklenir (`packages/db/src/file-storage.ts` › `FileStorage`). Kullanılmayan dosyaların temizliği |
 | **Ödeme kuruluşu** | Temsili (para çekilmez) | [Kartla ödeme](#kartla-ödeme) › Canlı için gerekenler |

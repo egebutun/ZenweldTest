@@ -1143,9 +1143,8 @@ bağ yoktur.
 | `sold_at` | date | | Zenweld'den çıkış: SAP belge tarihi |
 | `sap_doc_no` | text | | SAP belge numarası |
 | `buyer_name`, `buyer_tax_number` | text | | Alıcının adı ve vergi numarası (yalnızca rakam) |
-| `buyer_kind` | text | zorunlu; `dealer` (Bayi), `customer` (Son kullanıcı), `unknown` (Belirsiz); varsayılan `unknown` | Belirsizse kayıt eşleşmeyendir |
-| `buyer_kind_manual` | boolean | zorunlu; varsayılan `false` | Alıcı türünü yönetici panelde belirlediyse; okumalar ve "Eşleşmeleri yenile" değiştirmez |
-| `dealer_id` | text | → `dealers` (bayi silinince boşalır) | Alıcı bayiyse ve Bayiler'de kayıtlıysa |
+| `buyer_kind` | text | zorunlu; `dealer` (Bayi), `customer` (Son kullanıcı) | SAP kaydından gelir; Zenweld'in doğrudan satışı (online ya da fiziki) `customer`'dır |
+| `dealer_id` | text | → `dealers` (bayi silinince boşalır) | Alıcı bayiyse Bayiler'deki kaydı: VKN'si eşleşen bayi, yoksa yöneticinin seçtiği |
 | `order_code` | text | | Site sipariş numarası (SAP kaydında varsa; büyük harf). `orders`'a bağ değildir, numarayla eşleşir |
 | `source` | text | zorunlu; `sap`, `panel` | SAP okumasıyla mı geldi, panelden elle mi eklendi. Yalnızca `panel` kaydı silinebilir; elle eklenen seri numarası SAP okumasında da gelirse `sap` olur |
 | `sync_run_id` | bigint | → `sap_sync_runs` (boşalır) | Kaydı en son yazan SAP okuması; panelden eklenende ve örnek veride boş |
@@ -1863,7 +1862,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 100).
+- `packages/data/src/index.ts`'tedir (bugün 101).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
@@ -1887,7 +1886,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Zenweld depo stoğu (SAP kalemi) | 50 | 3'ü stoksuz ([4](#warehouse_stock-ve-sap_sync_runs--zenweld-depo-stoğu-sap-yeni)) |
 | Üye | 69 | 1 yönetici, 46 bireysel, 22 kurumsal |
 | Teknik servis hesabı / teknisyen | 3 / 7 | 1 merkez servis, 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi); teknisyenler: merkez 3, diğerleri 2'şer. `db:seed` yükler, `db:yukle` yüklemez (K-131) |
-| Seri numarası | 65 | SAP'tan okunmuş gibi: 54'ü örnek garanti kayıtlarının makineleri (çıkış, kayıttan 5–45 gün önce), 10'u henüz garanti kaydı yapılmamış makine, 1'i ürünü sitede olmayan kalem. Alıcı: 52 bayi, 11 son kullanıcı, 2 belirsiz; 3 kayıt eşleşmeyen. `db:seed` yükler, `db:yukle` yüklemez (K-132) |
+| Seri numarası | 65 | SAP'tan okunmuş gibi: 54'ü örnek garanti kayıtlarının makineleri (çıkış, kayıttan 5–45 gün önce), 10'u henüz garanti kaydı yapılmamış makine, 1'i ürünü sitede olmayan kalem (eşleşmeyen). Alıcı: 53 bayi (biri Bayiler'de kayıtlı olmayan), 12 son kullanıcı (biri fiziki satış). `db:seed` yükler, `db:yukle` yüklemez (K-132) |
 | Sipariş / teklif | 133 / 48 | |
 | Servis talebi / garanti | 34 / 54 | Servis talebi durumları: 3 atanması bekleniyor, 7 atandı, 24 tamamlandı; atanan ve tamamlananın yetkili servisi en yakın servis. Demo bireysel üyenin her durumdan birer talebi var (Hesabım › Servis Taleplerim; K-117) |
 | İade talebi | 0 | Hesabım'dan açılır |

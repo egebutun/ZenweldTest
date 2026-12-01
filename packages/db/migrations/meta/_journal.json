@@ -169,6 +169,13 @@
       "when": 1796078748278,
       "tag": "0023_seri-numaralari",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796085375898,
+      "tag": "0024_seri-alici-turu",
+      "breakpoints": true
     }
   ]
 }

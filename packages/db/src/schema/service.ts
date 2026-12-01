@@ -116,9 +116,8 @@ export const machineSerials = pgTable(
     sapDocNo: text("sap_doc_no"),
     buyerName: text("buyer_name"),
     buyerTaxNumber: text("buyer_tax_number"),
-    buyerKind: text("buyer_kind").notNull().default("unknown"),
-    /** Yonetici alici turunu elle belirlediyse okumalar degistirmez */
-    buyerKindManual: boolean("buyer_kind_manual").notNull().default(false),
+    /** Bayi ya da son kullanici; SAP kaydindan gelir */
+    buyerKind: text("buyer_kind").notNull(),
     dealerId: text("dealer_id").references(() => dealers.id, { onDelete: "set null" }),
     /** Site siparis numarasi (SAP kaydinda varsa) */
     orderCode: text("order_code"),
@@ -131,7 +130,7 @@ export const machineSerials = pgTable(
     uniqueIndex("machine_serials_serial").on(sql`upper(${t.serialNumber})`),
     index("machine_serials_product").on(t.productId),
     index("machine_serials_created").on(t.createdAt.desc()),
-    check("machine_serials_buyer_kind", oneOf(t.buyerKind, ["dealer", "customer", "unknown"])),
+    check("machine_serials_buyer_kind", oneOf(t.buyerKind, ["dealer", "customer"])),
     check("machine_serials_source", oneOf(t.source, ["sap", "panel"])),
   ],
 );

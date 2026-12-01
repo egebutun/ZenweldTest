@@ -12,8 +12,14 @@ import { productSapCodes } from "../warehouse";
 const DAY = 86_400_000;
 const dateKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
+/**
+ * Ornek alici: Bayiler'de kayitli bayi, son kullanici (Zenweld'in dogrudan
+ * satisi) ya da VKN'si Bayiler'de olmayan bayi (bayisini yonetici secer).
+ */
+type SampleBuyer = "dealer" | "customer" | "unlisted-dealer";
+
 /** Garanti kaydi olmayan ornek makineler: [seri no, urun kimligi, kac gun once cikti, alici]. */
-const UNREGISTERED: [string, string, number, "dealer" | "customer" | "unknown"][] = [
+const UNREGISTERED: [string, string, number, SampleBuyer][] = [
   ["ZW-2026-900001", "p-ultimate-250-mtc", 6, "dealer"],
   ["ZW-2026-900002", "p-ultimate-250-mtc", 12, "dealer"],
   ["ZW-2026-900003", "p-forcearc-200-mma", 20, "dealer"],
@@ -22,8 +28,9 @@ const UNREGISTERED: [string, string, number, "dealer" | "customer" | "unknown"][
   ["ZW-2026-900006", "p-forcearc-200-mma", 75, "dealer"],
   ["ZW-2026-900007", "p-evomig-205-p", 9, "customer"],
   ["ZW-2026-900008", "p-ultimate-255-mma", 130, "customer"],
-  ["ZW-2026-900009", "p-ultimate-250-mtc", 15, "unknown"],
-  ["ZW-2026-900010", "p-forcearc-200-mma", 50, "unknown"],
+  // Fiziki satisla dogrudan son kullaniciya (site siparisi yok).
+  ["ZW-2026-900009", "p-ultimate-250-mtc", 15, "customer"],
+  ["ZW-2026-900010", "p-forcearc-200-mma", 50, "unlisted-dealer"],
 ];
 
 export function createSampleSerials(
@@ -34,7 +41,7 @@ export function createSampleSerials(
   const dealers = data.dealers.filter((d) => d.taxNumber);
   const createdAt = new Date(now).toISOString();
   const rows: MachineSerial[] = [];
-  const add = (serialNumber: string, productId: string, soldMs: number, buyer: "dealer" | "customer" | "unknown", index: number) => {
+  const add = (serialNumber: string, productId: string, soldMs: number, buyer: SampleBuyer, index: number) => {
     const product = products.get(productId);
     if (!product) return;
     const dealer = dealers[index % dealers.length];
@@ -51,7 +58,7 @@ export function createSampleSerials(
       sapDocNo: `SF-${String(50_000 + rows.length + 1)}`,
       buyerName: buyer === "dealer" ? dealer.name : buyer === "customer" ? "Örnek Müşteri Sanayi Ltd. Şti." : "Örnek Ticaret A.Ş.",
       buyerTaxNumber: buyer === "dealer" ? dealer.taxNumber : `48000000${String(10 + (index % 80))}`,
-      buyerKind: buyer,
+      buyerKind: buyer === "customer" ? "customer" : "dealer",
       dealerId: buyer === "dealer" ? dealer.id : undefined,
       source: "sap",
       createdAt,

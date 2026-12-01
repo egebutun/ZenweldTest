@@ -7,11 +7,7 @@ import { getSnapshot, mutate } from "../database";
 /* Makine seri numaralari (demo modu; KARARLAR K-132)                  */
 /* ------------------------------------------------------------------ */
 
-const contextOf = (db: ZenweldDatabase): SerialMatchContext => ({
-  products: db.products,
-  dealers: db.dealers,
-  orderCodes: new Set(db.orders.map((o) => o.code)),
-});
+const contextOf = (db: ZenweldDatabase): SerialMatchContext => ({ products: db.products, dealers: db.dealers });
 
 export function saveMachineSerial(serial: MachineSerial): boolean {
   return mutate((db) => {

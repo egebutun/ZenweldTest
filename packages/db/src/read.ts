@@ -552,7 +552,6 @@ export function machineSerialRecord(m: typeof s.machineSerials.$inferSelect): Ze
     buyerName: opt(m.buyerName),
     buyerTaxNumber: opt(m.buyerTaxNumber),
     buyerKind: m.buyerKind as ZenweldDatabase["machineSerials"][number]["buyerKind"],
-    buyerKindManual: m.buyerKindManual || undefined,
     dealerId: opt(m.dealerId),
     orderCode: opt(m.orderCode),
     source: m.source as ZenweldDatabase["machineSerials"][number]["source"],

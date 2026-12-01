@@ -23,18 +23,22 @@ test("liste: sayılar; süzgeç ve arama adreste; SAP'tan gelen kayıtta Sil yok
   await menu.getByRole("link", { name: "Seri Numaraları" }).click();
   await expect(page).toHaveURL(/\/yonetim\/seri-numaralari$/);
   await expect(page.getByRole("heading", { level: 1, name: "Seri Numaraları" })).toBeVisible();
-  await expect(page.locator("main, body").first()).toContainText(/\d+ seri numarası · 3 eşleşmeyen/);
+  await expect(page.locator("main, body").first()).toContainText(/\d+ seri numarası · 1 eşleşmeyen/);
   await expect(rows(page)).toHaveCount(50);
 
   await page.getByLabel("Durum").selectOption("unmatched");
   await expect(page).toHaveURL(/durum=unmatched/);
-  await expect(rows(page)).toHaveCount(3);
+  await expect(rows(page)).toHaveCount(1);
   await expect(row(page, "ZW-2026-900011")).toContainText("Ürün eşleşmedi");
   await expect(row(page, "ZW-2026-900011")).toContainText("ZW39900000001");
-  await expect(row(page, "ZW-2026-900009")).toContainText("Belirsiz");
+  // Alicinin turu SAP'tan gelir: "Belirsiz" diye bir tur ya da suzgec yoktur.
+  await expect(page.getByLabel("Durum").locator("option")).toHaveText(["Tüm kayıtlar", "Eşleşmeyen", "Bayiye satılan", "Son kullanıcıya satılan"]);
 
   await page.getByLabel("Durum").selectOption("customer");
   await expect(row(page, "ZW-2026-900007")).toContainText("Son kullanıcı");
+  // Fiziki satisla dogrudan son kullaniciya satilan makine (site siparisi yok).
+  await expect(row(page, "ZW-2026-900009")).toContainText("Son kullanıcı");
+  await expect(page.locator("body")).not.toContainText("Belirsiz");
   await page.getByLabel("Durum").selectOption("");
 
   await page.getByLabel("Seri numaralarında ara").fill("zw-2026-900001");
@@ -44,13 +48,15 @@ test("liste: sayılar; süzgeç ve arama adreste; SAP'tan gelen kayıtta Sil yok
   await expect(row(page, "ZW-2026-900001")).toContainText("Bayi");
   await expect(row(page, "ZW-2026-900001")).toContainText("SAP");
   await expect(page.getByRole("button", { name: "ZW-2026-900001 sil" })).toHaveCount(0);
+  // Urunu koddan, bayisi VKN'den bulunmus SAP kaydinda duzenlenecek bir sey yoktur.
+  await expect(page.getByRole("button", { name: "ZW-2026-900001 düzenle" })).toHaveCount(0);
   // Panelden dosya yuklenmez: kayitlar SAP okumasindan gelir.
   await expect(page.getByRole("button", { name: "Dosya yükle" })).toHaveCount(0);
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
-test("eşleşmeyen kayıt düzeltilir: ürün seçilir, alıcı türü belirlenir; SAP alanları değişmez", async ({ page }) => {
+test("eşleşmeyen kayıt düzeltilir: ürün seçilir; SAP alanları ve alıcı türü değişmez", async ({ page }) => {
   await page.goto("/yonetim/seri-numaralari?durum=unmatched");
   const dialog = page.getByRole("dialog");
 
@@ -58,6 +64,11 @@ test("eşleşmeyen kayıt düzeltilir: ürün seçilir, alıcı türü belirleni
   await expect(dialog).toContainText("Bu kayıt SAP'tan geldi");
   await expect(field(dialog, "Seri numarası")).toBeDisabled();
   await expect(field(dialog, "Çıkış tarihi")).toBeDisabled();
+  // Alicinin turu SAP'tan gelir; bayisi VKN'den bulunmus.
+  await expect(field(dialog, "Alıcı türü")).toBeDisabled();
+  await expect(field(dialog, "Alıcı türü")).toHaveValue("dealer");
+  await expect(field(dialog, "Bayi")).toBeDisabled();
+  await expect(dialog).toContainText("VKN'den bulundu; değiştirilemez");
   // Kodu eslesmeyen kayitta urunu yonetici secer.
   await expect(field(dialog, "Ürün")).toBeEnabled();
   await dialog.getByRole("button", { name: "Kaydet" }).click();
@@ -67,47 +78,37 @@ test("eşleşmeyen kayıt düzeltilir: ürün seçilir, alıcı türü belirleni
   await expect(dialog).toBeHidden();
   // Artik eslesmeyen degil: suzgecli listeden cikar.
   await expect(row(page, "ZW-2026-900011")).toHaveCount(0);
-  await expect(page.locator("body")).toContainText("2 eşleşmeyen");
-
-  await page.getByRole("button", { name: "ZW-2026-900009 düzenle" }).click();
-  // Urunu koddan bulunmus SAP kaydinda urun degistirilemez.
-  await expect(field(dialog, "Ürün")).toBeDisabled();
-  await expect(dialog).toContainText("SAP kalem kodundan bulundu; değiştirilemez");
-  await field(dialog, "Alıcı türü").selectOption({ label: "Son kullanıcı" });
-  await dialog.getByRole("button", { name: "Kaydet" }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.locator("body")).toContainText("1 eşleşmeyen");
+  await expect(page.locator("body")).toContainText("0 eşleşmeyen");
 
   await page.goto("/yonetim/seri-numaralari?ara=ZW-2026-9000");
   await expect(row(page, "ZW-2026-900011")).toContainText("Ultimate 255 MMA");
-  // SAP kalem kodu oldugu gibi kalir.
+  // SAP kalem kodu oldugu gibi kalir; kod eslesmedigi icin urun yine degistirilebilir.
   await expect(row(page, "ZW-2026-900011")).toContainText("ZW39900000001");
-  await expect(row(page, "ZW-2026-900009")).toContainText("Son kullanıcı");
-  await expect(row(page, "ZW-2026-900009")).toContainText("elle belirlendi");
+  await expect(page.getByRole("button", { name: "ZW-2026-900011 düzenle" })).toBeVisible();
 });
 
-test("SAP kaydında bayi: VKN'den bulunduysa kilitli; VKN eşleşmiyorsa yönetici seçer", async ({ page }) => {
+test("SAP kaydında bayi: VKN'den bulunduysa düzenlenmez; VKN eşleşmiyorsa yönetici seçer", async ({ page }) => {
   const dialog = page.getByRole("dialog");
-  // Alicinin VKN'si Bayiler'deki tek bir bayinin: bayi VKN'den gelir, degistirilemez.
-  await page.goto("/yonetim/seri-numaralari?ara=ZW-2026-900001");
-  await page.getByRole("button", { name: "ZW-2026-900001 düzenle" }).click();
-  await expect(field(dialog, "Bayi")).toBeDisabled();
-  await expect(field(dialog, "Bayi")).not.toHaveValue("");
-  await expect(dialog).toContainText("VKN'den bulundu; değiştirilemez");
-  await dialog.getByRole("button", { name: "Vazgeç" }).click();
-
-  // VKN hicbir bayide degil: alici bayiyse bayiyi yonetici secer.
+  // Son kullaniciya satilan makinede secilecek bir sey yoktur.
   await page.goto("/yonetim/seri-numaralari?ara=ZW-2026-900009");
-  await page.getByRole("button", { name: "ZW-2026-900009 düzenle" }).click();
-  await field(dialog, "Alıcı türü").selectOption({ label: "Bayi" });
+  await expect(row(page, "ZW-2026-900009")).toContainText("Son kullanıcı");
+  await expect(page.getByRole("button", { name: "ZW-2026-900009 düzenle" })).toHaveCount(0);
+
+  // Alici bayi ama VKN'si Bayiler'de yok: urun ve tur kilitli, bayiyi yonetici secer.
+  await page.goto("/yonetim/seri-numaralari?ara=ZW-2026-900010");
+  await expect(row(page, "ZW-2026-900010")).toContainText("Bayi");
+  await expect(row(page, "ZW-2026-900010")).toContainText("Örnek Ticaret A.Ş.");
+  await page.getByRole("button", { name: "ZW-2026-900010 düzenle" }).click();
+  await expect(field(dialog, "Ürün")).toBeDisabled();
+  await expect(dialog).toContainText("SAP kalem kodundan bulundu; değiştirilemez");
+  await expect(field(dialog, "Alıcı türü")).toBeDisabled();
   await expect(field(dialog, "Bayi")).toBeEnabled();
   await expect(dialog).toContainText("Bayiler'de kayıtlı değilse boş bırakın");
   const dealers = await field(dialog, "Bayi").locator("option").allTextContents();
   await field(dialog, "Bayi").selectOption({ label: dealers.find((d) => d.startsWith("Ege Kaynak Sanayi"))! });
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toBeHidden();
-  await expect(row(page, "ZW-2026-900009")).toContainText("Ege Kaynak Sanayi");
-  await expect(row(page, "ZW-2026-900009")).toContainText("elle belirlendi");
+  await expect(row(page, "ZW-2026-900010")).toContainText("Ege Kaynak Sanayi");
 });
 
 test("elle ekleme ve silme", async ({ page }) => {
@@ -143,7 +144,7 @@ test("elle ekleme ve silme", async ({ page }) => {
   await expect(row(page, "EL-0001")).toHaveCount(0);
 });
 
-test("Bayiler: VKN girilir, yanlış numara kaydedilmez; Eşleşmeleri yenile belirsiz alıcıyı bayiye bağlar", async ({ page }) => {
+test("Bayiler: VKN girilir, yanlış numara kaydedilmez; Eşleşmeleri yenile bayisi bağlı olmayan kaydı bayiye bağlar", async ({ page }) => {
   await page.goto("/yonetim/bayiler");
   const dialog = page.getByRole("dialog");
   await page.locator("tr", { hasText: "Başak Hırdavat" }).getByRole("button", { name: "Düzenle" }).click();
@@ -152,17 +153,19 @@ test("Bayiler: VKN girilir, yanlış numara kaydedilmez; Eşleşmeleri yenile be
   await vkn.fill("12345");
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toContainText("Vergi kimlik numarası 10 haneli (şahıs firmalarında 11 haneli) olmalıdır.");
-  // Belirsiz alicili ornek kaydin VKN'si bu bayiye yazilir.
-  await vkn.fill("4800000018");
+  // Bayisi bagli olmayan ornek kaydin (alicisi Bayiler'de kayitli olmayan bayi) VKN'si bu bayiye yazilir.
+  await vkn.fill("4800000019");
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toBeHidden();
 
-  await page.goto("/yonetim/seri-numaralari?ara=ZW-2026-900009");
-  await expect(row(page, "ZW-2026-900009")).toContainText("Belirsiz");
+  await page.goto("/yonetim/seri-numaralari?ara=ZW-2026-900010");
+  await expect(row(page, "ZW-2026-900010")).toContainText("Örnek Ticaret A.Ş.");
   await page.getByRole("button", { name: "Eşleşmeleri yenile" }).click();
   await expect(page.locator("body")).toContainText("1 kaydın eşleşmesi tamamlandı.");
-  await expect(row(page, "ZW-2026-900009")).toContainText("Bayi");
-  await expect(row(page, "ZW-2026-900009")).toContainText("Başak Hırdavat");
+  await expect(row(page, "ZW-2026-900010")).toContainText("Bayi");
+  await expect(row(page, "ZW-2026-900010")).toContainText("Başak Hırdavat");
+  // Bayisi VKN'den bulundu: artik duzenlenecek bir sey yok.
+  await expect(page.getByRole("button", { name: "ZW-2026-900010 düzenle" })).toHaveCount(0);
   await page.getByRole("button", { name: "Eşleşmeleri yenile" }).click();
   await expect(page.locator("body")).toContainText("Tamamlanacak yeni eşleşme yok.");
 });
@@ -194,5 +197,5 @@ test("bayi ya da ürün silinince seri numarası kalır, bağı boşalır; ürü
 
   await page.goto("/yonetim/seri-numaralari?ara=ZW-2026-900005");
   await expect(row(page, "ZW-2026-900005")).toContainText("Ürün eşleşmedi");
-  await expect(page.locator("body")).toContainText(`${3 + ofProduct.length} eşleşmeyen`);
+  await expect(page.locator("body")).toContainText(`${1 + ofProduct.length} eşleşmeyen`);
 });

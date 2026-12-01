@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { and, desc, eq, inArray, isNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, ne, sql, type SQL } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import {
   SERIAL_ERRORS,
@@ -63,16 +63,11 @@ const bySerial = (serials: string[]) => inArray(sql`upper(${s.machineSerials.ser
 
 /* ------------------------------ Yazma ------------------------------ */
 
-/** Eslemenin baktigi kayitlar: sitenin urunleri, bayilerin VKN'leri, okumadaki siparis numaralarindan sitede olanlar. */
-async function matchContext(db: AuditDb, orderCodes: string[]): Promise<SerialMatchContext> {
+/** Eslemenin baktigi kayitlar: sitenin urunleri ve bayilerin VKN'leri. */
+async function matchContext(db: AuditDb): Promise<SerialMatchContext> {
   const { products } = await readCatalog(db);
   const dealers = await db.select({ id: s.dealers.id, taxNumber: s.dealers.taxNumber }).from(s.dealers);
-  const found = new Set<string>();
-  for (let i = 0; i < orderCodes.length; i += BATCH) {
-    const rows = await db.select({ code: s.orders.code }).from(s.orders).where(inArray(s.orders.code, orderCodes.slice(i, i + BATCH)));
-    rows.forEach((r) => found.add(r.code));
-  }
-  return { products, dealers: dealers.map((d) => ({ id: d.id, taxNumber: d.taxNumber ?? undefined })), orderCodes: found };
+  return { products, dealers: dealers.map((d) => ({ id: d.id, taxNumber: d.taxNumber ?? undefined })) };
 }
 
 const columnsOf = (m: MachineSerial, runId?: number) => ({
@@ -87,7 +82,6 @@ const columnsOf = (m: MachineSerial, runId?: number) => ({
   buyerName: m.buyerName ?? null,
   buyerTaxNumber: m.buyerTaxNumber ?? null,
   buyerKind: m.buyerKind,
-  buyerKindManual: m.buyerKindManual ?? false,
   dealerId: m.dealerId ?? null,
   orderCode: m.orderCode ?? null,
   source: m.source,
@@ -140,9 +134,7 @@ export async function importSerials(
     const rows = await db.select().from(s.machineSerials).where(bySerial(serials.slice(i, i + BATCH)));
     current.push(...rows.map(machineSerialRecord));
   }
-  const orderCodes = [...new Set(drafts.flatMap((d) => (d.orderCode ? [d.orderCode] : [])))];
-  const context = await matchContext(db, orderCodes);
-  const result = applySerialRead(current, drafts, context, at.toISOString(), () => newId("ms"));
+  const result = applySerialRead(current, drafts, await matchContext(db), at.toISOString(), () => newId("ms"));
   await writeSerials(db, result.rows, runId);
   return { added: result.added, updated: result.updated, unchanged: result.unchanged };
 }
@@ -233,13 +225,13 @@ export interface SerialListFilter {
 export interface SerialListPage extends ListPage<MachineSerial> {
   /** Butun kayitlar */
   all: number;
-  /** Urunu ya da alicisi belli olmayan kayitlar */
+  /** Urunu sitede bulunamayan kayitlar */
   unmatched: number;
   /** Son SAP okumasi (yalnizca veritabani modunda) */
   lastRead?: { at: string; status: string; rowsRead?: number; error?: string };
 }
 
-const unmatchedWhere = () => or(isNull(s.machineSerials.productId), eq(s.machineSerials.buyerKind, "unknown"));
+const unmatchedWhere = () => isNull(s.machineSerials.productId);
 
 function serialWhere(filter: Omit<SerialListFilter, "page">): SQL | undefined {
   const t = s.machineSerials;
@@ -294,18 +286,17 @@ const FORM_FIELDS = [
   "orderCode",
 ] as const satisfies readonly (keyof MachineSerial)[];
 
-const KINDS: SerialBuyerKind[] = ["dealer", "customer", "unknown"];
+const KINDS: SerialBuyerKind[] = ["dealer", "customer"];
 
 /**
- * Elle ekleme (id yok) ya da duzeltme. SAP'tan gelen kayitta yalnizca urun
- * eslesmesi ve alici turu (bayisiyle) degisir; diger alanlar SAP'tan gelir
- * ve tarayicidan geleni yok sayilir. Kodu sitede bir urunle eslesen SAP
- * kaydinda urun de koddan (serialProductLock), VKN'si tek bir bayide olan
- * SAP kaydinda bayi de VKN'den gelir (serialDealerLock).
+ * Elle ekleme (id yok) ya da duzeltme. SAP'tan gelen kayitta yalnizca
+ * eslesmeyen urun ve bayi secilir: seri numarasi, tarih, belge, alici
+ * bilgileri ve alicinin turu SAP'tan gelir, tarayicidan geleni yok sayilir.
+ * Kodu sitede bir urunle eslesen SAP kaydinda urun de koddan
+ * (serialProductLock), VKN'si tek bir bayide olan SAP kaydinda bayi de
+ * VKN'den gelir (serialDealerLock).
  */
 export async function adminSaveSerial(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult<{ id: string } & Saved>> {
-  const buyerKind = KINDS.find((k) => k === input.buyerKind);
-  if (!buyerKind) return invalid();
   await db.execute(sql`select pg_advisory_xact_lock(hashtext('service.serials'))`);
 
   const isNew = input.id === undefined || input.id === null || input.id === "";
@@ -319,6 +310,8 @@ export async function adminSaveSerial(db: AuditDb, actor: Actor, input: Input, a
   }
   const existing = row && machineSerialRecord(row);
   const fromSap = existing?.source === "sap";
+  const buyerKind = fromSap ? existing.buyerKind : KINDS.find((k) => k === input.buyerKind);
+  if (!buyerKind) return invalid();
   const { products } = await readCatalog(db);
   const sameTax = existing?.buyerTaxNumber
     ? await db.select({ id: s.dealers.id, taxNumber: s.dealers.taxNumber }).from(s.dealers).where(eq(s.dealers.taxNumber, existing.buyerTaxNumber))
@@ -399,8 +392,7 @@ export async function adminDeleteSerial(db: AuditDb, actor: Actor, input: Input,
 export async function adminRematchSerials(db: AuditDb, actor: Actor, _input: Input, at: Date): Promise<PanelResult<{ updated: number }>> {
   await db.execute(sql`select pg_advisory_xact_lock(hashtext('service.serials'))`);
   const current = await readMachineSerials(db);
-  const orderCodes = [...new Set(current.flatMap((m) => (m.orderCode ? [m.orderCode] : [])))];
-  const context = await matchContext(db, orderCodes);
+  const context = await matchContext(db);
   const changed = current.flatMap((m) => rematchSerial(m, context, at.toISOString()) ?? []);
   await writeSerials(db, changed);
   if (changed.length) {

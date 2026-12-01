@@ -132,10 +132,10 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       ekranın başında "Son SAP okuması: …, 4 satır." yazar. Komut ikinci
       kez çalışınca "0 yeni, 0 güncellendi" der. Dosyadan bir satır
       silinip komut çalışınca o seri numarası listede kalır. Bir satırın
-      tarihi `31.02.2026` yapılınca komut "Seri numaraları okunamadı,
-      kayıtlara dokunulmadı" der, liste değişmez, ekranda "Son SAP
-      okuması: … başarısız" yazar. Anahtarsız ya da yanlış anahtarla
-      `/api/sap/seri` çalışmaz.
+      tarihi `31.02.2026` yapılınca ya da alıcı türü (son sütun) silinince
+      komut "Seri numaraları okunamadı, kayıtlara dokunulmadı" der, liste
+      değişmez, ekranda "Son SAP okuması: … başarısız" yazar. Anahtarsız
+      ya da yanlış anahtarla `/api/sap/seri` çalışmaz.
 - [ ] Veritabanı testleri (`npm run test:db`) geçer. Şunları dener: tablo
       listesi ve kolonlar [VERITABANI.md](VERITABANI.md) ile aynı; ürün ve
       varyant kodları tek havuzda; Türkçe harf duyarsız adlar; üye e-postası;
@@ -1617,33 +1617,36 @@ Servis).
 
 **Panel › Teknik Servis › Seri Numaraları** (IS-KURALLARI › 29)
 
-- [ ] Ekranın başında "65 seri numarası · 3 eşleşmeyen" yazar (örnek
+- [ ] Ekranın başında "65 seri numarası · 1 eşleşmeyen" yazar (örnek
       veri); listede 50 kayıt vardır, ikinci sayfada kalanı. Durum
-      süzgecinde **Eşleşmeyen** seçilince 3 kayıt kalır: biri "Ürün
-      eşleşmedi" (ZW-2026-900011), ikisinin alıcısı "Belirsiz". Süzgeç ve
-      arama adres çubuğuna yazılır.
-- [ ] SAP kaynaklı kayıtta Sil düğmesi yoktur; Düzenle'de seri numarası,
-      tarih, belge ve alıcı alanları kapalıdır. Ürünü koddan bulunmuş
-      kayıtta Ürün alanı da kapalıdır ("SAP kalem kodundan bulundu;
-      değiştirilemez"). Eşleşmeyen kayıtta ürün ve alıcı türü seçilip
-      kaydedilince kayıt Eşleşmeyen listesinden çıkar, alıcının altında
-      "elle belirlendi" yazar.
+      süzgecinde **Eşleşmeyen** seçilince 1 kayıt kalır: "Ürün eşleşmedi"
+      (ZW-2026-900011). Süzgeç ve arama adres çubuğuna yazılır.
+- [ ] Her kaydın alıcısı **Bayi** ya da **Son kullanıcı**dır; "Belirsiz"
+      diye bir tür ya da süzgeç yoktur. ZW-2026-900009 (fiziki satış, site
+      sipariş numarası yok) "Son kullanıcı" görünür.
+- [ ] SAP kaynaklı kayıtta Sil düğmesi yoktur. Ürünü koddan, bayisi
+      VKN'den bulunmuş (ör. ZW-2026-900001) ya da alıcısı son kullanıcı
+      olan (ör. ZW-2026-900009) SAP kaydında Düzenle düğmesi de yoktur.
+- [ ] Eşleşmeyen kayıtta (ZW-2026-900011) Düzenle'de seri numarası, tarih,
+      belge, alıcı türü ve alıcı alanları kapalıdır; Bayi alanı seçili ve
+      kapalıdır ("VKN'den bulundu; değiştirilemez"). Ürün seçilip
+      kaydedilince kayıt Eşleşmeyen listesinden çıkar.
+- [ ] Alıcısı bayi olup VKN'si Bayiler'de olmayan kayıtta
+      (ZW-2026-900010) Düzenle'de Ürün ve Alıcı türü kapalı, Bayi alanı
+      açıktır; bayi elle seçilir.
 - [ ] Ekranda **Dosya yükle** düğmesi yoktur: kayıtlar SAP okumasından
       gelir (K-132).
-- [ ] SAP kaynaklı ve alıcısının VKN'si Bayiler'deki bir bayinin olan
-      kayıtta Düzenle'de Bayi alanı seçili ve kapalıdır ("VKN'den bulundu;
-      değiştirilemez"). VKN'si hiçbir bayide olmayan kayıtta alıcı türü
-      Bayi seçilince Bayi alanı açıktır, bayi elle seçilir.
 - [ ] **Seri no ekle:** boş formda "Seri numarasını yazın."; var olan
       numarada "Bu seri numarası zaten kayıtlı."; ürün seçilmeden
       kaydedilmez. Eklenen kaydın kaynağı Panel'dir ve Sil düğmesi vardır;
       silinince listeden kalkar.
 - [ ] **Bayiler › Düzenle:** Vergi Kimlik No (VKN) alanına 5 haneli numara
       yazılınca "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11
-      haneli) olmalıdır." çıkar. Alıcısı Belirsiz olan bir kaydın VKN'si
-      bir bayiye yazılıp Seri Numaraları'nda **Eşleşmeleri yenile**'ye
-      basılınca "1 kaydın eşleşmesi tamamlandı." çıkar ve kayıt o bayiye
-      bağlanır; ikinci basışta "Tamamlanacak yeni eşleşme yok."
+      haneli) olmalıdır." çıkar. Bayisi bağlı olmayan kaydın
+      (ZW-2026-900010) VKN'si bir bayiye yazılıp Seri Numaraları'nda
+      **Eşleşmeleri yenile**'ye basılınca "1 kaydın eşleşmesi tamamlandı."
+      çıkar ve kayıt o bayiye bağlanır; ikinci basışta "Tamamlanacak yeni
+      eşleşme yok."
 - [ ] Seri numarası olan bir bayi ya da ürün silinince seri numaraları
       listede kalır; ürünü silinen kayıt "Ürün eşleşmedi" olur.
 - [ ] Veritabanı modunda: elle ekleme, düzeltme ve silme İşlem Kaydı'na

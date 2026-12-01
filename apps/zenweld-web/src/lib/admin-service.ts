@@ -114,11 +114,13 @@ export function useServiceAdminActions() {
       if (server) return call("seri", stored ? { ...form, ...recordRef("machine_serials", stored) } : { ...form }, "machine_serials");
       const db = getSnapshot();
       const serialNumber = normalizeSerial(form.serialNumber);
-      // Kodu sitede bir urunle eslesen SAP kaydinda urun koddan, VKN'si tek
-      // bir bayide olan SAP kaydinda bayi VKN'den gelir.
+      // SAP kaydinda alici turu SAP'taki kalir; kodu sitede bir urunle
+      // eslesen kayitta urun koddan, VKN'si tek bir bayide olan kayitta bayi
+      // VKN'den gelir.
+      const buyerKind = stored?.source === "sap" ? stored.buyerKind : form.buyerKind;
       const productId = serialProductLock(stored, db.products) ?? form.productId;
-      const dealerId = form.buyerKind === "dealer" ? (serialDealerLock(stored, db.dealers) ?? form.dealerId) : undefined;
-      form = { ...form, productId, dealerId };
+      const dealerId = buyerKind === "dealer" ? (serialDealerLock(stored, db.dealers) ?? form.dealerId) : undefined;
+      form = { ...form, buyerKind, productId, dealerId };
       const product = db.products.find((p) => p.id === productId);
       const problem = serialFormError(form, {
         serialTaken: db.machineSerials.some((m) => m.serialNumber === serialNumber && m.id !== stored?.id),
