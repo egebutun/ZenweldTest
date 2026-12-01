@@ -226,7 +226,7 @@ Demo modunda veri tarayıcıda tek bir nesnedir (`ZenweldDatabase`) ve
 | `emailMessages` (örnek yazışmalar ve panelden yazılan, gönderilmeyen e-postalar) | `email_log`, `mailbox_state` | E-postalar metniyle saklanır, posta kutusundan gelen yanıtlar da girer (K-116) |
 | Panel değişikliklerinin kaydı yok | `audit_log` | Sahibinin kararı (K-81) |
 | Teknik servis hesapları ve teknisyenler (`serviceAccounts`, `serviceTechnicians`); servis oturumu tarayıcıda | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` | Giriş, oturum ve şifre sıfırlama sunucuda; şifre özeti tarayıcıya gitmez (K-131) |
-| Seri numaraları (`machineSerials`; örnek kayıtlar ve panelden eklenenler) | `machine_serials`; okumaların kaydı `sap_sync_runs` | Seri numaraları SAP satış kayıtlarından zamanlanmış işle okunur (K-132). Kaydı en son yazan okuma (`sync_run_id`) ve son değişiklik anı yalnızca tabloda |
+| Seri numaraları (`machineSerials`; örnek kayıtlar ve panelden elle eklenenler) | `machine_serials`; okumaların kaydı `sap_sync_runs` | Seri numaraları SAP satış kayıtlarından zamanlanmış işle okunur (K-132). Kaydı en son yazan okuma (`sync_run_id`) ve son değişiklik anı yalnızca tabloda |
 
 Tarayıcıda kalacaklar (sepet, teklif listesi, çerez tercihi):
 [17](#17-tarayıcıda-tutulanlar).
@@ -1125,7 +1125,7 @@ hesaplar `db:seed` ile yüklenir, `db:yukle` ile yüklenmez (K-91).
 ### `machine_serials` — satılmış makinelerin seri numaraları (yeni)
 
 Makinenin Zenweld'den ne zaman, kime çıktığı (KARARLAR K-132). SAP satış
-kayıtlarından okunur; panelden dosyayla ya da elle de eklenir. Kurallar:
+kayıtlarından okunur; SAP'ta olmayan makine panelden elle eklenir. Kurallar:
 [IS-KURALLARI.md › 29](IS-KURALLARI.md#29-makine-seri-numaraları); okuma
 işi: [SUNUCU.md › SAP seri numarası okuma](SUNUCU.md#sap-seri-numarası-okuma).
 Koddaki adı `machineSerials`. Garanti kaydı ve servis talebi sonraki
@@ -1147,7 +1147,7 @@ bağ yoktur.
 | `buyer_kind_manual` | boolean | zorunlu; varsayılan `false` | Alıcı türünü yönetici panelde belirlediyse; okumalar ve "Eşleşmeleri yenile" değiştirmez |
 | `dealer_id` | text | → `dealers` (bayi silinince boşalır) | Alıcı bayiyse ve Bayiler'de kayıtlıysa |
 | `order_code` | text | | Site sipariş numarası (SAP kaydında varsa; büyük harf). `orders`'a bağ değildir, numarayla eşleşir |
-| `source` | text | zorunlu; `sap`, `panel` | SAP okumasıyla mı geldi, panelden mi eklendi. Yalnızca `panel` kaydı silinebilir |
+| `source` | text | zorunlu; `sap`, `panel` | SAP okumasıyla mı geldi, panelden elle mi eklendi. Yalnızca `panel` kaydı silinebilir; elle eklenen seri numarası SAP okumasında da gelirse `sap` olur |
 | `sync_run_id` | bigint | → `sap_sync_runs` (boşalır) | Kaydı en son yazan SAP okuması; panelden eklenende ve örnek veride boş |
 | `created_at`, `updated_at` | timestamptz | zorunlu; `created_at` dizinli (yeniden eskiye) | |
 

@@ -8,8 +8,9 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * 11 › SAP seri numarasi okuma; IS-KURALLARI › 29, KARARLAR K-132)
  *
  * Veritabani modunda seri numaralari SAP okuma isiyle (deneme dosyasi) gelir;
- * panel ayni tabloya dosya yukler, elle kayit ekler ve eslesmeyeni duzeltir.
- * Testler kendi seri numaralarini kullanir ve arkasini temizler.
+ * panel eslesmeyeni duzeltir ve SAP'ta olmayan makineyi elle ekler (panelden
+ * dosya yuklenmez). Testler kendi seri numaralarini kullanir ve arkasini
+ * temizler.
  */
 test.describe.configure({ mode: "serial" });
 
@@ -73,9 +74,11 @@ test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okuma
   await expect(row(page, S(2))).toContainText("Ürün eşleşmedi");
   await expect(page.getByRole("button", { name: `${S(2)} sil` })).toHaveCount(0);
   const dialog = page.getByRole("dialog");
-  // Urunu koddan bulunmus SAP kaydinda urun degistirilemez.
+  // Urunu koddan, bayisi VKN'den bulunmus SAP kaydinda urun ve bayi degistirilemez.
   await page.getByRole("button", { name: `${S(1)} düzenle` }).click();
   await expect(field(dialog, "Ürün")).toBeDisabled();
+  await expect(field(dialog, "Bayi")).toBeDisabled();
+  await expect(field(dialog, "Bayi")).toHaveValue(dealer.id);
   await dialog.getByRole("button", { name: "Vazgeç" }).click();
   await page.getByRole("button", { name: `${S(2)} düzenle` }).click();
   await field(dialog, "Ürün").selectOption({ label: "Ultimate 255 MMA Elektrot Kaynak Makinesi" });
@@ -93,37 +96,24 @@ test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okuma
   await expect(page.locator("[data-son-okuma]")).toContainText("1 satır");
 });
 
-test("panel: dosya yükleme, elle ekleme ve silme veritabanına yazar; işlem kaydına düşer", async ({ page, request }) => {
+test("panel: elle ekleme ve silme veritabanına yazar; işlem kaydına düşer; dosya yükleme yok", async ({ page, request }) => {
   page.on("dialog", (d) => d.accept());
   // Yonetici oturumu olmadan uclar calismaz.
-  for (const action of ["seri", "seri-sil", "seri-dosya", "seri-esle"]) {
+  for (const action of ["seri", "seri-sil", "seri-esle"]) {
     expect((await request.post(`/api/yonetim/teknik-servis/${action}`, { data: {} })).status(), action).toBe(401);
   }
 
   await panelLogin(page);
   await page.goto("/yonetim/seri-numaralari");
-  await page.getByLabel("Seri numarası dosyası").setInputFiles({
-    name: "bozuk.csv",
-    mimeType: "text/csv",
-    buffer: Buffer.from("ad;tarih\nx;y\n"),
-  });
-  await expect(page.locator("body")).toContainText("Dosyanın ilk satırı başlık olmalı");
-  await page.getByLabel("Seri numarası dosyası").setInputFiles({
-    name: "seri.csv",
-    mimeType: "text/csv",
-    buffer: Buffer.from(`seri;kod;tarih;tur\n${S(10)};ZW30100000001;10.11.2026;son kullanıcı\n${S(11)};ZW30100000001;11.11.2026;\n`),
-  });
-  await expect(page.locator("body")).toContainText("Dosya okundu: 2 yeni, 0 güncellendi, 0 değişmedi.");
-  expect(await stored(S(10))).toEqual([{ product_id: expect.any(String), buyer_kind: "customer", dealer_id: null, source: "panel", sold_at: "2026-11-10" }]);
-  const [audit] = await sql<{ entity_label: string; changes: unknown }>(
-    "SELECT entity_label, changes FROM audit_log WHERE entity_type = 'machine_serials' AND entity_id = 'dosya' ORDER BY id DESC LIMIT 1",
-  );
-  expect(audit).toEqual({ entity_label: "seri.csv", changes: { added: 2, updated: 0, unchanged: 0 } });
+  // Kayitlar SAP okumasindan gelir: panelde dosya yukleme yoktur.
+  await expect(page.getByRole("button", { name: "Seri no ekle" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dosya yükle" })).toHaveCount(0);
+  await expect(page.locator('input[type="file"]')).toHaveCount(0);
 
-  // Elle ekleme.
+  // Elle ekleme: SAP'tan gelmis seri numarasi yeniden eklenemez.
   const dialog = page.getByRole("dialog");
   await page.getByRole("button", { name: "Seri no ekle" }).click();
-  await field(dialog, "Seri numarası").fill(S(10));
+  await field(dialog, "Seri numarası").fill(S(1));
   await field(dialog, "Ürün").selectOption({ label: "Ultimate 255 MMA Elektrot Kaynak Makinesi" });
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toContainText("Bu seri numarası zaten kayıtlı.");
@@ -135,9 +125,14 @@ test("panel: dosya yükleme, elle ekleme ve silme veritabanına yazar; işlem ka
 
   await page.goto(`/yonetim/seri-numaralari?ara=E2E-${stamp}-1`);
   await expect(row(page, S(12))).toContainText("12.11.2026");
+  await expect(row(page, S(12))).toContainText("Panel");
   await page.getByRole("button", { name: `${S(12)} sil` }).click();
   await expect(row(page, S(12))).toHaveCount(0);
   expect(await stored(S(12))).toEqual([]);
+  expect(await sql("SELECT action FROM audit_log WHERE entity_type = 'machine_serials' AND entity_label = $1 ORDER BY id", [S(12)])).toEqual([
+    { action: "create" },
+    { action: "delete" },
+  ]);
   // Sayfaya giden veride yalnizca bu sayfanin kayitlari var (50'ser).
   await page.goto("/yonetim/seri-numaralari");
   await expect(page.locator("[data-seri-no]")).toHaveCount(50);

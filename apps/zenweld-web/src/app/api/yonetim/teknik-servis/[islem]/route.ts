@@ -4,7 +4,6 @@ import {
   adminDeleteSerial,
   adminDeleteServiceAccount,
   adminDeleteServiceTechnician,
-  adminImportSerials,
   adminRematchSerials,
   adminSaveSerial,
   adminSaveServiceAccount,
@@ -22,7 +21,6 @@ import { runPanelAction, type PanelAction } from "@/lib/server/admin";
  *   POST /api/yonetim/teknik-servis/teknisyen-sil  {id, updatedAt}
  *   POST /api/yonetim/teknik-servis/seri           seri numarasi formu (+ id, updatedAt duzenlemede)
  *   POST /api/yonetim/teknik-servis/seri-sil       {id, updatedAt} (yalnizca panelden eklenen kayit)
- *   POST /api/yonetim/teknik-servis/seri-dosya     {text, fileName}: seri numarasi dosyasi
  *   POST /api/yonetim/teknik-servis/seri-esle      {}: eksik eslesmeleri tamamlar
  *
  * Kurallar: packages/db/src/admin-service.ts ve serials.ts. Sifre
@@ -38,7 +36,6 @@ const ACTIONS: Record<string, PanelAction> = {
   "teknisyen-sil": adminDeleteServiceTechnician,
   seri: adminSaveSerial,
   "seri-sil": adminDeleteSerial,
-  "seri-dosya": adminImportSerials,
   "seri-esle": adminRematchSerials,
 };
 

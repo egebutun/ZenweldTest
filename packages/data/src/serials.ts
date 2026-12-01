@@ -8,11 +8,11 @@ import { sapItemCode } from "./warehouse";
  * K-132)
  *
  * Satilmis makinelerin seri numarasi, Zenweld'den cikis tarihi ve alicisi
- * SAP satis kayitlarindan okunur (SAP baglanana kadar deneme dosyasi ya da
- * panelden yuklenen dosya). Okunan kayit sitedeki urunle (kalem kodu),
- * bayiyle (VKN) ve site siparisiyle (siparis numarasi) eslesir. Tarayici
- * (panel, demo modu) ve sunucu (packages/db › serials.ts) ayni kurallari
- * kullanir.
+ * SAP satis kayitlarindan okunur (SAP baglanana kadar deneme dosyasi).
+ * Okunan kayit sitedeki urunle (kalem kodu), bayiyle (VKN) ve site
+ * siparisiyle (siparis numarasi) eslesir. Panelden dosya yuklenmez; SAP'ta
+ * olmayan makine elle eklenir. Tarayici (panel, demo modu) ve sunucu
+ * (packages/db › serials.ts) ayni kurallari kullanir.
  */
 
 export const SERIAL_BUYER_LABELS: Record<SerialBuyerKind, string> = {
@@ -26,7 +26,6 @@ export const SERIAL_SOURCE_LABELS: Record<SerialSource, string> = { sap: "SAP", 
 export const SERIAL_ERRORS = {
   empty: "Dosyada hiç seri numarası yok.",
   header: "Dosyanın ilk satırı başlık olmalı: seri;kod;ad;tarih;belge;alici;vkn;siparis;tur",
-  tooLarge: "Dosya çok büyük (en fazla 5 MB). Dosyayı bölerek yükleyin.",
   serialRequired: "Seri numarasını yazın.",
   serialTaken: "Bu seri numarası zaten kayıtlı.",
   productRequired: "Ürünü seçin.",
@@ -36,10 +35,7 @@ export const SERIAL_ERRORS = {
   sapNotDeletable: "SAP'tan gelen kayıt silinemez; bir sonraki okumada yeniden gelir.",
 };
 
-/** Yuklenen dosyanin en buyuk boyutu (karakter). */
-export const SERIAL_FILE_MAX_CHARS = 5 * 1024 * 1024;
-
-/** SAP satis gorunumunden ya da dosyadan gelen satir (kolonlarin kesin adi SAP ekibinden gelecek). */
+/** SAP satis gorunumunden (bugun deneme dosyasindan) gelen satir; kolonlarin kesin adi SAP ekibinden gelecek. */
 export interface SapSerialLine {
   serial: string;
   code: string;
@@ -157,8 +153,8 @@ function splitCsvLine(line: string, delimiter: string): string[] {
 }
 
 /**
- * Seri numarasi dosyasi (SAP'in disa aktardigi liste; Excel'in "CSV" olarak
- * kaydettigi dosya): ilk satir baslik, sonra makine basina bir satir.
+ * Deneme dosyasi (SAP baglanana kadar okuma isinin kaynagi; Excel'in "CSV"
+ * olarak kaydettigi dosya): ilk satir baslik, sonra makine basina bir satir.
  * Ayirac noktali virgul, virgul ya da sekme. Zorunlu sutunlar: seri ve kod;
  * digerleri istege bagli (ad, tarih, belge, alici, vkn, siparis, tur).
  */
@@ -254,9 +250,10 @@ const SAP_FIELDS = ["sapItemCode", "itemName", "soldAt", "sapDocNo", "buyerName"
 const MATCH_FIELDS = ["productId", "variantId", "buyerKind", "dealerId"] as const;
 
 /**
- * Okunan satiri var olan kayitla birlestirir (SAP okumasi, dosya yukleme ve
- * "eslesmeleri yenile" ayni kural):
+ * Okunan satiri var olan kayitla birlestirir (SAP okumasi):
  * - Kaynaktan gelen alanlar (kod, tarih, alici...) okunanla degisir.
+ * - Okunan kayit SAP kaydidir: panelden elle eklenmis seri numarasi SAP'tan
+ *   da gelince SAP kaydi olur.
  * - Urun: kod sitede bir urunle eslesiyorsa o; eslesmiyorsa yoneticinin elle
  *   sectigi urun korunur.
  * - Alici turu: yonetici elle belirlediyse korunur; degilse yeniden bulunur.
@@ -266,7 +263,6 @@ export function mergeSerial(
   existing: MachineSerial | undefined,
   draft: SerialDraft,
   context: SerialMatchContext,
-  source: SerialSource,
   now: string,
   newId: () => string,
 ): MachineSerial | null {
@@ -289,8 +285,7 @@ export function mergeSerial(
     buyerKindManual: existing?.buyerKindManual || undefined,
     dealerId: buyer.dealerId,
     orderCode: draft.orderCode,
-    // SAP'tan gelmis kayit dosyayla guncellense de SAP kaydi kalir.
-    source: existing?.source === "sap" ? "sap" : source,
+    source: "sap",
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };
@@ -351,7 +346,6 @@ export function applySerialRead(
   current: readonly MachineSerial[],
   drafts: readonly SerialDraft[],
   context: SerialMatchContext,
-  source: SerialSource,
   now: string,
   newId: () => string,
 ): SerialImportResult {
@@ -359,7 +353,7 @@ export function applySerialRead(
   const result: SerialImportResult = { rows: [], added: 0, updated: 0, unchanged: 0 };
   for (const draft of drafts) {
     const existing = bySerial.get(draft.serialNumber);
-    const merged = mergeSerial(existing, draft, context, source, now, newId);
+    const merged = mergeSerial(existing, draft, context, now, newId);
     if (!merged) result.unchanged++;
     else {
       result.rows.push(merged);
@@ -410,6 +404,21 @@ export function serialFormError(form: SerialForm, check: { serialTaken: boolean;
 export function serialProductLock(existing: Pick<MachineSerial, "source" | "sapItemCode"> | undefined, products: readonly CatalogProduct[]): string | undefined {
   if (existing?.source !== "sap") return undefined;
   return productOfSapCode(existing.sapItemCode, products)?.productId;
+}
+
+/**
+ * SAP'tan gelen kayitta alicinin vergi numarasi tek bir bayinin VKN'siyse
+ * bayi VKN'den gelir ve panelde degistirilemez; o bayinin kimligini
+ * dondurur. VKN eslesmiyorsa, birden cok bayide varsa (subeler) ya da kayit
+ * panelden eklendiyse undefined: bayiyi yonetici secer.
+ */
+export function serialDealerLock(
+  existing: Pick<MachineSerial, "source" | "buyerTaxNumber"> | undefined,
+  dealers: readonly Pick<Dealer, "id" | "taxNumber">[],
+): string | undefined {
+  if (existing?.source !== "sap" || !existing.buyerTaxNumber) return undefined;
+  const sameTax = dealers.filter((d) => d.taxNumber === existing.buyerTaxNumber);
+  return sameTax.length === 1 ? sameTax[0].id : undefined;
 }
 
 /** Formdan kayit: urunun SAP kodu, kirpilmis alanlar; alici turu elle belirlenmis sayilir. */

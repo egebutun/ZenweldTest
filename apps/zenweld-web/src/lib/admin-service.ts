@@ -3,12 +3,10 @@
 import { demoHash, passwordProblem } from "@zenweld/auth";
 import {
   SERIAL_ERRORS,
-  SERIAL_FILE_MAX_CHARS,
   SERVICE_ACCOUNT_ERRORS,
   normalizeSerial,
   normalizeUsername,
-  parseSerialCsv,
-  readSapSerials,
+  serialDealerLock,
   serialFormError,
   serialFromForm,
   serialProductLock,
@@ -25,7 +23,6 @@ import {
   deleteServiceAccount,
   deleteServiceTechnician,
   getSnapshot,
-  importMachineSerials,
   rematchMachineSerials,
   saveMachineSerial,
   saveServiceAccount,
@@ -36,10 +33,8 @@ import { localAnswer, recordRef, usePanelCall, type PanelAnswer } from "./admin-
 
 export type { PanelAnswer };
 
-/** Dosya yuklemenin ve "eslesmeleri yenile"nin sonucu. */
-export type SerialImportAnswer =
-  | { ok: true; added?: number; updated?: number; unchanged?: number }
-  | { ok: false; error: string };
+/** "Eşleşmeleri yenile"nin sonucu: eslesmesi tamamlanan kayit sayisi. */
+export type SerialRematchAnswer = { ok: true; updated?: number } | { ok: false; error: string };
 
 /** Hesap formu: sifre yeni hesapta zorunlu; duzenlemede bos birakilirsa degismez. */
 export type ServiceAccountForm = ServiceAccountDraft & { password: string };
@@ -119,9 +114,11 @@ export function useServiceAdminActions() {
       if (server) return call("seri", stored ? { ...form, ...recordRef("machine_serials", stored) } : { ...form }, "machine_serials");
       const db = getSnapshot();
       const serialNumber = normalizeSerial(form.serialNumber);
-      // Kodu sitede bir urunle eslesen SAP kaydinda urun koddan gelir.
+      // Kodu sitede bir urunle eslesen SAP kaydinda urun koddan, VKN'si tek
+      // bir bayide olan SAP kaydinda bayi VKN'den gelir.
       const productId = serialProductLock(stored, db.products) ?? form.productId;
-      form = { ...form, productId };
+      const dealerId = form.buyerKind === "dealer" ? (serialDealerLock(stored, db.dealers) ?? form.dealerId) : undefined;
+      form = { ...form, productId, dealerId };
       const product = db.products.find((p) => p.id === productId);
       const problem = serialFormError(form, {
         serialTaken: db.machineSerials.some((m) => m.serialNumber === serialNumber && m.id !== stored?.id),
@@ -137,20 +134,9 @@ export function useServiceAdminActions() {
       if (m.source === "sap") return problemAnswer(SERIAL_ERRORS.sapNotDeletable);
       return localAnswer(deleteMachineSerial(m.id));
     },
-    /** Seri numarasi dosyasi (CSV metni): butun olarak kabul ya da reddedilir. */
-    importSerials: async (text: string, fileName: string): Promise<SerialImportAnswer> => {
-      if (text.length > SERIAL_FILE_MAX_CHARS) return { ok: false, error: SERIAL_ERRORS.tooLarge };
-      if (server) return (await call("seri-dosya", { text, fileName })) as SerialImportAnswer;
-      try {
-        const counts = importMachineSerials(readSapSerials(parseSerialCsv(text)));
-        return counts ? { ok: true, ...counts } : { ok: false, error: "Kaydedilemedi: tarayıcı deposu dolu." };
-      } catch (error) {
-        return { ok: false, error: error instanceof Error ? error.message : SERIAL_ERRORS.header };
-      }
-    },
     /** Eksik urun ve alici eslesmelerini tamamlar. */
-    rematchSerials: async (): Promise<SerialImportAnswer> => {
-      if (server) return (await call("seri-esle", {})) as SerialImportAnswer;
+    rematchSerials: async (): Promise<SerialRematchAnswer> => {
+      if (server) return (await call("seri-esle", {})) as SerialRematchAnswer;
       const updated = rematchMachineSerials();
       return updated === null ? { ok: false, error: "Kaydedilemedi: tarayıcı deposu dolu." } : { ok: true, updated };
     },

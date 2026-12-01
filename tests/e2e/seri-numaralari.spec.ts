@@ -6,18 +6,15 @@ import { SESSION, expect, field, readDb, test } from "./yardimci";
  * IS-KURALLARI › 29, ADMIN-KULLANIM › 28; KARARLAR K-132)
  *
  * Satilmis makinelerin seri numaralari panelde Teknik Servis › Seri
- * Numaraları'nda listelenir: dosyayla yuklenir, elle eklenir, eslesmeyen
- * kayit duzeltilir. Bayilerin VKN'si SAP'taki aliciyla eslesir. Demo modunda
- * veriler tarayicidadir; her test kendi tarayicisinda calisir.
+ * Numaraları'nda listelenir: eslesmeyen kayit duzeltilir, SAP'ta olmayan
+ * makine elle eklenir (panelden dosya yuklenmez; kayitlar SAP'tan gelir).
+ * Bayilerin VKN'si SAP'taki aliciyla eslesir. Demo modunda veriler
+ * tarayicidadir; her test kendi tarayicisinda calisir.
  */
 test.use({ storageState: SESSION.admin });
 
 const row = (page: Page, serial: string) => page.locator(`[data-seri-no="${serial}"]`);
 const rows = (page: Page) => page.locator("[data-seri-no]");
-
-async function upload(page: Page, name: string, text: string) {
-  await page.getByLabel("Seri numarası dosyası").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text, "utf8") });
-}
 
 test("liste: sayılar; süzgeç ve arama adreste; SAP'tan gelen kayıtta Sil yok", async ({ page, problems }) => {
   await page.goto("/yonetim");
@@ -47,6 +44,9 @@ test("liste: sayılar; süzgeç ve arama adreste; SAP'tan gelen kayıtta Sil yok
   await expect(row(page, "ZW-2026-900001")).toContainText("Bayi");
   await expect(row(page, "ZW-2026-900001")).toContainText("SAP");
   await expect(page.getByRole("button", { name: "ZW-2026-900001 sil" })).toHaveCount(0);
+  // Panelden dosya yuklenmez: kayitlar SAP okumasindan gelir.
+  await expect(page.getByRole("button", { name: "Dosya yükle" })).toHaveCount(0);
+  await expect(page.locator('input[type="file"]')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
@@ -86,34 +86,28 @@ test("eşleşmeyen kayıt düzeltilir: ürün seçilir, alıcı türü belirleni
   await expect(row(page, "ZW-2026-900009")).toContainText("elle belirlendi");
 });
 
-test("dosya yükleme: yeni kayıt eklenir, var olan güncellenir; bozuk dosya hiç uygulanmaz", async ({ page }) => {
-  await page.goto("/yonetim/seri-numaralari");
-  await upload(page, "bozuk.csv", "ad;tarih\nMakine;01.11.2026\n");
-  await expect(page.locator("body")).toContainText("Dosyanın ilk satırı başlık olmalı: seri;kod;ad;tarih;belge;alici;vkn;siparis;tur");
-  await upload(page, "tarih.csv", "seri;kod;tarih\nDENEME-1;ZW30100000001;31.02.2026\nDENEME-2;ZW30100000001;01.11.2026\n");
-  await expect(page.locator("body")).toContainText("DENEME-1: tarih okunamadı (31.02.2026).");
-  await page.getByLabel("Seri numaralarında ara").fill("DENEME");
-  await expect(page.locator("body")).toContainText("Aramanıza uygun kayıt yok.");
+test("SAP kaydında bayi: VKN'den bulunduysa kilitli; VKN eşleşmiyorsa yönetici seçer", async ({ page }) => {
+  const dialog = page.getByRole("dialog");
+  // Alicinin VKN'si Bayiler'deki tek bir bayinin: bayi VKN'den gelir, degistirilemez.
+  await page.goto("/yonetim/seri-numaralari?ara=ZW-2026-900001");
+  await page.getByRole("button", { name: "ZW-2026-900001 düzenle" }).click();
+  await expect(field(dialog, "Bayi")).toBeDisabled();
+  await expect(field(dialog, "Bayi")).not.toHaveValue("");
+  await expect(dialog).toContainText("VKN'den bulundu; değiştirilemez");
+  await dialog.getByRole("button", { name: "Vazgeç" }).click();
 
-  await upload(
-    page,
-    "sap-seri.csv",
-    "seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\n" +
-      "deneme-1;ZW30100000001;Ultimate 255 MMA;05.11.2026;SF-90001;Ostim Kaynak;3900000003;;\n" +
-      "deneme-2;ZW30100000001;Ultimate 255 MMA;06.11.2026;SF-90002;Atölye Sahibi;;;son kullanıcı\n" +
-      "ZW-2026-900001;ZW30100000024;Ultimate 250 MTC;01.01.2026;SF-1;Başka Alıcı;4800000099;;\n",
-  );
-  await expect(page.locator("body")).toContainText("Dosya okundu: 2 yeni, 1 güncellendi, 0 değişmedi.");
-  await expect(rows(page)).toHaveCount(2);
-  await expect(row(page, "DENEME-1")).toContainText("Ostim Kaynak Ekipmanları");
-  await expect(row(page, "DENEME-1")).toContainText("Panel");
-  await expect(row(page, "DENEME-1")).toContainText("05.11.2026");
-  await expect(row(page, "DENEME-2")).toContainText("Son kullanıcı");
-  // Dosyadan gelen kayit silinebilir (panel kaydi); SAP kaydi guncellenir ama SAP kaydi kalir.
-  await expect(page.getByRole("button", { name: "DENEME-1 sil" })).toBeVisible();
-  await page.getByLabel("Seri numaralarında ara").fill("ZW-2026-900001");
-  await expect(row(page, "ZW-2026-900001")).toContainText("01.01.2026");
-  await expect(row(page, "ZW-2026-900001")).toContainText("SAP");
+  // VKN hicbir bayide degil: alici bayiyse bayiyi yonetici secer.
+  await page.goto("/yonetim/seri-numaralari?ara=ZW-2026-900009");
+  await page.getByRole("button", { name: "ZW-2026-900009 düzenle" }).click();
+  await field(dialog, "Alıcı türü").selectOption({ label: "Bayi" });
+  await expect(field(dialog, "Bayi")).toBeEnabled();
+  await expect(dialog).toContainText("Bayiler'de kayıtlı değilse boş bırakın");
+  const dealers = await field(dialog, "Bayi").locator("option").allTextContents();
+  await field(dialog, "Bayi").selectOption({ label: dealers.find((d) => d.startsWith("Ege Kaynak Sanayi"))! });
+  await dialog.getByRole("button", { name: "Kaydet" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(row(page, "ZW-2026-900009")).toContainText("Ege Kaynak Sanayi");
+  await expect(row(page, "ZW-2026-900009")).toContainText("elle belirlendi");
 });
 
 test("elle ekleme ve silme", async ({ page }) => {

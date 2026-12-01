@@ -1,14 +1,7 @@
 "use client";
 
-import {
-  applySerialRead,
-  rematchSerial,
-  type MachineSerial,
-  type SerialDraft,
-  type SerialMatchContext,
-  type ZenweldDatabase,
-} from "@zenweld/data";
-import { getSnapshot, mutate, uid } from "../database";
+import { rematchSerial, type MachineSerial, type SerialMatchContext, type ZenweldDatabase } from "@zenweld/data";
+import { getSnapshot, mutate } from "../database";
 
 /* ------------------------------------------------------------------ */
 /* Makine seri numaralari (demo modu; KARARLAR K-132)                  */
@@ -19,19 +12,6 @@ const contextOf = (db: ZenweldDatabase): SerialMatchContext => ({
   dealers: db.dealers,
   orderCodes: new Set(db.orders.map((o) => o.code)),
 });
-
-/** Dosyadan okunan satirlari uygular (kurallar packages/data › serials.ts). Depo doluysa null. */
-export function importMachineSerials(drafts: SerialDraft[]): { added: number; updated: number; unchanged: number } | null {
-  const db = getSnapshot();
-  const result = applySerialRead(db.machineSerials, drafts, contextOf(db), "panel", new Date().toISOString(), () => uid("ms"));
-  const changed = new Map(result.rows.map((m) => [m.id, m]));
-  const ok = mutate((draft) => {
-    draft.machineSerials = draft.machineSerials.map((m) => changed.get(m.id) ?? m);
-    const known = new Set(draft.machineSerials.map((m) => m.id));
-    draft.machineSerials.unshift(...result.rows.filter((m) => !known.has(m.id)));
-  });
-  return ok ? { added: result.added, updated: result.updated, unchanged: result.unchanged } : null;
-}
 
 export function saveMachineSerial(serial: MachineSerial): boolean {
   return mutate((db) => {

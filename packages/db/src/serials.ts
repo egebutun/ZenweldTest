@@ -4,12 +4,12 @@ import { and, desc, eq, inArray, isNull, lt, ne, or, sql, type SQL } from "drizz
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import {
   SERIAL_ERRORS,
-  SERIAL_FILE_MAX_CHARS,
   applySerialRead,
   normalizeSerial,
   parseSerialCsv,
   readSapSerials,
   rematchSerial,
+  serialDealerLock,
   serialFormError,
   serialFromForm,
   serialProductLock,
@@ -19,7 +19,6 @@ import {
   type SerialDraft,
   type SerialForm,
   type SerialMatchContext,
-  type SerialSource,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { pageWindow, type ListPage } from "@zenweld/utils";
@@ -40,10 +39,12 @@ import * as s from "./schema";
  *   kaynaga ulasilamazsa tabloya dokunulmaz.
  * - Okuma kayit silmez: satis gecmisi kaybolmaz. Yeni seri numarasi eklenir,
  *   degisen kayit guncellenir (packages/data › serials.ts › mergeSerial).
- * - Kaynak bugun deneme dosyasidir (SAP_SERI_DOSYASI); SAP baglanti
- *   bilgileri gelince SAP'tan okuyan kaynak eklenir, gerisi degismez.
- * - Panel ayni kurallarla dosya yukler, elle kayit ekler ve duzeltir
- *   (Teknik Servis › Seri Numaralari).
+ * - Kaynak bugun deneme dosyasidir (SAP_SERI_DOSYASI); SAP ekibi SAP'nin
+ *   veritabaninda satis kayitlarinin gorunumunu (view) hazirlayinca oradan
+ *   okuyan kaynak eklenir, gerisi degismez.
+ * - Panelden dosya yuklenmez: kayitlar SAP okumasindan gelir. Panel
+ *   eslesmeyeni duzeltir, SAP'ta olmayan makineyi elle ekler (Teknik Servis
+ *   › Seri Numaralari).
  */
 
 type Database = NodePgDatabase<typeof s>;
@@ -124,13 +125,12 @@ async function writeSerials(db: AuditDb, rows: MachineSerial[], runId?: number):
 }
 
 /**
- * Okunan satirlari tabloya uygular (SAP okumasi ve panelden dosya yukleme).
- * Cagiran bir islem (transaction) icinde cagirir. Kayit silinmez.
+ * Okunan satirlari tabloya uygular (SAP okumasi). Cagiran bir islem
+ * (transaction) icinde cagirir. Kayit silinmez.
  */
 export async function importSerials(
   db: AuditDb,
   drafts: SerialDraft[],
-  source: SerialSource,
   at: Date,
   runId?: number,
 ): Promise<{ added: number; updated: number; unchanged: number }> {
@@ -142,7 +142,7 @@ export async function importSerials(
   }
   const orderCodes = [...new Set(drafts.flatMap((d) => (d.orderCode ? [d.orderCode] : [])))];
   const context = await matchContext(db, orderCodes);
-  const result = applySerialRead(current, drafts, context, source, at.toISOString(), () => newId("ms"));
+  const result = applySerialRead(current, drafts, context, at.toISOString(), () => newId("ms"));
   await writeSerials(db, result.rows, runId);
   return { added: result.added, updated: result.updated, unchanged: result.unchanged };
 }
@@ -181,7 +181,7 @@ export async function syncMachineSerials(db: Database, source: SerialReadSource)
     const counts = await db.transaction(async (tx) => {
       const lock = await tx.execute<{ locked: boolean }>(sql`SELECT pg_try_advisory_xact_lock(${LOCK_KEY}) AS locked`);
       if (!lock.rows[0].locked) throw new Error("Başka bir seri numarası okuması sürüyor; bu okuma uygulanmadı.");
-      return importSerials(tx, drafts, "sap", new Date(), run.id);
+      return importSerials(tx, drafts, new Date(), run.id);
     });
     await finish({ status: "success", rowsRead: drafts.length });
     return { status: "success", runId: run.id, rowsRead: drafts.length, added: counts.added, updated: counts.updated };
@@ -282,31 +282,6 @@ export async function readSerialsPage(db: AuditDb, filter: SerialListFilter): Pr
 
 /* ------------------------------ Panel: yazma ------------------------------ */
 
-/** Panelden dosya yukleme: {text, fileName}. Dosya butun olarak kabul ya da reddedilir. */
-export async function adminImportSerials(
-  db: AuditDb,
-  actor: Actor,
-  input: Input,
-  at: Date,
-): Promise<PanelResult<{ added: number; updated: number; unchanged: number }>> {
-  if (typeof input.text !== "string") return invalid();
-  if (input.text.length > SERIAL_FILE_MAX_CHARS) return fail(400, SERIAL_ERRORS.tooLarge);
-  let drafts: SerialDraft[];
-  try {
-    drafts = readSapSerials(parseSerialCsv(input.text));
-  } catch (error) {
-    return fail(400, error instanceof Error ? error.message : SERIAL_ERRORS.header);
-  }
-  const counts = await importSerials(db, drafts, "panel", at);
-  await writeAudit(
-    db,
-    actor,
-    { action: "create", entityType: "machine_serials", entityId: "dosya", entityLabel: text(input.fileName, 200) || "dosya", changes: counts },
-    at,
-  );
-  return { ok: true, ...counts };
-}
-
 const FORM_FIELDS = [
   "serialNumber",
   "productId",
@@ -325,7 +300,8 @@ const KINDS: SerialBuyerKind[] = ["dealer", "customer", "unknown"];
  * Elle ekleme (id yok) ya da duzeltme. SAP'tan gelen kayitta yalnizca urun
  * eslesmesi ve alici turu (bayisiyle) degisir; diger alanlar SAP'tan gelir
  * ve tarayicidan geleni yok sayilir. Kodu sitede bir urunle eslesen SAP
- * kaydinda urun de koddan gelir (serialProductLock).
+ * kaydinda urun de koddan (serialProductLock), VKN'si tek bir bayide olan
+ * SAP kaydinda bayi de VKN'den gelir (serialDealerLock).
  */
 export async function adminSaveSerial(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult<{ id: string } & Saved>> {
   const buyerKind = KINDS.find((k) => k === input.buyerKind);
@@ -344,6 +320,10 @@ export async function adminSaveSerial(db: AuditDb, actor: Actor, input: Input, a
   const existing = row && machineSerialRecord(row);
   const fromSap = existing?.source === "sap";
   const { products } = await readCatalog(db);
+  const sameTax = existing?.buyerTaxNumber
+    ? await db.select({ id: s.dealers.id, taxNumber: s.dealers.taxNumber }).from(s.dealers).where(eq(s.dealers.taxNumber, existing.buyerTaxNumber))
+    : [];
+  const lockedDealer = serialDealerLock(existing, sameTax.map((d) => ({ id: d.id, taxNumber: d.taxNumber ?? undefined })));
   const form: SerialForm = {
     serialNumber: fromSap ? existing.serialNumber : text(input.serialNumber, 100),
     productId: serialProductLock(existing, products) ?? (text(input.productId, 100) || undefined),
@@ -352,7 +332,7 @@ export async function adminSaveSerial(db: AuditDb, actor: Actor, input: Input, a
     buyerName: fromSap ? existing.buyerName : text(input.buyerName, 200) || undefined,
     buyerTaxNumber: fromSap ? existing.buyerTaxNumber : text(input.buyerTaxNumber, 20) || undefined,
     buyerKind,
-    dealerId: buyerKind === "dealer" ? text(input.dealerId, 100) || undefined : undefined,
+    dealerId: buyerKind === "dealer" ? (lockedDealer ?? (text(input.dealerId, 100) || undefined)) : undefined,
     orderCode: fromSap ? existing.orderCode : text(input.orderCode, 50) || undefined,
   };
 

@@ -2133,10 +2133,10 @@ Kod: `packages/data/src/service-accounts.ts` (kurallar, mesajlar),
 
 **Kısaca:** Satılmış her makinenin seri numarası, Zenweld'den çıkış tarihi
 ve alıcısı tek listede durur (panel › Teknik Servis › Seri Numaraları).
-Kayıtlar SAP satış kayıtlarından okunur; SAP bağlanana kadar deneme
-dosyasından, panelden yüklenen dosyadan ya da elle eklenir. Okunan kayıt
-sitedeki ürünle, bayiyle ve site siparişiyle kendiliğinden eşleşir;
-eşleşmeyeni yönetici belirler (KARARLAR K-132). Garanti kaydı ve Fatura
+Kayıtlar SAP satış kayıtlarından okunur (online ve fiziki satışların
+hepsi SAP'tadır); panelden dosya yüklenmez. Okunan kayıt sitedeki ürünle,
+bayiyle ve site siparişiyle kendiliğinden eşleşir; eşleşmeyeni yönetici
+belirler (KARARLAR K-132). Garanti kaydı ve Fatura
 Kontrol bu listeyi sonraki adımlarda kullanacak; bugün liste yalnızca
 panelde görünür. Modülün bütünü: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
 
@@ -2149,15 +2149,21 @@ panelde görünür. Modülün bütünü: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
   çıkış tarihi (belge tarihi), belge numarası, alıcının adı ve vergi
   numarası, alıcının türü, bayi, site sipariş numarası, kaynak.
 - **Kaynak:** SAP (zamanlanmış okumayla gelen) ya da Panel (yöneticinin
-  dosyayla ya da elle eklediği).
+  elle eklediği). Elle eklenmiş seri numarası SAP okumasında da gelirse
+  SAP kaydı olur.
 - **Alıcının türü:** Bayi, Son kullanıcı ya da Belirsiz. "Son kullanıcı"
   Zenweld'in makineyi doğrudan sattığı müşteridir; garanti kaydında bu
   makineler için fatura istenmeyecek (K-133).
 
-**Okuma (SAP, deneme dosyası, panelden dosya)**
+**Okuma (SAP)**
 
-- Dosya: ilk satır başlık, sonra makine başına bir satır. Ayraç noktalı
-  virgül, virgül ya da sekme. Başlık:
+- SAP ekibi SAP'nin veritabanında satış kayıtlarını içeren bir görünüm
+  (view) hazırlayacak; site oradan okuyacak. Görünüm hazır olana kadar
+  okuma işi aynı bilgileri taşıyan bir deneme dosyasını okur (depo
+  stoğundaki gibi, [20](#20-zenweld-depo-stoğu)). Aşağıdaki kurallar ikisi
+  için de aynıdır.
+- Deneme dosyası: ilk satır başlık, sonra makine başına bir satır. Ayraç
+  noktalı virgül, virgül ya da sekme. Başlık:
   `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`. Yalnızca **seri** ve
   **kod** zorunludur; sütunların sırası serbesttir. Başlıkta büyük/küçük
   harf, Türkçe harf ve boşluk farkı gözetilmez ("Seri No", "Kalem Kodu",
@@ -2169,7 +2175,6 @@ panelde görünür. Modülün bütünü: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
   - Bir satırda seri numarası ya da kalem kodu boş.
   - Bir satırın tarihi okunamıyor. Tarih `30.11.2026`, `30/11/2026` ya da
     `2026-11-30` yazılır; boş olabilir.
-  - Panelden yüklenen dosya 5 MB'tan büyük.
 - **Okuma kayıt silmez.** Listede olup okumada olmayan seri numarası
   yerinde kalır (satış geçmişi kaybolmaz). Yeni seri numarası eklenir, var
   olanın bilgileri okunanla güncellenir, değişmeyen yazılmaz.
@@ -2177,8 +2182,6 @@ panelde görünür. Modülün bütünü: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md).
   yeniden satılan makine) **tarihi en yeni** satır geçerlidir.
 - Kalem kodu boşluksuz ve büyük harfle, vergi numarası yalnızca
   rakamlarıyla, site sipariş numarası büyük harfle saklanır.
-- SAP'tan gelmiş kayıt sonradan panelden yüklenen dosyayla güncellense de
-  kaynağı SAP kalır.
 
 **Ürün eşleşmesi**
 
@@ -2241,6 +2244,10 @@ görünür.
   - Kalem kodu sitede bir ürünle eşleşiyorsa ürün de koddan gelir ve
     panelde değiştirilemez (değiştirilse bir sonraki okuma geri alırdı).
     Ürün yalnızca kodu eşleşmeyen kayıtta seçilir.
+  - Alıcının vergi numarası Bayiler'deki tek bir bayinin VKN'siyse bayi
+    de VKN'den gelir ve panelde değiştirilemez. Bayi yalnızca VKN hiçbir
+    bayiyle eşleşmiyorsa ya da aynı VKN birden çok bayide varsa (şubeler)
+    seçilir.
 - **Silme:** yalnızca panelden eklenen kayıt silinir. SAP'tan gelen kayıt
   silinemez (bir sonraki okumada yeniden gelirdi).
 

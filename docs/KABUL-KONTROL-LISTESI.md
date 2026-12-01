@@ -1628,11 +1628,12 @@ Servis).
       değiştirilemez"). Eşleşmeyen kayıtta ürün ve alıcı türü seçilip
       kaydedilince kayıt Eşleşmeyen listesinden çıkar, alıcının altında
       "elle belirlendi" yazar.
-- [ ] **Dosya yükle:** başlığı `seri;kod;tarih;tur` olan iki satırlık bir
-      dosya (biri yeni seri numarası, biri var olan) yüklenince "Dosya
-      okundu: 1 yeni, 1 güncellendi, 0 değişmedi." çıkar. Bir satırında
-      tarih `31.02.2026` olan dosya hiç uygulanmaz ve hatası yazar; başlığı
-      olmayan dosyada "Dosyanın ilk satırı başlık olmalı: …" çıkar.
+- [ ] Ekranda **Dosya yükle** düğmesi yoktur: kayıtlar SAP okumasından
+      gelir (K-132).
+- [ ] SAP kaynaklı ve alıcısının VKN'si Bayiler'deki bir bayinin olan
+      kayıtta Düzenle'de Bayi alanı seçili ve kapalıdır ("VKN'den bulundu;
+      değiştirilemez"). VKN'si hiçbir bayide olmayan kayıtta alıcı türü
+      Bayi seçilince Bayi alanı açıktır, bayi elle seçilir.
 - [ ] **Seri no ekle:** boş formda "Seri numarasını yazın."; var olan
       numarada "Bu seri numarası zaten kayıtlı."; ürün seçilmeden
       kaydedilmez. Eklenen kaydın kaynağı Panel'dir ve Sil düğmesi vardır;
@@ -1645,6 +1646,6 @@ Servis).
       bağlanır; ikinci basışta "Tamamlanacak yeni eşleşme yok."
 - [ ] Seri numarası olan bir bayi ya da ürün silinince seri numaraları
       listede kalır; ürünü silinen kayıt "Ürün eşleşmedi" olur.
-- [ ] Veritabanı modunda: dosya yükleme, elle ekleme, düzeltme ve silme
-      İşlem Kaydı'na "Seri numarası" türüyle düşer; ekranın başında son
+- [ ] Veritabanı modunda: elle ekleme, düzeltme ve silme İşlem Kaydı'na
+      "Seri numarası" türüyle düşer; ekranın başında son
       SAP okuması yazar (demo modunda bu satır yoktur).

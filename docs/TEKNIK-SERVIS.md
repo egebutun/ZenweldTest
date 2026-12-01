@@ -12,8 +12,10 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamanın](#2-seri-numarası-fatura-ve-garanti) ilk adımı (2.1, seri
-numarası kaydı) bitti; sahibinin onayı bekleniyor. Sıradaki iş: adım 2.2
-(garanti kaydı).
+numarası kaydı) bitti; sahibinin isteğiyle panelden dosya yükleme
+kaldırıldı, kendiliğinden bulunan bayi kilitlendi. Açık kalan: alıcının
+türü ("Belirsiz") nasıl belirlenecek ([8](#8-açık-konular)). Sıradaki iş:
+adım 2.2 (garanti kaydı).
 
 ---
 
@@ -80,6 +82,9 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
 - **K-132 · Seri numarası SAP'tan okunur**
   - Seri numarası, Zenweld'den çıkış tarihi ve alıcı (bayi ya da doğrudan
     son kullanıcı) SAP satış kayıtlarından okunur; geçmiş satışlar dahil.
+  - Kayıtlar yalnızca SAP'tan gelir (online ve fiziki satışların hepsi
+    SAP'tadır); panelden dosya yüklenmez. SAP ekibi SAP'nin veritabanında
+    satış kayıtlarının görünümünü (view) hazırlar, site oradan okur.
   - Site SAP'a seri numarası yazmaz. Sitede satılan makinenin seri
     numarası siparişe bağlanır.
 - **K-133 · Garanti: fatura zorunlu, Fatura Kontrol, 30 gün**
@@ -90,6 +95,8 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   - Zenweld'in doğrudan sattığı makinede (site siparişi ya da SAP'ta
     alıcısı son kullanıcı olan satış) fatura yüklemesi istenmez; satış
     tarihi SAP kaydından bilinir.
+  - Fatura dosyasını yönetici, müşteri (kendi faturasını), merkez servis
+    ve bütün yetkili servisler görür.
 - **K-134 · Talep akışı** (K-117'nin yerine)
   - Talep en yakın yetkili servise kendiliğinden atanır; her servis her
     makineye bakar.
@@ -161,7 +168,7 @@ atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
 
 | Kayıt | Nereden gelir | Ne tutar |
 |---|---|---|
-| **Seri numarası** | SAP satış kayıtları (bağlanana kadar deneme dosyası) | Seri no, ürün kodu, Zenweld'den çıkış tarihi, alıcı (bayi ya da son kullanıcı), SAP belge no |
+| **Seri numarası** | SAP satış kayıtları: SAP veritabanındaki görünüm (hazır olana kadar deneme dosyası) | Seri no, ürün kodu, Zenweld'den çıkış tarihi, alıcı (bayi ya da son kullanıcı), SAP belge no |
 | **Fatura** | Müşteri yükler (fotoğraf ya da PDF) | Fatura tarihi, fatura no, satıcı VKN |
 | **Garanti kaydı** | Müşteri sitede açar | Seri no, fatura, müşteri bilgileri, kontrol durumu |
 
@@ -173,7 +180,10 @@ atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
 - SAP kaydındaki ürün kodu sitedeki ürünle, alıcının VKN'si Bayiler'deki
   bayiyle, site sipariş numarası (varsa) site siparişiyle eşleşir.
 - Eşleşmeyen kayıt panelde ayrı listede durur, elle eşlenir. SAP'ta
-  olmayan makine panelden tek tek ya da dosyayla eklenir.
+  olmayan makine gerekirse panelden tek tek eklenir; panelden dosya
+  yüklenmez.
+- Ürünü kalem kodundan, bayisi VKN'den kendiliğinden bulunan SAP kaydında
+  bu alanlar panelde değiştirilemez; yalnızca bulunamayan elle seçilir.
 - Alıcının türü (bayi ya da son kullanıcı) sırayla şunlardan bulunur:
   SAP'ın verdiği tür, bayinin VKN'si, site sipariş numarası. Bulunamazsa
   "Belirsiz" kalır; yönetici belirler. Yöneticinin belirlediği tür sonraki
@@ -209,7 +219,9 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
     yalnızca uyarı).
   - Aynı fatura numarası başka kayıtta kullanılmış.
 - Karar: onay, ret ya da yeni fatura isteme. Kararı **merkez servis ve
-  yönetici** verir; yetkili servis yalnızca sonucu görür.
+  yönetici** verir; yetkili servis karar vermez.
+- Fatura dosyasını yönetici, müşteri (kendi faturasını), merkez servis ve
+  bütün yetkili servisler görür.
 - Arıza talebi gelen makine kontrol sırasının başına geçer.
 - Zenweld'in doğrudan sattığı makinede (site siparişi ya da SAP'ta alıcısı
   son kullanıcı olan satış) fatura yüklemesi istenmez: satış tarihi ve
@@ -273,8 +285,7 @@ Sonraki aşamalarda eklenecekler:
   aşamada Servis Kayıtları'na dönüşür.
 - Servis Hesapları ve teknisyen isimleri (var:
   [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#28-teknik-servis)).
-- Seri Numaraları (var: arama, eşleşmeyenler, dosya yükleme, elle ekleme
-  ve düzeltme;
+- Seri Numaraları (var: arama, eşleşmeyenler, elle ekleme ve düzeltme;
   [ADMIN-KULLANIM.md › 28](ADMIN-KULLANIM.md#seri-numaraları-yonetimseri-numaralari)).
   Bayiler ekranına VKN alanı eklendi.
 - Fatura Kontrol.
@@ -328,22 +339,27 @@ Dört adımda yapılır; her adım bitince sahibine gösterilir.
 
 **2.1 Seri numarası kaydı** — bitti; sahibinin onayı bekleniyor.
 
-- [x] SAP satış kayıtlarından seri numarası okuma (deneme dosyası; panelden
-      dosya yükleme). Veritabanı modunda zamanlanmış iş ve
+- [x] SAP satış kayıtlarından seri numarası okuma (SAP görünümü hazır
+      olana kadar deneme dosyası). Veritabanı modunda zamanlanmış iş ve
       `npm run sap:seri`.
+- [x] Panelden dosya yükleme kaldırıldı (sahibinin kararı: kayıtlar
+      yalnızca SAP'tan gelir).
 - [x] Panel › Teknik Servis › Seri Numaraları: arama, eşleşmeyen kayıtlar,
       elle ekleme ve düzeltme, "Eşleşmeleri yenile".
 - [x] Bayilerde VKN alanı (SAP'taki alıcının bayiyle eşleşmesi için).
+- [x] SAP kaydında kendiliğinden bulunan ürün ve bayi panelde kilitli.
 - [x] Örnek veri: 65 seri numarası (örnek garanti kayıtlarının makineleri
       dahil; 3'ü eşleşmeyen); bayilerde temsili VKN.
 
 Bu adımda sahibine sorulmadan seçilenler (sahibine bildirildi; istenirse
 değişir):
 
-- Dosyanın biçimi: `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`
-  (yalnızca seri ve kod zorunlu). SAP'ın gerçek kolonları gelince okuyan
-  parça ona göre yazılır.
-- Bozuk bir satır varsa dosyanın tamamı reddedilir (yarım yükleme olmaz).
+- Deneme dosyasının biçimi: `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`
+  (yalnızca seri ve kod zorunlu). SAP görünümünün gerçek kolonları gelince
+  okuyan parça ona göre yazılır.
+- Bozuk bir satır varsa okumanın tamamı reddedilir (yarım okuma olmaz).
+- SAP'ta olmayan makine için elle "Seri no ekle" duruyor (sahibine
+  soruldu: kalsın mı?).
 - Okuma kayıt silmez; SAP'tan gelen kayıt panelden silinemez.
 - Yöneticinin elle belirlediği alıcı türü sonraki okumalarda korunur.
 - Zamanlanmış okuma saatte bir (SAP ekibiyle kesinleşir).
@@ -438,9 +454,16 @@ değişir):
 - [ ] Canlıya çıkmadan: bayilerin gerçek VKN'leri Panel › Bayiler'e
       girilir (SAP'taki alıcı bayiyle bu numarayla eşleşir; örnek
       veridekiler temsilidir).
-- [ ] 2.2'den önce: fatura dosyasını kimler görebilecek (öneri: yalnızca
-      yönetici ve merkez servis; müşteri kendi faturasını) ve alıcısı
-      "Belirsiz" olan makinede fatura istensin mi (öneri: evet)?
+- [ ] 2.2'den önce: alıcının türü ("Belirsiz"). SAP'ta alıcı her zaman
+      bellidir; "Belirsiz", sitenin alıcının bayi mi son kullanıcı mı
+      olduğunu çıkaramadığı kayıttır (tür SAP'tan gelmezse ve VKN
+      Bayiler'de yoksa). Öneri: görünümde alıcının türü de gelsin (SAP'taki
+      cari grubu); o zaman "Belirsiz" tamamen kalkar. Sahibinin onayı
+      bekleniyor.
+- [ ] 2.2'den önce: yetkili servis bütün faturaları mı görsün, yalnızca
+      kendisine gelen işin makinesinin faturasını mı? (Karar: bütün yetkili
+      servisler görür, K-133. Faturada başka bayinin müşterisi ve satış
+      fiyatı da yazdığı için sahibine bir kez soruldu.)
 
 **SAP danışmanından** (liste:
 [YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
@@ -473,12 +496,13 @@ değişir):
 - **E-posta:** E-posta servisi kurulmadığı için hiçbir e-posta gitmiyor
   ([SUNUCU.md](SUNUCU.md) › 9); servise bildirim ve şifre sıfırlama da buna
   bağlıdır.
-- **SAP:** Bağlı değil; seri numaraları bağlanana kadar deneme dosyasından
-  ve panelden yüklenen dosyadan gelir.
+- **SAP:** Bağlı değil; seri numaraları SAP görünümü hazır olana kadar
+  okuma işinin okuduğu deneme dosyasından gelir.
   - Seri numarası listesi bugün yalnızca panelde görünür; garanti kaydı ve
     servis talebi listeyi 2.2 ve 3. aşamada kullanmaya başlar.
   - Zamanlanmış okuma ve "Son SAP okuması" satırı yalnızca veritabanı
-    modunda vardır; demo modunda kayıtlar dosyayla ya da elle eklenir.
+    modunda vardır; demo modunda (yayındaki site) örnek kayıtlar görünür,
+    yeni kayıt yalnızca elle eklenir.
 - **Alt satıcı zinciri:** Bayiden alt satıcıya geçiş SAP'ta yoktur; son
   halka müşterinin faturasından (satıcı VKN) anlaşılır.
 

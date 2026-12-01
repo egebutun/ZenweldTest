@@ -60,7 +60,7 @@ olarak tutulur. Panelde, veritabanında, tarayıcıda ya da depoda (GitHub)
 | Havale / EFT | Elle onay (panelde "Ödeme Alındı") | Aynı kalabilir; istenirse banka hareketi entegrasyonu |
 | SAP depo stoğu | Okuma işi hazır; SAP yerine deneme dosyasını okuyor | SAP bağlantısı ve zamanlayıcı |
 | SAP'a sipariş | Aktarım sırası hazır; SAP yerine deneme dosyasına yazıyor | SAP sipariş API'si ve zamanlayıcı |
-| SAP seri numaraları | Okuma işi hazır; SAP yerine deneme dosyasını okuyor (K-132). Panelden dosyayla ve elle de eklenir | SAP'ın "seri numaralı satışlar" görünümü, bağlantı ve zamanlayıcı |
+| SAP seri numaraları | Okuma işi hazır; SAP yerine deneme dosyasını okuyor (K-132). Panelden dosya yüklenmez | SAP'ın "seri numaralı satışlar" görünümü, bağlantı ve zamanlayıcı |
 | Dosya deposu | Demo modunda tarayıcı; veritabanı modunda sunucunun diski (`DOSYA_KLASORU`; K-108) | Deponun yeri ve yedeği (BT); istenirse nesne deposu |
 | Bayi haritası | **Bağlı** (Leaflet + OpenStreetMap) | Trafik artarsa ticari harita sağlayıcısı değerlendirilmeli |
 | Ofis haritası ve yol tarifi | **Bağlı** (Google Haritalar gömme ve bağlantı; anahtar gerekmez) | — |
@@ -98,7 +98,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `DOSYA_KLASORU` | Yönetici | Panelde yüklenen görsel, belge ve videoların yazıldığı klasör (dosya deposu, K-108). Göreli yol sitenin klasörüne (`apps/zenweld-web`) göredir; sunucunun yedeğine eklenmeli. Boşsa veritabanı modunda panelde dosya yüklenmez, adres girilir |
 | `SAP_STOK_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar depo stoğunun okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-stok.csv`). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz |
 | `SAP_SIPARIS_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar SAP'a aktarılan siparişlerin yazılacağı deneme dosyası (her satıra bir sipariş, JSON; K-108). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa aktarım işi çalışmaz, siparişler sırada bekler |
-| `SAP_SERI_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar satılmış makinelerin seri numaralarının okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-seri.csv`; K-132). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz; kayıtlar panelden dosyayla ya da elle eklenir |
+| `SAP_SERI_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar satılmış makinelerin seri numaralarının okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-seri.csv`; K-132). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz |
 | `NEXT_DIST_DIR` | Otomatik (test) | Derleme klasörü; boşsa `.next`. Yalnızca veritabanı modunun testleri (`npm run test:e2e:db`) `.next-db` kullanır, demo derlemesi bozulmaz |
 | `SITE_URL` | Geliştirici | Yalnızca `npm run site:yenile`, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku`: sitenin adresi; boşsa `NEXT_PUBLIC_SITE_URL`, o da boşsa `http://localhost:3000` |
 | `TEST_DATABASE_URL` | Geliştirici | Yalnızca veritabanı testleri (`npm run test:db`, `test:e2e:db`); her çalıştırmada silinip baştan kurulur, `DATABASE_URL` ile aynı olamaz |
@@ -1298,8 +1298,8 @@ yazılır. Kuralların yöneticinin gördüğü hali:
 
 `src/admin-service.ts` (hesaplar, teknisyenler) ve `src/serials.ts` (seri
 numaraları); uç `/api/yonetim/teknik-servis/<işlem>` (`hesap`, `hesap-sil`,
-`teknisyen`, `teknisyen-sil`, `seri`, `seri-sil`, `seri-dosya`,
-`seri-esle`); KARARLAR K-131, K-132.
+`teknisyen`, `teknisyen-sil`, `seri`, `seri-sil`, `seri-esle`); KARARLAR
+K-131, K-132.
 
 **Servis Hesapları**
 
@@ -1329,23 +1329,22 @@ numaraları); uç `/api/yonetim/teknik-servis/<işlem>` (`hesap`, `hesap-sil`,
   bir sayfayı (50 kayıt, yeniden eskiye), toplam ve eşleşmeyen sayısını ve
   son SAP okumasını (`sap_sync_runs`, tür `serials`) okur. Ürün adları
   sitenin kataloğundan, bayiler ayrıca gelir.
-- `seri-dosya` (`adminImportSerials`): yüklenen dosyanın metni sunucuda
-  okunur (`parseSerialCsv`, `readSapSerials`) ve SAP okumasıyla aynı
-  kuralla uygulanır (`importSerials`); kaynak "panel"dir. Dosya bütün
-  olarak kabul ya da reddedilir; en çok 5 MB.
+- Panelden dosya yüklenmez: kayıtlar SAP okumasından gelir
+  ([SAP seri numarası okuma](#sap-seri-numarası-okuma)).
 - `seri` (`adminSaveSerial`): elle ekleme ya da düzeltme. SAP'tan gelen
   kayıtta tarayıcıdan gelen seri numarası, tarih, belge, alıcı adı, VKN ve
   sipariş numarası yok sayılır; yalnızca ürün, alıcı türü ve bayi yazılır.
-  Kodu sitede bir ürünle eşleşen SAP kaydında ürün de koddan alınır
-  (`serialProductLock`).
+  Kodu sitede bir ürünle eşleşen SAP kaydında ürün de koddan
+  (`serialProductLock`), alıcısının VKN'si tek bir bayide olan SAP
+  kaydında bayi de VKN'den alınır (`serialDealerLock`).
   Seri numarasının tekilliği sunucuda da denetlenir; aynı anda gelen iki
   kayıt çakışmasın diye kayıtlar sırayla yapılır (veritabanı kilidi).
 - `seri-sil` (`adminDeleteSerial`): yalnızca kaynağı "panel" olan kayıt.
 - `seri-esle` (`adminRematchSerials`): bütün kayıtlarda eksik ürün ve
   alıcı eşleşmelerini tamamlar.
-- İşlem kaydı: `machine_serials`. Dosya yüklemede tek satır (dosyanın adı;
-  eklenen, güncellenen, değişmeyen sayıları), "Eşleşmeleri yenile"de
-  değişen kayıt varsa tek satır yazılır.
+- İşlem kaydı: `machine_serials`. "Eşleşmeleri yenile"de değişen kayıt
+  varsa tek satır yazılır. SAP okumasının yazdıkları işlem kaydına değil
+  okuma kaydına (`sap_sync_runs`) geçer.
 - Sitenin önbelleği yenilenmez (seri numaraları bugün sitede gösterilmez).
 - Test: `tests/db/seri-numaralari.test.ts`,
   `tests/e2e-db/seri-numaralari.spec.ts`.
@@ -1819,11 +1818,13 @@ Kurallar (dosyanın biçimi, geçersiz okuma, ürün ve alıcı eşleşmesi):
   Yöneticinin panelde elle belirlediği alıcı türü okumayla değişmez.
 - **Kaynak:** Bugün deneme dosyası (`SAP_SERI_DOSYASI`; başlık satırı
   `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`, ayraç noktalı virgül,
-  virgül ya da sekme; Excel'in CSV'si okunur). SAP bağlantı bilgileri
-  gelince SAP'tan okuyan kaynak eklenir (SAP ekibinin hazırlayacağı "seri
-  numaralı satışlar" görünümü; kolonların adı ve alıcının türünün gelip
-  gelmeyeceği SAP ekibinden öğrenilecek,
-  [YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
+  virgül ya da sekme; Excel'in CSV'si okunur). SAP ekibi SAP'nin
+  veritabanında satış kayıtlarını (online ve fiziki satışlar) içeren bir
+  görünüm (view) hazırlayacak; bağlantı bilgileri gelince o görünümü salt
+  okunur kullanıcıyla okuyan kaynak eklenir (sahibinin kararı, K-132).
+  Görünümün kolonları ve alıcının türünün gelip gelmeyeceği SAP ekibinden
+  öğrenilecek
+  ([YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
   › SAP danışmanı); okuma kuralları ve yazma değişmez. Kaynak tanımlı
   değilse iş çalışmaz.
 - **Çalıştırma:** Sitenin `/api/sap/seri` ucu (POST; yalnızca `CRON_SECRET`
@@ -1831,9 +1832,10 @@ Kurallar (dosyanın biçimi, geçersiz okuma, ürün ve alıcı eşleşmesi):
   çağırır ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları));
   `npm run sap:seri` elle bir kez çağırır. Seri numaraları sitede
   gösterilmediği için sayfalar yenilenmez.
-- Panel aynı tabloya dosya yükler ve elle kayıt ekler
-  ([10 › Teknik Servis](#teknik-servis)); son okumanın zamanı ve sonucu
-  Seri Numaraları ekranında yazar.
+- Panelden dosya yüklenmez. Panel eşleşmeyen kaydı düzeltir ve SAP'ta
+  olmayan makineyi elle ekler ([10 › Teknik Servis](#teknik-servis)); elle
+  eklenmiş seri numarası okumada da gelirse SAP kaydı olur. Son okumanın
+  zamanı ve sonucu Seri Numaraları ekranında yazar.
 - Test: `tests/db/seri-numaralari.test.ts` (okuma kaydı, ekleme ve
   güncelleme, kaydın silinmemesi, geçersiz okumada tablonun kalması,
   yarıda kalan okuma, deneme dosyası, panel işlemleri);

@@ -2930,28 +2930,22 @@ eklenir. Analizi yalnızca Zenweld görür ve bu grubun altında olacaktır
 Açıklama: "<N> seri numarası · <N> eşleşmeyen".
 
 Satılmış makinelerin seri numarası, Zenweld'den çıkış tarihi ve alıcısı
-(KARARLAR K-132). Kayıtlar SAP satış kayıtlarından okunur; SAP bağlanana
-kadar dosyayla ya da elle eklenir. Kurallar:
+(KARARLAR K-132). Kayıtlar SAP satış kayıtlarından okunur; panelden dosya
+yüklenmez. SAP'ta olmayan bir makine gerekirse elle eklenir. Kurallar:
 [IS-KURALLARI.md › Makine seri numaraları](IS-KURALLARI.md#29-makine-seri-numaraları).
 Liste bugün yalnızca burada görünür; garanti kaydı ve Fatura Kontrol
 sonraki adımlarda bu listeyi kullanacak.
 
-- Üstteki not: dosyanın başlığı
-  (`seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`; yalnızca seri ve kod
-  zorunlu) ve "Dosya kayıt silmez: yeni seri numarası eklenir, var olan
-  güncellenir."
+- Üstteki not: "Kayıtlar SAP satış kayıtlarından okunur; bir kez okunan
+  seri numarası listede kalır. Ürünü ya da alıcısı bulunamayan kayıt
+  “Eşleşmeyen” listesinde durur."
   - Veritabanı modunda ayrıca son SAP okuması yazar: "Son SAP okuması:
     <tarih-saat>, <N> satır." ya da "… başarısız (<hata>)."
 - **Eşleşmeleri yenile:** bütün kayıtlarda eksik ürün ve alıcı
   eşleşmelerini tamamlar (yeni eklenen ürün, Bayiler'e sonradan girilen
   VKN). Sonuç: "<N> kaydın eşleşmesi tamamlandı." ya da "Tamamlanacak yeni
   eşleşme yok." Elle belirlenen alıcı türü değişmez.
-- **Dosya yükle:** CSV dosyası seçilir. Sonuç: "Dosya okundu: <N> yeni,
-  <N> güncellendi, <N> değişmedi." Dosyada tek bir bozuk satır varsa hiçbir
-  kayıt yazılmaz ve neden yazar (ör. "ZW-1: tarih okunamadı
-  (31.02.2026).", "Dosyanın ilk satırı başlık olmalı: …", "Dosyada hiç seri
-  numarası yok.").
-- **Seri no ekle** düğmesi.
+- **Seri no ekle** düğmesi (SAP'ta kaydı olmayan makine için).
 - **Arama:** "Seri no, ürün kodu, alıcı veya VKN ara…" (seri numarası,
   kalem kodu ve adı, alıcının adı ve vergi numarası, belge numarası).
 - **Durum süzgeci:** Tüm kayıtlar / Eşleşmeyen / Bayiye satılan / Son
@@ -2980,6 +2974,10 @@ sonraki adımlarda bu listeyi kullanacak.
   kullanıcı: Zenweld'in doğrudan sattığı makine".
 - **Bayi** (yalnızca tür Bayi ise): Bayiler'deki kayıtlar ("<ad> — <ilçe>
   / <il>"); "Bayiler'de kayıtlı değilse boş bırakın".
+  - SAP'tan gelen kayıtta alıcının VKN'si Bayiler'deki tek bir bayinin
+    VKN'siyse bayi kendiliğinden seçili ve kapalı gelir; altında "VKN'den
+    bulundu; değiştirilemez" yazar. Bayi yalnızca VKN hiçbir bayiyle
+    eşleşmiyorsa ya da aynı VKN birden çok bayide varsa seçilir.
 - **Alıcı adı**, **Alıcı VKN / T.C.**
 - **Site sipariş no:** "Sitede satıldıysa (SIP-…)".
 - **SAP'tan gelen kayıtta** pencerenin başında "Bu kayıt SAP'tan geldi:
@@ -3008,16 +3006,15 @@ kendiliğinden eşleşir.
 
 - Ekran veritabanından okur ve yazar (`/api/yonetim/teknik-servis`);
   kurallar sunucuda yeniden denetlenir, her değişiklik İşlem Kaydı'na
-  düşer (kayıt türü "Seri numarası"; dosya yükleme ve Eşleşmeleri yenile
-  birer satır).
-- Kayıtlar zamanlanmış SAP okumasıyla da gelir
+  düşer (kayıt türü "Seri numarası"; Eşleşmeleri yenile tek satır).
+- Kayıtlar zamanlanmış SAP okumasıyla gelir
   ([SUNUCU.md › SAP seri numarası okuma](SUNUCU.md#sap-seri-numarası-okuma));
   son okumanın zamanı ve sonucu ekranın başında yazar. **Bu satır yalnızca
   veritabanı modunda görünür** (demo modunda zamanlanmış okuma yoktur).
 - Aynı kaydı iki yönetici düzenlerse sonra kaydeden uyarı alır.
 
 **Demo notu:** Demo modunda kayıtlar tarayıcıda durur; örnek 65 seri
-numarası gelir (3'ü eşleşmeyen). Yüklenen dosya ve elle eklenen kayıt
+numarası gelir (3'ü eşleşmeyen). SAP okuması yoktur; elle eklenen kayıt
 yalnızca o tarayıcıda kalır.
 
 ### Servis Hesapları (`/yonetim/servis-hesaplari`)

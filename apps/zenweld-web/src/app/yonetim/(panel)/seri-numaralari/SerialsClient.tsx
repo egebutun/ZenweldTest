@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { Pencil, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import {
   SERIAL_BUYER_LABELS,
   SERIAL_SOURCE_LABELS,
+  serialDealerLock,
   serialProductLock,
   type MachineSerial,
   type SerialBuyerKind,
@@ -40,13 +41,14 @@ const formOf = (m: MachineSerial): SerialForm => ({
  *
  * Satilmis makinelerin seri numarasi, Zenweld'den cikis tarihi ve alicisi.
  * Kayitlar SAP satis kayitlarindan okunur (veritabani modunda zamanlanmis
- * is; SAP baglanana kadar deneme dosyasi); panelden dosyayla ya da elle de
- * eklenir. Urunu ya da alicisi belli olmayan kayit "Eşleşmeyen"dir: yonetici
- * urunu ve alici turunu burada belirler.
+ * is; SAP baglanana kadar deneme dosyasi). Panelden dosya yuklenmez; SAP'ta
+ * olmayan makine elle eklenir. Urunu ya da alicisi belli olmayan kayit
+ * "Eşleşmeyen"dir: yonetici urunu ve alici turunu burada belirler.
  *
  * SAP'tan gelen kayitta yalnizca urun eslesmesi ve alici turu degisir
- * (kodu sitede bir urunle eslesen kayitta urun de koddan gelir, degismez);
- * panelden eklenen kayit tamamen duzenlenir ve silinir. Sayfa basina 50
+ * (kodu sitede bir urunle eslesen kayitta urun koddan, VKN'si tek bir bayide
+ * olan kayitta bayi VKN'den gelir, degismez); panelden eklenen kayit tamamen
+ * duzenlenir ve silinir. Sayfa basina 50
  * kayit; arama, durum ve sayfa adreste durur.
  */
 export function SerialsClient({ page }: { page?: SerialListPage }) {
@@ -67,21 +69,10 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
   const [editing, setEditing] = useState<{ stored?: MachineSerial; form: SerialForm } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
 
   const run = async (work: Promise<PanelAnswer>) => {
     const answer = await work;
     setNotice(answer.ok ? null : { tone: "danger", text: answer.error });
-  };
-
-  const upload = async (file: File) => {
-    setNotice(null);
-    const answer = await actions.importSerials(await file.text(), file.name);
-    setNotice(
-      answer.ok
-        ? { tone: "success", text: `Dosya okundu: ${answer.added ?? 0} yeni, ${answer.updated ?? 0} güncellendi, ${answer.unchanged ?? 0} değişmedi.` }
-        : { tone: "danger", text: answer.error },
-    );
   };
 
   const rematch = async () => {
@@ -106,6 +97,8 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
   const fromSap = editing?.stored?.source === "sap";
   // Kodu sitede bir urunle eslesen SAP kaydinda urun koddan gelir.
   const productLocked = Boolean(serialProductLock(editing?.stored, db.products));
+  // Alicinin VKN'si tek bir bayinin VKN'siyse bayi VKN'den gelir.
+  const lockedDealer = serialDealerLock(editing?.stored, db.dealers);
   const setForm = (patch: Partial<SerialForm>) => editing && setEditing({ ...editing, form: { ...editing.form, ...patch } });
   const lastRead = data.lastRead;
 
@@ -116,23 +109,8 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
         description={`${data.all} seri numarası · ${data.unmatched} eşleşmeyen`}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={fileInput}
-              type="file"
-              accept=".csv,.txt,text/csv"
-              className="hidden"
-              aria-label="Seri numarası dosyası"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) void upload(file);
-              }}
-            />
             <Button variant="outline" size="sm" leftIcon={<RefreshCw size={15} />} disabled={actions.pending} onClick={() => void rematch()}>
               Eşleşmeleri yenile
-            </Button>
-            <Button variant="outline" size="sm" leftIcon={<Upload size={15} />} disabled={actions.pending} onClick={() => fileInput.current?.click()}>
-              Dosya yükle
             </Button>
             <Button
               leftIcon={<Plus size={16} />}
@@ -148,9 +126,8 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
       />
 
       <p className="mb-4 text-sm text-zw-grey-600">
-        Kayıtlar SAP satış kayıtlarından okunur. Dosya (CSV) başlığı:{" "}
-        <code className="rounded bg-zw-grey-100 px-1.5 py-0.5 text-xs">seri;kod;ad;tarih;belge;alici;vkn;siparis;tur</code>; yalnızca seri ve kod
-        zorunludur. Dosya kayıt silmez: yeni seri numarası eklenir, var olan güncellenir.
+        Kayıtlar SAP satış kayıtlarından okunur; bir kez okunan seri numarası listede kalır. Ürünü ya da alıcısı bulunamayan kayıt
+        “Eşleşmeyen” listesinde durur.
         {lastRead && (
           <span data-son-okuma>
             {" "}
@@ -329,8 +306,12 @@ export function SerialsClient({ page }: { page?: SerialListPage }) {
               </Select>
             </FormRow>
             {form.buyerKind === "dealer" && (
-              <FormRow label="Bayi" hint="Bayiler'de kayıtlı değilse boş bırakın">
-                <Select value={form.dealerId ?? ""} onChange={(e) => setForm({ dealerId: e.target.value || undefined })}>
+              <FormRow label="Bayi" hint={lockedDealer ? "VKN'den bulundu; değiştirilemez" : "Bayiler'de kayıtlı değilse boş bırakın"}>
+                <Select
+                  value={lockedDealer ?? form.dealerId ?? ""}
+                  disabled={Boolean(lockedDealer)}
+                  onChange={(e) => setForm({ dealerId: e.target.value || undefined })}
+                >
                   <option value="">Seçilmedi</option>
                   {dealerOptions.map((d) => (
                     <option key={d.id} value={d.id}>

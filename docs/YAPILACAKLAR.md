@@ -289,8 +289,10 @@ kişiye verilir; o kişi doğrudan sunucuya girer
 
 - [ ] Makineler SAP'ta seri numarasıyla mı tutuluyor; seri numarası hangi
       belgede seçiliyor (teslimat mı, fatura mı)? [Kod]
-- [ ] Stoktaki gibi bir "seri numaralı satışlar" görünümü hazırlanabilir
-      mi? İstenen kolonlar: seri no, kalem kodu ve adı, belge tarihi ve
+- [ ] SAP'nin veritabanında "seri numaralı satışlar" görünümü (view)
+      hazırlanacak; site oradan okuyacak (sahibinin kararı, K-132). Kalan:
+      görünümün adı, bağlantı bilgileri (salt okunur kullanıcı) ve
+      kolonlar. İstenen kolonlar: seri no, kalem kodu ve adı, belge tarihi ve
       numarası, alıcının adı ve VKN'si (bugünkü deneme dosyasının
       sütunları: `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`). [Kod]
 - [ ] Alıcının türü SAP'tan gelebilir mi (bayi mi, doğrudan son kullanıcı
@@ -838,8 +840,9 @@ deneme dosyalarıyla çalışıyor ([SUNUCU.md](SUNUCU.md) › 11).
    (bugün kutu "bekliyor" görünür).
 7. **Seri numarası okuma (K-132):** Okuma işi hazır; SAP yerine deneme
    dosyasını okuyor ([SUNUCU.md](SUNUCU.md) › 11 › SAP seri numarası
-   okuma). Kalan: SAP'ın "seri numaralı satışlar" görünümünü okuyan kaynak
-   parçası ve zamanlayıcı (saatte bir). Canlıya çıkmadan bayilerin gerçek
+   okuma). Panelden dosya yüklenmez. Kalan: SAP ekibinin SAP veritabanında
+   hazırlayacağı satış kayıtları görünümünü (view) okuyan kaynak parçası
+   ve zamanlayıcı (saatte bir). Canlıya çıkmadan bayilerin gerçek
    VKN'leri Panel › Bayiler'e girilir (örnek veridekiler temsilidir).
 
 ## Kuponlar

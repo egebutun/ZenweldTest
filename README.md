@@ -130,7 +130,7 @@ herkes görür, tarayıcıya örnek veri gönderilmez. Tablolar:
 | Veri | Her tarayıcı örnek veriyle başlar; değişiklik yalnızca o tarayıcıda görünür | Herkes aynı veriyi görür; panelde kaydedilen değişiklik sitede de görünür |
 | Üyelik ve panel girişi | Şifre tarayıcıda karşılaştırılır; gerçek güvenlik değildir | Sunucuda: şifre argon2id ile özetlenir, oturum güvenli çerezde (panel 8 saat) |
 | Teknik servis paneli (`/teknik-servis`) | Hesaplar ve oturum tarayıcıda; panelde açılan servis hesabı yalnızca o tarayıcıda girer | Sunucuda: ayrı hesap tablosu ve çerez (12 saat); panelde açılan hesap her yerden girer |
-| Makine seri numaraları (Panel › Teknik Servis › Seri Numaraları) | Örnek kayıtlar; dosyayla ya da elle eklenen kayıt yalnızca o tarayıcıda | Zamanlanmış SAP okumasıyla da gelir (bugün deneme dosyası); ekranda son okumanın zamanı ve sonucu yazar |
+| Makine seri numaraları (Panel › Teknik Servis › Seri Numaraları) | Örnek kayıtlar; SAP okuması yoktur, elle eklenen kayıt yalnızca o tarayıcıda | Zamanlanmış SAP okumasıyla gelir (bugün deneme dosyası); ekranda son okumanın zamanı ve sonucu yazar |
 | Şifremi unuttum | Aynı mesaj çıkar, e-posta gitmez | Hesap varsa 1 saat geçerli bağlantı e-postayla gider |
 | Kartla ödeme | Para çekilmez | Para çekilmez (ödeme kuruluşu bağlanana kadar); tutar, stok ve kupon sunucuda yeniden hesaplanır |
 | İşlem Kaydı | Ekran menüdedir, tablo boştur ("site veritabanına bağlandığında burada listelenir") | Paneldeki her işlem listelenir |
@@ -246,14 +246,15 @@ satır olarak yazar ve panelde sipariş detayındaki SAP Aktarımı kutusu
 
 Satılmış makinelerin seri numaraları SAP satış kayıtlarından okunur
 (KARARLAR K-132; [docs/TEKNIK-SERVIS.md](docs/TEKNIK-SERVIS.md)). SAP
-bağlanana kadar bir CSV dosyasından okunur. `.env.local`'a
+ekibi SAP'nin veritabanında satış kayıtlarının görünümünü (view)
+hazırlayana kadar okuma işi bir deneme dosyasını okur. `.env.local`'a
 `CRON_SECRET=<uzun bir değer>` ve
 `SAP_SERI_DOSYASI=../../packages/db/deneme/sap-seri.csv` yazıp siteyi
 başlatın; `npm run sap:seri` dosyayı okutur ve kaç kaydın eklendiğini
 yazar. Kayıtlar Panel › Teknik Servis › Seri Numaraları'nda görünür. Okuma
-kayıt silmez; hatalı dosyada kayıtlara dokunulmaz. Aynı biçimdeki dosya
-panelden de yüklenir (demo modunda da). Sunucuda bu iş saatte bir
-zamanlayıcıyla çalışır ([docs/SUNUCU.md](docs/SUNUCU.md) › 3).
+kayıt silmez; hatalı dosyada kayıtlara dokunulmaz. Panelden dosya
+yüklenmez. Sunucuda bu iş saatte bir zamanlayıcıyla çalışır
+([docs/SUNUCU.md](docs/SUNUCU.md) › 3).
 
 ### Posta kutusu
 

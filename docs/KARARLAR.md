@@ -860,7 +860,14 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Sitede satılan makinenin seri numarası siparişe bağlanır.
 - Seri numarası Ekipmanlar bölümündeki ürünler içindir; garanti kaydı da
   bu ürünler için açılır.
-- SAP bağlanana kadar deneme dosyası okunur (depo stoğundaki gibi, K-82).
+- Kayıtlar yalnızca SAP'tan gelir: online ve fiziki satışların hepsi
+  SAP'tadır. Panelden dosya (CSV) yüklenmez.
+- SAP ekibi SAP'nin veritabanında satış kayıtlarını içeren bir görünüm
+  (view) hazırlar; site oradan okur. Görünüm hazır olana kadar okuma işi
+  deneme dosyasını okur (depo stoğundaki gibi, K-82).
+- SAP'tan gelen kayıtta ürün (kalem kodundan) ya da bayi (VKN'den)
+  kendiliğinden bulunduysa panelde değiştirilemez; yalnızca bulunamayan
+  elle seçilir.
 - **Neden:** Sahibinin kararı. Garantili ve garanti dışı ayrımı seri
   numarasıyla yapılır; bayiden alt satıcıya geçiş SAP'ta olmadığı için
   son halka müşterinin faturasından anlaşılır.
@@ -870,8 +877,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   numara).
 - **Fatura Kontrol (FT Kontrol):** seri numarası, fatura ve garanti kaydı
   karşılaştırılır. Kararı merkez servis ve yönetici verir; yetkili servis
-  yalnızca sonucu görür (tamirin garantili sayılması onun gelirini
-  etkiler).
+  karar vermez (tamirin garantili sayılması onun gelirini etkiler).
 - **Garanti başlangıcı:**
   - Kayıt fatura tarihinden sonraki **30 gün içinde** yapılırsa garanti
     kayıt gününden başlar (K-38) ve 12 ay uzatma istenebilir.
@@ -883,6 +889,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   tarihi yerine bu tarih kullanılır. Bayiden ya da alt satıcıdan alınan
   makinede fatura zorunludur (bayinin makineyi ne zaman sattığı SAP'ta
   yoktur).
+- **Fatura dosyasını görenler:** yönetici, müşteri (kendi faturasını),
+  merkez servis ve bütün yetkili servisler. Fatura Kontrol kararını yine
+  yalnızca merkez servis ve yönetici verir.
 - Garanti süresi değişmedi (12 ay, K-119).
 - **Neden:** Sahibinin kararı. Makineyi 1,5 yıl kullanıp arıza çıkınca
   kaydolan müşteri bedelsiz tamir alamasın; zamanında kaydolan müşteri
