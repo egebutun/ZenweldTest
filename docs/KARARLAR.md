@@ -861,6 +861,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Alıcının bayi mi son kullanıcı mı olduğu SAP'ta kayıtlıdır ve oradan
   gelir (online ve fiziki satışta aynı); site tahmin etmez, "belirsiz"
   alıcı yoktur.
+- Alıcının adı ve VKN'si ile eşleşen bayi de kayıtta tutulur: Fatura
+  Kontrol, faturayı kesen firmanın makinenin satıldığı bayi olup
+  olmadığına bunlarla bakar.
 - Sitede satılan makinenin seri numarası siparişe bağlanır.
 - Seri numarası Ekipmanlar bölümündeki ürünler içindir; garanti kaydı da
   bu ürünler için açılır.

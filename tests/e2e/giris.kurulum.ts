@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
 import { SESSION, demoAccount, expect, field, serviceAccount, test } from "./yardimci";
 
 /**
@@ -5,6 +7,19 @@ import { SESSION, demoAccount, expect, field, serviceAccount, test } from "./yar
  * oturumlar SESSION dosyalarina kaydedilir, hesap, panel ve teknik servis
  * testleri bunlarla acilir.
  */
+
+/**
+ * Oturum dosyasina yalnizca giris anahtarlari yazilir; tarayicidaki demo
+ * verisi (zenweld.db.v1, ~1 MB) yazilmaz, site onu her acilista ornek
+ * veriden kurar. Buyuk deger dosyadayken Playwright, testler ayni anda
+ * calisirken dosyayi ara sira hic yuklemiyordu: oturum yok sayilip test
+ * giris sayfasina dusuyordu.
+ */
+async function saveSession(page: Page, path: string): Promise<void> {
+  const state = await page.context().storageState();
+  for (const origin of state.origins) origin.localStorage = origin.localStorage.filter((item) => item.name !== "zenweld.db.v1");
+  writeFileSync(path, JSON.stringify(state));
+}
 test("bireysel üye girişi", async ({ page }) => {
   const { email, password } = demoAccount("Bireysel");
   await page.goto("/giris");
@@ -15,7 +30,7 @@ test("bireysel üye girişi", async ({ page }) => {
   await form.locator("input[type=password]").fill(password);
   await form.locator("button[type=submit]").click();
   await expect(page).toHaveURL(/\/hesabim/);
-  await page.context().storageState({ path: SESSION.member });
+  await saveSession(page, SESSION.member);
 });
 
 test("yönetici girişi", async ({ page }) => {
@@ -26,7 +41,7 @@ test("yönetici girişi", async ({ page }) => {
   await form.locator("input[type=password]").fill(password);
   await form.locator("button[type=submit]").click();
   await expect(page).toHaveURL(/\/yonetim\/?$/);
-  await page.context().storageState({ path: SESSION.admin });
+  await saveSession(page, SESSION.admin);
 });
 
 test("yetkili servis girişi", async ({ page }) => {
@@ -36,5 +51,5 @@ test("yetkili servis girişi", async ({ page }) => {
   await field(page, "Şifre").fill(password);
   await page.getByRole("button", { name: "Giriş Yap" }).click();
   await expect(page).toHaveURL(/\/teknik-servis\/?$/);
-  await page.context().storageState({ path: SESSION.service });
+  await saveSession(page, SESSION.service);
 });

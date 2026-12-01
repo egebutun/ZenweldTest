@@ -637,13 +637,10 @@ değişir):
       veridekiler temsilidir).
 - [x] Garanti süresi: 24 ay + online kayıtta 12 ay uzatma (sahibinin
       kararı, K-139; ürün verisi, SSS ve örnekler değişti).
-- [ ] 2.3'ten önce: seri numarası kaydında alıcının adı, VKN'si ve bayi
-      bağlantısı tutulsun mu? Kesin gereken yalnızca alıcının türüdür
-      (bayi / son kullanıcı: fatura istenip istenmeyeceğini belirler; 2.2
-      yalnızca bunu kullanır). Ad,
-      VKN ve bayi yalnızca Fatura Kontrol'deki "faturayı kesen firma,
-      makinenin satıldığı bayi mi?" uyarısı içindir. Sahibi sordu; cevabı
-      bekleniyor.
+- [x] Seri numarası kaydında alıcının adı, VKN'si ve bayi bağlantısı
+      tutulur (sahibinin kararı, K-132): Fatura Kontrol'deki "faturayı
+      kesen firma, makinenin satıldığı bayi mi?" uyarısı bunlarla yapılır.
+      2.1'den beri tutuluyor; ek iş gerekmedi.
 
 **SAP danışmanından** (liste:
 [YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
