@@ -1,0 +1,112 @@
+import type { Page } from "@playwright/test";
+import { SESSION, expect, field, readDb, serviceAccount, test } from "./yardimci";
+
+/**
+ * YEDEK PARCA, PATLAK SEMA VE MALIYET LISTESI (demo modu; KARARLAR K-140,
+ * K-141, K-147)
+ *
+ * Sembolik ornek: her makinede ayni "Dijital panel" (1.000 TL, KDV dahil) ve
+ * her makineye ayni patlak sema ("1"). Servis ustlendigi talepte semada "1"in
+ * uzerine gelince onizleme gorur, tiklayinca secer; degisim nedeni zorunlu.
+ * Panelde Yedek Parca ve Semalar salt okunur; Servis Kayitlari'nda maliyet
+ * listesi salt okunur. Veritabani modundaki hali: tests/e2e-db/yedek-parca.spec.ts.
+ */
+test.use({ storageState: SESSION.admin });
+
+async function signInCenter(page: Page) {
+  const { username, password } = serviceAccount("Merkez Servis");
+  await page.goto("/teknik-servis/giris");
+  await field(page, "Kullanıcı adı").fill(username);
+  await field(page, "Şifre").fill(password);
+  await page.getByRole("button", { name: "Giriş Yap" }).click();
+  await expect(page).toHaveURL(/\/teknik-servis\/?$/);
+}
+
+test("servis: şemada “1”in önizlemesi; seçilen Dijital panel nedenle maliyet listesine eklenir, silinir; panelde salt okunur", async ({ page, problems }) => {
+  await signInCenter(page);
+  // Merkez servisin ustlendigi (bitmemis) ornek talep.
+  const request = (await readDb(page)).serviceRequests.find((r) => r.serviceCenter && r.status === "accepted")!;
+  await page.goto(`/teknik-servis/talepler/${request.id}`);
+  const list = page.locator("[data-maliyet-listesi]");
+  await expect(list).toContainText("Maliyet listesinde parça yok.");
+  await list.getByRole("button", { name: "Şemadan parça ekle" }).click();
+
+  const callout = list.locator('[data-sema-numara="1"]');
+  await callout.hover();
+  const preview = list.locator('[data-sema-onizleme="1"]');
+  await expect(preview).toContainText("1 · Dijital panel");
+  await expect(preview).toContainText("YP-0001");
+  await expect(preview).toContainText("1.000");
+  await callout.click();
+  const picked = list.locator('[data-secilen-parca="YP-0001"]');
+  await expect(picked).toContainText("Seçilen parça: 1 · Dijital panel");
+
+  // Nedensiz ve aciklamasiz "Diger" eklenmez.
+  await picked.getByRole("button", { name: "Maliyet listesine ekle" }).click();
+  await expect(list).toContainText("Değişim nedenini seçin.");
+  await picked.getByLabel("Değişim nedeni").selectOption("diger");
+  await picked.getByRole("button", { name: "Maliyet listesine ekle" }).click();
+  await expect(list).toContainText("“Diğer” nedeni için açıklama yazın.");
+  await picked.getByLabel("Değişim nedeni").selectOption({ label: "Normal aşınma (kullanım ömrü doldu)" });
+  await picked.getByLabel("Adet").fill("2");
+  await picked.getByRole("button", { name: "Maliyet listesine ekle" }).click();
+  await expect(list).toContainText("Dijital panel maliyet listesine eklendi.");
+  const row = list.locator('[data-maliyet-satiri="YP-0001"]');
+  await expect(row).toContainText("Normal aşınma");
+  await expect(row.locator("[data-garanti-etkisi]")).toHaveText("Garanti kapsamı dışında");
+  await expect(list.locator("[data-maliyet-toplam]")).toContainText("2.000");
+  expect((await readDb(page)).serviceRequests.find((r) => r.id === request.id)?.parts).toMatchObject([
+    { code: "YP-0001", name: "Dijital panel", unitPrice: 1000, quantity: 2, reason: "asinma", actor: "Zenweld Merkez Servis · Murat Kaya" },
+  ]);
+
+  // Panel › Servis Kayitlari: liste salt okunur (Sil yok).
+  await page.goto("/yonetim/servis-talepleri");
+  await page.locator(`tr[data-servis-kaydi="${request.code}"]`).click();
+  const panelList = page.locator(`[data-servis-detay="${request.code}"] [data-maliyet-listesi]`);
+  await expect(panelList.locator('[data-maliyet-satiri="YP-0001"]')).toBeVisible();
+  await expect(panelList.getByRole("button", { name: "Sil" })).toHaveCount(0);
+  await expect(panelList.getByRole("button", { name: "Şemadan parça ekle" })).toHaveCount(0);
+
+  // Servis satiri siler.
+  await page.goto(`/teknik-servis/talepler/${request.id}`);
+  await page.locator('[data-maliyet-satiri="YP-0001"]').getByRole("button", { name: "Sil" }).click();
+  await expect(page.locator("[data-maliyet-listesi]")).toContainText("Maliyet listesinde parça yok.");
+  expect(problems).toEqual([]);
+});
+
+test("servis: bitmiş ya da başka servisin talebinde parça eklenmez", async ({ page }) => {
+  await signInCenter(page);
+  const db = await readDb(page);
+  const done = db.serviceRequests.find((r) => r.serviceCenter && r.status === "done")!;
+  await page.goto(`/teknik-servis/talepler/${done.id}`);
+  await expect(page.locator("[data-maliyet-listesi]")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Şemadan parça ekle" })).toHaveCount(0);
+  const others = db.serviceRequests.find((r) => !r.serviceCenter && r.status === "in-progress")!;
+  await page.goto(`/teknik-servis/talepler/${others.id}`);
+  await expect(page.getByRole("button", { name: "Şemadan parça ekle" })).toHaveCount(0);
+});
+
+test("panel › Yedek Parça ve Şemalar: Dijital panel 1.000 ₺, bütün makinelerde; modele göre şema ve önizleme", async ({ page, problems }) => {
+  await page.goto("/yonetim");
+  const menu = page.locator("#panel-menu");
+  await menu.getByRole("button", { name: "Teknik Servis" }).click();
+  await menu.getByRole("link", { name: "Yedek Parça ve Şemalar" }).click();
+  await expect(page).toHaveURL(/\/yonetim\/yedek-parcalar$/);
+  const db = await readDb(page);
+  const machines = db.products.filter((p) => p.section === "ekipmanlar");
+  await expect(page.getByText(`1 parça · ${machines.length} patlak şema`)).toBeVisible();
+  await expect(page.locator("[data-ornek-uyarisi]")).toContainText("Excel");
+
+  const row = page.locator('[data-yedek-parca="YP-0001"]');
+  await expect(row).toContainText("Dijital panel");
+  await expect(row).toContainText("1.000");
+  await row.getByRole("button", { name: `${machines.length} model` }).click();
+  await expect(row.locator("[data-parca-modelleri] li")).toHaveCount(machines.length);
+
+  await page.getByLabel("Model").selectOption(machines[0].id);
+  const model = page.locator(`[data-model-parcalari="${machines[0].id}"]`);
+  await expect(model).toContainText("Dijital panel");
+  await model.locator('[data-sema-numara="1"]').hover();
+  await expect(model.locator('[data-sema-onizleme="1"]')).toContainText("Dijital panel");
+  expect(problems).toEqual([]);
+});

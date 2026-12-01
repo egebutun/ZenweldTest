@@ -579,6 +579,50 @@ export async function readServiceAccounts(db: ReadDb): Promise<Pick<ZenweldDatab
   return { serviceAccounts: accounts.map(serviceAccountRecord), serviceTechnicians: technicians.map(serviceTechnicianRecord) };
 }
 
+/* ------------------------- Yedek parca ve patlak sema ------------------------- */
+
+/** Yedek parcalar (koda gore) ve kullanildiklari modeller; productIds verilirse yalnizca o modellerde kullanilanlar. */
+export async function readSpareParts(db: ReadDb, productIds?: readonly string[]): Promise<ZenweldDatabase["spareParts"]> {
+  if (productIds && !productIds.length) return [];
+  const links = await db
+    .select()
+    .from(s.sparePartModels)
+    .where(productIds ? inArray(s.sparePartModels.productId, [...productIds]) : undefined);
+  const partIds = productIds ? [...new Set(links.map((l) => l.partId))] : undefined;
+  if (partIds && !partIds.length) return [];
+  const [parts, allLinks] = await serial(
+    () => db.select().from(s.spareParts).where(partIds ? inArray(s.spareParts.id, partIds) : undefined).orderBy(asc(s.spareParts.code)),
+    () => (partIds ? db.select().from(s.sparePartModels).where(inArray(s.sparePartModels.partId, partIds)) : Promise.resolve(links)),
+  );
+  const modelsOf = new Map<string, string[]>();
+  for (const l of allLinks) modelsOf.set(l.partId, [...(modelsOf.get(l.partId) ?? []), l.productId]);
+  return parts.map((p) => ({ id: p.id, code: p.code, name: p.name, price: p.price, productIds: (modelsOf.get(p.id) ?? []).sort() }));
+}
+
+/** Patlak semalar ve numaralari; productIds verilirse yalnizca o modellerinkiler. */
+export async function readSchematics(db: ReadDb, productIds?: readonly string[]): Promise<ZenweldDatabase["schematics"]> {
+  if (productIds && !productIds.length) return [];
+  const rows = await db
+    .select()
+    .from(s.schematics)
+    .where(productIds ? inArray(s.schematics.productId, [...productIds]) : undefined)
+    .orderBy(asc(s.schematics.productId), asc(s.schematics.position), asc(s.schematics.id));
+  const parts = rows.length
+    ? await db
+        .select()
+        .from(s.schematicParts)
+        .where(inArray(s.schematicParts.schematicId, rows.map((r) => r.id)))
+        .orderBy(asc(s.schematicParts.number))
+    : [];
+  return rows.map((r) => ({
+    id: r.id,
+    productId: r.productId,
+    title: r.title,
+    imageUrl: r.imageUrl,
+    parts: parts.filter((p) => p.schematicId === r.id).map((p) => ({ number: p.number, partId: p.partId, x: p.x, y: p.y })),
+  }));
+}
+
 /* ------------------------- Teklif, siparis, iade ------------------------- */
 
 /** Teklifler, yeniden eskiye; where verilirse yalnizca o teklifler (or. bir uyeninkiler; Asama 5.3). */
@@ -860,6 +904,31 @@ export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowW
     });
     eventsOf.set(e.requestId, list);
   }
+  // Maliyet listesi (K-140, K-147), eklenme sirasiyla.
+  const lines = ids.length
+    ? await db
+        .select()
+        .from(s.serviceRequestParts)
+        .where(inArray(s.serviceRequestParts.requestId, ids))
+        .orderBy(asc(s.serviceRequestParts.at), asc(s.serviceRequestParts.id))
+    : [];
+  const partsOf = new Map<string, NonNullable<Request["parts"]>>();
+  for (const l of lines) {
+    const list = partsOf.get(l.requestId) ?? [];
+    list.push({
+      id: l.id,
+      ...(l.partId ? { partId: l.partId } : {}),
+      code: l.code,
+      name: l.name,
+      unitPrice: l.unitPrice,
+      quantity: l.quantity,
+      reason: l.reason as NonNullable<Request["parts"]>[number]["reason"],
+      ...(l.note ? { note: l.note } : {}),
+      at: iso(l.at),
+      actor: l.actor,
+    });
+    partsOf.set(l.requestId, list);
+  }
   return services.map((r) => ({
     id: r.id,
     code: r.code,
@@ -884,6 +953,7 @@ export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowW
     assignedAt: isoOpt(r.assignedAt),
     origin: r.origin as Request["origin"],
     events: eventsOf.get(r.id) ?? [],
+    ...(partsOf.has(r.id) ? { parts: partsOf.get(r.id) } : {}),
     adminNote: opt(r.adminNote),
     createdAt: iso(r.createdAt),
     updatedAt: iso(r.updatedAt),
@@ -1136,7 +1206,7 @@ export async function readRecordCounters(db: ReadDb): Promise<Record<string, num
  * sayfalari yalnizca ihtiyac duydugu parcalari okur.
  */
 export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
-  const [catalog, dealers, retailers, stock, warehouseStock, settings, people, service, machineSerials, quotes, orders, returns, coupons, support, content, recordCounters] =
+  const [catalog, dealers, retailers, stock, warehouseStock, settings, people, service, machineSerials, spareParts, schematics, quotes, orders, returns, coupons, support, content, recordCounters] =
     await serial(
       () => readCatalog(db),
       () => readDealers(db),
@@ -1147,6 +1217,8 @@ export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
       () => readUsers(db),
       () => readServiceAccounts(db),
       () => readMachineSerials(db),
+      () => readSpareParts(db),
+      () => readSchematics(db),
       () => readQuotes(db),
       () => readOrders(db),
       () => readReturnRequests(db),
@@ -1165,6 +1237,8 @@ export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
     ...people,
     ...service,
     machineSerials,
+    spareParts,
+    schematics,
     quotes,
     orders,
     ...coupons,

@@ -211,6 +211,13 @@
       "when": 1796122456390,
       "tag": "0029_bayi-e-postasi-kaldirildi",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796123887705,
+      "tag": "0030_yedek-parca-ve-sema",
+      "breakpoints": true
     }
   ]
 }

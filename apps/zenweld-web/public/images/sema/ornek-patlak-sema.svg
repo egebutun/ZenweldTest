@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Örnek patlak şema: kaynak makinesi gövdesi ve önündeki dijital panel">
+  <rect width="800" height="500" fill="#ffffff"/>
+  <!-- Govde -->
+  <g fill="none" stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round">
+    <path d="M120 170 L380 170 L460 120 L460 360 L380 410 L120 410 Z" fill="#f2f2f2"/>
+    <path d="M120 170 L200 120 L460 120 L380 170 Z" fill="#e4e4e4"/>
+    <path d="M380 170 L380 410"/>
+    <path d="M230 120 L250 95 L330 95 L350 120" fill="#e4e4e4"/>
+    <circle cx="170" cy="370" r="16" fill="#d9d9d9"/>
+    <circle cx="230" cy="370" r="16" fill="#d9d9d9"/>
+    <rect x="290" y="355" width="60" height="28" rx="4" fill="#d9d9d9"/>
+  </g>
+  <g stroke="#9a9a9a" stroke-width="2">
+    <line x1="140" y1="200" x2="360" y2="200"/>
+    <line x1="140" y1="215" x2="360" y2="215"/>
+    <line x1="140" y1="230" x2="360" y2="230"/>
+  </g>
+  <!-- Patlatilmis dijital panel -->
+  <g stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round">
+    <path d="M520 190 L600 140 L600 300 L520 350 Z" fill="#cfd8dc"/>
+    <path d="M532 205 L588 170 L588 215 L532 250 Z" fill="#263238"/>
+    <circle cx="552" cy="290" r="10" fill="#ffffff"/>
+    <circle cx="576" cy="275" r="10" fill="#ffffff"/>
+  </g>
+  <text x="545" y="230" font-family="Arial, sans-serif" font-size="16" fill="#80cbc4" transform="rotate(-32 545 230)">88.8</text>
+  <!-- Takma cizgileri -->
+  <g stroke="#7a7a7a" stroke-width="1.5" stroke-dasharray="6 6" fill="none">
+    <line x1="460" y1="200" x2="520" y2="215"/>
+    <line x1="460" y1="330" x2="520" y2="330"/>
+  </g>
+  <!-- Ok: panelden "1" numarasina -->
+  <g stroke="#c62828" stroke-width="2.5" fill="none">
+    <line x1="590" y1="160" x2="645" y2="112"/>
+  </g>
+  <path d="M600 162 L586 168 L590 152 Z" fill="#c62828"/>
+  <text x="40" y="470" font-family="Arial, sans-serif" font-size="16" fill="#7a7a7a">Örnek patlak şema — sembolik çizim</text>
+</svg>

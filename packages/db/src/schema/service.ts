@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, date, index, inet, integer, numeric, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, inet, integer, numeric, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
 import { products } from "./catalog";
 import { oneOf, timestamps, trKey, tstz } from "./columns";
 import { dealers } from "./network";
@@ -137,5 +137,76 @@ export const machineSerials = pgTable(
     index("machine_serials_product").on(t.productId),
     index("machine_serials_created").on(t.createdAt.desc()),
     check("machine_serials_buyer_kind", oneOf(t.buyerKind, ["dealer", "customer"])),
+  ],
+);
+
+/* ------------------------- Yedek parca ve patlak sema ------------------------- */
+
+/**
+ * Yedek parca listesi (KARARLAR K-140, K-147). Kod benzersizdir: sahibinin
+ * Excel dosyasi panelden yuklenince parca koduyla bulunur (yeni eklenir,
+ * var olan guncellenir). Fiyat TL, KDV dahil.
+ */
+export const spareParts = pgTable(
+  "spare_parts",
+  {
+    id: text("id").primaryKey(),
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    price: numeric("price", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    ...timestamps(),
+  },
+  (t) => [uniqueIndex("spare_parts_code").on(sql`upper(${t.code})`), check("spare_parts_price", sql`${t.price} >= 0`)],
+);
+
+/** Parcanin kullanildigi modeller (cok-cok: bir parca birden cok modelde). */
+export const sparePartModels = pgTable(
+  "spare_part_models",
+  {
+    partId: text("part_id")
+      .notNull()
+      .references(() => spareParts.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.partId, t.productId] }), index("spare_part_models_product").on(t.productId)],
+);
+
+/** Modelin patlak semasi; bir modelin birden cok semasi olabilir. */
+export const schematics = pgTable(
+  "schematics",
+  {
+    id: text("id").primaryKey(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    /** Gorselin adresi (dosya deposu ya da sitenin sabit gorseli) */
+    imageUrl: text("image_url").notNull(),
+    position: integer("position").notNull().default(0),
+    ...timestamps(),
+  },
+  (t) => [index("schematics_product").on(t.productId, t.position)],
+);
+
+/** Semadaki numara: yedek parcaya bagli; yeri gorselin yuzdesiyle. */
+export const schematicParts = pgTable(
+  "schematic_parts",
+  {
+    schematicId: text("schematic_id")
+      .notNull()
+      .references(() => schematics.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+    partId: text("part_id")
+      .notNull()
+      .references(() => spareParts.id, { onDelete: "cascade" }),
+    x: numeric("x", { precision: 5, scale: 2, mode: "number" }).notNull(),
+    y: numeric("y", { precision: 5, scale: 2, mode: "number" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.schematicId, t.number] }),
+    check("schematic_parts_number", sql`${t.number} >= 1`),
+    check("schematic_parts_place", sql`${t.x} BETWEEN 0 AND 100 AND ${t.y} BETWEEN 0 AND 100`),
   ],
 );

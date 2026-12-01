@@ -59,6 +59,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 27. [Videolar](#27-videolar)
 28. [Teknik servis hesapları](#28-teknik-servis-hesapları)
 29. [Makine seri numaraları](#29-makine-seri-numaraları)
+30. [Yedek parça ve maliyet listesi](#30-yedek-parça-ve-maliyet-listesi)
 
 ---
 
@@ -2456,3 +2457,74 @@ Kod: `packages/data/src/serials.ts` (okuma ve eşleşme kuralları),
 `tests/unit/seri-numaralari.test.ts`, `tests/db/seri-numaralari.test.ts`,
 `tests/e2e/seri-numaralari.spec.ts`, `tests/e2e-db/seri-numaralari.spec.ts`.
 Zamanlanmış okuma: [SUNUCU.md › 11](SUNUCU.md#11-sap).
+
+---
+
+## 30. Yedek parça ve maliyet listesi
+
+**Kısaca:** Yedek parçanın kodu, adı, fiyatı (KDV dahil) ve kullanıldığı
+modeller tutulur; her modelin patlak şeması olabilir. Talebi üstlenen
+servis değiştirdiği parçayı şemadan seçip talebin maliyet listesine
+ekler; değişim nedeni sabit listeden zorunludur (KARARLAR K-140, K-141,
+K-147, K-148). Bugünkü parça ve şema semboliktir; gerçek liste Excel
+dosyasıyla panelden yüklenecek ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
+
+**Parça ve şema**
+
+- Parça kodu benzersizdir (büyük/küçük harf farkı gözetilmez); Excel
+  yüklemesinde parça bu kodla bulunur.
+- Bir parça birden çok modelde kullanılabilir; bir modelin birden çok
+  şeması olabilir.
+- Şemadaki her numara listedeki bir parçaya bağlıdır; numaranın yeri
+  görselin genişliğinin ve yüksekliğinin yüzdesiyle tutulur (0–100).
+- **Örnek (sembolik, K-147):** her makinede "Dijital panel", kod
+  YP-0001, 1.000 ₺ (KDV dahil); her makinenin şemasında "1" numarası bu
+  parçadır.
+
+**Maliyet listesine parça ekleme**
+
+- Yalnızca talebin atandığı ve talebi üstlenmiş servis ekler; talep
+  Servis üstlendi, İnceleniyor ya da İşlemde olmalıdır. Aksi halde:
+  "Bu talep size atanmamış." / "Parça yalnızca üstlendiğiniz ve bitmemiş
+  talebe eklenir."
+- Parça, talepteki makinenin modelinde kullanılıyor olmalıdır: "Bu parça
+  talepteki makinenin modelinde kullanılmıyor."
+- Adet 1–99 tam sayı.
+- **Değişim nedeni zorunludur** (sabit liste, K-141): "Değişim nedenini
+  seçin." "Diğer" seçilirse açıklama zorunlu: "“Diğer” nedeni için
+  açıklama yazın." Açıklama en fazla 300 karakter.
+- Satıra parçanın kodu, adı ve **eklendiği andaki fiyatı** kopyalanır;
+  fiyat sonradan değişse de satır değişmez. Ekleyen ("<servis noktası> ·
+  <yetkili kişi>") ve an da yazılır. Model ve seri numarası talepten
+  bellidir.
+- Satırı aynı servis, talep bitmeden silebilir.
+- **Tutar** = birim fiyat × adet; **toplam** satırların tutarlarının
+  toplamı (KDV dahil, kuruşa yuvarlanır).
+  - **Örnek:** 2 adet Dijital panel: 2 × 1.000 ₺ = 2.000 ₺.
+
+**Nedenin garantiye etkisi (örnek; K-148)**
+
+- Her nedenin yanında "Garanti kapsamında", "Garanti kapsamı dışında" ya
+  da "Garantiyi bozar" yazar. Bu sınıflandırma **şimdilik örnektir**:
+  üretim hatası, başka parçadan etkilenme, önleyici değişim ve diğer
+  kapsamda; yetkisiz müdahale garantiyi bozar; diğerleri kapsam dışı.
+  Sahibinin listesi gelince değişir.
+- Ücrete etkisi (garantili işte müşteriden alınmaz; parça bedeli
+  servisin hakedişine eklenir, K-149) 5. aşamada uygulanacak.
+
+**Kim görür**
+
+- Talebi üstlenen servis ekler ve siler; başka servisler ve bitmiş talep
+  yalnızca görür.
+- Panelde Servis Kayıtları'nda liste salt okunur görünür.
+- Müşteri bugün görmez (garanti dışı işte ücret onayıyla gelecek).
+- Rapor (7. aşama): müşteri ücreti reddederse değişmeyen parça sayılmaz
+  (K-148).
+
+Kod: `packages/data/src/spare-parts.ts` (nedenler, garantiye etki,
+kurallar, toplam), `packages/data/src/seed/spare-parts.seed.ts` (sembolik
+örnek), `apps/zenweld-web/src/components/service/CostList.tsx`,
+`apps/zenweld-web/src/components/service/Schematic.tsx`; sunucu:
+`packages/db/src/spare-parts.ts`. Testler: `tests/unit/yedek-parca.test.ts`,
+`tests/db/yedek-parca.test.ts`, `tests/e2e/yedek-parca.spec.ts`,
+`tests/e2e-db/yedek-parca.spec.ts`.

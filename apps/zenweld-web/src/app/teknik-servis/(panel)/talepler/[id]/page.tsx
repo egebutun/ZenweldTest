@@ -10,7 +10,7 @@ export default async function ServiceRequestPage({ params }: { params: Promise<{
   const data = await servicePanelData();
   if (!data) return null;
   return (
-    <PageData data={{ serviceRequests: data.serviceRequests, warranties: data.warranties }}>
+    <PageData data={{ serviceRequests: data.serviceRequests, warranties: data.warranties, spareParts: data.spareParts, schematics: data.schematics }}>
       <ServiceRequestView id={id} points={data.points} />
     </PageData>
   );

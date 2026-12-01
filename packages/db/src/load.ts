@@ -46,6 +46,9 @@ export function loadableData(data: ZenweldDatabase, target: LoadTarget): Zenweld
     serviceAccounts: [],
     serviceTechnicians: [],
     machineSerials: [],
+    // Sembolik yedek parca ve sema yuklenmez; gercek liste panelden Excel'le gelir (K-147).
+    spareParts: [],
+    schematics: [],
     quotes: [],
     orders: [],
     returnRequests: [],

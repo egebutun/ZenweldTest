@@ -8,7 +8,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-146.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-149.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı),
@@ -18,14 +18,16 @@ seri numarası) sahibi vazgeçti (K-144). [3. aşama](#3-talep-akışı) (talep 
 talep, en yakın servis noktasına otomatik atama, servis panelinde üstlen /
 reddet / durum / merkeze devir, elden kayıt, Panel › Servis Kayıtları,
 müşteride durum ve servis bilgisi, durum sorgulama) yapıldı; 2.3 ve 3
-sahibinin onayını bekliyor. Garanti süresi 24 ay (K-139). Plana yedek
-parça listesi, şemadan parça seçme, parça değişim kaydı ve değişim raporu
-eklendi ([6](#6-yedek-parça-şema-ve-parça-değişimi); K-140, K-141).
-Sıradaki iş: [4. aşama](#4-fiyat-listeleri-ve-patlatılmış-şemalar)
-(fiyat listeleri, yedek parça ve şemalar). İşçilik işlem başına, yol
-ücreti km başına (K-146); gerçek yedek parça listesi, fiyatları ve patlak
-şemalar ileride sahibinden Excel dosyasıyla gelecek
-([9](#9-açık-konular)).
+sahibinin onayını bekliyor. Garanti süresi 24 ay (K-139).
+[4. aşamadan](#4-fiyat-listeleri-ve-patlatılmış-şemalar) ve
+[5. aşamadan](#5-i̇ş-kaydı-ve-ücret-onayı) bir parça yapıldı (sahibinin
+isteğiyle, sembolik örnekle; K-147, K-148): her makinede "Dijital panel"
+(1.000 ₺, KDV dahil) ve sembolik patlak şema; Panel › Yedek Parça ve
+Şemalar (salt okunur); servis panelinde talebin **maliyet listesi**
+(şemadan parça seçme, değişim nedeni zorunlu). Sahibinin onayını bekliyor.
+Sıradaki işler: gerçek yedek parça listesi ve şemaların Excel'le panelden
+yüklenmesi (dosya sahibinden), işçilik (işlem başına) ve yol ücreti (km
+başına, gidiş-dönüş; K-146) fiyatları ([9](#9-açık-konular)).
 
 ---
 
@@ -136,6 +138,8 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     tutar ve servis hakedişi ayrı tutulur.
   - Analizi yalnızca Zenweld görür: yönetim panelinde, Teknik Servis
     grubunun altında.
+  - **Ek → K-149:** garantili işte kullanılan parça yerine konmaz;
+    bedeli servisin hakedişine eklenir.
 - **K-136 · SAP'a sipariş aktarımı kalır** (K-84)
 - **K-137 · Bu dosya tutulur ve her değişiklikte güncellenir**
 - **K-138 · Çalışma dalındaki iş ana dala da gönderilir** (GitHub'da ve
@@ -160,6 +164,17 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     açar; açık talebi olan makinenin fatura kontrolü listede önce.
   - 24 saat yanıtsız talep panelde uyarı olur; kendiliğinden başka
     servise geçmez.
+- **K-147 · Sembolik yedek parça ve şema; gerçek liste Excel'le**
+  - Şimdilik her makinede aynı "Dijital panel" (YP-0001, 1.000 ₺, KDV
+    dahil) ve aynı sembolik patlak şema ("1").
+  - Gerçek liste, fiyatlar, modeller ve şemalar sahibinin Excel
+    dosyasıyla panelden yüklenir; yüklenince hemen veritabanına yazılır
+    (parça koduyla eşleşir).
+- **K-148 · Değişim nedenleri onaylandı**; garantiye etkisi şimdilik
+  örnek (sahibi verecek); ücreti reddedilen, değişmeyen parça raporda
+  sayılmaz.
+- **K-149 · Servisin parça stoğu tutulmaz**; garantili işte kullanılan
+  parça yerine konmaz, bedeli hakedişe eklenir.
 - **K-144 · Siparişte seri numarası gösterilmez:** 2.4'ten vazgeçildi;
   sitede makine alan müşteri de garanti kaydını seri numarasını yazarak
   yapar.
@@ -168,10 +183,14 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
 - **K-146 · Ücretler**
   - İşçilik şimdilik **işlem başına**; ileride model ve işleme göre
     değişebilir (sorulacak, ona göre yeniden yapılacak).
-  - Yol ücreti **km başına**; yalnızca servis müşterinin adresine
-    gidince çıkar (müşteri makineyi getirir ya da kargoyla gönderirse
-    çıkmaz). Yerinde yapıldığını servis iş kaydında belirler; formda
-    sorulmaz.
+  - Yol ücreti **km başına**, km **gidiş-dönüş**; yalnızca servis
+    müşterinin adresine gidince çıkar (müşteri makineyi getirir ya da
+    kargoyla gönderirse çıkmaz). Yerinde yapıldığını servis iş kaydında
+    belirler; formda sorulmaz.
+  - Km ücreti bütün servislerde aynı; garantili işte yol ücretini Zenweld
+    öder.
+  - Km'yi sistem hesaplar: müşterinin adresi ile servis noktası arasındaki
+    karayolu mesafesi, kurallara uyan en kısa rota (harita/rota servisi).
 
 Bir aşama bitene kadar o aşamanın değiştireceği eski karar geçerlidir
 (ör. K-117 3. aşamaya kadar geçerliydi; şimdi K-134).
@@ -363,20 +382,21 @@ Sahibinin kararı: K-140, K-141.
 
 - Liste hep aynıdır: panelden neden eklenmez, çıkarılmaz, adı
   değiştirilmez. Liste yalnızca sahibinin kararıyla, kodda değişir.
-- İlk liste (sahibinin isteğiyle önerildi; [9](#9-açık-konular)'da
-  sahibinin onayını bekliyor):
-  - Üretim ya da malzeme hatası
-  - Normal aşınma (kullanım ömrü doldu)
-  - Aşırı yüklenme ya da aşırı ısınma
-  - Şebeke kaynaklı (yüksek ya da düşük gerilim, jeneratör, yıldırım)
-  - Hatalı kullanım ya da yanlış bağlantı
-  - Darbe, düşme ya da taşıma hasarı
-  - Su, nem ya da paslanma
-  - Toz ve kir birikmesi (bakım eksikliği)
-  - Yetkisiz müdahale
-  - Başka bir parçanın arızasından etkilendi
-  - Önleyici değişim (arıza yok)
-  - Diğer (açıklama zorunlu)
+- Liste (sahibinin isteğiyle önerildi; sahibi onayladı, K-148). Yanında
+  garantiye etkisi: **şimdilik örnek**, sahibinin listesi gelince değişir:
+  - Üretim ya da malzeme hatası — garanti kapsamında
+  - Normal aşınma (kullanım ömrü doldu) — garanti kapsamı dışında
+  - Aşırı yüklenme ya da aşırı ısınma — garanti kapsamı dışında
+  - Şebeke kaynaklı (yüksek ya da düşük gerilim, jeneratör, yıldırım) —
+    garanti kapsamı dışında
+  - Hatalı kullanım ya da yanlış bağlantı — garanti kapsamı dışında
+  - Darbe, düşme ya da taşıma hasarı — garanti kapsamı dışında
+  - Su, nem ya da paslanma — garanti kapsamı dışında
+  - Toz ve kir birikmesi (bakım eksikliği) — garanti kapsamı dışında
+  - Yetkisiz müdahale — **garantiyi bozar**
+  - Başka bir parçanın arızasından etkilendi — garanti kapsamında
+  - Önleyici değişim (arıza yok) — garanti kapsamında
+  - Diğer (açıklama zorunlu) — garanti kapsamında
 - Her neden sabit bir kodla saklanır: adı sonradan düzeltilse de eski
   kayıtlar ve raporlar bozulmaz.
 
@@ -384,6 +404,8 @@ Sahibinin kararı: K-140, K-141.
 
 - Parça değişim kayıtlarından: hangi modelde hangi parça, hangi nedenle,
   kaç kez değişti.
+- Müşteri garanti dışı işte ücreti reddederse değişmeyen parça sayılmaz
+  (K-148).
 - Yalnızca Zenweld görür (yönetim paneli; K-135).
 
 ---
@@ -439,6 +461,14 @@ Bugün olanlar (1., 2.3 ve 3. aşama):
     devret** (yetkili serviste; not zorunlu); **İptal et** (not zorunlu).
   - Başka noktanın talebi (merkez serviste Tümü'nden): yalnızca görür;
     müşteri bilgisi görünmez.
+- **Maliyet listesi** (talebin sayfasında; K-140, K-147): değiştirilen
+  parçalar (parça, değişim nedeni ve garantiye etkisi, açıklama, adet,
+  birim fiyat, tutar) ve toplam (KDV dahil). Talebi üstlenen servis,
+  iş bitene kadar **Şemadan parça ekle** ile makinenin patlak şemasını
+  açar: numaranın üzerine gelince önizleme, tıklayınca seçim; ya da
+  modelin parça listesinden seçer; adet, değişim nedeni (zorunlu) ve
+  açıklama yazıp **Maliyet listesine ekle**. Satır **Sil** ile kalkar.
+  Başka noktanın ya da bitmiş talebin listesi yalnızca görünür.
 - **Elden gelen makine** (`/teknik-servis/talepler/yeni`): seri numarası
   (satış kaydındaysa model kendiliğinden), makine türü ve model, neden,
   şikayet, müşterinin bilgileri. **Kaydı aç** talebi servisin üstlendiği
@@ -489,10 +519,10 @@ Sonraki aşamalarda eklenecekler:
   ([ADMIN-KULLANIM.md › 17](ADMIN-KULLANIM.md#17-garantiler)).
 - Fatura Kontrol (var; 2.3): liste, fatura, müşterinin yazdıkları, SAP
   satış kaydı, uyarılar, karar.
-- Yedek Parçalar: kod, ad, fiyat, kullanıldığı modeller; parçadan
-  modellerine ve modelden parçalarına bakma.
-- Şemalar: modele birden çok patlatılmış şema; şemadaki parçaların
-  numarası, adı ve yeri.
+- Yedek Parça ve Şemalar (var; salt okunur, sembolik örnekle; K-147):
+  parçalar (kod, ad, KDV dahil fiyat, kullanıldığı modeller) ve modele
+  göre parçalar ile patlak şemalar. Excel'le yükleme sonra.
+- Servis Kayıtları'nda talebin maliyet listesi salt okunur (var).
 - Fiyat Listeleri (işçilik, kurulum, yol ücreti).
 - Parça Siparişleri.
 - Analiz (parça değişim raporu dahil: model, parça, neden, kaç kez).
@@ -688,38 +718,54 @@ değişir):
 
 ### 4. Fiyat listeleri ve patlatılmış şemalar
 
-- [ ] Yedek parça listesi: kod, ad, fiyat ve kullanıldığı modeller (bir
-      parça birden çok modelde); dosyayla yükleme.
-- [ ] Panelde parçadan kullanıldığı modellere, modelden parçalarına
-      bakma.
-- [ ] Patlatılmış şema: modele birden çok şema (parçalanmış ürün
-      fotoğrafı) yükleme; şemadaki her parçanın numarası, adı ve şema
-      üzerindeki yeri; parçayı yedek parça listesine bağlama.
+- [x] Yedek parça listesi: kod, ad, fiyat (KDV dahil) ve kullanıldığı
+      modeller (bir parça birden çok modelde); tablolar hazır. Bugün
+      sembolik tek parça: "Dijital panel" (K-147).
+- [ ] Yedek parça listesini **Excel dosyasıyla panelden yükleme**: dosya
+      yüklenince değerler hemen veritabanına yazılır; parça koduyla
+      eşleşir (yeni eklenir, var olan güncellenir). Dosyanın kolonları
+      sahibinin Excel'i gelince kesinleşir.
+- [x] Panelde parçadan kullanıldığı modellere, modelden parçalarına
+      bakma (Panel › Yedek Parça ve Şemalar; salt okunur).
+- [x] Patlatılmış şema: modele birden çok şema; şemadaki her parçanın
+      numarası ve yeri, yedek parça listesine bağlı. Bugün her makineye
+      aynı sembolik şema (K-147).
+- [ ] Patlak şemaları yükleme (görsel dosya deposuna; numaraların yeri
+      Excel'de yoksa panelde görselin üstüne tıklayarak işaretlenir).
 - [ ] İşçilik fiyat listesi: şimdilik **işlem başına** (K-146); her
       işlemin müşteri fiyatı ve servis hakedişi. İleride makine modeline
       ve işleme göre değişebilir: sahibine sorulacak, ona göre yeniden
       yapılacak.
 - [ ] Kurulum fiyat listesi (makine modeline göre).
-- [ ] Yol ücreti: **km başına** bir ücret (K-146). Müşteri makineyi
-      servise getirdiyse çıkmaz; hangi işlerde çıkacağı ve km'nin nasıl
-      ölçüleceği [9](#9-açık-konular)'da.
+- [ ] Yol ücreti: **km başına** tek bir ücret, bütün servislerde aynı
+      (K-146). Km gidiş-dönüş; sistem karayolu mesafesini hesaplar.
+      Müşteri makineyi servise getirdiyse çıkmaz; garantili işte Zenweld
+      öder. Harita servisi [9](#9-açık-konular)'da.
 
 ### 5. İş kaydı ve ücret onayı
 
 - [ ] İş kaydı sayfası: teknisyen, tespit, yapılan işlemler.
 - [ ] Süre: adımların süresi kendiliğinden; işçilik süresini teknisyen
       girer.
-- [ ] Parça seçimi: şemada fare üzerine gelince (telefonda ve tablette
-      dokununca) önizleme: numara, ad, kod, fiyat; tıklayınca (dokunmatikte
-      **Ekle**) maliyet listesine ekleme; ya da kodla.
-- [ ] Parça değişim kaydı: parça, model, seri numarası, değişim nedeni
-      (sabit listeden, zorunlu) ve açıklama.
-- [ ] Değişim nedenlerinin sabit listesi (panelden değiştirilmez;
-      K-141).
-- [ ] Nedene göre garanti: garantiyi bozan nedenler ve garanti kapsamına
-      girmeyen nedenler (listeleri sahibi verecek; [9](#9-açık-konular)).
-- [ ] Maliyet listesi: parça, işçilik, kurulum, yol; müşteriye yansıyan
-      ve servis hakedişi.
+- [x] Parça seçimi: şemada fare üzerine gelince (klavyede odaklanınca)
+      önizleme: numara, ad, kod, fiyat; tıklayınca (telefonda dokununca)
+      seçim, ardından adet, neden ve **Maliyet listesine ekle**; ya da
+      modelin parça listesinden seçme.
+- [x] Parça değişim kaydı: parça, adet, eklendiği andaki fiyat, değişim
+      nedeni (sabit listeden, zorunlu; "Diğer"de açıklama zorunlu),
+      açıklama, kim ve ne zaman. Model ve seri numarası talepten gelir.
+      Satır silinebilir (iş bitene kadar).
+- [x] Değişim nedenlerinin sabit listesi (panelden değiştirilmez;
+      K-141; sahibi onayladı, K-148).
+- [ ] Nedene göre garanti: her nedenin yanında "Garanti kapsamında /
+      kapsamı dışında / garantiyi bozar" yazıyor, ama **şimdilik örnek**
+      (K-148); sahibinin listesi gelince değişecek ve ücrete yansıtılacak.
+- [ ] Maliyet listesi: bugün yalnızca parçalar ve toplam (KDV dahil).
+      Kalan: işçilik, kurulum, yol; müşteriye yansıyan tutar ve servis
+      hakedişi (garantili işte parça bedeli, işçilik ve yol hakedişe;
+      K-135, K-146, K-149).
+- [ ] Müşterinin maliyet listesini görmesi (garanti dışı işte; ücret
+      onayıyla birlikte).
 - [ ] Ücret onayı: müşteri sitede; servis müşteri adına.
 - [ ] Müşteriye bilgi e-postaları (ücret onayı, tamamlandı).
 
@@ -727,6 +773,9 @@ değişir):
 
 - [ ] Servisin Zenweld'den parça istemesi.
 - [ ] Panel › Parça Siparişleri.
+- Servisin kendi parça stoğu tutulmaz (sistemde servis deposu yok);
+  garantili işte kullanılan parça yerine konmaz, bedeli hakedişe eklenir
+  (K-149).
 
 ### 7. Analiz
 
@@ -758,21 +807,29 @@ değişir):
   - [x] Hangi işlerde çıkar: servis müşterinin adresine gittiğinde;
     yerinde yapıldığını servis iş kaydında belirler, formda sorulmaz
     (sahibinin kararı, K-146).
-  - Km nasıl belirlenir: servis noktasından müşterinin adresine gidiş mi,
-    gidiş-dönüş mü? Km'yi servis mi yazar, sistem mi hesaplar?
-  - Km ücreti bütün servislerde aynı mı?
-  - Garantili işte yol ücretini kim öder (müşteri mi, Zenweld mi;
-    servisin hakedişine girer mi)?
+  - [x] Km gidiş-dönüş; sistem hesaplar (karayolu, kurallara uyan en kısa
+    rota); km ücreti bütün servislerde aynı; garantili işte Zenweld öder
+    (sahibinin kararı, K-146).
+  - [ ] Hangi harita/rota servisi bağlanacak (Google Maps: Türkiye'de en
+    doğru, istek başına ücretli; OpenRouteService: ücretsiz kotalı)?
+    Anahtarı yalnızca sunucuda durur. (5. aşamadan önce)
+  - [ ] Müşterinin adresi haritada bulunamazsa (eksik adres) servis
+    mesafeyi elle düzeltebilsin mi?
 - [x] Yedek parça listesi, fiyatları, parçaların hangi modellerde
       kullanıldığı ve patlak şemalar sahibinden **Excel dosyasıyla**
       gelecek; sisteme o dosyadan kaydedilir. O zamana kadar sembolik
       örnek kullanılabilir.
-- [ ] Değişim nedenlerinin ilk listesi
-      ([6](#6-yedek-parça-şema-ve-parça-değişimi)): eklenecek,
-      çıkarılacak ya da adı değişecek neden var mı? (5. aşamadan önce)
-- [ ] Sahibi verecek (5. aşamadan önce): değişim nedenlerinden hangileri
-      **garantiyi bozar** ve hangileri **garanti kapsamına girmez**.
-      Garanti Koşulları metni de buna göre gözden geçirilir.
+- [x] Değişim nedenlerinin ilk listesi kullanılıyor (sahibi onayladı,
+      K-148).
+- [ ] Sahibi verecek: değişim nedenlerinden hangileri **garantiyi bozar**
+      ve hangileri **garanti kapsamına girmez**. Şimdilik örnek
+      sınıflandırma var ([6](#6-yedek-parça-şema-ve-parça-değişimi);
+      K-148). Garanti Koşulları metni de buna göre gözden geçirilir.
+- [x] Müşteri ücreti reddederse değişmeyen parça raporda sayılmaz
+      (sahibinin kararı, K-148).
+- [ ] Gerçek yedek parça listesi, fiyatlar, parçaların modelleri ve patlak
+      şemalar: sahibi Excel dosyasıyla verecek; kolonları dosyaya göre
+      kesinleşir.
 - [ ] Garanti Koşulları metni (`/garanti/kosullar`; panelden
       düzenlenir) "garanti fatura tarihinden itibaren başlar" diyor; 2.2'deki
       kural farklı: fatura tarihinden sonraki 30 gün içindeki kayıtta garanti
@@ -781,6 +838,12 @@ değişir):
 - [ ] Raporda "kaç kez": aynı işte aynı parçadan birden çok adet değişirse
       (ör. 2 kondansatör) adet mi sayılsın, iş mi? (7. aşamadan önce)
 - [ ] Parça siparişinde ödeme ve teslimat nasıl olacak? (6. aşamadan önce)
+      Servisin parça stoğu tutulmaz; garantili işteki parça yerine
+      konmaz, bedeli hakedişe eklenir (K-149).
+- [ ] Online siparişte (siteden alınan makine) garanti kaydının 30 gün
+      kuralı **sipariş gününden mi, teslim gününden mi** sayılacak?
+      Karar verilecek; bugün Zenweld'in doğrudan satışında satış tarihi
+      (SAP kaydı) kullanılıyor (K-133).
 - [x] Merkez servis yakınlık sıralamasına bir servis noktası olarak
       girer (sahibinin kararı, K-134).
 - [x] Merkez servisin adresi, ilçesi ve konumu: İstanbul, İkitelli OSB
@@ -860,6 +923,11 @@ değişir):
 - **Yeni fatura yükleme:** Garanti sorgulamadan, seri numarası ve kayıttaki
   e-postayla yapılır (K-142). Canlıdan önce bu uç da istek sınırına
   alınmalı ([SUNUCU.md](SUNUCU.md) › 9).
+- **Yedek parça ve şema sembolik:** Bugün tek parça ("Dijital panel") ve
+  her makineye aynı sembolik şema var; fiyatlar ve garantiye etki örnek.
+  Bunlar canlıya yüklenmez (`db:yukle`); gerçek liste Excel'le panelden
+  gelecek (K-147). Maliyet listesi bugün yalnızca parçalardan oluşur;
+  müşteri henüz görmez.
 - **Alt satıcı zinciri:** Bayiden alt satıcıya geçiş SAP'ta yoktur; son
   halka müşterinin faturasından (satıcı VKN) anlaşılır.
 - **Durum sorgusu sınırı:** Yanlış deneme sayacı sunucunun belleğinde

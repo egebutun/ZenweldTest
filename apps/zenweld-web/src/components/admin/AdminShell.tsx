@@ -45,6 +45,7 @@ import {
   Users,
   Wrench,
   FileCheck,
+  Cog,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
@@ -132,6 +133,7 @@ const NAV_GROUPS: NavGroup[] = [
       // modu) panelde gosterilmez; demo modunda salt okunur liste (K-132).
       ...(DATABASE_MODE ? [] : [{ href: "/yonetim/seri-numaralari", label: "Seri Numaraları", Icon: ScanBarcode }]),
       { href: "/yonetim/fatura-kontrol", label: "Fatura Kontrol", Icon: FileCheck },
+      { href: "/yonetim/yedek-parcalar", label: "Yedek Parça ve Şemalar", Icon: Cog },
       { href: "/yonetim/servis-hesaplari", label: "Servis Hesapları", Icon: KeyRound },
     ],
   },

@@ -30,3 +30,4 @@ export * from "./mailbox";
 export * from "./admin-content";
 export * from "./admin-pages";
 export type { PanelFailure, PanelResult, Saved } from "./panel";
+export * from "./spare-parts";

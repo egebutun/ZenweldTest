@@ -1,9 +1,10 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, date, index, integer, jsonb, pgTable, smallint, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, integer, jsonb, numeric, pgTable, smallint, text, uniqueIndex } from "drizzle-orm/pg-core";
 import type { ReviewMedia } from "@zenweld/data";
 import { oneOf, subsetOf, timestamps, tstz } from "./columns";
 import { categories, products } from "./catalog";
 import { dealers } from "./network";
+import { spareParts } from "./service";
 import { users } from "./users";
 
 /**
@@ -84,6 +85,40 @@ export const serviceRequestEvents = pgTable(
     index("service_request_events_request").on(t.requestId, t.at, t.id),
     check("service_request_events_action", oneOf(t.action, ["created", "assigned", "accepted", "rejected", "status", "transferred", "cancelled"])),
     check("service_request_events_status", oneOf(t.status, ["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"])),
+  ],
+);
+
+/**
+ * Servis talebinin maliyet listesi ve parca degisim kaydi (K-140, K-147):
+ * servisin degistirdigi parca, adet, eklendigi anki birim fiyat (TL, KDV
+ * dahil), degisim nedeni (sabit liste, K-141) ve aciklama. Kod ve ad
+ * kopyadir; parca listeden silinse de satir okunur.
+ */
+export const serviceRequestParts = pgTable(
+  "service_request_parts",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => serviceRequests.id, { onDelete: "cascade" }),
+    partId: text("part_id").references(() => spareParts.id, { onDelete: "set null" }),
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    unitPrice: numeric("unit_price", { precision: 12, scale: 2, mode: "number" }).notNull(),
+    quantity: integer("quantity").notNull(),
+    reason: text("reason").notNull(),
+    note: text("note"),
+    at: tstz("at").notNull(),
+    /** "<servis noktasi> · <yetkili kisi>" */
+    actor: text("actor").notNull(),
+  },
+  (t) => [
+    index("service_request_parts_request").on(t.requestId, t.at),
+    check("service_request_parts_quantity", sql`${t.quantity} BETWEEN 1 AND 99`),
+    check(
+      "service_request_parts_reason",
+      oneOf(t.reason, ["uretim-hatasi", "asinma", "asiri-yuk", "sebeke", "hatali-kullanim", "darbe", "nem", "toz", "yetkisiz-mudahale", "baska-parca", "onleyici", "diger"]),
+    ),
   ],
 );
 

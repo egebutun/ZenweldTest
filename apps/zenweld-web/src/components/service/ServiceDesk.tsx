@@ -19,16 +19,18 @@ import {
   serviceActor,
   serviceView,
   visibleToService,
+  type PartInput,
   type ServiceAction,
   type ServicePoint,
   type ServiceReason,
   type ServiceRequest,
   type ServiceSessionAccount,
 } from "@zenweld/data";
-import { createServiceRequest, runServiceAction, servicePointsOf, useDatabase } from "@zenweld/store";
+import { addServicePartLine, createServiceRequest, removeServicePartLine, runServiceAction, servicePointsOf, useDatabase } from "@zenweld/store";
 import { formatDateTime, localDateKey } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { openStoredFile } from "@/lib/stored-file";
+import { CostList } from "./CostList";
 import { ServiceHistory, ServiceStatusBadge, WarrantyState } from "./RequestParts";
 import { ServiceButton, ServiceField, ServiceNotice, ServicePanel } from "./ui";
 
@@ -105,7 +107,36 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
     return answer;
   };
 
-  return { account, point, points, requests, warranties: db.warranties, act, walkIn, busy: sending || refreshing };
+  // Maliyet listesi (K-140): parca ekleme ve satir silme.
+  const partCall = async (action: "parca" | "parca-sil", body: Record<string, unknown>, local: () => ServiceRequest | string): Promise<Answer> => {
+    if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
+    if (!SERVER_DATA) {
+      const result = local();
+      return typeof result === "string" ? { ok: false, error: result } : { ok: true };
+    }
+    setSending(true);
+    const answer = await post(action, body);
+    setSending(false);
+    if (answer.ok) startRefresh(() => router.refresh());
+    return answer;
+  };
+  const addPart = (id: string, input: PartInput) => partCall("parca", { id, ...input }, () => addServicePartLine(id, input, { point: point!, actor }));
+  const removePart = (id: string, lineId: string) => partCall("parca-sil", { id, lineId }, () => removeServicePartLine(id, lineId, { point: point!, actor }));
+
+  return {
+    account,
+    point,
+    points,
+    requests,
+    warranties: db.warranties,
+    spareParts: db.spareParts,
+    schematics: db.schematics,
+    act,
+    walkIn,
+    addPart,
+    removePart,
+    busy: sending || refreshing,
+  };
 }
 
 /* ------------------------------ Liste ------------------------------ */
@@ -305,6 +336,16 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
         </ServicePanel>
       )}
       {!mine && done && <ServiceNotice tone="success">{done}</ServiceNotice>}
+
+      <ServicePanel title="Maliyet listesi">
+        <CostList
+          request={r}
+          spareParts={desk.spareParts}
+          schematics={desk.schematics}
+          busy={desk.busy}
+          {...(mine && isWorking(r) ? { onAdd: (input: PartInput) => desk.addPart(r.id, input), onRemove: (lineId: string) => desk.removePart(r.id, lineId) } : {})}
+        />
+      </ServicePanel>
 
       <ServicePanel title="Değişiklik kaydı">
         <ServiceHistory events={r.events} points={desk.points} />

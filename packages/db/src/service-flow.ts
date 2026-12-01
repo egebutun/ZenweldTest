@@ -19,13 +19,15 @@ import {
   type ServicePoint,
   type ServiceRequest,
   type ServiceRequestEvent,
+  type Schematic,
   type ServiceSessionAccount,
+  type SparePart,
   type WarrantyRecord,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, fail, isFailure, saved, text, type PanelResult } from "./panel";
-import { readDealers, readServiceRequests, readWarranties, serviceAccountRecord } from "./read";
+import { readDealers, readSchematics, readServiceRequests, readSpareParts, readWarranties, serviceAccountRecord } from "./read";
 import * as s from "./schema";
 
 /**
@@ -212,6 +214,9 @@ export interface ServicePanelData {
   /** Taleplerin makinelerinin garanti kayitlari (garanti durumu; yetkili servis faturayi acar, K-133) */
   warranties: WarrantyRecord[];
   points: ServicePoint[];
+  /** Taleplerdeki modellerin yedek parcalari ve patlak semalari (maliyet listesi; K-140) */
+  spareParts: SparePart[];
+  schematics: Schematic[];
 }
 
 /**
@@ -228,7 +233,14 @@ export async function readServicePanel(db: AuditDb, account: Pick<ServiceSession
     // Garanti sahibinin kisisel bilgileri servise gitmez (yalnizca durum ve fatura).
     warranties: (await readRequestWarranties(db, requests)).map(serviceWarrantyView),
     points: await readServicePoints(db),
+    ...(await requestParts(db, requests)),
   };
+}
+
+/** Taleplerdeki modellerin yedek parcalari ve semalari. */
+async function requestParts(db: AuditDb, requests: readonly Pick<Request, "productId">[]): Promise<Pick<ServicePanelData, "spareParts" | "schematics">> {
+  const productIds = [...new Set(requests.map((r) => r.productId).filter(Boolean))];
+  return { spareParts: await readSpareParts(db, productIds), schematics: await readSchematics(db, productIds) };
 }
 
 /** Taleplerin makinelerinin garanti kayitlari (seri numarasina gore; garanti durumu). */

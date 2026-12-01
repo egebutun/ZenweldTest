@@ -1159,6 +1159,8 @@ export interface ServiceRequest {
   origin?: ServiceRequestOrigin;
   /** Degisikliklerin kaydi, eskiden yeniye */
   events?: ServiceRequestEvent[];
+  /** Maliyet listesi: servisin degistirdigi parcalar (K-140; satirlar eklenir ve silinir) */
+  parts?: ServicePartLine[];
   adminNote?: string;
   createdAt: string;
   updatedAt: string;
@@ -1627,6 +1629,9 @@ export interface ZenweldDatabase {
   serviceTechnicians: ServiceTechnician[];
   /** Satilmis makinelerin seri numaralari (SAP satis kayitlari; KARARLAR K-132) */
   machineSerials: MachineSerial[];
+  /** Yedek parca listesi ve patlak semalar (KARARLAR K-140, K-147) */
+  spareParts: SparePart[];
+  schematics: Schematic[];
   returnRequests: ReturnRequest[];
   /**
    * Son verilen kayit numaralari (on ek -> sayi; "TKL-2026-" -> 49).
@@ -1652,4 +1657,73 @@ export interface ZenweldDatabase {
   dealerApplications?: DealerApplication[];
   supportMessages?: SupportMessage[];
   settings: SiteSettings;
+}
+
+/* ------------------------------------------------------------------ */
+/* Yedek parca, patlak sema ve maliyet listesi (KARARLAR K-140, K-147)  */
+/* ------------------------------------------------------------------ */
+
+export interface SparePart {
+  id: string;
+  /** Parca kodu (benzersiz; Excel yuklemesinde parca bu kodla bulunur) */
+  code: string;
+  name: string;
+  /** Fiyat, TL, KDV dahil */
+  price: number;
+  /** Kullanildigi modeller (sitedeki urunler); bir parca birden cok modelde */
+  productIds: string[];
+}
+
+/** Semadaki parca: numarasi, yedek parca listesindeki parcasi ve sema uzerindeki yeri. */
+export interface SchematicPart {
+  number: number;
+  partId: string;
+  /** Numaranin yeri: gorselin genisliginin ve yuksekliginin yuzdesi (0-100) */
+  x: number;
+  y: number;
+}
+
+/** Modelin patlak semasi (parcalanmis urun cizimi ya da fotografi); bir modelin birden cok semasi olabilir. */
+export interface Schematic {
+  id: string;
+  productId: string;
+  title: string;
+  imageUrl: string;
+  parts: SchematicPart[];
+}
+
+/** Parca degisim nedeni (sabit liste; K-141). */
+export type PartChangeReason =
+  | "uretim-hatasi"
+  | "asinma"
+  | "asiri-yuk"
+  | "sebeke"
+  | "hatali-kullanim"
+  | "darbe"
+  | "nem"
+  | "toz"
+  | "yetkisiz-mudahale"
+  | "baska-parca"
+  | "onleyici"
+  | "diger";
+
+/**
+ * Maliyet listesindeki parca satiri ve parca degisim kaydi (K-140): parca,
+ * adet, birim fiyat (eklendigi anki fiyat), neden ve aciklama; kim, ne
+ * zaman ekledi. Model ve seri numarasi talepten gelir.
+ */
+export interface ServicePartLine {
+  id: string;
+  /** Yedek parca listesindeki parca (silinirse bos kalir; kod ve ad kopyadir) */
+  partId?: string;
+  code: string;
+  name: string;
+  /** TL, KDV dahil */
+  unitPrice: number;
+  quantity: number;
+  reason: PartChangeReason;
+  note?: string;
+  at: string;
+  /** "<servis noktasi> · <yetkili kisi>" */
+  actor: string;
 }

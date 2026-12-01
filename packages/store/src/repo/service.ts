@@ -6,14 +6,19 @@ import {
   applyAdminServiceAction,
   applyServiceAction,
   autoAssign,
+  isPartChangeReason,
   matchesStatusQuery,
   memberServiceRequest,
+  partLine,
+  partLineError,
+  removeLineError,
   pointFields,
   serviceActionError,
   servicePoints,
   turkeyYear,
   type AdminServiceAction,
   type MemberServiceRequest,
+  type PartInput,
   type ServiceAction,
   type ServiceActor,
   type ServicePoint,
@@ -88,6 +93,29 @@ export function runServiceAction(id: string, action: ServiceAction, by: ServiceA
   const problem = serviceActionError(current, action, by);
   if (problem) return problem;
   const next = applyServiceAction(current, action, by, servicePointsOf(db), new Date());
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/** Maliyet listesine parca (K-140): servis yalnizca kendi ustlendigi talebe ekler. */
+export function addServicePartLine(id: string, input: PartInput, by: ServiceActor, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const part = db.spareParts.find((p) => p.id === input.partId);
+  const problem = partLineError(current, part, input, by.point);
+  if (problem || !part || !isPartChangeReason(input.reason)) return problem ?? "Değişim nedenini seçin.";
+  const line = partLine(part, { ...input, reason: input.reason }, by.actor, new Date(), uid("srp"));
+  const next = { ...current, parts: [...(current.parts ?? []), line], updatedAt: nowIso() };
+  return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
+}
+
+/** Maliyet listesinden satir silme. */
+export function removeServicePartLine(id: string, lineId: string, by: ServiceActor, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
+  const current = db.serviceRequests.find((r) => r.id === id);
+  if (!current) return "Talep bulunamadı.";
+  const problem = removeLineError(current, lineId, by.point);
+  if (problem) return problem;
+  const parts = (current.parts ?? []).filter((l) => l.id !== lineId);
+  const next = { ...current, parts: parts.length ? parts : undefined, updatedAt: nowIso() };
   return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
 }
 

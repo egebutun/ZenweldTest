@@ -1374,6 +1374,20 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       **Tamamlandı**, **İptal et** (nedenli) ve **Merkez servise devret**
       (nedenli) çalışır. Devredilen talep merkez servisin Yeni sekmesine
       düşer; merkezde "Merkez servise devret" yoktur.
+- [ ] Teknik servis panelinde üstlenilmiş talebin **Maliyet listesi**'nde
+      **Şemadan parça ekle** açılır; "1"in üzerine gelince "1 · Dijital
+      panel · YP-0001 · 1.000 ₺ (KDV dahil)" önizlemesi çıkar; tıklayınca
+      seçilir. Neden seçmeden "Değişim nedenini seçin.", "Diğer"de
+      açıklamasız "“Diğer” nedeni için açıklama yazın." çıkar. 2 adet
+      eklenince toplam 2.000 ₺; satır **Sil** ile kalkar. Bitmiş ya da
+      başka servisin talebinde ekleme düğmesi yoktur (K-140, K-147).
+- [ ] Satırda değişim nedeninin altında garantiye etkisi yazar (ör.
+      "Normal aşınma" → "Garanti kapsamı dışında"; örnek sınıflandırma,
+      K-148).
+- [ ] Panel › Teknik Servis › **Yedek Parça ve Şemalar**: "1 parça · <N>
+      patlak şema"; Dijital panel 1.000 ₺, "<N> model"; model seçilince
+      şema ve önizleme. Servis Kayıtları'nda talebin maliyet listesi salt
+      okunurdur (Sil yok).
 - [ ] Teknik servis panelinde **Elden gelen makine için kayıt aç** ile
       açılan kayıt "Servis üstlendi" başlar; panelde "Serviste açıldı"
       yazar.

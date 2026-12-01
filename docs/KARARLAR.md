@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-146; yeni karar K-147'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-149; yeni karar K-150'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -33,7 +33,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-146
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-149
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
@@ -953,7 +953,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   göre); yol ücreti. **Ek → K-146:** işçilik şimdilik işlem başına; yol
   ücreti km başına.
 - Garantili tamirde yetkili servise **işçilik ödenir**: maliyet listesinde
-  müşteriye yansıyan tutar ve servis hakedişi ayrı tutulur.
+  müşteriye yansıyan tutar ve servis hakedişi ayrı tutulur. **Ek →
+  K-149:** garantili işte kullanılan parçanın bedeli de hakedişe eklenir.
 - Zenweld operasyonu model, parça, yetkili servis ve teknisyen bazında
   inceler. **Analizi yalnızca Zenweld görür:** yönetim panelinde, Teknik
   Servis grubunun altında; servis panelinde analiz yoktur.
@@ -994,7 +995,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   neden eklenmez, çıkarılmaz, değiştirilmez; liste yalnızca sahibinin
   kararıyla kodda değişir.
 - İlk liste [TEKNIK-SERVIS.md › 6](TEKNIK-SERVIS.md#6-yedek-parça-şema-ve-parça-değişimi)'dadır
-  (sahibinin isteğiyle önerildi).
+  (sahibinin isteğiyle önerildi; sahibi onayladı, K-148).
 - **Neden:** Sahibinin kararı: değişim sebepleri hep aynı olabilir; sabit
   liste kayıtları ve raporları karşılaştırılabilir tutar.
 
@@ -1055,9 +1056,50 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kendisi getirirse ya da kargoyla gönderirse çıkmaz.
 - Yerinde yapılıp yapılmadığını **servis belirler** (iş kaydında); servis
   talebi formunda müşteriye sorulmaz.
-- Km'nin nasıl ölçüleceği, km ücretinin servislere göre değişip
-  değişmeyeceği ve garantili işte kimin ödeyeceği henüz kararlaştırılmadı
-  ([TEKNIK-SERVIS.md › 9](TEKNIK-SERVIS.md#9-açık-konular)).
+- **Km gidiş-dönüş sayılır.** Km'yi sistem hesaplar: müşterinin adresiyle
+  servis noktası (yetkili ya da merkez servis) arasındaki karayolu
+  mesafesi, navigasyondaki gibi trafik kurallarına uyan en kısa rota
+  (kuş uçuşu değil). Bunun için bir harita/rota servisi bağlanır
+  ([SUNUCU.md](SUNUCU.md) › 15).
+- **Km ücreti bütün servislerde aynıdır.**
+- **Garantili işte yol ücretini Zenweld öder** (müşteriye yansımaz;
+  servisin hakedişine girer).
+- **Neden:** Sahibinin kararı.
+
+### K-147 · Sembolik yedek parça ve patlak şema; gerçek liste Excel'le panelden
+- Sistemi denemek için şimdilik **her makinede aynı tek parça** vardır:
+  "Dijital panel", kod YP-0001, **1.000 ₺ (KDV dahil)**. Her makineye aynı
+  sembolik patlak şema çizilir: panelden çıkan ok ve "1" numarası.
+- Servis, üstlendiği talebin **maliyet listesine** parçayı şemadan seçerek
+  ekler: fare "1"in üstüne gelince önizleme (numara, ad, kod, fiyat),
+  tıklayınca seçim. **Değişim nedeni zorunludur** (K-141).
+- Fiyatlar **KDV dahil** tutulur.
+- **Gerçek liste:** Sahibi yedek parça listesini, fiyatlarını,
+  parçaların kullanıldığı modelleri ve patlak şemaları Excel dosyasıyla
+  verecek. Dosya panelden yüklenince değerler **hemen veritabanına**
+  yazılır ve sistem onları kullanır; parça koduyla eşleşir (yeni parça
+  eklenir, var olan güncellenir). Bilgisayardaki dosyada sonradan yapılan
+  değişiklik kendiliğinden gelmez, dosya yeniden yüklenir.
+- Sembolik parça ve şema canlıya yüklenmez (`db:yukle`); gerçek liste
+  panelden gelir.
+- **Neden:** Sahibinin kararı: kurulan sistem gerçek liste gelmeden
+  denenip çalışır görülsün.
+
+### K-148 · Değişim nedenleri onaylandı; garantiye etkisi örnek; ücreti reddedilen parça raporda yok
+- Önerilen 12 değişim nedeni kullanılır (K-141).
+- Nedenlerin garantiye etkisi (garanti kapsamında / garanti kapsamı
+  dışında / garantiyi bozar) **şimdilik örnektir**; garantiyi bozan ve
+  garanti kapsamına girmeyen nedenlerin listesini sahibi verecek.
+- Müşteri garanti dışı işte ücreti reddederse **değişmeyen parça
+  raporda sayılmaz**.
+- **Neden:** Sahibinin kararı.
+
+### K-149 · Servisin parça stoğu tutulmaz; garantili işteki parçanın bedeli hakedişe
+- Yetkili servisin ve merkez servisin **kendi parça stoğu tutulmaz**;
+  sistemde servis deposu yoktur.
+- Garantili işte servisin kullandığı parça Zenweld tarafından **yerine
+  konmaz** (servise yeni parça gönderilmez); parçanın **bedeli servisin
+  hakedişine eklenir**.
 - **Neden:** Sahibinin kararı.
 
 ---

@@ -1211,6 +1211,74 @@ Her okumada bütün kayıtların ürün ve bayi eşleşmesi yeniden hesaplanır
 Örnek seri numaraları `db:seed` ile yüklenir, `db:yukle` ile yüklenmez
 (K-91); canlıda kayıtlar SAP okumasından gelir.
 
+### Yedek parça ve patlak şema: `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts` (yeni)
+
+Yedek parça listesi ve modellerin patlak şemaları (KARARLAR K-140, K-147;
+kurallar [IS-KURALLARI.md › 30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi)).
+Bugün sembolik örnek: tek parça ("Dijital panel") ve her makineye bir
+şema. Gerçek liste sahibinin Excel dosyasıyla panelden yüklenecek; dosya
+yüklenince satırlar bu tablolara yazılır, parça koduyla eşleşir.
+
+**`spare_parts`** — yedek parça
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | |
+| `code` | text | zorunlu; benzersiz (büyük harfe çevrilerek) | Parça kodu; Excel yüklemesinde parça bununla bulunur |
+| `name` | text | zorunlu | |
+| `price` | numeric(12,2) | zorunlu; ≥ 0 | TL, KDV dahil |
+| `created_at`, `updated_at` | timestamptz | zorunlu | |
+
+**`spare_part_models`** — parçanın kullanıldığı modeller (çoka çok)
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `part_id` | text | → `spare_parts` (parça silinince silinir); anahtarın parçası | |
+| `product_id` | text | → `products` (ürün silinince silinir); anahtarın parçası; dizinli | Model: sitedeki makine ürünü |
+
+**`schematics`** — modelin patlak şeması (bir modelin birden çok şeması olabilir)
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | |
+| `product_id` | text | zorunlu; → `products` (ürün silinince silinir); dizinli (`product_id`, `position`) | |
+| `title` | text | zorunlu | Ör. "Gövde", "Güç kartı" |
+| `image_url` | text | zorunlu | Görselin adresi (dosya deposu ya da sitenin sabit görseli; sembolik örnek `/images/sema/ornek-patlak-sema.svg`) |
+| `position` | integer | zorunlu; varsayılan 0 | Modelin şemaları arasındaki sıra |
+| `created_at`, `updated_at` | timestamptz | zorunlu | |
+
+**`schematic_parts`** — şemadaki numaralar
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `schematic_id` | text | → `schematics` (şema silinince silinir); anahtarın parçası | |
+| `number` | integer | ≥ 1; anahtarın parçası | Şemadaki numara |
+| `part_id` | text | zorunlu; → `spare_parts` (parça silinince numara da silinir) | |
+| `x`, `y` | numeric(5,2) | zorunlu; 0–100 | Numaranın yeri: görselin genişliğinin ve yüksekliğinin yüzdesi |
+
+Tarayıcıdaki veride (demo) `spareParts` (`productIds` listesiyle) ve
+`schematics` (`parts` listesiyle) olarak durur.
+
+### `service_request_parts` — servis talebinin maliyet listesi (yeni)
+
+Servisin değiştirdiği parçalar ve parça değişim kaydı (K-140, K-141).
+Satırlar eklenir ve silinir; değiştirilmez.
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `id` | text | anahtar | |
+| `request_id` | text | zorunlu; → `service_requests` (talep silinince silinir); dizinli (`request_id`, `at`) | |
+| `part_id` | text | → `spare_parts` (boşalır) | Parça listeden silinse de satır kod ve adla okunur |
+| `code`, `name` | text | zorunlu | Parçanın kopyası |
+| `unit_price` | numeric(12,2) | zorunlu | Eklendiği andaki fiyat, TL, KDV dahil |
+| `quantity` | integer | zorunlu; 1–99 | |
+| `reason` | text | zorunlu; `uretim-hatasi`, `asinma`, `asiri-yuk`, `sebeke`, `hatali-kullanim`, `darbe`, `nem`, `toz`, `yetkisiz-mudahale`, `baska-parca`, `onleyici`, `diger` | Değişim nedeni (sabit liste, K-141); adı ekranda |
+| `note` | text | | Açıklama ("Diğer"de zorunlu; en çok 300 karakter) |
+| `at` | timestamptz | zorunlu | |
+| `actor` | text | zorunlu | "<servis noktası> · <yetkili kişi>" |
+
+Tarayıcıdaki veride (demo) talebin `parts` alanında durur.
+
 ### `reviews` — ürün yorumları
 
 | Kolon | Tür | Kural | Açıklama |
@@ -1754,13 +1822,13 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Teklif | `quotes`, `quote_items` | 2 |
 | Sipariş, kargo ve iade | `orders`, `order_items`, `order_status_history`, `payment_transactions`, `shipments`, `return_requests`, `return_request_items` | 7 |
 | Kuponlar | `coupons`, `coupon_targets`, `coupon_customers`, `coupon_redemptions` | 4 |
-| Servis, garanti, yorum | `service_requests`, `service_request_events`, `warranties`, `reviews` | 4 |
-| Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens`, `machine_serials` | 5 |
+| Servis, garanti, yorum | `service_requests`, `service_request_events`, `service_request_parts`, `warranties`, `reviews` | 5 |
+| Teknik servis | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens`, `machine_serials`, `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts` | 9 |
 | İçerik | `blog_posts`, `news`, `events`, `faqs`, `videos`, `sales_reps`, `legal_pages`, `about_page`, `page_seo`, `document_pages`, `documents` | 11 |
 | Ayarlar, ödeme ve kargo | `settings`, `payment_pos`, `bank_accounts`, `carriers` | 4 |
 | Formlar | `dealer_applications`, `support_messages` | 2 |
 | Sistem | `email_settings`, `email_log`, `mailbox_state`, `record_counters`, `audit_log` | 5 |
-| **Toplam** | | **72** |
+| **Toplam** | | **77** |
 
 ---
 
@@ -1823,6 +1891,9 @@ yazar.
 | Servis talebi | Kategori, ürün, üye (isteğe bağlı) | `categorySlug`, `productId`, `userId` | Tabloda kategori kimliğiyle |
 | Servis talebi | Servis noktası: bayi ya da merkez (isteğe bağlı) | `serviceDealerId`, `serviceCenter` | İkisi birden olmaz; merkez servisin yeri ilk aktif merkez servis hesabından okunur |
 | Servis talebi | Seri numarası, garanti kaydı | `serialNumber` | Kimlikle değil seri numarasıyla (büyük harf) eşleşir |
+| Maliyet satırı | Servis talebi, yedek parça | `parts[]`, `partId` | Kod, ad ve fiyat kopya |
+| Yedek parça | Modeller (ürünler) | `productIds[]` | Çoka çok |
+| Patlak şema | Model (ürün); numaraları yedek parçaya | `productId`, `parts[].partId` | |
 | Değişiklik kaydı satırı | Servis talebi | `events[]` | Tabloda `service_request_events.request_id` |
 | Garanti kaydı | Kategori, ürün | `categorySlug`, `productId` | Tabloda kategori kimliğiyle. Üyeye e-postayla eşleşir (kimlikle değil) |
 | Teknik servis hesabı | Bayi (yetkili servis hesabında) | `dealerId` | Merkez servis hesabında yok. Üyelerle bağı yoktur |
@@ -1871,7 +1942,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 | Silinen | Engel | Birlikte silinen / değişen |
 |---|---|---|
-| Ürün | — | Bayi ve satıcı stok satırları, kod eşleştirmeleri, varyantlar, favoriler, yönlendirmeler, kuponların kapsamındaki ürün. Belgelerdeki ve videolardaki ürün bağı kalkar (belge ve video kalır). Sipariş, teklif, iade, garanti, servis ve yorum kayıtları kalır (bağ boşalır). Seri numaraları kalır, ürün bağı boşalır (panelde "Eşleşmeyen" olur) |
+| Ürün | — | Bayi ve satıcı stok satırları, kod eşleştirmeleri, varyantlar, favoriler, yönlendirmeler, kuponların kapsamındaki ürün. Belgelerdeki ve videolardaki ürün bağı kalkar (belge ve video kalır). Sipariş, teklif, iade, garanti, servis ve yorum kayıtları kalır (bağ boşalır). Seri numaraları kalır, ürün bağı boşalır (panelde "Eşleşmeyen" olur). Yedek parçanın bu modelle bağı ve modelin patlak şemaları silinir |
 | Ürünün bir varyantı (kombinasyonu) | — | O varyantın stok satırları ve kod eşleştirmeleri; eski ürün linki yönlendirmesi. Ürünün seçenek listesi (tanımları) değişirse bütün varyantlı stok satırları |
 | Kategori | İçinde ürün varsa silinmez | Kuponların kapsamındaki kategori; servis talebi ve garantideki kategori bağı boşalır |
 | Kupon | Siparişte kullanıldıysa silinmez (pasife alınır) | — |
@@ -1881,6 +1952,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Seçenek değeri | Bir üründe kullanılıyorsa silinmez | — |
 | Bayi | — (teknik servis hesabı varsa onayda söylenir) | Stok satırları, stok işlemleri, kod eşleştirmeleri; teknik servis hesapları (oturumlarıyla) ve teknisyenleri; servis taleplerindeki yetkili servis bağı (`service_dealer_id`), başvurudaki bayi bağı ve seri numaralarındaki bayi bağı boşalır (seri numarası kalır) |
 | Teknik servis hesabı | — | Oturumları ve şifre sıfırlama anahtarları |
+| Yedek parça | — | Modellerle bağı ve şemalardaki numaraları silinir; maliyet listesindeki satırlar kalır (kod, ad ve fiyat kopyadır) |
 | Seri numarası | Panelden silinmez (yalnızca SAP okuması yazar; K-132) | — |
 | Online satıcı | — | Stok satırları, stok işlemleri, kod eşleştirmeleri; bağlı bayinin `retailer_id`'si boşalır |
 | Üye (panelden ya da üyenin kendisi Hesabım'dan) | Son aktif yönetici silinemez; panelde yönetici satırı silinemez | Kayıtlı adresleri, oturumları ve favorileri. Siparişleri, teklifleri, servis talepleri, iade talepleri, yorumları, kupon kullanımları, bayilik başvuruları ve mesajları kalır (geçmiş kayıt; bağ boşalır); garanti kayıtları üyeye e-postayla bağlı olduğu için olduğu gibi kalır |
@@ -1922,7 +1994,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 106).
+- `packages/data/src/index.ts`'tedir (bugün 107).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
@@ -1946,6 +2018,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Zenweld depo stoğu (SAP kalemi) | 50 | 3'ü stoksuz ([4](#warehouse_stock-ve-sap_sync_runs--zenweld-depo-stoğu-sap-yeni)) |
 | Üye | 69 | 1 yönetici, 46 bireysel, 22 kurumsal |
 | Teknik servis hesabı / teknisyen | 3 / 7 | 1 merkez servis (İstanbul / Başakşehir, İkitelli O.S.B.; konumuyla, K-143), 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi); teknisyenler: merkez 3, diğerleri 2'şer. `db:seed` yükler, `db:yukle` yüklemez (K-131) |
+| Yedek parça / patlak şema | 1 / 40 | Sembolik (K-147): her makinede "Dijital panel" (YP-0001, 1.000 ₺ KDV dahil); her makineye aynı şema, "1" numarası bu parça. `db:seed` yükler, `db:yukle` yüklemez |
 | Seri numarası | 65 | SAP'tan okunmuş gibi: 54'ü örnek garanti kayıtlarının makineleri (çıkış, kayıttan 5–45 gün önce), 10'u henüz garanti kaydı yapılmamış makine, 1'i ürünü sitede olmayan kalem (eşleşmeyen). Alıcı: 53 bayi (biri Bayiler'de kayıtlı olmayan), 12 son kullanıcı (biri fiziki satış). `db:seed` yükler, `db:yukle` yüklemez (K-132) |
 | Sipariş / teklif | 133 / 48 | |
 | Servis talebi / garanti | 34 / 54 | Servis talebi durumları: 3 servise atandı, 2 servis üstlendi, 1 inceleniyor, 4 işlemde, 24 tamamlandı. Her talep en yakın servis noktasında (13'ü merkez servis); birinde merkez servis reddetmiş, talep sıradaki servise geçmiş. Her talebin değişiklik kaydı ve seri numarası var (23'ü örnek garanti kayıtlarının makineleri, 11'i `ZW-<yıl>-7000xx`). Demo bireysel üyenin servise atandı, servis üstlendi, inceleniyor, işlemde ve tamamlandı birer talebi var (Hesabım › Servis Taleplerim; K-134) |

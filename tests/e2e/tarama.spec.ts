@@ -50,6 +50,7 @@ const PANEL = [
   "/garantiler",
   "/servis-hesaplari",
   "/seri-numaralari",
+  "/yedek-parcalar",
   "/haberler",
   "/haberler/yeni",
   "/etkinlikler",

@@ -605,6 +605,32 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
   const serviceRequestEvents = data.serviceRequests.flatMap((r) =>
     (r.events ?? []).map((e) => ({ requestId: r.id, at: required(e.at), actor: e.actor, action: e.action, status: e.status, point: e.point, note: e.note })),
   );
+  // Maliyet listesi satirlari (K-140, K-147).
+  const sparePartIds = new Set(data.spareParts.map((p) => p.id));
+  const serviceRequestParts = data.serviceRequests.flatMap((r) =>
+    (r.parts ?? []).map((l) => ({
+      id: l.id,
+      requestId: r.id,
+      partId: l.partId && sparePartIds.has(l.partId) ? l.partId : null,
+      code: l.code,
+      name: l.name,
+      unitPrice: l.unitPrice,
+      quantity: l.quantity,
+      reason: l.reason,
+      note: l.note,
+      at: required(l.at),
+      actor: l.actor,
+    })),
+  );
+  // Yedek parcalar ve patlak semalar (sembolik ornek; K-147).
+  const spareParts = data.spareParts.map((p) => ({ id: p.id, code: p.code, name: p.name, price: p.price }));
+  const sparePartModels = data.spareParts.flatMap((p) => p.productIds.filter((id) => productIds.has(id)).map((productId) => ({ partId: p.id, productId })));
+  const schematics = data.schematics
+    .filter((sc) => productIds.has(sc.productId))
+    .map((sc, i) => ({ id: sc.id, productId: sc.productId, title: sc.title, imageUrl: sc.imageUrl, position: i }));
+  const schematicParts = data.schematics
+    .filter((sc) => productIds.has(sc.productId))
+    .flatMap((sc) => sc.parts.filter((p) => sparePartIds.has(p.partId)).map((p) => ({ schematicId: sc.id, number: p.number, partId: p.partId, x: p.x, y: p.y })));
   const warranties = data.warranties.map((w) => ({
     id: w.id,
     serialNumber: w.serialNumber,
@@ -801,6 +827,11 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     entry(s.couponRedemptions, couponRedemptions),
     entry(s.serviceRequests, serviceRequests),
     entry(s.serviceRequestEvents, serviceRequestEvents),
+    entry(s.spareParts, spareParts),
+    entry(s.sparePartModels, sparePartModels),
+    entry(s.schematics, schematics),
+    entry(s.schematicParts, schematicParts),
+    entry(s.serviceRequestParts, serviceRequestParts),
     entry(s.supportMessages, supportMessages),
     entry(s.warranties, warranties),
     entry(s.reviews, reviews),

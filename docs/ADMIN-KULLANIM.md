@@ -159,7 +159,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 | Ürünler | Ürünler · Kategoriler · Seçenek Tanımları · Stok Matrisi · Yorumlar |
 | Bayi ve Satış Ağı | Bayiler · Bayilik Başvuruları · Online Satıcılar · Satış Temsilcileri |
 | Müşteriler ve Servis | Üyeler · Garantiler · Mesajlar · E-posta |
-| Teknik Servis | Servis Kayıtları · Seri Numaraları (yalnızca demo modunda) · Fatura Kontrol · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
+| Teknik Servis | Servis Kayıtları · Seri Numaraları (yalnızca demo modunda) · Fatura Kontrol · Yedek Parça ve Şemalar · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
 | İçerik | Anasayfa Tanıtım · Videolar · Haberler · Etkinlikler · Blog · Hakkımızda · Sık Sorulan Sorular · Belgeler · Yasal Metinler · Sayfa SEO |
 | Ayarlar | Görünüm · İşlem Kaydı (yalnızca veritabanı modunda kayıt tutar) |
 
@@ -1966,6 +1966,11 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     "Yönetici · <ad>", "<servis noktası> · <yetkili kişi>"), ne yaptı
     (oluşturdu, atandı, üstlendi, reddetti, durum, devretti, iptal),
     nokta ve not.
+  - **Maliyet listesi** (salt okunur; K-140): servisin değiştirdiği
+    parçalar (parça ve kodu, ekleyen ve an, değişim nedeni ve garantiye
+    etkisi, açıklama, adet, birim fiyat, tutar) ve "Toplam (KDV dahil)".
+    Boşsa "Maliyet listesinde parça yok." Listeyi talebi üstlenen servis
+    oluşturur ([IS-KURALLARI.md › 30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi)).
   - **Servis noktası:** "Şu anda: <nokta> · <durum>". Liste yakından
     uzağa bütün noktalar (yetkili servisler ve Zenweld Merkez Servis):
     "<ad> — <ilçe> / <il> (aynı ilçe | aynı il | yaklaşık <N> km)";
@@ -2875,6 +2880,7 @@ sayfayı yenileyin."); her değişiklik işlem kaydına yazılır.
 | `/yonetim/satis-temsilcileri` | Satış Temsilcileri |
 | `/yonetim/uyeler` | Üyeler |
 | `/yonetim/servis-talepleri` | Servis Kayıtları |
+| `/yonetim/yedek-parcalar` | Yedek Parça ve Şemalar |
 | `/yonetim/garantiler` | Garantiler |
 | `/yonetim/seri-numaralari?ara=…&durum=…&sayfa=…` | Teknik Servis › Seri Numaraları (yalnızca demo modu; canlıda "Sayfa bulunamadı") |
 | `/yonetim/fatura-kontrol` | Teknik Servis › Fatura Kontrol |
@@ -2930,8 +2936,9 @@ Bugünkü panelde bilinen, karar bekleyen ya da sonraya bırakılmış durumlar:
 Teknik servis modülünün paneldeki bölümü (KARARLAR K-131). Modülün özeti,
 aşamaları ve kalan işler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md). Menüdeki
 Teknik Servis grubunda bugün **Servis Kayıtları**
-([16](#16-servis-kayıtları)), **Fatura Kontrol** ve **Servis Hesapları**
-vardır; demo modunda ayrıca salt okunur **Seri Numaraları** listesi durur.
+([16](#16-servis-kayıtları)), **Fatura Kontrol**, **Yedek Parça ve
+Şemalar** ve **Servis Hesapları** vardır; demo modunda ayrıca salt okunur
+**Seri Numaraları** listesi durur.
 Yedek parçalar ve patlatılmış şemalar, fiyat listeleri, parça siparişleri
 ve analiz (parça değişim raporu dahil) sonraki aşamalarda eklenir; değişim
 nedenleri sabit listedir, panelden düzenlenmez (K-140, K-141). Analizi yalnızca Zenweld görür ve bu grubun altında olacaktır
@@ -3003,6 +3010,31 @@ kullanır (`/teknik-servis/fatura-kontrol`). Kurallar:
 - Veritabanı modunda veri her açılışta ve her karardan sonra sunucudan
   okunur; karar işlem kaydına yazılır, ekran açıldıktan sonra kayıt
   değiştiyse kaydedilmez ("sayfayı yenileyin").
+
+### Yedek Parça ve Şemalar (`/yonetim/yedek-parcalar`)
+
+Yedek parça listesi ve modellerin patlak şemaları (KARARLAR K-140, K-147).
+**Bugün salt okunur** ve sembolik örnekle doludur; gerçek liste, fiyatlar
+ve şemalar sahibinin Excel dosyasıyla bu ekrandan yüklenecek. Kurallar:
+[IS-KURALLARI.md › 30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi).
+
+Açıklama: "<N> parça · <N> patlak şema".
+
+- Üstteki not: "Bugünkü parça ve şema sistemi denemek için sembolik
+  örnektir. Gerçek yedek parça listesi, fiyatlar ve patlak şemalar Excel
+  dosyasıyla bu ekrandan yüklenecek; yüklenince değerler hemen
+  veritabanına yazılır."
+- **Parçalar** tablosu: Kod, Ad, Fiyat (KDV dahil), Kullanıldığı modeller
+  ("<N> model"; tıklayınca modellerin adları açılır). Boşsa "Henüz yedek
+  parça yok."
+- **Modele göre:** model seçilince o modelin patlak şemaları ve
+  parçaları görünür. Şemada fare bir numaranın üzerine gelince önizleme
+  çıkar: numara, ad, kod, fiyat. Şeması yoksa "Bu modelin patlak şeması
+  yok.", parçası yoksa "Bu modelde kayıtlı parça yok."
+- Örnek veride 1 parça ("Dijital panel", YP-0001, 1.000 ₺) bütün
+  makinelerde ve her makineye bir sembolik şema ("1") vardır.
+- Veritabanı modunda parçalar, modelleri ve şemalar her açılışta
+  veritabanından okunur.
 
 ### Servis Hesapları (`/yonetim/servis-hesaplari`)
 

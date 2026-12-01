@@ -308,6 +308,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0027_fatura-kontrol.sql` | Teknik servis modülü, adım 2.3 (K-142): `warranties.check_status` `rejected` ve `invoice-requested` değerlerini de kabul eder; kararın notu, anı ve sahibi (`check_note`, `checked_at`, `checked_by`) |
 | `0028_servis-talep-akisi.sql` | Teknik servis modülü, 3. aşama (K-134, K-143): `service_requests`'e `serial_number`, `service_center`, `assigned_at`, `origin`; yeni durumlar (`received`, `assigned`, `accepted`, `inspecting`, `in-progress`, `done`, `cancelled`); `service_request_events` (değişiklik kaydı); `service_accounts`'a merkez servisin adresi ve konumu. Eski kayıtlar çevrilir: servisi seçilmiş `new` → `assigned`, seçilmemiş `new` → `received`, `assigned` → `accepted`; her talebe bir başlangıç ve (gerekirse) bir durum satırı; merkez servis hesabına İstanbul / Başakşehir adresi ve konumu |
 | `0029_bayi-e-postasi-kaldirildi.sql` | `dealers.email` kaldırıldı (sahibinin kararı, K-145; servis e-postaları servis hesaplarının adresine gider) |
+| `0030_yedek-parca-ve-sema.sql` | Yedek parça ve patlak şema (K-140, K-147): `spare_parts`, `spare_part_models`, `schematics`, `schematic_parts`; servis talebinin maliyet listesi `service_request_parts` |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -1407,6 +1408,20 @@ K-132).
 - `POST /api/teknik-servis/talep/yeni` (`createServiceWalkIn`): servisin
   elden gelen makine için açtığı kayıt; servis talebi formunun kuralları,
   `origin` `service`, durum `accepted`.
+- **Maliyet listesi** (K-140, K-147; `src/spare-parts.ts`):
+  `POST /api/teknik-servis/talep/parca` (`addServicePart`; `{id, partId,
+  quantity, reason, note}`) ve `POST /api/teknik-servis/talep/parca-sil`
+  (`removeServicePart`; `{id, lineId}`). Talep kilitlenir; yalnızca
+  talebi üstlenen servis, bitmemiş talepte (400). Parça talepteki modelde
+  kullanılmalı, değişim nedeni sabit listeden (400). Parçanın kodu, adı
+  ve o anki fiyatı satıra kopyalanır; işlem kaydına
+  `service_request_parts` olarak yazılır. Servis panelinin verisi
+  (`readServicePanel`) taleplerdeki modellerin parçalarını ve şemalarını
+  da okur.
+- **Yedek Parça ve Şemalar** ekranı (`readSparePartsPanel`): bütün
+  parçalar, modelleri ve şemalar; bugün salt okunur. Excel'le yükleme
+  sonraki iş: yüklenen satırlar parça koduyla eşleşip tablolara yazılacak.
+  Sembolik örnek `db:seed` ile yüklenir, `db:yukle` ile yüklenmez.
 - Test: `tests/db/servis-akisi.test.ts`, `tests/db/formlar.test.ts`,
   `tests/e2e-db/servis-talebi.spec.ts`.
 
@@ -2211,6 +2226,7 @@ listesi [YAPILACAKLAR.md](YAPILACAKLAR.md)'dedir.
 
 | Konu | Bugün | Gereken |
 |---|---|---|
+| **Rota ve mesafe servisi (yol ücreti)** | Yok | Teknik servisin yol ücreti için müşterinin adresi ile servis noktası arasındaki karayolu mesafesi (kurallara uyan en kısa rota, gidiş-dönüş; KARARLAR K-146). Adresi koordinata çeviren ve rota hesaplayan bir servis (ör. Google Maps ya da OpenRouteService) seçilecek; anahtarı yalnızca sunucuda ortam değişkeni olur. Modülün 5. aşamasında ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)) |
 | **Canlı sunucu ve veritabanı** | Veritabanı modu hazır, yayındaki site demo modunda | Sunucunun ve PostgreSQL'in kurulması, tabloların (`db:migrate`) ve verinin (`db:yukle canli`) yüklenmesi, ilk yönetici (`yonetici:olustur`) |
 | **SAP Business One (depo stoğu)** | Okuma işi hazır, SAP yerine deneme dosyasını okuyor (`/api/sap/stok`, `SAP_STOK_DOSYASI`) | SAP ekibinin hazırladığı "kullanılabilir stok" görünümünü (`AVAILABLE_STOCK`, ad kesinleşmedi) okuyan bağlantı parçası (KARARLAR K-82, K-84). Bağlantı yolu (Service Layer ya da veritabanına salt okunur kullanıcı) ve görünümün kolonları SAP ekibinden gelecek; bağlantı bilgileri yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması |
 | **SAP Business One (seri numaraları)** | Okuma işi hazır, SAP yerine deneme dosyasını okuyor (`/api/sap/seri`, `SAP_SERI_DOSYASI`, `machine_serials`; K-132). Panelde Teknik Servis › Seri Numaraları | SAP ekibinin SAP veritabanında hazırlayacağı satış kayıtları görünümünü (view) okuyan bağlantı parçası (`packages/db/src/serials.ts` › `SerialReadSource`). Görünümde alıcının türü (bayi / son kullanıcı) de gelir. Görünümün adı ve kolonları, geçmiş satışların kapsamı ve site sipariş numarasının gelip gelmeyeceği SAP ekibinden öğrenilecek; bağlantı bilgileri yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması |
