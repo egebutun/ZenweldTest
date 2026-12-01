@@ -7,6 +7,7 @@ import {
   newInvoiceFields,
   normalizeSerial,
   planWarranty,
+  siteOrderEmail,
   warrantyExpiryDate,
   type InvoiceDecision,
   type InvoiceFields,
@@ -26,8 +27,9 @@ import { getSnapshot, mutate, uid } from "../database";
 /**
  * Garanti kaydi (demo modu; kurallar packages/data › warranty.ts, sunucu
  * ayni kurali kullanir). Seri numarasi satis kayitlarinda (machineSerials)
- * aranir: Zenweld'in dogrudan satisinda fatura istenmez; digerinde fatura
- * zorunludur, dosya kaydin icinde durur. Sonuc: kayit; "duplicate" (seri
+ * aranir: Zenweld'in dogrudan satisinda fatura istenmez (sitede satildiysa
+ * e-posta siparistekiyle ayni olmali; K-152); digerinde fatura zorunludur,
+ * dosya kaydin icinde durur. Sonuc: kayit; "duplicate" (seri
  * numarasi kayitli), sorun anahtari (tr.warranty[...]) ya da depo doluysa null.
  */
 export function registerWarranty(
@@ -38,7 +40,10 @@ export function registerWarranty(
   if (findWarranty(form.serialNumber, db)) return "duplicate";
   const registeredAt = new Date();
   const serial = db.machineSerials.find((m) => m.serialNumber === normalizeSerial(form.serialNumber));
-  const plan = planWarranty({ ...form, hasInvoiceFile: Boolean(invoiceFile) }, { serial, products: db.products, registeredAt });
+  const plan = planWarranty(
+    { ...form, hasInvoiceFile: Boolean(invoiceFile) },
+    { serial, orderEmail: siteOrderEmail(serial, db.orders), products: db.products, registeredAt },
+  );
   if (!plan.ok) return plan.problem;
   const saved: WarrantyRecord = {
     ...plan.record,

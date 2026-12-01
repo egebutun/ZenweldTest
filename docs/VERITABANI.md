@@ -1201,7 +1201,7 @@ bağ yoktur.
 | `buyer_name`, `buyer_tax_number` | text | | Alıcının adı ve vergi numarası (yalnızca rakam) |
 | `buyer_kind` | text | zorunlu; `dealer` (Bayi), `customer` (Son kullanıcı) | SAP kaydından gelir; Zenweld'in doğrudan satışı (online ya da fiziki) `customer`'dır |
 | `dealer_id` | text | → `dealers` (bayi silinince boşalır) | Alıcı bayiyse Bayiler'deki kaydı: VKN'si eşleşen bayi, yoksa yöneticinin seçtiği |
-| `order_code` | text | | Site sipariş numarası (SAP kaydında varsa; büyük harf). `orders`'a bağ değildir, numarayla eşleşir |
+| `order_code` | text | | Site sipariş numarası (SAP kaydında varsa; büyük harf). `orders`'a bağ değildir, numarayla eşleşir. Garanti kaydında siparişin e-postasını bulmak için kullanılır (K-152) |
 | `sync_run_id` | bigint | → `sap_sync_runs` (boşalır) | Kaydı okumayla en son yazan SAP okuması; örnek veride boş |
 | `created_at`, `updated_at` | timestamptz | zorunlu; `created_at` dizinli (yeniden eskiye) | |
 

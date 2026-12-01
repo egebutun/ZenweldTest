@@ -98,6 +98,33 @@ test.describe("üye", () => {
     await expect(page.locator("main")).not.toContainText("example.com");
     expect(problems).toEqual([]);
   });
+
+  test("sitede satılan makine: garanti kaydı yalnızca siparişteki e-postayla açılır; uyuşmazsa talep de gönderilmez (K-152)", async ({ page, problems }) => {
+    await page.goto("/servis-talebi");
+    const main = page.locator("main");
+    // 900008 bireysel uyenin siparisinde (SIP-2026-00001; bireysel@demo.com).
+    await input(page, tr.service.serial).fill("ZW-2026-900008");
+    const lookup = main.locator("[data-servis-seri]");
+    await expect(lookup).toHaveAttribute("data-servis-seri", "none");
+    await lookup.getByLabel(tr.service.addInvoice).check();
+    const invoice = main.locator("[data-servis-fatura]");
+    await field(invoice, tr.service.postalCode).fill("34840");
+    await expect(invoice.getByLabel(tr.warranty.invoiceNo)).toHaveCount(0);
+
+    await fillRequest(page, { city: "İstanbul", district: "Maltepe" });
+    await page.getByRole("button", { name: tr.service.submit }).click();
+    await expect(main).toContainText(tr.warranty.orderEmailMismatch);
+    let db = await readDb(page);
+    expect(db.warranties.some((w) => w.serialNumber === "ZW-2026-900008")).toBe(false);
+    expect(db.serviceRequests.some((r) => r.serialNumber === "ZW-2026-900008")).toBe(false);
+
+    await input(page, tr.service.email).fill("BIREYSEL@demo.com");
+    await page.getByRole("button", { name: tr.service.submit }).click();
+    await expect(main.getByText(tr.service.successAssigned)).toBeVisible();
+    db = await readDb(page);
+    expect(db.warranties.find((w) => w.serialNumber === "ZW-2026-900008")).toMatchObject({ proof: "sap", check: "approved", email: "bireysel@demo.com" });
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe("servis", () => {

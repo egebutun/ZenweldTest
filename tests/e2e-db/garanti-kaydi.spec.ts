@@ -6,7 +6,8 @@ import { closeDatabase, expect, memberLogin, newVisitor, sql, test } from "./yar
  * GARANTI KAYDI SUNUCUDA, ADIM 2.2 (KARARLAR K-133, K-139; IS-KURALLARI › 10)
  *
  * Seri numarasi satis kayitlarinda (machine_serials, ornek veri) aranir:
- * Zenweld'in dogrudan satisinda fatura istenmez; bayiye satilan makinede
+ * Zenweld'in dogrudan satisinda fatura istenmez (sitede satilan makinede
+ * e-posta siparistekiyle ayni olmali; K-152); bayiye satilan makinede
  * fatura dosyasi depoya yazilir ve herkese acik adresle sunulmaz: yalnizca
  * kaydin sahibi uye, yonetici ve teknik servis hesaplari acar.
  */
@@ -14,11 +15,13 @@ test.describe.configure({ mode: "serial" });
 
 // Ornek veride garanti kaydi olmayan makineler (packages/data › serials.seed.ts).
 const DEALER_SERIAL = "ZW-2026-900002";
-const DIRECT_SERIAL = "ZW-2026-900007";
+// Sitede satilan makineler: 900008 bireysel uyenin, 900007 kurumsal uyenin siparisinde (K-152).
+const DIRECT_SERIAL = "ZW-2026-900008";
+const OTHERS_SERIAL = "ZW-2026-900007";
 const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
 
 test.afterAll(async () => {
-  await sql("DELETE FROM warranties WHERE serial_number = ANY($1)", [[DEALER_SERIAL, DIRECT_SERIAL]]);
+  await sql("DELETE FROM warranties WHERE serial_number = ANY($1)", [[DEALER_SERIAL, DIRECT_SERIAL, OTHERS_SERIAL]]);
   await closeDatabase();
 });
 
@@ -104,15 +107,24 @@ test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Ko
   await service.close();
 });
 
-test("Zenweld'in doğrudan sattığı makine: fatura istenmez; kayıt onaylı; satış kaydında alıcı bilgisi gelmez", async ({ page }) => {
+test("Zenweld'in doğrudan sattığı makine: fatura istenmez; başkasının siparişindeki makine kaydedilmez; kayıt onaylı; satış kaydında alıcı bilgisi gelmez", async ({ page }) => {
   const lookup = await (await page.request.get(`/api/formlar/seri?no=${DIRECT_SERIAL.toLowerCase()}`)).json();
-  expect(lookup.serial).toMatchObject({ direct: true, productId: "p-evomig-205-p" });
+  expect(lookup.serial).toMatchObject({ direct: true, productId: "p-ultimate-255-mma" });
   expect(Object.keys(lookup.serial).sort()).toEqual(["categorySlug", "direct", "productId", "productName", "saleDate"]);
   expect((await (await page.request.get("/api/formlar/seri?no=YOK-123")).json()).serial).toBeNull();
 
   await memberLogin(page);
   await page.goto("/garanti/kayit");
   const main = page.locator("main");
+  // Kurumsal uyenin siparisindeki makine: bireysel uyenin e-postasiyla kaydedilmez.
+  await field(main, "Seri Numarası").fill(OTHERS_SERIAL);
+  await expect(main.locator("[data-seri-sonuc]")).toHaveAttribute("data-seri-sonuc", "dogrudan");
+  await fillOwner(page);
+  await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
+  await expect(main).toContainText("Bu makine sitemizden başka bir e-posta adresiyle satın alınmış.");
+  expect(await sql("SELECT id FROM warranties WHERE serial_number = $1", [OTHERS_SERIAL])).toEqual([]);
+
+  await page.goto("/garanti/kayit");
   await field(main, "Seri Numarası").fill(DIRECT_SERIAL);
   await expect(main.locator("[data-seri-sonuc]")).toHaveAttribute("data-seri-sonuc", "dogrudan");
   await expect(main.locator("[data-fatura]")).toHaveCount(0);

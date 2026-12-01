@@ -1673,7 +1673,11 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
     Eklemezseniz servis işi garanti dışı yürür." ve **Faturamı ekle
     (garanti kaydı açılsın)** kutusu. İşaretlenince Posta Kodu, Fatura No,
     Fatura Tarihi, Satıcı VKN ve fatura dosyası istenir; Zenweld'in
-    doğrudan sattığı makinede yalnızca Posta Kodu.
+    doğrudan sattığı makinede yalnızca Posta Kodu. Sitede satılan makinede
+    formdaki E-posta siparişteki e-postayla aynı olmalı; değilse "Bu
+    makine sitemizden başka bir e-posta adresiyle satın alınmış. Garanti
+    kaydını siparişte kullandığınız e-posta adresiyle yapın." yazar ve
+    talep de gönderilmez (K-152).
 - **Makine bilgileri** (seri numarası satış kayıtlarında değilse):
   - **Makine Türü:** Zorunlu. Kaynak Makineleri ve Lazer Makineleri
     gruplarının kategorileri, grup başlıklarıyla listelenir.
@@ -1805,6 +1809,11 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
   saklanır. Aynı seri numarası ikinci kez kaydedilemez: "Bu seri numarası daha
   önce kaydedilmiş."
 - E-posta küçük harfle saklanır; Garantilerim bu e-postayla eşleşir.
+- **Sitede satılan makine** (K-152): e-posta siparişteki e-postayla aynı
+  olmalıdır (büyük/küçük harf önemsiz); değilse kayıt alınmaz: "Bu makine
+  sitemizden başka bir e-posta adresiyle satın alınmış. Garanti kaydını
+  siparişte kullandığınız e-posta adresiyle yapın." Fiziki satışta
+  karşılaştırılmaz.
 - **Garanti başlangıcı:** fatura (ya da doğrudan satışta satış) tarihinden
   sonraki 30 gün içinde kayıtta kayıt günü; daha geç kayıtta fatura tarihi.
 - **Garanti bitişi:** başlangıç + ürünün garanti süresi (24 ay; KARARLAR

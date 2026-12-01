@@ -560,6 +560,7 @@ export const tr = {
     invoiceDateInvalid: "Geçerli bir fatura tarihi girin.",
     invoiceDateFuture: "Fatura tarihi bugünden sonra olamaz.",
     invoiceFileRequired: "Faturanızın fotoğrafını ya da PDF'ini ekleyin.",
+    orderEmailMismatch: "Bu makine sitemizden başka bir e-posta adresiyle satın alınmış. Garanti kaydını siparişte kullandığınız e-posta adresiyle yapın.",
     invoiceUploadFailed: "Fatura şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin.",
     lateNotice:
       "Faturanız {days} gün önce kesilmiş. Kayıt fatura tarihinden sonraki 30 gün içinde yapılmadığı için garanti fatura tarihinden başlar ve uzatma yapılamaz.",

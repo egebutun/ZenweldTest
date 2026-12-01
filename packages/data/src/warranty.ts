@@ -1,6 +1,6 @@
 import { addMonthsToDate } from "@zenweld/utils";
 import { DEFAULT_WARRANTY_MONTHS, isValidDateKey, isValidPostalCode, isValidSellerTaxNumber, normalizeSerial } from "./forms";
-import type { MachineSerial, Product, WarrantyCheck, WarrantyRecord } from "./types";
+import type { MachineSerial, Order, Product, WarrantyCheck, WarrantyRecord } from "./types";
 
 /**
  * GARANTI KAYDI (docs/IS-KURALLARI.md › 10; KARARLAR K-133, K-139)
@@ -137,7 +137,8 @@ export type WarrantyProblem =
   | "invoiceNoRequired"
   | "invoiceDateInvalid"
   | "invoiceDateFuture"
-  | "invoiceFileRequired";
+  | "invoiceFileRequired"
+  | "orderEmailMismatch";
 
 type CatalogProduct = Pick<Product, "id" | "name" | "categorySlug" | "active" | "warrantyMonths">;
 
@@ -173,10 +174,25 @@ export function checkInvoiceFields(
   return { ok: true, invoice: { invoiceNo: invoiceNo.slice(0, 40), sellerTaxNumber: form.sellerTaxNumber.trim(), purchaseDate: invoiceDate } };
 }
 
-/** Formdan garanti kaydi; sorun varsa ilk sorun. */
+/**
+ * Sitede satilan makinenin siparisindeki e-posta (K-152): seri numarasinin
+ * satis kaydinda site siparis numarasi varsa o siparisin e-postasi; yoksa
+ * (fiziki satis, bayi) ya da siparis sitede bulunamazsa undefined.
+ */
+export function siteOrderEmail(serial: Pick<MachineSerial, "orderCode"> | undefined, orders: readonly Pick<Order, "code" | "email">[]): string | undefined {
+  const code = serial?.orderCode?.trim();
+  return code ? orders.find((o) => o.code === code)?.email : undefined;
+}
+
+/**
+ * Formdan garanti kaydi; sorun varsa ilk sorun. orderEmail: sitede satilan
+ * makinede siparisteki e-posta (siteOrderEmail); dogrudan satista kaydi
+ * yapanin e-postasi bununla ayni olmalidir (buyuk/kucuk harf farki
+ * gozetilmez; K-152).
+ */
 export function planWarranty(
   form: WarrantyForm,
-  ctx: { serial?: Pick<MachineSerial, "buyerKind" | "productId" | "soldAt">; products: readonly CatalogProduct[]; registeredAt: Date },
+  ctx: { serial?: Pick<MachineSerial, "buyerKind" | "productId" | "soldAt">; orderEmail?: string; products: readonly CatalogProduct[]; registeredAt: Date },
 ): { ok: true; record: WarrantyPlan; productName: string; terms: WarrantyTerms } | { ok: false; problem: WarrantyProblem } {
   const trimmed = {
     ownerName: form.ownerName.trim(),
@@ -192,6 +208,8 @@ export function planWarranty(
   const basis = warrantyBasis(ctx.serial);
   const product = warrantyProduct(form, basis, ctx.products);
   if (!product) return { ok: false, problem: "required" };
+  // Sitede satilan makinenin kaydini siparisi verenden baskasi acamaz (K-152).
+  if (basis.direct && ctx.orderEmail && ctx.orderEmail.trim().toLowerCase() !== trimmed.email) return { ok: false, problem: "orderEmailMismatch" };
 
   const registeredDay = turkeyDateKey(ctx.registeredAt);
   let invoice: Pick<WarrantyRecord, "invoiceNo" | "sellerTaxNumber" | "purchaseDate">;

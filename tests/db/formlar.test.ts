@@ -203,6 +203,27 @@ describe("Servis talebi", () => {
     });
   });
 
+  it("sitede satılan makinede talepteki garanti kaydı siparişteki e-postayla açılır; uyuşmazsa talep de kaydedilmez (K-152)", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      const at = new Date();
+      await client.query(
+        `INSERT INTO orders (id, code, status, customer_name, email, phone, shipping_address, invoice,
+                             subtotal, vat, shipping, total, payment_method, terms_accepted_at, created_at, updated_at)
+         VALUES ('o1', 'SIP-2026-00098', 'delivered', 'Ad Soyad', 'siparis@ornek.com', '0555', '{}', '{}', 1000, 167, 0, 1000, 'transfer', $1, $1, $1)`,
+        [at],
+      );
+      await client.query(
+        "INSERT INTO machine_serials (id, serial_number, sap_item_code, product_id, sold_at, buyer_kind, order_code) VALUES ('ms1', 'ZW-2026-500', 'ZW-P1', 'p1', '2026-03-10', 'customer', 'SIP-2026-00098')",
+      );
+      const input = { ...request, categorySlug: "", productId: "", warranty: { postalCode: "42000" } };
+      const bad = await createServiceRequest(db, null, input, at, catalog, null);
+      expect(bad).toMatchObject({ ok: false, status: 400, error: expect.stringMatching(/^Bu makine sitemizden başka bir e-posta adresiyle/) });
+      expect((await client.query("SELECT (SELECT count(*) FROM warranties)::int AS w, (SELECT count(*) FROM service_requests)::int AS r")).rows[0]).toEqual({ w: 0, r: 0 });
+      const ok = await createServiceRequest(db, null, { ...input, email: "Siparis@Ornek.com" }, at, catalog, null);
+      expect(ok.ok && ok.warranty).toMatchObject({ email: "siparis@ornek.com", proof: "sap", check: "approved" });
+    });
+  });
+
   it("il 81 illik listeden: yazılan il listedeki yazımıyla saklanır, listede olmayan kabul edilmez (K-117)", async () => {
     await withCatalog(async (db, _client, catalog) => {
       const at = new Date();
@@ -321,6 +342,29 @@ describe("Garanti", () => {
         expiresAt: "2029-03-15",
         invoiceFile: undefined,
       });
+    });
+  });
+
+  it("sitede satılan makine: kaydı yalnızca siparişteki e-postayla açılır (K-152)", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      await client.query(
+        `INSERT INTO orders (id, code, status, customer_name, email, phone, shipping_address, invoice,
+                             subtotal, vat, shipping, total, payment_method, terms_accepted_at, created_at, updated_at)
+         VALUES ('o1', 'SIP-2026-00099', 'delivered', 'Ad Soyad', 'Siparis@Ornek.com', '0555', '{}', '{}', 1000, 167, 0, 1000, 'transfer', $1, $1, $1)`,
+        [at],
+      );
+      await client.query(
+        "INSERT INTO machine_serials (id, serial_number, sap_item_code, product_id, sold_at, buyer_kind, order_code) VALUES ('ms3', 'SITE-1', 'ZW-P1', 'p1', '2026-03-10', 'customer', 'SIP-2026-00099')",
+      );
+      const input = { ...warranty, serialNumber: "SITE-1", categorySlug: "", productId: "", invoiceNo: "", invoiceDate: "", sellerTaxNumber: "", invoiceFile: undefined };
+      expect(await registerWarranty(db, input, at, catalog, null)).toEqual({
+        ok: false,
+        status: 400,
+        error: "Bu makine sitemizden başka bir e-posta adresiyle satın alınmış. Garanti kaydını siparişte kullandığınız e-posta adresiyle yapın.",
+      });
+      expect((await client.query("SELECT count(*)::int AS n FROM warranties WHERE serial_number = 'SITE-1'")).rows[0].n).toBe(0);
+      const saved = await registerWarranty(db, { ...input, email: "siparis@ornek.com" }, at, catalog, null);
+      expect(saved.ok && saved.warranty).toMatchObject({ email: "siparis@ornek.com", proof: "sap", check: "approved" });
     });
   });
 

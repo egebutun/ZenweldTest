@@ -365,7 +365,8 @@ export async function createServiceWalkIn(
  * Garanti kaydi (KARARLAR K-133, K-139; kurallar packages/data ›
  * warranty.ts, tarayicida da ayni). Seri numarasi satis kayitlarinda
  * (machine_serials) aranir: Zenweld'in dogrudan satisinda fatura istenmez,
- * kayit onaylidir; digerinde fatura (dosya, tarih, numara, satici VKN)
+ * kayit onaylidir (sitede satildiysa e-posta siparistekiyle ayni olmali;
+ * K-152); digerinde fatura (dosya, tarih, numara, satici VKN)
  * zorunludur, kayit "Kontrol bekliyor" olur. Fatura dosyasi tarayicidan
  * data: adresi olarak gelir, depoya "fatura/…" anahtariyla yazilir ve
  * herkese acik adresle sunulmaz. Depo yoksa faturali kayit alinmaz (503).
@@ -426,12 +427,15 @@ export async function registerWarranty(
   const serialNumber = normalizeSerial(form.serialNumber);
   const [serial] = serialNumber
     ? await db
-        .select({ buyerKind: s.machineSerials.buyerKind, productId: s.machineSerials.productId, soldAt: s.machineSerials.soldAt })
+        .select({ buyerKind: s.machineSerials.buyerKind, productId: s.machineSerials.productId, soldAt: s.machineSerials.soldAt, orderCode: s.machineSerials.orderCode })
         .from(s.machineSerials)
         .where(sql`upper(${s.machineSerials.serialNumber}) = ${serialNumber}`)
     : [];
+  // Sitede satilan makinede siparisteki e-posta (K-152).
+  const [order] = serial?.orderCode ? await db.select({ email: s.orders.email }).from(s.orders).where(eq(s.orders.code, serial.orderCode)) : [];
   const plan = planWarranty(form, {
     serial: serial && { buyerKind: serial.buyerKind as MachineSerial["buyerKind"], productId: serial.productId ?? undefined, soldAt: serial.soldAt ?? undefined },
+    orderEmail: order?.email,
     products: catalog.products,
     registeredAt: at,
   });

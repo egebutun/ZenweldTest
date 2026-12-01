@@ -8,7 +8,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-151.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-152.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı),
@@ -31,7 +31,9 @@ modele göre, km ücreti; örnek değerlerle; K-150) ve yedek parça listesinin
 **patlak şemaların yüklenmesi** eklendi (görsel panelden dosyayla,
 numaralar Excel'le ya da panelde, yerleri görsele tıklanarak; K-151);
 böylece 4. aşamanın işleri bitti, sahibinin onayını bekliyor. Gerçek
-liste ve şemalar sahibinden gelecek. Sonra 5. aşama (km Google Maps ile), ardından 7.
+liste ve şemalar sahibinden gelecek. 5. aşamadan önce sahibinin isteğiyle
+sitede satılan makinenin garanti kaydına **siparişteki e-posta kontrolü**
+eklendi (garanti formu ve servis talebi formu; K-152). Sırada 5. aşama (km Google Maps ile), ardından 7.
 aşama (Analiz) ve en son 6. aşama (parça siparişi; sahibinin isteğiyle
 sıra değişti) ([9](#9-açık-konular)).
 
@@ -183,6 +185,10 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   parça yerine konmaz, bedeli hakedişe eklenir.
 - **K-150 · Km Google Maps ile; fiyat listeleri panelde** (TL, KDV dahil;
   örnek değerler canlıya yüklenmez).
+- **K-152 · Sitede satılan makinede garanti kaydı siparişteki e-postayla:**
+  e-posta siparişteki e-postayla aynı değilse kayıt alınmaz (garanti
+  formu ve servis talebi formu; talep de gönderilmez). Fiziki satışta
+  karşılaştırılmaz.
 - **K-151 · Patlak şema yükleme:** görsel panelden dosyayla (JPG, PNG,
   WebP; PDF önce görsele çevrilir); numaralar ve parça kodları Excel'le
   (Model, Şema Adı, Numara, Parça Kodu) ya da panelde; numaranın yeri
@@ -296,7 +302,9 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
 - Formda ilk alan seri numarasıdır; satış kayıtlarında varsa model oradan
   gelir, sorulmaz.
 - Zenweld'in doğrudan sattığı makine (alıcısı son kullanıcı): fatura
-  istenmez, satış tarihi SAP'tan; kayıt **Onaylı**.
+  istenmez, satış tarihi SAP'tan; kayıt **Onaylı**. Sitede satıldıysa
+  kaydı yapanın e-postası siparişteki e-postayla aynı olmalı; değilse
+  kayıt alınmaz (K-152).
 - Bayiden alınan ya da listede olmayan makine: fatura no, fatura tarihi,
   satıcı VKN ve fatura dosyası (fotoğraf ya da PDF) zorunlu; kayıt
   **Kontrol bekliyor** (karar 2.3'te Fatura Kontrol'de). Listede olmayan
@@ -632,6 +640,11 @@ değişir):
       elle seçilir, kayıt "kontrol bekliyor".
 - [x] Fatura (dosya, tarih, numara, satıcı VKN); Zenweld'in doğrudan
       sattığı makinede fatura istenmez, kayıt onaylı.
+- [x] Sitede satılan makinede e-posta siparişteki e-postayla aynı olmalı;
+      değilse kayıt alınmaz. Servis talebi formundaki "Faturamı ekle"de
+      de aynı (K-152; 4. aşamadan sonra eklendi). Örnek veride
+      `ZW-2026-900007` kurumsal üyenin, `ZW-2026-900008` bireysel üyenin
+      siparişine bağlı.
 - [x] Yeni garanti başlangıcı kuralı (30 gün; geç kayıtta uzatma yok).
 - [x] Faturayı görenler: yönetici (Panel › Garantiler), müşteri (Hesabım ›
       Garantilerim), merkez ve yetkili servisler (veritabanı modunda

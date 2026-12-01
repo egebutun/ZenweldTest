@@ -844,8 +844,11 @@ KARARLAR K-81; `src/forms.ts`.
     tarayıcıdakiyle aynı ortak kuraldan (`packages/data` › `planWarranty`;
     [IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti)): seri numarası
     `machine_serials`'ta aranır; Zenweld'in doğrudan satışında model ve
-    satış tarihi oradan gelir, fatura istenmez (`proof` `sap`, `approved`);
-    diğerlerinde fatura numarası, tarihi, satıcı VKN ve fatura dosyası
+    satış tarihi oradan gelir, fatura istenmez (`proof` `sap`, `approved`).
+    Satış kaydında site sipariş numarası (`order_code`) varsa o siparişin
+    e-postası (`orders.email`) okunur; kaydı yapanın e-postası aynı değilse
+    400, kayıt yazılmaz (K-152; servis talebindeki garanti kaydında talep de
+    yazılmaz). Diğerlerinde fatura numarası, tarihi, satıcı VKN ve fatura dosyası
     zorunludur (`invoice`, `pending`). Fatura tarayıcıdan `data:` adresi
     olarak gelir; sunucu türünü (içerikten: JPG, PNG, WebP, PDF) ve
     boyutunu (en fazla 10 MB) denetler, dosya deposuna yazar

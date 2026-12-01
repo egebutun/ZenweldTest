@@ -764,6 +764,13 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Zenweld'in doğrudan sattığı makinede (demo: `ZW-2026-900008`) "fatura
       gerekmez" yazar, fatura bölümü görünmez; kayıt panelde "Onaylı",
       "Doğrudan satış (fatura gerekmez)".
+- [ ] Sitede satılan makinede kayıt yalnızca siparişteki e-postayla
+      açılır (K-152): bireysel üyeyle `ZW-2026-900007` (kurumsal üyenin
+      siparişi) kaydedilmez, "Bu makine sitemizden başka bir e-posta
+      adresiyle satın alınmış. …" yazar; `ZW-2026-900008` (bireysel üyenin
+      siparişi) kaydedilir. Servis talebi formunda "Faturamı ekle" ile
+      `ZW-2026-900008` başka e-postayla gönderilmez, bireysel@demo.com ile
+      gönderilir.
 - [ ] Bayiden alınan ya da kayıtlarda olmayan makinede Fatura No, Fatura
       Tarihi, Satıcı VKN ve fatura dosyası (fotoğraf ya da PDF) zorunludur;
       dosyasız kayıt "Faturanızın fotoğrafını ya da PDF'ini ekleyin." der.

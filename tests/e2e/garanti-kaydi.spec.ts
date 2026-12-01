@@ -81,9 +81,19 @@ test("geç kayıt: fatura 30 günden eskiyse garanti fatura tarihinden başlar, 
   expect([saved.startsAt, saved.extended]).toEqual([invoiceDate, false]);
 });
 
-test("Zenweld'in doğrudan sattığı makine: fatura istenmez, kayıt onaylı; kayıtlarda olmayan seri numarasında model elle seçilir", async ({ page }) => {
+test("Zenweld'in doğrudan sattığı makine: fatura istenmez, kayıt onaylı; başkasının siparişindeki makine kaydedilmez; kayıtlarda olmayan seri numarasında model elle seçilir", async ({ page }) => {
   await page.goto("/garanti/kayit");
   const main = page.locator("main");
+  // 900007 kurumsal uyenin siparisinde (SIP-2026-00002): bireysel uyenin e-postasiyla kaydedilmez (K-152).
+  await field(main, "Seri Numarası").fill("ZW-2026-900007");
+  await expect(main.locator("[data-seri-sonuc]")).toHaveAttribute("data-seri-sonuc", "dogrudan");
+  await fillOwner(page);
+  await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
+  await expect(main).toContainText("Bu makine sitemizden başka bir e-posta adresiyle satın alınmış.");
+  expect((await readDb(page)).warranties.some((w) => w.serialNumber === "ZW-2026-900007")).toBe(false);
+
+  // 900008 bireysel uyenin siparisinde (SIP-2026-00001).
+  await page.goto("/garanti/kayit");
   await field(main, "Seri Numarası").fill("ZW-2026-900008");
   await expect(main.locator("[data-seri-sonuc]")).toHaveAttribute("data-seri-sonuc", "dogrudan");
   await expect(main.locator("[data-seri-sonuc]")).toContainText("fatura gerekmez");

@@ -9,6 +9,7 @@ import {
   isInvoiceKey,
   isUploadKey,
   planWarranty,
+  siteOrderEmail,
   turkeyDateKey,
   warrantyBasis,
   warrantyCheckOf,
@@ -119,6 +120,27 @@ describe("garanti kaydı", () => {
       extended: false,
     });
     expect(plan.ok && "invoiceNo" in plan.record).toBe(false);
+  });
+
+  it("sitede satılan makine: e-posta siparişteki e-postayla aynı olmalı (büyük/küçük harf önemsiz; K-152)", () => {
+    const orders = [{ code: "SIP-2026-00001", email: "ad@ornek.com" }];
+    const serial = { buyerKind: "customer" as const, productId: "p-mig", soldAt: "2026-11-10", orderCode: "SIP-2026-00001" };
+    expect(siteOrderEmail(serial, orders)).toBe("ad@ornek.com");
+    // Fiziki satis ya da sitede bulunmayan siparis: karsilastirilmaz.
+    expect(siteOrderEmail({ orderCode: undefined }, orders)).toBeUndefined();
+    expect(siteOrderEmail({ orderCode: "SIP-YOK" }, orders)).toBeUndefined();
+    const orderEmail = siteOrderEmail(serial, orders);
+    const plan = (email: string, order: { email?: string } = { email: orderEmail }, buyerKind: "customer" | "dealer" = "customer") => {
+      const result = planWarranty(form({ email }), { serial: { ...serial, buyerKind }, orderEmail: order.email, products, registeredAt: at });
+      return result.ok ? result.record.check : result.problem;
+    };
+    expect(plan(" AD@ornek.com ")).toBe("approved");
+    expect(plan("baskasi@ornek.com")).toBe("orderEmailMismatch");
+    expect(plan("baskasi@ornek.com", {})).toBe("approved");
+    // Bayiye satilan makinede fatura yolu gecerli; siparisle karsilastirilmaz.
+    expect(plan("baskasi@ornek.com", { email: "ad@ornek.com" }, "dealer")).toBe("pending");
+    // Bos e-posta once "required".
+    expect(plan("")).toBe("required");
   });
 
   it("seri numarası satış kayıtlarında yoksa model formdan; fatura zorunlu", () => {

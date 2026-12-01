@@ -606,8 +606,10 @@ aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
   dosya) istenir; Zenweld'in doğrudan sattığı makinede yalnızca posta
   kodu. Talep kaydedilirken garanti kaydı da [Garanti](#10-garanti)
   kurallarıyla açılır (sahibi, e-postası, telefonu, ili ve adresi
-  talepteki bilgiler; uzatma istenmez) ve Fatura Kontrol'e düşer. Garanti
-  kaydı alınamazsa (ör. fatura eksik) talep de kaydedilmez. Kutuyu
+  talepteki bilgiler; uzatma istenmez) ve Fatura Kontrol'e düşer. Sitede
+  satılan makinede talepteki e-posta siparişteki e-postayla aynı olmalıdır
+  (K-152). Garanti kaydı alınamazsa (ör. fatura eksik, e-posta siparişle
+  uyuşmuyor) talep de kaydedilmez. Kutuyu
   işaretlemeyen müşterinin işi garanti dışı yürür (K-143).
 - Talep nedeni en az bir tanedir: Kurulum, Bakım, Onarım, Kullanım/Bakım
   Eğitimi.
@@ -791,6 +793,14 @@ Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
 - **Zenweld'in doğrudan sattığı makine** (satış kaydında alıcı son
   kullanıcı; sitede ya da fiziki satış): fatura istenmez. Satış tarihi SAP
   kaydından alınır; satıcı VKN boş kalır. Kayıt **Onaylı**dır.
+  - **Sitede satılan makine** (satış kaydında site sipariş numarası var;
+    K-152): kaydı yapanın e-postası **siparişteki e-postayla aynı**
+    olmalıdır (büyük/küçük harf ve baştaki/sondaki boşluk önemsiz). Değilse
+    kayıt alınmaz: "Bu makine sitemizden başka bir e-posta adresiyle satın
+    alınmış. Garanti kaydını siparişte kullandığınız e-posta adresiyle
+    yapın." Böylece kaydı siparişi verenden başkası açamaz.
+  - Fiziki satışta (sipariş numarası yok) ve sipariş sitede bulunamazsa
+    e-posta karşılaştırılmaz.
 - **Diğer makine** (bayiye satılan ya da seri numarası satış kayıtlarında
   bulunamayan): fatura zorunludur. Kayıt **Kontrol bekliyor** olur; kararı
   merkez servis ve yönetici verir (aşağıda Fatura Kontrol).
@@ -837,6 +847,8 @@ Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
   01.05.2024, bitiş 01.05.2026: garanti bitmiş, tamir ücretli.
 - Zenweld'in doğrudan sattığı makine, satış 01.09.2026, kayıt 20.11.2026
   (80 gün) → başlangıç 01.09.2026, bitiş 01.09.2028; uzatma yok.
+- Sitede SIP-2026-00001 siparişiyle (ad@ornek.com) satılan makine:
+  "AD@ornek.com" ile kayıt alınır; "baskasi@ornek.com" ile alınmaz.
 
 **Fatura Kontrol** (adım 2.3; KARARLAR K-133, K-142):
 
@@ -900,7 +912,7 @@ Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
 **Veritabanı modunda:**
 
 - Kaydı sunucu yapar; yukarıdaki kuralların hepsi (satış kaydı, fatura,
-  30 gün) sunucuda yeniden uygulanır. Aynı seri numarası aynı anda iki kez
+  30 gün, siparişteki e-posta) sunucuda yeniden uygulanır. Aynı seri numarası aynı anda iki kez
   gelse de veritabanındaki tekillik kuralı ikincisini reddeder.
 - Fatura dosyası sunucunun dosya deposuna yazılır; depo ayarlı değilse
   faturalı kayıt alınmaz: "Fatura şu anda yüklenemiyor. Lütfen daha sonra
