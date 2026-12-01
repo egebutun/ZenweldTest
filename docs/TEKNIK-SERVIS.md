@@ -7,14 +7,17 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   işaretlenir; yeni iş, karar ve açık konu eklenir
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
-  yazılır; hangisine yazıldığı [10](#10-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-139.
+  yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-141.
 
 **Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
 [2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı)
 ve 2.2 (garanti kaydı: seri numarasından model, bayiden alınan makinede
 fatura, 30 gün kuralı) bitti; 2.2 sahibinin onayını bekliyor. Garanti
-süresi 24 ay (K-139). Sıradaki iş: adım 2.3 (Fatura Kontrol).
+süresi 24 ay (K-139). Sahibinin isteğiyle plana yedek parça listesi,
+şemadan parça seçme, parça değişim kaydı ve değişim raporu eklendi
+([6](#6-yedek-parça-şema-ve-parça-değişimi); K-140, K-141). Sıradaki iş:
+adım 2.3 (Fatura Kontrol).
 
 ---
 
@@ -25,11 +28,12 @@ süresi 24 ay (K-139). Sıradaki iş: adım 2.3 (Fatura Kontrol).
 3. [Kararlar](#3-kararlar)
 4. [Talep akışı](#4-talep-akışı)
 5. [Seri numarası, fatura ve garanti](#5-seri-numarası-fatura-ve-garanti)
-6. [Ekranlar](#6-ekranlar)
-7. [Aşamalar ve yapılacaklar](#7-aşamalar-ve-yapılacaklar)
-8. [Açık konular](#8-açık-konular)
-9. [Bilinen sınırlar](#9-bilinen-sınırlar)
-10. [İlgili belgeler](#10-i̇lgili-belgeler)
+6. [Yedek parça, şema ve parça değişimi](#6-yedek-parça-şema-ve-parça-değişimi)
+7. [Ekranlar](#7-ekranlar)
+8. [Aşamalar ve yapılacaklar](#8-aşamalar-ve-yapılacaklar)
+9. [Açık konular](#9-açık-konular)
+10. [Bilinen sınırlar](#10-bilinen-sınırlar)
+11. [İlgili belgeler](#11-i̇lgili-belgeler)
 
 ---
 
@@ -44,7 +48,8 @@ süresi 24 ay (K-139). Sıradaki iş: adım 2.3 (Fatura Kontrol).
   - Servis, talebi kendi ekranında görür (e-postayla yazışma biter).
   - Tamirin garantili mi garanti dışı mı olduğu seri numarası ve faturayla
     belirlenir.
-  - Tamirde yapılan iş, süre, değişen parça ve maliyet kaydedilir.
+  - Tamirde yapılan iş, süre, değişen parça (değişim nedeniyle) ve
+    maliyet kaydedilir.
   - Garanti dışı işte ücret müşteriye onaylatılır.
   - Zenweld operasyonun tamamını model, parça, servis ve teknisyen bazında
     inceler.
@@ -59,7 +64,7 @@ süresi 24 ay (K-139). Sıradaki iş: adım 2.3 (Fatura Kontrol).
 | **Müşteri (üye değil)** | `/servis-talebi` | Talep açar; talep numarası ve telefonunun son 4 hanesiyle durumu sorgular, ücreti onaylar |
 | **Yetkili servis** | `/teknik-servis` | Kendisine atanan talebi üstlenir, iş kaydını tutar, parça ister. Yalnızca kendi kayıtlarını görür |
 | **Merkez servis** | `/teknik-servis` | Bütün kayıtları görür, devredilen işi yapar, Fatura Kontrol'ü yapar |
-| **Yönetici** | `/yonetim` › Teknik Servis | Her şeyi görür ve yönetir: hesaplar, atama, fiyat listeleri, şemalar, analiz. Seri numaraları SAP'tan gelir; panelde gösterilmez |
+| **Yönetici** | `/yonetim` › Teknik Servis | Her şeyi görür ve yönetir: hesaplar, atama, yedek parça listesi, fiyat listeleri, şemalar, analiz. Seri numaraları SAP'tan gelir; panelde gösterilmez |
 | **Teknisyen** | Giriş yapmaz | İş kaydında seçilen bir isimdir |
 
 ---
@@ -126,6 +131,15 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
 - **K-137 · Bu dosya tutulur ve her değişiklikte güncellenir**
 - **K-138 · Çalışma dalındaki iş ana dala da gönderilir** (GitHub'da ve
   yayındaki sitede görünsün)
+- **K-140 · Yedek parça listesi, patlatılmış şema, parça değişim kaydı**
+  - Bir parça birden çok modelde kullanılabilir; bir modelin birden çok
+    şeması olabilir.
+  - İş kaydında şemadaki parçanın önizlemesi; tıklayınca maliyet
+    listesine eklenir.
+  - Değişen her parça için parça, model, seri numarası ve değişim nedeni
+    kaydedilir; analizde modele, parçaya ve nedene göre rapor.
+- **K-141 · Değişim nedenleri sabit listedir**: panelden eklenmez,
+  çıkarılmaz.
 
 Bir aşama bitene kadar o aşamanın değiştireceği eski karar geçerlidir
 (ör. 3. aşamaya kadar K-117).
@@ -256,7 +270,80 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
 
 ---
 
-## 6. Ekranlar
+## 6. Yedek parça, şema ve parça değişimi
+
+Sahibinin kararı: K-140, K-141.
+
+**Yedek parça listesi** (4. aşama)
+
+- Her parçanın kodu, adı, fiyatı ve kullanıldığı modellerin listesi
+  tutulur.
+- Bir parça birden çok modelde kullanılabilir (ör. aynı fan birkaç
+  makinede).
+- Modeller sitedeki makine ürünleridir.
+- Panelde iki yönden bakılır: parçadan kullanıldığı modellere, modelden
+  parçalarına.
+
+**Patlatılmış şema** (4. aşama)
+
+- Her model için patlatılmış şema (parçalanmış ürün fotoğrafı)
+  yüklenir. Bir modelin birden çok şeması olabilir (ör. gövde, güç kartı,
+  tel sürme ünitesi).
+- Şemadaki her parçanın şemadaki numarası ve adı vardır.
+- Parçanın şema üzerindeki yeri işaretlenir ve yedek parça listesindeki
+  parçaya bağlanır; kodu ve fiyatı oradan gelir.
+
+**Şemadan parça seçme** (5. aşama, servis iş kaydı)
+
+- İş kaydında makinenin modelinin şeması açılır.
+- Bilgisayarda: fare bir parçanın üzerine gelince önizleme çıkar:
+  numarası, adı, kodu, fiyatı. Tıklayınca parça seçilir ve maliyet
+  listesine eklenir.
+- Telefonda ve tablette: parçaya dokununca aynı önizleme açılır;
+  önizlemedeki **Ekle** düğmesiyle maliyet listesine eklenir.
+- Şemada bulunamayan parça koduyla da aranıp eklenebilir.
+
+**Parça değişim kaydı** (5. aşama)
+
+- Yetkili servis ve merkez servis maliyet listesini oluştururken
+  değiştirilen her parça için şunlar kaydedilir:
+  - hangi parça;
+  - hangi model ve seri numarası (iş kaydındaki makineden kendiliğinden
+    gelir);
+  - değişim nedeni: hazır listeden seçilir (zorunlu);
+  - açıklama: servis isterse yazar.
+- Garantili ve garanti dışı işte aynıdır.
+
+**Değişim nedenleri** (K-141)
+
+- Liste hep aynıdır: panelden neden eklenmez, çıkarılmaz, adı
+  değiştirilmez. Liste yalnızca sahibinin kararıyla, kodda değişir.
+- İlk liste (sahibinin isteğiyle önerildi; [9](#9-açık-konular)'da
+  sahibinin onayını bekliyor):
+  - Üretim ya da malzeme hatası
+  - Normal aşınma (kullanım ömrü doldu)
+  - Aşırı yüklenme ya da aşırı ısınma
+  - Şebeke kaynaklı (yüksek ya da düşük gerilim, jeneratör, yıldırım)
+  - Hatalı kullanım ya da yanlış bağlantı
+  - Darbe, düşme ya da taşıma hasarı
+  - Su, nem ya da paslanma
+  - Toz ve kir birikmesi (bakım eksikliği)
+  - Yetkisiz müdahale
+  - Başka bir parçanın arızasından etkilendi
+  - Önleyici değişim (arıza yok)
+  - Diğer (açıklama zorunlu)
+- Her neden sabit bir kodla saklanır: adı sonradan düzeltilse de eski
+  kayıtlar ve raporlar bozulmaz.
+
+**Rapor** (7. aşama)
+
+- Parça değişim kayıtlarından: hangi modelde hangi parça, hangi nedenle,
+  kaç kez değişti.
+- Yalnızca Zenweld görür (yönetim paneli; K-135).
+
+---
+
+## 7. Ekranlar
 
 Sitede ve yönetim panelinde biten ekranın ayrıntısı kendi belgesine
 yazılır. Servis panelinin ekranları burada kısaca anlatılır.
@@ -288,8 +375,10 @@ Bugün olanlar (1. aşama):
 Sonraki aşamalarda eklenecekler:
 
 - Talepler: bana atananlar, üstlendiklerim, bitenler.
-- İş kaydı: teknisyen, tespit, yapılan işlemler, süre, parçalar (şemadan
-  ya da kodla), maliyet listesi, ücret onayı.
+- İş kaydı: teknisyen, tespit, yapılan işlemler, süre, parçalar (şemada
+  önizleyip tıklayarak ya da kodla), her değişen parçanın değişim nedeni
+  ve açıklaması, maliyet listesi, ücret onayı
+  ([6](#6-yedek-parça-şema-ve-parça-değişimi)).
 - Fatura Kontrol (yalnızca merkez servis).
 - Yedek parça siparişi.
 
@@ -324,14 +413,17 @@ Sonraki aşamalarda eklenecekler:
   bekliyor, Eski kayıt), dayanak, fatura no ve tarihi, **Faturayı aç**
   ([ADMIN-KULLANIM.md › 17](ADMIN-KULLANIM.md#17-garantiler)).
 - Fatura Kontrol.
-- Yedek Parçalar ve Şemalar.
+- Yedek Parçalar: kod, ad, fiyat, kullanıldığı modeller; parçadan
+  modellerine ve modelden parçalarına bakma.
+- Şemalar: modele birden çok patlatılmış şema; şemadaki parçaların
+  numarası, adı ve yeri.
 - Fiyat Listeleri (işçilik, kurulum, yol ücreti).
 - Parça Siparişleri.
-- Analiz.
+- Analiz (parça değişim raporu dahil: model, parça, neden, kaç kez).
 
 ---
 
-## 7. Aşamalar ve yapılacaklar
+## 8. Aşamalar ve yapılacaklar
 
 `[ ]` yapılacak, `[x]` bitti. Her aşama iki modda (demo ve veritabanı)
 çalışır; testleri ve belgeleri aynı commit'te yazılır. Bir aşama bitince
@@ -458,9 +550,13 @@ değişir):
 
 ### 4. Fiyat listeleri ve patlatılmış şemalar
 
-- [ ] Yedek parçalar: kod, ad, fiyat; dosyayla yükleme.
-- [ ] Patlatılmış şema: modele şema yükleme, şema üzerinde parça
-      işaretleme.
+- [ ] Yedek parça listesi: kod, ad, fiyat ve kullanıldığı modeller (bir
+      parça birden çok modelde); dosyayla yükleme.
+- [ ] Panelde parçadan kullanıldığı modellere, modelden parçalarına
+      bakma.
+- [ ] Patlatılmış şema: modele birden çok şema (parçalanmış ürün
+      fotoğrafı) yükleme; şemadaki her parçanın numarası, adı ve şema
+      üzerindeki yeri; parçayı yedek parça listesine bağlama.
 - [ ] İşçilik fiyat listesi (makine modeline göre): müşteri fiyatı ve
       servis hakedişi.
 - [ ] Kurulum fiyat listesi (makine modeline göre) ve yol ücreti.
@@ -470,7 +566,13 @@ değişir):
 - [ ] İş kaydı sayfası: teknisyen, tespit, yapılan işlemler.
 - [ ] Süre: adımların süresi kendiliğinden; işçilik süresini teknisyen
       girer.
-- [ ] Parça seçimi: patlatılmış şemadan ya da kodla.
+- [ ] Parça seçimi: şemada fare üzerine gelince (telefonda ve tablette
+      dokununca) önizleme: numara, ad, kod, fiyat; tıklayınca (dokunmatikte
+      **Ekle**) maliyet listesine ekleme; ya da kodla.
+- [ ] Parça değişim kaydı: parça, model, seri numarası, değişim nedeni
+      (sabit listeden, zorunlu) ve açıklama.
+- [ ] Değişim nedenlerinin sabit listesi (panelden değiştirilmez;
+      K-141).
 - [ ] Maliyet listesi: parça, işçilik, kurulum, yol; müşteriye yansıyan
       ve servis hakedişi.
 - [ ] Ücret onayı: müşteri sitede; servis müşteri adına.
@@ -484,11 +586,13 @@ değişir):
 ### 7. Analiz
 
 - [ ] Model, parça, yetkili servis ve teknisyen bazlı raporlar.
+- [ ] Parça değişim raporu: hangi modelde hangi parça, hangi nedenle, kaç
+      kez değişti.
 - [ ] Süreler (üstlenme, tamir) ve hakediş.
 
 ---
 
-## 8. Açık konular
+## 9. Açık konular
 
 **Sahibinden**
 
@@ -502,8 +606,18 @@ değişir):
       puanı.
 - [ ] İşçilik fiyatı nasıl tutulacak (işlem başına mı, saatlik mi)? Yol
       ücreti nasıl hesaplanacak (km, bölge, sabit)? (4. aşamadan önce)
-- [ ] Yedek parça listesi, fiyatları ve patlatılmış şemalar nereden
-      gelecek (SAP, Excel, PDF)? (4. aşamadan önce)
+- [ ] Yedek parça listesi, fiyatları, parçaların hangi modellerde
+      kullanıldığı ve patlatılmış şemalar nereden gelecek (SAP, Excel,
+      PDF)? (4. aşamadan önce)
+- [ ] Değişim nedenlerinin ilk listesi
+      ([6](#6-yedek-parça-şema-ve-parça-değişimi)): eklenecek,
+      çıkarılacak ya da adı değişecek neden var mı? (5. aşamadan önce)
+- [ ] Bazı değişim nedenleri (hatalı kullanım, darbe, su, şebeke,
+      yetkisiz müdahale) garantiyi bozar mı; garantili makinede bu
+      nedenle değişen parça ücretli mi sayılsın? Garanti Koşulları
+      metniyle uyumlu olmalı. (5. aşamadan önce)
+- [ ] Raporda "kaç kez": aynı işte aynı parçadan birden çok adet değişirse
+      (ör. 2 kondansatör) adet mi sayılsın, iş mi? (7. aşamadan önce)
 - [ ] Parça siparişinde ödeme ve teslimat nasıl olacak? (6. aşamadan önce)
 - [x] Merkez servis yakınlık sıralamasına bir servis noktası olarak
       girer (sahibinin kararı, K-134).
@@ -543,7 +657,7 @@ değişir):
 
 ---
 
-## 9. Bilinen sınırlar
+## 10. Bilinen sınırlar
 
 - **Demo modu:** Veriler tarayıcıda durur. Servis başka bilgisayardan
   girince müşterinin açtığı talebi göremez; gerçek akış yalnızca
@@ -565,7 +679,7 @@ değişir):
     (veritabanı modu) yoktur. Zamanlanmış SAP okuması yalnızca veritabanı
     modunda çalışır.
   - SAP okuması başarısız olursa bugün panelde uyarı çıkmaz; sonuç
-    `sap_sync_runs`'ta kalır ([8](#8-açık-konular)'de öneri).
+    `sap_sync_runs`'ta kalır ([9](#9-açık-konular)'da öneri).
 - **Garanti faturası:** Demo modunda fatura kaydın içinde, tarayıcıda
   durur (en fazla 2 MB); yalnızca o tarayıcıda açılır. Veritabanı modunda
   sunucunun dosya deposuna yazılır; depo (`DOSYA_KLASORU`) ayarlı değilse
@@ -578,7 +692,7 @@ değişir):
 
 ---
 
-## 10. İlgili belgeler
+## 11. İlgili belgeler
 
 Modülün bir parçası bitince ayrıntısı şu belgelere yazılır:
 
@@ -592,4 +706,4 @@ Modülün bir parçası bitince ayrıntısı şu belgelere yazılır:
 | Kararlar ve nedenleri | [KARARLAR.md](KARARLAR.md) K-131–K-138 |
 | Nasıl denenir | [KABUL-KONTROL-LISTESI.md](KABUL-KONTROL-LISTESI.md) |
 | Şirketten öğrenilecekler | [YAPILACAKLAR.md](YAPILACAKLAR.md) |
-| Servis panelinin ekranları | Bu dosya › [6](#6-ekranlar) (ayrıntı aşama bittikçe eklenir) |
+| Servis panelinin ekranları | Bu dosya › [7](#7-ekranlar) (ayrıntı aşama bittikçe eklenir) |

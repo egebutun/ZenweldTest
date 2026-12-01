@@ -33,7 +33,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-141
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
@@ -955,6 +955,34 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Sahibinin kararı. Örnek garanti kayıtlarından ikisi 24 aya
   göre yazılmıştı (biri uzatmayla 3 yıl), ürün verisi 12 ay diyordu;
   sahibi süreyi 2 yıl + 1 yıl uzatma olarak belirledi.
+
+### K-140 · Yedek parça listesi, patlatılmış şema ve parça değişim kaydı
+- Yedek parçanın kodu, adı, fiyatı ve kullanıldığı modeller tutulur. Bir
+  parça birden çok modelde kullanılabilir. Panelde parçadan modellerine,
+  modelden parçalarına bakılır.
+- Her model için patlatılmış şema (parçalanmış ürün fotoğrafı) yüklenir;
+  bir modelin birden çok şeması olabilir. Şemadaki her parçanın numarası
+  ve adı vardır.
+- Servis iş kaydında şema açıkken fare bir parçanın üzerine gelince
+  numarası, adı, kodu ve fiyatı önizlenir; tıklayınca parça seçilip
+  maliyet listesine eklenir. Telefonda ve tablette dokununca aynı önizleme
+  açılır.
+- Yetkili servis ve merkez servis maliyeti oluştururken değiştirilen her
+  parça için parça, model, seri numarası ve değişim nedeni kaydedilir.
+  Neden hazır listeden seçilir (K-141); ayrıca açıklama yazılabilir.
+- Analizde "hangi modelde hangi parça, hangi nedenle, kaç kez değişti"
+  raporu çıkar (yalnızca Zenweld; K-135).
+- **Neden:** Sahibinin kararı: arızaların model, parça ve neden bazında
+  izlenmesi.
+
+### K-141 · Parça değişim nedenleri sabit listedir
+- Değişim nedeni hazır listeden seçilir; liste hep aynıdır. Panelden
+  neden eklenmez, çıkarılmaz, değiştirilmez; liste yalnızca sahibinin
+  kararıyla kodda değişir.
+- İlk liste [TEKNIK-SERVIS.md › 6](TEKNIK-SERVIS.md#6-yedek-parça-şema-ve-parça-değişimi)'dadır
+  (sahibinin isteğiyle önerildi).
+- **Neden:** Sahibinin kararı: değişim sebepleri hep aynı olabilir; sabit
+  liste kayıtları ve raporları karşılaştırılabilir tutar.
 
 ---
 

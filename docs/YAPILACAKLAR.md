@@ -435,7 +435,7 @@ olanlar ilgili bölüme bağlanmıştır.
 | Ara paket uzunluklarının gerçek değerleri | Sahibinin göndermesi | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 4 |
 | Jasic lazer kaynak ürünleri (2026-10-27 listesindeki 6 model; belki çok sonra) | Sahibinin seçenekleri ayrıntılı açıklaması | [Jasic lazer kaynak ürünleri](#jasic-lazer-kaynak-ürünleri--sahibi-ayrıntılı-açıklayacak) |
 | Teklif, servis, garanti ve iade durumlarında müşteriye e-posta | Hangi bildirimlerin gideceği ve metinleri | [Müşteriye e-posta bildirimleri](#müşteriye-e-posta-bildirimleri-sipariş-dışı) |
-| Teknik servis modülü: fiyat listelerinin biçimi, yedek parça ve şemaların kaynağı, önerilen ekler, parça siparişinde ödeme | Sahibinin kararı; SAP danışmanının cevapları | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 8 |
+| Teknik servis modülü: fiyat listelerinin biçimi, yedek parça ve şemaların kaynağı, değişim nedenlerinin ilk listesi, önerilen ekler, parça siparişinde ödeme | Sahibinin kararı; SAP danışmanının cevapları | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9 |
 | Yöneticinin kendi şifresini panelden değiştirmesi | Şimdi yapılmıyor (K-105) | [Üyelik, oturum ve şifre](#üyelik-oturum-ve-şifre) 2 |
 | SEO: anti-spatter (C1), ad, başlık ve link kalıbı (C2), ürün gamı fırsatları (C3), Search Console doğrulaması (C4), teslim süresi ve iade kargo ücreti (C5), barkod (C6) | Sahibinin kararı ya da bilgisi; C4 için BT | [SEO — anahtar kelime çalışması](#seo--anahtar-kelime-çalışmasından-kalan-işler) C |
 | Sitenin tasarımı | Sahibi yapacak | [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) |
@@ -942,20 +942,21 @@ müşteri bilgileri), Hesabım › Servis Taleplerim. Kalanlar:
 Bu akış teknik servis modülüyle değişecek (KARARLAR K-134): talep servise
 kendiliğinden atanacak, servis talebi kendi ekranında görecek, paneldeki
 iki hazır e-posta kalkacak. 1 ve 4, modülün 3. ve 5. aşamalarında ele
-alınır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 7).
+alınır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 8).
 
 ## Teknik servis modülü
 
 Yetkili servisler ve merkez servis için ayrı giriş ve panel
-(`/teknik-servis`); seri numarası, fatura ve garanti eşleşmesi; servis iş
+(`/teknik-servis`); seri numarası, fatura ve garanti eşleşmesi; yedek
+parça listesi ve patlatılmış şemalar; servis iş kaydı, parça değişim
 kaydı, fiyat listeleri, yedek parça siparişi ve analiz (KARARLAR
-K-131–K-135).
+K-131–K-135, K-140, K-141).
 
 - **Yapılacaklar listesi bu dosyada değil,
-  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 7'dedir** (aşama aşama; biten iş
+  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 8'dedir** (aşama aşama; biten iş
   orada işaretlenir).
 - Sahibinden ve şirketten beklenenler:
-  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 8; SAP danışmanına sorulacaklar
+  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9; SAP danışmanına sorulacaklar
   ayrıca [3](#3-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı ›
   Seri numaraları'nda.
 - Canlıya çıkmadan: yetkili servislerin gerçek hesapları, e-posta
@@ -1415,7 +1416,7 @@ sahibine hatırlatılır. Kalanlar:
      (`packages/db/src/file-storage.ts`); panel ve site değişmez.
 2. **Kullanılmayan dosyaların temizliği:** Kayıttan kaldırılan görselin,
    silinen belgenin ve silinen garanti kaydının faturasının dosyası depoda
-   kalıyor (fatura KVKK saklama süresine göre; TEKNIK-SERVIS.md › 8). Hiçbir kaydın kullanmadığı
+   kalıyor (fatura KVKK saklama süresine göre; TEKNIK-SERVIS.md › 9). Hiçbir kaydın kullanmadığı
    ve belli bir süreden eski dosyaları bulup silen bir iş (önce yalnızca
    listeleyen) yazılabilir.
 3. **Web sunucusunun istek sınırı (BT):** Sunucunun önündeki web sunucusu

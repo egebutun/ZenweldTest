@@ -2131,7 +2131,7 @@ yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kal
 | `/etkinlikler`, `/etkinlikler/<link>` | Etkinlikler |
 | `/yasal/<metin>` | Yasal metinler ([21. bölüm](#21-yasal-metinler)) |
 | `/yonetim` | Yönetim paneli ([ADMIN-KULLANIM.md](ADMIN-KULLANIM.md)) |
-| `/teknik-servis`, `/teknik-servis/giris`, `/teknik-servis/sifremi-unuttum`, `/teknik-servis/sifre-sifirla`, `/teknik-servis/hesap` | Teknik servis paneli: yetkili servisler ve merkez servis içindir; sitenin üst menüsünü ve alt bilgisini içermez, arama motorlarına kapalıdır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 6) |
+| `/teknik-servis`, `/teknik-servis/giris`, `/teknik-servis/sifremi-unuttum`, `/teknik-servis/sifre-sifirla`, `/teknik-servis/hesap` | Teknik servis paneli: yetkili servisler ve merkez servis içindir; sitenin üst menüsünü ve alt bilgisini içermez, arama motorlarına kapalıdır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 7) |
 | `/sitemap.xml`, `/robots.txt` | Arama motorları için |
 
 ---
