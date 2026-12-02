@@ -361,7 +361,7 @@
   box-shadow: 0 0 40px 6px rgb(255 60 50 / 0.45);
 }
 .zw-force-word {
-  font-size: clamp(110px, 38vw, 400px);
+  font-size: clamp(96px, 30vw, 300px);
   letter-spacing: -0.015em;
   background: linear-gradient(180deg, #ffffff 0%, #d4d7db 38%, rgb(255 255 255 / 0.08) 88%);
   -webkit-background-clip: text;
@@ -369,7 +369,12 @@
   color: transparent;
 }
 @media (min-width: 768px) {
-  .zw-force-word { font-size: clamp(110px, 15.5vw, 290px); }
+  .zw-force-word { font-size: clamp(110px, 12vw, 220px); }
+}
+/* Kaynak ustasinin alt kenari (ceket) zemine karisir; makinelerle arasi acik kalir. */
+.zw-force-welder-img {
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent 99%);
 }
 /* Kaynak ustasinin arkasindaki kirmizi isik. */
 .zw-force-welder::before {

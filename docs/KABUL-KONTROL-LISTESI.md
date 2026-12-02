@@ -216,10 +216,10 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Üst menü: FORCE · Ekipmanlar · Güvenlik · Aksesuarlar · Dolgu
       Metalleri · Destek ve Garanti · Keşfet. FORCE menü açmaz, `/force`'u
       açar (telefon menüsünde de en üstte; `tests/e2e/force.spec.ts`).
-- [ ] `/force`: açılışta dev FORCE yazısı, altında Force kataloğunun
-      kapağındaki kaynak ustası ve önünde aralıklı dört makine (gerçek
-      renkli fotoğraflar; üst üste binmez); yazı okunur, ustanın
-      eldivenleri ve torcu makinelerin üstünde görünür; Makineleri Keşfet
+- [ ] `/force`: açılışta dev FORCE yazısı, önünde ortada Force kataloğunun
+      kapağındaki kaynak ustası, ustanın altında aralıklı dört makine
+      (gerçek renkli fotoğraflar; üst üste binmez); yazı okunur, usta
+      makinelerin arkasında kalmaz; Makineleri Keşfet
       kartlara, Teknik Özellikler en alttaki tabloya iner. Kaydırınca makineler ve
       usta yerinden oynamaz; kıvılcım, yanıp sönen zemin çizgisi, "Kaydırın"
       yazısı, bölüm başlarında uzayan çizgi, sıra numarası ve sayan rakam

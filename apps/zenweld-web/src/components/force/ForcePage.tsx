@@ -105,18 +105,20 @@ function Hero() {
         </span>
       </h1>
 
-      {/* Katmanlar: arkada FORCE yazisi, onun altindan yukselen kaynak ustasi, onde dort
-          makine. Usta yazinin alt kismina, makineler ustanin govdesine biner. */}
-      <div aria-hidden="true" className="zw-force-welder pointer-events-none relative z-10 mx-auto -mt-[6vw] w-[84%] max-w-[640px] md:-mt-[4.6vw] md:w-[46%] lg:w-[38%]">
+      {/* Katmanlar: arkada FORCE yazisi, onun onunde kaynak ustasi, altinda dort makine.
+          Usta yazinin alt yarisina biner ve govdesine gore ortalanir (gorselin agirlik
+          merkezi %69'da: soldaki kivilcimlar); alt kenari zemine karisir. Makineler
+          ustanin altinda durur, ustu ortmez. */}
+      <div aria-hidden="true" className="zw-force-welder pointer-events-none relative z-10 mx-auto -mt-[8vw] w-[66%] max-w-[480px] -translate-x-[19.4%] md:-mt-[3.9vw] md:w-[34%] lg:w-[27%]">
         <div className="zw-force-welder-in relative">
-          <ProductImage src={WELDER} alt="" label="Zenweld kaynak ustası" priority className="w-full" />
+          <ProductImage src={WELDER} alt="" label="Zenweld kaynak ustası" priority className="zw-force-welder-img w-full" />
           {/* Torc ucundaki ark */}
           <span className="zw-force-torch absolute left-[29%] top-[66.4%]" />
         </div>
       </div>
 
-      {/* Dort makine aralikli durur ve ustanin govdesinin alt kismina biner. */}
-      <div className="relative z-20 mx-auto -mt-[18vw] flex w-full max-w-[1100px] items-end justify-center px-2 md:-mt-[8.2vw] md:max-w-[920px] 2xl:max-w-[1080px]">
+      {/* Dort makine aralikli durur (ustanin altinda). */}
+      <div className="relative z-20 mx-auto -mt-[3vw] flex w-full max-w-[1100px] items-end justify-center px-2 md:-mt-[1.6vw] md:max-w-[920px] 2xl:max-w-[1080px]">
         {/* Makinelerin bastigi isikli zemin cizgisi */}
         <div aria-hidden="true" className="zw-force-floor absolute inset-x-[-30%] bottom-[3%] h-px" />
         {HERO_LINEUP.map(({ key, width, z, delay, lift }) => {
