@@ -48,9 +48,10 @@ test("/force: başlık, dört makine bölümü ürün sayfalarına bağlanır", 
   await page.goto("/force");
   // Basligin adi ekran okuyucu icin "Zenweld Force Serisi"; dev FORCE yazisi okunmaz.
   await expect(page.getByRole("heading", { level: 1, name: "Zenweld Force Serisi", exact: true })).toBeVisible();
+  // Acilista yalnizca FORCE yazisi, usta ve makineler: slogan ve dugme yok (slogan makine kartlarinin basligi).
   const hero = page.locator("section").first();
-  await expect(hero.getByRole("link", { name: /Makineleri Keşfet/ })).toHaveAttribute("href", "#makineler");
-  await expect(hero.getByRole("link", { name: "Teknik Özellikler" })).toHaveAttribute("href", "#karsilastirma");
+  await expect(hero.getByRole("link")).toHaveCount(0);
+  await expect(hero).not.toContainText("Kompakt gövde");
   // Acilis: FORCE yazisinin onundeki kaynak ustasi (dekoratif) yuklenir.
   const welder = page.locator('img[src$="/images/force/kaynak-ustasi-katalog.webp"]');
   await expect(welder).toBeVisible();
@@ -80,7 +81,10 @@ test("/force: başlık, dört makine bölümü ürün sayfalarına bağlanır", 
   expect((await rects()).map((r) => r.left)).toEqual(units.map((r) => r.left));
   // Kaydirin yazisi ve numaralar yok
   await expect(page.getByText("Kaydırın")).toHaveCount(0);
-  await expect(page.locator("#makineler")).not.toContainText("01");
+  const lineup = page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: /^Kompakt gövde\. Tam\sgüç\.$/ }) });
+  await expect(lineup).toContainText("MIG, TIG, MMA ve plazma kesimde profesyonel çözüm.");
+  await expect(lineup).not.toContainText("01");
+  await expect(lineup).not.toContainText("Zenweld Force Serisi");
 
   for (const [name, slogan, highlight, href] of MACHINES) {
     const chapter = page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name }) });
@@ -97,7 +101,7 @@ test("/force: başlık, dört makine bölümü ürün sayfalarına bağlanır", 
   expect(problems).toEqual([]);
 });
 
-test("/force garanti: 2 yıl garantili | Force bayiden al, +1 yıl kazan; Dört yöntem'in üstünde; Garantini Başlat Garanti Kaydı'nı açar", async ({ page, problems }) => {
+test("/force garanti: 2 yıl garantili | Force bayiden al, +1 yıl kazan; makine kartlarının üstünde; Garantini Başlat Garanti Kaydı'nı açar", async ({ page, problems }) => {
   await page.goto("/force");
   // Kayan seridin altinda garanti vurgusu (KARARLAR K-114; kural K-38, K-133, K-139 degismez).
   // Butun urunler 2 yil garantili; +1 yil online kayitta istenen uzatma (kosullari Garanti Kaydi'nda).
@@ -109,15 +113,9 @@ test("/force garanti: 2 yıl garantili | Force bayiden al, +1 yıl kazan; Dört 
   const sizes = await heading.locator("span:not(.sr-only):not([aria-hidden])").evaluateAll((els) => els.map((e) => getComputedStyle(e).fontSize));
   expect(new Set(sizes).size).toBe(1);
   await expect(heading.locator("span[aria-hidden]")).toBeVisible();
-  const lineup = page.getByRole("heading", { level: 2, name: "Dört yöntem. Tek seri." });
+  const lineup = page.getByRole("heading", { level: 2, name: /^Kompakt gövde\. Tam\sgüç\.$/ });
   await warranty.scrollIntoViewIfNeeded();
   expect((await warranty.boundingBox())!.y).toBeLessThan((await lineup.boundingBox())!.y);
-
-  // Makineleri Kesfet garanti vurgusunu gecip makine kartlarinin basligina iner.
-  await page.goto("/force");
-  await page.locator("section").first().getByRole("link", { name: /Makineleri Keşfet/ }).click();
-  await expect(page).toHaveURL(/#makineler$/);
-  await expect(lineup).toBeInViewport();
 
   await warranty.getByRole("link", { name: /Garantini Başlat/ }).click();
   await expect(page).toHaveURL(/\/garanti\/kayit$/);

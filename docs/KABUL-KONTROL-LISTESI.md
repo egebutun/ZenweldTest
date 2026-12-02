@@ -219,8 +219,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] `/force`: açılışta dev FORCE yazısı, önünde ortada Force kataloğunun
       kapağındaki kaynak ustası, ustanın altında aralıklı dört makine
       (gerçek renkli fotoğraflar; üst üste binmez); yazı okunur, usta
-      makinelerin arkasında kalmaz; Makineleri Keşfet
-      kartlara, Teknik Özellikler en alttaki tabloya iner. Kaydırınca makineler ve
+      makinelerin arkasında kalmaz; açılışta slogan ve düğme yok. Kaydırınca makineler ve
       usta yerinden oynamaz; kıvılcım, yanıp sönen zemin çizgisi, "Kaydırın"
       yazısı, bölüm başlarında uzayan çizgi, sıra numarası ve sayan rakam
       yoktur; bölümler yalnızca yumuşakça belirir. Dört makine bölümünde
@@ -230,8 +229,9 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       sayfası) vardır. Hareket azaltma tercihinde her şey sabit ve görünür.
 - [ ] `/force` kayan şeridin altında garanti vurgusu: "2 yıl garantili" |
       "Force bayiden al, +1 yıl kazan" (aynı boyda, arada kalın dik çizgi;
-      30 gün açıklaması yok); **Garantini Başlat** `/garanti/kayit`'ı açar. "Dört
-      yöntem. Tek seri." bunun altında; Makineleri Keşfet o başlığa iner
+      30 gün açıklaması yok); **Garantini Başlat** `/garanti/kayit`'ı açar.
+      Altında "Kompakt gövde. Tam güç." başlığı ve açıklaması (kırmızı
+      "Zenweld Force Serisi" üst yazısı yok) ve makine kartları
       (`tests/e2e/force.spec.ts`).
 - [ ] `/force` her makine bölümünde ve Teknik Özellikler tablosunda Sepete
       Ekle'nin altında **Bayi Bul**: ürün sayfasındaki Stoktaki Bayileri

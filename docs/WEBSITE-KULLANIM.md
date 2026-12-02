@@ -470,12 +470,9 @@ bağlantısı ürün kaydından gelir.
    torcunun ucunda sabit ark ışığı), ustanın altında onu örtmeden aralıklı
    dört makine (ForceArc 200, ForceMIG 200, ForceTIG 200, ForceCut 45;
    sahibinin gerçek renkli fotoğrafları, zeminsiz; birbirinin üstüne
-   binmez) ve makinelerin bastığı sabit ışıklı zemin çizgisi. Altında
-   "Kompakt gövde. Tam güç." ve "MIG, TIG, MMA ve plazma kesimde
-   profesyonel çözüm. Full dijital kontrol, düşük ağırlıklı ve kompakt
-   dizayn." **Makineleri Keşfet** dört makinenin kartlarına, **Teknik
-   Özellikler** en alttaki tabloya iner. Sayfa kaydırılınca makineler ve
-   usta yerinden oynamaz.
+   binmez) ve makinelerin bastığı sabit ışıklı zemin çizgisi. Açılışta
+   slogan ve düğme yoktur. Sayfa kaydırılınca makineler ve usta yerinden
+   oynamaz.
 2. **Kayan şerit:** MIG, TIG Pulse, MMA, Plazma Kesim, Sinerjik Program,
    IGBT Teknolojisi, Full Dijital Kontrol, Jeneratör ile Çalışabilme (fare
    üzerindeyken durur).
@@ -485,9 +482,10 @@ bağlantısı ürün kaydından gelir.
    Bütün ürünler 2 yıl garantilidir; garanti kuralı değişmez (24 ay; +1 yıl
    online kayıtta istenen 12 ay uzatma, koşulları Garanti Kaydı'nda;
    [17. Garanti](#17-garanti)).
-   **Dört yöntem. Tek seri.** bunun altındadır: dört makinenin kartı (tür,
-   ad, slogan); karta tıklayınca o makinenin bölümüne iner. Açılıştaki
-   **Makineleri Keşfet** bu başlığa iner.
+   Altında **Kompakt gövde. Tam güç.** ("Tam güç." kırmızı) ve "MIG, TIG,
+   MMA ve plazma kesimde profesyonel çözüm. Full dijital kontrol, düşük
+   ağırlıklı ve kompakt dizayn."; dört makinenin kartı (tür, ad, slogan);
+   karta tıklayınca o makinenin bölümüne iner.
 4. **Makine bölümleri** (ForceMIG 200, ForceTIG 200, ForceArc 200, ForceCut
    45):
    - Ad; altında katalogdaki tür ("MIG Kaynak Makinası", "TIG Kaynak

@@ -641,16 +641,13 @@ export const tr = {
   forcePage: {
     eyebrow: "Zenweld Force Serisi",
     title: "Zenweld Force Serisi",
-    heroLineA: "Kompakt gövde.",
-    heroLineB: "Tam güç.",
-    heroText: "MIG, TIG, MMA ve plazma kesimde profesyonel çözüm. Full dijital kontrol, düşük ağırlıklı ve kompakt dizayn.",
-    heroCta: "Makineleri Keşfet",
-    heroCompare: "Teknik Özellikler",
     ticker: ["MIG", "TIG Pulse", "MMA", "Plazma Kesim", "Sinerjik Program", "IGBT Teknolojisi", "Full Dijital Kontrol", "Jeneratör ile Çalışabilme"],
-    lineupTitle: "Dört yöntem. Tek seri.",
-    lineupText: "Her biri kendi işinin ustası; hepsi aynı Force karakterini taşır.",
+    /** Makine kartlarinin basligi (garanti vurgusunun altinda); "Tam guc." kirmizi. */
+    lineupTitle: "Kompakt gövde.",
+    lineupAccent: "Tam\u00a0güç.",
+    lineupText: "MIG, TIG, MMA ve plazma kesimde profesyonel çözüm. Full dijital kontrol, düşük ağırlıklı ve kompakt dizayn.",
     /**
-     * Garanti vurgusu ("Dort yontem"in ustunde). Butun urunler 2 yil (24 ay)
+     * Garanti vurgusu (makine kartlarinin ustunde). Butun urunler 2 yil (24 ay)
      * garantilidir; +1 yil online kayitta istenen ucretsiz uzatmadir, kosullari
      * Garanti Kaydi'nda (K-38, K-133, K-139). Dugme Garanti Kaydi'na gider.
      */

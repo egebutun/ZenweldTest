@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -41,10 +41,10 @@ import { ForceSpecTable } from "./ForceSpecTable";
  *  1. Acilis: dev FORCE yazisi, kaynak ustasi, dort makine (sabit durur).
  *  2. Kayan serit (yontemler).
  *  3. Garanti vurgusu (2 yil garantili | Force bayiden al, +1 yil kazan;
- *     Garantini Baslat),
- *     altinda Dort yontem. Tek seri: makine kartlari (bolumlere iner).
+ *     Garantini Baslat), altinda "Kompakt govde. Tam guc.": makine kartlari
+ *     (bolumlere iner).
  *  4. Her makineye bir bolum: tur, slogan, one cikan ozellikler, ozellik
- *     simgeleri, rakamlar, fiyat, sepet, Bayi Bul (stoklu Force bayileri).
+ *     simgeleri, rakamlar, fiyat, sepet, Bayi Bul (stoklu bayiler).
  *  5. Her Force'ta standart: ortak ozellikler.
  *  6. Kapanis: Destek ve Garanti, Force bayileri haritasi.
  *  7. Teknik ozellikler: ziyaretcinin sectigi makineler yan yana.
@@ -132,7 +132,7 @@ const HERO_LINEUP: { key: ForceMachineKey; width: string; z: number; delay: numb
 function Hero() {
   const f = useT().forcePage;
   return (
-    <section className="relative isolate flex flex-col overflow-hidden text-white md:min-h-[calc(100svh-72px)]">
+    <section className="relative isolate flex flex-col overflow-hidden pb-10 text-white md:pb-14">
       <div aria-hidden="true" className="zw-force-hero-bg absolute inset-0 -z-10" />
 
       <div className="zw-container relative pt-8">
@@ -177,31 +177,6 @@ function Hero() {
         })}
       </div>
 
-      {/* Alt kisim: slogan, aciklama ve dugmeler; genis ekranda yan yana (acilis ekrana sigsin). */}
-      <div className="zw-container relative z-20 mt-auto grid gap-6 pb-10 pt-8 md:pb-8 md:pt-4 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-x-10 lg:gap-y-4 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-x-12">
-        <p className="zw-force-in font-display text-[40px] font-bold uppercase leading-[0.92] [animation-delay:500ms] md:text-[54px]">
-          <span className="block">{f.heroLineA}</span>
-          <span className="block text-zw-red-500">{f.heroLineB}</span>
-        </p>
-        <p className="zw-force-in -mt-2 max-w-md text-[15px] leading-relaxed text-white/65 [animation-delay:550ms] md:text-base lg:col-start-1 lg:mt-0 xl:col-start-2 xl:row-start-1">
-          {f.heroText}
-        </p>
-        <div className="zw-force-in flex flex-wrap gap-3 [animation-delay:650ms] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-end xl:col-start-3 xl:row-span-1">
-          <a
-            href="#makineler"
-            className="inline-flex items-center gap-2 rounded-[4px] bg-zw-red-600 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-700"
-          >
-            {f.heroCta}
-            <ArrowDown size={16} />
-          </a>
-          <a
-            href="#karsilastirma"
-            className="inline-flex items-center gap-2 rounded-[4px] border border-white/25 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:border-white hover:bg-white hover:text-zw-ink"
-          >
-            {f.heroCompare}
-          </a>
-        </div>
-      </div>
     </section>
   );
 }
@@ -233,7 +208,7 @@ function Ticker() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. Dort yontem. Tek seri.                                           */
+/* 3. Garanti ve makine kartlari ("Kompakt govde. Tam guc.")           */
 /* ------------------------------------------------------------------ */
 
 function Lineup() {
@@ -242,9 +217,16 @@ function Lineup() {
   return (
     <section ref={ref} className="zw-fx bg-[#0e1012] pb-16 pt-12 text-white md:pb-24 md:pt-16">
       <Warranty />
-      {/* Makineleri Kesfet buraya iner (garanti vurgusunun altina). */}
-      <div id="makineler" className="mt-14 scroll-mt-[96px] md:mt-20">
-        <SectionHead eyebrow={f.eyebrow} title={f.lineupTitle} text={f.lineupText} dark />
+      <div className="mt-14 md:mt-20">
+        <SectionHead
+          title={
+            <>
+              {f.lineupTitle} <span className="text-zw-red-500">{f.lineupAccent}</span>
+            </>
+          }
+          text={f.lineupText}
+          dark
+        />
         <div className="zw-container mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-5 lg:grid-cols-4">
           {FORCE_SHOWCASE.map((m, i) => {
             const copy = f.machines[m.key];
@@ -565,17 +547,19 @@ function FinalCta() {
 
 /* ------------------------------------------------------------------ */
 
-function SectionHead({ eyebrow, title, text, dark = false }: { eyebrow: string; title: string; text?: string; dark?: boolean }) {
+function SectionHead({ eyebrow, title, text, dark = false }: { eyebrow?: string; title: ReactNode; text?: string; dark?: boolean }) {
   return (
     <div className="zw-container">
-      <p data-fx="up" className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-zw-red-600 md:text-xs">
-        <span className="h-px w-10 bg-zw-red-600" />
-        {eyebrow}
-      </p>
+      {eyebrow && (
+        <p data-fx="up" className="mb-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-zw-red-600 md:text-xs">
+          <span className="h-px w-10 bg-zw-red-600" />
+          {eyebrow}
+        </p>
+      )}
       <h2
         data-fx="up"
         style={{ "--d": "100ms" } as React.CSSProperties}
-        className={`mt-4 max-w-4xl font-display text-[44px] font-bold uppercase leading-[0.92] md:text-7xl ${dark ? "text-white" : "text-zw-ink"}`}
+        className={`max-w-4xl font-display text-[44px] font-bold uppercase leading-[0.92] md:text-7xl ${dark ? "text-white" : "text-zw-ink"}`}
       >
         {title}
       </h2>

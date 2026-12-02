@@ -1296,8 +1296,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   çizgi); yanında **Garantini Başlat** (Garanti Kaydı). Bütün ürünler 2
   yıl garantilidir. Yalnızca vurgudur; garanti kuralı değişmez (K-38,
   K-133, K-139): +1 yıl, online kayıtta istenen ücretsiz uzatmadır,
-  koşulları Garanti Kaydı'nda yazar. "Dört yöntem. Tek seri." bunun
-  altındadır.
+  koşulları Garanti Kaydı'nda yazar. Altında makine kartlarının başlığı
+  "Kompakt gövde. Tam güç." ve açıklaması (açılışta slogan ve düğme
+  yoktur; sahibinin isteği).
 - Her makine bölümünde ve Teknik Özellikler tablosunda Sepete Ekle'nin
   altında **Bayi Bul**: ürün sayfasındaki "Stoktaki Bayileri Gör"ün
   aynısı; o makineyi stokta tutan bütün aktif bayiler (Force işareti
