@@ -1603,10 +1603,12 @@ Kalın: 90 altı.
      alanının yeni tasarımında (1) az ve hafif animasyon önerilir;
      ardından ekranın altındaki bölümlerin (video şeridi, yorumlar, bayi
      haritası) kodunun ekrana yaklaşınca çalışması denenir.
-8. **Force sayfası.** Bekliyor (yeni tasarımdan sonra, tur 2). En büyük
-   içerik kaynak ustası fotoğrafı; telefonda 3,9 sn, sayfa 1022 KB.
-   Yapılacak: büyük görselin boyutu ve önceliği. Force sayfasının
-   tasarımı ve görselleri de değişebilir.
+8. **Force sayfası.** Bekliyor (tur 2). En büyük içerik kaynak ustası
+   fotoğrafı; telefonda 3,9 sn, sayfa 1022 KB. Açılış kataloğun kaynak
+   ustasıyla yenilenip makine fotoğrafları gerçek renklileriyle
+   değişince (2 Aralık 2026) telefonda 3,5 sn, sayfa 928 KB (bkz.
+   Diğer işlerin ölçümü). Yapılacak: büyük görselin boyutu ve önceliği;
+   ustanın 1400 px'lik görseli telefonda da iniyor.
 9. **Önceden yüklenen sayfalar.** Yapıldı (27 Kasım 2026, sahibinin
    kararıyla).
    - Öncesi: her sayfa ekrandaki bağlantıların sayfalarını önceden
@@ -1777,6 +1779,26 @@ ekrana yaklaşınca yüklenir; hepsi ölçülü kutuda). Önce → sonra:
   etkisi"); düşüş kesin bir kazanç sayılmaz.
 - Tarayıcı testi: `tests/e2e/hakkimizda.spec.ts` (öncelikli ilk görsel,
   tembel diğerleri, sayfa kayması 0,05 altı).
+
+**Force açılışı ve gerçek renkli fotoğraflar (2 Aralık 2026; K-114).**
+Açılıştaki kaynak ustası Force kataloğunun kapağındaki çizimle
+değişti (1400 px, 133 KB; önceki 136 KB). Dört makinenin
+gerçek renkli fotoğrafları geldi: Force sayfasındakiler 93–104 KB'tan
+69–77 KB'a, ürün sayfasındakiler 28–42 KB'tan 27–30 KB'a. Ölçüm sırayla
+yapıldı (eski derleme eski fotoğraflarla, yeni derleme yenileriyle).
+Önce → sonra:
+
+| | Sayfa | LCP | CLS | Toplam | En büyük içerik |
+|---|---|---|---|---|---|
+| Telefon | Force | **3,86 → 3,52 sn** | 0,010 → 0,010 | 1028 → 928 KB | Kaynak ustası (önce ve sonra) |
+| Masaüstü | Force | 0,72 → 0,52 sn | 0,017 → 0,019 | 1028 → 928 KB | Kaynak ustası → ForceMIG 200 |
+| Telefon | ForceMIG 200 ürün sayfası | 1,06 → 0,96 sn | 0,001 → 0,001 | 498 → 496 KB | Ürün fotoğrafı |
+| Masaüstü | ForceMIG 200 ürün sayfası | 0,21 → 0,21 sn | 0,001 → 0,001 | 571 → 568 KB | Ürün fotoğrafı |
+
+- Force sayfası telefonda hâlâ 2,5 sn sınırının üstünde; kalan iş 8.
+  maddede (büyük görselin telefona göre boyutu ve önceliği).
+- Kilitlenme (TBT) iki derlemede aynı kodla ölçümden ölçüme 0,4–0,5 sn
+  arasında değişti; bu işin bir etkisi yok.
 
 ## 19. Kaynaklar
 

@@ -614,8 +614,9 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
   bile işlemciyi meşgul ediyor); ardından ekranın altındaki bölümlerin
   (video şeridi, yorumlar, bayi haritası) kodunun ekrana yaklaşınca
   çalışması denenir. [Kod]
-- **8 · Force sayfası** (telefonda 3,9 sn): büyük görselin boyutu ve
-  önceliği; sayfanın tasarımı ve görselleri de değişebilir. [Kod]
+- **8 · Force sayfası** (telefonda 3,5 sn; yeni açılış ve fotoğraflardan
+  sonra): büyük görselin boyutu ve önceliği (kaynak ustası telefonda da
+  1400 px iniyor). [Kod]
 - **10 · Yazı tipinin anasayfadaki bedeli** (sahibinin kararıyla yeni
   tasarımla birlikte): Inter'e geçince anasayfada
   en büyük içerik ~0,3 sn geç, açılıştaki kilitlenme 0,3–0,6 sn fazla
@@ -1254,7 +1255,7 @@ gerçekleri gelince geçici fotoğraf kaldırılır.
 Ekipmanların 40 ürününden 21'inin fotoğrafı tam; 15 üründe hiç fotoğraf yok,
 4 üründe bir soğutma hali eksik. Sahibi bu fotoğrafları bulamadı; bulununca
 yüklenecek (2026-10-28; ForceArc 200, ForceTIG 200, ForceMIG 200 ve ForceCut
-45'inki sonradan geldi):
+45'inki sonradan geldi, 2026-12-02'de gerçek renkli olanlarıyla değişti):
 
 | Kategori | Model | Çeşit | Eksik | Yüklenecek dosya adı |
 |---|---|:-:|---|---|
@@ -1400,9 +1401,9 @@ Force sayfası (`/force`, KARARLAR K-114) bugün çalışıyor; sonra yapılacak
       "Force Sayfası" ekranından değişsin (Anasayfa Tanıtım gibi). [Panel]
 - [ ] **Fotoğraf ve videolar:** Sahibi makinelerin profesyonel fotoğraf ve
       videolarını gönderecek; makine bölümlerine galeri ve video eklenecek.
-      Bugünkü dört makine görseli sahibinin fotoğraflarından zemini
-      kaldırılarak hazırlandı; açılıştaki kaynak ustası Force fuar
-      davetiyesindeki karikatürden kesildi (`public/images/force/`). [Karar]
+      Bugünkü dört makine görseli sahibinin gerçek renkli fotoğrafları
+      (zeminsiz geldi); açılıştaki kaynak ustası Force kataloğunun
+      kapağındaki çizimden kesildi (`public/images/force/`). [Karar]
 - [ ] **Teknik değerler:** Makine bölümlerindeki rakamlar ve Teknik
       Özellikler tablosu sahibinin Force kataloğundan kodda yazılı
       (K-114); ürün kayıtlarındaki teknik özellikler ayrıdır. Katalog

@@ -1288,6 +1288,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   bilgiler yalnızca Force sayfasında kullanılır; ürün kayıtlarındaki teknik
   özellikler değişmez. Panelden yönetim ve yeni fotoğraf/video sonra
   eklenir.
+- Açılıştaki kaynak ustası Force kataloğunun kapağındaki çizimdir. Dört
+  makinenin fotoğrafı gerçek renklidir; Force sayfasında ve makinenin ürün
+  sayfasında aynı fotoğraf kullanılır.
 - Sayfa sade ve hafiftir: makineler ve kaynak ustası kaydırınca yerinden
   oynamaz; kıvılcım, yanıp sönen çizgi, sayaç, sıra numarası ve "Kaydırın"
   yazısı yoktur. Aşağı inildikçe yalnızca yumuşak belirme vardır.

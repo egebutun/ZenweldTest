@@ -466,10 +466,10 @@ yalnızca Force sayfasında görünür; ürün sayfalarındaki teknik özellikle
 bağlantısı ürün kaydından gelir.
 
 1. **Açılış:** "Zenweld Force Serisi"; arkada dev **FORCE** yazısı, onun
-   altında kaynak ustası (Force fuar davetiyesindeki karikatür; torcunun
+   altında kaynak ustası (Force kataloğunun kapağındaki çizim; torcunun
    ucunda sabit ark ışığı), önde aralıklı dört makine (ForceArc 200,
-   ForceMIG 200, ForceTIG 200, ForceCut 45; zemini kaldırılmış
-   fotoğraflar; birbirinin üstüne binmez) ve makinelerin bastığı sabit
+   ForceMIG 200, ForceTIG 200, ForceCut 45; sahibinin gerçek renkli
+   fotoğrafları, zeminsiz; birbirinin üstüne binmez) ve makinelerin bastığı sabit
    ışıklı zemin çizgisi. Altında "Kompakt gövde. Tam güç." ve "MIG, TIG,
    MMA ve plazma kesimde profesyonel çözüm. Full dijital kontrol, düşük
    ağırlıklı ve kompakt dizayn." **Makineleri Keşfet** dört makinenin

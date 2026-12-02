@@ -216,8 +216,9 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Üst menü: FORCE · Ekipmanlar · Güvenlik · Aksesuarlar · Dolgu
       Metalleri · Destek ve Garanti · Keşfet. FORCE menü açmaz, `/force`'u
       açar (telefon menüsünde de en üstte; `tests/e2e/force.spec.ts`).
-- [ ] `/force`: açılışta dev FORCE yazısı, altında kaynak ustası ve önünde
-      aralıklı dört makine (üst üste binmez); yazı okunur, ustanın
+- [ ] `/force`: açılışta dev FORCE yazısı, altında Force kataloğunun
+      kapağındaki kaynak ustası ve önünde aralıklı dört makine (gerçek
+      renkli fotoğraflar; üst üste binmez); yazı okunur, ustanın
       eldivenleri ve torcu makinelerin üstünde görünür; Makineleri Keşfet
       kartlara, Teknik Özellikler en alttaki tabloya iner. Kaydırınca makineler ve
       usta yerinden oynamaz; kıvılcım, yanıp sönen zemin çizgisi, "Kaydırın"
@@ -227,6 +228,9 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       çözüm!"), Öne Çıkan Özellikleri listesi, görselin altında özellik
       simgeleri, rakamlar, fiyat, Sepete Ekle, kalp ve Ürünü İncele (ürün
       sayfası) vardır. Hareket azaltma tercihinde her şey sabit ve görünür.
+- [ ] ForceMIG 200, ForceTIG 200, ForceArc 200 ve ForceCut 45'in ürün
+      sayfasında (ve ürün kartlarında) Force sayfasındaki gerçek renkli
+      fotoğrafın aynısı görünür (açık gri zeminde).
 - [ ] `/force` Teknik Özellikler (sayfanın en altı): yalnızca dört makine,
       açılışta dördü seçili; çarpı kolonu çıkarır, Seçimi temizle hepsini
       kaldırır (tablo yerine yönlendiren yazı). 11 satır ve değerler Force

@@ -381,7 +381,7 @@
 }
 /* Torc ucundaki ark: beyaz-mavi cekirdek, turuncu hale (sabit isik). */
 .zw-force-torch {
-  width: 9%;
+  width: 13%;
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 9999px;

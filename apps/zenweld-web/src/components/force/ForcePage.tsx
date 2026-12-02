@@ -71,7 +71,10 @@ export function ForcePage() {
 /* 1. Acilis                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Afisteki kaynak ustasi (zemini kaldirilmis; alt kismi makinelerin arkasinda kalir). */
+/**
+ * Force katalogunun (2026) kapagindaki kaynak ustasi: zemini kaldirilmis,
+ * sag kenari yumusakca kaybolur; alt kismi makinelerin arkasinda kalir.
+ */
 const WELDER = "/images/force/kaynak-ustasi.webp";
 
 /** Acilistaki dizilis: soldan saga, genislik (%), derinlik; makineler aralikli ve sabit durur. */
@@ -103,17 +106,17 @@ function Hero() {
       </h1>
 
       {/* Katmanlar: arkada FORCE yazisi, onun altindan yukselen kaynak ustasi, onde dort
-          makine. Usta yazinin alt kenarina, makineler ustanin govdesine biner. */}
-      <div aria-hidden="true" className="zw-force-welder pointer-events-none relative z-10 mx-auto -mt-[5vw] w-[74%] max-w-[580px] md:-mt-[3.4vw] md:w-[35%]">
+          makine. Usta yazinin alt kismina, makineler ustanin govdesine biner. */}
+      <div aria-hidden="true" className="zw-force-welder pointer-events-none relative z-10 mx-auto -mt-[6vw] w-[84%] max-w-[640px] md:-mt-[4.6vw] md:w-[46%] lg:w-[38%]">
         <div className="zw-force-welder-in relative">
           <ProductImage src={WELDER} alt="" label="Zenweld kaynak ustası" priority className="w-full" />
           {/* Torc ucundaki ark */}
-          <span className="zw-force-torch absolute left-[85.5%] top-[85%]" />
+          <span className="zw-force-torch absolute left-[29%] top-[66.4%]" />
         </div>
       </div>
 
       {/* Dort makine aralikli durur ve ustanin govdesinin alt kismina biner. */}
-      <div className="relative z-20 mx-auto -mt-[13vw] flex w-full max-w-[1100px] items-end justify-center px-2 md:-mt-[4.4vw] md:max-w-[920px] 2xl:max-w-[1080px]">
+      <div className="relative z-20 mx-auto -mt-[18vw] flex w-full max-w-[1100px] items-end justify-center px-2 md:-mt-[8.2vw] md:max-w-[920px] 2xl:max-w-[1080px]">
         {/* Makinelerin bastigi isikli zemin cizgisi */}
         <div aria-hidden="true" className="zw-force-floor absolute inset-x-[-30%] bottom-[3%] h-px" />
         {HERO_LINEUP.map(({ key, width, z, delay, lift }) => {
@@ -128,15 +131,16 @@ function Hero() {
         })}
       </div>
 
-      <div className="zw-container relative z-20 mt-auto flex flex-col gap-6 pb-10 pt-8 md:flex-row md:items-end md:justify-between md:pb-9 md:pt-5">
-        <div className="zw-force-in [animation-delay:500ms]">
-          <p className="font-display text-[40px] font-bold uppercase leading-[0.92] md:text-[54px]">
-            <span className="block">{f.heroLineA}</span>
-            <span className="block text-zw-red-500">{f.heroLineB}</span>
-          </p>
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/65 md:text-base">{f.heroText}</p>
-        </div>
-        <div className="zw-force-in flex flex-wrap gap-3 [animation-delay:650ms]">
+      {/* Alt kisim: slogan, aciklama ve dugmeler; genis ekranda yan yana (acilis ekrana sigsin). */}
+      <div className="zw-container relative z-20 mt-auto grid gap-6 pb-10 pt-8 md:pb-8 md:pt-4 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-x-10 lg:gap-y-4 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-x-12">
+        <p className="zw-force-in font-display text-[40px] font-bold uppercase leading-[0.92] [animation-delay:500ms] md:text-[54px]">
+          <span className="block">{f.heroLineA}</span>
+          <span className="block text-zw-red-500">{f.heroLineB}</span>
+        </p>
+        <p className="zw-force-in -mt-2 max-w-md text-[15px] leading-relaxed text-white/65 [animation-delay:550ms] md:text-base lg:col-start-1 lg:mt-0 xl:col-start-2 xl:row-start-1">
+          {f.heroText}
+        </p>
+        <div className="zw-force-in flex flex-wrap gap-3 [animation-delay:650ms] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-end xl:col-start-3 xl:row-span-1">
           <a
             href="#makineler"
             className="inline-flex items-center gap-2 rounded-[4px] bg-zw-red-600 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-700"
