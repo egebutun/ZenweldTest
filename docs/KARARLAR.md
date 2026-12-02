@@ -1291,6 +1291,11 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Açılıştaki kaynak ustası Force kataloğunun kapağındaki çizimdir. Dört
   makinenin fotoğrafı gerçek renklidir; Force sayfasında ve makinenin ürün
   sayfasında aynı fotoğraf kullanılır.
+- Kayan şeridin altında garanti vurgusu: "2 yıl garanti" ve "Force bayiden
+  al, +1 yıl garanti kazan"; **Garantini Başlat** Garanti Kaydı'na gider.
+  Yalnızca vurgudur; garanti kuralı değişmez (K-38, K-133, K-139): +1 yıl,
+  online kayıtta istenen ücretsiz uzatmadır. "Dört yöntem. Tek seri."
+  bunun altındadır.
 - Sayfa sade ve hafiftir: makineler ve kaynak ustası kaydırınca yerinden
   oynamaz; kıvılcım, yanıp sönen çizgi, sayaç, sıra numarası ve "Kaydırın"
   yazısı yoktur. Aşağı inildikçe yalnızca yumuşak belirme vardır.

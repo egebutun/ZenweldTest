@@ -40,7 +40,8 @@ import { useReveal } from "./force-motion";
  * buraya gelir. Bolumler:
  *  1. Acilis: dev FORCE yazisi, kaynak ustasi, dort makine (sabit durur).
  *  2. Kayan serit (yontemler).
- *  3. Dort yontem. Tek seri: makine kartlari (bolumlere iner).
+ *  3. Garanti vurgusu (2 yil + Force bayiden al, +1 yil; Garantini Baslat),
+ *     altinda Dort yontem. Tek seri: makine kartlari (bolumlere iner).
  *  4. Her makineye bir bolum: tur, slogan, one cikan ozellikler, ozellik
  *     simgeleri, rakamlar, fiyat, sepet.
  *  5. Her Force'ta standart: ortak ozellikler.
@@ -196,40 +197,91 @@ function Lineup() {
   const f = useT().forcePage;
   const ref = useReveal<HTMLElement>();
   return (
-    <section id="makineler" ref={ref} className="zw-fx scroll-mt-[72px] bg-[#0e1012] py-16 text-white md:py-24">
-      <SectionHead eyebrow={f.eyebrow} title={f.lineupTitle} text={f.lineupText} dark />
-      <div className="zw-container mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-5 lg:grid-cols-4">
-        {FORCE_SHOWCASE.map((m, i) => {
-          const copy = f.machines[m.key];
-          return (
-            <a
-              key={m.key}
-              href={`#force-${m.key}`}
-              data-fx="up"
-              style={{ "--d": `${150 + i * 110}ms` } as React.CSSProperties}
-              className="zw-force-card group relative flex flex-col overflow-hidden rounded-[6px] border border-white/10 p-4 transition duration-500 hover:-translate-y-1.5 hover:border-zw-red-600/60 md:p-6"
-            >
-              <div className="relative flex aspect-square items-center justify-center">
-                <div aria-hidden="true" className="zw-force-card-glow absolute inset-[12%] rounded-full" />
-                <ProductImage
-                  src={m.image}
-                  alt={m.name}
-                  label={m.name}
-                  className="relative w-[88%] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.06]"
-                />
-              </div>
-              <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-zw-red-500">{copy.method}</div>
-              <div className="mt-1 font-display text-2xl font-bold leading-none md:text-[32px]">{m.name}</div>
-              <p className="mt-2 hidden text-sm text-white/55 sm:block">{copy.slogan}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white/70 transition-colors group-hover:text-white">
-                <span className="h-px w-6 bg-zw-red-600 transition-all duration-500 group-hover:w-10" />
-                <ArrowDown size={14} />
-              </span>
-            </a>
-          );
-        })}
+    <section ref={ref} className="zw-fx bg-[#0e1012] pb-16 pt-12 text-white md:pb-24 md:pt-16">
+      <Warranty />
+      {/* Makineleri Kesfet buraya iner (garanti vurgusunun altina). */}
+      <div id="makineler" className="mt-14 scroll-mt-[96px] md:mt-20">
+        <SectionHead eyebrow={f.eyebrow} title={f.lineupTitle} text={f.lineupText} dark />
+        <div className="zw-container mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-5 lg:grid-cols-4">
+          {FORCE_SHOWCASE.map((m, i) => {
+            const copy = f.machines[m.key];
+            return (
+              <a
+                key={m.key}
+                href={`#force-${m.key}`}
+                data-fx="up"
+                style={{ "--d": `${150 + i * 110}ms` } as React.CSSProperties}
+                className="zw-force-card group relative flex flex-col overflow-hidden rounded-[6px] border border-white/10 p-4 transition duration-500 hover:-translate-y-1.5 hover:border-zw-red-600/60 md:p-6"
+              >
+                <div className="relative flex aspect-square items-center justify-center">
+                  <div aria-hidden="true" className="zw-force-card-glow absolute inset-[12%] rounded-full" />
+                  <ProductImage
+                    src={m.image}
+                    alt={m.name}
+                    label={m.name}
+                    className="relative w-[88%] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.06]"
+                  />
+                </div>
+                <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-zw-red-500">{copy.method}</div>
+                <div className="mt-1 font-display text-2xl font-bold leading-none md:text-[32px]">{m.name}</div>
+                <p className="mt-2 hidden text-sm text-white/55 sm:block">{copy.slogan}</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white/70 transition-colors group-hover:text-white">
+                  <span className="h-px w-6 bg-zw-red-600 transition-all duration-500 group-hover:w-10" />
+                  <ArrowDown size={14} />
+                </span>
+              </a>
+            );
+          })}
+        </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Garanti vurgusu: 2 yil garanti, Force bayiden alip 30 gun icinde online
+ * kayitla +1 yil; Garantini Baslat dugmesi Garanti Kaydi'na gider.
+ */
+function Warranty() {
+  const w = useT().forcePage.warranty;
+  return (
+    <div className="zw-container">
+      <aside
+        aria-labelledby="force-garanti"
+        data-fx="up"
+        className="zw-force-card relative grid items-center gap-y-5 overflow-hidden rounded-[6px] border border-white/10 p-5 md:p-7 xl:grid-cols-[auto_auto_1fr_auto] xl:gap-x-10"
+      >
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-zw-red-600" />
+        {/* 2 yil garanti */}
+        <div className="flex items-center gap-4">
+          <ShieldCheck size={40} strokeWidth={1.5} className="shrink-0 text-zw-red-500" />
+          <div>
+            <p className="font-display text-[44px] font-bold uppercase leading-none md:text-[52px]">{w.years}</p>
+            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">{w.yearsLabel}</p>
+            <p className="mt-0.5 text-xs text-white/45">{w.yearsText}</p>
+          </div>
+        </div>
+        {/* Force bayiden al, +1 yil */}
+        <div className="flex items-center gap-4 border-t border-white/10 pt-5 xl:contents">
+          <p className="shrink-0 font-display text-[44px] font-bold uppercase leading-none text-zw-red-500 md:text-[52px] xl:border-l xl:border-white/10 xl:pl-10">
+            {w.bonus}
+          </p>
+          <div className="min-w-0">
+            <h2 id="force-garanti" className="font-display text-xl font-bold uppercase leading-tight md:text-2xl">
+              {w.bonusTitle}
+            </h2>
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-white/60">{w.bonusText}</p>
+          </div>
+        </div>
+        <Link
+          href="/garanti/kayit"
+          className="group inline-flex items-center justify-center gap-2 rounded-[4px] bg-zw-red-600 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-700 sm:justify-self-start xl:justify-self-end"
+        >
+          {w.cta}
+          <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+        </Link>
+      </aside>
+    </div>
   );
 }
 

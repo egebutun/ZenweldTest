@@ -97,6 +97,29 @@ test("/force: başlık, dört makine bölümü ürün sayfalarına bağlanır", 
   expect(problems).toEqual([]);
 });
 
+test("/force garanti: 2 yıl, Force bayiden al +1 yıl; Dört yöntem'in üstünde; Garantini Başlat Garanti Kaydı'nı açar", async ({ page, problems }) => {
+  await page.goto("/force");
+  // Kayan seridin altinda garanti vurgusu (KARARLAR K-114; kural K-38, K-133, K-139 degismez).
+  const warranty = page.getByRole("complementary", { name: "Force bayiden al, +1 yıl garanti kazan" });
+  await expect(warranty).toContainText("2 yıl");
+  await expect(warranty).toContainText("Her Force makinesinde");
+  await expect(warranty).toContainText("+1 yıl");
+  await expect(warranty).toContainText("30 gün içinde garantini online başlat, ücretsiz uzatmayı seç; garantin 3 yıla çıksın.");
+  const lineup = page.getByRole("heading", { level: 2, name: "Dört yöntem. Tek seri." });
+  await warranty.scrollIntoViewIfNeeded();
+  expect((await warranty.boundingBox())!.y).toBeLessThan((await lineup.boundingBox())!.y);
+
+  // Makineleri Kesfet garanti vurgusunu gecip makine kartlarinin basligina iner.
+  await page.goto("/force");
+  await page.locator("section").first().getByRole("link", { name: /Makineleri Keşfet/ }).click();
+  await expect(page).toHaveURL(/#makineler$/);
+  await expect(lineup).toBeInViewport();
+
+  await warranty.getByRole("link", { name: /Garantini Başlat/ }).click();
+  await expect(page).toHaveURL(/\/garanti\/kayit$/);
+  expect(problems).toEqual([]);
+});
+
 test("/force teknik özellikler: dört makine, katalogdaki değerler; makineler işaretlenir; fiyat, Sepete Ekle ve kalp; stokta olmayan eklenmez", async ({ page, problems }) => {
   await page.goto("/force");
   const cut = (await readDb(page)).products.find((p) => p.slug === "forcecut-45")!;

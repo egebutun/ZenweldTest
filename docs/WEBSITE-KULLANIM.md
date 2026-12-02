@@ -479,8 +479,16 @@ bağlantısı ürün kaydından gelir.
 2. **Kayan şerit:** MIG, TIG Pulse, MMA, Plazma Kesim, Sinerjik Program,
    IGBT Teknolojisi, Full Dijital Kontrol, Jeneratör ile Çalışabilme (fare
    üzerindeyken durur).
-3. **Dört yöntem. Tek seri.:** Dört makinenin kartı (tür, ad, slogan); karta
-   tıklayınca o makinenin bölümüne iner.
+3. **Garanti:** "2 yıl garanti, her Force makinesinde" ve "Force bayiden
+   al, +1 yıl garanti kazan: Makineni aldıktan sonra 30 gün içinde
+   garantini online başlat, ücretsiz uzatmayı seç; garantin 3 yıla
+   çıksın." **Garantini Başlat** Garanti Kaydı'nı (`/garanti/kayit`) açar.
+   Garanti kuralı değişmez (24 ay; online kayıtta istenen 12 ay uzatma,
+   bayiden alınan makinede fatura tarihinden sonraki 30 gün içinde;
+   [17. Garanti](#17-garanti)).
+   **Dört yöntem. Tek seri.** bunun altındadır: dört makinenin kartı (tür,
+   ad, slogan); karta tıklayınca o makinenin bölümüne iner. Açılıştaki
+   **Makineleri Keşfet** bu başlığa iner.
 4. **Makine bölümleri** (ForceMIG 200, ForceTIG 200, ForceArc 200, ForceCut
    45):
    - Ad; altında katalogdaki tür ("MIG Kaynak Makinası", "TIG Kaynak

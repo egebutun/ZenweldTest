@@ -228,6 +228,11 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       çözüm!"), Öne Çıkan Özellikleri listesi, görselin altında özellik
       simgeleri, rakamlar, fiyat, Sepete Ekle, kalp ve Ürünü İncele (ürün
       sayfası) vardır. Hareket azaltma tercihinde her şey sabit ve görünür.
+- [ ] `/force` kayan şeridin altında garanti vurgusu: "2 yıl" garanti ve
+      "Force bayiden al, +1 yıl garanti kazan" (30 gün içinde online kayıt,
+      ücretsiz uzatma); **Garantini Başlat** `/garanti/kayit`'ı açar. "Dört
+      yöntem. Tek seri." bunun altında; Makineleri Keşfet o başlığa iner
+      (`tests/e2e/force.spec.ts`).
 - [ ] ForceMIG 200, ForceTIG 200, ForceArc 200 ve ForceCut 45'in ürün
       sayfasında (ve ürün kartlarında) Force sayfasındaki gerçek renkli
       fotoğrafın aynısı görünür (açık gri zeminde).
