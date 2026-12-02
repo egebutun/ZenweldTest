@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Building2, Clock, LocateFixed, MapPin, Wrench } from "lucide-react";
 import type { Dealer } from "@zenweld/data";
-import { dealersWithProduct, listDealers, useDatabase, useNow } from "@zenweld/store";
+import { dealersWithProduct, listDealers, listForceDealers, useDatabase, useNow } from "@zenweld/store";
 import { Badge, Button, Checkbox, FormRow, Select, Skeleton } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
 import { CITY_CENTERS, haversineKm } from "@/lib/geo";
@@ -27,12 +27,15 @@ export function DealerFinder({
   compact = false,
   /** "home": anasayfada baslik ve liste olmadan yalnizca filtreler + harita. */
   variant = "full",
+  /** Yalnizca Force Bayi isaretli bayiler (Force sayfasindaki Bayi Bul; KARARLAR K-114, K-115). */
+  forceOnly = false,
 }: {
   productId?: string;
   productName?: string;
   variantId?: string;
   compact?: boolean;
   variant?: "full" | "home";
+  forceOnly?: boolean;
 }) {
   const t = useT();
   const db = useDatabase();
@@ -54,13 +57,14 @@ export function DealerFinder({
   );
   const stockedDealerIds = useMemo(() => new Set(stockedKey ? stockedKey.split(",") : []), [stockedKey]);
 
+  const all = useMemo(() => (forceOnly ? listForceDealers(db) : listDealers(db)), [db, forceOnly]);
   const cities = useMemo(
-    () => Array.from(new Set(listDealers(db).map((d) => d.city))).sort((a, b) => a.localeCompare(b, "tr")),
-    [db],
+    () => Array.from(new Set(all.map((d) => d.city))).sort((a, b) => a.localeCompare(b, "tr")),
+    [all],
   );
 
   const dealers = useMemo<DealerWithDistance[]>(() => {
-    let list: DealerWithDistance[] = listDealers(db);
+    let list: DealerWithDistance[] = [...all];
 
     // Urun sayfasinda yalnizca urunu stokta tutan bayiler gosterilir.
     if (productId) list = list.filter((d) => stockedDealerIds.has(d.id));
@@ -79,7 +83,7 @@ export function DealerFinder({
     }
 
     return list;
-  }, [db, productId, city, onlyService, position, stockedDealerIds]);
+  }, [all, productId, city, onlyService, position, stockedDealerIds]);
 
   const selected = dealers.find((d) => d.id === selectedId) ?? null;
 

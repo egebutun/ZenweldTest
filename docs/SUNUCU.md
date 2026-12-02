@@ -483,7 +483,9 @@ veriyi yazan `seed.ts`'in tersidir. Site ve panel böylece kendi kurallarını
 - Sorgular sırayla çalışır (işlem içinde tek bağlantı kullanılır).
 - Sitenin sayfaya özel okumaları: `readProductStock` (bir ürünün adedi
   0'dan büyük bayi ve satıcı stok satırları; `dealer_stock_product` ve
-  `retailer_stock_product` dizinlerini kullanır) ve `readPublishedReviews`
+  `retailer_stock_product` dizinlerini kullanır; ürün sayfası ve Force
+  sayfasındaki dört makinenin Bayi Bul'u; satıcının fiyatı tarayıcıya
+  gönderilmez) ve `readPublishedReviews`
   (onaylı yorumlar: bir ürünün ya da anasayfada öne çıkanlar; onay
   bekleyen siteye gitmez).
 - `readOrders`, `readReturnRequests`, `readCoupons`, `readQuotes`,
@@ -2270,8 +2272,8 @@ kurallar [IS-KURALLARI.md › 27](IS-KURALLARI.md#27-videolar)).
 
 ## 13. Haritalar ve bağlantılar
 
-**Bayi ve servis haritası** (Yetkili Bayi ve Servis Ağı sayfası ve ürün
-sayfasındaki "Stoktaki Bayileri Gör"):
+**Bayi ve servis haritası** (Yetkili Bayi ve Servis Ağı sayfası, ürün
+sayfasındaki "Stoktaki Bayileri Gör" ve Force sayfasındaki "Bayi Bul"):
 
 - **Leaflet** kütüphanesi ve **OpenStreetMap** harita döşemeleri
   (`https://{s}.tile.openstreetmap.org/…`). Anahtar gerekmez; haritada

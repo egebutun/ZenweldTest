@@ -1397,7 +1397,7 @@ Force sayfası (`/force`, KARARLAR K-114) bugün çalışıyor; sonra yapılacak
 
 - [ ] **Panelden yönetim:** Dört makinenin slogan, kısa açıklama, rakamlar
       ve görselleri bugün kodda (`packages/i18n/src/tr.ts` › `forcePage`,
-      `apps/zenweld-web/src/lib/force.ts` › `FORCE_SHOWCASE`). Panelde bir
+      `apps/zenweld-web/src/lib/force-showcase.ts` › `FORCE_SHOWCASE`). Panelde bir
       "Force Sayfası" ekranından değişsin (Anasayfa Tanıtım gibi). [Panel]
 - [ ] **Fotoğraf ve videolar:** Sahibi makinelerin profesyonel fotoğraf ve
       videolarını gönderecek; makine bölümlerine galeri ve video eklenecek.

@@ -285,8 +285,9 @@ export interface Dealer {
    */
   retailerId?: string;
   /**
-   * Force bayisi: yalnizca Force sayfasindaki Turkiye haritasinda gosterilir;
-   * sitenin baska bir yerinde etiket olarak gorunmez (KARARLAR K-115).
+   * Force bayisi: yalnizca Force sayfasinda (Turkiye haritasi ve makinelerin
+   * Bayi Bul penceresi) kullanilir; sitenin baska bir yerinde etiket olarak
+   * gorunmez (KARARLAR K-114, K-115).
    */
   forceDealer: boolean;
   /**

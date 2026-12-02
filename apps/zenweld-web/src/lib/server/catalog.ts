@@ -9,6 +9,7 @@ import {
   readWarehouseStock,
 } from "@zenweld/db";
 import type { CatalogData, ServerData } from "@zenweld/store";
+import { FORCE_SHOWCASE } from "../force-showcase";
 import { getLayoutContent } from "./content";
 import { buildTime, cached, usesDatabase } from "./db";
 import { CACHE_TAGS } from "./tags";
@@ -148,6 +149,21 @@ export async function getProductPageData(productId: string): Promise<ServerData 
 export async function getDealerPageData(): Promise<ServerData | null> {
   if (!usesDatabase()) return null;
   return { dealers: await cachedDealers() };
+}
+
+/**
+ * Force sayfasi: bayiler (Force bayileri haritasi) ve tanitilan dort makinenin
+ * bayi stogu (her makinenin "Bayi Bul" penceresi; KARARLAR K-114).
+ */
+export async function getForcePageData(): Promise<ServerData | null> {
+  if (!usesDatabase()) return null;
+  const { products } = await cachedCatalog();
+  const slugs = new Set(FORCE_SHOWCASE.map((m) => m.slug));
+  const stocks = await Promise.all(products.filter((p) => slugs.has(p.slug)).map((p) => cachedProductStock(p.id)));
+  return {
+    dealers: await cachedDealers(),
+    dealerStock: stocks.flatMap((s) => s.dealerStock).map(withoutPrice),
+  };
 }
 
 /** Anasayfa: bayi bulucu icin bayiler ve kayan seritteki one cikan yorumlar. */

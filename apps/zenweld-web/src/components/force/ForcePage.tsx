@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import dynamic from "next/dynamic";
 import {
   ArrowDown,
   ArrowRight,
@@ -12,6 +15,7 @@ import {
   Gauge,
   Heart,
   Magnet,
+  MapPin,
   Monitor,
   ShieldCheck,
   SlidersHorizontal,
@@ -23,15 +27,22 @@ import {
 } from "lucide-react";
 import type { Product } from "@zenweld/data";
 import { isProductInStock, useDatabase } from "@zenweld/store";
-import { ProductImage } from "@zenweld/ui";
+import { Modal, ProductImage, Skeleton } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { CardCartButton, ProductPrice } from "@/components/product/ProductCard";
 import { useFavourites } from "@/lib/favourites";
-import { FORCE_SHOWCASE, useForceProducts, type ForceMachine, type ForceMachineKey } from "@/lib/force";
+import { useForceProducts } from "@/lib/force";
+import { FORCE_SHOWCASE, type ForceMachine, type ForceMachineKey } from "@/lib/force-showcase";
 import { useT } from "@/lib/i18n-client";
 import { ForceDealerMap } from "./ForceDealerMap";
 import { ForceSpecTable } from "./ForceSpecTable";
 import { useReveal } from "./force-motion";
+
+/** Bayi Bul penceresi acilinca yuklenir (sayfanin ilk acilisina yuk getirmez). */
+const DealerFinder = dynamic(() => import("@/components/dealers/DealerFinder").then((m) => m.DealerFinder), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[420px] w-full" />,
+});
 
 /**
  * FORCE SERISI TANITIM SAYFASI (/force; KARARLAR K-114)
@@ -43,7 +54,7 @@ import { useReveal } from "./force-motion";
  *  3. Garanti vurgusu (2 yil + Force bayiden al, +1 yil; Garantini Baslat),
  *     altinda Dort yontem. Tek seri: makine kartlari (bolumlere iner).
  *  4. Her makineye bir bolum: tur, slogan, one cikan ozellikler, ozellik
- *     simgeleri, rakamlar, fiyat, sepet.
+ *     simgeleri, rakamlar, fiyat, sepet, Bayi Bul (stoklu Force bayileri).
  *  5. Her Force'ta standart: ortak ozellikler.
  *  6. Kapanis: Destek ve Garanti, Force bayileri haritasi.
  *  7. Teknik ozellikler: ziyaretcinin sectigi makineler yan yana.
@@ -414,24 +425,52 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
   );
 }
 
+/**
+ * Sepete Ekle, favori ve altinda Bayi Bul. Bayi Bul, bayi bulucuyu pencerede
+ * acar: yalnizca bu makineyi stokta tutan Force bayileri (KARARLAR K-114;
+ * urun sayfasindaki "Stoktaki Bayileri Gor" butun bayileri gosterir).
+ */
 function ChapterActions({ product }: { product: Product }) {
+  const f = useT().forcePage;
   const favourites = useFavourites();
   const inStock = isProductInStock(product, undefined, useDatabase());
   const liked = favourites.has(product.id);
+  const [dealersOpen, setDealersOpen] = useState(false);
   return (
-    <div className="flex w-full max-w-xs items-end gap-2 sm:w-64">
-      <div className="min-w-0 flex-1">
-        <CardCartButton product={product} inStock={inStock} accent />
+    <div className="w-full max-w-xs sm:w-64">
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <CardCartButton product={product} inStock={inStock} accent />
+        </div>
+        <button
+          type="button"
+          onClick={() => favourites.toggle(product.id)}
+          aria-label="Favori"
+          aria-pressed={liked}
+          className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-white/25 text-white/70 transition-colors hover:border-white hover:text-white"
+        >
+          <Heart size={17} className={liked ? "fill-zw-red-500 text-zw-red-500" : ""} />
+        </button>
       </div>
       <button
         type="button"
-        onClick={() => favourites.toggle(product.id)}
-        aria-label="Favori"
-        aria-pressed={liked}
-        className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-white/25 text-white/70 transition-colors hover:border-white hover:text-white"
+        onClick={() => setDealersOpen(true)}
+        className="mt-2 flex h-[38px] w-full items-center justify-center gap-2 rounded-[4px] border border-white/25 text-xs font-bold uppercase tracking-wide text-white/85 transition-colors hover:border-white hover:bg-white hover:text-zw-ink"
       >
-        <Heart size={17} className={liked ? "fill-zw-red-500 text-zw-red-500" : ""} />
+        <MapPin size={16} />
+        {f.findDealer}
       </button>
+      {/* Pencere sayfanin en ustune tasinir: makine bolumu kendi katmaninda (isolate) ve
+          beyaz yazili; icinde kalsa ust menunun altinda kalir, yazilari beyaz olurdu. */}
+      {dealersOpen &&
+        createPortal(
+          <div className="text-zw-ink">
+            <Modal open onClose={() => setDealersOpen(false)} title={f.findDealerTitle} size="full">
+              <DealerFinder productId={product.id} productName={product.name} compact forceOnly />
+            </Modal>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

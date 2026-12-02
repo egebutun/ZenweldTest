@@ -1,4 +1,4 @@
-import { SESSION, expect, openDrawer, readDb, setWarehouseStock, test } from "./yardimci";
+import { SESSION, changeDb, expect, openDrawer, readDb, setWarehouseStock, test } from "./yardimci";
 
 /**
  * FORCE SAYFASI (/force; demo modu; docs/WEBSITE-KULLANIM.md › Force Serisi)
@@ -117,6 +117,45 @@ test("/force garanti: 2 yıl, Force bayiden al +1 yıl; Dört yöntem'in üstün
 
   await warranty.getByRole("link", { name: /Garantini Başlat/ }).click();
   await expect(page).toHaveURL(/\/garanti\/kayit$/);
+  expect(problems).toEqual([]);
+});
+
+test("/force Bayi Bul: yalnızca makineyi stokta tutan Force bayileri; ürün sayfasında bütün bayiler", async ({ page, problems }) => {
+  // Ostim Kaynak Ekipmanlari ForceMIG 200'u stokta tutar; Force Bayi isareti kaldirilir
+  // (ornek veride butun bayiler Force bayisi; KARARLAR K-114, K-115).
+  await page.goto("/urun/forcemig-200");
+  await changeDb(page, (db) => {
+    db.dealers.find((d) => d.name === "Ostim Kaynak Ekipmanları")!.forceDealer = false;
+  });
+  // Bayi kartlari dugme oldugu icin adlari (h3) baslik rolunde degil; h3 ile aranir.
+  const count = async (dialog: ReturnType<typeof page.getByRole>) =>
+    Number((await dialog.getByText(/^\d+ nokta bulundu$/).innerText()).split(" ")[0]);
+
+  // Urun sayfasi: stoktaki butun bayiler (Force isareti aranmaz).
+  await page.getByRole("button", { name: "Stoktaki Bayileri Gör" }).click();
+  let dialog = page.getByRole("dialog");
+  await expect(dialog.locator("h3", { hasText: "Ostim Kaynak Ekipmanları" })).toBeVisible();
+  const all = await count(dialog);
+  expect(all).toBeGreaterThan(1);
+
+  // Force sayfasi: ayni makinenin Bayi Bul'u yalnizca Force bayilerini gosterir.
+  await page.goto("/force");
+  const mig = page.locator("#force-mig");
+  await mig.getByRole("button", { name: "Bayi Bul" }).click();
+  dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Stoğu olan Force bayileri");
+  await expect(dialog).toContainText("Aranan ürün: ForceMIG 200");
+  await expect.poll(() => count(dialog)).toBe(all - 1);
+  await expect(dialog.locator("h3", { hasText: "Ostim Kaynak Ekipmanları" })).toHaveCount(0);
+  await expect(dialog.locator("h3", { hasText: "Adana Kaynak Dünyası" })).toBeVisible();
+  // Pencere ust menunun ustunde acilir; Kapat ile kapanir.
+  const top = await page.evaluate(() => {
+    const d = document.querySelector('[role="dialog"]')!.getBoundingClientRect();
+    return document.elementFromPoint(d.left + d.width / 2, d.top + 10)?.closest('[role="dialog"]') !== null;
+  });
+  expect(top).toBe(true);
+  await dialog.getByRole("button", { name: /Kapat/ }).click();
+  await expect(dialog).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 

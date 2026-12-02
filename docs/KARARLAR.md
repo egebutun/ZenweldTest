@@ -1296,6 +1296,10 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   Yalnızca vurgudur; garanti kuralı değişmez (K-38, K-133, K-139): +1 yıl,
   online kayıtta istenen ücretsiz uzatmadır. "Dört yöntem. Tek seri."
   bunun altındadır.
+- Her makine bölümünde Sepete Ekle'nin altında **Bayi Bul**: o makineyi
+  stokta tutan aktif Force bayileri (bayi bulucu penceresi). Ürün
+  sayfasındaki "Stoktaki Bayileri Gör" bütün bayileri gösterir. (Kapanışta
+  Yetkili Bayi Bul düğmesi yine yoktur.)
 - Sayfa sade ve hafiftir: makineler ve kaynak ustası kaydırınca yerinden
   oynamaz; kıvılcım, yanıp sönen çizgi, sayaç, sıra numarası ve "Kaydırın"
   yazısı yoktur. Aşağı inildikçe yalnızca yumuşak belirme vardır.
@@ -1310,9 +1314,10 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 
 ### K-115 · Force bayileri
 - Panelde Bayiler'de bir bayi **Force Bayi** olarak işaretlenebilir.
-- İşaret yalnızca Force sayfasındaki Türkiye haritası içindir:
-  haritada Force Bayi işaretli ve aktif bayiler görünür. İşaret sitenin
-  başka hiçbir yerinde etiket ya da rozet olarak gösterilmez.
+- İşaret yalnızca Force sayfası içindir: Türkiye haritasında Force Bayi
+  işaretli ve aktif bayiler görünür; makinelerin Bayi Bul'u yalnızca
+  onları gösterir (K-114). İşaret sitenin başka hiçbir yerinde etiket ya
+  da rozet olarak gösterilmez.
 - Örnek veride bütün bayiler Force Bayi işaretlidir.
 
 ### K-125 · Videolar: tek kütüphane, ürün sayfası ve anasayfa

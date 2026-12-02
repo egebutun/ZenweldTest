@@ -1,3 +1,4 @@
+import { defaultSettings, isInStock } from "@zenweld/data";
 import { catalog, closeDatabase, expect, expectedOffer, sql, test } from "./yardimci";
 
 /**
@@ -52,6 +53,31 @@ test("/force: haritadaki iller ve listedeki bayiler veritabanındaki aktif Force
   const ids = await listed.evaluateAll((els) => els.map((e) => e.getAttribute("data-force-dealer")).sort());
   expect(ids).toEqual(rows.map((r) => r.id).sort());
   await expect(map.locator("[data-force-city]")).toHaveCount(new Set(rows.map((r) => r.city)).size);
+  expect(problems).toEqual([]);
+});
+
+test("/force Bayi Bul: makineyi güncel stokta tutan aktif Force bayileri (veritabanındaki bayi stoğu)", async ({ page, problems }) => {
+  // Stokta sayilan satir: adet > 0 ve guncel (stok ayarindaki gun siniri; KARARLAR K-82).
+  const [setting] = await sql<{ value: { staleDays?: number } }>("SELECT value FROM settings WHERE key = 'stock'");
+  const staleDays = setting?.value.staleDays ?? defaultSettings.stock.staleDays;
+  const rows = await sql<{ name: string; force: boolean; product_id: string; sku: string; quantity: number; updated_at: Date }>(
+    `SELECT d.name, d.force_dealer AS force, s.product_id, s.sku, s.quantity, s.updated_at
+       FROM dealer_stock s JOIN dealers d ON d.id = s.dealer_id JOIN products p ON p.id = s.product_id
+      WHERE p.slug = 'forcemig-200' AND d.active`,
+  );
+  const stocked = rows.filter((r) =>
+    isInStock({ productId: r.product_id, sku: r.sku, quantity: r.quantity, updatedAt: r.updated_at.toISOString() }, staleDays),
+  );
+  const expected = [...new Set(stocked.filter((r) => r.force).map((r) => r.name))].sort((a, b) => a.localeCompare(b, "tr"));
+  expect(expected.length).toBeGreaterThan(0);
+
+  await page.goto("/force");
+  await page.locator("#force-mig").getByRole("button", { name: "Bayi Bul" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Stoğu olan Force bayileri");
+  await expect(dialog.getByText(`${expected.length} nokta bulundu`)).toBeVisible();
+  const names = await dialog.locator("h3").allInnerTexts();
+  expect(names.sort((a, b) => a.localeCompare(b, "tr"))).toEqual(expected);
   expect(problems).toEqual([]);
 });
 

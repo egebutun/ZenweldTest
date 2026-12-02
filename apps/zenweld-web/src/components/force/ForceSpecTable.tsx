@@ -8,7 +8,7 @@ import { ProductImage } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { CardCartButton, ProductPrice } from "@/components/product/ProductCard";
 import { useFavourites } from "@/lib/favourites";
-import { FORCE_SHOWCASE, FORCE_SPEC_ROWS, type ForceMachine, type ForceMachineKey } from "@/lib/force";
+import { FORCE_SHOWCASE, FORCE_SPEC_ROWS, type ForceMachine, type ForceMachineKey } from "@/lib/force-showcase";
 import { useT } from "@/lib/i18n-client";
 
 /**
