@@ -805,9 +805,8 @@ export const tr = {
     },
     productLink: "Ürünü İncele",
     specsLink: "Teknik Özellikler",
-    /** Makine bolumundeki Bayi Bul: yalnizca o makineyi stokta tutan Force bayileri (K-114). */
+    /** Makine bolumundeki ve tablodaki Bayi Bul: urun sayfasindaki "Stoktaki Bayileri Gor"un aynisi (K-114). */
     findDealer: "Bayi Bul",
-    findDealerTitle: "Stoğu olan Force bayileri",
     dnaEyebrow: "Her Force'ta standart",
     dnaTitle: "Güçlü. Dayanıklı. Kolay.",
     dna: [

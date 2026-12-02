@@ -8,7 +8,6 @@ import {
   Flame,
   Headphones,
   Heart,
-  MapPin,
   MessageCircle,
   Play,
   ShieldCheck,
@@ -24,8 +23,7 @@ import {
   type SiteVideo,
 } from "@zenweld/data";
 import { useNow } from "@zenweld/store";
-import { Badge, Button, Modal, ProductImage } from "@zenweld/ui";
-import { DealerFinder } from "@/components/dealers/DealerFinder";
+import { Badge, Button, ProductImage } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
 import { openSupportChat } from "@/lib/support-chat";
@@ -276,46 +274,6 @@ export function AddToCart({
   );
 }
 
-
-/* ---------------------------------------------------------------- */
-
-export function WhereToBuyButton({
-  product,
-  /** Secili varyant; bayi listesi buna gore filtrelenir. */
-  variantId,
-  /** Secili varyantin kisa adi (orn. "Su Soğutmalı · 8 m"); listenin basliginda urun adinin yaninda */
-  variantLabel,
-}: {
-  product: Product;
-  variantId?: string;
-  variantLabel?: string;
-}) {
-  const t = useT();
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <Button
-        variant="outline"
-        size="lg"
-        fullWidth
-        onClick={() => setOpen(true)}
-        leftIcon={<MapPin size={20} />}
-      >
-        {t.product.whereToBuy}
-      </Button>
-
-      <Modal open={open} onClose={() => setOpen(false)} title={t.dealers.title} size="full">
-        <DealerFinder
-          productId={product.id}
-          productName={variantLabel ? `${product.name} (${variantLabel})` : product.name}
-          variantId={variantId}
-          compact
-        />
-      </Modal>
-    </>
-  );
-}
 
 /* ---------------------------------------------------------------- */
 

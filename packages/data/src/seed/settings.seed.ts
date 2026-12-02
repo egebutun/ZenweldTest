@@ -89,7 +89,7 @@ export const defaultSettings: SiteSettings = {
         points: [],
         chips: [],
         look: "product-dark",
-        image: "/images/home/force-mig-200.webp",
+        image: "/images/home/force-mig-200-2.webp",
         bigWord: "FORCE",
         primary: { label: "Force Serisini İncele", href: "/force" },
       },

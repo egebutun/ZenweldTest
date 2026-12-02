@@ -52,7 +52,7 @@ test("/force: başlık, dört makine bölümü ürün sayfalarına bağlanır", 
   await expect(hero.getByRole("link", { name: /Makineleri Keşfet/ })).toHaveAttribute("href", "#makineler");
   await expect(hero.getByRole("link", { name: "Teknik Özellikler" })).toHaveAttribute("href", "#karsilastirma");
   // Acilis: FORCE yazisinin onundeki kaynak ustasi (dekoratif) yuklenir.
-  const welder = page.locator('img[src$="/images/force/kaynak-ustasi.webp"]');
+  const welder = page.locator('img[src$="/images/force/kaynak-ustasi-katalog.webp"]');
   await expect(welder).toBeVisible();
   await expect.poll(() => welder.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   // Dort makine aralikli durur: hicbiri yanindakinin ustune binmez; kaydirinca yerleri degismez.
@@ -124,9 +124,9 @@ test("/force garanti: 2 yıl garantili | Force bayiden al, +1 yıl kazan; Dört 
   expect(problems).toEqual([]);
 });
 
-test("/force Bayi Bul (makine bölümü ve tablo): yalnızca makineyi stokta tutan Force bayileri; ürün sayfasında bütün bayiler", async ({ page, problems }) => {
-  // Ostim Kaynak Ekipmanlari ForceMIG 200'u stokta tutar; Force Bayi isareti kaldirilir
-  // (ornek veride butun bayiler Force bayisi; KARARLAR K-114, K-115).
+test("/force Bayi Bul (makine bölümü ve tablo): ürün sayfasındaki gibi makineyi stokta tutan bütün bayiler", async ({ page, problems }) => {
+  // Ostim Kaynak Ekipmanlari ForceMIG 200'u stokta tutar; Force Bayi isareti kaldirilir: Bayi Bul
+  // Force isaretine bakmaz (ornek veride butun bayiler Force bayisi; KARARLAR K-114, K-115).
   await page.goto("/urun/forcemig-200");
   await changeDb(page, (db) => {
     db.dealers.find((d) => d.name === "Ostim Kaynak Ekipmanları")!.forceDealer = false;
@@ -142,16 +142,15 @@ test("/force Bayi Bul (makine bölümü ve tablo): yalnızca makineyi stokta tut
   const all = await count(dialog);
   expect(all).toBeGreaterThan(1);
 
-  // Force sayfasi: ayni makinenin Bayi Bul'u yalnizca Force bayilerini gosterir.
+  // Force sayfasi: ayni makinenin Bayi Bul'u ayni pencere, ayni bayiler.
   await page.goto("/force");
   const mig = page.locator("#force-mig");
   await mig.getByRole("button", { name: "Bayi Bul" }).click();
   dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("Stoğu olan Force bayileri");
+  await expect(dialog).toContainText("Size En Yakın Zenweld Bayi ve Yetkili Servisini Bulun");
   await expect(dialog).toContainText("Aranan ürün: ForceMIG 200");
-  await expect.poll(() => count(dialog)).toBe(all - 1);
-  await expect(dialog.locator("h3", { hasText: "Ostim Kaynak Ekipmanları" })).toHaveCount(0);
-  await expect(dialog.locator("h3", { hasText: "Adana Kaynak Dünyası" })).toBeVisible();
+  await expect.poll(() => count(dialog)).toBe(all);
+  await expect(dialog.locator("h3", { hasText: "Ostim Kaynak Ekipmanları" })).toBeVisible();
   // Pencere ust menunun ustunde acilir; Kapat ile kapanir.
   const top = await page.evaluate(() => {
     const d = document.querySelector('[role="dialog"]')!.getBoundingClientRect();
@@ -166,7 +165,7 @@ test("/force Bayi Bul (makine bölümü ve tablo): yalnızca makineyi stokta tut
   const migColumn = (await table.locator("thead [data-model]").allInnerTexts()).findIndex((t) => t.includes("ForceMIG 200"));
   await table.locator("tfoot td").nth(migColumn).getByRole("button", { name: "Bayi Bul" }).click();
   await expect(dialog).toContainText("Aranan ürün: ForceMIG 200");
-  await expect.poll(() => count(dialog)).toBe(all - 1);
+  await expect.poll(() => count(dialog)).toBe(all);
   await expect(table.locator("tfoot").getByRole("button", { name: "Bayi Bul" })).toHaveCount(4);
   expect(problems).toEqual([]);
 });

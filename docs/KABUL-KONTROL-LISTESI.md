@@ -234,11 +234,10 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       yöntem. Tek seri." bunun altında; Makineleri Keşfet o başlığa iner
       (`tests/e2e/force.spec.ts`).
 - [ ] `/force` her makine bölümünde ve Teknik Özellikler tablosunda Sepete
-      Ekle'nin altında **Bayi Bul**:
-      pencerede "Stoğu olan Force bayileri", yalnızca o makineyi güncel
-      stokta tutan aktif Force bayileri; Force Bayi işareti kaldırılan bayi
-      çıkmaz, ama aynı makinenin ürün sayfasındaki Stoktaki Bayileri Gör'de
-      görünür. Pencere üst menünün üstünde açılır, yazılar okunur
+      Ekle'nin altında **Bayi Bul**: ürün sayfasındaki Stoktaki Bayileri
+      Gör'ün aynısı; o makineyi güncel stokta tutan bütün aktif bayiler
+      (sayısı ürün sayfasındakiyle aynı; Force Bayi işareti kaldırılan bayi
+      de görünür). Pencere üst menünün üstünde açılır, yazılar okunur
       (`tests/e2e/force.spec.ts`; veritabanı modu
       `tests/e2e-db/force.spec.ts`).
 - [ ] ForceMIG 200, ForceTIG 200, ForceArc 200 ve ForceCut 45'in ürün

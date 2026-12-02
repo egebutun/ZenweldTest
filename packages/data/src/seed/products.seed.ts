@@ -105,6 +105,20 @@ const MACHINE_PHOTOS = new Set([
 ]);
 
 /**
+ * Degistirilen fotograflar: yeni fotograf yeni adla yuklenir (<link>-2.webp,
+ * sonra -3 ...). Sitenin gorselleri tarayicida 7 gun saklanir
+ * (next.config › headers); ayni adla degisen fotograf ziyaretciye en gec 7
+ * gunde gorunurdu. Dort Force makinesinin gercek renkli fotograflari
+ * (2026-12-02).
+ */
+const PHOTO_FILES: Record<string, string> = {
+  "forcearc-200-mma": "forcearc-200-mma-2",
+  "forcetig-200": "forcetig-200-2",
+  "forcemig-200": "forcemig-200-2",
+  "forcecut-45": "forcecut-45-2",
+};
+
+/**
  * Gercek fotografi gelene kadar Force serisinin 5 urununun gecici ortak
  * fotografi (sahibinin istegi, KARARLAR K-77 eki). ForceArc 200, ForceTIG
  * 200, ForceMIG 200 ve ForceCut 45'in gercek fotografi var (MACHINE_PHOTOS).
@@ -126,7 +140,7 @@ const COOLING_LABELS = { hava: "Hava Soğutmalı", su: "Su Soğutmalı" } as con
  */
 function machinePhotos(seed: MachineSeed): { images: ProductImage[]; byCooling?: Record<"hava" | "su", string> } {
   const drawing = categories.find((c) => c.slug === seed.categorySlug)?.image ?? "";
-  const photo = (name: string) => (MACHINE_PHOTOS.has(name) ? `/images/products/${name}.webp` : undefined);
+  const photo = (name: string) => (MACHINE_PHOTOS.has(name) ? `/images/products/${PHOTO_FILES[name] ?? name}.webp` : undefined);
   if (!seed.options || !("cooling" in seed.options)) {
     const temp = FORCE_TEMP.has(seed.slug) ? FORCE_TEMP_PHOTO : undefined;
     return { images: [{ url: photo(seed.slug) ?? temp ?? drawing, alt: seed.name }] };

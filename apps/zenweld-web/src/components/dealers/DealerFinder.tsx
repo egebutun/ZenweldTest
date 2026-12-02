@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { Building2, Clock, LocateFixed, MapPin, Wrench } from "lucide-react";
-import type { Dealer } from "@zenweld/data";
-import { dealersWithProduct, listDealers, listForceDealers, useDatabase, useNow } from "@zenweld/store";
-import { Badge, Button, Checkbox, FormRow, Select, Skeleton } from "@zenweld/ui";
+import type { Dealer, Product } from "@zenweld/data";
+import { dealersWithProduct, listDealers, useDatabase, useNow } from "@zenweld/store";
+import { Badge, Button, Checkbox, FormRow, Modal, Select, Skeleton } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
 import { CITY_CENTERS, haversineKm } from "@/lib/geo";
 import { DealerActions } from "./DealerActions";
@@ -27,15 +28,12 @@ export function DealerFinder({
   compact = false,
   /** "home": anasayfada baslik ve liste olmadan yalnizca filtreler + harita. */
   variant = "full",
-  /** Yalnizca Force Bayi isaretli bayiler (Force sayfasindaki Bayi Bul; KARARLAR K-114, K-115). */
-  forceOnly = false,
 }: {
   productId?: string;
   productName?: string;
   variantId?: string;
   compact?: boolean;
   variant?: "full" | "home";
-  forceOnly?: boolean;
 }) {
   const t = useT();
   const db = useDatabase();
@@ -57,14 +55,13 @@ export function DealerFinder({
   );
   const stockedDealerIds = useMemo(() => new Set(stockedKey ? stockedKey.split(",") : []), [stockedKey]);
 
-  const all = useMemo(() => (forceOnly ? listForceDealers(db) : listDealers(db)), [db, forceOnly]);
   const cities = useMemo(
-    () => Array.from(new Set(all.map((d) => d.city))).sort((a, b) => a.localeCompare(b, "tr")),
-    [all],
+    () => Array.from(new Set(listDealers(db).map((d) => d.city))).sort((a, b) => a.localeCompare(b, "tr")),
+    [db],
   );
 
   const dealers = useMemo<DealerWithDistance[]>(() => {
-    let list: DealerWithDistance[] = [...all];
+    let list: DealerWithDistance[] = listDealers(db);
 
     // Urun sayfasinda yalnizca urunu stokta tutan bayiler gosterilir.
     if (productId) list = list.filter((d) => stockedDealerIds.has(d.id));
@@ -83,7 +80,7 @@ export function DealerFinder({
     }
 
     return list;
-  }, [all, productId, city, onlyService, position, stockedDealerIds]);
+  }, [db, productId, city, onlyService, position, stockedDealerIds]);
 
   const selected = dealers.find((d) => d.id === selectedId) ?? null;
 
@@ -303,5 +300,58 @@ export function DealerFinder({
 
       <p className="mt-3 text-xs text-zw-grey-500">{t.dealers.mapHint}</p>
     </div>
+  );
+}
+
+/**
+ * STOKTAKI BAYILER DUGMESI (urun sayfasi; Force sayfasinin Bayi Bul'u)
+ *
+ * Bayi bulucuyu pencerede acar: urunu (secenegi verilirse o secenegi)
+ * guncel stokta tutan butun aktif bayiler. Dugme varsayilan olarak "Stoktaki
+ * Bayileri Gor"dur; trigger verilirse onun cizdigi dugme kullanilir (Force
+ * sayfasi). Pencere sayfanin en ustune tasinir: koyu ve kendi katmaninda
+ * bir bolumde (Force) icinde kalsa ust menunun altinda kalir, yazilari o
+ * bolumun rengini alirdi.
+ */
+export function WhereToBuyButton({
+  product,
+  /** Secili varyant; bayi listesi buna gore filtrelenir. */
+  variantId,
+  /** Secili varyantin kisa adi (orn. "Su Soğutmalı · 8 m"); listenin basliginda urun adinin yaninda */
+  variantLabel,
+  trigger,
+}: {
+  product: Product;
+  variantId?: string;
+  variantLabel?: string;
+  trigger?: (open: () => void) => ReactNode;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      {trigger ? (
+        trigger(() => setOpen(true))
+      ) : (
+        <Button variant="outline" size="lg" fullWidth onClick={() => setOpen(true)} leftIcon={<MapPin size={20} />}>
+          {t.product.whereToBuy}
+        </Button>
+      )}
+      {open &&
+        createPortal(
+          <div className="text-zw-ink">
+            <Modal open onClose={() => setOpen(false)} title={t.dealers.title} size="full">
+              <DealerFinder
+                productId={product.id}
+                productName={variantLabel ? `${product.name} (${variantLabel})` : product.name}
+                variantId={variantId}
+                compact
+              />
+            </Modal>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }

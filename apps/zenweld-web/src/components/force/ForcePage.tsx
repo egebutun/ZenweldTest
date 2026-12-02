@@ -119,7 +119,7 @@ export function ForcePage() {
  * Force katalogunun (2026) kapagindaki kaynak ustasi: zemini kaldirilmis,
  * sag kenari yumusakca kaybolur; alt kismi makinelerin arkasinda kalir.
  */
-const WELDER = "/images/force/kaynak-ustasi.webp";
+const WELDER = "/images/force/kaynak-ustasi-katalog.webp";
 
 /** Acilistaki dizilis: soldan saga, genislik (%), derinlik; makineler aralikli ve sabit durur. */
 const HERO_LINEUP: { key: ForceMachineKey; width: string; z: number; delay: number; lift: string }[] = [

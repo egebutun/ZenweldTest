@@ -39,7 +39,7 @@ export const FORCE_SHOWCASE: readonly {
     slug: "forcemig-200",
     name: "ForceMIG 200",
     ghost: "MIG",
-    image: "/images/force/forcemig-200.webp",
+    image: "/images/force/forcemig-200-2.webp",
     features: ["thermal", "emc", "generator", "lcd", "igbt", "ipTest", "synergic"],
   },
   {
@@ -47,7 +47,7 @@ export const FORCE_SHOWCASE: readonly {
     slug: "forcetig-200",
     name: "ForceTIG 200",
     ghost: "TIG",
-    image: "/images/force/forcetig-200.webp",
+    image: "/images/force/forcetig-200-2.webp",
     features: ["thermal", "emc", "arcForce", "hotStart", "antiStick", "lcd", "generator", "ipTest", "igbt", "synergic"],
   },
   {
@@ -55,7 +55,7 @@ export const FORCE_SHOWCASE: readonly {
     slug: "forcearc-200-mma",
     name: "ForceArc 200",
     ghost: "ARC",
-    image: "/images/force/forcearc-200-mma.webp",
+    image: "/images/force/forcearc-200-mma-2.webp",
     features: ["thermal", "emc", "arcForce", "hotStart", "antiStick", "lcd", "generator", "ipTest", "igbt", "synergic"],
   },
   {
@@ -63,7 +63,7 @@ export const FORCE_SHOWCASE: readonly {
     slug: "forcecut-45",
     name: "ForceCut 45",
     ghost: "CUT",
-    image: "/images/force/forcecut-45.webp",
+    image: "/images/force/forcecut-45-2.webp",
     features: ["thermal", "emc", "generator", "lcd", "igbt", "ipTest"],
   },
 ];

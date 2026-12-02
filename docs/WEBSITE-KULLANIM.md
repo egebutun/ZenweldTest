@@ -505,16 +505,14 @@ bağlantısı ürün kaydından gelir.
      yapışmama özelliği (ForceTIG 200, ForceArc 200).
    - Fiyat (ürün kartındaki kuralla, KDV dahil ve hariç), adet kutusu ve
      **Sepete Ekle** (ürün kartındaki kurallar), favori kalbi, **Ürünü İncele** (ürün sayfası) ve **Teknik Özellikler**
-     (tabloya iner).
-   - Sepete Ekle'nin altında **Bayi Bul** (Teknik Özellikler tablosunda da):
-     pencerede bayi bulucu açılır
-     ("Stoğu olan Force bayileri"); yalnızca o makineyi güncel stokta
-     tutan, aktif ve Force Bayi işaretli bayiler (liste, harita, il
-     seçimi, Yetkili Servis, Konumumu Kullan; Ara / WhatsApp / Yol Tarifi).
-     Ürün sayfasındaki **Stoktaki Bayileri Gör** aynı makine için bütün
-     bayileri gösterir (Force işareti aranmaz). Arkada yöntemin adı (MIG, TIG, ARC, CUT) silik
+     (tabloya iner). Arkada yöntemin adı (MIG, TIG, ARC, CUT) silik
      yazılıdır. Ürün yayında değilse bölümde fiyat, sepet ve ürün
      bağlantısı görünmez.
+   - Sepete Ekle'nin altında **Bayi Bul** (Teknik Özellikler tablosunda da):
+     ürün sayfasındaki **Stoktaki Bayileri Gör**'ün aynısı; pencerede o
+     makineyi güncel stokta tutan bütün aktif bayiler (Force işareti
+     aranmaz; liste, harita, il seçimi, Yetkili Servis, Konumumu Kullan;
+     Ara / WhatsApp / Yol Tarifi).
 5. **Her Force'ta standart:** Altı ortak özellik (full dijital kontrol,
    kompakt ve hafif, jeneratörle çalışır, koruma modülü, test edilmiş gövde,
    kolay servis).

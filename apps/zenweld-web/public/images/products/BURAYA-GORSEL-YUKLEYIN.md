@@ -18,6 +18,12 @@ Yüklenen fotoğrafın sitede görünmesi için:
 2. Dosyanın adı (uzantısız) `packages/data/src/seed/products.seed.ts`
    içindeki `MACHINE_PHOTOS` listesine eklenir ve veri sürümü artırılır.
 
+**Var olan fotoğraf değişirse** yeni fotoğraf yeni adla yüklenir
+(`<link>-2.jpg`, sonra `-3` …) ve `products.seed.ts` › `PHOTO_FILES`'a
+yazılır; eski dosya silinir. Sitenin görselleri tarayıcıda 7 gün saklanır;
+aynı adla değişen fotoğraf ziyaretçiye en geç 7 gün sonra görünürdü
+(ör. dört Force makinesi: `forcemig-200-2.webp`).
+
 Fotoğrafı olmayan ürün ve soğutma hali, alt kategorinin kart çizimini
 gösterir (`public/images/categories/`). Force serisinin 9 ürünü gerçek
 fotoğrafları gelene kadar **`force-serisi-gecici.webp`** dosyasını gösterir

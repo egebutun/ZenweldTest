@@ -1,13 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import dynamic from "next/dynamic";
 import { Clock, MapPin } from "lucide-react";
 import type { Product } from "@zenweld/data";
 import { listForceDealers, useDatabase } from "@zenweld/store";
-import { Modal, Skeleton } from "@zenweld/ui";
 import { DealerActions } from "@/components/dealers/DealerActions";
+import { WhereToBuyButton } from "@/components/dealers/DealerFinder";
 import { useT } from "@/lib/i18n-client";
 import { TURKIYE_ALANI, TURKIYE_ILLERI, TURKIYE_VIEWBOX, turkiyeKonumu } from "@/lib/turkiye-haritasi";
 
@@ -206,47 +204,32 @@ export function ForceDealerMap() {
   );
 }
 
-/** Bayi Bul penceresi acilinca yuklenir (sayfanin ilk acilisina yuk getirmez). */
-const DealerFinder = dynamic(() => import("@/components/dealers/DealerFinder").then((m) => m.DealerFinder), {
-  ssr: false,
-  loading: () => <Skeleton className="h-[420px] w-full" />,
-});
-
 /**
  * BAYI BUL (makine bolumu ve Teknik Ozellikler tablosu; KARARLAR K-114)
  *
- * Bayi bulucuyu pencerede acar: yalnizca bu makineyi guncel stokta tutan
- * aktif Force bayileri. Urun sayfasindaki "Stoktaki Bayileri Gor" butun
- * bayileri gosterir. Pencere sayfanin en ustune tasinir: makine bolumu kendi
- * katmaninda (isolate) ve beyaz yazili; icinde kalsa ust menunun altinda
- * kalir, yazilari beyaz olurdu. dark: koyu zemindeki (makine bolumu) dugme.
+ * Urun sayfasindaki "Stoktaki Bayileri Gor"un aynisi (WhereToBuyButton):
+ * makineyi guncel stokta tutan butun bayiler; yalnizca dugme Force
+ * sayfasinin goruntusunde. dark: koyu zemindeki (makine bolumu) dugme.
  */
 export function ForceFindDealer({ product, dark = false }: { product: Product; dark?: boolean }) {
   const f = useT().forcePage;
-  const [open, setOpen] = useState(false);
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={`mt-2 flex h-[38px] w-full items-center justify-center gap-2 rounded-[4px] border text-xs font-bold uppercase tracking-wide transition-colors ${
-          dark
-            ? "border-white/25 text-white/85 hover:border-white hover:bg-white hover:text-zw-ink"
-            : "border-zw-grey-300 text-zw-ink hover:border-zw-ink hover:bg-zw-ink hover:text-white"
-        }`}
-      >
-        <MapPin size={16} />
-        {f.findDealer}
-      </button>
-      {open &&
-        createPortal(
-          <div className="text-zw-ink">
-            <Modal open onClose={() => setOpen(false)} title={f.findDealerTitle} size="full">
-              <DealerFinder productId={product.id} productName={product.name} compact forceOnly />
-            </Modal>
-          </div>,
-          document.body,
-        )}
-    </>
+    <WhereToBuyButton
+      product={product}
+      trigger={(open) => (
+        <button
+          type="button"
+          onClick={open}
+          className={`mt-2 flex h-[38px] w-full items-center justify-center gap-2 rounded-[4px] border text-xs font-bold uppercase tracking-wide transition-colors ${
+            dark
+              ? "border-white/25 text-white/85 hover:border-white hover:bg-white hover:text-zw-ink"
+              : "border-zw-grey-300 text-zw-ink hover:border-zw-ink hover:bg-zw-ink hover:text-white"
+          }`}
+        >
+          <MapPin size={16} />
+          {f.findDealer}
+        </button>
+      )}
+    />
   );
 }

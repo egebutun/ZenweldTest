@@ -18,8 +18,8 @@ import {
   SpecTable,
   SupportCta,
   TrustBadges,
-  WhereToBuyButton,
 } from "@/components/product/ProductDetailParts";
+import { WhereToBuyButton } from "@/components/dealers/DealerFinder";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductSupportChat } from "@/components/support/ProductSupportChat";
 import { VariantPicker } from "@/components/product/VariantPicker";

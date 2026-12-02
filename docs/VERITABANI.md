@@ -519,7 +519,7 @@ Bayiler sitenin üyesi değildir; sitede bayi girişi yoktur (K-03).
 | `lat`, `lng` | numeric(9,6) | zorunlu | Harita konumu |
 | `badges` | text[] | zorunlu; `yetkili-satici` (Yetkili Bayi), `yetkili-servis` (Yetkili Servis); en az biri | |
 | `retailer_id` | text | benzersiz; → `retailers` (boşalır) | Bayinin online mağazası; bir mağaza en fazla bir bayiye bağlı |
-| `force_dealer` | boolean | zorunlu; varsayılan `false` | Force Bayi: yalnızca Force sayfasında (haritada ve makinelerin Bayi Bul penceresinde) görünür, sitenin başka yerinde gösterilmez (K-114, K-115) |
+| `force_dealer` | boolean | zorunlu; varsayılan `false` | Force Bayi: yalnızca Force sayfasındaki haritada görünür, sitenin başka yerinde gösterilmez (K-115) |
 | `active` | boolean | zorunlu | |
 | `created_at`, `updated_at` | timestamptz | zorunlu (yeni) | |
 
@@ -1637,7 +1637,7 @@ Panel › Anasayfa Tanıtım, KARARLAR K-45; geçiş betiği
 | `slides[].points[]` | Onay işaretli maddeler (en fazla 3) | Yerinde yetkili servis… |
 | `slides[].chips[]` | Kutucuk etiketler (en fazla 4) | Lazer Kaynak, Lazer Temizleme, Lazer Markalama |
 | `slides[].look` | `photo` (fotoğraf arka planlı), `product-dark` (ürün · koyu atölye), `product-blueprint` (ürün · teknik çizim) | `product-dark` |
-| `slides[].image` | Görselin adresi | `/images/home/force-mig-200.webp` |
+| `slides[].image` | Görselin adresi | `/images/home/force-mig-200-2.webp` |
 | `slides[].bigWord` | Arka plandaki büyük yazı; boş: yok | FORCE |
 | `slides[].primary` | 1. düğme `{ label, href }` | Force Serisini İncele, `/force` |
 | `slides[].secondary` | 2. düğme `{ label, href }`; yoksa alan yok | Teklif Al, `/teklif-al` |
@@ -2113,7 +2113,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 114).
+- `packages/data/src/index.ts`'tedir (bugün 115).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**

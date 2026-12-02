@@ -12,7 +12,7 @@ export function listDealers(db: ZenweldDatabase = getSnapshot()): Dealer[] {
   return db.dealers.filter((d) => d.active);
 }
 
-/** Force sayfasinin bayileri (harita ve Bayi Bul): aktif ve Force Bayi isaretli (KARARLAR K-114, K-115). */
+/** Force sayfasindaki haritanin bayileri: aktif ve Force Bayi isaretli (KARARLAR K-115). */
 export function listForceDealers(db: ZenweldDatabase = getSnapshot()): Dealer[] {
   return listDealers(db).filter((d) => d.forceDealer);
 }
