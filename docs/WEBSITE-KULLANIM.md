@@ -479,12 +479,11 @@ bağlantısı ürün kaydından gelir.
 2. **Kayan şerit:** MIG, TIG Pulse, MMA, Plazma Kesim, Sinerjik Program,
    IGBT Teknolojisi, Full Dijital Kontrol, Jeneratör ile Çalışabilme (fare
    üzerindeyken durur).
-3. **Garanti:** "2 yıl garanti, her Force makinesinde" ve "Force bayiden
-   al, +1 yıl garanti kazan: Makineni aldıktan sonra 30 gün içinde
-   garantini online başlat, ücretsiz uzatmayı seç; garantin 3 yıla
-   çıksın." **Garantini Başlat** Garanti Kaydı'nı (`/garanti/kayit`) açar.
-   Garanti kuralı değişmez (24 ay; online kayıtta istenen 12 ay uzatma,
-   bayiden alınan makinede fatura tarihinden sonraki 30 gün içinde;
+3. **Garanti:** "2 yıl garantili" | "Force bayiden al, +1 yıl kazan" (aynı
+   yazı tipi ve boyda, arada kalın dik çizgi; telefonda alt alta, çizgi
+   yatay) ve yanında **Garantini Başlat** (Garanti Kaydı, `/garanti/kayit`).
+   Bütün ürünler 2 yıl garantilidir; garanti kuralı değişmez (24 ay; +1 yıl
+   online kayıtta istenen 12 ay uzatma, koşulları Garanti Kaydı'nda;
    [17. Garanti](#17-garanti)).
    **Dört yöntem. Tek seri.** bunun altındadır: dört makinenin kartı (tür,
    ad, slogan); karta tıklayınca o makinenin bölümüne iner. Açılıştaki
@@ -507,7 +506,8 @@ bağlantısı ürün kaydından gelir.
    - Fiyat (ürün kartındaki kuralla, KDV dahil ve hariç), adet kutusu ve
      **Sepete Ekle** (ürün kartındaki kurallar), favori kalbi, **Ürünü İncele** (ürün sayfası) ve **Teknik Özellikler**
      (tabloya iner).
-   - Sepete Ekle'nin altında **Bayi Bul**: pencerede bayi bulucu açılır
+   - Sepete Ekle'nin altında **Bayi Bul** (Teknik Özellikler tablosunda da):
+     pencerede bayi bulucu açılır
      ("Stoğu olan Force bayileri"); yalnızca o makineyi güncel stokta
      tutan, aktif ve Force Bayi işaretli bayiler (liste, harita, il
      seçimi, Yetkili Servis, Konumumu Kullan; Ara / WhatsApp / Yol Tarifi).
@@ -555,7 +555,8 @@ bağlantısı ürün kaydından gelir.
      × D), Net ağırlık. Makine kodu katalogdaki gibidir (ör. 30100000074;
      sitedeki ürün kodunun başında "ZW" vardır).
    - Her kolonun en altında fiyat, adet kutusu, **Sepete Ekle** ve favori
-     kalbi (ürün kartındaki kurallar: depoda yoksa "STOKTA YOK"); ürün yayında değilse
+     kalbi (ürün kartındaki kurallar: depoda yoksa "STOKTA YOK"), altında
+     **Bayi Bul** (makine bölümündekiyle aynı pencere); ürün yayında değilse
      "—".
    - Telefonda tablo yana kayar; satır adları solda sabit kalır.
 

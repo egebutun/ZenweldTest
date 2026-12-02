@@ -228,12 +228,13 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       çözüm!"), Öne Çıkan Özellikleri listesi, görselin altında özellik
       simgeleri, rakamlar, fiyat, Sepete Ekle, kalp ve Ürünü İncele (ürün
       sayfası) vardır. Hareket azaltma tercihinde her şey sabit ve görünür.
-- [ ] `/force` kayan şeridin altında garanti vurgusu: "2 yıl" garanti ve
-      "Force bayiden al, +1 yıl garanti kazan" (30 gün içinde online kayıt,
-      ücretsiz uzatma); **Garantini Başlat** `/garanti/kayit`'ı açar. "Dört
+- [ ] `/force` kayan şeridin altında garanti vurgusu: "2 yıl garantili" |
+      "Force bayiden al, +1 yıl kazan" (aynı boyda, arada kalın dik çizgi;
+      30 gün açıklaması yok); **Garantini Başlat** `/garanti/kayit`'ı açar. "Dört
       yöntem. Tek seri." bunun altında; Makineleri Keşfet o başlığa iner
       (`tests/e2e/force.spec.ts`).
-- [ ] `/force` her makine bölümünde Sepete Ekle'nin altında **Bayi Bul**:
+- [ ] `/force` her makine bölümünde ve Teknik Özellikler tablosunda Sepete
+      Ekle'nin altında **Bayi Bul**:
       pencerede "Stoğu olan Force bayileri", yalnızca o makineyi güncel
       stokta tutan aktif Force bayileri; Force Bayi işareti kaldırılan bayi
       çıkmaz, ama aynı makinenin ürün sayfasındaki Stoktaki Bayileri Gör'de

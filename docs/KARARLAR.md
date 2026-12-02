@@ -1291,12 +1291,15 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Açılıştaki kaynak ustası Force kataloğunun kapağındaki çizimdir. Dört
   makinenin fotoğrafı gerçek renklidir; Force sayfasında ve makinenin ürün
   sayfasında aynı fotoğraf kullanılır.
-- Kayan şeridin altında garanti vurgusu: "2 yıl garanti" ve "Force bayiden
-  al, +1 yıl garanti kazan"; **Garantini Başlat** Garanti Kaydı'na gider.
-  Yalnızca vurgudur; garanti kuralı değişmez (K-38, K-133, K-139): +1 yıl,
-  online kayıtta istenen ücretsiz uzatmadır. "Dört yöntem. Tek seri."
-  bunun altındadır.
-- Her makine bölümünde Sepete Ekle'nin altında **Bayi Bul**: o makineyi
+- Kayan şeridin altında garanti vurgusu: "2 yıl garantili" | "Force
+  bayiden al, +1 yıl kazan" (aynı yazı tipi ve boyda, arada kalın dik
+  çizgi); yanında **Garantini Başlat** (Garanti Kaydı). Bütün ürünler 2
+  yıl garantilidir. Yalnızca vurgudur; garanti kuralı değişmez (K-38,
+  K-133, K-139): +1 yıl, online kayıtta istenen ücretsiz uzatmadır,
+  koşulları Garanti Kaydı'nda yazar. "Dört yöntem. Tek seri." bunun
+  altındadır.
+- Her makine bölümünde ve Teknik Özellikler tablosunda Sepete Ekle'nin
+  altında **Bayi Bul**: o makineyi
   stokta tutan aktif Force bayileri (bayi bulucu penceresi). Ürün
   sayfasındaki "Stoktaki Bayileri Gör" bütün bayileri gösterir. (Kapanışta
   Yetkili Bayi Bul düğmesi yine yoktur.)

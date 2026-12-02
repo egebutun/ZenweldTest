@@ -345,7 +345,8 @@
 /* Koyu endustriyel zemin, dev FORCE yazisi, zemini kaldirilmis makine  */
 /* fotograflari. Acilis bir kez belirir, sonra her sey yerinde durur;    */
 /* kaydirinca bolumlerin [data-fx] ogeleri yumusakca belirir             */
-/* (force-motion.tsx). Hareket azaltma tercihinde icerik hemen gorunur. */
+/* (ForcePage.tsx › useReveal). Hareket azaltma tercihinde icerik     */
+/* hemen gorunur.                                                       */
 /* ==================================================================== */
 
 .zw-force-hero-bg {

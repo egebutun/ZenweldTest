@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { createPortal } from "react-dom";
-import dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -15,7 +13,6 @@ import {
   Gauge,
   Heart,
   Magnet,
-  MapPin,
   Monitor,
   ShieldCheck,
   SlidersHorizontal,
@@ -26,23 +23,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Product } from "@zenweld/data";
-import { isProductInStock, useDatabase } from "@zenweld/store";
-import { Modal, ProductImage, Skeleton } from "@zenweld/ui";
+import { isProductInStock, listProducts, useDatabase } from "@zenweld/store";
+import { ProductImage } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { CardCartButton, ProductPrice } from "@/components/product/ProductCard";
 import { useFavourites } from "@/lib/favourites";
-import { useForceProducts } from "@/lib/force";
-import { FORCE_SHOWCASE, type ForceMachine, type ForceMachineKey } from "@/lib/force-showcase";
+import { FORCE_SHOWCASE, type ForceMachine, type ForceMachineKey } from "@/lib/force";
 import { useT } from "@/lib/i18n-client";
-import { ForceDealerMap } from "./ForceDealerMap";
+import { ForceDealerMap, ForceFindDealer } from "./ForceDealerMap";
 import { ForceSpecTable } from "./ForceSpecTable";
-import { useReveal } from "./force-motion";
-
-/** Bayi Bul penceresi acilinca yuklenir (sayfanin ilk acilisina yuk getirmez). */
-const DealerFinder = dynamic(() => import("@/components/dealers/DealerFinder").then((m) => m.DealerFinder), {
-  ssr: false,
-  loading: () => <Skeleton className="h-[420px] w-full" />,
-});
 
 /**
  * FORCE SERISI TANITIM SAYFASI (/force; KARARLAR K-114)
@@ -51,17 +40,60 @@ const DealerFinder = dynamic(() => import("@/components/dealers/DealerFinder").t
  * buraya gelir. Bolumler:
  *  1. Acilis: dev FORCE yazisi, kaynak ustasi, dort makine (sabit durur).
  *  2. Kayan serit (yontemler).
- *  3. Garanti vurgusu (2 yil + Force bayiden al, +1 yil; Garantini Baslat),
+ *  3. Garanti vurgusu (2 yil garantili | Force bayiden al, +1 yil kazan;
+ *     Garantini Baslat),
  *     altinda Dort yontem. Tek seri: makine kartlari (bolumlere iner).
  *  4. Her makineye bir bolum: tur, slogan, one cikan ozellikler, ozellik
  *     simgeleri, rakamlar, fiyat, sepet, Bayi Bul (stoklu Force bayileri).
  *  5. Her Force'ta standart: ortak ozellikler.
  *  6. Kapanis: Destek ve Garanti, Force bayileri haritasi.
  *  7. Teknik ozellikler: ziyaretcinin sectigi makineler yan yana.
- * Kaydirinca yalnizca yumusak belirme vardir (force-motion.tsx).
+ * Kaydirinca yalnizca yumusak belirme vardir (useReveal).
  * Yazilar ve teknik degerler Force katalogundan (packages/i18n › forcePage);
  * fiyat, stok ve sepet urun kayitlarindan.
  */
+/** Tanitilan dort makinenin urun kaydi (yayinda degilse undefined): fiyat, stok, sepet. */
+function useForceProducts(): Record<ForceMachineKey, Product | undefined> {
+  const db = useDatabase();
+  return useMemo(() => {
+    const visible = listProducts(db);
+    return Object.fromEntries(FORCE_SHOWCASE.map((m) => [m.key, visible.find((p) => p.slug === m.slug)])) as Record<
+      ForceMachineKey,
+      Product | undefined
+    >;
+  }, [db]);
+}
+
+/**
+ * Kaydirinca yumusak belirme: sayfadaki tek hareket. Bolum ekrana girince
+ * icindeki [data-fx] ogeleri sirayla, hafifce yukselerek belirir (--d
+ * gecikmesiyle). Hareket azaltma tercihinde hicbiri calismaz; icerik hemen
+ * gorunur (globals.css › Force sayfasi).
+ */
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      el.dataset.shown = "true";
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.dataset.shown = "true";
+        observer.disconnect();
+      },
+      // Uzun bolumler (tablo) de ust kenari ekranin alt %15'ine girince belirir.
+      { threshold: 0, rootMargin: "0px 0px -15% 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}
+
 export function ForcePage() {
   const products = useForceProducts();
   return (
@@ -250,8 +282,10 @@ function Lineup() {
 }
 
 /**
- * Garanti vurgusu: 2 yil garanti, Force bayiden alip 30 gun icinde online
- * kayitla +1 yil; Garantini Baslat dugmesi Garanti Kaydi'na gider.
+ * Garanti vurgusu: "2 yil garantili" | "Force bayiden al, +1 yil kazan" (ayni
+ * yazi tipi ve boyda, arada kalin dik cizgi); yaninda Garantini Baslat
+ * (Garanti Kaydi). Genis ekranda tek satir; telefonda yazilar alt alta
+ * (cizgi yatay), dugme altta.
  */
 function Warranty() {
   const w = useT().forcePage.warranty;
@@ -260,33 +294,21 @@ function Warranty() {
       <aside
         aria-labelledby="force-garanti"
         data-fx="up"
-        className="zw-force-card relative grid items-center gap-y-5 overflow-hidden rounded-[6px] border border-white/10 p-5 md:p-7 xl:grid-cols-[auto_auto_1fr_auto] xl:gap-x-10"
+        className="zw-force-card relative flex flex-col gap-5 overflow-hidden rounded-[6px] border border-white/10 p-5 md:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-10"
       >
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-zw-red-600" />
-        {/* 2 yil garanti */}
-        <div className="flex items-center gap-4">
-          <ShieldCheck size={40} strokeWidth={1.5} className="shrink-0 text-zw-red-500" />
-          <div>
-            <p className="font-display text-[44px] font-bold uppercase leading-none md:text-[52px]">{w.years}</p>
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">{w.yearsLabel}</p>
-            <p className="mt-0.5 text-xs text-white/45">{w.yearsText}</p>
-          </div>
-        </div>
-        {/* Force bayiden al, +1 yil */}
-        <div className="flex items-center gap-4 border-t border-white/10 pt-5 xl:contents">
-          <p className="shrink-0 font-display text-[44px] font-bold uppercase leading-none text-zw-red-500 md:text-[52px] xl:border-l xl:border-white/10 xl:pl-10">
-            {w.bonus}
-          </p>
-          <div className="min-w-0">
-            <h2 id="force-garanti" className="font-display text-xl font-bold uppercase leading-tight md:text-2xl">
-              {w.bonusTitle}
-            </h2>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-white/60">{w.bonusText}</p>
-          </div>
-        </div>
+        <h2
+          id="force-garanti"
+          className="flex flex-col items-start gap-3 font-display text-[28px] font-bold uppercase leading-[0.95] sm:grid sm:grid-cols-[auto_auto_minmax(0,1fr)] sm:items-center sm:gap-x-5 sm:text-[34px] md:gap-x-6 xl:text-[40px] 2xl:text-[48px]"
+        >
+          <span>{w.years}</span>
+          <span aria-hidden="true" className="h-1 w-12 bg-zw-red-600 sm:h-[1.6em] sm:w-1" />
+          <span className="sr-only">: </span>
+          <span>{w.bonus}</span>
+        </h2>
         <Link
           href="/garanti/kayit"
-          className="group inline-flex items-center justify-center gap-2 rounded-[4px] bg-zw-red-600 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-700 sm:justify-self-start xl:justify-self-end"
+          className="group inline-flex shrink-0 items-center justify-center gap-2 self-stretch rounded-[4px] bg-zw-red-600 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-700 sm:self-start lg:self-center"
         >
           {w.cta}
           <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
@@ -426,16 +448,12 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
 }
 
 /**
- * Sepete Ekle, favori ve altinda Bayi Bul. Bayi Bul, bayi bulucuyu pencerede
- * acar: yalnizca bu makineyi stokta tutan Force bayileri (KARARLAR K-114;
- * urun sayfasindaki "Stoktaki Bayileri Gor" butun bayileri gosterir).
+ * Sepete Ekle, favori ve altinda Bayi Bul (ForceDealerMap.tsx › ForceFindDealer).
  */
 function ChapterActions({ product }: { product: Product }) {
-  const f = useT().forcePage;
   const favourites = useFavourites();
   const inStock = isProductInStock(product, undefined, useDatabase());
   const liked = favourites.has(product.id);
-  const [dealersOpen, setDealersOpen] = useState(false);
   return (
     <div className="w-full max-w-xs sm:w-64">
       <div className="flex items-end gap-2">
@@ -452,25 +470,7 @@ function ChapterActions({ product }: { product: Product }) {
           <Heart size={17} className={liked ? "fill-zw-red-500 text-zw-red-500" : ""} />
         </button>
       </div>
-      <button
-        type="button"
-        onClick={() => setDealersOpen(true)}
-        className="mt-2 flex h-[38px] w-full items-center justify-center gap-2 rounded-[4px] border border-white/25 text-xs font-bold uppercase tracking-wide text-white/85 transition-colors hover:border-white hover:bg-white hover:text-zw-ink"
-      >
-        <MapPin size={16} />
-        {f.findDealer}
-      </button>
-      {/* Pencere sayfanin en ustune tasinir: makine bolumu kendi katmaninda (isolate) ve
-          beyaz yazili; icinde kalsa ust menunun altinda kalir, yazilari beyaz olurdu. */}
-      {dealersOpen &&
-        createPortal(
-          <div className="text-zw-ink">
-            <Modal open onClose={() => setDealersOpen(false)} title={f.findDealerTitle} size="full">
-              <DealerFinder productId={product.id} productName={product.name} compact forceOnly />
-            </Modal>
-          </div>,
-          document.body,
-        )}
+      <ForceFindDealer product={product} dark />
     </div>
   );
 }

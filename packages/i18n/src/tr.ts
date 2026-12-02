@@ -650,19 +650,14 @@ export const tr = {
     lineupTitle: "Dört yöntem. Tek seri.",
     lineupText: "Her biri kendi işinin ustası; hepsi aynı Force karakterini taşır.",
     /**
-     * Garanti vurgusu ("Dort yontem"in ustunde). Kural degismez: 24 ay
-     * garanti; online kayitta istenen 12 ay ucretsiz uzatma, bayiden
-     * alinan makinede fatura tarihinden sonraki 30 gun icinde (K-38, K-133,
-     * K-139). Dugme Garanti Kaydi'na gider.
+     * Garanti vurgusu ("Dort yontem"in ustunde). Butun urunler 2 yil (24 ay)
+     * garantilidir; +1 yil online kayitta istenen ucretsiz uzatmadir, kosullari
+     * Garanti Kaydi'nda (K-38, K-133, K-139). Dugme Garanti Kaydi'na gider.
      */
     warranty: {
-      years: "2 yıl",
-      yearsLabel: "Garanti",
-      yearsText: "Her Force makinesinde",
-      bonus: "+1 yıl",
-      bonusTitle: "Force bayiden al, +1 yıl garanti kazan",
-      bonusText:
-        "Makineni aldıktan sonra 30 gün içinde garantini online başlat, ücretsiz uzatmayı seç; garantin 3 yıla çıksın.",
+      // "2 yil" ve "+1 yil kazan" satir sonunda bolunmez (\u00a0).
+      years: "2\u00a0yıl garantili",
+      bonus: "Force bayiden al, +1\u00a0yıl\u00a0kazan",
       cta: "Garantini Başlat",
     },
     highlightsTitle: "Öne Çıkan Özellikleri",

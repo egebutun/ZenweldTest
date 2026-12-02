@@ -9,7 +9,6 @@ import {
   readWarehouseStock,
 } from "@zenweld/db";
 import type { CatalogData, ServerData } from "@zenweld/store";
-import { FORCE_SHOWCASE } from "../force-showcase";
 import { getLayoutContent } from "./content";
 import { buildTime, cached, usesDatabase } from "./db";
 import { CACHE_TAGS } from "./tags";
@@ -145,25 +144,19 @@ export async function getProductPageData(productId: string): Promise<ServerData 
   };
 }
 
-/** Bayi Bul sayfasi: bayiler. */
-export async function getDealerPageData(): Promise<ServerData | null> {
-  if (!usesDatabase()) return null;
-  return { dealers: await cachedDealers() };
-}
-
 /**
- * Force sayfasi: bayiler (Force bayileri haritasi) ve tanitilan dort makinenin
- * bayi stogu (her makinenin "Bayi Bul" penceresi; KARARLAR K-114).
+ * Bayi Bul sayfasi: bayiler. Urun adresleri (slug) verilirse o urunlerin
+ * bayi stogu da (Force sayfasi: haritanin yaninda dort makinenin Bayi Bul'u;
+ * urun sayfasindaki stok okumasiyla ayni, satici fiyati gonderilmez).
  */
-export async function getForcePageData(): Promise<ServerData | null> {
+export async function getDealerPageData(stockOf: readonly string[] = []): Promise<ServerData | null> {
   if (!usesDatabase()) return null;
+  const dealers = await cachedDealers();
+  if (stockOf.length === 0) return { dealers };
   const { products } = await cachedCatalog();
-  const slugs = new Set(FORCE_SHOWCASE.map((m) => m.slug));
-  const stocks = await Promise.all(products.filter((p) => slugs.has(p.slug)).map((p) => cachedProductStock(p.id)));
-  return {
-    dealers: await cachedDealers(),
-    dealerStock: stocks.flatMap((s) => s.dealerStock).map(withoutPrice),
-  };
+  const ids = products.filter((p) => stockOf.includes(p.slug)).map((p) => p.id);
+  const stocks = await Promise.all(ids.map((id) => cachedProductStock(id)));
+  return { dealers, dealerStock: stocks.flatMap((st) => st.dealerStock).map(withoutPrice) };
 }
 
 /** Anasayfa: bayi bulucu icin bayiler ve kayan seritteki one cikan yorumlar. */

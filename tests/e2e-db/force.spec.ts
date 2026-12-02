@@ -96,8 +96,8 @@ test("üst menüde FORCE ilk başlık; anasayfa Force sayfasında tek düğme, k
   await expect(page).toHaveURL(/\/force$/);
   await expect(page.getByRole("heading", { level: 1, name: "Zenweld Force Serisi", exact: true })).toBeVisible();
   // Garanti vurgusu (K-114): Garantini Baslat, veritabani modundaki Garanti Kaydi'ni acar.
-  const warranty = page.getByRole("complementary", { name: "Force bayiden al, +1 yıl garanti kazan" });
-  await expect(warranty).toContainText("2 yıl");
+  const warranty = page.getByRole("complementary", { name: /2\syıl garantili.*Force bayiden al, \+1\syıl\skazan/ });
+  await expect(warranty).toBeVisible();
   await warranty.getByRole("link", { name: /Garantini Başlat/ }).click();
   await expect(page).toHaveURL(/\/garanti\/kayit$/);
   expect(problems).toEqual([]);

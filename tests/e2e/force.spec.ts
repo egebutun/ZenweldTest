@@ -97,14 +97,18 @@ test("/force: başlık, dört makine bölümü ürün sayfalarına bağlanır", 
   expect(problems).toEqual([]);
 });
 
-test("/force garanti: 2 yıl, Force bayiden al +1 yıl; Dört yöntem'in üstünde; Garantini Başlat Garanti Kaydı'nı açar", async ({ page, problems }) => {
+test("/force garanti: 2 yıl garantili | Force bayiden al, +1 yıl kazan; Dört yöntem'in üstünde; Garantini Başlat Garanti Kaydı'nı açar", async ({ page, problems }) => {
   await page.goto("/force");
   // Kayan seridin altinda garanti vurgusu (KARARLAR K-114; kural K-38, K-133, K-139 degismez).
-  const warranty = page.getByRole("complementary", { name: "Force bayiden al, +1 yıl garanti kazan" });
-  await expect(warranty).toContainText("2 yıl");
-  await expect(warranty).toContainText("Her Force makinesinde");
-  await expect(warranty).toContainText("+1 yıl");
-  await expect(warranty).toContainText("30 gün içinde garantini online başlat, ücretsiz uzatmayı seç; garantin 3 yıla çıksın.");
+  // Butun urunler 2 yil garantili; +1 yil online kayitta istenen uzatma (kosullari Garanti Kaydi'nda).
+  const warranty = page.getByRole("complementary", { name: /^2\syıl garantili\s*:\s*Force bayiden al, \+1\syıl\skazan$/ });
+  const heading = warranty.getByRole("heading", { level: 2 });
+  await expect(heading.locator("span:not(.sr-only):not([aria-hidden])")).toHaveText([/^2\syıl garantili$/, /^Force bayiden al, \+1\syıl\skazan$/]);
+  await expect(warranty).not.toContainText("30 gün");
+  // Iki yazi ayni boyda, arada dik cizgi.
+  const sizes = await heading.locator("span:not(.sr-only):not([aria-hidden])").evaluateAll((els) => els.map((e) => getComputedStyle(e).fontSize));
+  expect(new Set(sizes).size).toBe(1);
+  await expect(heading.locator("span[aria-hidden]")).toBeVisible();
   const lineup = page.getByRole("heading", { level: 2, name: "Dört yöntem. Tek seri." });
   await warranty.scrollIntoViewIfNeeded();
   expect((await warranty.boundingBox())!.y).toBeLessThan((await lineup.boundingBox())!.y);
@@ -120,7 +124,7 @@ test("/force garanti: 2 yıl, Force bayiden al +1 yıl; Dört yöntem'in üstün
   expect(problems).toEqual([]);
 });
 
-test("/force Bayi Bul: yalnızca makineyi stokta tutan Force bayileri; ürün sayfasında bütün bayiler", async ({ page, problems }) => {
+test("/force Bayi Bul (makine bölümü ve tablo): yalnızca makineyi stokta tutan Force bayileri; ürün sayfasında bütün bayiler", async ({ page, problems }) => {
   // Ostim Kaynak Ekipmanlari ForceMIG 200'u stokta tutar; Force Bayi isareti kaldirilir
   // (ornek veride butun bayiler Force bayisi; KARARLAR K-114, K-115).
   await page.goto("/urun/forcemig-200");
@@ -156,6 +160,14 @@ test("/force Bayi Bul: yalnızca makineyi stokta tutan Force bayileri; ürün sa
   expect(top).toBe(true);
   await dialog.getByRole("button", { name: /Kapat/ }).click();
   await expect(dialog).toHaveCount(0);
+
+  // Teknik Ozellikler tablosunda da her makinenin altinda ayni Bayi Bul.
+  const table = page.locator("#karsilastirma table");
+  const migColumn = (await table.locator("thead [data-model]").allInnerTexts()).findIndex((t) => t.includes("ForceMIG 200"));
+  await table.locator("tfoot td").nth(migColumn).getByRole("button", { name: "Bayi Bul" }).click();
+  await expect(dialog).toContainText("Aranan ürün: ForceMIG 200");
+  await expect.poll(() => count(dialog)).toBe(all - 1);
+  await expect(table.locator("tfoot").getByRole("button", { name: "Bayi Bul" })).toHaveCount(4);
   expect(problems).toEqual([]);
 });
 

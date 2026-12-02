@@ -8,8 +8,9 @@ import { ProductImage } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { CardCartButton, ProductPrice } from "@/components/product/ProductCard";
 import { useFavourites } from "@/lib/favourites";
-import { FORCE_SHOWCASE, FORCE_SPEC_ROWS, type ForceMachine, type ForceMachineKey } from "@/lib/force-showcase";
+import { FORCE_SHOWCASE, FORCE_SPEC_ROWS, type ForceMachine, type ForceMachineKey } from "@/lib/force";
 import { useT } from "@/lib/i18n-client";
+import { ForceFindDealer } from "./ForceDealerMap";
 
 /**
  * FORCE TEKNIK OZELLIKLER (sayfanin en alti)
@@ -19,7 +20,8 @@ import { useT } from "@/lib/i18n-client";
  * kullanilmaz). Ustte makineler isaretlenir; tablo yalnizca isaretlenenleri
  * sayfadaki sirayla yan yana gosterir (acilista dordu de secili). Her
  * kolonun ustunde fotograf, tur ve ad (kolonu cikaran carpi), altinda urun
- * kaydindan fiyat, Sepete Ekle ve favori kalbi; urun yayinda degilse "—".
+ * kaydindan fiyat, Sepete Ekle, favori kalbi ve Bayi Bul; urun yayinda
+ * degilse "—".
  * Telefonda tablo yana kayar; satir adlari solda sabit kalir.
  */
 export function ForceSpecTable({ products }: { products: Record<ForceMachineKey, Product | undefined> }) {
@@ -187,25 +189,28 @@ function Table({
   );
 }
 
-/** Sepete Ekle (urun kartindaki kurallarla) ve favori kalbi. */
+/** Sepete Ekle (urun kartindaki kurallarla), favori kalbi ve altinda Bayi Bul. */
 function TableActions({ product }: { product: Product }) {
   const favourites = useFavourites();
   const inStock = isProductInStock(product, undefined, useDatabase());
   const liked = favourites.has(product.id);
   return (
-    <div className="mt-1 flex items-end gap-2">
-      <div className="min-w-0 flex-1">
-        <CardCartButton product={product} inStock={inStock} />
+    <div className="mt-1">
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <CardCartButton product={product} inStock={inStock} />
+        </div>
+        <button
+          type="button"
+          onClick={() => favourites.toggle(product.id)}
+          aria-label="Favori"
+          aria-pressed={liked}
+          className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-zw-grey-300 text-zw-grey-500 transition-colors hover:border-zw-red-600 hover:text-zw-red-600"
+        >
+          <Heart size={17} className={liked ? "fill-zw-red-600 text-zw-red-600" : ""} />
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={() => favourites.toggle(product.id)}
-        aria-label="Favori"
-        aria-pressed={liked}
-        className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-zw-grey-300 text-zw-grey-500 transition-colors hover:border-zw-red-600 hover:text-zw-red-600"
-      >
-        <Heart size={17} className={liked ? "fill-zw-red-600 text-zw-red-600" : ""} />
-      </button>
+      <ForceFindDealer product={product} />
     </div>
   );
 }
