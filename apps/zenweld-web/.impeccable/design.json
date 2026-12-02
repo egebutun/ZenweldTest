@@ -1,0 +1,751 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T21:24:56.722Z",
+  "title": "Design System: Zenweld",
+  "extensions": {
+    "colorMeta": {
+      "crown-red": {
+        "role": "primary",
+        "displayName": "Crown Red (inferred name)",
+        "canonical": "#b82429",
+        "tonalRamp": [
+          "#6e1619",
+          "#931d21",
+          "#b82429",
+          "#cb383d",
+          "#d86266",
+          "#f0babc",
+          "#f9dedf",
+          "#fdf2f2"
+        ],
+        "source": "--color-zw-red-600; logo colour"
+      },
+      "crown-red-deep": {
+        "role": "primary",
+        "displayName": "Crown Red Deep",
+        "canonical": "#931d21",
+        "tonalRamp": [
+          "#6e1619",
+          "#931d21",
+          "#b82429",
+          "#cb383d",
+          "#d86266",
+          "#f0babc",
+          "#f9dedf",
+          "#fdf2f2"
+        ],
+        "source": "--color-zw-red-700; hover"
+      },
+      "crown-red-bright": {
+        "role": "primary",
+        "displayName": "Crown Red Bright",
+        "canonical": "#cb383d",
+        "tonalRamp": [
+          "#6e1619",
+          "#931d21",
+          "#b82429",
+          "#cb383d",
+          "#d86266",
+          "#f0babc",
+          "#f9dedf",
+          "#fdf2f2"
+        ],
+        "source": "--color-zw-red-500; red on dark"
+      },
+      "crown-red-oxide": {
+        "role": "primary",
+        "displayName": "Crown Red Oxide",
+        "canonical": "#6e1619",
+        "tonalRamp": [
+          "#6e1619",
+          "#931d21",
+          "#b82429",
+          "#cb383d",
+          "#d86266",
+          "#f0babc",
+          "#f9dedf",
+          "#fdf2f2"
+        ],
+        "source": "--color-zw-red-800"
+      },
+      "crown-red-blush": {
+        "role": "primary",
+        "displayName": "Crown Red Blush",
+        "canonical": "#f0babc",
+        "tonalRamp": [
+          "#6e1619",
+          "#931d21",
+          "#b82429",
+          "#cb383d",
+          "#d86266",
+          "#f0babc",
+          "#f9dedf",
+          "#fdf2f2"
+        ],
+        "source": "--color-zw-red-200"
+      },
+      "crown-red-tint": {
+        "role": "primary",
+        "displayName": "Crown Red Tint",
+        "canonical": "#fdf2f2",
+        "tonalRamp": [
+          "#6e1619",
+          "#931d21",
+          "#b82429",
+          "#cb383d",
+          "#d86266",
+          "#f0babc",
+          "#f9dedf",
+          "#fdf2f2"
+        ],
+        "source": "--color-zw-red-50"
+      },
+      "forge-ink": {
+        "role": "neutral",
+        "displayName": "Forge Ink",
+        "canonical": "#141619",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-ink"
+      },
+      "gunmetal": {
+        "role": "neutral",
+        "displayName": "Gunmetal",
+        "canonical": "#1d2024",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-900"
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#2b2f33",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-800"
+      },
+      "iron": {
+        "role": "neutral",
+        "displayName": "Iron",
+        "canonical": "#3d4348",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-700"
+      },
+      "steel": {
+        "role": "neutral",
+        "displayName": "Steel",
+        "canonical": "#545b62",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-600"
+      },
+      "brushed-steel": {
+        "role": "neutral",
+        "displayName": "Brushed Steel",
+        "canonical": "#6b7178",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-500"
+      },
+      "pewter": {
+        "role": "neutral",
+        "displayName": "Pewter",
+        "canonical": "#949aa1",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-400"
+      },
+      "aluminium": {
+        "role": "neutral",
+        "displayName": "Aluminium",
+        "canonical": "#c9cdd2",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-300"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e2e5e8",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-200"
+      },
+      "sheet-metal": {
+        "role": "neutral",
+        "displayName": "Sheet Metal",
+        "canonical": "#f1f2f4",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-100"
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#f8f9fa",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "--color-zw-grey-50"
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#141619",
+          "#1d2024",
+          "#2b2f33",
+          "#3d4348",
+          "#6b7178",
+          "#949aa1",
+          "#e2e5e8",
+          "#f8f9fa"
+        ],
+        "source": "body background in theme.css"
+      },
+      "success-solid": {
+        "role": "state",
+        "displayName": "Success (Tailwind emerald-600, not a brand token)",
+        "canonical": "oklch(59.6% 0.145 163.225)",
+        "tonalRamp": [
+          "oklch(26.2% 0.051 172.552)",
+          "oklch(43.2% 0.095 166.913)",
+          "oklch(50.8% 0.118 165.612)",
+          "oklch(59.6% 0.145 163.225)",
+          "oklch(76.5% 0.177 163.223)",
+          "oklch(90.5% 0.093 164.15)",
+          "oklch(95% 0.052 163.051)",
+          "oklch(97.9% 0.021 166.113)"
+        ],
+        "source": "Tailwind v4.3.3 default"
+      },
+      "success-ink": {
+        "role": "state",
+        "displayName": "Success Ink (emerald-700)",
+        "canonical": "oklch(50.8% 0.118 165.612)",
+        "tonalRamp": [
+          "oklch(26.2% 0.051 172.552)",
+          "oklch(43.2% 0.095 166.913)",
+          "oklch(50.8% 0.118 165.612)",
+          "oklch(59.6% 0.145 163.225)",
+          "oklch(76.5% 0.177 163.223)",
+          "oklch(90.5% 0.093 164.15)",
+          "oklch(95% 0.052 163.051)",
+          "oklch(97.9% 0.021 166.113)"
+        ],
+        "source": "Tailwind default"
+      },
+      "success-line": {
+        "role": "state",
+        "displayName": "Success Line (emerald-200)",
+        "canonical": "oklch(90.5% 0.093 164.15)",
+        "tonalRamp": [
+          "oklch(26.2% 0.051 172.552)",
+          "oklch(43.2% 0.095 166.913)",
+          "oklch(50.8% 0.118 165.612)",
+          "oklch(59.6% 0.145 163.225)",
+          "oklch(76.5% 0.177 163.223)",
+          "oklch(90.5% 0.093 164.15)",
+          "oklch(95% 0.052 163.051)",
+          "oklch(97.9% 0.021 166.113)"
+        ],
+        "source": "Tailwind default"
+      },
+      "success-wash": {
+        "role": "state",
+        "displayName": "Success Wash (emerald-50)",
+        "canonical": "oklch(97.9% 0.021 166.113)",
+        "tonalRamp": [
+          "oklch(26.2% 0.051 172.552)",
+          "oklch(43.2% 0.095 166.913)",
+          "oklch(50.8% 0.118 165.612)",
+          "oklch(59.6% 0.145 163.225)",
+          "oklch(76.5% 0.177 163.223)",
+          "oklch(90.5% 0.093 164.15)",
+          "oklch(95% 0.052 163.051)",
+          "oklch(97.9% 0.021 166.113)"
+        ],
+        "source": "Tailwind default"
+      },
+      "warning-ink": {
+        "role": "state",
+        "displayName": "Warning Ink (Tailwind amber-700, not a brand token)",
+        "canonical": "oklch(55.5% 0.163 48.998)",
+        "tonalRamp": [
+          "oklch(27.9% 0.077 45.635)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(55.5% 0.163 48.998)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(82.8% 0.189 84.429)",
+          "oklch(92.4% 0.12 95.746)",
+          "oklch(96.2% 0.059 95.617)",
+          "oklch(98.7% 0.022 95.277)"
+        ],
+        "source": "Tailwind default"
+      },
+      "warning-line": {
+        "role": "state",
+        "displayName": "Warning Line (amber-200)",
+        "canonical": "oklch(92.4% 0.12 95.746)",
+        "tonalRamp": [
+          "oklch(27.9% 0.077 45.635)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(55.5% 0.163 48.998)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(82.8% 0.189 84.429)",
+          "oklch(92.4% 0.12 95.746)",
+          "oklch(96.2% 0.059 95.617)",
+          "oklch(98.7% 0.022 95.277)"
+        ],
+        "source": "Tailwind default"
+      },
+      "warning-wash": {
+        "role": "state",
+        "displayName": "Warning Wash (amber-50)",
+        "canonical": "oklch(98.7% 0.022 95.277)",
+        "tonalRamp": [
+          "oklch(27.9% 0.077 45.635)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(55.5% 0.163 48.998)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(82.8% 0.189 84.429)",
+          "oklch(92.4% 0.12 95.746)",
+          "oklch(96.2% 0.059 95.617)",
+          "oklch(98.7% 0.022 95.277)"
+        ],
+        "source": "Tailwind default"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home hero headline only: 68px desktop, 60px from 640px, 40px mobile; uppercase."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles in the grey PageHero band; 36px mobile, 48px from 640px; uppercase."
+      },
+      "headline-section": {
+        "displayName": "Section headline",
+        "purpose": "SectionHeading titles; 30px mobile, 36px from 640px; uppercase."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Product names on cards and in the mega menu, card and modal titles. Product names keep catalogue case."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraph copy; intros step up to 18px / 1.625."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Inputs, nav links, cart rows, footer links."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels and filter group names; uppercase Steel grey."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button primitive text, uppercase; 16px on the large size."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Card prices (24px, 20px compact); discounted price sits white in a red box."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-hover",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Tailwind shadow-lg; product, event and catalogue cards on hover."
+      },
+      {
+        "name": "floating-panel",
+        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "purpose": "Tailwind shadow-xl; account dropdown, mega menu, floating support button."
+      },
+      {
+        "name": "dialog",
+        "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)",
+        "purpose": "Tailwind shadow-2xl; Modal, welcome overlay, search overlay, support chat."
+      },
+      {
+        "name": "tile-lift",
+        "value": "0 18px 44px -16px rgb(20 22 25 / 0.35)",
+        "purpose": "Home category tiles on hover with translateY(-4px). One of 7 one-off arbitrary shadows (drift)."
+      },
+      {
+        "name": "cookie-banner",
+        "value": "0 -8px 30px rgba(0,0,0,0.12)",
+        "purpose": "Upward shadow of the fixed cookie banner (one-off)."
+      },
+      {
+        "name": "ember-glow",
+        "value": "0 0 6px 2px rgb(255 120 40 / 0.75)",
+        "purpose": "Hero ember particles (decorative light, not elevation)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Dominant entrance easing: mega menu, hero rise, product slide-in, Force rises, support hero, card glow."
+      },
+      {
+        "name": "ease-exit",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Mega menu closing."
+      },
+      {
+        "name": "ease-default",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Tailwind default for transition-colors on buttons and links."
+      },
+      {
+        "name": "ease-spark",
+        "value": "cubic-bezier(0.2, 0.7, 0.4, 1)",
+        "purpose": "Welder illustration sparks."
+      },
+      {
+        "name": "ease-laser",
+        "value": "cubic-bezier(0.45, 0, 0.55, 1)",
+        "purpose": "Hero laser sweep."
+      },
+      {
+        "name": "duration-control",
+        "value": "150ms",
+        "purpose": "Button and link colour transitions."
+      },
+      {
+        "name": "duration-hover",
+        "value": "300ms",
+        "purpose": "Card lifts, tile backgrounds, red underline wipe (duration-300 ×13)."
+      },
+      {
+        "name": "duration-image",
+        "value": "500ms",
+        "purpose": "Image zoom on hover, video carousel (duration-500 ×8)."
+      },
+      {
+        "name": "mega-open",
+        "value": "420ms clip-path inset(0 0 100% 0) to inset(0); content 380ms +90ms delay; height 320ms",
+        "purpose": "zw-mega-in / zw-mega-content-in."
+      },
+      {
+        "name": "mega-close",
+        "value": "220ms",
+        "purpose": "zw-mega-out, backdrop zw-fade-out."
+      },
+      {
+        "name": "hero-slide",
+        "value": "700ms opacity crossfade; text rise 800ms; product in 1100ms +150ms; Ken Burns 9s",
+        "purpose": "Home hero slideshow."
+      },
+      {
+        "name": "trust-marquee",
+        "value": "48s linear infinite, pauses on hover",
+        "purpose": "Trust strip."
+      },
+      {
+        "name": "force-marquee",
+        "value": "32s linear infinite",
+        "purpose": "Force ticker."
+      },
+      {
+        "name": "force-scroll-fade",
+        "value": "zw-fx-up 800ms ease-out, translateY(18px) to 0",
+        "purpose": "Force page soft fade on scroll (owner decision K-114)."
+      },
+      {
+        "name": "flash-flow",
+        "value": "5s ease-in-out infinite",
+        "purpose": "Flash-discount ring gradient."
+      },
+      {
+        "name": "flame-rise",
+        "value": "2.4s ease-out infinite, staggered 0-1.05s",
+        "purpose": "Flash-discount flame tongues."
+      },
+      {
+        "name": "glow-breathe",
+        "value": "6s ease-in-out infinite (support glow 5s)",
+        "purpose": "Red light behind hero and support products."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce)",
+        "purpose": "Every CSS keyframe is guarded (marquees stop and become scrollable, hero does not rotate, mega menu 1ms, flames freeze). Tailwind hover zooms and lifts and the Skeleton pulse are not guarded."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      },
+      {
+        "name": "max-narrow-phone",
+        "value": "max-width: 359px"
+      },
+      {
+        "name": "max-phone",
+        "value": "max-width: 389px"
+      },
+      {
+        "name": "support-hero-mobile",
+        "value": "max-width: 767px"
+      },
+      {
+        "name": "card-cart-container-narrow",
+        "value": "@container max-width: 9rem"
+      },
+      {
+        "name": "card-cart-container-wide",
+        "value": "@container min-width: 16rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Button primitive, variant primary, size md (44px). Main action on light and dark surfaces; size lg (56px) is the most used.",
+      "html": "<button class=\"ds-btn-primary\">Ürünleri Keşfet <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 4px; border: 1px solid transparent; font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); font-size: 14px; line-height: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; cursor: pointer; transition: color 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms cubic-bezier(0.4,0,0.2,1), border-color 150ms cubic-bezier(0.4,0,0.2,1); background: var(--color-zw-red-600, #b82429); color: #fff; } .ds-btn-primary:hover { background: var(--color-zw-red-700, #931d21); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-zw-red-600, #b82429); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Button primitive, variant outline; the most used variant, for secondary actions on light surfaces.",
+      "html": "<button class=\"ds-btn-outline\">Uygula</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 4px; border: 1px solid transparent; font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); font-size: 14px; line-height: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; cursor: pointer; transition: color 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms cubic-bezier(0.4,0,0.2,1), border-color 150ms cubic-bezier(0.4,0,0.2,1); background: #fff; color: var(--color-zw-ink, #141619); border-color: var(--color-zw-grey-300, #c9cdd2); } .ds-btn-outline:hover { border-color: var(--color-zw-ink, #141619); background: var(--color-zw-grey-50, #f8f9fa); } .ds-btn-outline:focus-visible { outline: 2px solid var(--color-zw-red-600, #b82429); outline-offset: 2px; }"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Button primitive, variant dark; ink fill used for neutral strong actions (newsletter, error pages).",
+      "html": "<button class=\"ds-btn-dark\">Kayıt Ol</button>",
+      "css": ".ds-btn-dark { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 4px; border: 1px solid transparent; font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); font-size: 14px; line-height: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; cursor: pointer; transition: color 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms cubic-bezier(0.4,0,0.2,1), border-color 150ms cubic-bezier(0.4,0,0.2,1); background: var(--color-zw-ink, #141619); color: #fff; } .ds-btn-dark:hover { background: var(--color-zw-grey-800, #2b2f33); } .ds-btn-dark:focus-visible { outline: 2px solid var(--color-zw-red-600, #b82429); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "FormRow + Input: uppercase label above a 42px field; red border and 1px red ring on focus; red asterisk for required.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-serial\">Seri Numarası<span class=\"ds-field-req\">*</span></label><input id=\"ds-serial\" class=\"ds-input\" placeholder=\"ZW3010…\" /><p class=\"ds-field-hint\">Makinenin arka etiketinde yazar.</p></div>",
+      "css": ".ds-field { font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); max-width: 360px; } .ds-field-label { display: block; margin-bottom: 6px; font-size: 12px; line-height: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; color: var(--color-zw-grey-600, #545b62); } .ds-field-req { margin-left: 2px; color: var(--color-zw-red-600, #b82429); } .ds-input { width: 100%; box-sizing: border-box; border-radius: 4px; border: 1px solid var(--color-zw-grey-300, #c9cdd2); background: #fff; padding: 10px 12px; font: inherit; font-size: 14px; line-height: 20px; color: var(--color-zw-ink, #141619); transition: border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color: var(--color-zw-grey-400, #949aa1); } .ds-input:focus, .ds-input:focus-visible { outline: none; border-color: var(--color-zw-red-600, #b82429); box-shadow: 0 0 0 1px var(--color-zw-red-600, #b82429); } .ds-input:disabled { background: var(--color-zw-grey-100, #f1f2f4); } .ds-field-hint { margin: 4px 0 0; font-size: 12px; color: var(--color-zw-grey-500, #6b7178); }"
+    },
+    {
+      "name": "Option Chips",
+      "kind": "chip",
+      "refersTo": "option-chip",
+      "description": "VariantPicker: 2px bordered chips; selected is red border on red tint, unavailable is dashed.",
+      "html": "<div class=\"ds-chips\" role=\"group\" aria-label=\"Torç uzunluğu\"><button class=\"ds-chip ds-chip-on\" aria-pressed=\"true\">3 m</button><button class=\"ds-chip\" aria-pressed=\"false\">4 m</button><button class=\"ds-chip ds-chip-na\" aria-pressed=\"false\">5 m</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); } .ds-chip { border-radius: 4px; border: 2px solid var(--color-zw-grey-200, #e2e5e8); background: #fff; padding: 8px 16px; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-zw-grey-700, #3d4348); cursor: pointer; transition: border-color 150ms, background-color 150ms, color 150ms; } .ds-chip:hover { border-color: var(--color-zw-grey-500, #6b7178); } .ds-chip-on, .ds-chip-on:hover { border-color: var(--color-zw-red-600, #b82429); background: var(--color-zw-red-50, #fdf2f2); color: var(--color-zw-ink, #141619); } .ds-chip-na { border-style: dashed; color: var(--color-zw-grey-400, #949aa1); } .ds-chip:focus-visible { outline: 2px solid var(--color-zw-red-600, #b82429); outline-offset: 2px; }"
+    },
+    {
+      "name": "Badges",
+      "kind": "chip",
+      "refersTo": "badge-red",
+      "description": "Badge primitive tones (red, grey, green, amber); 3px corners, 11px uppercase. Green and amber are Tailwind emerald/amber, not brand tokens.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-badge-red\">%12 İndirim</span><span class=\"ds-badge ds-badge-grey\">24 Ay Garanti</span><span class=\"ds-badge ds-badge-green\">Stokta</span><span class=\"ds-badge ds-badge-amber\">Planlandı</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); } .ds-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 3px; padding: 2px 8px; font-size: 11px; line-height: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; border: 1px solid transparent; } .ds-badge-red { background: var(--color-zw-red-600, #b82429); color: #fff; } .ds-badge-grey { background: var(--color-zw-grey-100, #f1f2f4); color: var(--color-zw-grey-700, #3d4348); } .ds-badge-green { background: oklch(97.9% 0.021 166.113); color: oklch(50.8% 0.118 165.612); border-color: oklch(90.5% 0.093 164.15); } .ds-badge-amber { background: oklch(98.7% 0.022 95.277); color: oklch(55.5% 0.163 48.998); border-color: oklch(92.4% 0.12 95.746); }"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "product-card",
+      "description": "ProductCard: hairline-bordered white card, square Mist image well, Barlow name, red-dot highlights, discounted price box, stepper and ink cart button that turns red on hover.",
+      "html": "<article class=\"ds-pcard\"><button class=\"ds-pcard-fav\" aria-label=\"Favori\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/></svg></button><div class=\"ds-pcard-img\"><span class=\"ds-pcard-tag\">%12 İndirim</span><div class=\"ds-pcard-photo\" aria-hidden=\"true\"></div></div><div class=\"ds-pcard-body\"><div class=\"ds-pcard-sku\">ZW30100000074</div><h3 class=\"ds-pcard-name\">ForceMIG 200 Çok Fonksiyonlu Kaynak Makinesi</h3><ul class=\"ds-pcard-hl\"><li>3, 4 ve 5 m torç seçenekleri</li><li>24 ay garanti</li></ul><div class=\"ds-pcard-price\"><span class=\"ds-pcard-sale\">₺1.055.999</span><s class=\"ds-pcard-old\">₺1.199.999</s></div><div class=\"ds-pcard-vat\">KDV Dahil · ₺879.999 KDV Hariç</div><button class=\"ds-pcard-cart\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/></svg> Sepete Ekle</button></div></article>",
+      "css": ".ds-pcard { position: relative; display: flex; flex-direction: column; width: 260px; overflow: hidden; border-radius: 4px; border: 1px solid var(--color-zw-grey-200, #e2e5e8); background: #fff; color: var(--color-zw-ink, #141619); font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); transition: box-shadow 150ms; } .ds-pcard:hover { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); } .ds-pcard-fav { position: absolute; right: 8px; top: 8px; z-index: 1; display: flex; border: 0; border-radius: 9999px; background: rgb(255 255 255 / 0.9); padding: 6px; color: var(--color-zw-grey-500, #6b7178); cursor: pointer; transition: color 150ms; } .ds-pcard-fav:hover { color: var(--color-zw-red-600, #b82429); } .ds-pcard-fav:focus-visible { outline: 2px solid var(--color-zw-red-600, #b82429); outline-offset: 2px; } .ds-pcard-img { position: relative; aspect-ratio: 1; background: var(--color-zw-grey-50, #f8f9fa); padding: 12px; } .ds-pcard-photo { width: 100%; height: 100%; border-radius: 2px; background: linear-gradient(160deg, #d9dcdf, #f1f2f4); transition: transform 300ms; } .ds-pcard:hover .ds-pcard-photo { transform: scale(1.05); } .ds-pcard-tag { position: absolute; left: 8px; top: 8px; z-index: 1; border-radius: 3px; background: var(--color-zw-red-600, #b82429); color: #fff; padding: 2px 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; } .ds-pcard-body { display: flex; flex: 1; flex-direction: column; padding: 16px; } .ds-pcard-sku { margin-bottom: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; color: var(--color-zw-grey-500, #6b7178); } .ds-pcard-name { margin: 0; font-family: var(--font-display, \"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Arial Narrow\", sans-serif); letter-spacing: -0.01em; font-size: 18px; line-height: 1.25; font-weight: 600; transition: color 150ms; } .ds-pcard:hover .ds-pcard-name { color: var(--color-zw-red-600, #b82429); } .ds-pcard-hl { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.375; color: var(--color-zw-grey-600, #545b62); } .ds-pcard-hl li { position: relative; padding-left: 12px; margin-top: 4px; } .ds-pcard-hl li::before { content: \"\"; position: absolute; left: 0; top: 6px; width: 4px; height: 4px; border-radius: 9999px; background: var(--color-zw-red-600, #b82429); } .ds-pcard-price { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; } .ds-pcard-sale { border-radius: 4px; background: var(--color-zw-red-600, #b82429); color: #fff; padding: 4px 10px; font-size: 24px; line-height: 32px; font-weight: 700; } .ds-pcard-old { font-size: 16px; color: var(--color-zw-grey-500, #6b7178); } .ds-pcard-vat { margin-top: 4px; font-size: 12px; color: var(--color-zw-grey-500, #6b7178); } .ds-pcard-cart { margin-top: 12px; display: flex; height: 36px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 4px; background: var(--color-zw-ink, #141619); color: #fff; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.025em; cursor: pointer; transition: background-color 150ms; } .ds-pcard-cart:hover { background: var(--color-zw-red-600, #b82429); } .ds-pcard-cart:focus-visible { outline: 2px solid var(--color-zw-red-600, #b82429); outline-offset: 2px; }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Sticky 72px white header: red Barlow FORCE link, grey pill hover/open state on menu links, bordered search with ⌘K hint.",
+      "html": "<header class=\"ds-header\"><span class=\"ds-logo\">zenweld</span><nav class=\"ds-nav\"><a class=\"ds-nav-force\" href=\"#\">FORCE</a><a class=\"ds-nav-link ds-nav-open\" href=\"#\">Ekipmanlar</a><a class=\"ds-nav-link\" href=\"#\">Güvenlik</a><a class=\"ds-nav-link\" href=\"#\">Destek ve Garanti <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></a></nav><button class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><span>Ara</span><kbd>⌘K</kbd></button></header>",
+      "css": ".ds-header { display: flex; align-items: center; gap: 16px; height: 72px; padding: 0 48px; background: #fff; border-bottom: 1px solid var(--color-zw-grey-200, #e2e5e8); font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); } .ds-logo { font-family: var(--font-display, \"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Arial Narrow\", sans-serif); letter-spacing: -0.01em; font-size: 30px; font-weight: 700; font-style: italic; color: var(--color-zw-red-600, #b82429); } .ds-nav { display: flex; align-items: center; gap: 4px; margin-left: 16px; } .ds-nav-link { display: flex; align-items: center; gap: 4px; border-radius: 9999px; padding: 8px 12px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-zw-grey-700, #3d4348); text-decoration: none; transition: color 150ms, background-color 150ms; } .ds-nav-link:hover { color: var(--color-zw-ink, #141619); } .ds-nav-open { background: var(--color-zw-grey-100, #f1f2f4); color: var(--color-zw-ink, #141619); } .ds-nav-force { border-radius: 9999px; padding: 8px 12px; font-family: var(--font-display, \"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Arial Narrow\", sans-serif); letter-spacing: -0.01em; font-size: 17px; font-weight: 700; color: var(--color-zw-red-600, #b82429); text-decoration: none; transition: color 150ms; } .ds-nav-force:hover { color: var(--color-zw-red-700, #931d21); } .ds-nav-link:focus-visible { outline: 2px solid var(--color-zw-red-600, #b82429); outline-offset: 2px; } .ds-nav-force:focus-visible { outline: 2px solid var(--color-zw-red-600, #b82429); outline-offset: 2px; } .ds-search { margin-left: auto; display: flex; align-items: center; gap: 8px; width: 176px; height: 40px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--color-zw-grey-300, #c9cdd2); background: #fff; font: inherit; font-size: 14px; color: var(--color-zw-grey-500, #6b7178); cursor: pointer; transition: border-color 150ms; } .ds-search:hover { border-color: var(--color-zw-ink, #141619); } .ds-search kbd { margin-left: auto; border-radius: 4px; border: 1px solid var(--color-zw-grey-300, #c9cdd2); padding: 0 4px; font-size: 10px; color: var(--color-zw-grey-400, #949aa1); } .ds-search:focus-visible { outline: 2px solid var(--color-zw-red-600, #b82429); outline-offset: 2px; }"
+    },
+    {
+      "name": "Flash-Discount Frame",
+      "kind": "custom",
+      "refersTo": "product-card",
+      "description": "Signature: FlashFrame around cards at 25%+ off; flowing red gradient ring and rising blurred flames, frozen under reduced motion.",
+      "html": "<div class=\"ds-flash\"><span class=\"ds-flames\" aria-hidden=\"true\"><span class=\"ds-flame\" style=\"left:20%;bottom:0;animation-delay:0s\"></span><span class=\"ds-flame\" style=\"left:50%;bottom:0;animation-delay:.5s\"></span><span class=\"ds-flame\" style=\"left:80%;bottom:0;animation-delay:.25s\"></span><span class=\"ds-flame\" style=\"left:0;bottom:40%;animation-delay:.9s\"></span><span class=\"ds-flame\" style=\"left:100%;bottom:55%;animation-delay:.1s\"></span></span><div class=\"ds-flash-card\"><span class=\"ds-flash-badge\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/></svg> Flaş İndirim %25</span><div class=\"ds-flash-name\">ForceArc 200 MMA Elektrot Kaynak Makinesi</div><div class=\"ds-flash-price\">₺899.999</div></div></div>",
+      "css": ".ds-flash { position: relative; isolation: isolate; width: 240px; margin: 48px 24px 24px; font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); } .ds-flash::after { content: \"\"; position: absolute; inset: -2px; border-radius: 6px; background: linear-gradient(120deg, var(--color-zw-red-800, #6e1619), var(--color-zw-red-500, #cb383d), var(--color-zw-red-600, #b82429), var(--color-zw-red-700, #931d21)); background-size: 250% 250%; z-index: 0; animation: ds-flash-flow 5s ease-in-out infinite; } .ds-flames { position: absolute; inset: 0; z-index: 1; pointer-events: none; } .ds-flame { position: absolute; width: 44px; height: 76px; margin-left: -22px; margin-bottom: -16px; border-radius: 50% 50% 44% 44% / 64% 64% 36% 36%; background: linear-gradient(to top, var(--color-zw-red-800, #6e1619) 0%, var(--color-zw-red-600, #b82429) 40%, var(--color-zw-red-400, #d86266) 100%); filter: blur(8px); opacity: 0; transform-origin: 50% 100%; animation: ds-flame-rise 2.4s ease-out infinite; } .ds-flash-card { position: relative; z-index: 2; border-radius: 4px; border: 1px solid var(--color-zw-grey-200, #e2e5e8); background: #fff; padding: 16px; } .ds-flash-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 3px; background: var(--color-zw-red-600, #b82429); color: #fff; padding: 4px 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.025em; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); } .ds-flash-name { margin-top: 12px; font-family: var(--font-display, \"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Arial Narrow\", sans-serif); letter-spacing: -0.01em; font-size: 18px; font-weight: 600; line-height: 1.25; color: var(--color-zw-ink, #141619); } .ds-flash-price { display: inline-block; margin-top: 12px; border-radius: 4px; background: var(--color-zw-red-600, #b82429); color: #fff; padding: 4px 10px; font-size: 24px; font-weight: 700; } @keyframes ds-flame-rise { 0% { opacity: 0; transform: translateY(8px) scaleY(0.5) scaleX(1.05); } 20% { opacity: 1; } 60% { opacity: 0.7; transform: translateY(-34px) scaleY(1.2) scaleX(0.78); } 100% { opacity: 0; transform: translateY(-72px) scaleY(1.6) scaleX(0.38); } } @keyframes ds-flash-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } } @media (prefers-reduced-motion: reduce) { .ds-flash::after { animation: none; } .ds-flame { animation: none; opacity: 0.45; transform: translateY(-12px) scaleY(1.1); } }"
+    },
+    {
+      "name": "Trust Strip",
+      "kind": "custom",
+      "refersTo": "forge-ink",
+      "description": "Signature dark band: Gunmetal strip of large Barlow figures with small labels, separated by red diamonds; scrolls 48s, pauses on hover, static under reduced motion.",
+      "html": "<section class=\"ds-trust\" aria-label=\"Güvenceler\"><ul class=\"ds-trust-track\"><li><b>25</b><span>Şehirde satış ve servis</span><i></i></li><li><b>+12 ay</b><span>Online kayıtla ücretsiz garanti uzatma</span><i></i></li><li><b>12 taksit</b><span>Kredi kartına taksit</span><i></i></li><li><b>₺5.000</b><span>Üzeri siparişlerde ücretsiz kargo</span><i></i></li></ul></section>",
+      "css": ".ds-trust { overflow: hidden; background: var(--color-zw-grey-900, #1d2024); border-bottom: 1px solid rgb(255 255 255 / 0.05); font-family: var(--font-sans, \"Inter Variable\", \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif); } .ds-trust-track { display: flex; width: max-content; margin: 0; padding: 0; list-style: none; animation: ds-trust-scroll 48s linear infinite; } .ds-trust:hover .ds-trust-track { animation-play-state: paused; } .ds-trust li { display: flex; align-items: center; gap: 12px; white-space: nowrap; padding: 16px 32px; } .ds-trust b { font-family: var(--font-display, \"Barlow Condensed\", \"Barlow Condensed Fallback\", \"Arial Narrow\", sans-serif); letter-spacing: -0.01em; font-size: 26px; line-height: 1; font-weight: 700; color: #fff; } .ds-trust span { max-width: 170px; white-space: normal; font-size: 12px; line-height: 1.25; color: rgb(255 255 255 / 0.6); } .ds-trust i { margin-left: 32px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--color-zw-red-600, #b82429); } @keyframes ds-trust-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } } @media (prefers-reduced-motion: reduce) { .ds-trust-track { animation: none; } .ds-trust { overflow-x: auto; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Steel Showroom",
+    "overview": "The public site reads as a well-lit machine showroom: a white catalogue floor where red-bodied machines sit on pale sheet-metal tiles, interrupted at intervals by dark, brushed-steel bands (hero, trust strip, Force strip, Hot Sale strip, corporate cards) that feel like stepping into the workshop. Brand red is the only saturated hue in the interface and appears where the visitor can act or save money: primary buttons, discounted prices, the Force menu entry, the cart counter, selected options and active tab underlines. Everything else is a cool grey steel scale running from near-black ink to almost-white mist.\n\nType does most of the branding. Headlines are Barlow Condensed set bold and uppercase, tight and stacked like stencilled lettering on a machine housing; body copy is Inter at a calm 16px. Density is moderate: product grids run four across on desktop with generous 48–80px section padding, while forms are single wide columns with small uppercase labels. Corners are almost square (4px), surfaces are flat at rest and separated by hairline borders, and depth appears mainly on hover or for floating layers.\n\nThe home and Force pages carry a heavier \"industrial\" layer that the rest of the site does not: brushed-steel gradients, oversized outlined series words (FORCE, LAZER, MIG), red radial glows behind products, a scrolling trust marquee, ember particles and a laser sweep in the hero. Flash-discount product cards wear an animated red flame frame. Inner pages (catalogue, cart, forms, account, support) are plain white and grey with red accents. The technical-service panel (`/teknik-servis`) deliberately has its own palette (owner decision K-131) and the admin panel is a separate surface; neither is described here.",
+    "keyCharacteristics": [
+      "One brand hue: Crown Red (#b82429) on white and on near-black steel; no secondary brand colour.",
+      "Barlow Condensed bold uppercase for page and section headlines; Inter for everything you read or type.",
+      "Near-square 4px corners on controls and product cards; pills only for icon buttons, counters and top-nav hover states.",
+      "Flat surfaces with 1px hairline borders; shadows reserved for hover lift and floating layers.",
+      "Alternating light catalogue sections and dark brushed-steel bands on the home page.",
+      "Uppercase, widely tracked micro-type for buttons, labels and badges.",
+      "Signature: the flash-discount flame frame around product cards at 25% off and above."
+    ],
+    "rules": [
+      {
+        "name": "The Closed Palette Rule",
+        "body": "(inferred) Interface colour comes from the `zw-red` and `zw-grey` scales plus white; the only outside hues are Tailwind's emerald and amber, and only for success and warning states. The dark-steel background hexes and illustration colours listed under drift are the exceptions.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stamped Headline Rule",
+        "body": "(inferred) Page and section headlines are Barlow Condensed, bold, uppercase (21 of 26 `h1` and 39 of 52 `h2` in the public tree). Product names, event names and the Force wordmark keep their own case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Uppercase Control Rule",
+        "body": "(inferred) Buttons, form labels, badges and medium tabs are uppercase Inter with wide tracking; this is built into the Button, Label, Badge and Tabs primitives and matches the voice rule in PRODUCT.md (\"Title Case, rendered uppercase\").",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "(inferred) Cards and controls on light backgrounds sit flat with a hairline border; shadow is a hover or floating-layer response. Exceptions at rest: the Force spec tables, the flash badge on cards, the \"Teste Başla\" button in the finder band, and the hero product drop shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Four-Pixel Control Rule",
+        "body": "(inferred) Buttons, inputs, selects, product cards and dropdown panels use a 4px radius (145 uses of `rounded-[4px]`; every Button, Field, Modal and ProductCard). Larger promotional tiles are the main exception (see drift).",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** take colour from the `zw-red` and `zw-grey` tokens: Crown Red (#b82429) for the main action and price emphasis, Deep (#931d21) for its hover, Forge Ink (#141619) for text and dark fills.",
+      "**Do** set page and section headlines in Barlow Condensed bold uppercase, and keep product names in their catalogue case.",
+      "**Do** use the Button primitive (6 variants, 36/44/56px) for actions and the Field primitives for forms, so focus rings and the 4px corner come with them.",
+      "**Do** separate light surfaces with 1px Hairline (#e2e5e8) borders and keep cards flat until hover.",
+      "**Do** show product photos whole with `object-contain` on Mist or white wells.",
+      "**Do** put any new keyframe animation behind a `prefers-reduced-motion` guard, as every existing one is.",
+      "**Do** mark selection with a Crown Red border on a Crown Red Tint fill, as option chips and pickers do."
+    ],
+    "donts": [
+      "**Don't** introduce a second brand hue; outside the red and grey scales only emerald and amber appear, and only for success and warning.",
+      "**Don't** add new arbitrary radii, font sizes, letter-spacings or one-off shadows; the drift lists above record the existing ones for later cleanup.",
+      "**Don't** add sparks, blinking lines, counters, sequence numbers or \"scroll\" prompts to the Force page; it stays plain with a soft fade on scroll (owner decisions K-114, K-115).",
+      "**Don't** crop news images or give one news card a headline treatment; news cards are uniform (K-43).",
+      "**Don't** apply the public site's look to the technical-service panel, which keeps its own palette (K-131)."
+    ]
+  }
+}
