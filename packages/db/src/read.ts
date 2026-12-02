@@ -4,6 +4,7 @@ import {
   warrantyInvoiceAddress,
   DB_VERSION,
   defaultSettings,
+  emptyAboutContent,
   type Category,
   type CategoryGroup,
   type Coupon,
@@ -1266,14 +1267,10 @@ export async function readContent(db: ReadDb): Promise<Content> {
       active: r.active,
     })),
     legalPages: legal.map((l) => ({ id: l.id, title: l.title, body: l.body, updatedAt: iso(l.updatedAt) })),
-    about: {
-      heroTitle: page?.heroTitle ?? "",
-      heroSubtitle: page?.heroSubtitle ?? "",
-      heroImage: page ? opt(page.heroImage) : undefined,
-      stats: page?.stats ?? [],
-      sections: page?.sections ?? [],
-      updatedAt: page ? iso(page.updatedAt) : new Date(0).toISOString(),
-    },
+    // Kayit yoksa (or. 0035 gecisinden sonra, db:yukle'den once) bolumler gizli.
+    about: page
+      ? { ...page.content, updatedAt: iso(page.updatedAt) }
+      : { ...emptyAboutContent(), updatedAt: new Date(0).toISOString() },
     pageSeo: Object.fromEntries(
       pageSeo.map((p) => [p.path, { title: opt(p.title), description: opt(p.description) }]),
     ),

@@ -55,7 +55,7 @@ const PANEL = [
   "/yonetim/sayfa-seo",
   "/yonetim/gorunum",
 ];
-const SITE = ["/", "/urun/evomig-205-p", "/sepet", "/teklif-al", "/servis-talebi", "/garanti/kayit", "/iletisim", "/bayilik-basvurusu"];
+const SITE = ["/", "/urun/evomig-205-p", "/sepet", "/teklif-al", "/servis-talebi", "/garanti/kayit", "/iletisim", "/bayilik-basvurusu", "/hakkimizda"];
 
 /** Sayfanin tasmasi ve ekran disindaki sekmeler. */
 async function problems(page: Page, path: string): Promise<string[]> {

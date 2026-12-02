@@ -2,6 +2,7 @@ import { and, asc, eq, max, ne, sql } from "drizzle-orm";
 import {
   EMPTY_SLUG_ERROR,
   FAQ_TOPICS,
+  ABOUT_LIMITS,
   aboutDraftError,
   blogDraftError,
   blogSlugTakenText,
@@ -12,8 +13,6 @@ import {
   newsDraftError,
   newsSlugTakenText,
   type AboutContent,
-  type AboutSection,
-  type AboutStat,
   type SeoFields,
   type ZenweldDatabase,
   parseVideo,
@@ -693,33 +692,107 @@ export async function adminMoveVideo(db: AuditDb, actor: Actor, input: Input, at
 
 /* ------------------------------ Hakkimizda ------------------------------ */
 
+/**
+ * Hakkimizda icerigi (KARARLAR K-160): bolumler sabit; alanlar kirpilir ve
+ * sinirlanir, listeler ABOUT_LIMITS'i asamaz, her listede kimlikler dolu ve
+ * tekil. Degeri bos rakam ve gorseli olmayan fotograf kaydedilmez (demo
+ * ile ayni). Yuklenmis dosya (data:) dosya deposu yokken kaydedilmez.
+ * Ciktinin alan sirasi sabittir: kayitli icerikle karsilastirma da bu
+ * fonksiyondan gecirilerek yapilir (veritabani JSON alanlarinin sirasini
+ * degistirir).
+ */
 function parseAbout(value: unknown): Omit<AboutContent, "updatedAt"> | PanelFailure {
   const input = record(value);
-  if (!Array.isArray(input.stats) || input.stats.length > 20 || !Array.isArray(input.sections) || input.sections.length > 50) return invalid();
-  const heroImage = imageUrl(input.heroImage);
-  const stats: AboutStat[] = input.stats
-    .map((v) => record(v))
-    .map((v) => ({ id: text(v.id, 100), value: text(v.value, 100), label: text(v.label, SHORT) }))
-    // Degeri bos kutu kaydedilmez (demo ile ayni).
-    .filter((v) => v.value);
-  const sections: AboutSection[] = [];
-  for (const v of input.sections.map((x) => record(x))) {
-    const imageUrlValue = imageUrl(v.imageUrl);
-    if (imageUrlValue === null) return uploadDisabled();
-    sections.push({ id: text(v.id, 100), title: text(v.title, SHORT), body: text(v.body, LONG), ...(imageUrlValue && { imageUrl: imageUrlValue }) });
-  }
-  if (heroImage === null) return uploadDisabled();
-  if ([...stats, ...sections].some((x) => !x.id) || new Set(sections.map((x) => x.id)).size !== sections.length) return invalid();
+  let uploaded = false;
+  const image = (v: unknown): string => {
+    const url = imageUrl(v);
+    if (url === null) uploaded = true;
+    return url ?? "";
+  };
+  const heading = (r: Record<string, unknown>) => ({ eyebrow: text(r.eyebrow, SHORT), title: text(r.title, SHORT) });
+  const link = (v: unknown) => {
+    const r = record(v);
+    return { label: text(r.label, SHORT), href: text(r.href, MEDIUM) };
+  };
+  const list = <T extends { id: string }>(v: unknown, max: number, map: (r: Record<string, unknown>) => T): T[] | null => {
+    if (!Array.isArray(v) || v.length > max) return null;
+    const items = v.map((x) => map(record(x)));
+    return items.every((x) => x.id) && new Set(items.map((x) => x.id)).size === items.length ? items : null;
+  };
+  const item = (r: Record<string, unknown>) => ({ id: text(r.id, 100), title: text(r.title, SHORT), text: text(r.text, MEDIUM) });
+
+  const hero = record(input.hero);
+  const story = record(input.story);
+  const offer = record(input.offer);
+  const journey = record(input.journey);
+  const partnership = record(input.partnership);
+  const facilities = record(input.facilities);
+  const values = record(input.values);
+  const faq = record(input.faq);
+
+  const stats = list(input.stats, ABOUT_LIMITS.stats, (r) => ({ id: text(r.id, 100), value: text(r.value, 100), label: text(r.label, SHORT) }));
+  const cards = list(offer.cards, ABOUT_LIMITS.cards, (r) => {
+    const href = text(r.href, MEDIUM);
+    return { ...item(r), ...(href && { href }) };
+  });
+  const milestones = list(journey.items, ABOUT_LIMITS.journey, (r) => ({ id: text(r.id, 100), year: text(r.year, 40), text: text(r.text, MEDIUM) }));
+  const partners = list(partnership.items, ABOUT_LIMITS.partnership, item);
+  const sites = list(facilities.sites, ABOUT_LIMITS.sites, (r) => ({
+    id: text(r.id, 100),
+    label: text(r.label, SHORT),
+    title: text(r.title, SHORT),
+    text: text(r.text, MEDIUM),
+    address: text(r.address, SHORT),
+  }));
+  const photos = list(facilities.photos, ABOUT_LIMITS.photos, (r) => ({ id: text(r.id, 100), url: image(r.url), caption: text(r.caption, SHORT) }));
+  const principles = list(values.items, ABOUT_LIMITS.values, item);
+  const questions = list(faq.items, ABOUT_LIMITS.faq, (r) => ({ id: text(r.id, 100), question: text(r.question, SHORT), answer: text(r.answer, MEDIUM) }));
+  if (!stats || !cards || !milestones || !partners || !sites || !photos || !principles || !questions) return invalid();
+
+  const heroImage = image(hero.image);
+  const storyImage = image(story.image);
+  const offerImage = image(offer.image);
+  const facilitiesImage = image(facilities.image);
+  if (uploaded) return uploadDisabled();
+  const highlight = record(story.highlight);
+  const vision = record(input.vision);
+  const mission = record(input.mission);
+
   return {
-    heroTitle: text(input.heroTitle, SHORT),
-    heroSubtitle: text(input.heroSubtitle, MEDIUM),
-    ...(heroImage && { heroImage }),
-    stats,
-    sections,
+    hero: {
+      ...heading(hero),
+      text: text(hero.text, MEDIUM),
+      primary: link(hero.primary),
+      secondary: link(hero.secondary),
+      ...(heroImage && { image: heroImage }),
+      imageAlt: text(hero.imageAlt, SHORT),
+    },
+    stats: stats.filter((x) => x.value),
+    story: {
+      ...heading(story),
+      body: text(story.body, LONG),
+      ...(storyImage && { image: storyImage }),
+      imageAlt: text(story.imageAlt, SHORT),
+      highlight: { ...heading(highlight), text: text(highlight.text, MEDIUM) },
+    },
+    offer: { ...heading(offer), intro: text(offer.intro, MEDIUM), ...(offerImage && { image: offerImage }), imageAlt: text(offer.imageAlt, SHORT), cards },
+    journey: { ...heading(journey), items: milestones },
+    partnership: { ...heading(partnership), intro: text(partnership.intro, MEDIUM), items: partners },
+    facilities: {
+      ...heading(facilities),
+      ...(facilitiesImage && { image: facilitiesImage }),
+      imageAlt: text(facilities.imageAlt, SHORT),
+      sites,
+      photos: photos.filter((x) => x.url),
+    },
+    vision: { eyebrow: text(vision.eyebrow, SHORT), text: text(vision.text, MEDIUM) },
+    mission: { eyebrow: text(mission.eyebrow, SHORT), text: text(mission.text, MEDIUM) },
+    values: { ...heading(values), items: principles },
+    faq: { ...heading(faq), items: questions },
   };
 }
 
-const ABOUT_KEYS = ["heroTitle", "heroSubtitle", "heroImage", "stats", "sections"] as const;
+const ABOUT_KEYS = ["hero", "stats", "story", "offer", "journey", "partnership", "facilities", "vision", "mission", "values", "faq"] as const;
 
 /** Hakkımızda sayfasini kaydeder (tek kayit). input: { about, updatedAt }. */
 export async function adminSaveAbout(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult<Saved>> {
@@ -731,21 +804,13 @@ export async function adminSaveAbout(db: AuditDb, actor: Actor, input: Input, at
   await serialize(db, "about");
   const [row] = await db.select().from(s.aboutPage).where(eq(s.aboutPage.id, 1)).for("update");
   if (row && iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
-  // Veritabani JSON alanlarinin sirasini degistirir; karsilastirma formdaki sirayla.
-  const before = row
-    ? {
-        heroTitle: row.heroTitle,
-        heroSubtitle: row.heroSubtitle,
-        heroImage: row.heroImage ?? undefined,
-        stats: row.stats.map((x) => ({ id: x.id, value: x.value, label: x.label })),
-        sections: row.sections.map((x) => ({ id: x.id, title: x.title, body: x.body, ...(x.imageUrl && { imageUrl: x.imageUrl }) })),
-      }
-    : ({} as typeof value);
+  // Kayitli icerik de ayni siraya getirilir; yalnizca degisen bolumler islem kaydina yazilir.
+  const stored = row ? parseAbout(row.content) : null;
+  const before = stored && !isFailureValue(stored) ? stored : ({} as typeof value);
   const changes = changedFields(before, value, ABOUT_KEYS);
   if (row && !Object.keys(changes).length) return unchanged(row);
-  const values = { ...value, heroImage: value.heroImage ?? null, updatedAt: at };
-  if (row) await db.update(s.aboutPage).set(values).where(eq(s.aboutPage.id, 1));
-  else await db.insert(s.aboutPage).values({ id: 1, ...values });
+  if (row) await db.update(s.aboutPage).set({ content: value, updatedAt: at }).where(eq(s.aboutPage.id, 1));
+  else await db.insert(s.aboutPage).values({ id: 1, content: value, updatedAt: at });
   await writeAudit(db, actor, { action: row ? "update" : "create", entityType: "about_page", entityId: "1", entityLabel: "Hakkımızda", changes }, at);
   return saved(at);
 }

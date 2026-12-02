@@ -1828,6 +1828,17 @@ Aşağıdaki kurallar panelin bütün ekranlarında geçerlidir.
   yönetici de saklanır (müşteriye gösterilmez).
 - **Silinmeyen kayıtlar:** Bayilik başvurusu ve mesaj panelden silinmez
   (KARARLAR K-100). Kullanılmış kupon da silinmez ([21](#21-kuponlar)).
+- **Hakkımızda (K-160):** Sayfa başlığı zorunludur. Düğme ve kart
+  adresleri sitenin içindedir: "/" ile başlar, boşluk ve "//" içermez
+  (ör. `/guvenlik`, `/ara?q=lazer`); boş bırakılabilir (kart bağlantısız
+  olur, düğme gösterilmez). Listelerin sınırı: rakam 8, kart 12, yıl 20,
+  çözüm ortaklığı maddesi 8, tesis 4, fotoğraf 6, değer 8, soru 10;
+  sınırı aşan ya da kimliği tekrarlanan liste kaydedilmez. Değeri boş
+  rakam ve fotoğrafı seçilmemiş açıklamalı fotoğraf kaydedilmez. Yalnızca
+  değişen bölümler işlem kaydına yazılır.
+  - **Örnek:** Kartın adresine `https://baska-site.com` yazılırsa
+    kaydedilmez: "Bağlantı adresi sitenin içinde olmalı ve “/” ile
+    başlamalı (ör. /ekipmanlar)."
 - **Anasayfa yorum sınırı:** En fazla 10 yorum ([15](#15-ürün-yorumları));
   iki yönetici aynı anda işaretlese de sınır aşılmaz. Onaylanan ya da
   kaldırılan yorum sitede hemen değişir.

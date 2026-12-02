@@ -645,21 +645,29 @@ yüklenirken ürün adından verilir); önce kod işi gerekir.
 
 ## 11. Hakkımızda
 
-Onaylı metin SEO için güçlü (2000, İzmir fabrikası, Jasic OEM ortaklığı,
-lazer kaynak, Cobot). Eksik iki şey: alıcının kullandığı **halk arası
-adlar** ve Google'da gerçekten sorulan **"Zenweld hangi ülkenin malı?"**
-sorusunun açık cevabı. Metni değiştirmeden aşağıdaki iki parçanın
-eklenmesi önerilir.
+**Durum: yapıldı, 2 Aralık 2026** (sahibinin onayıyla; KARARLAR K-160).
+Sayfa sahibinin yeni Hakkımızda metniyle yeniden kuruldu; aşağıdaki
+öneri aynı işte uygulandı.
+
+Öneri (16 Kasım analizinden): Onaylı metin SEO için güçlü (2000, İzmir
+fabrikası, Jasic OEM ortaklığı, lazer kaynak, Cobot). Eksik iki şey:
+alıcının kullandığı **halk arası adlar** ve Google'da gerçekten sorulan
+**"Zenweld hangi ülkenin malı?"** sorusunun açık cevabı.
 
 - **Sayfa başlığı:** `Hakkımızda: Türk Kaynak Makinesi Markası | ZENWELD`
-- **Google açıklaması:** `2000'den beri kaynak teknolojilerinde. İzmir
-  fabrikamızda gazaltı, argon, elektrot, plazma ve lazer kaynak makineleri
-  üretiyoruz.`
+  (uygulandı; kodda varsayılan, panelde Sayfa SEO'dan değişir).
+- **Google açıklaması:** Önerilen metin "İzmir fabrikamızda gazaltı,
+  argon, elektrot, plazma ve lazer kaynak makineleri üretiyoruz" diyordu;
+  hangi makinelerin İzmir'de üretildiği metinde yazmadığı (lazer
+  makineleri Jasic'in; distribütörlük) için doğru kalacak şekilde
+  uygulandı: `2000'den beri kaynak teknolojilerinde. İstanbul merkezimiz
+  ve İzmir fabrikamızla gazaltı, argon, elektrot, plazma ve lazer kaynak
+  çözümleri sunuyoruz.`
 - **Ana terimler:** zenweld, Türk kaynak makinesi markası, yerli üretim
   kaynak makinesi, İzmir kaynak makinesi fabrikası, lazer kaynak
   teknolojisi.
-
-**Eklenecek paragraf (taslak):**
+- **Ürün gamı paragrafı** (uygulandı: "Ne sunuyoruz" bölümünün giriş
+  metni):
 
 > Ürün gamımızda atölyeden ağır sanayiye her işe uygun bir makine var:
 > gazaltı (MIG/MAG) ve argon (TIG) kaynak makineleri, elektrot (MMA)
@@ -670,16 +678,29 @@ eklenmesi önerilir.
 > Türkiye genelindeki yetkili bayi ve servis ağımızla yerinde destek
 > veriyoruz.
 
-**Eklenecek soru-cevap (Hakkımızda'nın sonuna ve Sık Sorulan Sorular'a):**
+- **Soru-cevap** (uygulandı: Hakkımızda'nın sonunda ve SSS'nin sonunda;
+  Hakkımızda'da Google'a `FAQPage` olarak gider). İlk taslak "2016'da
+  açtığımız İzmir fabrikamızda" diyordu; sahibinin yeni metnine göre
+  2016'da İkitelli'de ilk üretim hattı kuruldu, İzmir fabrikası 2026'da
+  açıldı. Düzeltilmiş hali:
 
 > **Zenweld hangi ülkenin markası?** Zenweld, İstanbul merkezli bir Türk
-> markasıdır. 2012'den beri yetkili distribütörü ve OEM çözüm ortağı
-> olduğumuz Jasic'in teknolojisini, 2016'da açtığımız İzmir fabrikamızda
-> üretiyoruz.
+> markasıdır. 2012’den bu yana Shenzhen Jasic’in Türkiye’deki yetkili
+> distribütörü ve OEM çözüm ortağıyız; 2016’da İstanbul İkitelli OSB’de ilk
+> üretim hattımızı kurduk, 2026’da resmî açılışını yaptığımız İzmir
+> fabrikamızla küresel teknolojiyi Türkiye’de üretiyoruz.
 
-Cevaptaki bilgilerin hepsi onaylı Hakkımızda metninden alındı. Rakamlar
-bölümündeki "60+ Ürün" yazısı katalogdaki 40 makineyle uyuşmuyor;
-aksesuar ve teller eklenene kadar güncellenmeli.
+- Eski rakamlardaki "60+ Ürün" uyuşmazlığı (katalogda 40 makine) yeni
+  metinle kalktı; yeni rakamlar: 25+, 2.500+, 150+, ~65, 6.000 m².
+- **Sayfa içi (aynı işte):** tek H1 (üst bölümün başlığı), her bölüm H2;
+  6 fotoğrafın hepsinde açıklayıcı alt metin, fotoğraf adları anlamlı
+  (`zenweld-bina.webp` gibi); "Ne sunuyoruz" kartlarından ilgili kategori
+  ve bölümlere iç bağlantı (kaynak makineleri, lazer kaynak, plazma
+  kesim, aksesuarlar, güvenlik). Hız ölçümü:
+  [18. bölüm › Diğer işlerin ölçümü](#diğer-işlerin-ölçümü).
+- **Kalan:** İzmir fabrikasının alanı (6.000 m² / haberde 5.000 m² kapalı
+  alan) sahibinden teyit bekliyor ([YAPILACAKLAR.md](YAPILACAKLAR.md) ›
+  Pazarlama ve içerik).
 
 ## 12. Diğer sayfalar
 
@@ -1109,10 +1130,11 @@ En büyük etken: Google, aramaya en iyi cevabı veren sayfayı üste koyar.
       İmatech 2024 etkinliklerinde aynı paragraf (A6). Unsplash
       fotoğrafları örnek veriden kaldırıldı; gerçekleri panelden yüklenecek.
       **Panel**
-- [ ] SSS'deki yer tutucu cevaplar (şebeke, jeneratör) ve "Zenweld hangi
-      ülkenin markası?" sorusu. **Panel**
-- [ ] Hakkımızda'ya ek paragraf ve soru-cevap
-      ([11. bölüm](#11-hakkımızda); A5). **Panel**
+- [ ] SSS'deki yer tutucu cevaplar (şebeke, jeneratör). **Panel** ("Zenweld
+      hangi ülkenin markası?" sorusu eklendi, 2 Aralık 2026.)
+- [x] Hakkımızda'ya ek paragraf ve soru-cevap
+      ([11. bölüm](#11-hakkımızda); A5). 2 Aralık 2026, sayfanın yeni
+      tasarımıyla (K-160).
 - [ ] Kullanım kılavuzu PDF'leri; bugün bütün ürünlerde kılavuz linki yer
       tutucu (`#`). **Panel**
 - [ ] Ürün kullanım ve ayar videoları (YouTube ya da kendi çektiğimiz
@@ -1172,6 +1194,8 @@ tıklanma oranını artırır.
       açıklamanın içeriği A2'de.
 - [ ] Barkod (GTIN): ürünlerin barkodu varsa eklenecek (C6). **Sahibi**,
       sonra **Kod**
+- [x] Hakkımızda'nın sonundaki soru-cevap (`FAQPage`) (2 Aralık 2026;
+      K-160).
 - [ ] Search Console › Geliştirmeler raporunda hata kontrolü. **Sahibi**
 
 ### 7. Site dışı: bağlantılar ve marka
@@ -1732,6 +1756,27 @@ Kalın: 90 altı.
 Demo modundaki örnek veri (~47 KB) canlıda (veritabanı modu) tarayıcıya
 gitmez. Gerçek üye ve sipariş verisi hiçbir zaman tarayıcı paketine
 girmemeli.
+
+### Diğer işlerin ölçümü
+
+20 maddenin dışında, bir sayfayı değiştiren işlerin öncesi ve sonrası
+(aynı koşullar; iki derleme yan yana, demo modu, bilgisayarda).
+
+**Hakkımızda'nın yeni tasarımı (2 Aralık 2026; K-160).** 6 fotoğraf
+eklendi (WebP; ilk ekrandaki fotoğraf 64 KB ve öncelikli, diğerleri
+ekrana yaklaşınca yüklenir; hepsi ölçülü kutuda). Önce → sonra:
+
+| | LCP | CLS | TBT | JavaScript | Toplam | En büyük içerik |
+|---|---|---|---|---|---|---|
+| Telefon | 0,84 → 0,91 sn | 0,00 → 0,03 | 0,37 → 0,08 sn | 290 → 218 KB | 410 → 527 KB | Tanıtım paragrafı (önce ve sonra) |
+| Masaüstü | 0,19 → 0,32 sn | 0,00 → 0,01 | 0,00 → 0,00 sn | 290 → 219 KB | 410 → 527 KB | Metin → üst bölümün fotoğrafı |
+
+- Hepsi Google'ın "iyi" sınırının içinde. Toplamdaki artış fotoğraflar;
+  sayfa açılırken yalnızca ilk ekrandakiler iner.
+- Kilitlenmedeki fark bu ortamda ölçümden ölçüme değişir (bkz. "Bir işin
+  etkisi"); düşüş kesin bir kazanç sayılmaz.
+- Tarayıcı testi: `tests/e2e/hakkimizda.spec.ts` (öncelikli ilk görsel,
+  tembel diğerleri, sayfa kayması 0,05 altı).
 
 ## 19. Kaynaklar
 

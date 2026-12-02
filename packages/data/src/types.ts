@@ -951,29 +951,90 @@ export interface WarrantyRecord {
 /* Hakkimizda sayfasi ve satis temsilcileri (yonetim panelinden)       */
 /* ------------------------------------------------------------------ */
 
-/** Hakkimizda sayfasindaki bir metin bolumu. */
-export interface AboutSection {
-  id: string;
-  title: string;
-  /** Bicimlendirme: "## ara baslik", "- madde", "**kalin**" (haberlerle ayni) */
-  body: string;
-  /** Bolumun yaninda gosterilecek gorsel (istege bagli) */
-  imageUrl?: string;
+/*
+ * HAKKIMIZDA (KARARLAR K-45, K-160)
+ *
+ * Sayfanin bolumleri ve sirasi sabittir (tasarim bozulmasin); her yazi,
+ * madde, rakam, yil, adres ve gorsel panelden degisir. Bos birakilan
+ * bolum sitede gosterilmez.
+ */
+
+/** Dugme ya da kart baglantisi; adres sitenin icindedir ("/" ile baslar). */
+export interface AboutLink {
+  label: string;
+  href: string;
 }
 
-/** Hakkimizda sayfasinin ustundeki rakam kutulari ("25+ Yillik Tecrube" gibi). */
+/** Rakam kutusu ("25+" / "yıllık sektör deneyimi"). */
 export interface AboutStat {
   id: string;
   value: string;
   label: string;
 }
 
+/** Baslikli kisa madde (cozum ortakligi, degerler). */
+export interface AboutItem {
+  id: string;
+  title: string;
+  text: string;
+}
+
+/** "Ne sunuyoruz" karti; baglantisi istege bagli. */
+export interface AboutCard extends AboutItem {
+  href?: string;
+}
+
+/** Zaman cizelgesinde bir yil. */
+export interface AboutMilestone {
+  id: string;
+  year: string;
+  text: string;
+}
+
+/** Tesis karti (Istanbul merkez, Izmir fabrika). */
+export interface AboutSite {
+  id: string;
+  label: string;
+  title: string;
+  text: string;
+  address: string;
+}
+
+/** Aciklamali fotograf (tesislerin altindaki fotograflar). */
+export interface AboutPhoto {
+  id: string;
+  url: string;
+  caption: string;
+}
+
+/** Sayfanin sonundaki soru-cevap (SEO.md › 11). */
+export interface AboutFaq {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+/** Bolum basligi: ustteki kucuk etiket ve baslik. */
+export interface AboutHeading {
+  eyebrow: string;
+  title: string;
+}
+
 export interface AboutContent {
-  heroTitle: string;
-  heroSubtitle: string;
-  heroImage?: string;
+  /** Ust bolum: baslik sayfanin tek H1'i; gorsel sayfanin ilk ekranindaki en buyuk icerik. */
+  hero: AboutHeading & { text: string; primary: AboutLink; secondary: AboutLink; image?: string; imageAlt: string };
   stats: AboutStat[];
-  sections: AboutSection[];
+  /** Biz kimiz: metin (bos satir yeni paragraf) ve vurgu kutusu. */
+  story: AboutHeading & { body: string; image?: string; imageAlt: string; highlight: AboutHeading & { text: string } };
+  /** Ne sunuyoruz: giris paragrafi, genis gorsel ve kartlar. */
+  offer: AboutHeading & { intro: string; image?: string; imageAlt: string; cards: AboutCard[] };
+  journey: AboutHeading & { items: AboutMilestone[] };
+  partnership: AboutHeading & { intro: string; items: AboutItem[] };
+  facilities: AboutHeading & { image?: string; imageAlt: string; sites: AboutSite[]; photos: AboutPhoto[] };
+  vision: { eyebrow: string; text: string };
+  mission: { eyebrow: string; text: string };
+  values: AboutHeading & { items: AboutItem[] };
+  faq: AboutHeading & { items: AboutFaq[] };
   updatedAt: string;
 }
 

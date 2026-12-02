@@ -515,10 +515,15 @@ export function placeholderPageMetadata(opts: { path: string; title: string; des
  */
 /** Anasayfadaki sorular (sitede gorunenlerle ayni, HOME_FAQ_COUNT). */
 export function faqJsonLd(faqs: FaqItem[]): Record<string, unknown> {
+  return faqPageJsonLd(faqs.slice(0, HOME_FAQ_COUNT));
+}
+
+/** Soru-cevap listesi (anasayfanin SSS'si, Hakkimizda'nin sonundaki soru; K-160). */
+export function faqPageJsonLd(items: { question: string; answer: string }[]): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqs.slice(0, HOME_FAQ_COUNT).map((item) => ({
+    mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },

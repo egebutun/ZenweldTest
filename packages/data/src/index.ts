@@ -69,6 +69,7 @@ import { events, news } from "./seed/events.seed";
 import { videos } from "./seed/videos.seed";
 import { defaultSettings } from "./seed/settings.seed";
 import { about, salesReps } from "./seed/company.seed";
+import { emptyAboutContent } from "./content-rules";
 import { legalPages } from "./seed/legal.seed";
 import { documentPages } from "./seed/documents.seed";
 import { createSampleActivity } from "./seed/sample-activity.seed";
@@ -80,7 +81,7 @@ import { createSampleSerials } from "./seed/serials.seed";
 import { createSampleSchematics, createSampleServicePrices, createSampleSpareParts } from "./seed/spare-parts.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 113;
+export const DB_VERSION = 114;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida
@@ -185,7 +186,7 @@ export function createEmptyDatabase(): ZenweldDatabase {
     documents: [],
     reviews: [],
     warranties: [],
-    about: { heroTitle: "", heroSubtitle: "", stats: [], sections: [], updatedAt: "" },
+    about: emptyAboutContent(),
     salesReps: [],
     legalPages: [],
     serviceRequests: [],

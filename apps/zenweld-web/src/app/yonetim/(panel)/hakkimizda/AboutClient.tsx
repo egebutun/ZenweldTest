@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
-import { aboutDraftError, type AboutContent, type AboutSection } from "@zenweld/data";
+import { ABOUT_LIMITS, aboutDraftError, type AboutContent, type AboutHeading, type AboutItem } from "@zenweld/data";
 import { uid, useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Textarea } from "@zenweld/ui";
 import { formatDateTime } from "@zenweld/utils";
@@ -11,47 +11,174 @@ import { ImageField } from "@/components/admin/ImageField";
 import { siteUrl } from "@/lib/admin-links";
 import { useContentActions } from "@/lib/admin-content";
 
-/** Tek satirlik veya cok satirlik metin alani. */
-function TextInput({
+/**
+ * HAKKIMIZDA SAYFASI DUZENLEYICI (KARARLAR K-45, K-160)
+ *
+ * Sitedeki sayfanin bolumleri sabit sirayla: ust bolum, rakamlar, biz
+ * kimiz, ne sunuyoruz, yolculugumuz, cozum ortakligi, tesislerimiz, vizyon
+ * ve misyon, degerlerimiz, soru-cevap. Her yazi, liste ve gorsel buradan
+ * degisir; bos birakilan bolum sitede gosterilmez. "Kaydet" denince sitedeki
+ * /hakkimizda sayfasi guncellenir. Veritabani modunda kayit sunucuya
+ * yazilir (lib/admin-content.ts).
+ */
+
+/** Tek satirlik ya da cok satirlik metin alani. */
+function Field({
   label,
   value,
   onChange,
   multiline = false,
+  rows = 4,
   required = false,
+  placeholder,
+  hint,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   multiline?: boolean;
+  rows?: number;
   required?: boolean;
+  placeholder?: string;
+  hint?: ReactNode;
 }) {
-  const Field = multiline ? Textarea : Input;
   return (
-    <FormRow label={label} required={required}>
-      <Field
-        value={value}
-        rows={multiline ? 9 : undefined}
-        onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-          onChange(e.target.value)
-        }
-      />
+    <FormRow label={label} required={required} hint={hint}>
+      {multiline ? (
+        <Textarea value={value} rows={rows} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <Input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      )}
     </FormRow>
   );
 }
 
-const emptySection = (): AboutSection => ({
-  id: uid("a"),
-  title: "",
-  body: "",
-});
+const ALT_HINT = "Fotoğrafta ne olduğunu kısaca yazın; Google ve ekran okuyucular bu yazıyı okur.";
+const LINK_HINT = "Sitenin içindeki bir adres, “/” ile başlar (ör. /ekipmanlar).";
 
-/**
- * HAKKIMIZDA SAYFASI DUZENLEYICI
- *
- * Ust baslik, rakam kutulari ve sirali metin bolumleri. "Kaydet" denince
- * sitedeki /hakkimizda sayfasi guncellenir. Veritabani modunda kayit
- * sunucuya yazilir (lib/admin-content.ts).
- */
+/** Bolum karti: baslik ve aciklama. */
+function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <AdminCard>
+      <h2 className="font-display text-xl font-bold uppercase">{title}</h2>
+      {note && <p className="mt-1 text-xs text-zw-grey-500">{note}</p>}
+      <div className="mt-4 space-y-4">{children}</div>
+    </AdminCard>
+  );
+}
+
+/** Bolumun ustundeki kucuk etiket ve baslik. */
+function HeadingFields({ value, onChange, titleLabel = "Başlık" }: { value: AboutHeading; onChange: (v: AboutHeading) => void; titleLabel?: string }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
+      <Field label="Etiket" hint="Başlığın üstündeki küçük yazı; sitede büyük harfle görünür." value={value.eyebrow} onChange={(eyebrow) => onChange({ ...value, eyebrow })} />
+      <Field label={titleLabel} value={value.title} onChange={(title) => onChange({ ...value, title })} />
+    </div>
+  );
+}
+
+/** Gorsel ve aciklamasi (alt metin). */
+function ImageFields({
+  label,
+  image,
+  alt,
+  onChange,
+  onError,
+  uploadNote,
+}: {
+  label: string;
+  image?: string;
+  alt: string;
+  onChange: (v: { image?: string; imageAlt: string }) => void;
+  onError: (message: string) => void;
+  uploadNote?: string;
+}) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <FormRow label={label}>
+        <ImageField value={image} onChange={(next) => onChange({ image: next, imageAlt: alt })} onError={onError} uploadNote={uploadNote} />
+      </FormRow>
+      <Field label="Görselin açıklaması" hint={ALT_HINT} value={alt} onChange={(imageAlt) => onChange({ image, imageAlt })} />
+    </div>
+  );
+}
+
+/** Sirali liste: ekle, yukari/asagi tasi, sil. */
+function ListEditor<T extends { id: string }>({
+  title,
+  items,
+  onChange,
+  make,
+  max,
+  itemLabel,
+  render,
+}: {
+  title: string;
+  items: T[];
+  onChange: (items: T[]) => void;
+  make: () => T;
+  max: number;
+  itemLabel: string;
+  render: (item: T, patch: (p: Partial<T>) => void) => ReactNode;
+}) {
+  const move = (index: number, dir: -1 | 1) => {
+    const next = [...items];
+    const [item] = next.splice(index, 1);
+    next.splice(index + dir, 0, item);
+    onChange(next);
+  };
+  return (
+    <div data-liste={title}>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h3 className="text-sm font-bold">
+          {title} <span className="font-normal text-zw-grey-500">({items.length} / {max})</span>
+        </h3>
+        <Button size="sm" variant="outline" leftIcon={<Plus size={14} />} disabled={items.length >= max} onClick={() => onChange([...items, make()])}>
+          {itemLabel} ekle
+        </Button>
+      </div>
+      <div className="space-y-3">
+        {items.map((item, i) => (
+          <div key={item.id} data-liste-ogesi className="rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-3">
+            <div className="mb-2 flex items-center gap-1">
+              <span className="text-xs font-bold uppercase tracking-wide text-zw-grey-500">
+                {itemLabel} {i + 1}
+              </span>
+              <div className="ml-auto flex gap-1">
+                <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-white disabled:opacity-30" aria-label="Yukarı taşı">
+                  <ArrowUp size={15} />
+                </button>
+                <button type="button" disabled={i === items.length - 1} onClick={() => move(i, 1)} className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-white disabled:opacity-30" aria-label="Aşağı taşı">
+                  <ArrowDown size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChange(items.filter((x) => x.id !== item.id))}
+                  className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-white hover:text-zw-red-600"
+                  aria-label={`${itemLabel} ${i + 1} sil`}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            </div>
+            {render(item, (p) => onChange(items.map((x) => (x.id === item.id ? { ...x, ...p } : x))))}
+          </div>
+        ))}
+        {items.length === 0 && <p className="text-sm text-zw-grey-500">Liste boş; sitede bu kısım gösterilmez.</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Baslikli madde (cozum ortakligi, degerler). */
+const ItemFields = ({ item, patch }: { item: AboutItem; patch: (p: Partial<AboutItem>) => void }) => (
+  <div className="grid gap-3 md:grid-cols-[1fr_2fr]">
+    <Field label="Başlık" value={item.title} onChange={(title) => patch({ title })} />
+    <Field label="Metin" multiline rows={2} value={item.text} onChange={(text) => patch({ text })} />
+  </div>
+);
+const newItem = (prefix: string): AboutItem => ({ id: uid(prefix), title: "", text: "" });
+
 export function AboutClient() {
   const db = useDatabase();
   const actions = useContentActions();
@@ -60,33 +187,40 @@ export function AboutClient() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const update = (patch: Partial<AboutContent>) => {
-    setDraft((d) => ({ ...d, ...patch }));
-    setDirty(true);
-    setSaved(false);
-  };
   // Guncel taslak uzerinden: gorsel kucultulurken yapilan baska bir degisiklik ezilmez.
-  const updateSection = (id: string, patch: Partial<AboutSection>) => {
-    setDraft((d) => ({ ...d, sections: d.sections.map((s) => (s.id === id ? { ...s, ...patch } : s)) }));
+  const set = <K extends keyof AboutContent>(key: K, value: AboutContent[K]) => {
+    setDraft((d) => ({ ...d, [key]: value }));
     setDirty(true);
     setSaved(false);
   };
-  const moveSection = (index: number, dir: -1 | 1) => {
-    const next = [...draft.sections];
-    const [item] = next.splice(index, 1);
-    next.splice(index + dir, 0, item);
-    update({ sections: next });
+  const patch = <K extends "hero" | "story" | "offer" | "journey" | "partnership" | "facilities" | "vision" | "mission" | "values" | "faq">(
+    key: K,
+    value: Partial<AboutContent[K]>,
+  ) => {
+    setDraft((d) => ({ ...d, [key]: { ...d[key], ...value } }));
+    setDirty(true);
+    setSaved(false);
   };
 
   const save = async () => {
     setError(null);
     const problem = aboutDraftError(draft);
     if (problem) return setError(problem);
-    const answer = await actions.saveAbout({ ...draft, stats: draft.stats.filter((s) => s.value.trim()) }, db.about);
+    // Degeri bos rakam ve gorseli olmayan fotograf kaydedilmez (sunucuyla ayni).
+    const next: AboutContent = {
+      ...draft,
+      stats: draft.stats.filter((s) => s.value.trim()),
+      facilities: { ...draft.facilities, photos: draft.facilities.photos.filter((p) => p.url) },
+    };
+    const answer = await actions.saveAbout(next, db.about);
     if (!answer.ok) return setError(answer.error);
+    setDraft(next);
     setDirty(false);
     setSaved(true);
   };
+
+  const { hero, story, offer, journey, partnership, facilities, vision, mission, values, faq } = draft;
+  const images = { onError: setError, uploadNote: actions.uploadNote };
 
   return (
     <>
@@ -126,179 +260,201 @@ export function AboutClient() {
         </div>
       )}
 
+      <p className="mb-4 text-sm text-zw-grey-600">
+        Bölümler sitede bu sırayla görünür; sıraları değişmez. Boş bırakılan bölüm sitede gösterilmez.
+      </p>
+
       <div className="space-y-6">
-        <AdminCard>
-          <h2 className="mb-4 font-display text-xl font-bold uppercase">Sayfa Başlığı</h2>
-          <div className="space-y-4">
-            <TextInput
-              label="Başlık"
-              required
-              value={draft.heroTitle}
-              onChange={(heroTitle) => update({ heroTitle })}
-            />
-            <TextInput
-              label="Alt başlık"
-              value={draft.heroSubtitle}
-              onChange={(heroSubtitle) => update({ heroSubtitle })}
-            />
-            <FormRow label="Arka plan görseli">
-              <ImageField
-                value={draft.heroImage}
-                onChange={(heroImage) => update({ heroImage })}
-                onError={setError}
-                uploadNote={actions.uploadNote}
-              />
-            </FormRow>
+        <Section title="1. Üst bölüm" note="Sayfanın en üstü. Başlık sayfanın ana başlığıdır (Google bu başlığı okur).">
+          <Field label="Etiket" value={hero.eyebrow} onChange={(eyebrow) => patch("hero", { eyebrow })} />
+          <Field label="Başlık" required value={hero.title} onChange={(title) => patch("hero", { title })} />
+          <Field label="Metin" multiline value={hero.text} onChange={(text) => patch("hero", { text })} />
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Birinci düğmenin yazısı" value={hero.primary.label} onChange={(label) => patch("hero", { primary: { ...hero.primary, label } })} />
+            <Field label="Birinci düğmenin adresi" hint={LINK_HINT} value={hero.primary.href} onChange={(href) => patch("hero", { primary: { ...hero.primary, href } })} />
+            <Field label="İkinci düğmenin yazısı" value={hero.secondary.label} onChange={(label) => patch("hero", { secondary: { ...hero.secondary, label } })} />
+            <Field label="İkinci düğmenin adresi" hint={LINK_HINT} value={hero.secondary.href} onChange={(href) => patch("hero", { secondary: { ...hero.secondary, href } })} />
           </div>
-        </AdminCard>
+          <ImageFields label="Görsel" image={hero.image} alt={hero.imageAlt} onChange={(v) => patch("hero", v)} {...images} />
+        </Section>
 
-        <AdminCard>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold uppercase">Rakamlar</h2>
-            <Button
-              size="sm"
-              variant="outline"
-              leftIcon={<Plus size={14} />}
-              onClick={() =>
-                update({
-                  stats: [...draft.stats, { id: uid("s"), value: "", label: "" }],
-                })
-              }
-            >
-              Rakam ekle
-            </Button>
-          </div>
-          <div className="space-y-3">
-            {draft.stats.map((s) => (
-              <div key={s.id} className="grid items-end gap-3 md:grid-cols-[120px_1fr_auto]">
-                <FormRow label="Değer">
-                  <Input
-                    value={s.value}
-                    placeholder="25+"
-                    onChange={(e) =>
-                      update({
-                        stats: draft.stats.map((x) =>
-                          x.id === s.id ? { ...x, value: e.target.value } : x,
-                        ),
-                      })
-                    }
-                  />
-                </FormRow>
-                <FormRow label="Açıklama">
-                  <Input
-                    value={s.label}
-                    onChange={(e) =>
-                      update({
-                        stats: draft.stats.map((x) =>
-                          x.id === s.id ? { ...x, label: e.target.value } : x,
-                        ),
-                      })
-                    }
-                  />
-                </FormRow>
-                <button
-                  type="button"
-                  onClick={() => update({ stats: draft.stats.filter((x) => x.id !== s.id) })}
-                  className="mb-1 rounded-[3px] p-2 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-red-600"
-                  aria-label="Rakamı sil"
-                >
-                  <Trash2 size={16} />
-                </button>
+        <Section title="2. Rakamlar">
+          <ListEditor
+            title="Rakamlar"
+            itemLabel="Rakam"
+            max={ABOUT_LIMITS.stats}
+            items={draft.stats}
+            onChange={(stats) => set("stats", stats)}
+            make={() => ({ id: uid("st"), value: "", label: "" })}
+            render={(s, p) => (
+              <div className="grid gap-3 md:grid-cols-[160px_1fr]">
+                <Field label="Değer" placeholder="25+" value={s.value} onChange={(value) => p({ value })} />
+                <Field label="Açıklama" value={s.label} onChange={(label) => p({ label })} />
               </div>
-            ))}
-            {draft.stats.length === 0 && (
-              <p className="text-sm text-zw-grey-500">Rakam yok; sayfada bu alan gösterilmez.</p>
             )}
+          />
+        </Section>
+
+        <Section title="3. Biz kimiz">
+          <HeadingFields value={story} onChange={(v) => patch("story", v)} />
+          <Field
+            label="Metin"
+            multiline
+            rows={9}
+            hint={
+              <>
+                Boş satır yeni paragraf başlatır; <code>**kalın**</code> kullanılabilir.
+              </>
+            }
+            value={story.body}
+            onChange={(body) => patch("story", { body })}
+          />
+          <ImageFields label="Görsel" image={story.image} alt={story.imageAlt} onChange={(v) => patch("story", v)} {...images} />
+          <div className="rounded-[4px] border border-zw-grey-200 p-4">
+            <h3 className="mb-3 text-sm font-bold">Vurgu kutusu</h3>
+            <div className="space-y-4">
+              <HeadingFields value={story.highlight} onChange={(v) => patch("story", { highlight: { ...story.highlight, ...v } })} />
+              <Field label="Metin" multiline rows={3} value={story.highlight.text} onChange={(text) => patch("story", { highlight: { ...story.highlight, text } })} />
+            </div>
           </div>
-        </AdminCard>
+        </Section>
 
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl font-bold uppercase">Bölümler</h2>
-          <Button
-            size="sm"
-            leftIcon={<Plus size={14} />}
-            onClick={() => update({ sections: [...draft.sections, emptySection()] })}
-          >
-            Bölüm ekle
-          </Button>
-        </div>
-        <p className="-mt-3 text-xs text-zw-grey-500">
-          Metinde <code>## Ara başlık</code>, <code>- madde</code> ve <code>**kalın**</code>{" "}
-          kullanılabilir. Boş satır yeni paragraf başlatır. Görseli olan bölümler sitede metin ve
-          görsel yan yana gösterilir.
-        </p>
-
-        {draft.sections.map((section, i) => (
-          <AdminCard key={section.id}>
-            <div className="mb-4 flex items-center gap-2">
-              <span className="font-display text-lg font-bold uppercase text-zw-grey-500">
-                Bölüm {i + 1}
-              </span>
-              <div className="ml-auto flex gap-1">
-                <button
-                  type="button"
-                  disabled={i === 0}
-                  onClick={() => moveSection(i, -1)}
-                  className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 disabled:opacity-30"
-                  aria-label="Yukarı taşı"
-                >
-                  <ArrowUp size={16} />
-                </button>
-                <button
-                  type="button"
-                  disabled={i === draft.sections.length - 1}
-                  onClick={() => moveSection(i, 1)}
-                  className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 disabled:opacity-30"
-                  aria-label="Aşağı taşı"
-                >
-                  <ArrowDown size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm("Bu bölüm silinsin mi?")) {
-                      update({ sections: draft.sections.filter((s) => s.id !== section.id) });
-                    }
-                  }}
-                  className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-red-600"
-                  aria-label="Bölümü sil"
-                >
-                  <Trash2 size={16} />
-                </button>
+        <Section title="4. Ne sunuyoruz">
+          <HeadingFields value={offer} onChange={(v) => patch("offer", v)} />
+          <Field label="Giriş metni" multiline value={offer.intro} onChange={(intro) => patch("offer", { intro })} />
+          <ImageFields label="Geniş görsel" image={offer.image} alt={offer.imageAlt} onChange={(v) => patch("offer", v)} {...images} />
+          <ListEditor
+            title="Kartlar"
+            itemLabel="Kart"
+            max={ABOUT_LIMITS.cards}
+            items={offer.cards}
+            onChange={(cards) => patch("offer", { cards })}
+            make={() => ({ id: uid("of"), title: "", text: "", href: "" })}
+            render={(card, p) => (
+              <div className="grid gap-3 md:grid-cols-3">
+                <Field label="Başlık" value={card.title} onChange={(title) => p({ title })} />
+                <Field label="Metin" multiline rows={2} value={card.text} onChange={(text) => p({ text })} />
+                <Field label="Bağlantı adresi" hint={LINK_HINT} value={card.href ?? ""} onChange={(href) => p({ href })} />
               </div>
+            )}
+          />
+        </Section>
+
+        <Section title="5. Yolculuğumuz">
+          <HeadingFields value={journey} onChange={(v) => patch("journey", v)} />
+          <ListEditor
+            title="Yıllar"
+            itemLabel="Yıl"
+            max={ABOUT_LIMITS.journey}
+            items={journey.items}
+            onChange={(items) => patch("journey", { items })}
+            make={() => ({ id: uid("yl"), year: "", text: "" })}
+            render={(m, p) => (
+              <div className="grid gap-3 md:grid-cols-[120px_1fr]">
+                <Field label="Yıl" value={m.year} onChange={(year) => p({ year })} />
+                <Field label="Metin" value={m.text} onChange={(text) => p({ text })} />
+              </div>
+            )}
+          />
+        </Section>
+
+        <Section title="6. Çözüm ortaklığı">
+          <HeadingFields value={partnership} onChange={(v) => patch("partnership", v)} />
+          <Field label="Giriş metni" multiline rows={3} value={partnership.intro} onChange={(intro) => patch("partnership", { intro })} />
+          <ListEditor
+            title="Maddeler"
+            itemLabel="Madde"
+            max={ABOUT_LIMITS.partnership}
+            items={partnership.items}
+            onChange={(items) => patch("partnership", { items })}
+            make={() => newItem("co")}
+            render={(item, p) => <ItemFields item={item} patch={p} />}
+          />
+        </Section>
+
+        <Section title="7. Tesislerimiz">
+          <HeadingFields value={facilities} onChange={(v) => patch("facilities", v)} />
+          <ImageFields label="Görsel" image={facilities.image} alt={facilities.imageAlt} onChange={(v) => patch("facilities", v)} {...images} />
+          <ListEditor
+            title="Tesisler"
+            itemLabel="Tesis"
+            max={ABOUT_LIMITS.sites}
+            items={facilities.sites}
+            onChange={(sites) => patch("facilities", { sites })}
+            make={() => ({ id: uid("ts"), label: "", title: "", text: "", address: "" })}
+            render={(site, p) => (
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="Etiket" placeholder="İstanbul · Merkez" value={site.label} onChange={(label) => p({ label })} />
+                <Field label="Başlık" value={site.title} onChange={(title) => p({ title })} />
+                <Field label="Metin" multiline rows={2} value={site.text} onChange={(text) => p({ text })} />
+                <Field label="Adres" multiline rows={2} value={site.address} onChange={(address) => p({ address })} />
+              </div>
+            )}
+          />
+          <ListEditor
+            title="Açıklamalı fotoğraflar"
+            itemLabel="Fotoğraf"
+            max={ABOUT_LIMITS.photos}
+            items={facilities.photos}
+            onChange={(photos) => patch("facilities", { photos })}
+            make={() => ({ id: uid("tf"), url: "", caption: "" })}
+            render={(photo, p) => (
+              <div className="grid gap-3 md:grid-cols-2">
+                <FormRow label="Fotoğraf">
+                  <ImageField value={photo.url || undefined} onChange={(url) => p({ url: url ?? "" })} {...images} />
+                </FormRow>
+                <Field label="Açıklama" hint="Fotoğrafın altında görünür; Google da okur." value={photo.caption} onChange={(caption) => p({ caption })} />
+              </div>
+            )}
+          />
+        </Section>
+
+        <Section title="8. Vizyon ve misyon">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-4">
+              <Field label="Vizyon: etiket" value={vision.eyebrow} onChange={(eyebrow) => patch("vision", { eyebrow })} />
+              <Field label="Vizyon: metin" multiline rows={6} value={vision.text} onChange={(text) => patch("vision", { text })} />
             </div>
             <div className="space-y-4">
-              <TextInput
-                label="Başlık"
-                value={section.title}
-                onChange={(title) => updateSection(section.id, { title })}
-              />
-              <TextInput
-                label="Metin"
-                multiline
-                value={section.body}
-                onChange={(body) => updateSection(section.id, { body })}
-              />
-              <FormRow label="Görsel (isteğe bağlı)">
-                <ImageField
-                  value={section.imageUrl}
-                  onChange={(imageUrl) => updateSection(section.id, { imageUrl })}
-                  onError={setError}
-                  uploadNote={actions.uploadNote}
-                />
-              </FormRow>
+              <Field label="Misyon: etiket" value={mission.eyebrow} onChange={(eyebrow) => patch("mission", { eyebrow })} />
+              <Field label="Misyon: metin" multiline rows={6} value={mission.text} onChange={(text) => patch("mission", { text })} />
             </div>
-          </AdminCard>
-        ))}
+          </div>
+        </Section>
 
-        {draft.sections.length === 0 && (
-          <p className="rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-10 text-center text-sm text-zw-grey-500">
-            Henüz bölüm yok. “Bölüm ekle” ile başlayın.
-          </p>
-        )}
+        <Section title="9. Değerlerimiz">
+          <HeadingFields value={values} onChange={(v) => patch("values", v)} />
+          <ListEditor
+            title="Değerler"
+            itemLabel="Değer"
+            max={ABOUT_LIMITS.values}
+            items={values.items}
+            onChange={(items) => patch("values", { items })}
+            make={() => newItem("dg")}
+            render={(item, p) => <ItemFields item={item} patch={p} />}
+          />
+        </Section>
+
+        <Section title="10. Soru-cevap" note="Sayfanın sonunda görünür ve Google'a soru-cevap olarak bildirilir.">
+          <HeadingFields value={faq} titleLabel="Başlık (isteğe bağlı)" onChange={(v) => patch("faq", v)} />
+          <ListEditor
+            title="Sorular"
+            itemLabel="Soru"
+            max={ABOUT_LIMITS.faq}
+            items={faq.items}
+            onChange={(items) => patch("faq", { items })}
+            make={() => ({ id: uid("sss"), question: "", answer: "" })}
+            render={(q, p) => (
+              <div className="grid gap-3">
+                <Field label="Soru" value={q.question} onChange={(question) => p({ question })} />
+                <Field label="Cevap" multiline rows={3} value={q.answer} onChange={(answer) => p({ answer })} />
+              </div>
+            )}
+          />
+        </Section>
 
         <div className="flex justify-end">
-          <Button onClick={save} disabled={!dirty} size="lg">
+          <Button onClick={() => void save()} disabled={!dirty || actions.pending} size="lg">
             Kaydet
           </Button>
         </div>

@@ -7,7 +7,7 @@ import type { FileStorage } from "./file-storage";
 /**
  * ICERIK GORSELLERI DOSYA DEPOSUNA (npm run db:yukle; KARARLAR K-91, K-108)
  *
- * Ornek verideki urun, haber, etkinlik ve anasayfa tanitim gorselleri
+ * Ornek verideki urun, haber, etkinlik, anasayfa tanitim ve Hakkimizda gorselleri
  * sitenin kendi dosyalarindadir (apps/zenweld-web/public/images/…). Canlida
  * bunlar da panelden yuklenenler gibi dosya deposunda durmali: yukleme
  * komutu once bu dosyalari depoya kopyalar, kayitlara depo adresini
@@ -24,7 +24,7 @@ import type { FileStorage } from "./file-storage";
  */
 
 /** Depoya tasinan icerik gorsellerinin sitedeki klasorleri. */
-export const CONTENT_IMAGE_FOLDERS = ["/images/products/", "/images/news/", "/images/events/", "/images/hero/", "/images/home/"] as const;
+export const CONTENT_IMAGE_FOLDERS = ["/images/products/", "/images/news/", "/images/events/", "/images/hero/", "/images/home/", "/images/about/"] as const;
 
 export const isContentImage = (url: string) => CONTENT_IMAGE_FOLDERS.some((folder) => url.startsWith(folder));
 

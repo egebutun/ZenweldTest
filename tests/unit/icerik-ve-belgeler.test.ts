@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  ABOUT_LIMITS,
   TITLE_REQUIRED,
+  aboutDraftError,
+  createSeedDatabase,
   defaultSettings,
   documentAddressError,
   documentFileFromAddress,
   documentPageError,
+  emptyAboutContent,
   isDocumentAddress,
+  isSiteLink,
   legalDraftError,
   richTextStyleError,
 } from "@zenweld/data";
@@ -75,5 +80,39 @@ describe("Görünüm", () => {
     expect(richTextStyleError({ ...style, leadSize: 15.5 })).toBe("Punto ve genişlik değerleri 14–26 arasında olmalı.");
     expect(richTextStyleError({ ...style, accentWidth: 0 })).toBeNull();
     expect(richTextStyleError({ ...style, accentWidth: 161 })).toBe("Punto ve genişlik değerleri 0–160 arasında olmalı.");
+  });
+});
+
+/* docs/IS-KURALLARI.md › 22. Panelde kayıt düzenleme (Hakkımızda; KARARLAR K-160) */
+describe("Hakkımızda", () => {
+  const { about, faqs } = createSeedDatabase();
+
+  it("başlık zorunlu; düğme ve kart adresleri sitenin içinde (“/” ile başlar) ya da boş", () => {
+    expect(aboutDraftError(about)).toBeNull();
+    expect(aboutDraftError({ ...about, hero: { ...about.hero, title: " " } })).toBe("Sayfa başlığı zorunludur.");
+    const card = (href: string) => ({ ...about, offer: { ...about.offer, cards: [{ ...about.offer.cards[0], href }] } });
+    expect(aboutDraftError(card("https://baska-site.com"))).toMatch(/sitenin içinde/);
+    expect(aboutDraftError(card("//baska-site.com"))).toMatch(/sitenin içinde/);
+    expect(aboutDraftError(card(""))).toBeNull();
+    expect([isSiteLink("/guvenlik"), isSiteLink("/ara?q=lazer"), isSiteLink("guvenlik"), isSiteLink("/a b")]).toEqual([true, true, false, false]);
+  });
+
+  it("örnek içerik: bölümler dolu, kartların hepsi bağlantılı, listeler sınırın içinde; soru SSS'de de aynı", () => {
+    expect(about.stats).toHaveLength(5);
+    expect(about.offer.cards.map((c) => c.href)).toEqual([
+      "/ekipmanlar/kaynak-makineleri",
+      "/ekipmanlar/lazer-makineleri/lazer-kaynak-makineleri",
+      "/ekipmanlar/kaynak-makineleri/plazma-kesim-makineleri",
+      "/iletisim",
+      "/aksesuarlar",
+      "/guvenlik",
+    ]);
+    expect([about.journey.items.length, about.partnership.items.length, about.values.items.length]).toEqual([8, 4, 5]);
+    expect(about.stats.length).toBeLessThanOrEqual(ABOUT_LIMITS.stats);
+    expect(about.journey.items.length).toBeLessThanOrEqual(ABOUT_LIMITS.journey);
+    const [qa] = about.faq.items;
+    expect(faqs.find((f) => f.question === qa.question)?.answer).toBe(qa.answer);
+    // Bos icerikte butun bolumler bos: sitede hicbiri gosterilmez.
+    expect(emptyAboutContent()).toMatchObject({ stats: [], offer: { cards: [] }, journey: { items: [] }, faq: { items: [] } });
   });
 });

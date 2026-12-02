@@ -102,27 +102,28 @@ test("SSS: soru eklenir ve SSS sayfasında görünür; yukarı taşınır; silin
   await expect.poll(async () => (await sql("SELECT id FROM faqs WHERE id = $1", [faq.id])).length).toBe(0);
 });
 
-test("Hakkımızda: alt başlık kaydedilir ve sitede görünür; hemen ardından eski haline döner (kendi kaydı uyarı vermez)", async ({ page, request }) => {
-  const [{ hero_subtitle: original }] = await sql<{ hero_subtitle: string }>("SELECT hero_subtitle FROM about_page WHERE id = 1");
-  const changed = `Deneme alt başlık ${stamp}`;
+test("Hakkımızda: düğme yazısı kaydedilir ve sitede görünür; hemen ardından eski haline döner (kendi kaydı uyarı vermez)", async ({ page, request }) => {
+  const label = async () =>
+    (await sql<{ label: string }>("SELECT content->'hero'->'primary'->>'label' AS label FROM about_page WHERE id = 1"))[0].label;
+  const original = await label();
+  const changed = `Deneme düğmesi ${stamp}`;
   await panelLogin(page);
   await page.goto("/yonetim/hakkimizda");
-  const subtitle = field(page.locator("body"), "Alt başlık");
-  await subtitle.fill(changed);
+  const button = page.getByLabel("Birinci düğmenin yazısı");
+  await button.fill(changed);
   // Kaydet ustte ve altta var.
   await page.getByRole("button", { name: "Kaydet", exact: true }).first().click();
   await expect(page.getByText("Kaydedildi. Hakkımızda sayfası güncellendi.")).toBeVisible();
   expect(await (await request.get("/hakkimizda")).text()).toContain(changed);
 
-  await subtitle.fill(original);
+  await button.fill(original);
   // Ilk kaydin mesaji ekranda durur; ikinci kaydin sunucu yaniti beklenir.
   const second = page.waitForResponse((r) => r.url().endsWith("/api/yonetim/icerik/hakkimizda"));
-  // Kaydet ustte ve altta var.
   await page.getByRole("button", { name: "Kaydet", exact: true }).first().click();
   expect((await (await second).json()).ok).toBe(true);
   await expect(page.getByText("Kaydedildi. Hakkımızda sayfası güncellendi.")).toBeVisible();
   await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);
-  expect((await sql<{ hero_subtitle: string }>("SELECT hero_subtitle FROM about_page WHERE id = 1"))[0].hero_subtitle).toBe(original);
+  expect(await label()).toBe(original);
 });
 
 test("oturumsuz içerik isteği reddedilir", async ({ request }) => {

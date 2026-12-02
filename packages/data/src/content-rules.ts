@@ -56,9 +56,40 @@ export const HOME_FAQ_COUNT = 6;
 
 export const FAQ_TOPICS: FaqItem["topic"][] = ["genel", "siparis", "garanti", "teknik"];
 
-/** Hakkimizda: sayfa basligi zorunlu. Sorun yoksa null. */
-export const aboutDraftError = (draft: Pick<AboutContent, "heroTitle">): string | null =>
-  draft.heroTitle.trim() ? null : "Sayfa başlığı zorunludur.";
+/* ------------------------------ Hakkimizda (K-160) ------------------------------ */
+
+/** Bos Hakkimizda (veritabaninda kayit yoksa): butun bolumler gizli. */
+export function emptyAboutContent(): AboutContent {
+  const heading = { eyebrow: "", title: "" };
+  return {
+    hero: { ...heading, text: "", primary: { label: "", href: "" }, secondary: { label: "", href: "" }, imageAlt: "" },
+    stats: [],
+    story: { ...heading, body: "", imageAlt: "", highlight: { ...heading, text: "" } },
+    offer: { ...heading, intro: "", imageAlt: "", cards: [] },
+    journey: { ...heading, items: [] },
+    partnership: { ...heading, intro: "", items: [] },
+    facilities: { ...heading, imageAlt: "", sites: [], photos: [] },
+    vision: { eyebrow: "", text: "" },
+    mission: { eyebrow: "", text: "" },
+    values: { ...heading, items: [] },
+    faq: { ...heading, items: [] },
+    updatedAt: "",
+  };
+}
+
+/** Hakkimizda listelerinin en fazla oge sayisi (panel ve sunucu ayni). */
+export const ABOUT_LIMITS = { stats: 8, cards: 12, journey: 20, partnership: 8, sites: 4, photos: 6, values: 8, faq: 10 } as const;
+
+/** Bağlantı adresi sitenin icinde olmali: "/" ile baslar, bosluk ve "//" yok; bos olabilir. */
+export const isSiteLink = (href: string) => href === "" || (/^\/[^\s]*$/.test(href) && !href.startsWith("//"));
+
+/** Hakkimizda: sayfa basligi zorunlu; dugme ve kart adresleri sitenin icinde. Sorun yoksa null. */
+export function aboutDraftError(draft: Pick<AboutContent, "hero" | "offer">): string | null {
+  if (!draft.hero.title.trim()) return "Sayfa başlığı zorunludur.";
+  const links = [draft.hero.primary.href, draft.hero.secondary.href, ...draft.offer.cards.map((c) => c.href ?? "")];
+  if (links.some((href) => !isSiteLink(href.trim()))) return "Bağlantı adresi sitenin içinde olmalı ve “/” ile başlamalı (ör. /ekipmanlar).";
+  return null;
+}
 
 /** Yasal metinde ve belge sayfasinda baslik bos birakildi. */
 export const TITLE_REQUIRED = "Başlık zorunludur.";

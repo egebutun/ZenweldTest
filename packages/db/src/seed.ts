@@ -798,17 +798,8 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     active: r.active,
   }));
   const legalPages = data.legalPages.map((p) => ({ id: p.id, title: p.title, body: p.body, updatedAt: required(p.updatedAt) }));
-  const aboutPage = [
-    {
-      id: 1,
-      heroTitle: data.about.heroTitle,
-      heroSubtitle: data.about.heroSubtitle,
-      heroImage: data.about.heroImage,
-      stats: data.about.stats,
-      sections: data.about.sections,
-      updatedAt: required(data.about.updatedAt),
-    },
-  ];
+  const { updatedAt: aboutUpdatedAt, ...aboutContent } = data.about;
+  const aboutPage = [{ id: 1, content: aboutContent, updatedAt: required(aboutUpdatedAt) }];
   const pageSeo = Object.entries(data.pageSeo ?? {}).map(([path, f]) => ({
     path,
     title: f.title,

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { bigint, boolean, check, date, integer, jsonb, pgTable, smallint, text } from "drizzle-orm/pg-core";
-import type { AboutSection, AboutStat, SeoFields } from "@zenweld/data";
+import type { AboutContent, SeoFields } from "@zenweld/data";
 import { DOCUMENT_SECTIONS, oneOf, timestamps, tstz } from "./columns";
 import { products } from "./catalog";
 
@@ -140,11 +140,8 @@ export const aboutPage = pgTable(
   "about_page",
   {
     id: smallint("id").primaryKey().default(1),
-    heroTitle: text("hero_title").notNull(),
-    heroSubtitle: text("hero_subtitle").notNull(),
-    heroImage: text("hero_image"),
-    stats: jsonb("stats").$type<AboutStat[]>().notNull().default([]),
-    sections: jsonb("sections").$type<AboutSection[]>().notNull().default([]),
+    /** Sayfanin bolumleri (sabit sira; packages/data › AboutContent, KARARLAR K-160) */
+    content: jsonb("content").$type<Omit<AboutContent, "updatedAt">>().notNull(),
     updatedAt: tstz("updated_at").notNull().defaultNow(),
   },
   (t) => [check("about_page_single", sql`${t.id} = 1`)],

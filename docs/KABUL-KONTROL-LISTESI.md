@@ -104,11 +104,12 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       `tests/e2e-db/formlar.spec.ts`).
 - [ ] Veri yüklemede görseller: `DOSYA_KLASORU` tanımsızken
       `npm run db:yukle canli` "Dosya deposu tanımlı değil" yazıp hiçbir şey
-      yüklemez. Tanımlıyken "Görseller: 46 dosya depoya kopyalandı" yazar;
-      ürünlerin, haberlerin, etkinliklerin ve anasayfa tanıtımının görsel
-      adresleri `/dosya/gorsel/…` olur, kategori çizimleri `/images/…`
-      kalır; sitede görseller açılır. İkinci çalıştırmada "0 dosya depoya
-      kopyalandı, 49 dosya zaten depodaydı" (`tests/db/yukleme.test.ts`).
+      yüklemez. Tanımlıyken "Görseller: 52 dosya depoya kopyalandı" yazar;
+      ürünlerin, haberlerin, etkinliklerin, anasayfa tanıtımının ve
+      Hakkımızda'nın görsel adresleri `/dosya/gorsel/…` olur, kategori
+      çizimleri `/images/…` kalır; sitede görseller açılır. İkinci
+      çalıştırmada "0 dosya depoya kopyalandı, 55 dosya zaten depodaydı"
+      (`tests/db/yukleme.test.ts`).
 - [ ] Yönetici hesabı (`npm run yonetici:olustur`): boş bir veritabanında
       e-posta, ad, soyad, telefon ve iki kez şifre sorar; şifre ekranda
       görünmez; 8 karakterden kısa şifre ve eşleşmeyen tekrar kabul
@@ -1573,8 +1574,22 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       (ileri tarih seçilse de).
 - [ ] Etkinlikte "Öne çıkan" seçeneği yoktur; bitiş başlangıçtan önce olamaz.
 - [ ] Blog yazarı boşsa "Zenweld" olur.
-- [ ] Hakkımızda: başlık zorunlu; rakam ve bölümler eklenip sıralanır; sitede
-      görseli olan bölüm yan yana görünür.
+- [ ] Hakkımızda (K-160): panelde on bölüm sabit sırayla gelir. Başlık
+      zorunlu; düğme ya da kart adresine `https://…` yazılınca "Bağlantı
+      adresi sitenin içinde olmalı…" çıkar. Kart başlığı değiştirilip bir
+      değer silinince sitede hemen görünür; listelerde "… ekle" sınırda
+      pasifleşir (ör. rakam 8).
+- [ ] Sitede Hakkımızda: metin sahibinin taslağıyla aynı; tek H1 (üst
+      bölümün başlığı); 5 rakam, 6 kart, 8 yıl, 4 madde, 2 tesis ve 2
+      açıklamalı fotoğraf, vizyon ve misyon, 5 değer ve "Zenweld hangi
+      ülkenin markası?" soru-cevabı; altta ayrı iletişim bandı yok. Kartlar
+      ilgili sayfaya gider (Kişisel koruyucu ekipman → `/guvenlik`). Sekme
+      başlığı "Hakkımızda: Türk Kaynak Makinesi Markası | ZENWELD";
+      sayfa kaynağında soru-cevap `FAQPage` olarak var. Telefonda yana
+      taşmaz; açılırken kaymaz; ilk fotoğraf dışındakiler aşağı inildikçe
+      yüklenir (`tests/e2e/hakkimizda.spec.ts`).
+- [ ] SSS sayfasının sonunda "Zenweld hangi ülkenin markası?" sorusu,
+      Hakkımızda'dakiyle aynı cevapla.
 - [ ] SSS sırası sitedeki SSS sayfasında, ürün sekmesinde ve anasayfada (ilk
       6) aynıdır; anasayfanın Google'a giden SSS bilgisinde de aynı 6 soru
       vardır.

@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import { EMPTY_SLUG_ERROR } from "@zenweld/data";
+import { EMPTY_SLUG_ERROR, createSeedDatabase, type AboutContent } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import {
   adminDeleteFaq,
@@ -63,14 +63,14 @@ async function withContent(run: (db: Db, client: PoolClient) => Promise<void>) {
          ('f1', 'Garanti kaç yıl?', '2 yıl.', 'garanti', 1, $1), ('f2', 'Kargo ücreti?', 'Sepette yazar.', 'siparis', 2, $1)`,
       [T0],
     );
-    await client.query(
-      `INSERT INTO about_page (id, hero_title, hero_subtitle, stats, sections, updated_at)
-       VALUES (1, 'Hakkımızda', 'Alt başlık', '[{"id":"s1","value":"20+","label":"Yıl"}]', '[{"id":"a1","title":"Biz","body":"Metin"}]', $1)`,
-      [T0],
-    );
+    await client.query("INSERT INTO about_page (id, content, updated_at) VALUES (1, $1, $2)", [JSON.stringify(aboutContent), T0]);
     await run(drizzle(client, { schema }), client);
   });
 }
+
+/** Ornek Hakkimizda icerigi (K-160); updatedAt kayit aninda. */
+const aboutContent: Omit<AboutContent, "updatedAt"> & { updatedAt?: string } = { ...createSeedDatabase().about };
+delete aboutContent.updatedAt;
 
 const audit = async (client: PoolClient) =>
   (await client.query("SELECT action, entity_type, entity_id, changes FROM audit_log WHERE actor_user_id = $1 ORDER BY id", [admin.id])).rows;
@@ -102,7 +102,7 @@ describe("okuma", () => {
       expect(data.events?.[0]).toMatchObject({ id: "e1", updatedAt: T0.toISOString() });
       expect(data.blogPosts?.[0]).toMatchObject({ id: "b1", updatedAt: T0.toISOString() });
       expect(data.faqs?.map((f) => f.id)).toEqual(["f1", "f2"]);
-      expect(data.about).toMatchObject({ heroTitle: "Hakkımızda", updatedAt: T0.toISOString() });
+      expect(data.about).toEqual({ ...aboutContent, updatedAt: T0.toISOString() });
     });
   });
 });
@@ -257,34 +257,37 @@ describe("sık sorulan sorular", () => {
 
 describe("Hakkımızda", () => {
   const about = {
-    heroTitle: "Hakkımızda",
-    heroSubtitle: "Yeni alt başlık",
+    ...aboutContent,
+    hero: { ...aboutContent.hero, text: "Yeni giriş metni" },
     stats: [
       { id: "s1", value: "25+", label: "Yıl" },
       { id: "s2", value: " ", label: "Boş kutu" },
     ],
-    sections: [{ id: "a1", title: "Biz", body: "Metin" }],
   };
 
-  it("kaydedilir (değeri boş kutu yazılmaz); ekran eskiyse kaydedilmez; değişmeyen kayıt yazılmaz; yüklenmiş görsel kaydedilmez", async () => {
+  it("kaydedilir (değeri boş rakam yazılmaz); ekran eskiyse kaydedilmez; değişmeyen kayıt yazılmaz; yalnızca değişen bölüm işlem kaydında", async () => {
     await withContent(async (db, client) => {
       expect(await adminSaveAbout(db, admin, { about, updatedAt: T1.toISOString() }, T1)).toEqual(stale);
-      expect(await adminSaveAbout(db, admin, { about: { ...about, heroTitle: "" }, updatedAt: T0.toISOString() }, T1)).toEqual({
-        ok: false,
-        status: 400,
-        error: "Sayfa başlığı zorunludur.",
-      });
-      expect(await adminSaveAbout(db, admin, { about: { ...about, heroImage: "data:image/png;base64,AA" }, updatedAt: T0.toISOString() }, T1)).toEqual({
-        ok: false,
-        status: 400,
-        error: tr.panel.uploadDisabled,
-      });
       expect(await adminSaveAbout(db, admin, { about, updatedAt: T0.toISOString() }, T1)).toEqual({ ok: true, updatedAt: T1.toISOString() });
-      expect((await client.query("SELECT hero_subtitle, stats FROM about_page")).rows).toEqual([
-        { hero_subtitle: "Yeni alt başlık", stats: [{ id: "s1", value: "25+", label: "Yıl" }] },
-      ]);
+      const [{ content }] = (await client.query("SELECT content FROM about_page")).rows;
+      expect(content.hero.text).toBe("Yeni giriş metni");
+      expect(content.stats).toEqual([{ id: "s1", value: "25+", label: "Yıl" }]);
+      expect(content.offer.cards).toEqual(aboutContent.offer.cards);
       expect(await adminSaveAbout(db, admin, { about, updatedAt: T1.toISOString() }, T2)).toEqual({ ok: true, updatedAt: T1.toISOString() });
-      expect((await audit(client)).map((r) => Object.keys(r.changes).sort())).toEqual([["heroSubtitle", "stats"]]);
+      expect((await audit(client)).map((r) => Object.keys(r.changes).sort())).toEqual([["hero", "stats"]]);
+    });
+  });
+
+  it("başlıksız, siteden dışarı bağlantılı, sınırı aşan ya da kimliği tekrarlanan içerik ve yüklenmiş görsel kaydedilmez", async () => {
+    await withContent(async (db) => {
+      const save = (over: Record<string, unknown>) => adminSaveAbout(db, admin, { about: { ...aboutContent, ...over }, updatedAt: T0.toISOString() }, T1);
+      const invalid = { ok: false, status: 400, error: tr.panel.invalidRequest };
+      expect(await save({ hero: { ...aboutContent.hero, title: " " } })).toEqual({ ok: false, status: 400, error: "Sayfa başlığı zorunludur." });
+      expect(await save({ hero: { ...aboutContent.hero, primary: { label: "Git", href: "https://baska-site.com" } } })).toMatchObject({ status: 400, error: expect.stringMatching(/sitenin içinde/) });
+      expect(await save({ offer: { ...aboutContent.offer, cards: [{ ...aboutContent.offer.cards[0], href: "//baska-site.com" }] } })).toMatchObject({ status: 400 });
+      expect(await save({ stats: Array.from({ length: 9 }, (_, i) => ({ id: `s${i}`, value: "1", label: "" })) })).toEqual(invalid);
+      expect(await save({ journey: { ...aboutContent.journey, items: [aboutContent.journey.items[0], aboutContent.journey.items[0]] } })).toEqual(invalid);
+      expect(await save({ hero: { ...aboutContent.hero, image: "data:image/png;base64,AA" } })).toEqual({ ok: false, status: 400, error: tr.panel.uploadDisabled });
     });
   });
 });

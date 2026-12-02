@@ -67,7 +67,7 @@ const PANEL = [
 ].map((path) => `/yonetim${path}`);
 
 /** "demo" kelimesinin site demosu degil, urun tanitimi anlaminda gectigi icerik (KARARLAR K-02). */
-const ALLOWED_DEMO = /uygulamalı demo gösterileri|canlı demo\p{L}*|demo ve satış sonrası/gu;
+const ALLOWED_DEMO = /uygulamalı demo gösterileri|canlı demo\p{L}*|demo ve satış sonrası|sahada demo ve uygulama|yerinde demo, danışmanlık/gu;
 
 async function scan(page: Page, problems: string[], paths: string[]) {
   for (const path of paths) {

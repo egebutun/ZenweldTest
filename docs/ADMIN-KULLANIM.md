@@ -2236,23 +2236,53 @@ kullanır.
 
 Adres: `/yonetim/hakkimizda`. Açıklama: "Son kayıt: <tarih-saat>".
 
-Sitedeki `/hakkimizda` sayfasının bütün içeriği.
+Sitedeki `/hakkimizda` sayfasının bütün içeriği (KARARLAR K-45, K-160).
+Bölümler sabit sırada on kart olarak gelir: "Bölümler sitede bu sırayla
+görünür; sıraları değişmez. Boş bırakılan bölüm sitede gösterilmez."
 
 - **Sayfayı gör**; **Kaydet** üstte ve altta (değişiklik yoksa pasif).
 - "Kaydedilmemiş değişiklikler var." / "Kaydedildi. Hakkımızda sayfası
-  güncellendi." Hata: "Sayfa başlığı zorunludur."
-- **Sayfa Başlığı:** **Başlık** (zorunlu), **Alt başlık**, **Arka plan
-  görseli**.
-- **Rakamlar:**
-  - **Rakam ekle**; her satırda **Değer** ("25+"), **Açıklama**, sil.
-  - Değeri boş satır kaydedilmez.
-  - Hiç yoksa: "Rakam yok; sayfada bu alan gösterilmez."
-- **Bölümler:**
-  - **Bölüm ekle**; her bölüm "Bölüm N" başlıklı, yukarı/aşağı okları ve sil
-    ("Bu bölüm silinsin mi?").
-  - Alanlar: **Başlık**, **Metin** (biçimli), **Görsel (isteğe bağlı)**.
-  - "Görseli olan bölümler sitede metin ve görsel yan yana gösterilir."
-  - Hiç yoksa: "Henüz bölüm yok. “Bölüm ekle” ile başlayın."
+  güncellendi."
+- **Hatalar:** "Sayfa başlığı zorunludur."; düğme ya da kart adresi
+  sitenin içinde değilse "Bağlantı adresi sitenin içinde olmalı ve “/” ile
+  başlamalı (ör. /ekipmanlar)."
+- **Ortak alanlar:**
+  - **Etiket:** Başlığın üstündeki küçük yazı; sitede büyük harfle
+    görünür.
+  - **Görselin açıklaması:** "Fotoğrafta ne olduğunu kısaca yazın; Google
+    ve ekran okuyucular bu yazıyı okur."
+  - **Adres** alanları: "Sitenin içindeki bir adres, “/” ile başlar (ör.
+    /ekipmanlar)."
+- **Listeler** (rakamlar, kartlar, yıllar, maddeler, tesisler,
+  fotoğraflar, değerler, sorular):
+  - Başlığın yanında "(adet / en fazla)" ve **… ekle** (sınır dolunca
+    pasif).
+  - Her öğede yukarı/aşağı okları ve sil (onay sorulmaz; Kaydet'e kadar
+    sitede değişmez).
+  - Boşsa: "Liste boş; sitede bu kısım gösterilmez."
+- **Kartlar:**
+  1. **Üst bölüm:** Etiket, **Başlık** (zorunlu; sayfanın ana başlığı),
+     Metin, birinci ve ikinci düğmenin yazısı ve adresi, Görsel ve
+     açıklaması.
+  2. **Rakamlar:** Değer ("25+"), Açıklama; en fazla 8. Değeri boş satır
+     kaydedilmez.
+  3. **Biz kimiz:** Etiket, Başlık, Metin (boş satır yeni paragraf;
+     `**kalın**`), Görsel ve açıklaması; **Vurgu kutusu** (etiket, başlık,
+     metin).
+  4. **Ne sunuyoruz:** Etiket, Başlık, Giriş metni, Geniş görsel ve
+     açıklaması; **Kartlar** (başlık, metin, bağlantı adresi; en fazla 12).
+  5. **Yolculuğumuz:** Etiket, Başlık; **Yıllar** (yıl, metin; en fazla 20).
+  6. **Çözüm ortaklığı:** Etiket, Başlık, Giriş metni; **Maddeler**
+     (başlık, metin; en fazla 8).
+  7. **Tesislerimiz:** Etiket, Başlık, Görsel ve açıklaması; **Tesisler**
+     (etiket, başlık, metin, adres; en fazla 4); **Açıklamalı fotoğraflar**
+     (fotoğraf, açıklama; en fazla 6; fotoğrafı seçilmeyen kaydedilmez).
+  8. **Vizyon ve misyon:** her biri için etiket ve metin.
+  9. **Değerlerimiz:** Etiket, Başlık; **Değerler** (başlık, metin; en
+     fazla 8).
+  10. **Soru-cevap:** "Sayfanın sonunda görünür ve Google'a soru-cevap
+      olarak bildirilir." Etiket, Başlık (isteğe bağlı); **Sorular** (soru,
+      cevap; en fazla 10).
 
 ---
 

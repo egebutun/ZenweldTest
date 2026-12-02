@@ -58,7 +58,13 @@ const PAGES = {
   "/dolgu-metalleri": section("dolgu-metalleri"),
   "/teklif-al": { name: "Teklif Al", title: "Teklif Al", description: "Kurumsal müşterilerimize vadeli ödeme ve çek ile ödeme seçenekleri sunuyoruz. Formu doldurun, satış ekibimiz sizinle iletişime geçsin.", group: HOME },
 
-  "/hakkimizda": { name: "Hakkımızda", title: "Hakkımızda", description: "Zenweld hakkında: kaynak teknolojileri, üretim yaklaşımımız ve Türkiye genelindeki bayi ağımız.", group: DISCOVER },
+  // docs/SEO.md › 11 (K-160)
+  "/hakkimizda": {
+    name: "Hakkımızda",
+    title: "Hakkımızda: Türk Kaynak Makinesi Markası",
+    description: "2000'den beri kaynak teknolojilerinde. İstanbul merkezimiz ve İzmir fabrikamızla gazaltı, argon, elektrot, plazma ve lazer kaynak çözümleri sunuyoruz.",
+    group: DISCOVER,
+  },
   "/satis-temsilcilerimiz": { name: "Satış Temsilcilerimiz", title: "Satış Temsilcilerimiz", description: "Zenweld satış temsilcileri: İstanbul, Ege, Akdeniz, Bursa ve İç Anadolu bölgelerinde telefon, WhatsApp ve e-posta ile doğrudan iletişim.", group: DISCOVER },
   "/bayilik-basvurusu": { name: "Bayilik Başvurusu", title: "Bayilik Başvurusu", description: "Zenweld yetkili bayisi olun: başvuru formunu doldurun, bölge satış ekibimiz sizinle iletişime geçsin.", group: DISCOVER },
   "/haberler": { name: "Haberler", title: "Haberler", description: "Zenweld'den son gelişmeler, duyurular ve basın açıklamaları.", group: DISCOVER },

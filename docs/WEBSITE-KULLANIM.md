@@ -1931,16 +1931,39 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 
 ### Hakkımızda (`/hakkimizda`)
 
-İçerik panelden (Hakkımızda) gelir:
+İçerik panelden (Hakkımızda) gelir; bölümler bu sırayla ve sabittir
+(KARARLAR K-160). Boş bırakılan bölüm gösterilmez. Küçük etiketler büyük
+harfle görünür.
 
-- **Üst kısım:** Başlık, alt başlık ve görsel (görsel yoksa görselsiz;
-  örnek veride görsel yok, gerçek fotoğraf panelden yüklenecek).
-- **Rakam kutuları:** Değer ve etiket.
-- **Metin bölümleri:** Sıralıdır. Her bölümde başlık, metin ve isteğe bağlı
-  görsel vardır. Görselli bölümlerde metin ve görsel yan yana durur, sırayla
-  sağa-sola yer değiştirir.
+1. **Üst bölüm:** Etiket ("Hakkımızda"), sayfanın tek ana başlığı (H1),
+   tanıtım metni, iki düğme (örnekte **Çözümlerimizi inceleyin** →
+   Ekipmanlar, **Bize ulaşın** → İletişim) ve fotoğraf. Fotoğraf sayfanın
+   ilk ekranındaki en büyük içeriktir; hemen yüklenir.
+2. **Rakamlar:** Koyu bantta değer ve açıklama (örnekte 5 rakam).
+3. **Biz kimiz:** Başlık, fotoğraf ve paragraflar; altında vurgu kutusu
+   (örnekte "2023'ten bu yana – Lazer kaynakta öncü").
+4. **Ne sunuyoruz:** Başlık, giriş paragrafı, geniş fotoğraf ve numaralı
+   kartlar. Bağlantısı olan kart tıklanınca ilgili sayfaya gider (örnekte
+   Ark kaynak makineleri → Kaynak Makineleri grubu, Lazer kaynak → Lazer
+   Kaynak Makineleri, Plazma kesim → Plazma Kesim Makineleri, Cobot
+   otomasyon → İletişim, Torç ve aksesuarlar → Aksesuarlar, Kişisel
+   koruyucu ekipman → Güvenlik).
+5. **Yolculuğumuz:** Koyu bantta yıllar (örnekte 2000–2026, 8 yıl); son
+   yıl kırmızı çizgiyle.
+6. **Çözüm ortaklığı:** Başlık, giriş ve maddeler (fotoğrafsız).
+7. **Tesislerimiz:** Fotoğraf, tesis kartları (etiket, başlık, metin,
+   adres) ve altında açıklamalı fotoğraflar.
+8. **Vizyonumuz / Misyonumuz:** Yan yana iki kutu (telefonda alt alta).
+9. **Değerlerimiz:** Numaralı maddeler.
+10. **Soru-cevap:** Örnekte "Zenweld hangi ülkenin markası?" ve cevabı;
+    Google'a soru-cevap olarak bildirilir (SEO.md › 11).
 
-Panelde kayıt yoksa varsayılan içerik gösterilir.
+- Fotoğraflar ölçülü kutularda durur (sayfa yüklenirken kaymaz); ilk
+  fotoğraf dışındakiler ekrana yaklaşınca yüklenir.
+- Sayfanın en altında ayrı bir iletişim bandı yoktur (sahibinin kararı;
+  K-160).
+- Veritabanında Hakkımızda kaydı yoksa (`0035` geçişinden sonra,
+  `db:yukle`'den önce) bölümler gösterilmez.
 
 ### Satış Temsilcilerimiz (`/satis-temsilcilerimiz`)
 

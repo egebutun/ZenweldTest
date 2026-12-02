@@ -246,6 +246,13 @@
       "when": 1796138855060,
       "tag": "0034_ucret-onayi",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796240810347,
+      "tag": "0035_hakkimizda-yeni-yapi",
+      "breakpoints": true
     }
   ]
 }

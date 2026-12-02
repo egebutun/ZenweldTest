@@ -93,7 +93,9 @@ bulunan kolon ya da tablo.
   sipariş `o`, servis talebi `srv`, garanti `w`, iade talebi `iad`, belge
   `doc`, stok işlemi `si`, kupon `cpn`, kupon kullanımı `cpr`, bayilik
   başvurusu `bas`, mesaj `msg`, yazışma `eml`, ofis `ofis`, banka hesabı
-  `ba`, POS `pos`, Hakkımızda bölümü `a`, rakam kutusu `s`, üye `u`, bayi
+  `ba`, POS `pos`, Hakkımızda listelerinin öğeleri (rakam `st`, kart `of`,
+  yıl `yl`, madde `co`, tesis `ts`, fotoğraf `tf`, değer `dg`, soru `sss`),
+  üye `u`, bayi
   `d`, online satıcı `r`; satış temsilcisi demoda `sr`, veritabanında
   `rep`. Veritabanında ayrıca ödeme `pay`, kargo kaydı `shp`, kargo firması
   `kargo`.
@@ -1488,11 +1490,29 @@ Koddaki: `about`.
 | Kolon | Tür | Kural | Açıklama |
 |---|---|---|---|
 | `id` | smallint | anahtar; yalnızca 1 | |
-| `hero_title`, `hero_subtitle` | text | zorunlu | |
-| `hero_image` | text | | |
-| `stats` | jsonb | zorunlu | Rakam kutuları `[{ id, value, label }]` (ör. "25+", "Yıllık Tecrübe") |
-| `sections` | jsonb | zorunlu | Bölümler `[{ id, title, body (biçimli), imageUrl }]`, sırayla |
+| `content` | jsonb | zorunlu | Sayfanın bütün bölümleri (aşağıda); `AboutContent`'in `updatedAt` dışındaki alanları |
 | `updated_at` | timestamptz | zorunlu | |
+
+`content`'in bölümleri sabit sıradadır (KARARLAR K-160; geçiş betiği
+`0035_hakkimizda-yeni-yapi`). Her bölümde `eyebrow` başlığın üstündeki küçük
+etiket, `title` başlıktır; görsel alanlarının yanında `imageAlt` (görselin
+açıklaması) durur. Bağlantı adresleri sitenin içindedir (`/` ile başlar).
+
+| Alan | İçerik | En fazla |
+|---|---|---|
+| `hero` | `eyebrow`, `title` (zorunlu; sayfanın H1'i), `text`, `primary` ve `secondary` düğme (`{ label, href }`), `image`, `imageAlt` | — |
+| `stats` | Rakamlar `[{ id, value, label }]` (ör. "25+", "yıllık sektör deneyimi"); değeri boş olan kaydedilmez | 8 |
+| `story` | Biz kimiz: `eyebrow`, `title`, `body` (boş satır yeni paragraf; `**kalın**`), `image`, `imageAlt`, vurgu kutusu `highlight { eyebrow, title, text }` | — |
+| `offer` | Ne sunuyoruz: `eyebrow`, `title`, `intro`, `image`, `imageAlt`, kartlar `cards [{ id, title, text, href? }]` | 12 kart |
+| `journey` | Yolculuğumuz: `eyebrow`, `title`, `items [{ id, year, text }]` | 20 |
+| `partnership` | Çözüm ortaklığı: `eyebrow`, `title`, `intro`, `items [{ id, title, text }]` | 8 |
+| `facilities` | Tesislerimiz: `eyebrow`, `title`, `image`, `imageAlt`, `sites [{ id, label, title, text, address }]`, `photos [{ id, url, caption }]` (görseli olmayan fotoğraf kaydedilmez) | 4 tesis, 6 fotoğraf |
+| `vision`, `mission` | `eyebrow`, `text` | — |
+| `values` | Değerlerimiz: `eyebrow`, `title`, `items [{ id, title, text }]` | 8 |
+| `faq` | Soru-cevap: `eyebrow`, `title` (isteğe bağlı), `items [{ id, question, answer }]` | 10 |
+
+Kayıt yoksa (0035 geçişinden sonra, `db:yukle` çalışmadan) site boş
+içerik okur ve Hakkımızda'nın bölümleri gösterilmez.
 
 ### `page_seo` — sabit sayfaların arama bilgileri
 
@@ -2093,7 +2113,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 108).
+- `packages/data/src/index.ts`'tedir (bugün 114).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
@@ -2129,7 +2149,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Yorum | 11 | 10'u onaylı, 1'i onay bekliyor; hepsi ekipmanlarda |
 | Video | 5 | Sahibinin YouTube Shorts videoları; hepsi Y300 QCW'ye bağlı, anasayfada; ürün sayfasında değil (K-125) |
 | Blog / haber / etkinlik | 6 / 4 / 9 | Eski sitenin İzmir tesisi ve Hırdavat Fuarı 2026 haberleri ile WIN EURASIA 2026 etkinliği dahil (K-121) |
-| SSS / temsilci / yasal metin | 8 / 11 / 11 | |
+| SSS / temsilci / yasal metin | 9 / 11 / 11 | SSS'nin sonuncusu "Zenweld hangi ülkenin markası?" (Hakkımızda'daki soru-cevapla aynı; SEO.md › 11) |
 | Belge | 0 | Panelden yüklenir |
 | Mağaza ayarları | — | 9 POS, 2 havale hesabı, 6 kargo firması; kargo ücretsiz sınırı 5.000 ₺, kargo 250 ₺, stok geçerlilik süresi 3 gün |
 

@@ -410,6 +410,11 @@ kişiye verilir; o kişi doğrudan sunucuya girer
       kim açacak ve yönetecek? [Sunucu] [Karar]
 - [ ] Bülten için hangi servis kullanılacak (ör. Mailchimp, Brevo)?
       [Karar] [Kod]
+- [ ] **İzmir fabrikasının alanı:** Hakkımızda "6.000 m²" diyor
+      (rakamlarda ve İzmir tesis kartında); açılış haberi "5.000 m² kapalı
+      alan" diyor. İkisi farklı ölçüyse (toplam alan / kapalı alan) böyle
+      kalır; değilse biri düzeltilir (Hakkımızda ve Haberler panelden).
+      [Bilgi] [Panel]
 - [ ] Sosyal medya hesaplarının adresleri doğru mu? Panelde Mağaza
       Ayarları › Şirket ve İletişim'de. [Panel]
 
@@ -437,7 +442,7 @@ olanlar ilgili bölüme bağlanmıştır.
 | KVKK başvuru formu (2b) | İleride düşünülecek; hesap silme için 2a (Hesabımı Sil) seçildi | [Hesap silme](#hesap-silme--açık-konular-kvkk-ve-yasal-saklama) 10 |
 | Erişilebilirlik | Sahibin sıralaması; zorunlu değil | [Erişilebilirlik](#erişilebilirlik--önerilen-zorunlu-değil) |
 | Görsel optimizasyonu | Sahibin sıralaması; zorunlu değil. Görseller sahibi söyleyince; dosya deposu, gerçek fotoğraflar ve canlıya hazırlıkta hatırlatılır (KARARLAR K-102) | [Görsel optimizasyonu](#görsel-optimizasyonu--önerilen-zorunlu-değil) |
-| Gerçek fotoğraflar: ürünler (15 ürün ve 4 ürünün bir soğutma hali), blog kapakları, etkinlik fotoğrafları, Hakkımızda, anasayfa tanıtımındaki atölye fotoğrafı, satış temsilcileri, Force sayfası | Sahibinin bulup göndermesi | [Gerçek fotoğraflar — tam liste](#gerçek-fotoğraflar--tam-liste) |
+| Gerçek fotoğraflar: ürünler (15 ürün ve 4 ürünün bir soğutma hali), blog kapakları, etkinlik fotoğrafları, anasayfa tanıtımındaki atölye fotoğrafı, satış temsilcileri, Force sayfası | Sahibinin bulup göndermesi | [Gerçek fotoğraflar — tam liste](#gerçek-fotoğraflar--tam-liste) |
 | Ekipmanların gerçek içeriği (açıklama, teknik özellikler, kutu içeriği, öne çıkanlar, kılavuz) | Sahibinin göndermesi (Force serisi 9 ürün geldi) | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 2 |
 | Geçici ürün kodlarının (`ZW-GECICI-…`) SAP kodlarıyla değiştirilmesi | SAP kodlarının açılması | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 6 |
 | Ekipmanların gerçek fiyatları ve seçenek fiyat farkları | Sahibinin göndermesi | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 3 |
@@ -1168,11 +1173,10 @@ değişikliklerin üzerine yazar. Yüklenen fotoğraflar Google'a da gider.
 | Anasayfa tanıtımı: atölye fotoğrafı | Zenweld'in değil (sahibi, 2026-11-25); değişecek | 1 | Anasayfa Tanıtım | [Anasayfa](#anasayfa--sahibinden-gelecekler-ve-sonraki-işler) |
 | Blog kapakları | Kapak yok (Unsplash kaldırıldı); markalı yer tutucu | 6 | Blog | [Görseller ve yüklenen dosyalar](#görseller-ve-yüklenen-dosyalar) 4 |
 | Etkinlik fotoğrafları | Galeri boş (Unsplash kaldırıldı): Big 5 Global 2025, International Hardware Riyadh 2025, WIN EURASIA 2025 ve 2024, İmatech 2025 ve 2024, İstanbul Hırdavat 2024, Konya Makine 2024 | 8 etkinlik | Etkinlikler | [Görseller ve yüklenen dosyalar](#görseller-ve-yüklenen-dosyalar) 4 |
-| Hakkımızda üst görseli | Yok (Unsplash kaldırıldı) | 1 | Hakkımızda | [Görseller ve yüklenen dosyalar](#görseller-ve-yüklenen-dosyalar) 4 |
 | Satış temsilcileri | Fotoğraf yok; adın baş harfleri görünüyor | 11 | Satış Temsilcileri | [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) |
 | Force sayfası | Profesyonel fotoğraf ve videolar bekleniyor | — | Bugün kodda | [Force sayfası](#force-sayfası--panelden-yönetim-fotoğraf-ve-videolar) |
 | Ürün videoları | Kendi çekimlerimiz; konular aranan ifadelere göre | — | Videolar | [SEO — A7](#seo--anahtar-kelime-çalışmasından-kalan-işler) |
-| Hakkımızda bölüm görselleri (isteğe bağlı) | 4 bölüm görselsiz (Hakkımızda, Vizyonumuz, Misyonumuz, Değerlerimiz) | 4 | Hakkımızda | — |
+| Hakkımızda: Çözüm ortaklığı bölümü (isteğe bağlı) | Fotoğrafsız (sahibinin seçimi, K-160); diğer 6 fotoğraf yerinde. Üst bölüm, Biz kimiz, ofis ve toplantı odası fotoğrafları taslak PDF'ten kesildi; asılları gelirse panelden değiştirilir | 1 | Hakkımızda | — |
 | Haber galerileri (isteğe bağlı) | Kapaklar eski siteden, gerçek; galeri yalnızca İzmir tesisi haberinde | 3 haber | Haberler | — |
 | Kategori ve grup görselleri (isteğe bağlı) | Tasarım çizimleri | 50 kategori, 12 grup | Kategoriler | — |
 
@@ -1438,10 +1442,10 @@ sahibine hatırlatılır. Kalanlar:
    ([SUNUCU.md › Görseller ve dosyalar](SUNUCU.md#12-görseller-ve-dosyalar)).
 4. **Gerçek fotoğraflar (sahibi gönderir):** Unsplash fotoğrafları örnek
    veriden kaldırıldı (6 blog kapağı, 8 etkinliğin galerisindeki 15
-   fotoğraf, Hakkımızda'nın üst görseli). Gerçekleri gelecek: blog
-   kapakları, etkinlik fotoğrafları (Big 5 Global 2025, International
-   Hardware Riyadh 2025, WIN EURASIA 2025 ve 2024, İmatech 2025 ve 2024,
-   İstanbul Hırdavat 2024, Konya Makine 2024) ve Hakkımızda görseli.
+   fotoğraf). Gerçekleri gelecek: blog kapakları ve etkinlik fotoğrafları
+   (Big 5 Global 2025, International Hardware Riyadh 2025, WIN EURASIA
+   2025 ve 2024, İmatech 2025 ve 2024, İstanbul Hırdavat 2024, Konya
+   Makine 2024). Hakkımızda'nın fotoğrafları geldi (K-160).
    - **Canlıdan önce:** Sahibi fotoğrafları gönderir; ürün fotoğraflarındaki
      gibi sitenin dosyalarına konur, web için küçültülür (WebP), adı ve alt
      metni verilip örnek veriye bağlanır. Canlıya yüklemede (`db:yukle`)
@@ -1580,9 +1584,7 @@ değişikliği bugün Google'da bir şey kaybettirmez.
    (`apps/zenweld-web/src/lib/catalog.ts` › `SECTION_DESCRIPTIONS`); ana
    sayfa ve Force metinleri de kodda (`packages/i18n/src/tr.ts`). Bunlar
    için kod işi gerekir.
-5. **A5 · Sabit sayfalar:** Hakkımızda (ürün gamı paragrafı, "Zenweld
-   hangi ülkenin markası?" soru-cevabı, "60+ Ürün" sayısı; bugün 40
-   makine), bayi ve servis ağı, satış temsilcileri (il adları), teklif,
+5. **A5 · Sabit sayfalar:** bayi ve servis ağı, satış temsilcileri (il adları), teklif,
    servis, garanti, SSS, kaynak rehberi, ürün seçici, MSDS, parti
    sertifikaları, iletişim ([SEO.md](SEO.md) › 11–12). Başlık ve açıklama
    panelden; Hakkımızda, SSS, belge sayfaları ve yasal metinlerin metni

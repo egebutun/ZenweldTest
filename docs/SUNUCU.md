@@ -313,6 +313,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0032_sema-yukleme.sql` | Patlak şema yükleme (K-151): `schematics.image_url` boş olabilir (Excel'le açılan, görseli yüklenmemiş şema); `schematic_parts.x`, `y` boş olabilir (yeri işaretlenmemiş numara; ikisi birden); numara 1–999 |
 | `0033_is-kaydi.sql` | İş kaydı (5.1; K-153): `service_requests`'e `work_technician`, `work_finding`, `work_labor_minutes` (0–6000), `work_coverage` (`warranty`, `paid`); maliyet listesindeki ücretler `service_request_charges` (işçilik, kurulum, yol) |
 | `0034_ucret-onayi.sql` | Ücret onayı (5.2; K-153): yeni durum `price-pending` (`service_requests`, `service_request_events`), yeni olaylar (`price-sent`, `price-approved`, `price-rejected`, `closed-unrepaired`), onaya gönderilen listeler `service_request_approvals` |
+| `0035_hakkimizda-yeni-yapi.sql` | Hakkımızda yeni yapıya geçer (K-160): bütün içerik tek `content` kolonunda (sabit bölümler); eski kolonlar kaldırılır. Eski kayıt yeni şekle çevrilemediği için silinir; ardından `npm run db:yukle` yeni içeriği ekler (o zamana kadar sitede Hakkımızda bölümleri gizli) |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -401,8 +402,9 @@ kurulmamışsa komut bunu söyler. Bağlantı `DATABASE_URL`'dir.
 | Demo hesaplar ve örnek üyeler, adresler, teknik servis hesapları ve teknisyenleri, örnek seri numaraları (gerçekleri SAP'tan okunur, K-132), teklifler, siparişler, iadeler, kupon kullanımları, servis talepleri, mesajlar, garantiler, kayıt numarası sayaçları | — | — |
 
 - **Görseller dosya deposuna** (`src/site-images.ts`): Ürün, haber,
-  etkinlik ve anasayfa tanıtım görselleri (bugün 49 dosya; sitenin
-  `public/images/products`, `news`, `events`, `hero`, `home` klasörleri)
+  etkinlik, anasayfa tanıtım ve Hakkımızda görselleri (bugün 55 adres, 52
+  farklı dosya; sitenin `public/images/products`, `news`, `events`, `hero`,
+  `home`, `about` klasörleri)
   veritabanına yazılmadan önce dosya deposuna kopyalanır, kayıtlara depo
   adresi (`/dosya/gorsel/2026/11/<16 hane>.<uzantı>`) yazılır. Böylece
   canlıda bütün içerik görselleri panelden yüklenenlerle aynı yerde durur

@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-159; yeni karar K-160'tan başlar). K-111, K-112, K-113 ve K-129
+  numara K-160; yeni karar K-161'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -34,7 +34,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159
-8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125
+8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125, K-160
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
@@ -1345,6 +1345,26 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Bugüne kadar eklenen 5 video **Y300 QCW Lazer Kaynak Makinesi**'ne
   aittir; anasayfada görünür, ürünün sayfasında görünmez. Yeni videoların
   ürünleri sahibinden gelecek.
+
+### K-160 · Hakkımızda: sahibinin metni, sabit bölümler
+- Sayfanın metni sahibinin gönderdiği Hakkımızda taslağıyla harfi
+  harfine aynıdır. Tasarım sitenin kendi tasarımıdır; taslağın üst menüsü
+  ve alttaki iletişim bandı kullanılmaz.
+- Bölümler ve sırası sabittir: üst bölüm, rakamlar, biz kimiz, ne
+  sunuyoruz, yolculuğumuz, çözüm ortaklığı, tesislerimiz, vizyon ve
+  misyon, değerlerimiz, soru-cevap. Her yazı, liste ve fotoğraf panelden
+  değişir (K-45); boş bölüm gösterilmez.
+- Sayfanın sonunda kapanış cümlesi ve iletişim düğmesi yoktur.
+- "Ne sunuyoruz" kartları ilgili sayfaya bağlanır. Kişisel koruyucu ekipman
+  kartı Güvenlik bölümünde ürün olmasa da `/guvenlik`'e gider; Cobot
+  otomasyon kartı (katalogda Cobot kategorisi yok) İletişim'e gider.
+- Fotoğraflar sahibinin seçtikleridir; Çözüm ortaklığı bölümü fotoğrafsızdır.
+- SEO önerisi uygulandı (SEO.md › 11): sayfa başlığı, Google açıklaması,
+  "Ne sunuyoruz"un giriş paragrafı ve "Zenweld hangi ülkenin markası?"
+  soru-cevabı (sayfanın sonunda ve SSS'de; Google'a soru-cevap olarak
+  gider).
+- **Neden:** Sahibinin kararı. Kurumsal metin bir yerde, eksiksiz dursun;
+  sabit bölümler tasarımın panelden bozulmasını önler.
 
 ---
 
