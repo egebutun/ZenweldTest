@@ -10,7 +10,8 @@ import nextTypescript from "eslint-config-next/typescript";
  */
 const config = [
   {
-    ignores: ["**/node_modules/**", "**/.next/**", "**/.next-db/**", "**/next-env.d.ts"],
+    // .claude/: Impeccable tasarim aracinin hazir dosyalari (bize ait kod degil).
+    ignores: ["**/node_modules/**", "**/.next/**", "**/.next-db/**", "**/next-env.d.ts", "**/.claude/**"],
   },
   ...nextVitals,
   ...nextTypescript,
