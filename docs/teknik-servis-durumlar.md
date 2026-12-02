@@ -113,6 +113,7 @@ commit'te değişir.
      Hesabım › Servis Taleplerim'den izleyebileceği söylenir.
    * Formdaki faturayla garanti kaydı da açılmaz.
    * Servis de aynı makine için "elden gelen makine" kaydı açamaz.
+   * Yönetici de aynı makinenin kapanmış bir talebini yeniden açamaz (C.6).
    * Seri numarasının yazılışı (büyük/küçük harf, boşluk) önemsizdir.
    * Talep tamamlanınca ya da iptal edilince aynı makine için yeni talep
      açılabilir (K-159).
@@ -274,6 +275,10 @@ commit'te değişir.
      üstlendi, inceleniyor, işlemde) getiremez; önce atar.
    * "Servise atandı"ya geri alınca 24 saatlik süre yeniden başlar; "Talep
      alındı" atamayı kaldırır.
+   * Tamamlanmış ya da iptal edilmiş talebi, makinenin başka açık talebi
+     varken yeniden açamaz (bir noktaya atayarak ya da açık bir duruma
+     alarak); mesajda diğer talebin numarası yazar. Tamamlandı ile İptal
+     arasında geçiş serbesttir (K-159).
    * Onay kuralını aşıp "Tamamlandı" yapabilir.
    * Her işlem talebin değişiklik kaydına ve işlem kaydına yazılır.
 

@@ -1,6 +1,9 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
 import {
   CENTER_POINT,
+  SERVICE_FLOW_ERRORS,
+  normalizeSerial,
+  reopensRequest,
   adminActor,
   adminServiceActionError,
   applyAdminServiceAction,
@@ -198,6 +201,18 @@ export async function adminServiceRequestAct(db: AuditDb, actor: Actor, input: R
   const points = await readServicePoints(db);
   const problem = adminServiceActionError(current, action, points);
   if (problem) return fail(400, problem);
+  // Kapanmis talep, makinenin baska acik talebi varken yeniden acilmaz (K-159).
+  // Yeni talep acilisiyla ayni kilit: ayni anda gelen istekler siraya girer.
+  if (reopensRequest(current, action) && current.serialNumber) {
+    const serial = normalizeSerial(current.serialNumber);
+    await db.execute(sql`select pg_advisory_xact_lock(hashtext(${`servis-seri:${serial}`}))`);
+    const [other] = await db
+      .select({ code: s.serviceRequests.code })
+      .from(s.serviceRequests)
+      .where(and(sql`upper(${s.serviceRequests.serialNumber}) = ${serial}`, ne(s.serviceRequests.id, id), notInArray(s.serviceRequests.status, ["done", "cancelled"])))
+      .limit(1);
+    if (other) return fail(409, SERVICE_FLOW_ERRORS.reopenOpenRequest.replace("{code}", other.code));
+  }
   const next = applyAdminServiceAction(current, action, adminActor(actor.name), at);
   await writeServiceRequest(db, current, next, at);
   await writeAudit(

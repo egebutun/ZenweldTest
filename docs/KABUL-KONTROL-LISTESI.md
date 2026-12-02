@@ -1496,6 +1496,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       aynı seri numarasıyla elden kayıt da açılmaz. Talep tamamlanınca ya da
       iptal edilince aynı makine için talep açılır (K-159;
       `tests/e2e/servis-talebi.spec.ts`, `tests/e2e-db/formlar.spec.ts`).
+- [ ] Panel › Servis Kayıtları'nda iptal edilmiş bir talep, aynı makinenin
+      başka açık talebi varken **Bu noktaya ata** ya da **Durumu değiştir**
+      (ör. Servise atandı) ile yeniden açılamaz; "Bu makinenin açık bir
+      servis talebi daha var (<talep no>); …" çıkar, talep İptal kalır.
+      Tamamlandı yapmak serbesttir (K-159).
 - [ ] Hesabım › Servis Taleplerim'de üyenin talepleri, seri numarası ve
       durum geçmişi görünür; Servise atandı talepte servisin adı görünmez,
       servis üstlenince **Servisiniz** (ad, adres, telefon) çıkar. Demo

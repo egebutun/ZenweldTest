@@ -1227,7 +1227,10 @@ yazılır. Kuralların yöneticinin gördüğü hali:
   servis noktasına atama, `{action: "status", status, note}` durum
   değişikliği ya da yalnızca `{adminNote}`; değişiklik kaydına "Yönetici ·
   <ad>"; olmayan nokta, aynı durum, servissiz talepte servisin işi olan
-  durum 400; atanan noktaya "yeni talebiniz var" e-postası — K-134, K-143),
+  durum 400; kapanmış talebi, makinenin başka açık talebi varken atama
+  ya da açık duruma alma 409 (K-159; yeni talep açılışıyla aynı seri
+  numarası kilidi); atanan noktaya "yeni talebiniz var" e-postası — K-134,
+  K-143),
   `garanti` (bitiş tarihi
   ya da uzatılmış garanti; +12 ay kayıttaki güncel tarihten), `garanti-sil`,
   `yorum-onay` (kaldırılan yorumun `featured`'ı da kalkar), `yorum-anasayfa`,

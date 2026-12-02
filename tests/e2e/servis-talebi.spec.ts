@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
 import { PROVINCE_NAMES, SERVICE_FLOW_ERRORS, isOpenRequest, isUnanswered } from "@zenweld/data";
-import { SESSION, expect, field, readDb, serviceAccount, test } from "./yardimci";
+import { SESSION, changeDb, expect, field, readDb, serviceAccount, test } from "./yardimci";
 
 /**
  * SERVIS TALEBI AKISI (demo modu; teknik servis modulu 3. asama; KARARLAR
@@ -303,6 +303,25 @@ test.describe("yönetici", () => {
     await expect(page.getByPlaceholder("İç not (yalnızca panelde görünür)")).toHaveValue(`Arandı ${stamp}`);
     // Musteriye giden "talebiniz alindi" e-postasi talebin yazismalarinda.
     await expect(page.locator("[data-kayit-yazismalari] tr[data-eposta]", { hasText: `Servis talebiniz alındı — ${code}` })).toBeVisible();
+
+    // Iptal edilen talep, makinenin baska acik talebi varken yeniden acilmaz (K-159).
+    const cancelled = (await readDb(page)).serviceRequests.find((r) => r.code === code)!;
+    let otherCode = "";
+    await changeDb(page, (d) => {
+      const other = d.serviceRequests.find((r) => r.id !== cancelled.id && isOpenRequest(r))!;
+      other.serialNumber = cancelled.serialNumber;
+      otherCode = other.code;
+    });
+    await page.locator(`tr[data-servis-kaydi="${code}"]`).click();
+    const closed = page.locator(`[data-servis-detay="${code}"]`);
+    const blocked = SERVICE_FLOW_ERRORS.reopenOpenRequest.replace("{code}", otherCode);
+    await closed.getByLabel("Durum", { exact: true }).selectOption("assigned");
+    await closed.getByRole("button", { name: "Durumu değiştir" }).click();
+    await expect(closed).toContainText(blocked);
+    await closed.getByLabel("Servis noktası").selectOption("merkez");
+    await closed.getByRole("button", { name: "Bu noktaya ata" }).click();
+    await expect(closed).toContainText(blocked);
+    expect((await readDb(page)).serviceRequests.find((r) => r.code === code)!.status).toBe("cancelled");
     expect(problems).toEqual([]);
   });
 

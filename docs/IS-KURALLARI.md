@@ -623,7 +623,9 @@ aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
   yeni talep açılamaz. Talebinizin durumunu Talep Durumu sayfasından ya da
   üyeyseniz Hesabım › Servis Taleplerim'den izleyebilirsiniz." Bu denetim
   garanti kaydından önce yapılır: faturayla garanti kaydı da açılmaz.
-  Talep tamamlanınca ya da iptal edilince yeni talep açılabilir.
+  Talep tamamlanınca ya da iptal edilince yeni talep açılabilir. Yönetici
+  de kapanmış talebi, makinenin başka açık talebi varken yeniden açamaz
+  (aşağıda Yönetici).
   - **Örnek:** ZW-2026-900002'nin "Ücret onayı bekleniyor" talebi varken
     "zw-2026-900002" yazılan yeni talep kaydedilmez; talep tamamlanınca
     kaydedilir.
@@ -685,7 +687,12 @@ seçilmişse Servise atandı, değilse Talep alındı; "Yetkili servis atandı"
   "Ücret onayı bekleniyor" seçilemez (yalnızca servisin onaya
   göndermesiyle olur);
   Talep alındı yapılınca atama kalkar; Servise atandı'ya geri alınan
-  talepte 24 saat yeniden başlar.
+  talepte 24 saat yeniden başlar. Tamamlanmış ya da iptal edilmiş talep,
+  makinenin başka açık talebi varken bir noktaya atanamaz ve açık bir
+  duruma alınamaz: "Bu makinenin açık bir servis talebi daha var
+  (<talep no>); bu talep yeniden açılamaz. Önce o talep tamamlanmalı ya da
+  iptal edilmeli." (K-159). Kapalı durumlar arasında geçiş (Tamamlandı ↔
+  İptal) serbesttir.
 - **24 saat:** Servise atanalı 24 saatten fazla olmuş, üstlenilmemiş ve
   reddedilmemiş talep "yanıtsız" sayılır: panelde ve servis panelinde
   uyarı çıkar. Talep kendiliğinden başka servise geçmez; yönetici atar

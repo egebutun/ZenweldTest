@@ -215,7 +215,8 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   kolon olarak gelir. K-152'deki e-posta kontrolü buna bağlıdır.
 - **K-159 · Aynı makine için tek açık talep:** makinenin tamamlanmamış ve
   iptal edilmemiş talebi varken yeni talep açılmaz (site formu ve servisin
-  elden kaydı); talep kapanınca açılır.
+  elden kaydı); yönetici de kapanmış talebi yeniden açamaz. Talep kapanınca
+  açılır.
 - **K-154 · Garanti dışı iş onaysız tamamlanmaz:** son liste onaylanmış
   ve onaydan sonra değişmemiş olmalı; listesi olan işte garanti kararı
   verilmiş olmalı. Yönetici panelden yine müdahale edebilir.
@@ -796,7 +797,8 @@ Bitti; sahibinin onayını bekliyor.
       değişir; K-143).
 - [x] Fatura Kontrol'de açık servis talebi olan makine önce (K-143).
 - [x] Aynı makine için açık talep varken yeni talep açılmaz (site formu ve
-      servisin elden kaydı; K-159; 7. aşamadan sonra eklendi).
+      servisin elden kaydı); yönetici de kapanmış talebi yeniden açamaz
+      (K-159; 7. aşamadan sonra eklendi).
 
 Bu aşamada sahibine sorulmadan seçilenler (sahibine bildirildi; istenirse
 değişir):
@@ -980,7 +982,8 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
 **Sahibinden**
 
 - [x] Aynı makine için açık talep varken yeni talep açılabiliyordu (kodda
-      engel yoktu). Sahibinin kararı: açılmasın (K-159; yapıldı).
+      engel yoktu). Sahibinin kararı: açılmasın; yönetici de kapanmış
+      talebi yeniden açamasın (K-159; yapıldı).
 - [ ] İş "Garantili" kaydedildikten sonra makinenin garantisi biterse ya da
       Fatura Kontrol faturayı reddederse karar kendiliğinden değişmez; iş
       garantili olarak tamamlanabilir ([10](#10-bilinen-sınırlar) › Garanti

@@ -164,6 +164,28 @@ describe("servisin işlemleri", () => {
 describe("yöneticinin işlemleri", () => {
   const ref = (at = T0) => ({ id: "s1", updatedAt: at.toISOString() });
 
+  it("kapanmış talep, makinenin başka açık talebi varken yeniden açılmaz (409); diğer talep kapanınca açılır (K-159)", async () => {
+    await withFlow(async (db, client) => {
+      await client.query("UPDATE service_requests SET status = 'cancelled' WHERE id = 's1'");
+      await client.query(
+        `INSERT INTO service_requests (id, code, status, service_center, serial_number, product_name, reasons, complaint,
+                                       company_name, address, city, district, email, phone, contact_name, contact_gsm, created_at, updated_at)
+         VALUES ('s2', 'SRV-2026-0002', 'accepted', true, 'zw-1', 'Makine', '{onarim}', 'Yine', 'F', 'A', 'Konya', 'Selçuklu', 'b@ornek.com', '0555', 'Y', '0532', $1, $1)`,
+        [T1],
+      );
+      const blocked = "Bu makinenin açık bir servis talebi daha var (SRV-2026-0002); bu talep yeniden açılamaz. Önce o talep tamamlanmalı ya da iptal edilmeli.";
+      expect(await adminServiceRequestAct(db, admin, { ...ref(), action: "status", status: "assigned" }, T2)).toEqual({ ok: false, status: 409, error: blocked });
+      expect(await adminServiceRequestAct(db, admin, { ...ref(), action: "assign", point: "merkez" }, T2)).toEqual({ ok: false, status: 409, error: blocked });
+      expect((await row(client)).status).toBe("cancelled");
+      // Kapali durumlar arasinda gecis serbest.
+      const done = await adminServiceRequestAct(db, admin, { ...ref(), action: "status", status: "done" }, T2);
+      expect(done.ok).toBe(true);
+      await client.query("UPDATE service_requests SET status = 'done' WHERE id = 's2'");
+      const reopened = await adminServiceRequestAct(db, admin, { ...ref(T2), action: "status", status: "assigned" }, T2);
+      expect(reopened.ok && reopened.request.status).toBe("assigned");
+    });
+  });
+
   it("herhangi bir noktaya atar (e-posta döner); ekran eskiyse kaydedilmez; durum notla değişir; iç not ayrı kaydedilir", async () => {
     await withFlow(async (db, client) => {
       expect(await adminServiceRequestAct(db, admin, { ...ref(), action: "assign", point: "yok" }, T1)).toMatchObject({ status: 400 });

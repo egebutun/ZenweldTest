@@ -41,6 +41,8 @@ export const SERVICE_FLOW_ERRORS = {
   priceLocked: "Liste müşterinin onayını bekliyor; bu sırada değiştirilemez.",
   /** Ayni makinede acik talep varken yeni kayit acilmaz (K-159). */
   openRequest: "Bu makine için açık bir servis talebi var; aynı makine için yeni kayıt açılamaz. Talep size atanmışsa Talepler listenizdedir; değilse Zenweld'e bildirin.",
+  /** Yonetici kapanmis talebi, makinenin baska acik talebi varken yeniden acamaz (K-159). */
+  reopenOpenRequest: "Bu makinenin açık bir servis talebi daha var ({code}); bu talep yeniden açılamaz. Önce o talep tamamlanmalı ya da iptal edilmeli.",
 };
 
 export const SERVICE_NOTE_MAX = 500;
@@ -306,6 +308,30 @@ export function matchesStatusQuery(r: Pick<ServiceRequest, "code" | "phone" | "c
 export function openRequestFor<T extends Pick<ServiceRequest, "status" | "serialNumber">>(serialNumber: string | undefined, requests: readonly T[]): T | undefined {
   const key = serialNumber ? normalizeSerial(serialNumber) : "";
   return key ? requests.find((r) => isOpenRequest(r) && Boolean(r.serialNumber) && normalizeSerial(r.serialNumber!) === key) : undefined;
+}
+
+/**
+ * Yonetici islemi kapanmis (tamamlanmis ya da iptal edilmis) talebi yeniden
+ * aciyor mu: bir noktaya atama ya da acik bir duruma alma.
+ */
+export const reopensRequest = (r: Pick<ServiceRequest, "status">, action: AdminServiceAction): boolean =>
+  !isOpenRequest(r) && (action.type === "assign" || (action.status !== "done" && action.status !== "cancelled"));
+
+/**
+ * Kapanmis talep yeniden acilirken makinenin baska acik talebi varsa sorun
+ * (K-159); yoksa null. requests: butun talepler (talebin kendisi dahil olabilir).
+ */
+export function reopenConflictError(
+  r: Pick<ServiceRequest, "id" | "status" | "serialNumber">,
+  action: AdminServiceAction,
+  requests: readonly Pick<ServiceRequest, "id" | "code" | "status" | "serialNumber">[],
+): string | null {
+  if (!reopensRequest(r, action)) return null;
+  const other = openRequestFor(
+    r.serialNumber,
+    requests.filter((x) => x.id !== r.id),
+  );
+  return other ? SERVICE_FLOW_ERRORS.reopenOpenRequest.replace("{code}", other.code) : null;
 }
 
 /** Talebin acik seri numaralari: Fatura Kontrol'de bu makineler once (K-143). */

@@ -1224,6 +1224,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   da açılmaz.
 - Talep tamamlanınca ya da iptal edilince aynı makine için yeni talep
   açılabilir.
+- Yönetici de kapanmış (tamamlanmış ya da iptal edilmiş) bir talebi,
+  makinenin başka açık talebi varken yeniden açamaz: ne bir noktaya
+  atayarak ne de açık bir duruma alarak. Önce diğer talep kapanmalı.
 - **Neden:** Sahibinin kararı: aynı makine için iki iş, iki servis ve iki
   maliyet listesi oluşmasın.
 

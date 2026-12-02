@@ -48,6 +48,7 @@ ilgili belge **aynı commit'te** güncellenir:
 | SEO: anahtar kelimeler, sayfa metni önerileri, SEO yol haritası, eski site yönlendirmeleri, yapılan SEO ve hız işlerinin kaydı | `docs/SEO.md` (yönetici özeti PDF'i: `docs/seo/analiz-…/05-Yonetici-ozeti/`) |
 | Sonraya kalan iş | `docs/YAPILACAKLAR.md` |
 | Teknik servis modülü: kapsam, aşamalar, yapılacaklar listesi, açık konular, servis panelinin ekranları | `docs/TEKNIK-SERVIS.md` |
+| Teknik servis davranışı: hangi durumda ne olur (garanti kaydı, servis talebi, servis paneli, yönetici) | `docs/teknik-servis-durumlar.md` |
 | Kurulum, komutlar, demo hesaplar | `README.md` |
 
 - **SEO ve hız işleri, iki dosya (sahibinin kuralı; atlanmaz):**

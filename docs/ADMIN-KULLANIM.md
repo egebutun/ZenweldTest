@@ -2046,6 +2046,12 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     atamayı kaldırır. "Ücret onayı bekleniyor" listede yoktur (yalnızca
     servisin onaya göndermesiyle olur); yönetici garanti dışı işi onaysız
     da Tamamlandı yapabilir (müdahale; K-154).
+  - **Kapanmış talebi yeniden açma:** tamamlanmış ya da iptal edilmiş
+    talep, makinenin (aynı seri numarası) başka açık talebi varken **Bu
+    noktaya ata** ile ya da açık bir duruma alınarak yeniden açılamaz:
+    "Bu makinenin açık bir servis talebi daha var (<talep no>); bu talep
+    yeniden açılamaz. Önce o talep tamamlanmalı ya da iptal edilmeli."
+    (K-159). Tamamlandı ile İptal arasında geçiş serbesttir.
   - **İç not** ("İç not (yalnızca panelde görünür)") ve **İç notu
     kaydet**. Servisler ve müşteri iç notu görmez.
   - İşlemden sonra sonucu yazar ("İç not kaydedildi.", "Durum: <durum>.").

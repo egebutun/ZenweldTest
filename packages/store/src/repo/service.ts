@@ -19,6 +19,7 @@ import {
   matchesStatusQuery,
   memberServiceRequest,
   openRequestFor,
+  reopenConflictError,
   partLine,
   partLineError,
   removeChargeError,
@@ -241,7 +242,7 @@ export function decideServiceApprovalAsCustomer(
 export function runAdminServiceAction(id: string, action: AdminServiceAction, actor: string, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
   const current = db.serviceRequests.find((r) => r.id === id);
   if (!current) return "Talep bulunamadı.";
-  const problem = adminServiceActionError(current, action, servicePointsOf(db));
+  const problem = adminServiceActionError(current, action, servicePointsOf(db)) ?? reopenConflictError(current, action, db.serviceRequests);
   if (problem) return problem;
   const next = applyAdminServiceAction(current, action, actor, new Date());
   return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";

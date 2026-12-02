@@ -12,6 +12,7 @@ import {
   memberServiceRequest,
   openRequestFor,
   openRequestSerials,
+  reopenConflictError,
   PROVINCE_NAMES,
   PROVINCES,
   placeKey,
@@ -32,7 +33,7 @@ import {
   type ServiceRequest,
   type WarrantyRecord,
 } from "@zenweld/data";
-import { createServiceRequest, mutate } from "@zenweld/store";
+import { createServiceRequest, mutate, runAdminServiceAction } from "@zenweld/store";
 import { TURKIYE_ILLERI } from "@/lib/turkiye-haritasi";
 
 /**
@@ -363,6 +364,51 @@ describe("aynı makinede tek açık talep (K-159)", () => {
     });
     const second = createServiceRequest(fields);
     expect(second && second !== "open" ? second.serialNumber : second).toBe("ZW-TEK-ACIK-1");
+  });
+});
+
+describe("yönetici kapanmış talebi yeniden açamaz (K-159)", () => {
+  const closed = { id: "a", code: "SRV-2026-0001", status: "cancelled", serialNumber: "ZW-9" } as const;
+  const open = { id: "b", code: "SRV-2026-0002", status: "accepted", serialNumber: "zw-9" } as const;
+
+  it("makinenin başka açık talebi varken atama ya da açık bir durum engellenir; kapatma ve açık talepte işlem serbest", () => {
+    const blocked = "Bu makinenin açık bir servis talebi daha var (SRV-2026-0002); bu talep yeniden açılamaz. Önce o talep tamamlanmalı ya da iptal edilmeli.";
+    expect(reopenConflictError(closed, { type: "status", status: "assigned" }, [closed, open])).toBe(blocked);
+    expect(reopenConflictError(closed, { type: "status", status: "received" }, [closed, open])).toBe(blocked);
+    expect(reopenConflictError(closed, { type: "assign", point: CENTER_POINT }, [closed, open])).toBe(blocked);
+    // Kapali kalan durumlar ve diger talep kapaliyken serbest.
+    expect(reopenConflictError(closed, { type: "status", status: "done" }, [closed, open])).toBeNull();
+    expect(reopenConflictError(closed, { type: "status", status: "assigned" }, [closed, { ...open, status: "done" }])).toBeNull();
+    // Acik talepte atama yeniden acma degildir.
+    expect(reopenConflictError({ ...open, id: "c" }, { type: "assign", point: CENTER_POINT }, [closed, open])).toBeNull();
+  });
+
+  it("demo: yönetici işlemi aynı kuralla reddedilir, talep kapalı kalır", () => {
+    const fields = {
+      categorySlug: "mig-mag",
+      productId: "p1",
+      productName: "Ürün",
+      reasons: ["onarim"],
+      complaint: "Ark kesiliyor",
+      companyName: "Firma",
+      address: "Adres",
+      city: "Konya",
+      district: "Selçuklu",
+      email: "a@ornek.com",
+      phone: "05551112233",
+      contactName: "Ad",
+      contactGsm: "05551112233",
+      serialNumber: "ZW-YENIDEN-1",
+    } as Parameters<typeof createServiceRequest>[0];
+    const first = createServiceRequest(fields);
+    if (!first || first === "open") throw new Error("ilk talep açılamadı");
+    mutate((db) => {
+      db.serviceRequests.find((r) => r.id === first.id)!.status = "cancelled";
+    });
+    const second = createServiceRequest(fields);
+    if (!second || second === "open") throw new Error("ikinci talep açılamadı");
+    const result = runAdminServiceAction(first.id, { type: "status", status: "assigned" }, "Yönetici · Ad");
+    expect(result).toBe(`Bu makinenin açık bir servis talebi daha var (${second.code}); bu talep yeniden açılamaz. Önce o talep tamamlanmalı ya da iptal edilmeli.`);
   });
 });
 
