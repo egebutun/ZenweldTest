@@ -206,6 +206,7 @@ export function DealerFinder({
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
+                  {selected.forceDealer && <Badge tone="red">{t.dealers.badgeForce}</Badge>}
                   {selected.badges.map((b) => (
                     <Badge key={b} tone={b === "yetkili-servis" ? "dark" : "grey"}>
                       {b === "yetkili-servis" ? <Wrench size={11} /> : <Building2 size={11} />}
@@ -262,6 +263,7 @@ export function DealerFinder({
                 </p>
 
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {dealer.forceDealer && <Badge tone="red">{t.dealers.badgeForce}</Badge>}
                   {dealer.badges.map((b) => (
                     <Badge key={b} tone={b === "yetkili-servis" ? "dark" : "grey"}>
                       {b === "yetkili-servis" ? <Wrench size={11} /> : <Building2 size={11} />}

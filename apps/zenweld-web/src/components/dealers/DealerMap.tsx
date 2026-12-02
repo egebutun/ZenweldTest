@@ -5,13 +5,34 @@ import type { Dealer } from "@zenweld/data";
 import { escapeHtml } from "@zenweld/utils";
 import "leaflet/dist/leaflet.css";
 import { TURKEY_CENTER } from "@/lib/geo";
+import { useT } from "@/lib/i18n-client";
+
+/** Igne bicimi (24x32 izgara) ve Force isaretindeki italik F. */
+const PIN = "M12 0C5.4 0 0 5.4 0 12c0 8.4 12 20 12 20s12-11.6 12-20c0-6.6-5.4-12-12-12z";
+const F_LETTER = "M10.24 7.3 15.7 7.3 15.27 9.23 11.91 9.23 11.58 10.74 14.01 10.74 13.63 12.51 11.19 12.51 10.49 15.7 8.39 15.7Z";
+
+/**
+ * Bayi isaretinin SVG'si (KARARLAR K-163): bayi kucuk kirmizi igne, Force
+ * bayisi beyaz halkada F'li biraz buyuk igne; secili olan siyah ve buyuk.
+ * Genislik (px) verilirse o boyda (haritanin aciklama kutusu).
+ */
+export function dealerPinSvg(force: boolean, active = false, width?: number): string {
+  const color = active ? "#141619" : "#b82429";
+  const w = width ?? (force ? (active ? 28 : 24) : active ? 24 : 20);
+  const h = Math.round((w * 32) / 24);
+  const body = force
+    ? `<path d="${PIN}" fill="${color}" stroke="#fff" stroke-width="1.2"/><circle cx="12" cy="11.5" r="7.4" fill="#fff"/><path d="${F_LETTER}" fill="${color}"/>`
+    : `<path d="${PIN}" fill="${color}"/><circle cx="12" cy="12" r="4.5" fill="#fff"/>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 24 32" aria-hidden="true">${body}</svg>`;
+}
 
 /**
  * Leaflet + OpenStreetMap haritasi.
  *
  * API anahtari gerektirmez. Leaflet yalnizca tarayicida yuklenir (dinamik
  * import), varsayilan isaretci gorselleri yerine SVG divIcon kullanilir —
- * boylece bundler'da kirik ikon sorunu olusmaz.
+ * boylece bundler'da kirik ikon sorunu olusmaz. Force bayileri kendi
+ * isaretiyle; listede Force bayisi varsa sol altta kucuk aciklama kutusu.
  */
 export function DealerMap({
   dealers,
@@ -26,6 +47,7 @@ export function DealerMap({
   userPosition?: { lat: number; lng: number } | null;
   className?: string;
 }) {
+  const t = useT();
   const containerRef = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mapRef = useRef<any>(null);
@@ -85,15 +107,11 @@ export function DealerMap({
 
     layer.clearLayers();
 
-    const pin = (color: string, active: boolean) =>
+    const pin = (force: boolean, active: boolean) =>
       L.divIcon({
         className: "",
-        html: `<div style="transform:translate(-50%,-100%);">
-          <svg width="${active ? 34 : 28}" height="${active ? 46 : 38}" viewBox="0 0 24 32">
-            <path d="M12 0C5.4 0 0 5.4 0 12c0 8.4 12 20 12 20s12-11.6 12-20c0-6.6-5.4-12-12-12z" fill="${color}"/>
-            <circle cx="12" cy="12" r="4.5" fill="#fff"/>
-          </svg>
-        </div>`,
+        // Kutu ignenin genisliginde (inline-block): ignenin ucu tam bayinin konumunda.
+        html: `<div data-bayi-isaret="${force ? "force" : "bayi"}" style="display:inline-block;transform:translate(-50%,-100%);line-height:0">${dealerPinSvg(force, active)}</div>`,
         iconSize: [0, 0],
       });
 
@@ -102,7 +120,7 @@ export function DealerMap({
     dealers.forEach((d) => {
       const active = d.id === selectedId;
       const marker = L.marker([d.lat, d.lng], {
-        icon: pin(active ? "#141619" : "#b82429", active),
+        icon: pin(d.forceDealer, active),
         // Ekran okuyucu ve klavye icin isaretin adi (Lighthouse: komutun adi yok).
         title: d.name,
         zIndexOffset: active ? 1000 : 0,
@@ -110,7 +128,7 @@ export function DealerMap({
       // Panelde girilen metin HTML olarak yorumlanmasin (kod calistirma).
       marker.bindTooltip(`<strong>${escapeHtml(d.name)}</strong><br/>${escapeHtml(`${d.district} / ${d.city}`)}`, {
         direction: "top",
-        offset: [0, -34],
+        offset: [0, d.forceDealer ? -32 : -27],
       });
       marker.on("click", () => onSelect?.(d.id));
       marker.addTo(layer);
@@ -155,5 +173,25 @@ export function DealerMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId]);
 
-  return <div ref={containerRef} className={className} />;
+  const hasForce = dealers.some((d) => d.forceDealer);
+  return (
+    <div className={`relative ${className}`}>
+      <div ref={containerRef} className="h-full w-full" />
+      {hasForce && (
+        <div
+          data-harita-aciklama
+          className="pointer-events-none absolute bottom-2.5 left-2.5 z-[1000] flex items-center gap-3 rounded-[4px] bg-white/95 px-2.5 py-1.5 text-xs font-medium text-zw-ink shadow-sm"
+        >
+          <span className="flex items-center gap-1.5">
+            <span className="leading-none" dangerouslySetInnerHTML={{ __html: dealerPinSvg(true, false, 14) }} />
+            {t.dealers.legendForce}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="leading-none" dangerouslySetInnerHTML={{ __html: dealerPinSvg(false, false, 12) }} />
+            {t.dealers.legendDealer}
+          </span>
+        </div>
+      )}
+    </div>
+  );
 }

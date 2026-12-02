@@ -352,6 +352,10 @@ export const tr = {
     whatsapp: "WhatsApp",
     badgeSeller: "Yetkili Bayi",
     badgeService: "Yetkili Servis",
+    /** Force Bayi isaretli bayinin listedeki rozeti ve haritanin aciklama kutusu (K-163). */
+    badgeForce: "Force Bayi",
+    legendForce: "Force Bayi",
+    legendDealer: "Bayi",
     hasOnlineStore: "Online mağazası var",
     mapHint: "Haritada bayiyi seçmek için işaretçiye tıklayın.",
   },

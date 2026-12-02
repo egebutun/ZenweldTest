@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-162; yeni karar K-163'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-163; yeni karar K-164'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -34,7 +34,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159
-8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-125, K-160
+8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-125, K-160
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
@@ -1330,10 +1330,30 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 
 ### K-115 · Force bayileri
 - Panelde Bayiler'de bir bayi **Force Bayi** olarak işaretlenebilir.
-- İşaret yalnızca Force sayfasındaki Türkiye haritası içindir:
-  haritada Force Bayi işaretli ve aktif bayiler görünür. İşaret sitenin
-  başka hiçbir yerinde etiket ya da rozet olarak gösterilmez.
-- Örnek veride bütün bayiler Force Bayi işaretlidir.
+- Force sayfasındaki Türkiye haritasında Force Bayi işaretli ve aktif
+  bayiler görünür.
+- **Düzeltme:** Burada "işaret sitenin başka hiçbir yerinde etiket ya da
+  rozet olarak gösterilmez" yazıyordu; bu sahibinin kararı değildi,
+  yanlışlıkla eklenmişti ve kaldırıldı. Bayi haritalarındaki işaret ve
+  rozet: K-163.
+- Örnek veride bütün bayiler Force Bayi işaretliydi. **Değişti → K-163**
+  (29 bayinin 19'u).
+
+### K-163 · Force bayileri bayi haritalarında ayrı işaretle; bayi işareti küçüldü
+- Bayi haritalarında (anasayfa, Yetkili Bayi ve Servis Ağı, ürün
+  sayfasının Stoktaki Bayileri Gör'ü, Force sayfasının Bayi Bul'u) Force
+  bayisi beyaz halkada "F" harfli iğneyle gösterilir (sahibinin seçtiği A
+  seçeneği); diğer bayiler küçük kırmızı iğneyle. Seçilen bayi siyah ve
+  biraz büyük.
+- İşaretler küçüldü (sahibinin isteği): bayi 20×27, Force bayisi 24×32
+  piksel. İğnenin ucu bayinin konumundadır.
+- Listede Force bayisinin kartında kırmızı **Force Bayi** rozeti; haritada
+  Force bayisi varsa sol altta açıklama kutusu ("Force Bayi" · "Bayi").
+- Örnek veride 29 bayinin 19'u Force bayisi (18 il), 10'u normal bayi:
+  haritalarda iki işaret de görünsün diye.
+- **Neden:** Sahibi Force bayilerinin anasayfada ve bayi haritalarında
+  farklı ve belirgin görünmesini istedi ("yıldız gibi ama basit yıldız
+  olmasın"); üç tasarımdan A'yı seçti.
 
 ### K-125 · Videolar: tek kütüphane, ürün sayfası ve anasayfa
 - Videolar tek bir kütüphanede durur (panel › Videolar). Her video bir kez

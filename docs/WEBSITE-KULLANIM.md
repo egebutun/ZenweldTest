@@ -535,9 +535,9 @@ bağlantısı ürün kaydından gelir.
      bayiye dokununca bayinin adı, adresi, çalışma saatleri ve **Ara** /
      **WhatsApp** (varsa) / **Yol Tarifi** görünür; yeniden dokununca
      kapanır.
-   - Force bayisi yoksa harita bölümü hiç görünmez. Force Bayi işareti
-     sitenin başka yerinde (Yetkili Bayi ve Servis Ağı, ürün sayfası)
-     gösterilmez.
+   - Force bayisi yoksa harita bölümü hiç görünmez. Force bayileri bayi
+     haritalarında da kendi işaretiyle ve listede rozetle görünür
+     ([7. Bayi ve servis bulucu](#7-bayi-ve-servis-bulucu); K-163).
 7. **Teknik Özellikler** (sayfanın en altı): yalnızca tanıtılan dört makine;
    değerler Force kataloğundan.
    - **Makineleri seçin:** Dört makine işaretlenir; sayfa açılınca dördü de
@@ -808,10 +808,10 @@ Yalnızca ürün sayfalarında, sağ altta bir düğme olarak durur.
 
 ## 7. Bayi ve servis bulucu
 
-Üç yerde kullanılır: **Yetkili Bayi ve Servis Ağı** sayfası
-(`/yetkili-bayi-ve-servis-agi`), anasayfa ve ürün sayfasındaki
-**Stoktaki Bayileri Gör** penceresi. Yalnızca panelde aktif olan bayiler
-listelenir.
+Dört yerde kullanılır: **Yetkili Bayi ve Servis Ağı** sayfası
+(`/yetkili-bayi-ve-servis-agi`), anasayfa, ürün sayfasındaki
+**Stoktaki Bayileri Gör** penceresi ve Force sayfasındaki **Bayi Bul**
+penceresi. Yalnızca panelde aktif olan bayiler listelenir.
 
 **Filtreler:**
 
@@ -832,7 +832,8 @@ listelenir.
 - **Üstte:** "<N> nokta bulundu" yazar.
 - **Kart:**
   - Ad, uzaklık, adres ve çalışma saatleri.
-  - Rozetler: **Yetkili Bayi** / **Yetkili Servis**; online mağazası varsa
+  - Rozetler: Force bayisinde kırmızı **Force Bayi** (en başta; KARARLAR
+    K-163), **Yetkili Bayi** / **Yetkili Servis**; online mağazası varsa
     "Online mağazası var".
 - **Düğmeler:**
   - **Ara:** Telefon araması.
@@ -844,9 +845,13 @@ listelenir.
 **Harita:**
 
 - **Altyapı:** OpenStreetMap; API anahtarı gerektirmez.
-- **İşaretçiler:** Her bayi için bir işaretçi vardır. Üzerine gelince bayi adı
-  ve ilçe/şehir yazar; bu metin düz yazı olarak gösterilir, içine yazılan kod
-  çalışmaz.
+- **İşaretçiler:** Her bayi için bir işaretçi vardır: küçük kırmızı iğne;
+  Force bayisinde beyaz halkada "F" harfli, biraz daha büyük iğne. Seçilen
+  bayinin işaretçisi siyah ve biraz büyüktür. İğnenin ucu bayinin
+  konumundadır. Üzerine gelince bayi adı ve ilçe/şehir yazar; bu metin düz
+  yazı olarak gösterilir, içine yazılan kod çalışmaz.
+- **Açıklama kutusu:** Listede Force bayisi varsa haritanın sol altında iki
+  işaretin anlamı: "Force Bayi" ve "Bayi".
 - **Konum:** Ziyaretçinin konumu "Konumunuz" noktasıyla gösterilir.
 - **Kapsama:** Harita bütün noktaları sığdıracak şekilde açılır.
 

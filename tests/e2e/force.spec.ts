@@ -243,10 +243,10 @@ test("/force kapanış: Destek ve Garanti düğmesi, Yetkili Bayi Bul yok; harit
   const map = page.locator("#force-bayileri");
   await map.scrollIntoViewIfNeeded();
   await expect(map.getByRole("img", { name: "Force bayilerinin Türkiye haritası" })).toBeVisible();
-  // Ornek veride butun aktif bayiler Force Bayi isaretli: listede 29 bayi, haritada il basina bir nokta
-  await expect(map.locator("[data-force-dealer]")).toHaveCount(29);
-  await expect(map.locator("[data-force-city]")).toHaveCount(25);
-  await expect(map).toContainText("29 bayi · 25 il");
+  // Ornek veride 29 bayinin 19'u Force Bayi (K-163): listede 19 bayi, haritada il basina bir nokta
+  await expect(map.locator("[data-force-dealer]")).toHaveCount(19);
+  await expect(map.locator("[data-force-city]")).toHaveCount(18);
+  await expect(map).toContainText("19 bayi · 18 il");
 
   // Il noktasina dokununca il secilir, listede o ilin bayileri kalir
   await map.getByRole("button", { name: "Ankara: 2 Force bayisi" }).click();
@@ -263,18 +263,19 @@ test("/force kapanış: Destek ve Garanti düğmesi, Yetkili Bayi Bul yok; harit
   await expect(map).toContainText("Büsan Örnek Cad. No:55, Selçuklu / Konya");
 
   // Il secimi listeyi daraltir; Tum iller hepsini gosterir
+  // Izmir'de Ege Kaynak Sanayi Force bayisi, Bornova Hirdavat degil
   await map.locator("select").selectOption("İzmir");
-  await expect(map.locator("ul > li")).toHaveCount(2);
+  await expect(map.locator("ul > li")).toHaveCount(1);
   await expect(map.locator("ul")).toContainText("Ege Kaynak Sanayi");
   await map.locator("select").selectOption("");
-  await expect(map.locator("ul > li")).toHaveCount(29);
+  await expect(map.locator("ul > li")).toHaveCount(19);
   expect(problems).toEqual([]);
 });
 
 test.describe("panel", () => {
   test.use({ storageState: SESSION.admin });
 
-  test("Bayiler: Force Bayi işareti kaldırılan bayi Force haritasından çıkar; etiket sitenin başka yerinde görünmez", async ({ page, problems }) => {
+  test("Bayiler: Force Bayi işareti kaldırılan bayi Force haritasından çıkar; bayi haritasında normal işaretle, rozetsiz görünür", async ({ page, problems }) => {
     await page.goto("/yonetim/bayiler");
     const row = page.locator("tr", { hasText: "Ostim Kaynak Ekipmanları" });
     await expect(row.getByText("Force", { exact: true })).toBeVisible();
@@ -290,16 +291,46 @@ test.describe("panel", () => {
     await page.goto("/force");
     const map = page.locator("#force-bayileri");
     await map.scrollIntoViewIfNeeded();
-    await expect(map.locator("[data-force-dealer]")).toHaveCount(28);
+    await expect(map.locator("[data-force-dealer]")).toHaveCount(18);
     await expect(map.getByRole("button", { name: /Ostim Kaynak Ekipmanları/ })).toHaveCount(0);
     await expect(map.getByRole("button", { name: "Ankara: 1 Force bayisi" })).toBeVisible();
 
-    // Bayi ve servis aginda bayi yerinde; Force Bayi diye bir etiket yok
+    // Bayi ve servis aginda bayi yerinde; artik Force rozeti yok, haritada normal isaret (K-163)
     await page.goto("/yetkili-bayi-ve-servis-agi");
-    await expect(page.getByText("Ostim Kaynak Ekipmanları").first()).toBeVisible();
-    await expect(page.locator("main")).not.toContainText("Force Bayi");
+    const card = page.locator("main button").filter({ has: page.locator("h3", { hasText: "Ostim Kaynak Ekipmanları" }) });
+    await expect(card).toBeVisible();
+    await expect(card.getByText("Force Bayi", { exact: true })).toHaveCount(0);
+    await expect(page.locator('[data-bayi-isaret="force"]')).toHaveCount(18);
+    await expect(page.locator('[data-bayi-isaret="bayi"]')).toHaveCount(11);
     expect(problems).toEqual([]);
   });
+});
+
+test("bayi haritaları: Force bayileri F işaretiyle, diğerleri küçük iğneyle; açıklama kutusu; listede Force Bayi rozeti", async ({ page, problems }) => {
+  // Ornek veride 29 bayinin 19'u Force Bayi (KARARLAR K-163).
+  await page.goto("/yetkili-bayi-ve-servis-agi");
+  const main = page.locator("main");
+  await expect(main.locator('[data-bayi-isaret="force"]')).toHaveCount(19);
+  await expect(main.locator('[data-bayi-isaret="bayi"]')).toHaveCount(10);
+  const legend = main.locator("[data-harita-aciklama]");
+  await expect(legend).toContainText("Force Bayi");
+  await expect(legend).toContainText("Bayi");
+  // Isaretler kucuk: bayi 20, Force bayisi 24 piksel genisliginde (secili degilken).
+  const widths = async (kind: string) =>
+    main.locator(`[data-bayi-isaret="${kind}"] svg`).evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("width")))]);
+  expect(await widths("bayi")).toEqual(["20"]);
+  expect(await widths("force")).toEqual(["24"]);
+  // Listede Force bayisinin kartinda rozet var, normal bayide yok.
+  const card = (name: string) => main.locator("button").filter({ has: page.locator("h3", { hasText: name }) });
+  await expect(card("Ostim Kaynak Ekipmanları").getByText("Force Bayi", { exact: true })).toBeVisible();
+  await expect(card("Anadolu Kaynak Market").getByText("Force Bayi", { exact: true })).toHaveCount(0);
+
+  // Anasayfa haritasi da ayni isaretlerle.
+  await page.goto("/");
+  await expect(page.locator('[data-bayi-isaret="force"]')).toHaveCount(19);
+  await expect(page.locator('[data-bayi-isaret="bayi"]')).toHaveCount(10);
+  await expect(page.locator("[data-harita-aciklama]")).toBeVisible();
+  expect(problems).toEqual([]);
 });
 
 test("anasayfa: Force Serisi şeridinin Tümünü Gör'ü ve tanıtım alanındaki tek düğme /force'a gider", async ({ page, problems }) => {

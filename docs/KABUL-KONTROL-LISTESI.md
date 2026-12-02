@@ -257,12 +257,12 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       `tests/e2e-db/force.spec.ts`).
 - [ ] `/force` kapanış teknik özelliklerin üstünde: "Force'u yakından görün." altında Destek ve Garanti
       (`/destek`); Yetkili Bayi Bul yok. Altında Force Bayileri haritası:
-      örnek veride 29 bayi · 25 il, her ile bir nokta (Ankara'da "2"); ilin
+      örnek veride 19 bayi · 18 il, her ile bir nokta (Ankara'da "2"); ilin
       noktası ili seçer (tek bayili ilde bayinin bilgileri hemen açılır);
       listedeki bayiye dokununca adres, çalışma saatleri, Ara / WhatsApp /
       Yol Tarifi; İl seçimi listeyi daraltır. Panel › Bayiler'de Force Bayi işareti kaldırılan bayi
-      haritadan çıkar; işaret Yetkili Bayi ve Servis Ağı'nda ve başka
-      yerde görünmez (iki modda; `tests/e2e/force.spec.ts`,
+      haritadan çıkar; Yetkili Bayi ve Servis Ağı'nda rozetsiz ve normal
+      işaretle görünür (iki modda; `tests/e2e/force.spec.ts`,
       `tests/e2e-db/force.spec.ts`, `tests/e2e-db/panel-bayi-agi.spec.ts`).
 - [ ] Anasayfa tanıtım alanında **Force Serisini İncele** `/force`'u açar.
 - [ ] Bölüm menüsünde grup başlığı grup sayfasına, kategori kategori

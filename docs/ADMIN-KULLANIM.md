@@ -1781,11 +1781,13 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
 - **Bayi Türü** (zorunlu): Yetkili Bayi / Yetkili Servis / Yetkili Bayi +
   Yetkili Servis. Sitede haritada ve servis ağı sayfasında rozet olarak
   görünür.
-- **Force Bayi:** "Yalnızca Force sayfasındaki Türkiye haritasında görünür;
-  sitenin başka yerinde etiket olarak gösterilmez." İşaretli ve aktif bayi
+- **Force Bayi:** İşaretli ve aktif bayi
   [Force sayfasının](WEBSITE-KULLANIM.md#force-serisi-force) en altındaki
-  Force Bayileri haritasında çıkar (KARARLAR K-115). Yeni kayıtta işaretsiz
-  gelir; örnek veride bütün bayiler işaretlidir.
+  Force Bayileri haritasında çıkar (KARARLAR K-115); bayi haritalarında
+  (anasayfa, Yetkili Bayi ve Servis Ağı, Stoktaki Bayileri Gör, Bayi Bul)
+  "F" harfli işaretle ve listede **Force Bayi** rozetiyle görünür
+  (K-163). Yeni kayıtta işaretsiz gelir; örnek veride 29 bayinin 19'u
+  işaretlidir.
 - **Aktif.**
 - Hatalar:
   - "Bayi adı ve şehir zorunludur."

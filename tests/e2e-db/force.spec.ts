@@ -56,6 +56,21 @@ test("/force: haritadaki iller ve listedeki bayiler veritabanındaki aktif Force
   expect(problems).toEqual([]);
 });
 
+test("bayi haritası: Force bayileri F işaretiyle, diğerleri normal iğneyle; listede Force Bayi rozeti (veritabanındaki işaret)", async ({ page, problems }) => {
+  // KARARLAR K-163: Force Bayi isareti bayi haritalarinda da gorunur.
+  const rows = await sql<{ force: boolean }>("SELECT force_dealer AS force FROM dealers WHERE active");
+  const force = rows.filter((r) => r.force).length;
+  expect(force).toBeGreaterThan(0);
+  expect(rows.length - force).toBeGreaterThan(0);
+  await page.goto("/yetkili-bayi-ve-servis-agi");
+  const main = page.locator("main");
+  await expect(main.locator('[data-bayi-isaret="force"]')).toHaveCount(force);
+  await expect(main.locator('[data-bayi-isaret="bayi"]')).toHaveCount(rows.length - force);
+  await expect(main.locator("button").filter({ hasText: "Force Bayi" })).toHaveCount(force);
+  await expect(main.locator("[data-harita-aciklama]")).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test("/force Bayi Bul: makineyi güncel stokta tutan bütün aktif bayiler (veritabanındaki bayi stoğu)", async ({ page, problems }) => {
   // Stokta sayilan satir: adet > 0 ve guncel (stok ayarindaki gun siniri; KARARLAR K-82).
   const [setting] = await sql<{ value: { staleDays?: number } }>("SELECT value FROM settings WHERE key = 'stock'");
