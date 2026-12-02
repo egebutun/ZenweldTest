@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-160; yeni karar K-161'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-162; yeni karar K-163'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -28,7 +28,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 ## İçindekiler
 
 1. [Genel](#1-genel) — K-01–K-04, K-83, K-102
-2. [Katalog ve ürün](#2-katalog-ve-ürün) — K-05–K-12, K-69, K-71–K-78, K-118
+2. [Katalog ve ürün](#2-katalog-ve-ürün) — K-05–K-12, K-69, K-71–K-78, K-118, K-161
 3. [Ürün seçenekleri](#3-ürün-seçenekleri) — K-13–K-19, K-70, K-126
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
@@ -39,7 +39,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122
-13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138
+13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162
 
 ---
 
@@ -350,6 +350,18 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
     2026) "plazma kesim makinesi" ayda 1.000–10.000, "plazma kesme
     makinesi" 100–1.000 kez aranıyor; kategori adı ("Plazma Kesim
     Makineleri") zaten böyleydi.
+
+### K-161 · Ürün menülerinde grup simgeleri
+- Ekipmanlar, Güvenlik, Aksesuarlar ve Dolgu Metalleri menülerinde her
+  grubun (Kaynak Makineleri, MIG Telleri …) yanında simgesi durur; telefon
+  menüsünde de. Kategorilere simge konmaz.
+- Simge grubun adresine göre koddadır; panelden eklenen yeni grupta genel
+  kutu simgesi görünür.
+- Bugünkü simgeler geçicidir (sahibi tam beğenmedi); yeniden tasarlanacak
+  (YAPILACAKLAR.md).
+- **Neden:** 50 kategoride birbirine çok benzeyen simgeler küçük boyda
+  tekrar gibi durur; 12 grup ayırt edilir. Panelden simge seçmek veri
+  değişikliği gerektirirdi; sahibi koddaki eşleşmeyi seçti.
 
 ---
 
@@ -1985,3 +1997,17 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Kural CLAUDE.md › Git'tedir.
 - **Neden:** Sahibi teknik servis modülünün ilk aşamasını GitHub'da ve
   yayındaki sitede göremedi; iş yalnızca çalışma dalındaydı.
+
+### K-162 · Planlı adımlarda testler ve gönderim toplu
+- Birden çok planlı adımla ilerlenirken her adımdan sonra yalnızca hızlı
+  kontroller yapılır: typecheck, lint, birim testleri ve o adımın
+  değiştirdiği sayfanın tarayıcı testleri (veritabanını ilgilendiriyorsa
+  aynı sayfanın veritabanı modu testi de). Her adım ayrı commit'tir.
+- Tam tur (bütün tarayıcı testleri demo ve veritabanı modunda,
+  `test:db`, `build`) ve GitHub'a gönderim (dolayısıyla Vercel yayını)
+  planlı adımların sonunda bir kez yapılır. Sahibi isterse ya da iş
+  kaybolmasın diye arada da gönderilir.
+- CLAUDE.md › Doğrulama ve Yayın'daki "her değişiklikten sonra" kuralının
+  yerine bu adımlar için geçerlidir.
+- **Neden:** Sahibinin kararı: her adımda aynı uzun testler ve yayın
+  vakit kaybettiriyordu.

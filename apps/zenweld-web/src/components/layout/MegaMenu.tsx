@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { ProductImage } from "@zenweld/ui";
 import Link from "@/components/common/Link";
-import { MenuIcon } from "@/components/common/MenuIcons";
+import { GroupIcon, MenuIcon } from "@/components/common/MenuIcons";
 import { useT } from "@/lib/i18n-client";
 import type { TopMenu } from "@/lib/menu";
 
@@ -73,7 +73,8 @@ export function MegaBackdrop({ closing, onClose }: { closing: boolean; onClose: 
 /**
  * MEGA MENU
  *
- * Uc bolmeli: solda gruplar (tiklaninca grup sayfasi), ortada o grubun kategorileri (alt alta),
+ * Uc bolmeli: solda gruplar (simgesiyle; tiklaninca grup sayfasi), ortada o
+ * grubun kategorileri (alt alta),
  * sagda secili kategorinin ilk 9 urunu 3x3 kart izgarasinda. Sag ustteki
  * baglanti kategorinin tum urunlerine goturur; urun sayisi 9'u asiyorsa
  * toplam sayi da gosterilir.
@@ -102,7 +103,7 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
       <div
         className={`zw-container grid gap-8 py-8 ${
           hasProducts
-            ? "grid-cols-[230px_260px_1fr]"
+            ? "grid-cols-[260px_260px_1fr] xl:grid-cols-[290px_260px_1fr]"
             : hasGroups
               ? "grid-cols-[260px_1fr]"
               : "grid-cols-1"
@@ -117,10 +118,14 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                   ? "bg-zw-grey-100 text-zw-ink"
                   : "text-zw-grey-700 hover:text-zw-ink"
               }`;
+              // Urun menulerinde grubun simgesi solda (K-161).
               const content = (
                 <>
-                  {col.label}
-                  {i === activeColumn && <ChevronRight size={16} />}
+                  <span className="flex min-w-0 items-center gap-3">
+                    {col.groupSlug && <GroupIcon slug={col.groupSlug} className="shrink-0 text-zw-red-600" />}
+                    {col.label}
+                  </span>
+                  {i === activeColumn && <ChevronRight size={16} className="shrink-0" />}
                 </>
               );
               return col.href ? (

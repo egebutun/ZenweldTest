@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, X } from "lucide-react";
 import { ZenweldLogo } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { GroupIcon } from "@/components/common/MenuIcons";
 import { useT } from "@/lib/i18n-client";
 import type { TopMenu } from "@/lib/menu";
 
@@ -67,6 +68,7 @@ export function MobileDrawer({ menus, onClose }: { menus: TopMenu[]; onClose: ()
                               onClick={onClose}
                               className="mb-1 flex items-center gap-0.5 text-[11px] font-bold uppercase tracking-wider text-zw-grey-600"
                             >
+                              {col.groupSlug && <GroupIcon slug={col.groupSlug} size={16} className="mr-1.5 shrink-0 text-zw-red-600" />}
                               {col.label}
                               <ChevronRight size={13} />
                             </Link>

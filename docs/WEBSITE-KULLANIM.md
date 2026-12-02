@@ -155,7 +155,9 @@ diğerine geçince menü kapanmadan içeriği değişir.
 
 **Ürün mega menüsü** (bölüm başlığının üzerine gelince):
 
-- Solda bölümün grupları vardır; grup adına tıklayınca grup sayfası açılır.
+- Solda bölümün grupları vardır, her birinin yanında simgesi (KARARLAR
+  K-161; panelden eklenen yeni grupta genel kutu simgesi); grup adına
+  tıklayınca grup sayfası açılır.
 - Grubun kategorileri, her birinin ürün sayısıyla listelenir.
 - Kategorinin üzerine gelince o kategorinin ilk 6 ürünü (görsel, ad ve ürün
   kartındaki gibi en fazla 3 öne çıkan özellik) ve **Tümünü Gör** görünür. Kategoride 6'dan fazla
@@ -168,9 +170,10 @@ diğerine geçince menü kapanmadan içeriği değişir.
 **Mobil menü:** Telefonda menü simgesinden yandan açılan çekmecedir. Aynı
 menüler aynı sırada açılıp kapanır; en üstteki FORCE açılmaz, doğrudan
 `/force`'a gider. Bölümlerde ve Destek ve Garanti'de
-(`/destek`) "Tümünü Gör", bölümlerde tıklanabilir grup başlıkları vardır.
-Keşfet'te Kurumsal, Güncel, Diğer başlıkları görünür; Destek ve Garanti'nin
-iki listesi başlıksız alt alta durur. Semboller ve açıklamalar telefonda
+(`/destek`) "Tümünü Gör", bölümlerde tıklanabilir grup başlıkları
+(yanında grubun simgesi) vardır. Keşfet'te Kurumsal, Güncel, Diğer
+başlıkları görünür; Destek ve Garanti'nin iki listesi başlıksız alt alta
+durur. Destek ve Garanti ile Keşfet'in sembolleri ve açıklamaları telefonda
 gösterilmez.
 
 ### Alt bilgi (her sayfada)

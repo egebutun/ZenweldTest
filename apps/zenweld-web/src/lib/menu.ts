@@ -49,6 +49,8 @@ export interface MenuColumn {
   label: string;
   /** Urun menulerinde grup sayfasi: /ekipmanlar/kaynak-makineleri */
   href?: string;
+  /** Urun menulerinde grubun adresi: yanindaki simge (MenuIcons › GroupIcon; K-161). */
+  groupSlug?: string;
   links: MenuLink[];
 }
 
@@ -91,6 +93,7 @@ export function useMainMenu(): TopMenu[] {
         columns: groups.map((group) => ({
           label: group.name,
           href: groupHref(group),
+          groupSlug: group.slug,
           links: db.categories
             .filter((c) => c.section === id && c.group === group.slug)
             .sort((a, b) => a.order - b.order)

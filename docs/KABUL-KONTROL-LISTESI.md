@@ -216,6 +216,10 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Üst menü: FORCE · Ekipmanlar · Güvenlik · Aksesuarlar · Dolgu
       Metalleri · Destek ve Garanti · Keşfet. FORCE menü açmaz, `/force`'u
       açar (telefon menüsünde de en üstte; `tests/e2e/force.spec.ts`).
+- [ ] Ürün menülerinde (Ekipmanlar, Güvenlik, Aksesuarlar, Dolgu
+      Metalleri) her grubun yanında kendi simgesi, telefon menüsünde de;
+      panelden eklenen yeni grupta genel kutu simgesi; geniş ekranda grup
+      adları tek satır (K-161; `tests/e2e/destek.spec.ts`).
 - [ ] `/force`: açılışta dev FORCE yazısı, önünde ortada Force kataloğunun
       kapağındaki kaynak ustası, ustanın altında aralıklı dört makine
       (gerçek renkli fotoğraflar; üst üste binmez); yazı okunur, usta

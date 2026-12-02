@@ -1,4 +1,4 @@
-import { expect, openDrawer, test } from "./yardimci";
+import { changeDb, expect, openDrawer, test } from "./yardimci";
 
 /**
  * DESTEK VE GARANTI VE KESFET: UST MENU, /destek VE /yasal/iade (demo modu;
@@ -101,6 +101,45 @@ test("Keşfet menüsü: başlığı sayfa açmaz; solda açıklama, sağda Kurum
   // Basliga tiklamak bir sayfa acmaz.
   await title.click();
   await expect(page).toHaveURL(/\/$/);
+  expect(problems).toEqual([]);
+});
+
+/** Urun menulerinin gruplari ve simgeleri (grubun adresi; KARARLAR K-161). */
+const GROUPS: [string, string[]][] = [
+  ["Ekipmanlar", ["lazer-makineleri", "kaynak-makineleri"]],
+  ["Güvenlik", ["kaynak-maskeleri", "koruyucu-giyim"]],
+  ["Aksesuarlar", ["lazer-aksesuarlari", "mig-aksesuarlari", "tig-aksesuarlari", "mma-aksesuarlari", "plazma-kesme-aksesuarlari", "diger-aksesuarlar"]],
+  ["Dolgu Metalleri", ["mig-telleri", "tig-telleri"]],
+];
+
+test("ürün menüleri: her grubun yanında kendi simgesi; panelden eklenen grupta genel kutu simgesi; telefon menüsünde de", async ({ page, problems }) => {
+  await page.goto("/");
+  const nav = page.locator("header nav");
+  const panel = page.locator(".zw-mega");
+  for (const [menu, slugs] of GROUPS) {
+    await nav.getByText(menu, { exact: true }).first().hover();
+    const icons = panel.locator("[data-grup-simge]");
+    await expect(icons).toHaveCount(slugs.length);
+    expect(await icons.evaluateAll((els) => els.map((e) => e.getAttribute("data-grup-simge")))).toEqual(slugs);
+  }
+  const kaynak = panel.locator('[data-grup-simge="kaynak-makineleri"]');
+
+  // Panelden eklenen (adresi listede olmayan) grup: genel kutu simgesi.
+  await changeDb(page, (db) => {
+    db.categoryGroups.push({ id: "g-deneme", slug: "deneme-grubu", section: "ekipmanlar", name: "Deneme Grubu", order: 99 });
+  });
+  await nav.getByText("Ekipmanlar", { exact: true }).first().hover();
+  const fallback = panel.locator('[data-grup-simge="deneme-grubu"]');
+  await expect(fallback).toBeVisible();
+  expect(await fallback.innerHTML()).toContain("M3.75 7.5 12 3.25");
+  await expect(kaynak).toBeVisible();
+  expect(await kaynak.innerHTML()).not.toContain("M3.75 7.5 12 3.25");
+
+  // Telefon menusunde grup basliklarinin yaninda da.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const drawer = await openDrawer(page);
+  await drawer.getByRole("button", { name: "Aksesuarlar" }).click();
+  await expect(drawer.locator('[data-grup-simge="mig-aksesuarlari"]')).toBeVisible();
   expect(problems).toEqual([]);
 });
 
