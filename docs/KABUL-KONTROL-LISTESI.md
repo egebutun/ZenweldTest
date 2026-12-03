@@ -160,6 +160,12 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       Sale" hariç; [KARARLAR.md](KARARLAR.md) K-01).
 - [ ] `/tr`, `/en/...` adresleri 404 verir.
 - [ ] Sitede ve panelde "demo" yazısı geçmez.
+- [ ] 404 sayfasında arama kutusu, ekipman kategorileri ve Garanti Kaydı,
+      Servis Talebi, Bayi, SSS, İletişim bağlantıları vardır. SSS cevabındaki
+      sayfa adları bağlantıdır; liste "Cevabı bulamadınız mı?" ile biter.
+      Boş belge sayfaları ve boş arama sonucu İletişim, Servis Talebi, bölüm
+      ve sık aranan bağlantılarını gösterir. Geçmiş etkinlik "Tamamlandı"
+      der; yaklaşan yoksa liste bunu söyler.
 - [ ] Var olmayan bir adres 404 sayfası gösterir; panelde "Sayfa bulunamadı"
       ve "Panele dön".
 - [ ] Tarayıcıda çerezler/site verisi engelliyken (ör. iPhone › Ayarlar ›
@@ -395,11 +401,14 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Aksesuarlar menüsünün ilk grubu **Lazer Aksesuarları**'dır; altında
       Lazer Kaynak Kafaları, Lazer Temizleme Kafaları, Lazer Tel Sürme
       Üniteleri, Lazer Sarf Malzemeleri ve Lazer Yedek Parçaları vardır.
-      Kartlarda sahibinin notlarından yazılan açıklama ve "0 ürün" görünür;
-      kategori sayfası "Bu kategoriye henüz ürün eklenmedi." yazar.
+      Ürünü olmayan kartlarda sahibinin notlarından yazılan açıklama ve
+      "Yakında" görünür; kategori sayfası "Bu kategorideki ürünler yakında
+      eklenecek." yazar ve filtre göstermez.
 - [ ] Güvenlik, Aksesuarlar ve Dolgu Metalleri'nde ürün yoktur (KARARLAR
-      K-78): menüleri, bölüm ve grup sayfaları açılır; kartlarda "0 ürün",
-      kategori sayfalarında "Bu kategoriye henüz ürün eklenmedi." yazar.
+      K-78): menüleri, bölüm ve grup sayfaları açılır; kartlarda "Yakında",
+      kategori sayfalarında "Bu kategorideki ürünler yakında eklenecek."
+      yazar; Bayiden Sorun ve Ekipmanlara Göz At bağlantıları çıkar. Menüdeki
+      boş kategori "Bu kategoriye henüz ürün eklenmedi." der.
 - [ ] Ekipmanlar'da sahibinin listelerindeki 40 ürün vardır (MMA 6, TIG 8,
       MIG 9, Çok Fonksiyonlu 6, Plazma 4, Lazer Kaynak 1, Lazer Temizleme 3,
       Lazer Markalama 3). Lazer Kaynak'ta yalnızca Y300 QCW var (Jasic lazer

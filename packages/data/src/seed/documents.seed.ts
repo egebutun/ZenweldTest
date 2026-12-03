@@ -12,16 +12,16 @@ export const documentPages: DocumentPage[] = [
   {
     section: "msds",
     title: "MSDS — Malzeme Güvenlik Bilgi Formları",
-    subtitle: "Ürünlerimize ait malzeme güvenlik bilgi formlarını buradan sorgulayabilirsiniz.",
+    subtitle: "Ürünlerimize ait malzeme güvenlik bilgi formları (MSDS) bu sayfada yer alır.",
   },
   {
     section: "kaynak-rehberi",
     title: "Ultimate Kaynak Rehberi",
-    subtitle: "Ücretsiz dijital kopyayı edinin veya basılı sürümü sipariş edin.",
+    subtitle: "Kaynak rehberimizin dijital kopyası bu sayfada yer alır.",
   },
   {
     section: "parti-sertifikalari",
     title: "Parti Sertifikaları",
-    subtitle: "Ürün uygunluk ve parti sertifikalarını indirin.",
+    subtitle: "Ürün uygunluk ve parti sertifikaları bu sayfada yer alır.",
   },
 ];

@@ -59,6 +59,8 @@ export function EventList({ page = 1 }: { page?: number }) {
   }, [all, country, status, sort, now]);
 
   const hasFilter = Boolean(status || country);
+  // Hiç yaklaşan etkinlik yokken liste geçmiş etkinliklerle dolu: bunu söyle.
+  const noUpcoming = all.length > 0 && all.every((e) => eventWindow(e).end < now);
   // Varsayilan gorunum sayfalanir; filtre ya da siralama secilince hepsi.
   const paged = !hasFilter && sort === "newest";
   const shown = paged ? pageItems(events, page, POSTS_PER_PAGE) : events;
@@ -100,6 +102,12 @@ export function EventList({ page = 1 }: { page?: number }) {
           </Select>
         </FormRow>
       </div>
+
+      {noUpcoming && status !== "upcoming" && (
+        <p className="mt-6 text-zw-grey-700" data-etkinlik-yaklasan-yok>
+          {t.events.noUpcomingNote}
+        </p>
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <span className="rounded-[4px] bg-zw-grey-100 px-3 py-1.5 text-sm text-zw-grey-600">

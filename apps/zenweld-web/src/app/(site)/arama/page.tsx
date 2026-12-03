@@ -5,12 +5,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { PRODUCTS_PER_PAGE, pageCount, pageItems, parsePageNumber } from "@zenweld/data";
 import { findProductById, useDatabase } from "@zenweld/store";
-import { Button, EmptyState, ProductImage } from "@zenweld/ui";
+import { Button, ProductImage } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { LinkTiles } from "@/components/common/LinkTiles";
+import { SECTION_TITLES } from "@/lib/catalog";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { Pager } from "@/components/common/Pager";
 import { useSearch } from "@/lib/search/use-search";
 import { useT } from "@/lib/i18n-client";
+
+const TOP_SECTIONS = ["ekipmanlar", "guvenlik", "aksesuarlar", "dolgu-metalleri"] as const;
 
 function SearchPageInner() {
   const t = useT();
@@ -78,30 +82,42 @@ function SearchPageInner() {
       )}
 
       {hits.length === 0 && query.trim().length >= 2 && (
-        <div className="mt-8">
-          <EmptyState
-            icon={<Search size={40} />}
-            title={t.search.noResultsTitle}
-            text={t.search.noResultsText}
-            action={
-              suggestions.length > 0 ? (
-                <div className="flex flex-wrap justify-center gap-2">
-                  {suggestions.map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => {
-                        setInput(s);
-                        setQuery(s);
-                      }}
-                      className="rounded-full border border-zw-grey-300 px-3 py-1 text-sm hover:border-zw-red-600 hover:text-zw-red-600"
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              ) : undefined
-            }
+        <div className="mt-8 max-w-3xl" data-arama-bos>
+          <h2 className="font-display text-2xl font-bold uppercase">{t.search.noResultsTitle}</h2>
+          <p className="mt-2 text-zw-grey-600">{t.search.noResultsText}</p>
+          {suggestions.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-sm text-zw-grey-600">{t.search.didYouMean}</span>
+              {suggestions.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => {
+                    setInput(s);
+                    setQuery(s);
+                  }}
+                  className="rounded-full border border-zw-grey-300 px-3 py-1.5 text-sm hover:border-zw-red-600 hover:text-zw-red-600"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+          <h3 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-zw-grey-600">{t.search.noResultsSections}</h3>
+          <LinkTiles
+            links={TOP_SECTIONS.map((s) => ({ href: `/${s}`, label: SECTION_TITLES[s] }))}
           />
+          <h3 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-zw-grey-600">{t.search.noResultsPopular}</h3>
+          <div className="flex flex-wrap gap-2">
+            {t.nextSteps.popularSearches.map((q) => (
+              <Link
+                key={q}
+                href={`/arama?q=${encodeURIComponent(q)}`}
+                className="inline-flex min-h-11 items-center rounded-full border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-red-600 hover:text-zw-red-600"
+              >
+                {q}
+              </Link>
+            ))}
+          </div>
         </div>
       )}
 

@@ -44,6 +44,7 @@ export function EventCard({ event }: { event: ZenweldEvent }) {
   const { start, end } = eventWindow(event);
   const isNow = now >= start && now <= end;
   const daysLeft = Math.ceil((start.getTime() - now.getTime()) / 86_400_000);
+  const isPast = now > end;
 
   return (
     <div className="flex h-full flex-col rounded-[4px] border border-zw-grey-200 bg-white p-5 transition-shadow hover:shadow-lg">
@@ -62,6 +63,12 @@ export function EventCard({ event }: { event: ZenweldEvent }) {
           />
         </div>
       </div>
+
+      {isPast && (
+        <div className="mt-4">
+          <Badge tone="grey">{t.events.completed}</Badge>
+        </div>
+      )}
 
       {(isNow || daysLeft > 0) && (
         <div className="mt-4">

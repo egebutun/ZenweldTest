@@ -4,7 +4,43 @@ import { useState } from "react";
 import { useDatabase } from "@zenweld/store";
 import { Accordion } from "@zenweld/ui";
 import { PageHero } from "@/components/common/PageShell";
+import Link from "@/components/common/Link";
+import { LinkTiles } from "@/components/common/LinkTiles";
 import { useT } from "@/lib/i18n-client";
+import { useCompany } from "@/lib/menu";
+
+/**
+ * Cevaplarda adı geçen sayfalar bağlantı olur. Cevap metinleri panelden
+ * yazılır; bu yüzden metne bağlantı işareti konmaz, bilinen sayfa adları
+ * eşleştirilir (uzun ifade kısa olanın önünde).
+ */
+const ANSWER_LINKS: [string, string][] = [
+  ["Destek ve Garanti > Garanti Kaydı", "/garanti/kayit"],
+  ["Destek ve Garanti > Servis Talebi", "/servis-talebi"],
+  ["Hesabım > Siparişlerim", "/hesabim/siparislerim"],
+  ["Keşfet > Bayilik Başvurusu", "/bayilik-basvurusu"],
+  ["Garanti Sorgulama", "/garanti/sorgulama"],
+  ["Servis Talebi", "/servis-talebi"],
+  ["Teklif Al", "/teklif-al"],
+];
+const ANSWER_PATTERN = new RegExp(`(${ANSWER_LINKS.map(([k]) => k).join("|")})`, "g");
+
+function LinkedAnswer({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(ANSWER_PATTERN).map((part, i) => {
+        const link = ANSWER_LINKS.find(([k]) => k === part);
+        return link ? (
+          <Link key={i} href={link[1]} className="font-semibold text-zw-red-600 underline">
+            {part}
+          </Link>
+        ) : (
+          part
+        );
+      })}
+    </>
+  );
+}
 
 const TOPICS = [
   { id: "", label: "Tümü" },
@@ -17,6 +53,7 @@ const TOPICS = [
 export default function FaqPage() {
   const t = useT();
   const db = useDatabase();
+  const company = useCompany();
   const [topic, setTopic] = useState("");
 
   const faqs = topic ? db.faqs.filter((f) => f.topic === topic) : db.faqs;
@@ -48,10 +85,29 @@ export default function FaqPage() {
             items={faqs.map((f) => ({
               id: f.id,
               title: f.question,
-              content: f.answer,
+              content: <LinkedAnswer text={f.answer} />,
             }))}
           />
         </div>
+
+        {/* Cevap bulunamazsa çıkmaz sokak olmasın. */}
+        <section className="mt-12 max-w-3xl border-t border-zw-grey-200 pt-8">
+          <h2 className="font-display text-2xl font-bold uppercase">{t.nextSteps.faqLead}</h2>
+          <p className="mt-2 text-zw-grey-600">{t.nextSteps.faqLeadText}</p>
+          <LinkTiles
+            className="mt-5"
+            links={[
+              { href: "/iletisim", label: t.nextSteps.faqContact },
+              { href: "/yetkili-bayi-ve-servis-agi", label: t.nextSteps.faqDealers },
+              { href: "/servis-talebi", label: t.nextSteps.faqService },
+            ]}
+          />
+          <p className="mt-4 text-sm text-zw-grey-600">
+            <a href={`tel:${company.phone.replace(/[^+\d]/g, "")}`} className="inline-block py-2 font-semibold text-zw-ink hover:text-zw-red-600">
+              {company.phone}
+            </a>
+          </p>
+        </section>
       </div>
     </>
   );

@@ -537,7 +537,12 @@ Her seviyede üstte konum satırı (ör. Ekipmanlar › Kaynak Makineleri ›
   sıralamayı varsayılana döndürür ve filtre seçimini kaldırır.
 - **Telefonda:** Sıralama ve filtreler, "Filtreler (N)" düğmesiyle açılan
   bir pencerede durur; penceredeki düğme "N ürün" yazar ve pencereyi kapatır.
-- **Boş kategori:** "Bu kategoriye henüz ürün eklenmedi." yazar.
+- **Boş kategori:** Filtre sütunu, sıralama ve telefondaki Filtreler düğmesi
+  gösterilmez. "Bu kategorideki ürünler yakında eklenecek." yazar; altında
+  **Bayiden Sorun** (bayi ve servis ağı) ve **Ekipmanlara Göz At**
+  bağlantıları çıkar. Ürünü olmayan kategori ve grup kartları (Güvenlik,
+  Aksesuarlar, Dolgu Metalleri) "0 ürün" yerine "Yakında" yazar, soluk
+  görünür.
 - **Filtreye uyan ürün yoksa:** "Seçtiğiniz filtrelere uyan ürün yok." ve
   **Filtreleri Temizle** düğmesi.
 - **Tanıtım metni:** En altta "<Kategori> Hakkında", panelde yazıldıysa
@@ -1004,8 +1009,10 @@ listelenir.
 - **Sonuç sayısı:** "\"<sorgu>\" için <N> sonuç" (en fazla 60).
 - **Ürünler:** Kart olarak; sayfa başına 24 (`&sayfa=2`, sayfa numaralarıyla).
 - **Diğer sonuçlar:** Liste olarak (görsel ya da simge, başlık, alt başlık).
-- **Sonuç yoksa:** "Sonuç bulunamadı — Farklı bir kelime deneyin veya
-  kategorilere göz atın." ve öneriler.
+- **Sonuç yoksa:** "Sonuç bulunamadı", varsa "Bunu mu demek istediniz?"
+  önerileri, dört bölümün (Ekipmanlar, Güvenlik, Aksesuarlar, Dolgu
+  Metalleri) bağlantıları ve sık aranan konular (MIG, TIG, Plazma kesim,
+  Kaynak makinesi) bağlantı olarak çıkar.
 
 **Neler aranır:**
 
@@ -2120,7 +2127,10 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
     no ara…".
   - Belge adı, ürün adı, ürün kodu ve parti numarasında arar.
   - Türkçe küçük harfle karşılaştırır; ı ile i aynı sayılır.
-- **Boşsa:** "Henüz belge eklenmedi."
+- **Boşsa:** "Bu sayfaya belgeler ekleniyor." ve "İhtiyacınız olan belgeyi
+  ürün adı ve parti numarasıyla bize yazın" yazısı; altında **İletişim** ve
+  **Servis Talebi** bağlantıları. Sayfa alt yazıları belge eklenene kadar
+  yapılamayan bir işlem (sorgulama, sipariş, indirme) vaat etmez.
 - **Dosya açılamazsa:** "Dosya açılamadı. Lütfen daha sonra tekrar deneyin."
 - **Demo notu:** Yüklenen dosyalar yükleyen tarayıcıda saklanır; başka
   bilgisayarda açılmaz.
@@ -2203,6 +2213,13 @@ sayfayı açar.
 
 - **Konu düğmeleri:** Tümü, Genel, Sipariş & Teklif, Garanti, Teknik.
 - **Sorular:** Açılır-kapanır; ilk soru açık gelir. Sorular panelden yönetilir.
+- **Cevaplarda bağlantı:** Cevapta adı geçen sayfalar (Destek ve Garanti >
+  Garanti Kaydı, Hesabım > Siparişlerim, Keşfet > Bayilik Başvurusu, Servis
+  Talebi, Garanti Sorgulama, Teklif Al) tıklanabilir bağlantı olur; cevap
+  metnine işaret konmaz, adlar kodda eşleştirilir.
+- **Listenin sonunda:** "Cevabı bulamadınız mı?" ve **İletişim**, **Yetkili
+  Bayi ve Servis Bul**, **Servis Talebi** bağlantıları ile şirket telefonu
+  (`tel:` bağlantısı).
 
 ---
 
@@ -2269,8 +2286,11 @@ hepsi tek listededir. Kurallar: [IS-KURALLARI.md › 26](IS-KURALLARI.md#26-list
     "gg.aa - gg.aa" yazar.
   - Etkinlik logosu: Bütün logolar eşit görsel ağırlıkta ve kırpılmadan
     gösterilir.
-  - Rozet: "Devam ediyor" ya da "<N> gün kaldı".
+  - Rozet: "Devam ediyor", "<N> gün kaldı"; bitmiş etkinlikte gri
+    "Tamamlandı".
   - Başlık, özet, mekan ve **Detaylar**.
+- **Yaklaşan etkinlik yoksa:** Listenin üstünde "Şu an planlanmış yeni
+  etkinlik yok; geçmiş etkinliklerimiz aşağıda." yazar.
 - **Boşsa:**
   - Yaklaşan filtresinde: "Planlanmış yaklaşan etkinlik yok." ve açıklaması.
   - Diğer durumlarda: "Seçtiğiniz filtrelere uygun etkinlik bulunamadı."
@@ -2278,6 +2298,9 @@ hepsi tek listededir. Kurallar: [IS-KURALLARI.md › 26](IS-KURALLARI.md#26-list
 
 **Etkinlik sayfası (`/etkinlikler/<link>`):**
 
+- Bitmiş etkinlikte başlığın üstünde "Tamamlandı" rozeti ve "Bu etkinlik
+  <tarih> tarihinde sona erdi." yazar (açıklama metni panelden yazıldığı
+  gibi kalır).
 - "← Tüm etkinlikler", başlık (yazıldığı gibi; büyük harfe çevrilmez) ve logo.
 - Açıklama ve **Fotoğraflar** galerisi (fotoğraf yoksa görünmez; örnek
   veride yalnızca WIN EURASIA 2026'nın fotoğrafları var, diğerleri panelden
@@ -2355,8 +2378,11 @@ sıradadır:
 ## 22. Bulunamayan sayfa (404) ve hata sayfası
 
 Eşleşmeyen her adreste ve yayında olmayan içerikte, üst menü ve alt bilgiyle
-birlikte "Aradığınız sayfa taşınmış veya kaldırılmış olabilir." yazar ve
-**Ana sayfaya dön** düğmesi çıkar.
+birlikte "Sayfa bulunamadı" ve "Aradığınız sayfa taşınmış veya kaldırılmış
+olabilir." yazar. Altında bir arama kutusu (**Ara**, `/arama` sayfasını
+açar), ekipman kategorilerinin bağlantıları, Garanti Kaydı, Servis Talebi,
+Yetkili Bayi ve Servis Bul, Sık Sorulan Sorular ve İletişim kısayolları ve
+**Ana Sayfa** düğmesi çıkar.
 
 **Hata sayfası:** Bir sayfa açılırken beklenmeyen bir hata olursa boş ekran
 yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kalır.

@@ -3,9 +3,10 @@
 import { useMemo } from "react";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, ExternalLink, MapPin } from "lucide-react";
-import { findEventBySlug, findMovedEvent, useDatabase } from "@zenweld/store";
+import { findEventBySlug, findMovedEvent, useDatabase, useNow } from "@zenweld/store";
 import Link from "@/components/common/Link";
-import { ProductImage, RichText } from "@zenweld/ui";
+import { Badge, ProductImage, RichText } from "@zenweld/ui";
+import { eventWindow } from "./event-dates";
 import { EventLogo } from "./EventLogo";
 import { useT } from "@/lib/i18n-client";
 import { formatDate } from "@zenweld/utils";
@@ -15,6 +16,7 @@ import { useMovedRedirect, useSeoTitle } from "@/lib/page-seo-client";
 export function EventDetail({ slug }: { slug: string }) {
   const t = useT();
   const db = useDatabase();
+  const now = useNow();
 
   const event = useMemo(() => findEventBySlug(slug, db), [db, slug]);
   const moved = useMemo(() => (event ? undefined : findMovedEvent(slug, db)), [event, slug, db]);
@@ -42,6 +44,14 @@ export function EventDetail({ slug }: { slug: string }) {
             <div className="max-w-2xl">
               {/* Ozel isim: CSS uppercase Turkce yerelde i harfini İ'ye cevirdigi
                   icin (RIYADH -> RİYADH) baslik oldugu gibi gosterilir. */}
+              {eventWindow(event).end < now && (
+                <div className="mb-3 flex flex-wrap items-center gap-3">
+                  <Badge tone="grey">{t.events.completed}</Badge>
+                  <span className="text-sm text-zw-grey-600" data-etkinlik-bitti>
+                    {t.events.endedOn.replace("{date}", formatDate(event.endDate))}
+                  </span>
+                </div>
+              )}
               <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl">
                 {event.title}
               </h1>

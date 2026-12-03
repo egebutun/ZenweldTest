@@ -77,9 +77,16 @@ function HubPage({
             <Link
               key={card.key}
               href={card.href}
-              className="group flex flex-col overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white transition-shadow hover:shadow-lg"
+              data-bos={card.productCount === 0 ? "" : undefined}
+              className={`group flex flex-col overflow-hidden rounded-[4px] border border-zw-grey-200 ${
+                card.productCount === 0 ? "bg-zw-grey-50" : "bg-white transition-shadow hover:shadow-lg"
+              }`}
             >
-              <div className="h-56 overflow-hidden border-b border-zw-grey-100 bg-white p-3 sm:h-60">
+              <div
+                className={`h-56 overflow-hidden border-b border-zw-grey-100 p-3 sm:h-60 ${
+                  card.productCount === 0 ? "bg-zw-grey-50 opacity-60" : "bg-white"
+                }`}
+              >
                 <ProductImage
                   src={card.imageUrl}
                   alt={card.name}
@@ -92,8 +99,11 @@ function HubPage({
                 <h2 className="font-display text-2xl font-bold uppercase text-zw-ink group-hover:text-zw-red-600">
                   {card.name}
                 </h2>
-                <p className="mt-1 text-sm text-zw-grey-500">
-                  {t.filters.productCount.replace("{count}", String(card.productCount))}
+                {/* Ürünü olmayan kart "0 ürün" demez; içerik yolda (K-102). */}
+                <p className="mt-1 text-sm text-zw-grey-600">
+                  {card.productCount === 0
+                    ? t.nextSteps.soon
+                    : t.filters.productCount.replace("{count}", String(card.productCount))}
                 </p>
                 {card.lines && (
                   <ul className="mt-4 flex-1 space-y-1.5">

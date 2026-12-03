@@ -8,6 +8,8 @@ import { Alert, Button, EmptyState, Input } from "@zenweld/ui";
 import { formatDate } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { PageHero } from "@/components/common/PageShell";
+import { LinkTiles } from "@/components/common/LinkTiles";
+import { useT } from "@/lib/i18n-client";
 import { fileTypeLabel, formatBytes, isPdf, openDocument } from "@/lib/documents";
 
 /** Arama: Turkce kucuk harf, "ı" ve "i" ayni (kod "WIRE" -> "wire" ile de bulunur). */
@@ -19,6 +21,7 @@ const normalize = (value: string) => value.toLocaleLowerCase("tr").replace(/ı/g
  * yonetilir; liste paneldeki sirayla gosterilir.
  */
 export function DocumentLibrary({ section }: { section: DocumentSection }) {
+  const t = useT();
   const db = useDatabase();
   const page = documentPage(section, db);
   const withLot = section === "parti-sertifikalari";
@@ -42,7 +45,22 @@ export function DocumentLibrary({ section }: { section: DocumentSection }) {
 
       <div className="zw-container py-12">
         {total === 0 ? (
-          <EmptyState icon={<FileText size={40} />} title="Henüz belge eklenmedi." />
+          <div className="max-w-3xl" data-belge-bos>
+            <EmptyState
+              icon={<FileText size={40} />}
+              title={t.nextSteps.documentsEmptyTitle}
+              text={t.nextSteps.documentsEmptyText}
+              action={
+                <LinkTiles
+                  className="w-full min-w-[min(100%,28rem)] text-left"
+                  links={[
+                    { href: "/iletisim", label: t.nextSteps.documentsContact },
+                    { href: "/servis-talebi", label: t.nextSteps.documentsService },
+                  ]}
+                />
+              }
+            />
+          </div>
         ) : (
           <>
             <div className="relative mb-5 sm:w-96">

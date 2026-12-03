@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { PackageOpen, SlidersHorizontal, X } from "lucide-react";
+import { LinkTiles } from "@/components/common/LinkTiles";
 import {
   PRODUCTS_PER_PAGE,
   applyFilterSelection,
@@ -133,29 +134,48 @@ export function CategoryListing({ section, categorySlug, page: initialPage = 1 }
 
 
       <div className="zw-container py-8">
-        <div className="mb-5 lg:hidden">
-          <Button
-            variant="outline"
-            fullWidth
-            onClick={() => setMobileFiltersOpen(true)}
-            leftIcon={<SlidersHorizontal size={17} />}
-          >
-            {t.filters.title} ({filtered.length})
-          </Button>
-        </div>
+        {scoped.length > 0 && (
+          <div className="mb-5 lg:hidden">
+            <Button
+              variant="outline"
+              fullWidth
+              onClick={() => setMobileFiltersOpen(true)}
+              leftIcon={<SlidersHorizontal size={17} />}
+            >
+              {t.filters.title} ({filtered.length})
+            </Button>
+          </div>
+        )}
 
-        <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
-          <aside className="hidden lg:block">
-            <div className="sticky top-24">
-              <ProductFilters {...panelProps} />
-            </div>
-          </aside>
+        <div className={scoped.length === 0 ? "" : "grid gap-8 lg:grid-cols-[260px_1fr]"}>
+          {scoped.length > 0 && (
+            <aside className="hidden lg:block">
+              <div className="sticky top-24">
+                <ProductFilters {...panelProps} />
+              </div>
+            </aside>
+          )}
 
           <div>
             {/* Kategoride hic urun yoksa "sonuc bulunamadi" (arama dili)
                 yerine durumu dogru anlatan mesaj. */}
             {scoped.length === 0 ? (
-              <EmptyState icon={<PackageOpen size={40} />} title={t.nav.menuEmptyCategory} />
+              <div className="max-w-3xl" data-kategori-bos>
+                <EmptyState
+                  icon={<PackageOpen size={40} />}
+                  title={t.nextSteps.categoryEmptyTitle}
+                  text={t.nextSteps.categoryEmptyText}
+                  action={
+                    <LinkTiles
+                      className="w-full min-w-[min(100%,28rem)] text-left"
+                      links={[
+                        { href: "/yetkili-bayi-ve-servis-agi", label: t.nextSteps.categoryAskDealer },
+                        { href: "/ekipmanlar", label: t.nextSteps.categoryBrowse },
+                      ]}
+                    />
+                  }
+                />
+              </div>
             ) : filtered.length === 0 ? (
               <EmptyState
                 icon={<SlidersHorizontal size={40} />}
