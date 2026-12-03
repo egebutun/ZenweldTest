@@ -423,3 +423,7 @@ Soruların kendisi ve sahibinin cevabı:
    tahsilat, fatura ya da "ödendi" bilgisi yok.
 8. **Pasif yapılan servisin açık talepleri.** Bugün kendiliğinden başka
    servise geçmiyor; yönetici elle atıyor.
+9. **Onaydan sonra boşaltılan liste.** Servis onaylanan listeyi boşaltıp
+   işi ücretsiz tamamlarsa (B.6 › 4) müşteri Hesabım'da ve durum
+   sorgusunda eski onayı ve toplamı görmeye devam ediyor; "tamamlandı"
+   e-postasında tutar yazmıyor.

@@ -1014,6 +1014,11 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
       liste boşsa iş, garanti kararı ne olursa olsun, onaysız ve ücretsiz
       tamamlanır (K-167; yapıldı). Servis talebi üstlenmeden iptal
       edemez; bugünkü gibi kalır.
+- [ ] Müşteri listeyi onayladıktan sonra servis listeyi boşaltıp işi
+      ücretsiz tamamlarsa (K-167) müşteri Hesabım'da ve durum sorgusunda
+      eski onayı ("Ücreti onayladınız", eski toplam) görmeye devam eder;
+      e-postada tutar yazmaz. Böyle mi kalsın, yoksa "ücret alınmadı" notu
+      mu çıksın?
 - [ ] Yetkili servisin bayi kaydı pasif yapılınca, "Yetkili Servis" rozeti
       kaldırılınca ya da hesabı askıya alınınca üzerindeki açık talepler
       kendiliğinden başka servise geçsin mi? Bugün geçmez; yönetici elle

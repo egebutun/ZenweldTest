@@ -38,6 +38,14 @@ bitince test edilir, commit edilir, gönderilir ve Vercel kontrol edilir
    avukat metinleri, Force dışı ürünlerin teknik değerleri, BT'nin posta
    kutusu sağlayıcısı. Ertelenenler: arama terimleri, Force sayfasının
    panelden yönetimi, fotoğraf düzenleyici.
+   - **Öneri (sahibinin kararını bekliyor): testlerde bugünün tarihi.**
+     10 test dosyası bugünü UTC'ye göre hesaplıyor; Türkiye saatiyle gece
+     00:00–03:00 arasında çalışırsa tarih bir gün kayar ve test yanlışlıkla
+     başarısız olabilir. `tests/e2e/garanti-kaydi.spec.ts`'teki gibi
+     İstanbul saatine geçirilmeli. Dosyalar: `tests/unit/fatura-kontrol`,
+     `tests/unit/havale-ve-garanti`; `tests/e2e/` `servis-talebi`,
+     `fatura-kontrol`, `ucret-onayi`, `is-kaydi`; `tests/e2e-db/`
+     `servis-talebi`, `fatura-kontrol`, `formlar`, `garanti-kaydi`.
 
 ---
 
