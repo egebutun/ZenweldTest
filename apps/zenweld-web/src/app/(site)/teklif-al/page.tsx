@@ -367,7 +367,7 @@ export default function QuotePage() {
                 <Textarea
                   value={form.message}
                   onChange={(e) => set("message", e.target.value)}
-                  placeholder="Lorem ipsum dolor sit amet…"
+                  placeholder={t.quote.messagePlaceholder}
                 />
               </FormRow>
             </>

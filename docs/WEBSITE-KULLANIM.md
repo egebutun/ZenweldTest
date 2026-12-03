@@ -955,10 +955,17 @@ Adres: `/urun-secici`. `?malzeme=celik` gibi bir ön seçimle açılırsa
   - Kaynak yöntemlerinden biri, seçilen malzemelerin yöntemlerinden biri olmalı.
   - Kampanya uygulanmış KDV hariç fiyatı bütçeyi aşmamalı.
   - Elektrik altyapısına uymalı.
-- Başlıkta "Size uygun <N> ürün" yazar; ürünler kart olarak, altında
-  **Yeniden başla** düğmesiyle gösterilir.
-- Bugün hiçbir üründe kaynak yöntemi girili olmadığı için sonuç her zaman
-  "Size uygun 0 ürün"dür (bkz. [25. bölüm](#25-bilinen-durumlar)).
+- Ürün çıkarsa başlıkta "Size uygun <N> ürün" yazar; ürünler kart olarak,
+  yanında **Yeniden başla** düğmesiyle gösterilir.
+- Hiç ürün çıkmazsa (bugün hep böyle; bkz. [25. bölüm](#25-bilinen-durumlar))
+  "0 ürün" yazılmaz. Başlık "Bu işe bakabileceğiniz makineler"dir; altında
+  seçilen cevaplar ("Seçtikleriniz: …"), makinelerin cevaplara göre tek
+  tek eşleştirilemediğini söyleyen kısa bir yazı ve seçilen malzemeye göre
+  kategori bağlantıları vardır (Çelik: MIG, MMA, Çok Fonksiyonlu · Paslanmaz
+  ve Alüminyum: TIG, MIG, Çok Fonksiyonlu · Kesim: Plazma Kesim). Ayrıca
+  **Tüm Kaynak Makineleri**, **Teklif Al** ve "satış ekibimize yazın"
+  (İletişim) bağlantıları ile **Yeniden başla** durur. Bu bağlantılar
+  süzme mantığı değildir; mantık yine en sonda kurulacak (K-69).
 
 ---
 
@@ -1609,7 +1616,8 @@ gelinir.
    - Seçenekler: **Vadeli Ödeme**, **Çek ile Ödeme**, **Havale / EFT**,
      **Görüşelim**.
    - Vadeli'de **Vade (gün):** 30 / 45 / 60 / 90 / 120 (varsayılan 60).
-   - **Notunuz** alanı vardır.
+   - **Notunuz** alanı vardır; örnek yazısı "Örneğin: 2 adet MIG makinesi,
+     380V trifaze; teslimat İstanbul." şeklindedir.
 4. **Özet:**
    - Firma ve iletişim bilgileri.
    - Ürünler (adet × ad — seçenek).
@@ -1884,7 +1892,8 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 
 **Garanti Sorgulama:**
 
-- **Arama:** Seri Numarası girilir (örnek ipucu: "ZW250-2026-004821").
+- **Arama:** Seri Numarası girilir (ipucu: "Makinenin üzerindeki etikette
+  yazan seri numarasını girin."; örnek numara gösterilmez).
   Büyük/küçük harf ve baştaki/sondaki boşluklar önemsizdir.
 - **Bulunamazsa:** "Bu seri numarası ile kayıtlı bir garanti bulunamadı." ve
   **Garanti Kaydı →** (kayıt formuna geçer).
@@ -2310,8 +2319,8 @@ Bugünkü sitede bilinen, karar bekleyen ya da sonraya bırakılmış durumlar:
 - **Ürün Seçici ve kaynak yöntemi:** Ürün Seçici ve aramadaki yöntem
   eşleşmesi (MIG, TIG, MMA…) ürünlerdeki "kaynak yöntemi" bilgisine bakar.
   Bu bilgi bugün hiçbir üründe girili değil ve panelin ürün formunda alanı
-  yok; bu yüzden Ürün Seçici bugün hiçbir ürün listelemez ("Size uygun 0
-  ürün"). Sorular ve süzme mantığı geçicidir. Ürün Seçici bütün ürünler
+  yok; bu yüzden Ürün Seçici bugün hiçbir ürün listelemez; bunun yerine
+  kategori bağlantıları gösterir (bkz. 9. bölüm). Sorular ve süzme mantığı geçicidir. Ürün Seçici bütün ürünler
   kesinleşince en son yeniden tasarlanacak ([KARARLAR.md](KARARLAR.md) K-69,
   [YAPILACAKLAR.md](YAPILACAKLAR.md)).
 - **İlgili Ürünler:** Bugün aynı kategorideki ilk 4 ürün gösteriliyor; öneri

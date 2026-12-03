@@ -468,6 +468,9 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Ürün Seçici açılır, üç soruyu sorar ve sonuç ekranına gelir.
       Sonuçların doğruluğu denenmez: sorular ve süzme mantığı bütün ürünler
       kesinleşince en son kurulacak ([KARARLAR.md](KARARLAR.md) K-69).
+- [ ] Ürün Seçici'de hiç ürün çıkmazsa "0 ürün" yazmaz: seçilen cevaplar,
+      malzemeye göre kategori bağlantıları, Tüm Kaynak Makineleri, Teklif Al
+      ve İletişim bağlantıları görünür.
 
 ---
 
@@ -771,6 +774,7 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Garanti kaydı tamamlanınca (telefonda da) "Garanti kaydınız
       oluşturuldu." yazısı ekrana kaydırılır ve odaktadır; altbilgide kalmaz
       (`tests/e2e/garanti-kaydi.spec.ts`).
+- [ ] Garanti sorgulamada seri numarası ipucu örnek bir numara göstermez.
 - [ ] Garanti kaydında "12 ay ücretsiz garanti uzatması" kutusu boş gelir.
 - [ ] Garanti kaydında ilk alan Seri Numarası'dır. Satış kayıtlarındaki bir
       seri numarası yazılınca "Makineniz kayıtlarımızda: <model>." yazar,

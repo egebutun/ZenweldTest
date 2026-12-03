@@ -2,21 +2,38 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { salePriceExVat, type Product, type WeldingProcess } from "@zenweld/data";
 import { listProducts, useDatabase, useNow } from "@zenweld/store";
 import { Button } from "@zenweld/ui";
 import { PageHero } from "@/components/common/PageShell";
+import Link from "@/components/common/Link";
+import { categoryHref } from "@/lib/catalog";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { useT } from "@/lib/i18n-client";
 
 type Step = 0 | 1 | 2 | 3;
 
 const MATERIALS = [
-  { id: "celik", label: "Çelik / Karbon Çeliği", processes: ["MIG", "MAG", "MMA"] },
-  { id: "paslanmaz", label: "Paslanmaz Çelik", processes: ["TIG", "MIG", "PULSE"] },
-  { id: "aluminyum", label: "Alüminyum", processes: ["TIG", "PULSE", "MIG"] },
-  { id: "kesim", label: "Kesim yapacağım", processes: ["PLAZMA"] },
+  {
+    id: "celik",
+    label: "Çelik / Karbon Çeliği",
+    processes: ["MIG", "MAG", "MMA"],
+    categories: ["mig-gazalti-kaynak-makineleri", "mma-ortulu-elektrod-kaynak-makineleri", "cok-fonksiyonlu-kaynak-makineleri"],
+  },
+  {
+    id: "paslanmaz",
+    label: "Paslanmaz Çelik",
+    processes: ["TIG", "MIG", "PULSE"],
+    categories: ["tig-argon-kaynak-makineleri", "mig-gazalti-kaynak-makineleri", "cok-fonksiyonlu-kaynak-makineleri"],
+  },
+  {
+    id: "aluminyum",
+    label: "Alüminyum",
+    processes: ["TIG", "PULSE", "MIG"],
+    categories: ["tig-argon-kaynak-makineleri", "mig-gazalti-kaynak-makineleri", "cok-fonksiyonlu-kaynak-makineleri"],
+  },
+  { id: "kesim", label: "Kesim yapacağım", processes: ["PLAZMA"], categories: ["plazma-kesim-makineleri"] },
 ] as const;
 
 const USAGES = [
@@ -96,6 +113,17 @@ function ProductSelector({ preset = "" }: { preset?: string }) {
       return powerFits(p);
     });
   }, [db, materials, usages, powers, now]);
+
+  // Eslesme kurulana kadar (KARARLAR K-69) sonuc bos kalirsa: cevaplara gore bakilacak kategoriler.
+  const fallbackCategories = useMemo(() => {
+    const slugs = new Set<string>(MATERIALS.filter((m) => materials.includes(m.id)).flatMap((m) => [...m.categories]));
+    return db.categories.filter((c) => slugs.has(c.slug)).sort((a, b) => a.order - b.order);
+  }, [db, materials]);
+  const chosenLabels = [
+    ...MATERIALS.filter((m) => materials.includes(m.id)).map((m) => m.label),
+    ...USAGES.filter((u) => usages.includes(u.id)).map((u) => u.label),
+    ...POWERS.filter((p) => powers.includes(p.id)).map((p) => p.label),
+  ];
 
   const steps = [
     {
@@ -182,13 +210,52 @@ function ProductSelector({ preset = "" }: { preset?: string }) {
           <>
             <div className="mb-6 flex flex-wrap items-center gap-3">
               <h2 className="font-display text-3xl font-bold uppercase">
-                Size uygun {results.length} ürün
+                {results.length > 0 ? `Size uygun ${results.length} ürün` : t.explore.selectorFallbackTitle}
               </h2>
               <Button variant="outline" size="sm" onClick={reset}>
                 Yeniden başla
               </Button>
             </div>
-            <ProductGrid products={results} />
+            {results.length > 0 ? (
+              <ProductGrid products={results} />
+            ) : (
+              <div className="max-w-3xl" data-secici-sonuc="kategoriler">
+                <p className="text-sm text-zw-grey-600">
+                  <span className="font-semibold text-zw-ink">{t.explore.selectorChosen}</span> {chosenLabels.join(" · ")}
+                </p>
+                <p className="mt-3 text-zw-grey-700">{t.explore.selectorFallbackText}</p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {fallbackCategories.map((c) => (
+                    <li key={c.id}>
+                      <Link
+                        href={categoryHref(c)}
+                        className="flex min-h-14 items-center justify-between gap-3 rounded-[4px] border-2 border-zw-grey-200 px-5 py-3 font-semibold transition-colors hover:border-zw-red-600"
+                      >
+                        {c.name}
+                        <ArrowRight size={18} className="shrink-0 text-zw-red-600" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link href="/ekipmanlar/kaynak-makineleri">
+                    <Button size="lg">{t.explore.selectorAllMachines}</Button>
+                  </Link>
+                  <Link href="/teklif-al">
+                    <Button size="lg" variant="outline">
+                      {t.quote.title}
+                    </Button>
+                  </Link>
+                </div>
+                <p className="mt-3 text-sm text-zw-grey-600">
+                  {t.explore.selectorAskBefore}
+                  <Link href="/iletisim" className="font-semibold text-zw-red-600 hover:underline">
+                    {t.explore.selectorAskLink}
+                  </Link>
+                  {t.explore.selectorAskAfter}
+                </p>
+              </div>
+            )}
           </>
         )}
       </div>

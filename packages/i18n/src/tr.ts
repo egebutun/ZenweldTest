@@ -118,6 +118,14 @@ export const tr = {
     salesRepsEmpty: "Bu bölgede satış temsilcimiz bulunmuyor.",
     productSelector: "Ürün Seçici",
     productSelectorDesc: "İhtiyacınıza uygun makineyi kolayca bulun",
+    selectorFallbackTitle: "Bu işe bakabileceğiniz makineler",
+    selectorChosen: "Seçtikleriniz:",
+    selectorFallbackText:
+      "Makineleri cevaplarınıza göre tek tek eşleştiremiyoruz. Seçtiğiniz malzeme için kullanılan makineler aşağıdaki kategorilerde; hepsini ürün sayfalarından karşılaştırabilirsiniz.",
+    selectorAllMachines: "Tüm Kaynak Makineleri",
+    selectorAskBefore: "Hangisini seçeceğinize karar veremediyseniz ",
+    selectorAskLink: "satış ekibimize yazın",
+    selectorAskAfter: ", birlikte bakalım.",
     guide: "Ultimate Kaynak Rehberi",
     guideDesc: "Ücretsiz dijital kopyayı edinin veya basılı sürümü sipariş edin",
   },
@@ -377,6 +385,7 @@ export const tr = {
     belirsiz: "Görüşelim",
     termDays: "Vade (gün)",
     message: "Notunuz",
+    messagePlaceholder: "Örneğin: 2 adet MIG makinesi, 380V trifaze; teslimat İstanbul.",
     submit: "Teklif Talebini Gönder",
     successTitle: "Teklif talebiniz alındı",
     successText:
@@ -516,6 +525,7 @@ export const tr = {
   },
   warranty: {
     serialNumber: "Seri Numarası",
+    serialNumberHint: "Makinenin üzerindeki etikette yazan seri numarasını girin.",
     check: "Sorgula",
     notFound: "Bu seri numarası ile kayıtlı bir garanti bulunamadı.",
     found: "Garanti kaydı bulundu",
