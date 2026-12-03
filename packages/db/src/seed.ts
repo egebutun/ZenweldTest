@@ -238,6 +238,7 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     workingHours: d.workingHours,
     retailerId: d.retailerId,
     forceDealer: d.forceDealer,
+    forceContacts: d.forceContacts ?? [],
     taxNumber: d.taxNumber,
     active: d.active,
   }));

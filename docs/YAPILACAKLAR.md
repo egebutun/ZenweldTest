@@ -22,34 +22,42 @@ ve gönderim toplu yapılır (KARARLAR K-162).
 
 1. **Force yetkilileri** (madde 6): her Force bayisinde Force yetkilisi
    (çoğunda 1, nadiren 2–3); ad soyad, görevi, telefon, WhatsApp,
-   e-posta, fotoğraf ve sıra. Hepsi panelden (Bayiler) yönetilir; yeni
-   tablo, işlem kaydı. Sitede Force bayisinin harita kartında (Force
+   e-posta, fotoğraf ve sıra. Hepsi panelden (Bayiler) yönetilir; bayinin
+   kaydında sıralı liste (`dealers.force_contacts`), işlem kaydı. **Kod ve
+   testleri yazıldı; kalan: belgeler (KARARLAR K-164 ve diğerleri) ve
+   tarayıcı testlerinin çalıştırılması.** Sitede Force bayisinin harita kartında (Force
    sayfası, anasayfa, Bayi ve Servis Ağı). Örnek veride fotoğrafsız örnek
    yetkililer ilgili Force bayilerine atanır. Kişilerden KVKK açık rızası
    alınmalı (fotoğraf ve telefon).
-2. **B2B girişi bağlantısı** (madde 7): ana sitenin giriş sayfasında,
+2. **B2B girişi bağlantısı:** ana sitenin giriş sayfasında,
    "Yetkili servis misiniz? Teknik Servis Girişi" gibi, "Bayi ya da satış
    temsilcisi misiniz? B2B Girişi". Tıklanınca bembeyaz, temiz bir sayfa
    (`/b2b`): yalnızca "zenweld.com'a geri dön" düğmesi; Google'a kapalı.
    Yeni karar yazılır. Asıl B2B modülü (kullanıcılar: admin, bayi, satış
    temsilcileri) bütün diğer planlar bitince sıfırdan kurulacak
    ([Zenweld – bayi B2B uygulaması](#zenweld--bayi-b2b-uygulaması)).
-3. **Toplu tam test turu ve gönderim** (K-162): bütün tarayıcı testleri
+3. **Grup ve kategori kartlarının boyu:** kartın görsel alanı, en büyük
+   makinenin (lazer kaynak makinesi) fotoğrafının sığacağı en küçük boyda
+   ve bütün kartlarda aynı olur; fotoğraflar kartın tam ortasında durur.
+   Bugün fotoğraflar kartta farklı yerlerde ve farklı ölçülerde duruyor
+   (sahibinin ekran görüntüsü: Lazer Kaynak, Lazer Temizleme, Lazer
+   Markalama, MMA kartları ve altındaki "N ürün" kartları).
+4. **Toplu tam test turu ve gönderim** (K-162): bütün tarayıcı testleri
    (demo ve veritabanı modu), `test:db`, `build`; GitHub'a gönderim ve
    Vercel yayınının kontrolü.
-4. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
+5. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
    kaydeder; Profil'de izin kutusu; Panel › Bülten Aboneleri ve CSV;
    İYS notu ([Bülten ve İYS](#bülten-ve-i̇ys)). Sahibine sorulan iki soru
    cevap bekliyor: (1) tek liste: üyelerin `newsletter` izni abone
    listesine taşınsın mı (öneri: evet); (2) paneldeki yeri: Müşteriler ve
    Servis › Bülten Aboneleri.
-5. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
+6. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
    simge geçici; sahibi tam beğenmedi.
-6. **Garanti kaydı testi saat dilimi hatası:** `tests/e2e/garanti-kaydi.spec.ts`
+7. **Garanti kaydı testi saat dilimi hatası:** `tests/e2e/garanti-kaydi.spec.ts`
    › "geç kayıt" testi tarihi UTC'ye göre hesaplıyor, site İstanbul
    saatine göre; İstanbul'da gece 00:00–03:00 arasında düşüyor (60 yerine
    61 gün). Düzeltme yalnızca testte; sahibine soruldu.
-7. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
+8. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
    sahibiyle teyit edilecek): Bayilik başvurusunda "E-posta gönder" kutusu
    önerisi; yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
    Hesabım › Değerlendirmelerim; panelde E-posta menüsünün yeri; Force

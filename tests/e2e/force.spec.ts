@@ -257,6 +257,20 @@ test("/force kapanış: Destek ve Garanti düğmesi, Yetkili Bayi Bul yok; harit
   await expect(map).toContainText("Ostim OSB, Örnek Sok. No:7, Yenimahalle / Ankara");
   await expect(map.getByRole("link", { name: "Ara", exact: true })).toHaveAttribute("href", "tel:+903120000004");
   await expect(map.getByRole("link", { name: /Yol Tarifi/ })).toHaveAttribute("href", /google\.com\/maps\/dir/);
+  // Force yetkilileri paneldeki sirayla (K-164): fotografsiz, bas harfler; telefon, WhatsApp, e-posta baglanti
+  const contacts = map.locator("[data-force-yetkilileri]");
+  await expect(contacts).toContainText("Force yetkilileri");
+  await expect(contacts.locator("[data-yetkili]")).toHaveCount(2);
+  const first = contacts.locator("[data-yetkili]").first();
+  await expect(first).toContainText("AD");
+  await expect(first).toContainText("Ayşe Demir");
+  await expect(first).toContainText("Force Satış Sorumlusu");
+  await expect(first.getByRole("link", { name: "+90 533 100 00 02" })).toHaveAttribute("href", "tel:+905331000002");
+  await expect(first.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/905331000002");
+  await expect(first.getByRole("link", { name: "ayse.demir@example.com" })).toHaveAttribute("href", "mailto:ayse.demir@example.com");
+  const second = contacts.locator("[data-yetkili]").nth(1);
+  await expect(second).toContainText("Hakan Çelik");
+  await expect(second.getByRole("link")).toHaveCount(1);
 
   // Tek bayili ilde bayinin bilgileri hemen acilir
   await map.getByRole("button", { name: "Konya: 1 Force bayisi" }).click();
@@ -302,6 +316,57 @@ test.describe("panel", () => {
     await expect(card.getByText("Force Bayi", { exact: true })).toHaveCount(0);
     await expect(page.locator('[data-bayi-isaret="force"]')).toHaveCount(18);
     await expect(page.locator('[data-bayi-isaret="bayi"]')).toHaveCount(11);
+    expect(problems).toEqual([]);
+  });
+
+  test("Bayiler: Force yetkilileri eklenir ve sıralanır; kurallar; kaydedilince Force haritasında ve Bayi ve Servis Ağı kartında görünür", async ({ page, problems }) => {
+    await page.goto("/yonetim/bayiler");
+    const row = page.locator("tr", { hasText: "Siteler Teknik Hırdavat" });
+    await expect(row).toContainText("1 yetkili");
+    await row.getByRole("button", { name: "Düzenle" }).click();
+    const dialog = page.getByRole("dialog");
+    const editor = dialog.locator("[data-force-yetkilileri]");
+    const people = editor.locator("[data-yetkili]");
+    await expect(people).toHaveCount(1);
+    await expect(people.first().getByLabel(/Ad Soyad/)).toHaveValue("Emre Şahin");
+
+    await editor.getByRole("button", { name: "Yetkili Ekle" }).click();
+    await expect(people).toHaveCount(2);
+    await dialog.getByRole("button", { name: "Kaydet" }).click();
+    await expect(dialog).toContainText("2. Force yetkilisi: ad soyad ve telefon zorunludur.");
+    const added = people.nth(1);
+    await added.getByLabel(/Ad Soyad/).fill("Can Er");
+    await added.getByLabel(/Görevi/).fill("Teknik Destek");
+    await added.getByLabel(/^Telefon/).fill("0312 100 00 99");
+    await added.getByLabel(/E-posta/).fill("can@ornek");
+    await dialog.getByRole("button", { name: "Kaydet" }).click();
+    await expect(dialog).toContainText("2. Force yetkilisi: e-posta adresi geçersiz görünüyor.");
+    await added.getByLabel(/E-posta/).fill("can.er@example.com");
+    // Sira: yeni yetkili one alinir
+    await editor.getByRole("button", { name: "2. yetkiliyi yukarı taşı" }).click();
+    await expect(people.first().getByLabel(/Ad Soyad/)).toHaveValue("Can Er");
+    await dialog.getByRole("button", { name: "Kaydet" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(row).toContainText("2 yetkili");
+
+    // Force sayfasindaki haritada, paneldeki sirayla
+    await page.goto("/force");
+    const map = page.locator("#force-bayileri");
+    await map.scrollIntoViewIfNeeded();
+    await map.locator("ul").getByRole("button", { name: /Siteler Teknik Hırdavat/ }).click();
+    const cards = map.locator("[data-force-yetkilileri] [data-yetkili]");
+    await expect(cards).toHaveCount(2);
+    await expect(cards.first()).toContainText("CE");
+    await expect(cards.first()).toContainText("Teknik Destek");
+    await expect(cards.first().getByRole("link", { name: "0312 100 00 99" })).toHaveAttribute("href", "tel:03121000099");
+    await expect(cards.nth(1)).toContainText("Emre Şahin");
+
+    // Bayi ve Servis Agi: Force bayisinin kartinda yetkililer; Force bayisi olmayanda yok
+    await page.goto("/yetkili-bayi-ve-servis-agi");
+    const card = (name: string) => page.locator("main button").filter({ has: page.locator("h3", { hasText: name }) });
+    await expect(card("Siteler Teknik Hırdavat").locator("[data-yetkili]")).toHaveCount(2);
+    await expect(card("Siteler Teknik Hırdavat").locator("[data-yetkili]").first()).toContainText("Can Er");
+    await expect(card("Anadolu Kaynak Market").locator("[data-force-yetkilileri]")).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 });

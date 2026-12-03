@@ -150,6 +150,57 @@ describe("bayiler", () => {
     });
   });
 
+  it("Force yetkilileri (K-164): sırasıyla kaydedilir ve okunur; kurallar; yüklenmiş fotoğraf reddedilir; işlem kaydına yazılır", async () => {
+    await withNetwork(async (db, client) => {
+      const contact = (fields: Record<string, unknown> = {}) => ({ id: "fc1", name: "Ayşe Demir", title: "Satış", phone: "+90 532 000 00 01", ...fields });
+      const d1 = { ...dealerInput({ name: "Bayi Bir", city: "İzmir", forceDealer: true }), ...ref("d1") };
+      // Kurallar: ad ve telefon zorunlu, telefon en az 10 rakam, e-posta gecerli, en fazla 5 kisi.
+      expect(await adminSaveDealer(db, admin, { ...d1, forceContacts: [contact({ name: " " })] }, T1)).toMatchObject({
+        status: 400,
+        error: "1. Force yetkilisi: ad soyad ve telefon zorunludur.",
+      });
+      expect(await adminSaveDealer(db, admin, { ...d1, forceContacts: [contact(), contact({ id: "fc2", phone: "123" })] }, T1)).toMatchObject({
+        status: 400,
+        error: "2. Force yetkilisi: telefon numarası eksik görünüyor (ör. +90 532 000 00 00).",
+      });
+      expect(await adminSaveDealer(db, admin, { ...d1, forceContacts: [contact({ email: "yanlis" })] }, T1)).toMatchObject({
+        status: 400,
+        error: "1. Force yetkilisi: e-posta adresi geçersiz görünüyor.",
+      });
+      const six = Array.from({ length: 6 }, (_, i) => contact({ id: `fc${i}` }));
+      expect(await adminSaveDealer(db, admin, { ...d1, forceContacts: six }, T1)).toMatchObject({
+        status: 400,
+        error: "Bir bayide en fazla 5 Force yetkilisi olabilir.",
+      });
+      expect(await adminSaveDealer(db, admin, { ...d1, forceContacts: "liste" }, T1)).toMatchObject({ status: 400 });
+      expect(await adminSaveDealer(db, admin, { ...d1, forceContacts: [contact({ photoUrl: "data:image/png;base64,AA" })] }, T1)).toMatchObject({
+        status: 400,
+        error: tr.panel.uploadDisabled,
+      });
+
+      // Kaydedilir: bos alanlar dusurulur, ayni kimlik yenilenir, sira korunur.
+      const saved = await adminSaveDealer(
+        db,
+        admin,
+        { ...d1, forceContacts: [contact({ whatsapp: " ", email: "ayse@ornek.com" }), contact({ name: "Mert Güneş", title: "" })] },
+        T1,
+      );
+      expect(saved).toMatchObject({ ok: true });
+      const read = (await readDealersPanel(db)).dealers.find((d) => d.id === "d1")!;
+      expect(read.forceContacts).toEqual([
+        { id: "fc1", name: "Ayşe Demir", title: "Satış", phone: "+90 532 000 00 01", email: "ayse@ornek.com" },
+        { id: expect.stringMatching(/^fc-/), name: "Mert Güneş", title: "", phone: "+90 532 000 00 01" },
+      ]);
+      expect(Object.keys((await audit(client))[0].changes)).toContain("forceContacts");
+
+      // Liste bosaltilinca alan hic okunmaz; islem kaydinda yalnizca bu alan degisir.
+      expect(await adminSaveDealer(db, admin, { ...d1, ...ref("d1", T1), forceContacts: [] }, T2)).toMatchObject({ ok: true });
+      expect(Object.keys((await audit(client))[1].changes)).toEqual(["forceContacts"]);
+      expect((await readDealersPanel(db)).dealers.find((d) => d.id === "d1")!.forceContacts).toBeUndefined();
+      expect((await client.query("SELECT force_contacts FROM dealers WHERE id = 'd1'")).rows[0].force_contacts).toEqual([]);
+    });
+  });
+
   it("bayi silinince stoğu, stok geçmişi ve kod eşleştirmeleri silinir; bayilik başvurusundaki bağlantı boşalır", async () => {
     await withNetwork(async (db, client) => {
       await stockOf(client, "dealer", "d1");

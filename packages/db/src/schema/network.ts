@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, index, integer, jsonb, numeric, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
-import type { StockRow } from "@zenweld/data";
+import type { ForceContact, StockRow } from "@zenweld/data";
 import { money, oneOf, subsetOf, timestamps, tstz } from "./columns";
 import { products } from "./catalog";
 
@@ -40,8 +40,10 @@ export const dealers = pgTable(
     retailerId: text("retailer_id")
       .unique("dealers_retailer")
       .references(() => retailers.id, { onDelete: "set null" }),
-    /** Force bayisi: yalnizca Force sayfasindaki haritada (K-115) */
+    /** Force bayisi: Force sayfasindaki harita; bayi haritalarinda F isareti ve rozet (K-115, K-163) */
     forceDealer: boolean("force_dealer").notNull().default(false),
+    /** Force yetkilileri, sirasiyla (K-164): { id, name, title, phone, whatsapp?, email?, photoUrl? } */
+    forceContacts: jsonb("force_contacts").$type<ForceContact[]>().notNull().default(sql`'[]'::jsonb`),
     /** Vergi kimlik no: SAP satis kaydinin alicisi ve fatura saticisi bununla eslesir (K-132) */
     taxNumber: text("tax_number"),
     active: boolean("active").notNull().default(true),

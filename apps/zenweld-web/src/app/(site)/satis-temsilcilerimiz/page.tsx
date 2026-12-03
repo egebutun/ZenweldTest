@@ -4,19 +4,9 @@ import { useMemo, useState } from "react";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { listSalesReps, useDatabase } from "@zenweld/store";
 import { EmptyState, ProductImage } from "@zenweld/ui";
+import { initials } from "@zenweld/utils";
 import { PageHero } from "@/components/common/PageShell";
 import { useT } from "@/lib/i18n-client";
-
-/** "Murat Kapucu" -> "MK" (fotograf yoksa gosterilen bas harfler) */
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("")
-    .toLocaleUpperCase("tr");
-}
 
 /** tel: ve WhatsApp baglantilari icin yalnizca rakamlar (ulke kodu dahil) */
 const digits = (phone: string) => phone.replace(/\D/g, "");

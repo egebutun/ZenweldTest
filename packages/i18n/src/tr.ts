@@ -356,6 +356,9 @@ export const tr = {
     badgeForce: "Force Bayi",
     legendForce: "Force Bayi",
     legendDealer: "Bayi",
+    /** Force bayisinin kartindaki yetkililer (K-164). */
+    forceContact: "Force yetkilisi",
+    forceContacts: "Force yetkilileri",
     hasOnlineStore: "Online mağazası var",
     mapHint: "Haritada bayiyi seçmek için işaretçiye tıklayın.",
   },

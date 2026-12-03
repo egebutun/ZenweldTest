@@ -253,6 +253,13 @@
       "when": 1796240810347,
       "tag": "0035_hakkimizda-yeni-yapi",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796256046020,
+      "tag": "0036_force-yetkilileri",
+      "breakpoints": true
     }
   ]
 }

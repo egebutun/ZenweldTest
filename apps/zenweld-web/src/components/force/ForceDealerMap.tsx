@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Clock, MapPin } from "lucide-react";
 import type { Product } from "@zenweld/data";
 import { listForceDealers, useDatabase } from "@zenweld/store";
-import { DealerActions } from "@/components/dealers/DealerActions";
+import { DealerActions, ForceContacts } from "@/components/dealers/DealerActions";
 import { WhereToBuyButton } from "@/components/dealers/DealerFinder";
 import { useT } from "@/lib/i18n-client";
 import { TURKIYE_ALANI, TURKIYE_ILLERI, TURKIYE_VIEWBOX, turkiyeKonumu } from "@/lib/turkiye-haritasi";
@@ -167,6 +167,7 @@ export function ForceDealerMap() {
                 </p>
               )}
               <DealerActions dealer={selected} dark />
+              <ForceContacts dealer={selected} dark />
             </div>
           ) : (
             <p className="rounded-[6px] border border-dashed border-white/15 px-4 py-3 text-sm text-white/55">{f.mapHint}</p>

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
-import { dealerDraftError, type Dealer, type DealerBadge } from "@zenweld/data";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { FORCE_CONTACT_LIMIT, dealerDraftError, forceContactsError, type Dealer, type DealerBadge, type ForceContact } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { Alert, Badge, Button, Checkbox, FormRow, Input, Modal, Select } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { ImageField } from "@/components/admin/ImageField";
 import { useNetworkActions } from "@/lib/admin-network";
 
 const EMPTY: Dealer = {
@@ -62,7 +63,7 @@ export function DealersClient() {
 
   const save = async () => {
     if (!editing) return;
-    const problem = dealerDraftError(editing);
+    const problem = dealerDraftError(editing) ?? forceContactsError(editing.forceContacts ?? []);
     if (problem) return setError(problem);
     const stored = editing.id ? db.dealers.find((d) => d.id === editing.id) : undefined;
     const taxNumber = editing.taxNumber?.replace(/\s+/g, "") || undefined;
@@ -132,6 +133,9 @@ export function DealersClient() {
                     ))}
                     {d.retailerId && <Badge tone="outline">Online mağaza</Badge>}
                     {d.forceDealer && <Badge tone="red">Force</Badge>}
+                    {d.forceDealer && d.forceContacts?.length ? (
+                      <span className="ml-1.5 text-xs text-zw-grey-500">{d.forceContacts.length} yetkili</span>
+                    ) : null}
                   </div>
                 </td>
                 <td className="px-4 py-2.5 text-right">
@@ -301,13 +305,21 @@ export function DealersClient() {
                 <>
                   Force Bayi
                   <span className="mt-0.5 block text-xs text-zw-grey-500">
-                    Yalnızca Force sayfasındaki Türkiye haritasında görünür; sitenin başka yerinde etiket olarak gösterilmez.
+                    Force sayfasındaki Türkiye haritasında görünür; bayi haritalarında “F” harfli işaretle ve listede Force Bayi rozetiyle gösterilir.
                   </span>
                 </>
               }
               checked={editing.forceDealer}
               onChange={(e) => setEditing({ ...editing, forceDealer: e.target.checked })}
             />
+            {editing.forceDealer && (
+              <ForceContactsEditor
+                contacts={editing.forceContacts ?? []}
+                onChange={(forceContacts) => setEditing({ ...editing, forceContacts: forceContacts.length ? forceContacts : undefined })}
+                onError={setError}
+                uploadNote={actions.uploadNote}
+              />
+            )}
             <Checkbox
               label="Aktif"
               checked={editing.active}
@@ -331,5 +343,88 @@ export function DealersClient() {
         )}
       </Modal>
     </>
+  );
+}
+
+/**
+ * FORCE YETKILILERI (KARARLAR K-164): Force bayisinin yetkilileri, sitedeki
+ * sirasiyla; en fazla FORCE_CONTACT_LIMIT. Ad soyad ve telefon zorunlu;
+ * fotograf yoksa sitede bas harfler. Force Bayi isareti kaldirilirsa liste
+ * saklanir ama sitede gosterilmez.
+ */
+function ForceContactsEditor({
+  contacts,
+  onChange,
+  onError,
+  uploadNote,
+}: {
+  contacts: ForceContact[];
+  onChange: (next: ForceContact[]) => void;
+  onError: (message: string) => void;
+  uploadNote?: string;
+}) {
+  const update = (i: number, patch: Partial<ForceContact>) => onChange(contacts.map((c, j) => (j === i ? { ...c, ...patch } : c)));
+  const move = (i: number, step: -1 | 1) => {
+    const next = [...contacts];
+    [next[i], next[i + step]] = [next[i + step], next[i]];
+    onChange(next);
+  };
+  return (
+    <div data-force-yetkilileri className="rounded-[4px] border border-zw-grey-200 p-4">
+      <div className="text-xs font-semibold uppercase tracking-wide text-zw-grey-600">Force yetkilileri</div>
+      <p className="mt-1 text-xs text-zw-grey-500">
+        Sitede bu bayinin kartında, bu sırayla görünür (Force sayfası, anasayfa ve Bayi ve Servis Ağı haritaları). En fazla {FORCE_CONTACT_LIMIT} kişi.
+      </p>
+      <div className="mt-3 space-y-4">
+        {contacts.map((c, i) => (
+          <div key={c.id} data-yetkili className="space-y-3 rounded-[4px] bg-zw-grey-50 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-zw-ink">{i + 1}. yetkili</span>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="sm" aria-label={`${i + 1}. yetkiliyi yukarı taşı`} disabled={i === 0} onClick={() => move(i, -1)}>
+                  <ArrowUp size={15} />
+                </Button>
+                <Button variant="ghost" size="sm" aria-label={`${i + 1}. yetkiliyi aşağı taşı`} disabled={i === contacts.length - 1} onClick={() => move(i, 1)}>
+                  <ArrowDown size={15} />
+                </Button>
+                <Button variant="ghost" size="sm" aria-label={`${i + 1}. yetkiliyi sil`} onClick={() => onChange(contacts.filter((_, j) => j !== i))}>
+                  <Trash2 size={15} />
+                </Button>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <FormRow label="Ad Soyad" required>
+                <Input value={c.name} onChange={(e) => update(i, { name: e.target.value })} />
+              </FormRow>
+              <FormRow label="Görevi">
+                <Input value={c.title} placeholder="Force Satış Sorumlusu" onChange={(e) => update(i, { title: e.target.value })} />
+              </FormRow>
+              <FormRow label="Telefon" required>
+                <Input value={c.phone} onChange={(e) => update(i, { phone: e.target.value })} />
+              </FormRow>
+              <FormRow label="WhatsApp">
+                <Input value={c.whatsapp ?? ""} onChange={(e) => update(i, { whatsapp: e.target.value || undefined })} />
+              </FormRow>
+              <FormRow label="E-posta">
+                <Input type="email" value={c.email ?? ""} onChange={(e) => update(i, { email: e.target.value || undefined })} />
+              </FormRow>
+            </div>
+            <FormRow label="Fotoğraf (isteğe bağlı)" hint="Yoksa ad soyadın baş harfleri gösterilir">
+              <ImageField rounded value={c.photoUrl} onChange={(photoUrl) => update(i, { photoUrl })} onError={onError} uploadNote={uploadNote} />
+            </FormRow>
+          </div>
+        ))}
+      </div>
+      <Button
+        className="mt-3"
+        variant="outline"
+        size="sm"
+        leftIcon={<Plus size={15} />}
+        disabled={contacts.length >= FORCE_CONTACT_LIMIT}
+        onClick={() => onChange([...contacts, { id: `fc-${Date.now().toString(36)}`, name: "", title: "", phone: "" }])}
+      >
+        Yetkili Ekle
+      </Button>
+    </div>
   );
 }

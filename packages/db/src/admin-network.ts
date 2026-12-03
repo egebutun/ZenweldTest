@@ -1,12 +1,15 @@
 import { and, eq, gt, inArray, isNotNull, max, ne, sql } from "drizzle-orm";
 import {
   DEALER_STORE_TAKEN,
+  FORCE_CONTACT_LIMIT,
   dealerDraftError,
+  forceContactsError,
   isUploadedFile,
   retailerDraftError,
   salesRepDraftError,
   type Dealer,
   type DealerBadge,
+  type ForceContact,
   type Retailer,
   type SalesRep,
   type ZenweldDatabase,
@@ -126,9 +129,38 @@ const DEALER_FIELDS = [
   "workingHours",
   "retailerId",
   "forceDealer",
+  "forceContacts",
   "taxNumber",
   "active",
 ] as const satisfies readonly (keyof Dealer)[];
+
+/**
+ * Force yetkilileri (K-164): liste degilse ya da sinirdan uzunsa null
+ * (gecersiz istek). Yazilar kirpilir, bos alanlar dusurulur; kimligi
+ * olmayan yetkiliye yeni kimlik verilir, tekrarlanan kimlik yenilenir.
+ */
+function parseForceContacts(value: unknown): ForceContact[] | null {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.length > FORCE_CONTACT_LIMIT * 2) return null;
+  const seen = new Set<string>();
+  const list: ForceContact[] = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== "object") return null;
+    const c = raw as Record<string, unknown>;
+    let id = text(c.id, 100);
+    if (!id || seen.has(id)) id = newId("fc");
+    seen.add(id);
+    const contact: ForceContact = { id, name: text(c.name, 200), title: text(c.title, 200), phone: text(c.phone, 50) };
+    const whatsapp = text(c.whatsapp, 50);
+    const email = text(c.email, 200);
+    const photoUrl = text(c.photoUrl, 2000);
+    if (whatsapp) contact.whatsapp = whatsapp;
+    if (email) contact.email = email;
+    if (photoUrl) contact.photoUrl = photoUrl;
+    list.push(contact);
+  }
+  return list;
+}
 
 const coordinate = (value: unknown, limit: number): number | null =>
   typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= limit ? Math.round(value * 1e6) / 1e6 : null;
@@ -141,7 +173,9 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
   const lat = coordinate(input.lat, 90);
   const lng = coordinate(input.lng, 180);
   const badges = Array.isArray(input.badges) ? [...new Set(input.badges)] : null;
+  const forceContacts = parseForceContacts(input.forceContacts);
   if (
+    forceContacts === null ||
     lat === null ||
     lng === null ||
     !badges || badges.some((b) => !BADGES.includes(b as DealerBadge)) ||
@@ -163,11 +197,13 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
     workingHours: text(input.workingHours, 200),
     retailerId: text(input.retailerId, 100) || undefined,
     forceDealer: input.forceDealer,
+    forceContacts: forceContacts.length ? forceContacts : undefined,
     taxNumber: text(input.taxNumber, 20).replace(/\s+/g, "") || undefined,
     active: input.active,
   };
-  const problem = dealerDraftError(draft);
+  const problem = dealerDraftError(draft) ?? forceContactsError(forceContacts);
   if (problem) return fail(400, problem);
+  if (forceContacts.some((c) => isUploadedFile(c.photoUrl))) return fail(400, tr.panel.uploadDisabled);
 
   // Magaza baglantisinin tekilligi: bayi kayitlari sirayla yapilir.
   await serialize(db, "network.dealers");
@@ -201,6 +237,7 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
   const columns = {
     ...draft,
     whatsapp: draft.whatsapp ?? null,
+    forceContacts,
     retailerId: draft.retailerId ?? null,
     taxNumber: draft.taxNumber ?? null,
     updatedAt: at,

@@ -46,6 +46,7 @@ export function useNetworkActions() {
           workingHours: next.workingHours,
           retailerId: next.retailerId,
           forceDealer: next.forceDealer,
+          forceContacts: next.forceContacts ?? [],
           taxNumber: next.taxNumber,
           active: next.active,
         };

@@ -292,6 +292,8 @@ export async function readDealers(db: ReadDb): Promise<Dealer[]> {
     workingHours: d.workingHours,
     retailerId: opt(d.retailerId),
     forceDealer: d.forceDealer,
+    // Yetkilisi olmayan bayide alan hic yoktur (ornek veriyle ayni sekil).
+    ...(d.forceContacts.length && { forceContacts: d.forceContacts }),
     taxNumber: opt(d.taxNumber),
     active: d.active,
   }));

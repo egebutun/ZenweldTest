@@ -96,3 +96,14 @@ export function addMonthsToDate(date: string, months: number): string {
   const [y, m, d] = date.split("-").map(Number);
   return localDateKey(new Date(y, m - 1 + months, d));
 }
+
+/** "Murat Kapucu" -> "MK": fotografi olmayan kisinin bas harfleri (satis temsilcisi, Force yetkilisi). */
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toLocaleUpperCase("tr");
+}

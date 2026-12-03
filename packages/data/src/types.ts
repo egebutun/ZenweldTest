@@ -285,10 +285,15 @@ export interface Dealer {
    */
   retailerId?: string;
   /**
-   * Force bayisi: yalnizca Force sayfasindaki Turkiye haritasinda gosterilir;
-   * sitenin baska bir yerinde etiket olarak gorunmez (KARARLAR K-115).
+   * Force bayisi: Force sayfasindaki Turkiye haritasinda; bayi haritalarinda
+   * F harfli isaretle ve listede "Force Bayi" rozetiyle (KARARLAR K-115, K-163).
    */
   forceDealer: boolean;
+  /**
+   * Force yetkilileri (KARARLAR K-164): sitede yalnizca Force bayisinin
+   * kartinda, panelde verilen sirayla; en fazla FORCE_CONTACT_LIMIT. Yoksa bos.
+   */
+  forceContacts?: ForceContact[];
   /**
    * Vergi kimlik numarasi (10 ya da 11 hane). Sitede gosterilmez; SAP'taki
    * satis kaydinin alicisi ve musteri faturasindaki satici bu numarayla
@@ -298,6 +303,19 @@ export interface Dealer {
   active: boolean;
   /** Son degisiklik ani; yalnizca veritabani modunda panelin okudugu kayitta dolu (KARARLAR K-99). */
   updatedAt?: string;
+}
+
+/** Force bayisinin yetkilisi (KARARLAR K-164). */
+export interface ForceContact {
+  id: string;
+  name: string;
+  /** Gorevi ("Force Satış Sorumlusu" gibi); bos olabilir */
+  title: string;
+  phone: string;
+  whatsapp?: string;
+  email?: string;
+  /** Yoksa sitede ad soyadin bas harfleri */
+  photoUrl?: string;
 }
 
 /* ------------------------------------------------------------------ */

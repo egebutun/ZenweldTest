@@ -9,7 +9,7 @@ import { dealersWithProduct, listDealers, useDatabase, useNow } from "@zenweld/s
 import { Badge, Button, Checkbox, FormRow, Modal, Select, Skeleton } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
 import { CITY_CENTERS, haversineKm } from "@/lib/geo";
-import { DealerActions } from "./DealerActions";
+import { DealerActions, ForceContacts } from "./DealerActions";
 
 const DealerMap = dynamic(() => import("./DealerMap").then((m) => m.DealerMap), {
   ssr: false,
@@ -216,6 +216,7 @@ export function DealerFinder({
                 </div>
               </div>
               <DealerActions dealer={selected} />
+              <ForceContacts dealer={selected} />
             </div>
           ) : (
             <p className="mt-4 rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-5 text-center text-sm text-zw-grey-500">
@@ -276,6 +277,7 @@ export function DealerFinder({
                 </div>
 
                 <DealerActions dealer={dealer} />
+                <ForceContacts dealer={dealer} />
               </button>
             ))}
 
