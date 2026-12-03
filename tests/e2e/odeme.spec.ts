@@ -1,5 +1,5 @@
 import { withLuhn } from "../unit/ornek";
-import { SESSION, expect, test } from "./yardimci";
+import { SESSION, expect, field, test } from "./yardimci";
 
 /**
  * SEPET VE ODEME (docs/IS-KURALLARI.md › 3–5, KABUL-KONTROL-LISTESI › 7–8)
@@ -53,5 +53,48 @@ test("sepette adet 1 ile 99 arasında tutulur", async ({ page, problems }) => {
   await expect(page.getByRole("button", { name: "Artır" }).first()).toBeDisabled();
   await page.getByRole("button", { name: "Azalt" }).first().click();
   await expect(quantity).toHaveValue("98");
+  expect(problems).toEqual([]);
+});
+
+test("ödeme duvarından üye olan ziyaretçi sepetiyle ödemeye döner", async ({ page, problems }) => {
+  const main = page.locator("main");
+  await page.goto("/urun/ultimate-255-mma");
+  await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+  await page.goto("/odeme");
+  await page.getByRole("link", { name: "Üye Ol" }).click();
+  await expect(page).toHaveURL(/\/kayit\?next=(\/odeme|%2Fodeme)$/);
+
+  // Giris ve kayit sayfalari birbirine gecerken "next" kaybolmaz.
+  await page.getByRole("link", { name: "Giriş Yap" }).last().click();
+  await expect(page).toHaveURL(/\/giris\?next=/);
+  await page.getByRole("link", { name: "Üye Ol" }).last().click();
+  await expect(page).toHaveURL(/\/kayit\?next=/);
+
+  await field(main, "Ad").fill("Deneme");
+  await field(main, "Soyad").fill("Kişi");
+  await field(main, "E-posta").fill(`odeme-${Date.now()}@ornek.com`);
+  await field(main, "Telefon").fill("05551112233");
+  await field(main, "Şifre").fill("ilksifre1");
+  await field(main, "Şifre (Tekrar)").fill("ilksifre1");
+  await page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]').check();
+  await page.getByRole("button", { name: "Hesap Oluştur" }).click();
+
+  await expect(page).toHaveURL(/\/odeme$/);
+  await expect(main).toContainText("1 × Ultimate 255 MMA");
+  expect(problems).toEqual([]);
+});
+
+test("kayıttan sonra site dışı adrese gidilmez", async ({ page, problems }) => {
+  await page.goto("/kayit?next=https://ornek.com/tuzak");
+  const main = page.locator("main");
+  await field(main, "Ad").fill("Deneme");
+  await field(main, "Soyad").fill("Kişi");
+  await field(main, "E-posta").fill(`tuzak-${Date.now()}@ornek.com`);
+  await field(main, "Telefon").fill("05551112233");
+  await field(main, "Şifre").fill("ilksifre1");
+  await field(main, "Şifre (Tekrar)").fill("ilksifre1");
+  await page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]').check();
+  await page.getByRole("button", { name: "Hesap Oluştur" }).click();
+  await expect(page).toHaveURL(/\/hesabim/);
   expect(problems).toEqual([]);
 });

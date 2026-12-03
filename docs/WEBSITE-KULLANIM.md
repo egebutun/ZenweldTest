@@ -1215,7 +1215,7 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
 ### Giriş (`/giris`)
 
 - **Form:** E-posta ve Şifre; **Şifremi unuttum**, "Hesabınız yok mu?
-  **Üye Ol**".
+  **Üye Ol**". Adreste `?next=` varsa **Üye Ol** bağlantısı onu taşır.
 - **Teknik servis bağlantısı:** Formun altında "Yetkili servis misiniz?
   **Teknik Servis Girişi**" yazar; bağlantı teknik servis panelinin kendi
   giriş sayfasını (`/teknik-servis/giris`) açar (KARARLAR K-131;
@@ -1238,6 +1238,12 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
 
 ### Üye Ol (`/kayit`)
 
+- **Ödemeden gelen ziyaretçi:** Ödeme sayfasındaki giriş duvarında **Üye
+  Ol** bağlantısı `/kayit?next=/odeme` adresini açar. Kayıttan sonra
+  Hesabım yerine ödemeye dönülür; sepet olduğu gibi durur. `?next=` yalnızca
+  site içi bir adresse kullanılır (girişle aynı kural); başka bir siteye
+  yönlendirme denemesinde Hesabım'a gidilir. Giriş ve Üye Ol sayfaları
+  birbirine geçerken `?next=` kaybolmaz.
 - **Hesap türü:** **Bireysel** ya da **Kurumsal**.
 - **Bayiler için not:** "Zenweld Bayisi Olmak İster misiniz? Bayilik
   Başvurusu →" yazar. Bayiler sitede hesap açmaz.

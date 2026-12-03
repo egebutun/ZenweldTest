@@ -544,7 +544,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 ## 8. Ödeme ve sipariş
 
 - [ ] Girişsiz `/odeme`: "Sipariş vermek için giriş yapın…" ve Giriş Yap /
-      Üye Ol; girişten sonra ödemeye dönülür, sepet korunur.
+      Üye Ol; girişten ya da Üye Ol'dan (kayıttan) sonra ödemeye dönülür,
+      sepet korunur (`tests/e2e/odeme.spec.ts`).
 - [ ] Kayıtlı adres seçilebilir; yeni adres girilip "adreslerime kaydet"
       ile kaydedilebilir.
 - [ ] Bireysel faturada geçersiz T.C. kimlik no: "Geçerli bir T.C. kimlik

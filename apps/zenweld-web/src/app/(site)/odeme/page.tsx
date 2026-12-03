@@ -120,7 +120,7 @@ export default function CheckoutPage() {
               <Link href="/giris?next=/odeme">
                 <Button size="lg">{t.nav.login}</Button>
               </Link>
-              <Link href="/kayit">
+              <Link href="/kayit?next=/odeme">
                 <Button size="lg" variant="outline">
                   {t.nav.register}
                 </Button>

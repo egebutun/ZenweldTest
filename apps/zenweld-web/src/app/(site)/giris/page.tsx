@@ -6,22 +6,7 @@ import { useAuth } from "@zenweld/auth";
 import { Alert, Button, FormRow, Input } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
-
-/**
- * Giristen sonra gidilecek adres yalnizca site iciyse kullanilir:
- * "/giris?next=https://sahte-site" ile gelen ziyaretci baska siteye gitmesin.
- * Adres tarayicinin kendi kuraliyla cozulur; "/\t/sahte-site" gibi gorunmez
- * karakterli hileler de yakalanir.
- */
-function siteInternal(next: string | null): string | null {
-  if (!next) return null;
-  try {
-    const url = new URL(next, window.location.origin);
-    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : null;
-  } catch {
-    return null;
-  }
-}
+import { nextQuery, siteInternal } from "@/lib/site-internal";
 
 function LoginInner() {
   const t = useT();
@@ -95,7 +80,8 @@ function LoginInner() {
 
             <p className="text-center text-sm text-zw-grey-600">
               {t.auth.noAccount}{" "}
-              <Link href="/kayit" className="font-semibold text-zw-red-600 hover:underline">
+              {/* Odemeden gelen ziyaretci "Uye Ol"a basarsa da odemeye doner. */}
+              <Link href={`/kayit${nextQuery(params.get("next"))}`} className="font-semibold text-zw-red-600 hover:underline">
                 {t.nav.register}
               </Link>
             </p>

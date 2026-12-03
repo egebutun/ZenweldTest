@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Building2, Store, User as UserIcon } from "lucide-react";
 import { PASSWORD_MIN_LENGTH, useAuth, type RegisterInput } from "@zenweld/auth";
 import { Alert, Button, Checkbox, FormRow, Input } from "@zenweld/ui";
@@ -10,12 +10,14 @@ import { KvkkNotice, LegalLink } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
 import { useT } from "@/lib/i18n-client";
 import { notifyZenweld } from "@/lib/notify";
+import { nextQuery, siteInternal } from "@/lib/site-internal";
 
 type AccountType = "individual" | "business";
 
-export default function RegisterPage() {
+function RegisterInner() {
   const t = useT();
   const router = useRouter();
+  const params = useSearchParams();
   const { register } = useAuth();
 
   const [type, setType] = useState<AccountType>("individual");
@@ -101,7 +103,8 @@ export default function RegisterPage() {
       newsletter: input.newsletter ? "Evet" : "Hayır",
     }, bot.website);
 
-    router.push("/hesabim");
+    // Odemeden gelen uye sepetiyle odemeye doner; baska adres kabul edilmez.
+    router.push(siteInternal(params.get("next")) ?? "/hesabim");
   };
 
   return (
@@ -262,12 +265,20 @@ export default function RegisterPage() {
 
           <p className="text-center text-sm text-zw-grey-600">
             {t.auth.hasAccount}{" "}
-            <Link href="/giris" className="font-semibold text-zw-red-600 hover:underline">
+            <Link href={`/giris${nextQuery(params.get("next"))}`} className="font-semibold text-zw-red-600 hover:underline">
               {t.nav.login}
             </Link>
           </p>
         </form>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="zw-container py-20">…</div>}>
+      <RegisterInner />
+    </Suspense>
   );
 }
