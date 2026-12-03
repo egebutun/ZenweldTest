@@ -998,6 +998,12 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
       servisi kurulunca.)
 - [ ] Garanti dışı işte ödeme: müşteri parayı servise öder; sistemde
       tahsilat, fatura ya da "ödendi" bilgisi yok. Böyle mi kalacak?
+- [ ] İş kaydında "Garanti dışı" seçili ama maliyet listesi boşsa (ör.
+      ücretsiz bilgi verme) iş onaya gönderilemiyor ve tamamlanamıyor;
+      seçim ekranda geri alınamıyor (yalnızca Garantili / Garanti dışı).
+      Servis takılıyor; yalnızca iptal ya da yönetici "Tamamlandı" yapar.
+      Öneri: boş listede garanti dışı iş onaysız tamamlansın (tutar 0).
+      Ya da "karar yok" seçeneği eklensin. Sahibine soruldu.
 - [ ] Yetkili servisin bayi kaydı pasif yapılınca, "Yetkili Servis" rozeti
       kaldırılınca ya da hesabı askıya alınınca üzerindeki açık talepler
       kendiliğinden başka servise geçsin mi? Bugün geçmez; yönetici elle

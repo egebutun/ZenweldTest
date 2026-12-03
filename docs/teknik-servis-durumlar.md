@@ -328,8 +328,12 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
      0).
    * Garanti dışı → son gönderilen liste **onaylanmış** ve onaydan sonra
      **değişmemiş** olmalı; değiştiyse yeniden onaya gönderilir.
-   * Garanti dışı seçili ama liste boş → onaya gönderilemez, tamamlanamaz;
-     ücretsiz işte garanti kararı boş bırakılmalı.
+   * Garanti dışı seçili ama liste boş → onaya gönderilemez ("Maliyet
+     listesi boş; önce parça ya da ücret ekleyin.") ve tamamlanamaz
+     ("Garanti dışı işte liste müşteriye onaylatılmadan iş
+     tamamlanamaz."). Seçim bir kez kaydedilince ekranda geri alınamıyor
+     (yalnızca Garantili / Garanti dışı var); servis takılır, ancak iptal
+     edebilir ya da yönetici "Tamamlandı" yapar. Açık konu: D › 9.
 5. **Tamamlanınca** müşteriye "tamamlandı" e-postası: garantili işte "İş
    garanti kapsamında yapıldı; sizden ücret alınmaz.", garanti dışında
    onaylanan tutar. Yönetici tamamlasa da gider.
@@ -417,3 +421,8 @@ Soruların kendisi ve sahibinin cevabı:
    tahsilat, fatura ya da "ödendi" bilgisi yok.
 8. **Pasif yapılan servisin açık talepleri.** Bugün kendiliğinden başka
    servise geçmiyor; yönetici elle atıyor.
+9. **Garanti dışı seçili, maliyet listesi boş iş** (ör. ücretsiz bilgi
+   verme, garantisi olmayan makinede). Bugün servis işi tamamlayamıyor
+   (B.6 › 4) ve garanti kararını ekrandan geri alamıyor. Sahibine
+   soruldu: boş listede garanti dışı iş onaysız tamamlansın mı, yoksa
+   "karar yok" seçeneği mi olsun.
