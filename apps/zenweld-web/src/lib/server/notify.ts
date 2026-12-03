@@ -80,7 +80,7 @@ const TEMPLATES = {
       ["proof", "Dayanak"],
       ["invoice", "Fatura"],
       ["terms", "Garanti"],
-      ["extended", "12 ay uzatma"],
+      ["extended", "Force +1 yıl"],
     ],
     replyTo: "email",
   },

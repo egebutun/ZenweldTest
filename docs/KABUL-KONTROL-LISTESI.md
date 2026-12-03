@@ -798,7 +798,20 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 
 ## 12. Garanti
 
-- [ ] Garanti kaydında "12 ay ücretsiz garanti uzatması" kutusu boş gelir.
+- [ ] Garanti kaydında "12 ay ücretsiz garanti uzatması" kutusu yoktur;
+      müşteri +1 yıl seçemez (K-166). Force serisi makinede (demo:
+      `ZW-2026-900003`, ForceArc 200) +1 yılın koşullarını anlatan not
+      çıkar; Force serisi olmayanda çıkmaz.
+- [ ] Force +1 yıl (K-166): `ZW-2026-900003` Force bayisi Başak
+      Hırdavat'ın VKN'siyle (`3900000001`) ve bugünkü faturayla kaydedilince
+      sonuçta "Force serisi +1 yıl garanti eklendi." yazar, bitiş 36 ay
+      sonradır ve panelde "+12 ay" işaretlidir. `ZW-2026-900006` (ForceArc)
+      Force bayisi olmayan Bornova Hırdavat'ın VKN'siyle (`3900000006`)
+      kaydedilince +1 yıl yoktur (bitiş 24 ay). Fatura 30 günden eskiyse
+      Force bayisinin faturasında da +1 yıl yoktur. Zenweld'in doğrudan
+      sattığı Force makinesi 30 gün içinde kaydedilince +1 yıl alır (iki
+      modda; `tests/e2e/garanti-kaydi.spec.ts`,
+      `tests/e2e-db/garanti-kaydi.spec.ts`, `tests/db/formlar.test.ts`).
 - [ ] Garanti kaydında ilk alan Seri Numarası'dır. Satış kayıtlarındaki bir
       seri numarası yazılınca "Makineniz kayıtlarımızda: <model>." yazar,
       kategori ve model sorulmaz (demo: `ZW-2026-900003`).
@@ -820,9 +833,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       tarafından kontrol edilecek." yazar.
 - [ ] Kayıtlarda olmayan seri numarasında "satış kayıtlarımızda
       bulunamadı" yazar; kategori ve model sorulur.
-- [ ] Fatura tarihi 30 günden eskiyse "… gün önce kesilmiş" uyarısı çıkar,
-      uzatma kutusu kapanır; garanti fatura tarihinden başlar (bitiş =
-      fatura tarihi + 24 ay). Fatura tarihi bugünden sonra seçilemez.
+- [ ] Fatura tarihi 30 günden eskiyse "… gün önce kesilmiş" uyarısı çıkar
+      (Force serisinde "Force serisinin +1 yıl garantisi de verilmez.");
+      garanti fatura tarihinden başlar (bitiş = fatura tarihi + 24 ay). Fatura tarihi bugünden sonra seçilemez.
 - [ ] **Fatura Kontrol** (Panel › Teknik Servis; KARARLAR K-142): faturalı
       bir kayıt "Kontrol bekleyenler"de görünür. **İncele**: solda fatura
       çerçevede açılır, sağda müşterinin yazdıkları, SAP satış kaydı ve
@@ -855,12 +868,15 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Aynı seri numarası ikinci kez kaydedilemez: "Bu seri numarası daha önce
       kaydedilmiş." (büyük/küçük harf ve boşluk farkı önemsiz).
 - [ ] Bitiş = başlangıç (30 gün içindeki kayıtta kayıt günü) + ürünün
-      garanti süresi (+ uzatma 12 ay) (24 ay + uzatma → 36 ay sonrası).
+      garanti süresi (+ Force serisinin +1 yılı hak edildiyse 12 ay) (24 ay;
+      +1 yılla 36 ay sonrası).
 - [ ] Sık Sorulan Sorular'da ve ürün sayfalarında garanti süresi 24 ay
       yazar; panelde yeni ürünün garantisi 24 ay gelir (KARARLAR K-139).
-- [ ] Demo bireysel üyenin (Ahmet Yılmaz) uzatmalı garantisi 20.04.2026 →
-      20.04.2029 (24 + 12 ay); Hesabım › Garantilerim'de ve garanti
-      sorgulamada aynı tarih görünür.
+- [ ] Demo bireysel üyenin (Ahmet Yılmaz) Ultimate 250 MTC garantisi
+      20.04.2026 → 20.04.2028 (24 ay; Force serisi değil); demo hobi
+      üyesinin ForceArc 200 garantisi (Force bayisinin faturası)
+      05.12.2025 → 05.12.2028 (24 + 12 ay). Hesabım › Garantilerim'de ve
+      garanti sorgulamada aynı tarih görünür.
 - [ ] Gece 00:00–03:00 arasında yapılan kayıtta bitiş tarihi bir gün erken
       çıkmaz.
 - [ ] Garanti Sorgulama seri numarasıyla kaydı bulur; bitiş günü dahil

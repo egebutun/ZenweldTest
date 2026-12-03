@@ -32,8 +32,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Zenweld urunlerinin garanti suresi (ay; KARARLAR K-139): yeni urunun
- * baslangic degeri ve urun bulunamazsa bitis tarihinin hesabi. Online
- * kayitta istenen uzatma (+12 ay) ayrica eklenir.
+ * baslangic degeri ve urun bulunamazsa bitis tarihinin hesabi. Force
+ * serisinin +1 yili (+12 ay; K-166) ayrica eklenir.
  */
 export const DEFAULT_WARRANTY_MONTHS = 24;
 

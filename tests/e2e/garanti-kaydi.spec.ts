@@ -25,16 +25,17 @@ async function fillOwner(page: Page) {
   await field(main, "Telefon").fill("05551112233");
 }
 
-async function fillInvoice(page: Page, date: string) {
+/** Varsayilan satici: Basak Hirdavat (ornek veride Force bayisi; K-166). */
+async function fillInvoice(page: Page, date: string, sellerTaxNumber = "3900000001") {
   const main = page.locator("main");
   await field(main, "Fatura No").fill("A-2026-7");
   await field(main, "Fatura Tarihi").fill(date);
-  await field(main, "Satıcı VKN").fill("3900000001");
+  await field(main, "Satıcı VKN").fill(sellerTaxNumber);
   await main.locator('input[type="file"]').setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: PDF });
   await expect(main).toContainText("Seçilen dosya: fatura.pdf");
 }
 
-test("bayiden alınan makine: model seri numarasından gelir; fatura zorunlu; kayıt Kontrol bekliyor ve panelde faturasıyla görünür", async ({ page, problems }) => {
+test("bayiden alınan makine: model seri numarasından gelir; fatura zorunlu; kayıt Kontrol bekliyor ve panelde faturasıyla görünür; Force bayisinin faturasıyla Force serisine +1 yıl kendiliğinden", async ({ page, problems }) => {
   await page.goto("/garanti/kayit");
   const main = page.locator("main");
   await field(main, "Seri Numarası").fill("zw-2026-900003");
@@ -49,8 +50,11 @@ test("bayiden alınan makine: model seri numarasından gelir; fatura zorunlu; ka
   await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
   await expect(main).toContainText("Faturanızın fotoğrafını ya da PDF'ini ekleyin.");
   await fillInvoice(page, dayKey(3));
-  await page.getByLabel("12 ay ücretsiz garanti uzatması istiyorum").check();
+  // Musteri +1 yil secmez (K-166): kutu yok; Force serisinde kosullari yazar.
+  await expect(main.getByRole("checkbox", { name: /uzatma/i })).toHaveCount(0);
+  await expect(main.locator("[data-force-garanti]")).toContainText("Force bayisinden ya da doğrudan Zenweld'den");
   await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
+  await expect(main.locator("[data-garanti-sonuc]")).toContainText("Force serisi +1 yıl garanti eklendi.");
   await expect(main.locator("[data-garanti-sonuc]")).toContainText("Faturanız Zenweld tarafından kontrol edilecek.");
 
   const saved = (await readDb(page)).warranties.find((w) => w.serialNumber === "ZW-2026-900003")!;
@@ -68,7 +72,22 @@ test("bayiden alınan makine: model seri numarasından gelir; fatura zorunlu; ka
   expect(problems).toEqual([]);
 });
 
-test("geç kayıt: fatura 30 günden eskiyse garanti fatura tarihinden başlar, uzatma kutusu kapanır", async ({ page }) => {
+test("Force serisi ama Force bayisi olmayan satıcının faturası: +1 yıl yok", async ({ page }) => {
+  await page.goto("/garanti/kayit");
+  const main = page.locator("main");
+  await field(main, "Seri Numarası").fill("ZW-2026-900006");
+  await expect(main.locator("[data-seri-sonuc]")).toContainText("ForceArc 200 MMA");
+  await fillOwner(page);
+  // Bornova Hirdavat: ornek veride Force bayisi degil.
+  await fillInvoice(page, dayKey(3), "3900000006");
+  await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
+  await expect(main.locator("[data-garanti-sonuc]")).toBeVisible();
+  await expect(main.locator("[data-garanti-sonuc]")).not.toContainText("+1 yıl");
+  const saved = (await readDb(page)).warranties.find((w) => w.serialNumber === "ZW-2026-900006")!;
+  expect([saved.extended, saved.expiresAt.slice(0, 4)]).toEqual([false, String(Number(saved.startsAt!.slice(0, 4)) + 2)]);
+});
+
+test("geç kayıt: fatura 30 günden eskiyse garanti fatura tarihinden başlar; Force serisi olmayan makinede +1 yıl notu yok", async ({ page }) => {
   await page.goto("/garanti/kayit");
   const main = page.locator("main");
   await field(main, "Seri Numarası").fill("ZW-2026-900004");
@@ -76,7 +95,8 @@ test("geç kayıt: fatura 30 günden eskiyse garanti fatura tarihinden başlar, 
   const invoiceDate = dayKey(60);
   await fillInvoice(page, invoiceDate);
   await expect(main.locator("[data-gec-kayit]")).toContainText("Faturanız 60 gün önce kesilmiş.");
-  await expect(page.getByLabel("12 ay ücretsiz garanti uzatması istiyorum")).toBeDisabled();
+  await expect(main.locator("[data-gec-kayit]")).not.toContainText("Force");
+  await expect(main.locator("[data-force-garanti]")).toHaveCount(0);
   await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
   await expect(main.locator("[data-garanti-sonuc]")).toBeVisible();
   const saved = (await readDb(page)).warranties.find((w) => w.serialNumber === "ZW-2026-900004")!;

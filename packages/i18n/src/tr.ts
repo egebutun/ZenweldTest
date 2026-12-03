@@ -531,7 +531,6 @@ export const tr = {
     expiresAt: "Garanti Bitiş",
     extended: "Uzatılmış garanti",
     ownerName: "Ad Soyad",
-    extendOption: "12 ay ücretsiz garanti uzatması istiyorum",
     submit: "Garanti Kaydı Oluştur",
     success: "Garanti kaydınız oluşturuldu.",
     city: "Şehir",
@@ -570,7 +569,12 @@ export const tr = {
     orderEmailMismatch: "Bu makine sitemizden başka bir e-posta adresiyle satın alınmış. Garanti kaydını siparişte kullandığınız e-posta adresiyle yapın.",
     invoiceUploadFailed: "Fatura şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin.",
     lateNotice:
-      "Faturanız {days} gün önce kesilmiş. Kayıt fatura tarihinden sonraki 30 gün içinde yapılmadığı için garanti fatura tarihinden başlar ve uzatma yapılamaz.",
+      "Faturanız {days} gün önce kesilmiş. Kayıt fatura tarihinden sonraki 30 gün içinde yapılmadığı için garanti fatura tarihinden başlar.",
+    /** Force serisi +1 yil (K-166): musteri secmez; faturadaki satici VKN'ye gore kayitta hesaplanir. */
+    forceBonusNote:
+      "Force serisi makinenizi bir Force bayisinden ya da doğrudan Zenweld'den (sitemiz dahil) aldıysanız ve kaydı fatura tarihinden sonraki 30 gün içinde yapıyorsanız garantinize 1 yıl eklenir. Faturadaki satıcı VKN'ye göre kendiliğinden hesaplanır.",
+    forceBonusLate: "Force serisinin +1 yıl garantisi de verilmez.",
+    successForceBonus: "Force serisi +1 yıl garanti eklendi.",
     successTerms: "Garantiniz {start} tarihinde başladı, {end} tarihinde bitecek.",
     successPending: "Faturanız Zenweld tarafından kontrol edilecek.",
     startsAt: "Garanti Başlangıcı",
@@ -654,8 +658,8 @@ export const tr = {
     lineupText: "MIG, TIG, MMA ve plazma kesimde profesyonel çözüm. Full dijital kontrol, düşük ağırlıklı ve kompakt dizayn.",
     /**
      * Garanti vurgusu (makine kartlarinin ustunde). Butun urunler 2 yil (24 ay)
-     * garantilidir; +1 yil online kayitta istenen ucretsiz uzatmadir, kosullari
-     * Garanti Kaydi'nda (K-38, K-133, K-139). Dugme Garanti Kaydi'na gider.
+     * garantilidir; Force serisi Force bayisinden ya da dogrudan Zenweld'den alinip 30 gun
+     * icinde kaydedilirse +1 yil (K-166). Dugme Garanti Kaydi'na gider.
      */
     warranty: {
       // "2 yil" ve "+1 yil kazan" satir sonunda bolunmez (\u00a0).

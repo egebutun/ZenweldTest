@@ -1,7 +1,7 @@
 import { formatDate } from "@zenweld/utils";
 import { DEFAULT_WARRANTY_MONTHS, normalizeSerial } from "./forms";
-import type { MachineSerial, WarrantyCheck, WarrantyRecord } from "./types";
-import { checkInvoiceFields, turkeyDateKey, warrantyTerms, type InvoiceFields, type WarrantyProblem } from "./warranty";
+import type { MachineSerial, Product, WarrantyCheck, WarrantyRecord } from "./types";
+import { checkInvoiceFields, forceBonusEligible, turkeyDateKey, warrantyTerms, type InvoiceFields, type WarrantyProblem } from "./warranty";
 
 /**
  * FATURA KONTROL (adim 2.3; docs/IS-KURALLARI.md › 10; KARARLAR K-133, K-142)
@@ -172,14 +172,15 @@ export type NewInvoiceProblem = WarrantyProblem | "notRequested";
 
 /**
  * Yeni faturayla degisen alanlar: fatura bilgileri yenilenir, garanti
- * baslangici ve bitisi yeni fatura tarihine gore yeniden hesaplanir (30 gun
- * kurali, kayit gunu ayni), karar notu silinir, kayit "Kontrol bekliyor"
- * olur. Yalnizca yeni fatura istenmis kayitta.
+ * baslangici, bitisi ve +1 yil (K-166) yeni faturaya gore yeniden
+ * hesaplanir (30 gun kurali, kayit gunu ayni; yeni faturadaki satici VKN
+ * Force bayisininse Force serisine +1 yil), karar notu silinir, kayit
+ * "Kontrol bekliyor" olur. Yalnizca yeni fatura istenmis kayitta.
  */
 export function newInvoiceFields(
   w: WarrantyRecord,
   form: InvoiceFields,
-  ctx: { warrantyMonths?: number; at: Date },
+  ctx: { product?: Pick<Product, "warrantyMonths" | "filterValues">; forceTaxNumbers: readonly string[]; at: Date },
 ):
   | { ok: true; fields: Pick<WarrantyRecord, "invoiceNo" | "sellerTaxNumber" | "purchaseDate" | "startsAt" | "expiresAt" | "extended" | "check" | "checkNote" | "checkedAt" | "checkedBy"> }
   | { ok: false; problem: NewInvoiceProblem } {
@@ -189,8 +190,13 @@ export function newInvoiceFields(
   const terms = warrantyTerms({
     registeredDay: turkeyDateKey(new Date(w.registeredAt)),
     purchaseDate: checked.invoice.purchaseDate,
-    months: ctx.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS,
-    extended: w.extended,
+    months: ctx.product?.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS,
+    forceBonus: forceBonusEligible({
+      product: ctx.product,
+      sellerTaxNumber: checked.invoice.sellerTaxNumber,
+      directSale: false,
+      forceTaxNumbers: ctx.forceTaxNumbers,
+    }),
   });
   return {
     ok: true,

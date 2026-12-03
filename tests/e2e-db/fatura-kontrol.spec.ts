@@ -75,7 +75,6 @@ test("yönetici panelden yeni fatura ister; fatura aynı sitenin çerçevesinde 
       invoiceDate: today(),
       sellerTaxNumber: "4800000077",
       invoiceFile: { dataUrl: PDF, name: "fatura.pdf" },
-      extended: false,
     },
   });
   expect(created.status()).toBe(200);

@@ -87,7 +87,7 @@ const PAGES = {
   "/yetkili-bayi-ve-servis-agi": { name: "Yetkili Bayi ve Servis Ağı", title: "Yetkili Bayi ve Servis Ağı", description: "Size en yakın Zenweld yetkili bayisini haritada bulun; ürünleri yerinde inceleyin ve satın alın.", group: SUPPORT },
   "/servis-talebi": { name: "Servis Talebi", title: "Servis Talebi", description: "Zenweld makineniz için kurulum, bakım, onarım veya kullanım eğitimi talebi oluşturun.", group: SUPPORT },
   "/garanti": { name: "Garanti", title: "Garanti", description: "Zenweld makinenizin garantisini online kaydedin ya da seri numaranızla mevcut garantinizi sorgulayın.", group: SUPPORT },
-  "/garanti/kayit": { name: "Garanti Kaydı", title: "Garanti Kaydı", description: "Zenweld makinenizin garantisini seri numarasıyla online kaydedin ve garanti sürenizi uzatın.", group: SUPPORT },
+  "/garanti/kayit": { name: "Garanti Kaydı", title: "Garanti Kaydı", description: "Zenweld makinenizin garantisini seri numarasıyla online kaydedin. Force serisinde Force bayisinden ya da Zenweld'den alımda +1 yıl garanti.", group: SUPPORT },
   "/garanti/sorgulama": { name: "Garanti Sorgulama", title: "Garanti Sorgulama", description: "Zenweld makinenizin garanti durumunu ve bitiş tarihini seri numarasıyla sorgulayın.", group: SUPPORT },
 
   // Aramada cikmamasi gereken sayfalar (site acik olsa bile).

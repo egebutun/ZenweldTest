@@ -192,7 +192,6 @@ export default function ServiceRequestPage() {
           serialNumber: serial,
           categorySlug: machine.categorySlug,
           productId: machine.productId,
-          extended: false,
         },
         needsInvoice && invoiceFile ? { url: invoiceFile.dataUrl, name: invoiceFile.name, size: invoiceFile.size } : undefined,
       );

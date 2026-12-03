@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, isValidDateKey, toggledWarrantyExpiry, type Order, type ZenweldDatabase } from "@zenweld/data";
+import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, forceDealerTaxNumbers, isForceSeries, isValidDateKey, toggledWarrantyExpiry, type Order, type ZenweldDatabase } from "@zenweld/data";
 import { isTransferExpired, registerWarranty, warrantiesForEmail, warrantyExpiry } from "@zenweld/store";
 
 /* docs/IS-KURALLARI.md › 6. Havale / EFT */
@@ -53,8 +53,21 @@ describe("Garanti bitiş tarihi", () => {
     for (const w of seed.warranties) {
       expect(w.expiresAt, `${w.ownerName} (${w.serialNumber})`).toBe(warrantyExpiry(w.registeredAt, w.productId, w.extended, seed));
     }
-    // Demo bireysel uyenin uzatmali kaydi: 20.04.2026 + 24 + 12 ay.
-    expect(seed.warranties.find((w) => w.id === "w1")).toMatchObject({ ownerName: "Ahmet Yılmaz", extended: true, expiresAt: "2029-04-20" });
+    // Demo bireysel uyenin kaydi (Ultimate, Force serisi degil): 20.04.2026 + 24 ay.
+    expect(seed.warranties.find((w) => w.id === "w1")).toMatchObject({ ownerName: "Ahmet Yılmaz", extended: false, expiresAt: "2028-04-20" });
+    // Hobi uyenin ForceArc 200'u Force bayisinin faturasiyla: 05.12.2025 + 24 + 12 ay (K-166).
+    expect(seed.warranties.find((w) => w.id === "w2")).toMatchObject({ extended: true, sellerTaxNumber: "3900000003", expiresAt: "2028-12-05" });
+  });
+
+  it("örnek veride +1 yıl yalnızca Force serisinde ve Force bayisinin faturasıyla (K-166)", () => {
+    const seed = createSeedDatabase(Date.parse("2026-11-30T09:00:00Z"));
+    const forceVkns = forceDealerTaxNumbers(seed.dealers);
+    const extended = seed.warranties.filter((w) => w.extended);
+    expect(extended.length).toBeGreaterThan(0);
+    for (const w of extended) {
+      expect(isForceSeries(seed.products.find((p) => p.id === w.productId)), w.serialNumber).toBe(true);
+      expect(forceVkns, w.serialNumber).toContain(w.sellerTaxNumber);
+    }
   });
 
   it("bitiş Türkiye saatine göre hesaplanır (gece yarısından sonraki kayıtta gün kaymaz)", () => {

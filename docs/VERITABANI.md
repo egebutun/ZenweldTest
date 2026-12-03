@@ -1100,8 +1100,8 @@ talebe bir `status` satırı ("Sistem") ekledi.
 | `owner_name`, `email`, `phone`, `city`, `postal_code`, `address` | text | zorunlu | E-posta küçük harfle saklanır; posta kodu 5 hane |
 | `seller_tax_number` | text | zorunlu | Satan firmanın vergi no (10 hane, şahıs firmasında 11); Zenweld'in doğrudan satışında boş |
 | `registered_at` | timestamptz | zorunlu | Kaydın yapıldığı an |
-| `expires_at` | date | zorunlu | Başlangıç + ürünün garanti süresi (24 ay) + istendiyse 12 ay; panelde elle değişebilir |
-| `extended` | boolean | zorunlu | 12 ay uzatma |
+| `expires_at` | date | zorunlu | Başlangıç + ürünün garanti süresi (24 ay) + `extended` ise 12 ay; panelde elle değişebilir |
+| `extended` | boolean | zorunlu | +12 ay: Force serisi Force bayisinin faturasıyla ya da Zenweld'in doğrudan satışıyla, 30 gün içinde kayıtta kendiliğinden (K-166); panelde elle de verilebilir (K-40). Müşteri seçmez |
 | `proof` | text | `sap`, `invoice` ya da boş (yeni) | Garantinin dayanağı: `sap` Zenweld'in doğrudan satışı (satış kaydı), `invoice` bayiden alınan makinenin faturası; boşsa eski kayıt (K-133) |
 | `check_status` | text | `approved`, `pending`, `rejected`, `invoice-requested` ya da boş (yeni) | Kontrol durumu: doğrudan satış `approved` ("Onaylı"); faturalı kayıt `pending` ("Kontrol bekliyor"), Fatura Kontrol'ün kararıyla `approved`, `rejected` ("Reddedildi"; garanti geçersiz, K-142) ya da `invoice-requested` ("Yeni fatura bekleniyor"); boşsa "Eski kayıt" |
 | `check_note` | text | (yeni) | Kararın notu (ret nedeni ya da müşteriden istenen; en çok 500 karakter). Sorgulamada yalnızca `rejected` ve `invoice-requested` kayıtta döner |
@@ -2114,7 +2114,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 117).
+- `packages/data/src/index.ts`'tedir (bugün 118).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**

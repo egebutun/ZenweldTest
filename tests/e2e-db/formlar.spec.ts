@@ -142,7 +142,6 @@ test("servis talebi, garanti kaydı ve ürün yorumu sunucuda; garanti sorgulama
     invoiceDate: new Date().toISOString().slice(0, 10),
     sellerTaxNumber: "1234567890",
     invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" },
-    extended: false,
   };
   expect((await page.request.post("/api/formlar/garanti", { data: warranty })).status()).toBe(200);
   const again = await page.request.post("/api/formlar/garanti", { data: warranty });

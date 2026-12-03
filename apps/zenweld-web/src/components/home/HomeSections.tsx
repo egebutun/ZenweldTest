@@ -5,7 +5,7 @@ import { ArrowRight, Award, Compass, Factory, Flame, Handshake, Headphones, Truc
 import type { Product } from "@zenweld/data";
 import { listBlogPosts, listProducts, useDatabase, useNow } from "@zenweld/store";
 import { Accordion, ProductImage } from "@zenweld/ui";
-import { discountPercent, HOME_FAQ_COUNT, isDiscountActive } from "@zenweld/data";
+import { discountPercent, HOME_FAQ_COUNT, isDiscountActive, isForceSeries } from "@zenweld/data";
 import { DealerFinder } from "@/components/dealers/DealerFinder";
 import Link from "@/components/common/Link";
 import { ProductMarquee } from "@/components/product/ProductMarquee";
@@ -79,7 +79,7 @@ export function SeriesStrips() {
   const { force, jasic } = useMemo(() => {
     const visible = listProducts(db);
     return {
-      force: visible.filter((p) => p.filterValues?.["model-serisi"]?.includes("force")),
+      force: visible.filter(isForceSeries),
       jasic: visible.filter((p) => p.brand?.toLocaleLowerCase("tr") === "jasic"),
     };
   }, [db]);

@@ -16,12 +16,21 @@ commit'te değişir.
 
 ## A. Garanti kaydı
 
+**+1 yıl (12 ay ek garanti; K-166):** Müşteri seçmez, formda kutu yoktur.
+Yalnızca **Force serisi** makineye, iki koşul birlikte olunca kendiliğinden
+eklenir: (1) faturadaki satıcı VKN bir **Force bayisinin** (Panel ›
+Bayiler'de Force Bayi işaretli) ya da makine **Zenweld'in doğrudan
+satışı** (sitemiz ya da SAP'ta alıcısı son kullanıcı); (2) kayıt fatura
+(doğrudan satışta satış) tarihinden sonraki **30 gün içinde**. Force
+serisinde formda koşulları anlatan not çıkar; sonuçta eklendiyse "Force
+serisi +1 yıl garanti eklendi." yazar.
+
 1. **Makine sitemizden satın alındı, müşteri siparişteki e-postayla kayıt
    yapıyor.**
    * Fatura istenmez; kayıt hemen onaylı olur.
    * Kayıt SAP satış tarihinden sonraki 30 gün içindeyse garanti kayıt
-     gününden başlar ve 12 ay ek garanti istenebilir. 30 günden sonraysa
-     garanti satış tarihinden başlar, ek garanti verilmez.
+     gününden başlar; makine Force serisiyse +1 yıl kendiliğinden eklenir.
+     30 günden sonraysa garanti satış tarihinden başlar, +1 yıl verilmez.
 2. **Makine sitemizden satın alındı ama müşteri başka bir e-posta
    yazıyor.**
    * Kayıt alınmaz; müşteriye siparişteki e-postayla kayıt yapması söylenir.
@@ -31,17 +40,25 @@ commit'te değişir.
    * Kontrolün çalışması için SAP kaydında site sipariş numarası gelmelidir
      (K-158; BT'den şart olarak istenecek). Gelmezse siteden satılan makine
      mağaza satışı gibi görünür ve e-posta karşılaştırılmaz.
-3. **Makine merkez mağazadan satın alındı.**
+3. **Makine merkez mağazadan (Zenweld'in doğrudan satışı) satın alındı.**
    * Fatura istenmez; kayıt hemen onaylı olur.
    * Hangi e-posta yazılırsa yazılsın kabul edilir.
-   * 30 gün kuralı 1. maddedeki gibi SAP satış tarihine göre işler.
+   * 30 gün kuralı ve Force serisinin +1 yılı 1. maddedeki gibi SAP satış
+     tarihine göre işler.
 4. **Makine bayiden alındı; kayıt fatura tarihinden sonraki 30 gün içinde
    yapılıyor.**
    * Fatura yüklemek zorunlu; kayıt Fatura Kontrol'de onay bekler.
-   * Garanti kayıt gününden başlar; müşteri 12 ay ek garanti isteyebilir.
+   * Garanti kayıt gününden başlar.
+   * Makine Force serisi ve faturadaki satıcı VKN bir Force bayisininse +1
+     yıl kendiliğinden eklenir (toplam 36 ay).
+   * Force serisi ama satıcı Force bayisi değil (alt satıcı ya da Force
+     olmayan bayi): +1 yıl yok (24 ay).
+   * Force serisi olmayan makine Force bayisinden alınsa da +1 yıl yok.
 5. **Makine bayiden alındı; kayıt 30 günden sonra yapılıyor.**
    * Fatura zorunlu; kayıt yine onay bekler.
-   * Garanti fatura tarihinden başlar; ek garanti verilmez.
+   * Garanti fatura tarihinden başlar; Force bayisinin faturası olsa da +1
+     yıl verilmez (formda "Force serisinin +1 yıl garantisi de verilmez."
+     yazar).
 6. **Seri numarası satış kayıtlarımızda yok.**
    * Müşteri modeli kendisi seçer.
    * Fatura zorunlu; kayıt Fatura Kontrol'e gider.
@@ -69,8 +86,9 @@ commit'te değişir.
       yüklenir.
     * Kayıt yeniden onaya düşer.
     * Garanti başlangıcı ve bitişi yeni fatura tarihine göre yeniden
-      hesaplanır; yeni fatura tarihi kayıt gününden 30 günden eskiyse ek
-      garanti düşer.
+      hesaplanır; +1 yıl da yeni faturaya göre: Force serisi, yeni
+      faturadaki satıcı VKN Force bayisinin ve 30 gün içindeyse verilir,
+      değilse düşer (panelde elle verilmiş +12 ay da).
 11. **Fatura Kontrol faturayı reddediyor.**
     * Ret nedeni yazılmak zorunda; müşteri notu görür.
     * Garanti geçersiz olur; müşteri bunu Garanti Sorgulama'da ve Hesabım ›
@@ -137,8 +155,9 @@ commit'te değişir.
    * Zenweld'in doğrudan sattığı makinede (site ya da mağaza) fatura
      istenmez, yalnızca posta kodu; kayıt hemen onaylı olur, Fatura
      Kontrol'e gitmez.
-   * Bu yoldan açılan kayıtta 12 ay ek garanti istenmez (yalnızca Garanti
-     Kaydı formunda istenir).
+   * Bu yoldan açılan kayıtta da +1 yıl aynı kuralla kendiliğinden
+     hesaplanır (Force serisi; Force bayisinin faturası ya da Zenweld'in
+     doğrudan satışı; 30 gün içinde). Kimse istemez (K-166).
    * Garanti kaydı alınamazsa (fatura eksik, e-posta siparişle uyuşmuyor)
      talep de gönderilmez.
    * Makinenin garanti kaydı zaten varsa kutu görünmez, fatura istenmez.

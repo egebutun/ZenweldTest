@@ -483,9 +483,10 @@ bağlantısı ürün kaydından gelir.
 3. **Garanti:** "2 yıl garantili" | "Force bayiden al, +1 yıl kazan" (aynı
    yazı tipi ve boyda, arada kalın dik çizgi; telefonda alt alta, çizgi
    yatay) ve yanında **Garantini Başlat** (Garanti Kaydı, `/garanti/kayit`).
-   Bütün ürünler 2 yıl garantilidir; garanti kuralı değişmez (24 ay; +1 yıl
-   online kayıtta istenen 12 ay uzatma, koşulları Garanti Kaydı'nda;
-   [17. Garanti](#17-garanti)).
+   Bütün ürünler 2 yıl garantilidir. +1 yıl Force serisine, Force
+   bayisinin faturasıyla ya da Zenweld'in doğrudan satışıyla alınıp 30 gün
+   içinde kaydedilince kendiliğinden eklenir (KARARLAR K-166; koşulları
+   Garanti Kaydı'nda; [17. Garanti](#17-garanti)).
    Altında **Kompakt gövde. Tam güç.** ("Tam güç." kırmızı) ve "MIG, TIG,
    MMA ve plazma kesimde profesyonel çözüm. Full dijital kontrol, düşük
    ağırlıklı ve kompakt dizayn."; dört makinenin kartı (tür, ad, slogan);
@@ -1473,8 +1474,9 @@ gelir; gelene kadar "…" yazar.
 - **Kapsam:** Üyenin e-posta adresiyle yapılmış garanti kayıtları
   (büyük/küçük harf farkı gözetilmez).
 - **Kart:** Ürün, seri numarası, kayıt tarihi, garanti başlangıcı (kayıt
-  gününden farklıysa, geç kayıtta), garanti bitişi ve uzatılmış garantide
-  "Uzatılmış garanti" rozeti.
+  gününden farklıysa, geç kayıtta), garanti bitişi ve +12 ay eklenmiş
+  garantide (Force serisinin +1 yılı ya da panelde verilen) "Uzatılmış
+  garanti" rozeti.
 - **Faturayı aç:** Faturayla yapılmış kayıtta faturayı yeni sekmede açar
   (KARARLAR K-133). Veritabanı modunda fatura yalnızca kaydın sahibine
   (aynı e-postayla giriş yapmış üye), yöneticiye ve teknik servislere
@@ -1858,9 +1860,14 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
     fazla 10 MB (demo modunda 2 MB). Seçilen dosyanın adı altında yazar.
 - Fatura tarihi 30 günden eskiyse uyarı çıkar: "Faturanız <N> gün önce
   kesilmiş. Kayıt fatura tarihinden sonraki 30 gün içinde yapılmadığı için
-  garanti fatura tarihinden başlar ve uzatma yapılamaz." Uzatma kutusu
-  kapanır.
-- **"12 ay ücretsiz garanti uzatması istiyorum"** kutusu.
+  garanti fatura tarihinden başlar." Makine Force serisiyse sonuna "Force
+  serisinin +1 yıl garantisi de verilmez." eklenir.
+- **Force serisi makinede** (model kayıtlardan gelir ya da seçilir; geç
+  kayıt değilse) bilgi notu: "Force serisi makinenizi bir Force bayisinden
+  ya da doğrudan Zenweld'den (sitemiz dahil) aldıysanız ve kaydı fatura
+  tarihinden sonraki 30 gün içinde yapıyorsanız garantinize 1 yıl eklenir.
+  Faturadaki satıcı VKN'ye göre kendiliğinden hesaplanır." Müşterinin
+  seçeceği bir uzatma kutusu yoktur (KARARLAR K-166).
 - KVKK notu ve bot tuzağı vardır.
 
 **Kurallar** (ayrıntı: [IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti)):
@@ -1877,7 +1884,9 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 - **Garanti başlangıcı:** fatura (ya da doğrudan satışta satış) tarihinden
   sonraki 30 gün içinde kayıtta kayıt günü; daha geç kayıtta fatura tarihi.
 - **Garanti bitişi:** başlangıç + ürünün garanti süresi (24 ay; KARARLAR
-  K-139) + uzatma istendiyse ve 30 gün içindeyse 12 ay.
+  K-139) + Force serisinde Force bayisinin faturası ya da Zenweld'in
+  doğrudan satışıyla, 30 gün içinde kayıtta 12 ay (K-166). Bayilerin
+  VKN'si sitede görünmez; hesap kayıtta yapılır.
 - **Hata mesajları:** "Posta kodu 5 haneli olmalıdır.", "Satıcı VKN 10 haneli
   (şahıs firmalarında 11 haneli) olmalıdır.", "Fatura numarasını yazın.",
   "Geçerli bir fatura tarihi girin.", "Fatura tarihi bugünden sonra
@@ -1888,8 +1897,9 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 **Gönderince:**
 
 - "Garanti kaydınız oluşturuldu." ve "Garantiniz <başlangıç> tarihinde
-  başladı, <bitiş> tarihinde bitecek." yazar; faturalı kayıtta ayrıca
-  "Faturanız Zenweld tarafından kontrol edilecek." Altında **Garanti
+  başladı, <bitiş> tarihinde bitecek." yazar; +1 yıl eklendiyse "Force
+  serisi +1 yıl garanti eklendi.", faturalı kayıtta ayrıca "Faturanız
+  Zenweld tarafından kontrol edilecek." Altında **Garanti
   Sorgula** ve (üyeyse) **Garantilerim** düğmeleri vardır.
 - Kayıt panelde Garantiler'e düşer; `info@zenweld.com`'a "Yeni garanti kaydı"
   e-postası gider (dayanak, fatura no ve tarihi, garanti başlangıcı ve

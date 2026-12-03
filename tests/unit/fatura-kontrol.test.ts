@@ -143,13 +143,13 @@ describe("yeni fatura", () => {
   const form = { invoiceNo: "BH-200", invoiceDate: "2026-11-15", sellerTaxNumber: "3900000001", hasInvoiceFile: true };
 
   it("yalnızca yeni fatura istenen kayıtta; fatura kuralları aynı", () => {
-    expect(newInvoiceFields(base, form, { at })).toEqual({ ok: false, problem: "notRequested" });
-    expect(newInvoiceFields(requested, { ...form, hasInvoiceFile: false }, { at })).toEqual({ ok: false, problem: "invoiceFileRequired" });
-    expect(newInvoiceFields(requested, { ...form, invoiceDate: "2026-12-02" }, { at })).toEqual({ ok: false, problem: "invoiceDateFuture" });
+    expect(newInvoiceFields(base, form, { forceTaxNumbers: [], at })).toEqual({ ok: false, problem: "notRequested" });
+    expect(newInvoiceFields(requested, { ...form, hasInvoiceFile: false }, { forceTaxNumbers: [], at })).toEqual({ ok: false, problem: "invoiceFileRequired" });
+    expect(newInvoiceFields(requested, { ...form, invoiceDate: "2026-12-02" }, { forceTaxNumbers: [], at })).toEqual({ ok: false, problem: "invoiceDateFuture" });
   });
 
   it("kayıt yeniden Kontrol bekliyor; not silinir; garanti yeni fatura tarihine göre yeniden hesaplanır", () => {
-    const ok = newInvoiceFields(requested, form, { warrantyMonths: 24, at });
+    const ok = newInvoiceFields(requested, form, { product: { warrantyMonths: 24 }, forceTaxNumbers: [], at });
     expect(ok).toEqual({
       ok: true,
       fields: {
@@ -166,8 +166,21 @@ describe("yeni fatura", () => {
       },
     });
     // Yeni fatura kayittan 30 gunden eskiyse garanti fatura tarihinden baslar.
-    const late = newInvoiceFields(requested, { ...form, invoiceDate: "2026-09-01" }, { warrantyMonths: 24, at });
+    const late = newInvoiceFields(requested, { ...form, invoiceDate: "2026-09-01" }, { product: { warrantyMonths: 24 }, forceTaxNumbers: [], at });
     expect(late.ok && [late.fields.startsAt, late.fields.expiresAt]).toEqual(["2026-09-01", "2028-09-01"]);
+  });
+
+  it("Force +1 yıl yeni faturaya göre yeniden hesaplanır (K-166): Force serisi, Force bayisinin faturası, 30 gün içinde", () => {
+    const force = { warrantyMonths: 24, filterValues: { "model-serisi": ["force"] } };
+    const fields = (patch: Partial<typeof form>, product: { warrantyMonths: number; filterValues?: Record<string, string[]> } = force) => {
+      const plan = newInvoiceFields(requested, { ...form, ...patch }, { product, forceTaxNumbers: ["3900000001"], at });
+      return plan.ok && [plan.fields.extended, plan.fields.expiresAt];
+    };
+    expect(fields({})).toEqual([true, "2029-11-20"]);
+    // Baska saticinin faturasi, Force serisi olmayan makine ya da gec fatura: +1 yil yok (once verilmis olsa da).
+    expect(fields({ sellerTaxNumber: "1234567890" })).toEqual([false, "2028-11-20"]);
+    expect(fields({}, { warrantyMonths: 24 })).toEqual([false, "2028-11-20"]);
+    expect(fields({ invoiceDate: "2026-09-01" })).toEqual([false, "2028-09-01"]);
   });
 });
 

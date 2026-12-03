@@ -318,7 +318,6 @@ export async function createServiceRequest(
           serialNumber: fields.serialNumber,
           categorySlug: fields.categorySlug,
           productId: fields.productId,
-          extended: false,
         },
         at,
         catalog,
@@ -420,6 +419,15 @@ async function storeInvoiceFile(
   return { ok: true, file };
 }
 
+/** Panelde Force Bayi isaretli bayilerin VKN'leri: Force serisine +1 yil (K-166; kural packages/data › warranty.ts). */
+async function forceTaxNumbers(db: OrderDb): Promise<string[]> {
+  const rows = await db
+    .select({ taxNumber: s.dealers.taxNumber })
+    .from(s.dealers)
+    .where(and(eq(s.dealers.forceDealer, true), isNotNull(s.dealers.taxNumber)));
+  return rows.map((r) => r.taxNumber ?? "").filter(Boolean);
+}
+
 export async function registerWarranty(
   db: OrderDb,
   input: Record<string, unknown>,
@@ -437,7 +445,6 @@ export async function registerWarranty(
     serialNumber: text(input.serialNumber, 60),
     categorySlug: text(input.categorySlug),
     productId: text(input.productId),
-    extended: input.extended === true,
     invoiceNo: text(input.invoiceNo, 40),
     invoiceDate: text(input.invoiceDate, 10),
     sellerTaxNumber: text(input.sellerTaxNumber, 11),
@@ -454,9 +461,14 @@ export async function registerWarranty(
   // Sitede satilan makinede siparisteki e-posta (K-152).
   const [order] = serial?.orderCode ? await db.select({ email: s.orders.email }).from(s.orders).where(eq(s.orders.code, serial.orderCode)) : [];
   const plan = planWarranty(form, {
-    serial: serial && { buyerKind: serial.buyerKind as MachineSerial["buyerKind"], productId: serial.productId ?? undefined, soldAt: serial.soldAt ?? undefined },
+    serial: serial && {
+      buyerKind: serial.buyerKind as MachineSerial["buyerKind"],
+      productId: serial.productId ?? undefined,
+      soldAt: serial.soldAt ?? undefined,
+    },
     orderEmail: order?.email,
     products: catalog.products,
+    forceTaxNumbers: await forceTaxNumbers(db),
     registeredAt: at,
   });
   if (!plan.ok) return fail(400, tr.warranty[plan.problem]);
@@ -593,8 +605,11 @@ export async function submitWarrantyInvoice(
     sellerTaxNumber: text(input.sellerTaxNumber, 11),
     hasInvoiceFile: Boolean(record(input.invoiceFile).dataUrl),
   };
-  const months = catalog.products.find((p) => p.id === current.productId)?.warrantyMonths;
-  const plan = newInvoiceFields(current, form, { warrantyMonths: months, at });
+  const plan = newInvoiceFields(current, form, {
+    product: catalog.products.find((p) => p.id === current.productId),
+    forceTaxNumbers: await forceTaxNumbers(db),
+    at,
+  });
   if (!plan.ok) return fail(plan.problem === "notRequested" ? 409 : 400, tr.warranty[plan.problem]);
   const stored = await storeInvoiceFile(input.invoiceFile, at, storage);
   if (!stored.ok) return stored;

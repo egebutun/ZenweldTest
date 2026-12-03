@@ -234,7 +234,9 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
       <p className="mt-3 text-xs text-zw-grey-500">
         Bitiş tarihi ve uzatılmış garanti değişiklikleri müşterinin “Hesabım → Garantilerim”
         sayfasına ve sitedeki garanti sorgulamaya anında yansır. “+12 ay” işaretlenince bitiş
-        tarihine 12 ay eklenir, kaldırılınca 12 ay çıkarılır.
+        tarihine 12 ay eklenir, kaldırılınca 12 ay çıkarılır. Force serisi Force bayisinin
+        faturasıyla ya da doğrudan Zenweld'den (sitemiz dahil) alınıp 30 gün içinde kaydedilirse “+12 ay” kendiliğinden
+        işaretli gelir; müşteri bunu seçemez.
       </p>
     </>
   );

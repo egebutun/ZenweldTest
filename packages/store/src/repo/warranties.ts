@@ -2,6 +2,7 @@
 
 import {
   DEFAULT_WARRANTY_MONTHS,
+  forceDealerTaxNumbers,
   invoiceDecisionError,
   invoiceDecisionFields,
   newInvoiceFields,
@@ -42,7 +43,7 @@ export function registerWarranty(
   const serial = db.machineSerials.find((m) => m.serialNumber === normalizeSerial(form.serialNumber));
   const plan = planWarranty(
     { ...form, hasInvoiceFile: Boolean(invoiceFile) },
-    { serial, orderEmail: siteOrderEmail(serial, db.orders), products: db.products, registeredAt },
+    { serial, orderEmail: siteOrderEmail(serial, db.orders), products: db.products, forceTaxNumbers: forceDealerTaxNumbers(db.dealers), registeredAt },
   );
   if (!plan.ok) return plan.problem;
   const saved: WarrantyRecord = {
@@ -141,8 +142,11 @@ export function submitNewInvoice(
 ): WarrantyRecord | "notFound" | NewInvoiceProblem | null {
   const current = findWarranty(form.serialNumber, db);
   if (!current || current.email.trim().toLowerCase() !== form.email.trim().toLowerCase()) return "notFound";
-  const months = db.products.find((p) => p.id === current.productId)?.warrantyMonths;
-  const plan = newInvoiceFields(current, { ...form, hasInvoiceFile: Boolean(invoiceFile) }, { warrantyMonths: months, at: new Date() });
+  const plan = newInvoiceFields(
+    current,
+    { ...form, hasInvoiceFile: Boolean(invoiceFile) },
+    { product: db.products.find((p) => p.id === current.productId), forceTaxNumbers: forceDealerTaxNumbers(db.dealers), at: new Date() },
+  );
   if (!plan.ok) return plan.problem;
   const next: WarrantyRecord = { ...current, ...plan.fields, invoiceFile };
   for (const key of ["checkNote", "checkedAt", "checkedBy"] as const) delete next[key];

@@ -20,33 +20,18 @@ için kalan her şey ve kimi beklediği). Ayrıntılar konu konu aşağıdadır.
 Sahibiyle konuşulup sırası belirlenen işler; biten buradan silinir. Testler
 ve gönderim toplu yapılır (KARARLAR K-162).
 
-1. **Garanti +1 yıl yalnızca Force serisine, Force bayisinin faturasıyla**
-   (yeni karar K-166; sürüyor): müşterinin "12 ay ücretsiz garanti
-   uzatması istiyorum" kutusu kalkar. +1 yıl için iki koşul birden:
-   (a) makine **Force serisi** ve faturadaki satıcı VKN panelde Force Bayi
-   işaretli bir bayinin VKN'si ya da makine **sitemizden** alınmış;
-   (b) kayıt fatura (sitede satış) tarihinden sonraki **30 gün içinde**
-   (30 gün kuralı aynen kalır). Faturalı her girişte aynı kural (Garanti
-   Kaydı, faturalı Servis Talebi, servisin elden kaydı, Fatura Kontrol'de
-   düzeltme ve yeni fatura). Paneldeki +12 ay düğmesi (K-40) kalır;
-   anasayfa güven şeridi olduğu gibi kalır (sahibinin cevapları). Açık
-   soru: SAP'ta alıcısı son kullanıcı olan doğrudan satışta da +1 yıl
-   olsun mu (öneri: evet). Kod, örnek veri, belgeler (K-38, K-133, K-139,
-   K-114, K-143 → K-166; IS-KURALLARI 10, TEKNIK-SERVIS,
-   teknik-servis-durumlar, WEBSITE/ADMIN-KULLANIM, VERITABANI, KABUL) ve
-   testler.
-2. **Toplu tam test turu ve gönderim** (K-162): 1 bitince; bütün
+1. **Toplu tam test turu ve gönderim** (K-162): garanti +1 yıl (K-166) bitti; bütün
    tarayıcı testleri (demo ve veritabanı modu), `test:db`, `build`;
    GitHub'a gönderim ve Vercel yayınının kontrolü.
-3. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
+2. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
    kaydeder; Profil'de izin kutusu; Panel › Bülten Aboneleri ve CSV;
    İYS notu ([Bülten ve İYS](#bülten-ve-i̇ys)). Sahibine sorulan iki soru
    cevap bekliyor: (1) tek liste: üyelerin `newsletter` izni abone
    listesine taşınsın mı (öneri: evet); (2) paneldeki yeri: Müşteriler ve
    Servis › Bülten Aboneleri.
-4. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
+3. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
    simge geçici; sahibi tam beğenmedi.
-5. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
+4. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
    sahibiyle teyit edilecek): Bayilik başvurusunda "E-posta gönder" kutusu
    önerisi; yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
    Hesabım › Değerlendirmelerim; panelde E-posta menüsünün yeri; Force

@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-165; yeni karar K-166'dan başlar). K-111, K-112, K-113 ve K-129
+  numara K-166; yeni karar K-167'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -33,7 +33,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
@@ -784,6 +784,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Alanlar: Ad Soyad, e-posta, telefon, şehir, posta kodu, adres, ürün
   kategorisi, model, seri numarası, satıcı VKN ve "12 ay ücretsiz garanti
   uzatması istiyorum" (boş gelir).
+- **Değişti → K-166:** uzatma kutusu kalktı; +1 yıl yalnızca Force
+  serisine, kendiliğinden.
 - Satın alma tarihi sorulmaz; garanti kayıt tarihinden başlar.
 - **Değişti → K-133:** bayiden alınan makinede fatura zorunlu; kayıt
   fatura tarihinden 30 günden sonra yapılırsa garanti fatura tarihinden
@@ -932,6 +934,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   merkez servis ve bütün yetkili servisler. Fatura Kontrol kararını yine
   yalnızca merkez servis ve yönetici verir.
 - Garanti süresi 24 aydır; online kayıtta istenirse +12 ay uzatma (K-139).
+  **Değişti → K-166:** uzatma istenmez; Force serisine koşullarıyla
+  kendiliğinden. 30 gün kuralı aynen kalır.
 - **Neden:** Sahibinin kararı. Makineyi 1,5 yıl kullanıp arıza çıkınca
   kaydolan müşteri bedelsiz tamir alamasın; zamanında kaydolan müşteri
   bugünkü hakkını korusun.
@@ -990,7 +994,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   garanti" ve paneldeki yeni ürünün başlangıç değeri buna göredir; ürün
   bulunamazsa garanti bitişi de 24 ayla hesaplanır.
 - Online kayıtta istenen 12 ay ücretsiz uzatma (K-38) ayrıca eklenir:
-  uzatmayla toplam 36 ay (3 yıl).
+  uzatmayla toplam 36 ay (3 yıl). **Değişti → K-166:** +12 ay yalnızca
+  Force serisine (Force bayisinin faturası ya da Zenweld'in doğrudan
+  satışı), kendiliğinden.
 - **Neden:** Sahibinin kararı. Örnek garanti kayıtlarından ikisi 24 aya
   göre yazılmıştı (biri uzatmayla 3 yıl), ürün verisi 12 ay diyordu;
   sahibi süreyi 2 yıl + 1 yıl uzatma olarak belirledi.
@@ -1254,6 +1260,29 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Sahibinin kararı: aynı makine için iki iş, iki servis ve iki
   maliyet listesi oluşmasın.
 
+### K-166 · +1 yıl garanti yalnızca Force serisine, Force bayisinin faturasıyla ya da Zenweld'in doğrudan satışıyla
+- Garanti kaydındaki "12 ay ücretsiz garanti uzatması istiyorum" kutusu
+  kalktı; müşteri +1 yıl seçemez.
+- **+12 ay kendiliğinden eklenir**, iki koşul birlikte:
+  - Makine **Force serisi** (ürünün Model Serisi filtresinde Force;
+    anasayfadaki Force Serisi şeridiyle aynı ölçüt) **ve** ya faturadaki
+    satıcı VKN panelde **Force Bayi** işaretli bir bayinin VKN'si ya da
+    makine **Zenweld'in doğrudan satışı** (sitemiz ya da SAP'ta alıcısı
+    son kullanıcı).
+  - Kayıt fatura (doğrudan satışta satış) tarihinden sonraki **30 gün
+    içinde**; 30 gün kuralı (K-133) aynen kalır.
+- Force serisi olmayan makine Force bayisinden alınsa da almaz; alt
+  satıcının ya da Force olmayan bayinin faturasında yoktur.
+- Karar kayıtta verilir ve kayda yazılır; bayi sonradan Force işaretini
+  kaybetse de eski kayıt değişmez. Faturalı her girişte aynı kural:
+  Garanti Kaydı, faturalı Servis Talebi, Fatura Kontrol'de yeni fatura
+  (yeni faturaya göre yeniden hesaplanır).
+- Paneldeki "+12 ay" düğmesi (K-40) kalır; anasayfa güven şeridindeki "+12
+  ay · Online kayıtla ücretsiz garanti uzatma" olduğu gibi kalır.
+- **Neden:** Sahibinin kararı. Herkesin işaretleyebildiği kutu bir ödül
+  değildi; "Force bayiden al, +1 yıl kazan" sözü gerçek ve denetlenebilir
+  olsun (faturadaki VKN Fatura Kontrol'de görülür).
+
 ---
 
 ## 8. İçerik
@@ -1320,7 +1349,10 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   çizgi); yanında **Garantini Başlat** (Garanti Kaydı). Bütün ürünler 2
   yıl garantilidir. Yalnızca vurgudur; garanti kuralı değişmez (K-38,
   K-133, K-139): +1 yıl, online kayıtta istenen ücretsiz uzatmadır,
-  koşulları Garanti Kaydı'nda yazar. Altında makine kartlarının başlığı
+  koşulları Garanti Kaydı'nda yazar. **Değişti → K-166:** söz artık
+  kuraldır: +1 yıl Force serisine, Force bayisinin faturasıyla ya da
+  Zenweld'in doğrudan satışıyla, 30 gün içinde kayıtta kendiliğinden.
+  Altında makine kartlarının başlığı
   "Kompakt gövde. Tam güç." ve açıklaması (açılışta slogan ve düğme
   yoktur; sahibinin isteği).
 - Her makine bölümünde ve Teknik Özellikler tablosunda Sepete Ekle'nin

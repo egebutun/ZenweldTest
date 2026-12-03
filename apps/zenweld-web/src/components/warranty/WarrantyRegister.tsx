@@ -7,6 +7,7 @@ import {
   DEFAULT_WARRANTY_MONTHS,
   INVOICE_FILE,
   INVOICE_FILE_ERRORS,
+  isForceSeries,
   normalizeSerial,
   turkeyDateKey,
   warrantyBasis,
@@ -16,7 +17,7 @@ import {
   type WarrantyProblem,
 } from "@zenweld/data";
 import { listProducts, registerWarranty, useDatabase } from "@zenweld/store";
-import { Alert, Button, Checkbox, FormRow, Input, Select, Textarea } from "@zenweld/ui";
+import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
 import { formatDate, optimizeImageFile } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
@@ -51,6 +52,8 @@ interface Outcome {
   startsAt?: string;
   expiresAt: string;
   pending: boolean;
+  /** Force serisine +1 yil eklendi (K-166) */
+  extended: boolean;
 }
 
 /**
@@ -60,7 +63,9 @@ interface Outcome {
  * kendiliginden gelir. Zenweld'in dogrudan sattigi makinede fatura
  * istenmez; digerinde fatura (dosya, tarih, numara, satici VKN) zorunludur
  * ve kayit Zenweld tarafindan kontrol edilir. Fatura tarihinden 30 gunden
- * sonraki kayitta garanti fatura tarihinden baslar, uzatma kutusu kapanir.
+ * sonraki kayitta garanti fatura tarihinden baslar. Musteri +1 yil secmez:
+ * Force serisine Force bayisinin faturasiyla ya da Zenweld'den alimda 30 gun
+ * icinde kendiliginden eklenir (K-166); formda kosullari yazar.
  * Kurallar packages/data › warranty.ts; veritabani modunda kaydi sunucu
  * yapar (ayni kural).
  */
@@ -87,7 +92,6 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
     invoiceNo: "",
     invoiceDate: "",
     sellerTaxNumber: "",
-    extended: false,
   });
   useMemberPrefill(user, memberValues, setForm);
   const [invoice, setInvoice] = useState<(WarrantyInvoiceFile & { dataUrl: string }) | null>(null);
@@ -122,11 +126,14 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
   const modelFromSale = Boolean(lookup?.productId);
   const needsInvoice = !lookup?.direct;
 
-  /* ---------------- Garanti baslangici (30 gun) ---------------- */
+  /* ---------------- Garanti baslangici (30 gun) ve Force +1 yil (K-166) ---------------- */
 
   const today = turkeyDateKey(new Date());
   const purchaseDate = lookup?.direct ? lookup.saleDate : form.invoiceDate || undefined;
-  const preview = warrantyTerms({ registeredDay: today, purchaseDate, months: DEFAULT_WARRANTY_MONTHS, extended: form.extended });
+  // Yalnizca 30 gun kurali icin; +1 yil faturadaki satici VKN'ye gore kayitta hesaplanir
+  // (bayilerin VKN'si sitede gorunmez), sonucu kayittan sonra yazar.
+  const preview = warrantyTerms({ registeredDay: today, purchaseDate, months: DEFAULT_WARRANTY_MONTHS, forceBonus: false });
+  const forceMachine = isForceSeries(db.products.find((p) => p.id === (lookup?.productId ?? form.productId)));
 
   // Garanti kaydi makineler icindir: Ekipmanlar altindaki kategoriler, gruplariyla.
   const groups = db.categoryGroups
@@ -151,6 +158,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
           {t.warranty.successTerms
             .replace("{start}", formatDate(outcome.startsAt ?? today))
             .replace("{end}", formatDate(outcome.expiresAt))}
+          {outcome.extended && ` ${t.warranty.successForceBonus}`}
           {outcome.pending && ` ${t.warranty.successPending}`}
         </p>
         <div className="mt-6 flex justify-center gap-3">
@@ -183,17 +191,17 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
     e.preventDefault();
     setError(null);
     // Satis kaydindan gelen model formdakinin yerine gecer (sunucu da boyle yapar).
-    const sent = { ...form, extended: form.extended && preview.extensionAllowed };
+    const sent = form;
     if (server) {
       setSending(true);
-      const answer = await accountRequest<{ startsAt?: string; expiresAt: string; check?: string }>("/api/formlar", "garanti", {
+      const answer = await accountRequest<{ startsAt?: string; expiresAt: string; check?: string; extended?: boolean }>("/api/formlar", "garanti", {
         ...sent,
         invoiceFile: needsInvoice && invoice ? { dataUrl: invoice.dataUrl, name: invoice.name } : undefined,
         website: bot.website,
       });
       setSending(false);
       if (!answer.ok) return setError(answer.error);
-      setOutcome({ startsAt: answer.startsAt, expiresAt: answer.expiresAt, pending: answer.check === "pending" });
+      setOutcome({ startsAt: answer.startsAt, expiresAt: answer.expiresAt, pending: answer.check === "pending", extended: answer.extended === true });
       return;
     }
     const saved = registerWarranty(sent, needsInvoice && invoice ? { url: invoice.dataUrl, name: invoice.name, size: invoice.size } : undefined);
@@ -202,7 +210,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
     // Kayit panelde Garantiler'e duser; info@zenweld.com'a da haber verilir.
     const productName = db.products.find((p) => p.id === saved.productId)?.name ?? "";
     void notifyZenweld("garanti", warrantyNotice(saved, productName), bot.website);
-    setOutcome({ startsAt: saved.startsAt, expiresAt: saved.expiresAt, pending: saved.check === "pending" });
+    setOutcome({ startsAt: saved.startsAt, expiresAt: saved.expiresAt, pending: saved.check === "pending", extended: saved.extended });
   };
 
   return (
@@ -325,16 +333,19 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
 
       {preview.late && preview.daysSincePurchase !== undefined && (
         <Alert tone="warning">
-          <span data-gec-kayit>{t.warranty.lateNotice.replace("{days}", String(preview.daysSincePurchase))}</span>
+          <span data-gec-kayit>
+            {t.warranty.lateNotice.replace("{days}", String(preview.daysSincePurchase))}
+            {forceMachine && ` ${t.warranty.forceBonusLate}`}
+          </span>
         </Alert>
       )}
 
-      <Checkbox
-        label={t.warranty.extendOption}
-        checked={form.extended && preview.extensionAllowed}
-        disabled={!preview.extensionAllowed}
-        onChange={(e) => set("extended", e.target.checked)}
-      />
+      {/* Force serisi: +1 yilin kosullari (K-166); musteri bir sey secmez. */}
+      {forceMachine && !preview.late && (
+        <Alert tone="info">
+          <span data-force-garanti>{t.warranty.forceBonusNote}</span>
+        </Alert>
+      )}
 
       {bot.field}
       <KvkkNotice />

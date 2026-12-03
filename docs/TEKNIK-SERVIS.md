@@ -52,7 +52,10 @@ sekmesi (K-157); gelen ve açık iş, üstlenme ve tamir süresi, hakediş,
 servis noktaları, teknisyenler, parça değişim raporu (aynı işte aynı
 parça bir kez; K-156), modele göre arıza, ücret onayı, garanti
 kayıtları. Ardından sahibinin isteğiyle aynı makine için açık talep
-varken yeni talep açılmaması eklendi (K-159). Sırada en son 6. aşama
+varken yeni talep açılmaması eklendi (K-159). Sonra garantide +1 yıl
+değişti (K-166): müşterinin uzatma kutusu kalktı; +12 ay yalnızca Force
+serisine, Force bayisinin faturasıyla ya da Zenweld'in doğrudan satışıyla
+30 gün içinde kayıtta kendiliğinden. Sırada en son 6. aşama
 (parça siparişi; sahibinin isteğiyle sıra değişti) ([9](#9-açık-konular)).
 
 ---
@@ -135,11 +138,20 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     varsa saklanır; siparişte gösterilmez (K-144).
 - **K-133 · Garanti: fatura zorunlu, Fatura Kontrol, 30 gün**
   - Garanti süresi **24 ay**; online kayıtta istenirse +12 ay uzatma
-    (toplam 36 ay; K-139).
+    (toplam 36 ay; K-139). **Değişti → K-166:** uzatma istenmez; +12 ay
+    yalnızca Force serisine, kendiliğinden (aşağıda K-166).
   - Garanti kaydında fatura zorunludur.
   - Kayıt fatura tarihinden sonraki 30 gün içinde yapılırsa garanti kayıt
-    gününden başlar ve +12 ay uzatma hakkı vardır. Daha geç yapılırsa
-    fatura tarihinden sayılır, uzatma verilmez.
+    gününden başlar. Daha geç yapılırsa fatura tarihinden sayılır.
+- **K-166 · +1 yıl yalnızca Force serisine**
+  - Garanti kaydındaki "12 ay ücretsiz garanti uzatması istiyorum" kutusu
+    kalktı; müşteri seçmez.
+  - +12 ay kendiliğinden: makine Force serisi ve faturadaki satıcı VKN
+    bir Force bayisinin (Panel › Bayiler'de Force Bayi işaretli) ya da
+    Zenweld'in doğrudan satışı (sitemiz ya da SAP'ta alıcısı son
+    kullanıcı); kayıt 30 gün içinde.
+  - Faturalı servis talebinde ve Fatura Kontrol'ün yeni faturasında aynı
+    kural; panelde "+12 ay" (K-40) elle de verilebilir.
   - Zenweld'in doğrudan sattığı makinede (site siparişi ya da SAP'ta
     alıcısı son kullanıcı olan satış) fatura yüklemesi istenmez; satış
     tarihi SAP kaydından bilinir.
@@ -362,12 +374,15 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
 **Garanti başlangıcı**
 
 - Kayıt, fatura tarihinden sonraki **30 gün içinde** yapılırsa garanti
-  kayıt gününden başlar; +12 ay uzatma istenebilir.
-- Kayıt **daha geç** yapılırsa garanti fatura tarihinden sayılır; uzatma
+  kayıt gününden başlar.
+- Kayıt **daha geç** yapılırsa garanti fatura tarihinden sayılır; +1 yıl
   verilmez.
-- Garanti süresi 24 ay; uzatma +12 ay (K-139).
+- Garanti süresi 24 ay (K-139). Force serisi Force bayisinin faturasıyla
+  ya da Zenweld'in doğrudan satışıyla alınıp 30 gün içinde kaydedilirse
+  +12 ay kendiliğinden (K-166).
 - Örnek: Fatura 01.11.2026, kayıt 20.11.2026 → garanti 20.11.2026'da
-  başlar, 20.11.2028'de biter (uzatmayla 20.11.2029).
+  başlar, 20.11.2028'de biter (Force serisi, Force bayisinin faturası:
+  20.11.2029).
 - Örnek: Fatura 01.05.2024, kayıt 30.11.2026 (arıza çıkınca) → garanti
   01.05.2026'da bitmiş sayılır; tamir ücretlidir.
 
@@ -714,6 +729,10 @@ değişir):
       `ZW-2026-900007` kurumsal üyenin, `ZW-2026-900008` bireysel üyenin
       siparişine bağlı.
 - [x] Yeni garanti başlangıcı kuralı (30 gün; geç kayıtta uzatma yok).
+- [x] +1 yıl yalnızca Force serisine (K-166): müşterinin uzatma kutusu
+      kalktı; Force bayisinin faturası (VKN) ya da Zenweld'in doğrudan
+      satışı, 30 gün içinde kayıtta kendiliğinden; faturalı servis
+      talebinde ve Fatura Kontrol'ün yeni faturasında da aynı.
 - [x] Faturayı görenler: yönetici (Panel › Garantiler), müşteri (Hesabım ›
       Garantilerim), merkez ve yetkili servisler (veritabanı modunda
       yetkili uç; servis panelindeki ekranı 2.3 ve 3. aşamada).
@@ -806,7 +825,8 @@ değişir):
 - Servis talebi formunda seri numarası **zorunlu**; satış kaydında
   olmayan seri numarası da kabul edilir (model elle seçilir).
 - Talepte açılan garanti kaydında +12 ay uzatma istenmez (uzatma garanti
-  kaydı formundan istenir).
+  kaydı formundan istenir). **Değişti → K-166:** kimse istemez; Force
+  serisinin +1 yılı talepte açılan kayıtta da kendiliğinden hesaplanır.
 - Reddedilen talep sırada reddetmemiş sonraki noktaya geçer; merkez de
   sırada yakınlığına göre yer alır. Bütün noktalar reddederse "Talep
   alındı" olur, yönetici atar.
@@ -1079,7 +1099,8 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
       girilir (SAP'taki alıcı bayiyle bu numarayla eşleşir; örnek
       veridekiler temsilidir).
 - [x] Garanti süresi: 24 ay + online kayıtta 12 ay uzatma (sahibinin
-      kararı, K-139; ürün verisi, SSS ve örnekler değişti).
+      kararı, K-139; ürün verisi, SSS ve örnekler değişti). Değişti →
+      K-166: +12 ay yalnızca Force serisine.
 - [x] Seri numarası kaydında alıcının adı, VKN'si ve bayi bağlantısı
       tutulur (sahibinin kararı, K-132): Fatura Kontrol'deki "faturayı
       kesen firma, makinenin satıldığı bayi mi?" uyarısı bunlarla yapılır.

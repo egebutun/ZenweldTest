@@ -2101,8 +2101,10 @@ Adres: `/yonetim/garantiler`. Açıklama: "<N> garanti kaydı · <N> geçerli".
 
 Sitedeki Garanti Kaydı formundan gelen kayıtlar (ad soyad, e-posta, telefon,
 şehir, posta kodu, adres, ürün, seri numarası; bayiden alınan makinede
-fatura no, fatura tarihi, satıcı VKN ve fatura dosyası; 12 ay uzatma
-isteği). Buradaki değişiklik müşterinin Hesabım › Garantilerim sayfasına ve
+fatura no, fatura tarihi, satıcı VKN ve fatura dosyası). Müşteri +12 ay
+isteyemez: Force serisi Force bayisinin faturasıyla ya da Zenweld'in
+doğrudan satışıyla alınıp 30 gün içinde kaydedilirse "+12 ay" kendiliğinden
+işaretli gelir (KARARLAR K-166). Buradaki değişiklik müşterinin Hesabım › Garantilerim sayfasına ve
 sitedeki garanti sorgulamaya anında yansır (aynı veri). Kurallar:
 [IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti).
 
@@ -2142,10 +2144,14 @@ sitedeki garanti sorgulamaya anında yansır (aynı veri). Kurallar:
     (faturası reddedilmiş).
   - **Uzatılmış:** "+12 ay" kutusu. İşaretlenince bitiş tarihine 12 ay
     eklenir, kaldırılınca 12 ay çıkarılır; elle girilmiş tarih bu şekilde
-    korunur.
+    korunur. Kayıtta Force serisinin +1 yılı hak edildiyse işaretli gelir;
+    yönetici istisnai durumda elle verebilir ya da kaldırabilir (K-40,
+    K-166). Müşteri yeni fatura gönderirse +12 ay yeni faturaya göre
+    yeniden hesaplanır.
   - Sil: "<seri no> seri numaralı kayıt silinsin mi?"
 - Boşsa: "Henüz garanti kaydı yok." / "Aramanıza uygun kayıt yok."
-- Ekranın altında bu iki kuralı hatırlatan bir not vardır.
+- Ekranın altında bu kuralları hatırlatan bir not vardır (Force serisinde
+  "+12 ay" kendiliğinden işaretli gelir; müşteri bunu seçemez).
 - 29 Şubat'a denk gelen tarihler bilinçli olarak olduğu gibi bırakıldı (bkz.
   [KARARLAR.md](KARARLAR.md)).
 

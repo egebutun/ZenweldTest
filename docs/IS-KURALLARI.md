@@ -609,7 +609,8 @@ aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
   dosya) istenir; Zenweld'in doğrudan sattığı makinede yalnızca posta
   kodu. Talep kaydedilirken garanti kaydı da [Garanti](#10-garanti)
   kurallarıyla açılır (sahibi, e-postası, telefonu, ili ve adresi
-  talepteki bilgiler; uzatma istenmez). Bayiden alınan ya da satış
+  talepteki bilgiler; Force serisinin +1 yılı da aynı kuralla
+  kendiliğinden hesaplanır, K-166). Bayiden alınan ya da satış
   kayıtlarında olmayan makinede kayıt Fatura Kontrol'e düşer (Kontrol
   bekliyor); Zenweld'in doğrudan sattığı makinede fatura istenmez, kayıt
   hemen onaylı olur ve Fatura Kontrol'e gitmez. Sitede
@@ -813,11 +814,13 @@ Testler: `tests/unit/servis-talebi.test.ts`, `tests/db/servis-akisi.test.ts`,
 kayıtlarındaysa model oradan gelir. Zenweld'in doğrudan sattığı makinede
 fatura istenmez; bayiden alınan (ya da satış kaydı bulunamayan) makinede
 fatura zorunludur ve kayıt Zenweld'in kontrolünü bekler. Kayıt fatura
-tarihinden sonraki 30 gün içindeyse garanti kayıt gününden başlar ve 12 ay
-uzatma istenebilir; daha geçse fatura tarihinden başlar, uzatma verilmez.
-Zenweld ürünlerinin garanti süresi 24 aydır; uzatmayla 36 ay (KARARLAR
-K-133, K-139). Faturayı merkez servis ya da yönetici kontrol eder (Fatura
-Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
+tarihinden sonraki 30 gün içindeyse garanti kayıt gününden başlar; daha
+geçse fatura tarihinden başlar. Zenweld ürünlerinin garanti süresi 24
+aydır. **Force serisi** makine Force bayisinin faturasıyla ya da Zenweld'in
+doğrudan satışıyla alınıp 30 gün içinde kaydedilirse garantiye
+kendiliğinden **+12 ay** eklenir (36 ay); müşteri bunu seçmez (KARARLAR
+K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
+(Fatura Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
 
 **Kayıt:**
 
@@ -872,15 +875,34 @@ Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
 **Başlangıç ve bitiş:**
 
 - Fatura tarihi (doğrudan satışta SAP satış tarihi) ile kayıt günü arası
-  **30 gün ya da daha azsa** garanti **kayıt gününden** başlar ve "12 ay
-  ücretsiz garanti uzatması" istenebilir.
-- **30 günden fazlaysa** garanti **fatura tarihinden** başlar; uzatma
-  verilmez (formda kutu kapanır ve neden yazar: "Faturanız <N> gün önce
-  kesilmiş. …").
+  **30 gün ya da daha azsa** garanti **kayıt gününden** başlar.
+- **30 günden fazlaysa** garanti **fatura tarihinden** başlar; +1 yıl
+  verilmez (formda neden yazar: "Faturanız <N> gün önce kesilmiş. …";
+  Force serisinde "Force serisinin +1 yıl garantisi de verilmez.").
 - Satış tarihi bilinmiyorsa (doğrudan satışta SAP'ta tarih yoksa) garanti
   kayıt gününden başlar.
 - Bitiş = başlangıç + ürünün garanti süresi (ay; ürün bulunamazsa 24) +
-  uzatma istendiyse 12 ay.
+  Force serisinin +1 yılı hak edildiyse 12 ay.
+
+**Force serisinin +1 yılı** (KARARLAR K-166):
+
+- Müşteri seçmez; kayıtta kendiliğinden hesaplanır ve kayda yazılır.
+  Formda eski "12 ay ücretsiz garanti uzatması istiyorum" kutusu yoktur.
+- İki koşul birlikte:
+  1. Makine **Force serisi** (ürünün Model Serisi filtresinde Force;
+     anasayfadaki Force Serisi şeridiyle aynı ölçüt) **ve** ya faturadaki
+     **satıcı VKN** panelde **Force Bayi** işaretli bir bayinin VKN'si
+     (bayi pasif olsa da) ya da makine **Zenweld'in doğrudan satışı**
+     (sitemiz ya da SAP'ta alıcısı son kullanıcı; fatura istenmez).
+  2. Kayıt fatura (doğrudan satışta satış) tarihinden sonraki **30 gün
+     içinde**.
+- Force serisi olmayan makine Force bayisinden alınsa da +1 yıl almaz;
+  alt satıcının ya da Force olmayan bayinin faturasında +1 yıl yoktur.
+- Bayi sonradan Force işaretini kaybetse de eski kayıt değişmez. Bayinin
+  VKN'si sitede görünmez; formda yalnızca Force serisi makinede koşullar
+  yazar, sonucu kayıttan sonra: "Force serisi +1 yıl garanti eklendi."
+- Panelde "+12 ay" düğmesi (K-40) kalır: yönetici elle verebilir ya da
+  kaldırabilir.
 - Günler **Türkiye saatine** göredir (sunucu UTC'de çalışsa da gece 00:00–
   03:00 arasındaki kayıtta gün kaymaz).
 - **Bitiş günü dahil** garanti geçerlidir; ertesi gün "Süresi Doldu".
@@ -891,11 +913,16 @@ Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
 **Örnekler:**
 
 - Fatura 01.11.2026, kayıt 20.11.2026 (19 gün) → başlangıç 20.11.2026,
-  bitiş 20.11.2028; uzatmayla 20.11.2029.
+  bitiş 20.11.2028. Makine Force serisi ve satıcı VKN bir Force bayisinin
+  ise bitiş 20.11.2029 (+1 yıl); aynı makinede başka satıcının faturasıyla
+  20.11.2028.
 - Fatura 01.05.2024, kayıt 30.11.2026 (arıza çıkınca) → başlangıç
   01.05.2024, bitiş 01.05.2026: garanti bitmiş, tamir ücretli.
 - Zenweld'in doğrudan sattığı makine, satış 01.09.2026, kayıt 20.11.2026
-  (80 gün) → başlangıç 01.09.2026, bitiş 01.09.2028; uzatma yok.
+  (80 gün) → başlangıç 01.09.2026, bitiş 01.09.2028; Force serisi olsa da
+  +1 yıl yok (30 günden geç).
+- Sitemizden ya da doğrudan Zenweld'den alınan Force makinesi, satış
+  10.11.2026, kayıt 20.11.2026 → başlangıç 20.11.2026, bitiş 20.11.2029.
 - Sitede SIP-2026-00001 siparişiyle (ad@ornek.com) satılan makine:
   "AD@ornek.com" ile kayıt alınır; "baskasi@ornek.com" ile alınmaz.
 
@@ -935,10 +962,12 @@ Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
     istenmemiş."
   - Fatura alanları ve dosya kuralları kayıttakiyle aynı.
   - Gönderilince fatura bilgileri ve dosyası yenilenir; garanti
-    başlangıcı ve bitişi yeni fatura tarihine göre yeniden hesaplanır
-    (30 gün kuralı, kayıt günü aynı; kayıtta uzatma varsa ve yeni tarihe
-    göre de 30 gün içindeyse kalır, değilse düşer); karar notu silinir;
-    kayıt yeniden "Kontrol bekliyor" olur.
+    başlangıcı, bitişi ve Force serisinin +1 yılı yeni faturaya göre
+    yeniden hesaplanır (30 gün kuralı, kayıt günü aynı; +1 yıl yeni
+    faturadaki satıcı VKN'ye göre: Force bayisininse ve 30 gün içindeyse
+    verilir, değilse düşer; panelde elle verilmiş +12 ay da bu hesaba
+    göre değişir); karar notu silinir; kayıt yeniden "Kontrol bekliyor"
+    olur.
 - **Müşterinin gördüğü:** sorgulamada ve Garantilerim'de kontrol durumu
   (eski kayıtta yok); ret ve yeni fatura isteminde Zenweld'in notu.
 
@@ -961,7 +990,9 @@ Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
 **Veritabanı modunda:**
 
 - Kaydı sunucu yapar; yukarıdaki kuralların hepsi (satış kaydı, fatura,
-  30 gün, siparişteki e-posta) sunucuda yeniden uygulanır. Aynı seri numarası aynı anda iki kez
+  30 gün, siparişteki e-posta, Force serisinin +1 yılı) sunucuda yeniden
+  uygulanır; Force bayilerinin VKN'leri `dealers` tablosundan okunur
+  (`force_dealer`, `tax_number`). Aynı seri numarası aynı anda iki kez
   gelse de veritabanındaki tekillik kuralı ikincisini reddeder.
 - Fatura dosyası sunucunun dosya deposuna yazılır; depo ayarlı değilse
   faturalı kayıt alınmaz: "Fatura şu anda yüklenemiyor. Lütfen daha sonra
@@ -971,7 +1002,7 @@ Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
   adı ve VKN'si dönmez.
 - **Garanti sorgulama** sunucuya sorulur ve yalnızca sorgulama kartında
   görünen bilgiler döner: seri no, model, sahibi, kayıt ve bitiş tarihi,
-  uzatma, kontrol durumu ve (ret ya da yeni fatura isteminde) Zenweld'in
+  +12 ay (uzatılmış), kontrol durumu ve (ret ya da yeni fatura isteminde) Zenweld'in
   notu. E-posta, telefon, adres ve fatura dönmez.
 - Fatura Kontrol kararı sunucuda denetlenir (ekran açıldıktan sonra kayıt
   değiştiyse kaydedilmez) ve işlem kaydına yazılır. Merkez servis dışındaki
@@ -980,7 +1011,8 @@ Kontrol); faturası reddedilen kaydın garantisi geçersizdir (K-142).
 - Garantilerim sunucudan okunur (üyenin e-postasıyla).
 
 Kod: `packages/data/src/warranty.ts` (`planWarranty`, `warrantyTerms`,
-`warrantyBasis`, `checkInvoiceFields`, `isWarrantyValid`),
+`warrantyBasis`, `checkInvoiceFields`, `isWarrantyValid`; +1 yıl:
+`isForceSeries`, `forceDealerTaxNumbers`, `forceBonusEligible`),
 `packages/data/src/invoice-check.ts` (Fatura Kontrol: `invoiceWarnings`,
 `invoiceDecisionError`, `invoiceCheckList`, `newInvoiceFields`),
 `packages/data/src/file-rules.ts` (`checkInvoiceFile`),
@@ -990,7 +1022,8 @@ sunucu: `packages/db/src/forms.ts` (`registerWarranty`, `findWarranty`,
 `warrantySerialBasis`, `submitWarrantyInvoice`),
 `packages/db/src/invoice-check.ts` (`readInvoiceChecks`,
 `decideInvoiceCheck`). Testler: `tests/unit/garanti-kaydi.test.ts`,
-`tests/unit/fatura-kontrol.test.ts`, `tests/db/fatura-kontrol.test.ts`,
+`tests/unit/fatura-kontrol.test.ts`, `tests/unit/havale-ve-garanti.test.ts`,
+`tests/db/fatura-kontrol.test.ts`, `tests/db/formlar.test.ts`,
 `tests/e2e/garanti-kaydi.spec.ts`, `tests/e2e/fatura-kontrol.spec.ts`,
 `tests/e2e-db/garanti-kaydi.spec.ts`, `tests/e2e-db/fatura-kontrol.spec.ts`.
 

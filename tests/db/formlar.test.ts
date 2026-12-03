@@ -292,13 +292,14 @@ describe("Garanti", () => {
     invoiceDate: "2026-03-01",
     sellerTaxNumber: "1234567890",
     invoiceFile: { dataUrl: PDF, name: "fatura.pdf" },
+    // Eski formun alani: artik okunmaz; +1 yili musteri secemez (K-166).
     extended: true,
   };
   // 15.03 00:30 Turkiye = 14.03 21:30 UTC: kayit gunu 15.03.
   const at = new Date("2026-03-15T00:30:00+03:00");
   const storage = () => diskStorage(mkdtempSync(join(tmpdir(), "zenweld-fatura-")));
 
-  it("faturalı kayıt: dosya depoya fatura/… anahtarıyla yazılır; Kontrol bekliyor; 30 gün içinde uzatma; aynı seri ikinci kez kaydedilmez", async () => {
+  it("faturalı kayıt: dosya depoya fatura/… anahtarıyla yazılır; Kontrol bekliyor; müşteri +1 yıl isteyemez; aynı seri ikinci kez kaydedilmez", async () => {
     await withCatalog(async (db, client, catalog) => {
       const files = storage();
       const saved = await registerWarranty(db, warranty, at, catalog, files);
@@ -311,8 +312,8 @@ describe("Garanti", () => {
         invoiceNo: "A-100",
         purchaseDate: "2026-03-01",
         startsAt: "2026-03-15",
-        expiresAt: "2029-03-15",
-        extended: true,
+        expiresAt: "2028-03-15",
+        extended: false,
         invoiceFile: { url: `/api/garanti/fatura/${saved.warranty.id}`, name: "fatura.pdf", size: 15 },
       });
       const [row] = (await client.query("SELECT invoice_file_key FROM warranties WHERE id = $1", [saved.warranty.id])).rows;
@@ -330,8 +331,8 @@ describe("Garanti", () => {
         productId: "p1",
         ownerName: "Ad Soyad",
         registeredAt: at.toISOString(),
-        expiresAt: "2029-03-15",
-        extended: true,
+        expiresAt: "2028-03-15",
+        extended: false,
         check: "pending",
         checkNote: undefined,
       });
@@ -361,9 +362,47 @@ describe("Garanti", () => {
         sellerTaxNumber: "",
         purchaseDate: "2026-03-10",
         startsAt: "2026-03-15",
-        expiresAt: "2029-03-15",
+        expiresAt: "2028-03-15",
+        extended: false,
         invoiceFile: undefined,
       });
+    });
+  });
+
+  it("Force serisi +1 yıl (K-166): Force bayisinin faturası ya da Zenweld'in doğrudan satışı, 30 gün içinde; başka satıcının faturasında yok", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      // p1 Force serisi (Model Serisi filtresi); Ostim Force bayisi, Bornova degil.
+      const force = { ...catalog, products: catalog.products.map((p) => (p.id === "p1" ? { ...p, filterValues: { "model-serisi": ["force"] } } : p)) };
+      await client.query(
+        `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, force_dealer, tax_number, updated_at)
+         VALUES ('d1', 'Ostim', 'Ankara', 'Yenimahalle', 'Adres', '0555', 39.9, 32.7, '{yetkili-satici}', '09-18', true, '3900000003', $1),
+                ('d2', 'Bornova', 'İzmir', 'Bornova', 'Adres', '0555', 38.4, 27.2, '{yetkili-satici}', '09-18', false, '3900000006', $1)`,
+        [at],
+      );
+      const files = storage();
+      const register = async (serialNumber: string, patch: Record<string, unknown>, catalogUsed = force) => {
+        const saved = await registerWarranty(db, { ...warranty, serialNumber, ...patch }, at, catalogUsed, files);
+        if (!saved.ok) throw new Error(saved.error);
+        return [saved.warranty.extended, saved.warranty.expiresAt];
+      };
+      expect(await register("F-1", { sellerTaxNumber: "3900000003" })).toEqual([true, "2029-03-15"]);
+      expect(await register("F-2", { sellerTaxNumber: "3900000006" })).toEqual([false, "2028-03-15"]);
+      expect(await register("F-3", { sellerTaxNumber: "3900000003", invoiceDate: "2026-01-01" })).toEqual([false, "2028-01-01"]);
+      // Force serisi olmayan makine Force bayisinden alinsa da almaz.
+      expect(await register("F-4", { sellerTaxNumber: "3900000003" }, catalog)).toEqual([false, "2028-03-15"]);
+
+      // Sitemizden alinan Force makinesi: fatura yok, +1 yil.
+      await client.query(
+        `INSERT INTO orders (id, code, status, customer_name, email, phone, shipping_address, invoice,
+                             subtotal, vat, shipping, total, payment_method, terms_accepted_at, created_at, updated_at)
+         VALUES ('o2', 'SIP-2026-00098', 'delivered', 'Ad Soyad', 'a@ornek.com', '0555', '{}', '{}', 1000, 167, 0, 1000, 'transfer', $1, $1, $1)`,
+        [at],
+      );
+      await client.query(
+        "INSERT INTO machine_serials (id, serial_number, sap_item_code, product_id, sold_at, buyer_kind, order_code) VALUES ('ms9', 'SITE-F', 'ZW-P1', 'p1', '2026-03-10', 'customer', 'SIP-2026-00098')",
+      );
+      const site = { categorySlug: "", productId: "", invoiceNo: "", invoiceDate: "", sellerTaxNumber: "", invoiceFile: undefined };
+      expect(await register("SITE-F", site)).toEqual([true, "2029-03-15"]);
     });
   });
 

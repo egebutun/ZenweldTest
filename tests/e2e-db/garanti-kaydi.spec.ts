@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { turkeyDateKey } from "@zenweld/data";
 import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
 import { closeDatabase, expect, memberLogin, newVisitor, sql, test } from "./yardimci";
 
@@ -15,13 +16,15 @@ test.describe.configure({ mode: "serial" });
 
 // Ornek veride garanti kaydi olmayan makineler (packages/data › serials.seed.ts).
 const DEALER_SERIAL = "ZW-2026-900002";
+// Force serisi (ForceArc 200), bayiye satilmis: Force bayisinin faturasiyla +1 yil (K-166).
+const FORCE_SERIAL = "ZW-2026-900003";
 // Sitede satilan makineler: 900008 bireysel uyenin, 900007 kurumsal uyenin siparisinde (K-152).
 const DIRECT_SERIAL = "ZW-2026-900008";
 const OTHERS_SERIAL = "ZW-2026-900007";
 const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
 
 test.afterAll(async () => {
-  await sql("DELETE FROM warranties WHERE serial_number = ANY($1)", [[DEALER_SERIAL, DIRECT_SERIAL, OTHERS_SERIAL]]);
+  await sql("DELETE FROM warranties WHERE serial_number = ANY($1)", [[DEALER_SERIAL, FORCE_SERIAL, DIRECT_SERIAL, OTHERS_SERIAL]]);
   await closeDatabase();
 });
 
@@ -32,6 +35,31 @@ async function fillOwner(page: Page) {
   await field(main, "Şehir").fill("Ankara");
   await field(main, "Telefon").fill("05551112233");
 }
+
+test("Force serisi, Force bayisinin faturası: +1 yıl sunucuda kendiliğinden (dealers.force_dealer ve tax_number); müşteri seçmez", async ({ page }) => {
+  const [dealer] = await sql<{ tax_number: string }>("SELECT tax_number FROM dealers WHERE force_dealer AND tax_number IS NOT NULL ORDER BY tax_number LIMIT 1");
+  await memberLogin(page);
+  await page.goto("/garanti/kayit");
+  const main = page.locator("main");
+  await field(main, "Seri Numarası").fill(FORCE_SERIAL);
+  await expect(main.locator("[data-seri-sonuc]")).toContainText("ForceArc 200 MMA");
+  await expect(main.locator("[data-force-garanti]")).toBeVisible();
+  await expect(main.getByRole("checkbox", { name: /uzatma/i })).toHaveCount(0);
+  await fillOwner(page);
+  await field(main, "Fatura No").fill("F-2026-1");
+  await field(main, "Fatura Tarihi").fill(turkeyDateKey(new Date()));
+  await field(main, "Satıcı VKN").fill(dealer.tax_number);
+  await main.locator('input[type="file"]').setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: PDF });
+  await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
+  await expect(main.locator("[data-garanti-sonuc]")).toContainText("Force serisi +1 yıl garanti eklendi.");
+  const [row] = await sql<{ extended: boolean; starts_at: string; expires_at: string }>(
+    "SELECT extended, starts_at::text, expires_at::text FROM warranties WHERE serial_number = $1",
+    [FORCE_SERIAL],
+  );
+  // 24 + 12 ay, kayit gununden.
+  expect(row.extended).toBe(true);
+  expect(Number(row.expires_at.slice(0, 4))).toBe(Number(row.starts_at.slice(0, 4)) + 3);
+});
 
 test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Kontrol bekliyor; fatura yalnızca yetkiliye açılır", async ({ page, browser }) => {
   await memberLogin(page);

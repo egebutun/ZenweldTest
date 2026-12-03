@@ -17,7 +17,7 @@ export const blogPosts: BlogPost[] = [
 export const faqs: FaqItem[] = [
   { id: "f1", topic: "genel", question: "Zenweld ürünlerini doğrudan siteden satın alabilir miyim?", answer: "Evet. Üye girişi yaparak ürünleri sepete ekleyip kredi kartı (taksit seçenekleriyle) veya havale/EFT ile ödeyebilirsiniz. Siparişinizin durumunu ve kargo takip numarasını Hesabım > Siparişlerim sayfasından izlersiniz. Ürünlerimiz ayrıca yetkili bayilerimizde ve anlaşmalı online satıcılarda da bulunur; ürün sayfasındaki \"Stoktaki Bayileri Gör\" butonundan size en yakın bayiyi bulabilirsiniz." },
   { id: "f2", topic: "siparis", question: "Vadeli veya çekle ödeme yapabilir miyim?", answer: "Kurumsal müşterilerimiz için vadeli ödeme ve çek ile ödeme seçenekleri mevcuttur. \"Teklif Al\" formunu doldurduğunuzda satış ekibimiz sizinle iletişime geçer." },
-  { id: "f3", topic: "garanti", question: "Makinemin garantisi ne kadar?", answer: "Zenweld ürünleri 24 ay garantilidir. Ürününüzü online kaydettirerek garanti sürenizi uzatabilirsiniz." },
+  { id: "f3", topic: "garanti", question: "Makinemin garantisi ne kadar?", answer: "Zenweld ürünleri 24 ay garantilidir. Force serisi makinenizi bir Force bayisinden ya da doğrudan Zenweld'den (sitemiz dahil) alıp fatura tarihinden sonraki 30 gün içinde online kaydettirirseniz garantinize 1 yıl eklenir." },
   { id: "f4", topic: "garanti", question: "Garanti kaydımı nasıl yaparım?", answer: "Destek ve Garanti > Garanti Kaydı sayfasından seri numaranız ve satın alma bilgilerinizle kayıt oluşturabilirsiniz." },
   { id: "f5", topic: "teknik", question: "Makinem hangi şebekede çalışır?", answer: lorem, },
   { id: "f6", topic: "teknik", question: "Jeneratör ile kullanabilir miyim?", answer: lorem },
@@ -64,12 +64,13 @@ export const warranties: WarrantyRecord[] = [
     id: "w1", serialNumber: "ZW250-2026-004821", categorySlug: "mig-gazalti-kaynak-makineleri", productId: "p-ultimate-250-mtc",
     ownerName: "Ahmet Yılmaz", email: "bireysel@demo.com", phone: "+90 532 111 11 11",
     city: "İstanbul", postalCode: "34840", address: "Lorem Mah. 12. Sok. No:5 D:8 Maltepe", sellerTaxNumber: "1112223334",
-    registeredAt: "2026-04-20T12:00:00+03:00", expiresAt: "2029-04-20", extended: true,
+    registeredAt: "2026-04-20T12:00:00+03:00", expiresAt: "2028-04-20", extended: false,
   },
   {
     id: "w2", serialNumber: "ZWARC-2025-113407", categorySlug: "mma-ortulu-elektrod-kaynak-makineleri", productId: "p-forcearc-200-mma",
     ownerName: "Zeynep Arslan", email: "hobi@demo.com", phone: "+90 536 444 44 44",
-    city: "Ankara", postalCode: "06370", address: "Lorem Cad. No:3 Yenimahalle", sellerTaxNumber: "5556667778",
-    registeredAt: "2025-12-05T09:20:00+03:00", expiresAt: "2027-12-05", extended: false,
+    // Force serisi, Force bayisinin (Ostim Kaynak Ekipmanlari) faturasi: +1 yil (KARARLAR K-166).
+    city: "Ankara", postalCode: "06370", address: "Lorem Cad. No:3 Yenimahalle", sellerTaxNumber: "3900000003",
+    registeredAt: "2025-12-05T09:20:00+03:00", expiresAt: "2028-12-05", extended: true,
   },
 ];

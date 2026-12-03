@@ -175,7 +175,14 @@ export async function POST(request: NextRequest, context: Context) {
           entity: { type: "warranties", id: warranty.id },
         }),
       );
-      return json({ ok: true, serialNumber: warranty.serialNumber, startsAt: warranty.startsAt, expiresAt: warranty.expiresAt, check: warranty.check });
+      return json({
+        ok: true,
+        serialNumber: warranty.serialNumber,
+        startsAt: warranty.startsAt,
+        expiresAt: warranty.expiresAt,
+        check: warranty.check,
+        extended: warranty.extended,
+      });
     }
     case "yorum": {
       const result = await createReview(db, member, body, at, catalog, fileStorage());
