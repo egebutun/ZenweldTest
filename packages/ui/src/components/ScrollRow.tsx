@@ -16,37 +16,78 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
  * Kac kartin yan yana sigacagi ekran genisligine gore sabittir (PRESETS).
  * Bu yuzden dugmelerin gerekip gerekmedigi sunucuda, kart sayisindan
  * bilinir: kartlar sigiyorsa serit sabit bir sira olur, dugme ve cizgi
- * hic gorunmez (sayfa yuklenince yerlesim kaymaz).
+ * hic gorunmez (sayfa yuklenince yerlesim kaymaz). Siginan sirada kartlar
+ * genisligi esit paylasir (sagda bos yuva kalmaz); bir kart en fazla iki
+ * yuva genisligine buyur.
+ *
+ * lead: siranin basindaki ozet kutusu (Kampanyali Urunler). 768 px'ten
+ * genis ekranda ilk yuvada durur ve kart gibi sayilir; telefonda gizlidir.
  *
  * Alttaki ince cizgi seridin ne kadarinin gorundugunu ve nerede
  * olundugunu gosterir. Hareket azaltma tercihinde dugmeler yumusak
  * kaydirma yerine dogrudan atlar.
  */
-const PRESETS = {
+type Breakpoint = "base" | "sm" | "md" | "lg" | "xl";
+interface Preset {
+  /** Her genislikte yan yana sigan kart sayisi (telefonda 1: yanindakinin ucu gorunur). */
+  slots: Record<Breakpoint, number>;
+  /** Kayan sirada kartin genisligi; [kayan, siginan] (Tailwind siniflari burada acikca yazili olmali). */
+  width: Record<Breakpoint, [string, string]>;
+}
+
+const PRESETS: Record<"product" | "series" | "review", Preset> = {
   /** Urun karti: telefonda bir kart ve yanindakinin ucu; 768'den 3, 1024'ten 4, 1280'den 5 kart. */
   product: {
-    item: "w-[78%] sm:w-[calc((100%-16px)/2.4)] md:w-[calc((100%-32px)/3)] lg:w-[calc((100%-48px)/4)] xl:w-[calc((100%-64px)/5)]",
-    controls: (n: number) =>
-      [
-        n > 1 ? "flex" : "hidden",
-        n > 2 ? "sm:flex" : "sm:hidden",
-        n > 3 ? "md:flex" : "md:hidden",
-        n > 4 ? "lg:flex" : "lg:hidden",
-        n > 5 ? "xl:flex" : "xl:hidden",
-      ].join(" "),
+    slots: { base: 1, sm: 2, md: 3, lg: 4, xl: 5 },
+    width: {
+      base: ["w-[78%]", "w-full"],
+      sm: ["sm:w-[calc((100%-16px)/2.4)] sm:flex-none sm:max-w-none", "sm:w-auto sm:flex-1 sm:max-w-none"],
+      md: ["md:w-[calc((100%-32px)/3)] md:flex-none md:max-w-none", "md:w-auto md:flex-1 md:max-w-[calc((100%-32px)/3*2+16px)]"],
+      lg: ["lg:w-[calc((100%-48px)/4)] lg:flex-none lg:max-w-none", "lg:w-auto lg:flex-1 lg:max-w-[calc((100%-48px)/4*2+16px)]"],
+      xl: ["xl:w-[calc((100%-64px)/5)] xl:flex-none xl:max-w-none", "xl:w-auto xl:flex-1 xl:max-w-[calc((100%-64px)/5*2+16px)]"],
+    },
+  },
+  /** Seri vitrini (Force): urun karti gibi; 1280'den yan sutunun yaninda 3 kart. */
+  series: {
+    slots: { base: 1, sm: 2, md: 3, lg: 4, xl: 3 },
+    width: {
+      base: ["w-[78%]", "w-full"],
+      sm: ["sm:w-[calc((100%-16px)/2.4)] sm:flex-none sm:max-w-none", "sm:w-auto sm:flex-1 sm:max-w-none"],
+      md: ["md:w-[calc((100%-32px)/3)] md:flex-none md:max-w-none", "md:w-auto md:flex-1 md:max-w-[calc((100%-32px)/3*2+16px)]"],
+      lg: ["lg:w-[calc((100%-48px)/4)] lg:flex-none lg:max-w-none", "lg:w-auto lg:flex-1 lg:max-w-[calc((100%-48px)/4*2+16px)]"],
+      xl: ["xl:w-[calc((100%-32px)/3)] xl:flex-none xl:max-w-none", "xl:w-auto xl:flex-1 xl:max-w-[calc((100%-32px)/3*2+16px)]"],
+    },
   },
   /** Yorum karti: telefonda bir kart ve yanindakinin ucu; 640'tan 2, 1024'ten 3, 1280'den 4 kart. */
   review: {
-    item: "w-[85%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)] xl:w-[calc((100%-48px)/4)]",
-    controls: (n: number) =>
-      [
-        n > 1 ? "flex" : "hidden",
-        n > 2 ? "sm:flex" : "sm:hidden",
-        n > 3 ? "lg:flex" : "lg:hidden",
-        n > 4 ? "xl:flex" : "xl:hidden",
-      ].join(" "),
+    slots: { base: 1, sm: 2, md: 2, lg: 3, xl: 4 },
+    width: {
+      base: ["w-[85%]", "w-full"],
+      sm: ["sm:w-[calc((100%-16px)/2)] sm:flex-none sm:max-w-none", "sm:w-auto sm:flex-1 sm:max-w-none"],
+      md: ["", ""],
+      lg: ["lg:w-[calc((100%-32px)/3)] lg:flex-none lg:max-w-none", "lg:w-auto lg:flex-1 lg:max-w-[calc((100%-32px)/3*2+16px)]"],
+      xl: ["xl:w-[calc((100%-48px)/4)] xl:flex-none xl:max-w-none", "xl:w-auto xl:flex-1 xl:max-w-[calc((100%-48px)/4*2+16px)]"],
+    },
   },
-} as const;
+};
+
+const CONTROLS: Record<Breakpoint, [string, string]> = {
+  base: ["flex", "hidden"],
+  sm: ["sm:flex", "sm:hidden"],
+  md: ["md:flex", "md:hidden"],
+  lg: ["lg:flex", "lg:hidden"],
+  xl: ["xl:flex", "xl:hidden"],
+};
+const BREAKPOINTS: Breakpoint[] = ["base", "sm", "md", "lg", "xl"];
+
+/** Her genislikte kartlar sigiyor mu (lead 768 px'ten itibaren bir yuva tutar). */
+function layout(preset: Preset, count: number, lead: boolean) {
+  const fits = (bp: Breakpoint) => count + (lead && (bp === "md" || bp === "lg" || bp === "xl") ? 1 : 0) <= preset.slots[bp];
+  return {
+    item: BREAKPOINTS.map((bp) => preset.width[bp][fits(bp) ? 1 : 0]).join(" "),
+    controls: BREAKPOINTS.map((bp) => CONTROLS[bp][fits(bp) ? 1 : 0]).join(" "),
+  };
+}
 
 export function ScrollRow({
   children,
@@ -55,9 +96,12 @@ export function ScrollRow({
   previousLabel,
   nextLabel,
   tone = "light",
+  lead,
 }: {
   children: ReactNode;
   preset: keyof typeof PRESETS;
+  /** Siranin basindaki ozet kutusu; 768 px'ten genis ekranda ilk yuvada. */
+  lead?: ReactNode;
   /** Listenin ekran okuyucudaki adi (genellikle bolum basligi). */
   label: string;
   previousLabel: string;
@@ -105,7 +149,8 @@ export function ScrollRow({
   const step = useCallback((dir: 1 | -1) => {
     const el = scrollerRef.current;
     if (!el) return;
-    const cards = [...el.children] as HTMLElement[];
+    // Telefonda gizli ozet kutusu (lead) sayilmaz.
+    const cards = ([...el.children] as HTMLElement[]).filter((c) => c.offsetWidth > 0);
     if (cards.length === 0) return;
     const base = cards[0].offsetLeft;
     const left = el.scrollLeft;
@@ -128,7 +173,7 @@ export function ScrollRow({
     el.scrollTo({ left: Math.min(Math.max(target, 0), max), behavior: reduced ? "auto" : "smooth" });
   }, []);
 
-  const { item, controls } = PRESETS[preset];
+  const { item, controls } = layout(PRESETS[preset], items.length, Boolean(lead));
   const dark = tone === "dark";
   const button = `flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors zw-focus aria-disabled:cursor-default aria-disabled:opacity-35 ${
     dark
@@ -148,13 +193,18 @@ export function ScrollRow({
         className="zw-no-scrollbar relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-3 pt-1 md:-mx-1 md:scroll-px-1 md:px-1"
         style={{ scrollbarWidth: "none" }}
       >
+        {lead && (
+          <li className={`hidden shrink-0 snap-start md:flex ${item}`}>
+            <div className="w-full">{lead}</div>
+          </li>
+        )}
         {items.map((child, i) => (
           <li key={isValidElement(child) && child.key != null ? child.key : i} className={`flex shrink-0 snap-start ${item}`}>
             <div className="w-full">{child}</div>
           </li>
         ))}
       </ul>
-      <div className={`mt-3 items-center gap-4 ${controls(items.length)}`}>
+      <div className={`mt-3 items-center gap-4 ${controls}`}>
         <span aria-hidden="true" className={`relative h-[2px] flex-1 overflow-hidden ${dark ? "bg-white/15" : "bg-zw-grey-200"}`}>
           <span ref={thumbRef} className="absolute inset-y-0 left-0 w-0 bg-zw-red-600" />
         </span>

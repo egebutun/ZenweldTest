@@ -116,6 +116,11 @@ export function HomeVideos() {
  * sayfasi acilir.
  * Serit ciftleri birlikte kaydirir; ortadaki cift renkli, yanlardakiler
  * soluk. Urunu olmayan videolar (Genel) tek basina, ortadaki daha uzun.
+ *
+ * Telefonda (640 px'ten dar) video buyuk durur (seridin yaklasik %86'si) ve
+ * urun videonun hemen altinda, ona yapisik kisa bir seritte: kucuk fotograf,
+ * ad, fiyat, favori; altinda adet ve Sepete Ekle (VideoProductBar). Ikisi
+ * yine birlikte kayar.
  */
 function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product }[] }) {
   const t = useT();
@@ -130,8 +135,8 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
   const left = count >= 5 ? 3 : Math.floor((count - 1) / 2);
   const right = count >= 5 ? 3 : count - 1 - left;
   const slots = Array.from({ length: left + right + 1 }, (_, i) => pos - left + i);
-  // Yuvanin genisligi: cift (video + urun karti) ya da yalnizca video.
-  const slot = paired ? "(var(--w) * 2)" : "var(--w)";
+  // Yuvanin genisligi: cift (telefonda video, ustunde urun seridi; genis ekranda video + urun karti) ya da yalnizca video.
+  const slot = paired ? "var(--slot)" : "var(--w)";
 
   const go = (target: number) => {
     setPos(target);
@@ -160,14 +165,15 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
           if (Math.abs(dx) > 40) go(pos + (dx < 0 ? 1 : -1));
         }}
       >
-        {/* --w: videonun genisligi; --h: ortadaki videonun boyu (9:16). */}
+        {/* --w: videonun genisligi; --h: ortadaki videonun boyu (9:16); --slot: ciftin
+            genisligi; --bar: telefonda videonun altindaki urun seridinin boyu. */}
         <div
           className={`relative ${
             paired
-              ? "[--w:40cqw] sm:[--w:min(240px,24cqw)] lg:[--w:min(280px,20cqw)]"
-              : "[--w:62cqw] sm:[--w:calc((100cqw_-_32px)/3)] lg:[--w:calc((100cqw_-_64px)/5)]"
+              ? "[--bar:112px] [--slot:var(--w)] [--w:86cqw] max-[359px]:[--bar:156px] sm:[--bar:0px] sm:[--slot:calc(var(--w)*2)] sm:[--w:min(240px,24cqw)] lg:[--w:min(280px,20cqw)]"
+              : "[--bar:0px] [--w:62cqw] sm:[--w:calc((100cqw_-_32px)/3)] lg:[--w:calc((100cqw_-_64px)/5)]"
           }`}
-          style={{ height: "calc(var(--w) * 16 / 9 + 8px)", ["--h" as string]: "calc(var(--w) * 16 / 9)" }}
+          style={{ height: "calc(var(--w) * 16 / 9 + var(--bar) + 8px)", ["--h" as string]: "calc(var(--w) * 16 / 9)" }}
         >
           {slots.map((slotNo) => {
             const d = slotNo - pos;
@@ -184,15 +190,15 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
                 inert={!reachable}
                 className={`absolute flex overflow-hidden rounded-[6px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.6)] transition-[left,top,height,opacity,filter] duration-500 ease-in-out ${
                   center ? "z-20" : "z-10 opacity-50 grayscale"
-                } ${paired ? "border border-zw-grey-200 bg-white" : "bg-zw-ink"}`}
+                } ${paired ? "flex-col border border-zw-grey-200 bg-white sm:flex-row" : "bg-zw-ink"}`}
                 style={{
                   width: `calc(${slot})`,
                   left: `calc(50% - ${slot} / 2 + ${d} * (${slot} + ${GAP}px))`,
                   top: short ? `calc(var(--h) * ${(1 - SIDE) / 2})` : 0,
-                  height: short ? `calc(var(--h) * ${SIDE})` : "var(--h)",
+                  height: short ? `calc(var(--h) * ${SIDE})` : "calc(var(--h) + var(--bar))",
                 }}
               >
-                <div className="relative h-full w-[var(--w)] shrink-0 bg-zw-ink">
+                <div className={`relative w-[var(--w)] shrink-0 bg-zw-ink ${paired ? "h-[var(--h)]" : "h-full"}`}>
                   {center && playing === slotNo ? (
                     <VideoPlayer video={video} title={videoTitle(video, product)} className="absolute inset-0 h-full w-full" />
                   ) : (
@@ -219,7 +225,12 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
                     </button>
                   )}
                 </div>
-                {paired && product && <VideoProductCard product={product} inactive={!center} />}
+                {paired && product && (
+                  <>
+                    <VideoProductBar product={product} inactive={!center} />
+                    <VideoProductCard product={product} inactive={!center} />
+                  </>
+                )}
               </div>
             );
           })}
@@ -287,7 +298,7 @@ function VideoProductCard({ product, inactive = false }: { product: Product; ina
     <div
       inert={inactive}
       aria-hidden={inactive || undefined}
-      className="relative flex h-full w-[var(--w)] shrink-0 flex-col border-l border-zw-grey-200 bg-white"
+      className="relative hidden h-full w-[var(--w)] shrink-0 flex-col border-l border-zw-grey-200 bg-white sm:flex"
     >
       <button
         type="button"
@@ -317,6 +328,55 @@ function VideoProductCard({ product, inactive = false }: { product: Product; ina
         <div className="mt-2 [&_.text-xl]:text-lg sm:mt-3 sm:[&_.text-xl]:text-xl">
           <ProductPrice product={product} compact />
         </div>
+        <CardCartButton product={product} inStock={inStock} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Telefonda videonun altindaki urun seridi (KARARLAR K-125, K-126): kucuk
+ * fotograf ve ad urun sayfasina gider; fiyat, favori; altinda adet ve
+ * Sepete Ekle (secenekli urunde hizli secim penceresi). Genis ekranda
+ * gizlidir (yerinde VideoProductCard).
+ */
+function VideoProductBar({ product, inactive = false }: { product: Product; inactive?: boolean }) {
+  const db = useDatabase();
+  const favourites = useFavourites();
+  const t = useT();
+  const inStock = isProductInStock(product, undefined, db);
+  const liked = favourites.has(product.id);
+  return (
+    <div
+      inert={inactive}
+      aria-hidden={inactive || undefined}
+      data-video-urun-seridi
+      className="flex h-[var(--bar)] w-full shrink-0 flex-col border-t border-zw-grey-200 bg-white px-2.5 pb-2.5 pt-2 sm:hidden"
+    >
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Link href={`/urun/${product.slug}`} tabIndex={-1} aria-hidden="true" className="block h-11 w-11 shrink-0 overflow-hidden rounded-[3px] bg-zw-grey-50">
+          <ProductImage src={product.images[0]?.url} alt="" label={product.name} className="h-full w-full object-contain p-0.5" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <Link href={`/urun/${product.slug}`} className="block truncate font-display text-base font-semibold leading-tight text-zw-ink hover:text-zw-red-600 zw-focus">
+            {product.name}
+          </Link>
+          <div className="[&>div:last-child]:hidden [&_.text-xl]:text-base [&_span.text-xl]:px-1.5 [&_span.text-xl]:py-0">
+            <ProductPrice product={product} compact />
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => favourites.toggle(product.id)}
+          aria-label="Favori"
+          aria-pressed={liked}
+          title={liked ? t.product.removeFavourite : t.product.addFavourite}
+          className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zw-grey-500 transition-colors hover:text-zw-red-600 zw-focus"
+        >
+          <Heart size={18} className={liked ? "fill-zw-red-600 text-zw-red-600" : ""} />
+        </button>
+      </div>
+      <div className="-mt-1">
         <CardCartButton product={product} inStock={inStock} />
       </div>
     </div>

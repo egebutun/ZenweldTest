@@ -32,6 +32,10 @@ function ViewAll({ href, label, dark }: { href: string; label: string; dark?: bo
  * Kampanyali urunler. Kampanyasi SU AN gecerli olan urunler listelenir;
  * kampanya baslayinca bolume kendiliginden girer, bitince cikar.
  * En yuksek indirim en basta.
+ *
+ * Siranin basinda koyu bir ozet kutusu durur: en yuksek indirim, urun sayisi
+ * ve "Tümünü Gör" (768 px'ten genis ekranda; telefonda baslik altinda tek
+ * satir). Siradaki kartlar degismez (KARARLAR K-126).
  */
 export function HotSale() {
   const t = useT();
@@ -47,22 +51,45 @@ export function HotSale() {
   );
 
   if (items.length === 0) return null;
+  const top = discountPercent(items[0], now);
+  const count = t.home.hotSaleCount.replace("{count}", String(items.length));
 
   return (
-    <section className="bg-zw-grey-50">
+    <section className="bg-zw-grey-50" data-kampanya-seridi>
       <div className="zw-container zw-section">
         <SectionTitle
           eyebrow={
             <span className="flex items-center gap-1.5">
-              <Flame size={15} />
+              <Flame size={15} aria-hidden="true" />
               {t.home.hotSaleEyebrow}
             </span>
           }
           title={t.home.hotSaleTitle}
           subtitle={t.home.hotSaleSubtitle}
-          action={<ViewAll href="/ekipmanlar" label={t.common.viewAll} />}
+          action={
+            // Telefonda ozet kutusu yerine: en yuksek indirim ve Tumunu Gor.
+            <div className="flex items-center justify-between gap-4 border-t border-zw-grey-200 pt-4 md:hidden" data-kampanya-ozeti>
+              <p className="text-sm text-zw-grey-700">
+                {t.home.hotSaleTopLabel} <span className="font-display text-2xl font-bold text-zw-red-600">%{top}</span>
+              </p>
+              <ViewAll href="/ekipmanlar" label={t.common.viewAll} />
+            </div>
+          }
         />
-        <ProductRow products={items} label={t.home.hotSaleTitle} />
+        <ProductRow
+          products={items}
+          label={t.home.hotSaleTitle}
+          lead={
+            <div className="flex h-full flex-col rounded-[4px] bg-zw-ink p-6 text-white" data-kampanya-kutusu>
+              <p className="text-xs font-semibold uppercase tracking-wide text-white/70">{t.home.hotSaleTopLabel}</p>
+              <p className="mt-2 font-display text-7xl font-bold leading-none text-zw-red-400">%{top}</p>
+              <p className="mt-4 text-sm leading-relaxed text-white/80">{count}</p>
+              <div className="mt-auto border-t border-white/15 pt-5">
+                <ViewAll href="/ekipmanlar" label={t.common.viewAll} dark />
+              </div>
+            </div>
+          }
+        />
       </div>
     </section>
   );
@@ -70,11 +97,17 @@ export function HotSale() {
 
 /**
  * SERI SERITLERI: Force Serisi (Model Serisi "Force") ve Jasic lazer
- * urunleri (markasi Jasic). Kampanyali urunler gibi elle kaydirilan bir
- * sirada; seriye yeni urun eklenince kendiliginden girer.
+ * urunleri (markasi Jasic). Ikisi ayni karti kullanir ama isleri farkli:
+ *
+ * - Force, Zenweld'in kendi serisi: koyu bant; genis ekranda solda serinin
+ *   adi, makine sayisi ve Force sayfasina giden dugme, saginda elle
+ *   kaydirilan sira (bir ekranda 3 kart).
+ * - Jasic, cozum ortaginin markasi: acik bant; basligin yaninda ortaklik
+ *   notu; az urun oldugu icin kartlar genisligi paylasan sabit bir sira.
+ *
+ * Seriye yeni urun eklenince kendiliginden girer.
  */
 export function SeriesStrips() {
-  const t = useT();
   const db = useDatabase();
   const { force, jasic } = useMemo(() => {
     const visible = listProducts(db);
@@ -86,60 +119,70 @@ export function SeriesStrips() {
 
   return (
     <>
-      <SeriesStrip
-        word="FORCE"
-        title={t.home.forceStripTitle}
-        subtitle={t.home.forceStripSubtitle}
-        href="/force"
-        products={force}
-        dark
-      />
-      <SeriesStrip
-        word="LAZER"
-        title={t.home.laserStripTitle}
-        subtitle={t.home.laserStripSubtitle}
-        href="/ekipmanlar/lazer-makineleri"
-        products={jasic}
-      />
+      <ForceStrip products={force} />
+      <PartnerStrip products={jasic} />
     </>
   );
 }
 
-function SeriesStrip({
-  word,
-  title,
-  subtitle,
-  href,
-  products,
-  dark,
-}: {
-  word: string;
-  title: string;
-  subtitle: string;
-  href: string;
-  products: Product[];
-  dark?: boolean;
-}) {
+function ForceStrip({ products }: { products: Product[] }) {
   const t = useT();
   if (products.length === 0) return null;
+  const title = t.home.forceStripTitle;
   return (
-    <section className={`relative overflow-hidden ${dark ? "zw-steel-section bg-zw-ink" : "bg-white"}`}>
-      <div
-        aria-hidden="true"
-        className={`zw-big-word pointer-events-none absolute -top-6 right-0 select-none font-display font-bold uppercase leading-none ${
-          dark ? "" : "zw-big-word-light"
-        }`}
-      >
-        {word}
+    <section className="zw-steel-section relative overflow-hidden bg-zw-ink" data-force-seridi>
+      <div aria-hidden="true" className="zw-big-word pointer-events-none absolute -top-6 right-0 select-none font-display font-bold uppercase leading-none">
+        FORCE
+      </div>
+      <div className="zw-container zw-section relative grid grid-cols-1 gap-8 sm:gap-10 xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] xl:gap-12">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between xl:flex-col xl:items-stretch xl:justify-start xl:pb-17">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-4xl font-bold uppercase leading-[1.04] text-white sm:text-5xl">{title}</h2>
+            <p className="mt-3 text-white/70">{t.home.forceStripSubtitle}</p>
+          </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center xl:mt-auto xl:flex-col xl:items-stretch">
+            <p className="whitespace-nowrap text-sm font-semibold uppercase tracking-wide text-white/70 xl:border-t xl:border-white/15 xl:pt-4" data-force-sayisi>
+              {t.home.forceStripCount.replace("{count}", String(products.length))}
+            </p>
+            <Link
+              href="/force"
+              className="group inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 rounded-[4px] bg-zw-red-600 px-5 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-700 zw-focus xl:w-full"
+            >
+              {t.home.forceStripCta}
+              <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </div>
+        <ProductRow products={products} label={title} dark preset="series" />
+      </div>
+    </section>
+  );
+}
+
+function PartnerStrip({ products }: { products: Product[] }) {
+  const t = useT();
+  if (products.length === 0) return null;
+  const title = t.home.laserStripTitle;
+  return (
+    <section className="relative overflow-hidden bg-white" data-jasic-seridi>
+      <div aria-hidden="true" className="zw-big-word zw-big-word-light pointer-events-none absolute -top-6 right-0 select-none font-display font-bold uppercase leading-none">
+        LAZER
       </div>
       <div className="zw-container zw-section relative">
-        <SectionTitle
-          title={title}
-          subtitle={subtitle}
-          dark={dark}
-          action={<ViewAll href={href} label={t.common.viewAll} dark={dark} />}
-        />
-        <ProductRow products={products} label={title} dark={dark} />
+        <div className="mb-8 grid gap-6 sm:mb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:items-end lg:gap-16">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-4xl font-bold uppercase leading-[1.04] text-zw-ink sm:text-5xl">{title}</h2>
+            <p className="mt-3 text-zw-grey-600">{t.home.laserStripSubtitle}</p>
+          </div>
+          <div className="border-t border-zw-grey-200 pt-4" data-jasic-ortaklik>
+            <p className="font-display text-2xl font-bold uppercase leading-none text-zw-ink">{t.home.laserPartnerSince}</p>
+            <p className="mt-2 text-sm text-zw-grey-600">{t.home.laserPartnerText}</p>
+            <div className="mt-4">
+              <ViewAll href="/ekipmanlar/lazer-makineleri" label={t.common.viewAll} />
+            </div>
+          </div>
+        </div>
+        <ProductRow products={products} label={title} />
       </div>
     </section>
   );
@@ -174,50 +217,65 @@ export function FinderBand() {
   );
 }
 
-/** Neden Zenweld? Numarali maddeler (metinler sonra yazilacak). */
+/**
+ * Neden Zenweld? (metinler sonra yazilacak; KARARLAR K-47). Yalnizca
+ * baglanti olan kutular tiklanir gibi gorunur: Garanti Sorgula, Yetkili Bayi
+ * ve Servis Agi ve kirmizi Hakkimizda kutusu ok tasir, uzerine gelince
+ * renklenir. Digerleri duz bilgi kutusudur (uzerine gelince degismez).
+ */
 export function WhyZenweld() {
   const t = useT();
-  const items = [
+  const items: { Icon: typeof Factory; title: string; href?: string }[] = [
     { Icon: Factory, title: t.trust.industry },
     { Icon: Award, title: t.trust.award },
     { Icon: Headphones, title: t.trust.support },
-    { Icon: Wrench, title: t.explore.checkWarranty },
-    { Icon: Truck, title: t.nav.findDealer },
+    { Icon: Wrench, title: t.explore.checkWarranty, href: "/garanti/sorgulama" },
+    { Icon: Truck, title: t.nav.findDealer, href: "/yetkili-bayi-ve-servis-agi" },
   ];
+  const text =
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
 
   return (
     <section className="zw-steel-section relative overflow-hidden bg-zw-ink text-white">
       <div className="zw-container zw-section relative">
         <SectionTitle title={t.home.whyTitle} dark />
         <ul className="grid gap-px overflow-hidden rounded-[6px] bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map(({ Icon, title }, i) => (
-            <li key={title} className="group relative bg-zw-ink p-7 transition-colors hover:bg-zw-grey-900">
-              <div className="flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-[4px] bg-zw-red-600/15 text-zw-red-500 ring-1 ring-zw-red-600/40 transition-colors group-hover:bg-zw-red-600 group-hover:text-white">
-                  <Icon size={24} />
+          {items.map(({ Icon, title, href }) => {
+            const body = (
+              <>
+                <span className="flex h-12 w-12 items-center justify-center rounded-[4px] bg-zw-red-600/15 text-zw-red-400 ring-1 ring-zw-red-600/40">
+                  <Icon size={24} aria-hidden="true" />
                 </span>
-                {/* Sus numarasi: yalnizca gorunum icin; ekran okuyucuya kapali. */}
-                <span aria-hidden="true" inert className="font-display text-4xl font-bold text-white/10">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <h3 className="mt-6 font-display text-2xl font-bold uppercase">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/60">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
-                dolore magna aliqua.
-              </p>
-            </li>
-          ))}
+                <h3 className="mt-6 flex items-center gap-2 font-display text-2xl font-bold uppercase">
+                  {title}
+                  {href && <ArrowRight size={20} aria-hidden="true" className="shrink-0 text-zw-red-400 transition-transform group-hover:translate-x-1" />}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/60">{text}</p>
+              </>
+            );
+            return (
+              <li key={title} className="bg-zw-ink" data-neden-kutusu={href ? "baglanti" : "bilgi"}>
+                {href ? (
+                  <Link href={href} className="group block h-full p-7 transition-colors hover:bg-zw-grey-900 zw-focus">
+                    {body}
+                  </Link>
+                ) : (
+                  <div className="h-full p-7">{body}</div>
+                )}
+              </li>
+            );
+          })}
           {/* Izgaranin son kutusu: Hakkimizda */}
           <li>
             <Link
               href="/hakkimizda"
               className="group flex h-full flex-col justify-between bg-zw-red-600 p-7 transition-colors hover:bg-zw-red-700 zw-focus"
+              data-neden-kutusu="baglanti"
             >
               <span className="font-display text-4xl font-bold uppercase leading-[1.04]">{t.home.whyAboutTile}</span>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide">
                 {t.explore.about}
-                <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+                <ArrowRight size={17} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
           </li>

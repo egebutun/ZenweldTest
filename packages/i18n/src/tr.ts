@@ -266,6 +266,15 @@ export const tr = {
     forceStripSubtitle: "Kompakt, dayanıklı ve kullanımı kolay MIG, TIG, MMA ve plazma makineleri.",
     laserStripTitle: "Jasic Lazer Ürünleri",
     laserStripSubtitle: "Lazer temizleme, markalama ve kaynakta Jasic teknolojisi, Zenweld güvencesiyle.",
+    /** Force seridinin yan sutunu: seri sayfasina giden dugme ve serideki makine sayisi. */
+    forceStripCta: "Force Serisini İncele",
+    forceStripCount: "Seride {count} makine",
+    /** Jasic seridinin ortaklik notu (Hakkımızda'daki sahibinin metninden). */
+    laserPartnerSince: "2012'den beri",
+    laserPartnerText: "Shenzhen Jasic'in Türkiye'deki yetkili distribütörü ve OEM çözüm ortağıyız.",
+    /** Kampanyali Urunler: siranin basindaki ozet (telefonda baslik altinda tek satir). */
+    hotSaleTopLabel: "En yüksek indirim",
+    hotSaleCount: "{count} üründe sınırlı süreli fiyat",
     /** Yalnizca bayilik kartinin ustunde. */
     ctaEyebrow: "Birlikte çalışalım",
   },

@@ -381,17 +381,33 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
      adları ve kategori sayısı; bölüm sayfasına gider.
 4. **Force Serisi:** Model Serisi "Force" olan yayındaki ürünler; kategori
    sayfasındaki Model Serisi filtresinde "Force" seçilince çıkan ürünlerle
-   aynıdır ("Tümünü Gör" [Force Serisi sayfasını](#force-serisi-force)
-   açar, `/force`).
-5. **Jasic Lazer Ürünleri:** Markası Jasic olan yayındaki ürünler
-   ("Tümünü Gör" `/ekipmanlar/lazer-makineleri`). Seriye ya da markaya ürün
-   eklenince kendiliğinden girer; ürün yoksa bölüm görünmez.
+   aynıdır.
+   - Koyu bant. Serinin adı ve açıklamasının yanında "Seride N makine"
+     (yayındaki Force ürünü sayısı) ve **Force Serisini İncele** düğmesi
+     ([Force Serisi sayfası](#force-serisi-force), `/force`). "Tümünü Gör"
+     yoktur.
+   - Çok geniş ekranda (1280 px ve üstü) bu bilgiler solda bir sütunda,
+     ürünler sağda: bir ekranda 3 kart. Daha dar ekranda bilgiler üstte,
+     ürünler altta tam genişlikte.
+5. **Jasic Lazer Ürünleri:** Markası Jasic olan yayındaki ürünler.
+   - Açık bant. Başlığın yanında (telefonda altında) ortaklık notu:
+     "2012'den beri" ve "Shenzhen Jasic'in Türkiye'deki yetkili
+     distribütörü ve OEM çözüm ortağıyız."; altında "Tümünü Gör"
+     (`/ekipmanlar/lazer-makineleri`).
+   - Kartlar ekrana sığdığında (geniş ekranda 4 ürün) şeridin bütün
+     genişliğini paylaşır; boş yer kalmaz.
+   - Seriye ya da markaya ürün eklenince kendiliğinden girer; ürün yoksa
+     bölüm görünmez (Force için de aynı).
 6. **Kampanyalı Ürünler (Hot Sale):**
    - Kampanyası **şu an geçerli** olan ürünler, en yüksek indirim önce, en
      fazla 12 tane.
    - Kampanya başlayınca ürün buraya kendiliğinden girer, bitince çıkar.
-   - Kampanyalı ürün yoksa bölüm görünmez. "Tümünü Gör" `/ekipmanlar`'a
-     gider.
+   - Şeridin başında koyu bir özet kutusu: "En yüksek indirim", en yüksek
+     indirim oranı (ör. %25), "N üründe sınırlı süreli fiyat" ve "Tümünü
+     Gör" (`/ekipmanlar`). Kutu bir kart yeri kaplar ve şeritle birlikte
+     kayar. Telefonda (768 px altı) kutu yoktur; aynı bilgi başlığın
+     altında tek satırdır ("En yüksek indirim %25" ve "Tümünü Gör").
+   - Kampanyalı ürün yoksa bölüm görünmez.
 7. **Ürün seçici bandı:** "Hangi kaynak makinesi size uygun?" ve **Teste
    Başla!** (`/urun-secici`).
 8. **Bayi ve servis haritası:** "Size En Yakın Zenweld Bayi ve Yetkili
@@ -412,6 +428,12 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
      seçim penceresi açılır; stokta yoksa STOKTA YOK) bulunur. Fotoğrafa ya da
      ada tıklanınca ürün sayfası açılır. Videonun altında ayrıca ürün
      satırı yoktur.
+   - **Telefonda (640 px altı)** video ekranın neredeyse tamamını kaplar;
+     ürün kartı videonun hemen altına yapışık kısa bir şerit olur:
+     küçük fotoğraf, ürün adı (ikisi de ürün sayfasını açar), fiyat
+     (kampanyada indirimli ve üstü çizili), favori (kalp), adet kutusu ve
+     **Sepete Ekle**. KDV satırı ve öne çıkan özellikler şeritte yoktur.
+     Şerit videoyla birlikte kayar; yandaki ürün kartı telefonda yoktur.
    - Geniş ekranda ortada bir çift (video + ürün kartı), iki yanda
      komşu çiftlerin ucu; tablet ve telefonda da ortadaki çift tam görünür.
      Ortadaki çift renkli, yanlardakiler soluk. Soluk çiftin ürün kartı
@@ -450,7 +472,11 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
 10. **Neden Zenweld?** Beş madde: Sanayinin Tercihi, Ödüllü Marka, Kolay
    Destek, Garanti Sorgula, Yetkili Bayi ve Servis Ağı; sonda **Zenweld'i
    Tanıyın** kutusu (`/hakkimizda`). Madde açıklamaları yer tutucudur
-   (lorem ipsum).
+   (lorem ipsum). Sıra numarası yoktur.
+   - İlk üç madde bilgi kutusudur: tıklanmaz, üzerine gelince değişmez.
+   - **Garanti Sorgula** (`/garanti/sorgulama`) ve **Yetkili Bayi ve
+     Servis Ağı** (`/yetkili-bayi-ve-servis-agi`) bağlantıdır: başlığın
+     yanında ok vardır, üzerine gelince kutu koyulaşır.
 11. **Müşterilerimiz Ne Diyor?**
     - Panelde "anasayfada göster" işaretlenmiş, onaylı ve ürünü yayında
       olan değerlendirmeler, en fazla 10 tane.
@@ -470,8 +496,13 @@ yüzeyiyle) yana kaydırır veya şeridin altındaki **Önceki** / **Sonraki**
 düğmeleriyle bir ekran ilerler; kartlar her duruşta sol kenara oturur.
 Altındaki ince çizgi şeridin ne kadarının görüldüğünü ve nerede olunduğunu
 gösterir. Her ürün ve yorum şeritte bir kez yer alır (tekrar edilmez).
-Kartlar ekrana sığıyorsa (ör. geniş ekranda 4 ürün) şerit sabit bir
-sıradır; düğme ve çizgi görünmez. Telefonda yandaki kartın ucu görünür.
+Kartlar ekrana sığıyorsa (ör. geniş ekranda Jasic'in 4 ürünü,
+Kampanyalı Ürünler'in özet kutusu ve 4 ürünü) şerit sabit bir sıradır:
+kartlar genişliği paylaşır, sağda boş yer kalmaz; düğme ve çizgi
+görünmez. Bir ekrandaki kart sayısı: ürün şeritlerinde telefonda 1,
+640 px'ten 2, 768 px'ten 3, 1024 px'ten 4, 1280 px'ten 5 (Force'ta
+1280 px'ten 3, yanında seri sütunu); yorumlarda 1, 2, 2, 3, 4.
+Telefonda yandaki kartın ucu görünür.
 Klavyeyle karttaki düğme ve
 bağlantılara gelindiğinde kart görünür alana gelir ve yerinde durur.
 İşletim sisteminde "hareketi azalt" seçiliyse tanıtım alanı kendiliğinden

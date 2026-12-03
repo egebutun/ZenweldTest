@@ -351,6 +351,8 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       bulanık değildir (YouTube'un yüksek çözünürlüklü kapağı). Ürünü
       olan videonun sağında yapışık ürün kartı durur (fotoğraf, ad, geniş
       ekranda öne çıkan özellikler, fiyat, favori, adet ve Sepete Ekle;
+      telefonda video neredeyse tam genişlikte, ürün altında yapışık kısa
+      şeritte: küçük fotoğraf, ad, fiyat, favori, adet ve Sepete Ekle;
       Y300 QCW'de Sepete Ekle hızlı seçim penceresini açar, Tepe Güç
       seçilir); kartın adı ve fotoğrafı ürün sayfasını açar;
       kaydırınca video ve kart birlikte kayar; videonun altında ayrıca
@@ -379,6 +381,20 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       gider.
 - [ ] Force Serisi şeridinde Model Serisi Force olan, Jasic şeridinde
       markası Jasic olan yayındaki ürünler vardır.
+- [ ] Force şeridinde "Seride N makine" ve **Force Serisini İncele**
+      (`/force`) görünür; 1440 px'te bunlar solda bir sütunda, ürünler
+      sağda 3'er kart; Sonraki 4. kartı sola getirir. Jasic şeridinde
+      "2012'den beri" ortaklık notu ve Tümünü Gör vardır; 4 kart şeridi
+      sağ kenara kadar doldurur. Kampanyalı Ürünler'in başında koyu özet
+      kutusu (en yüksek indirim %25, ürün sayısı, Tümünü Gör) durur;
+      1440 px'te kutu ve ürünler sığar, sağda boş yer kalmaz; telefonda
+      kutu yerine başlığın altında tek satır görünür
+      (`tests/e2e/anasayfa.spec.ts`).
+- [ ] Neden Zenweld?'de sıra numarası yoktur; ilk üç kutu tıklanmaz ve
+      üzerine gelince değişmez; Garanti Sorgula `/garanti/sorgulama`'yı,
+      Yetkili Bayi ve Servis Ağı `/yetkili-bayi-ve-servis-agi`'yi,
+      Zenweld'i Tanıyın `/hakkimizda`'yı açar
+      (`tests/e2e/anasayfa.spec.ts`).
 - [ ] Ürün şeritleri (Force, Jasic, Kampanyalı Ürünler) ve yorum şeridi
       kendiliğinden kaymaz; her ürün ve yorum bir kez görünür. Altındaki
       Önceki / Sonraki bir ekran ilerletir, kart sol kenara oturur; başta

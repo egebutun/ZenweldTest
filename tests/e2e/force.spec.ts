@@ -278,10 +278,10 @@ test.describe("panel", () => {
   });
 });
 
-test("anasayfa: Force Serisi şeridinin Tümünü Gör'ü ve tanıtım alanındaki tek düğme /force'a gider", async ({ page, problems }) => {
+test("anasayfa: Force Serisi şeridinin Force Serisini İncele düğmesi ve tanıtım alanındaki tek düğme /force'a gider", async ({ page, problems }) => {
   await page.goto("/");
-  const strip = page.locator("section").filter({ has: page.getByRole("heading", { name: "Force Serisi", exact: true }) });
-  await expect(strip.getByRole("link", { name: /Tümünü Gör/ })).toHaveAttribute("href", "/force");
+  const strip = page.locator("section[data-force-seridi]");
+  await expect(strip.getByRole("link", { name: /Force Serisini İncele/ })).toHaveAttribute("href", "/force");
   const hero = page.locator('section[aria-roledescription="carousel"]');
   await hero.getByRole("button", { name: "Force Serisi" }).click();
   const cta = hero.getByRole("link", { name: /Force Serisini İncele/ });

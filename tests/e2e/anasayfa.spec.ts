@@ -201,7 +201,10 @@ test("ürün şeritleri: her ürün bir kez; kendiliğinden kaymaz; Önceki / So
   await page.waitForTimeout(1500);
   expect(await row.evaluate((el) => el.scrollLeft)).toBe(0);
 
-  // Genis ekranda 5 kart sigar; 10 urunde Onceki / Sonraki gorunur.
+  // Force seridinin yaninda seri sutunu: makine sayisi ve Force sayfasina giden dugme.
+  await expect(forceSection.locator("[data-force-sayisi]")).toHaveText(`Seride ${force.length} makine`);
+  await expect(forceSection.getByRole("link", { name: /Force Serisini İncele/ })).toHaveAttribute("href", "/force");
+  // Genis ekranda sutunun yaninda 3 kart sigar; 10 urunde Onceki / Sonraki gorunur.
   const prev = forceSection.getByRole("button", { name: "Önceki ürünler" });
   const next = forceSection.getByRole("button", { name: "Sonraki ürünler" });
   await expect(prev).toHaveAttribute("aria-disabled", "true");
@@ -214,8 +217,9 @@ test("ürün şeritleri: her ürün bir kez; kendiliğinden kaymaz; Önceki / So
     .poll(() => row.evaluate((ul) => Math.abs([...ul.children].find((c) => c.getBoundingClientRect().left >= ul.getBoundingClientRect().left - 2)!.getBoundingClientRect().left - ul.getBoundingClientRect().left - 4)))
     .toBeLessThan(2);
   await expect(prev).toHaveAttribute("aria-disabled", "false");
-  // 10 urun, ekranda 5: ikinci ekran son ekrandir.
-  if (force.length <= 10) await expect(next).toHaveAttribute("aria-disabled", "true");
+  // Bir ekran 3 kart: Sonraki dorduncu karti sola getirir.
+  const fourth = await row.locator(":scope > li").nth(3).locator("a[href^='/urun/']").first().getAttribute("href");
+  await expect.poll(() => firstVisibleCard(row)).toBe(fourth);
   await prev.click();
   await expect.poll(() => firstVisibleCard(row)).toBe(first);
 
@@ -224,6 +228,89 @@ test("ürün şeritleri: her ürün bir kez; kendiliğinden kaymaz; Önceki / So
   await expect(jasicSection.getByRole("list", { name: "Jasic Lazer Ürünleri" }).locator(":scope > li")).toHaveCount(jasic.length);
   expect(jasic.length).toBeLessThanOrEqual(5);
   await expect(jasicSection.getByRole("button", { name: "Sonraki ürünler" })).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+/** Siranin kartlari genisligi paylasiyor mu: son kartin sag kenari ile siranin sag kenari arasindaki fark. */
+const rowGap = (row: import("@playwright/test").Locator) =>
+  row.evaluate((ul) => {
+    const items = [...ul.children].filter((c) => (c as HTMLElement).offsetWidth > 0);
+    const right = ul.getBoundingClientRect().right - parseFloat(getComputedStyle(ul).paddingRight);
+    return Math.abs(items[items.length - 1].getBoundingClientRect().right - right);
+  });
+
+test("üç şerit ayrı biçimde: Jasic ortaklık notuyla genişliği dolduran sıra; Kampanyalı Ürünler en yüksek indirimi gösteren kutuyla başlar; sığan sırada boş yuva kalmaz", async ({ page, problems }) => {
+  await page.goto("/");
+
+  // Jasic: ortaklik notu ve Tumunu Gor; 4 kart sirayi doldurur.
+  const jasic = section(page, "Jasic Lazer Ürünleri");
+  await expect(jasic.locator("[data-jasic-ortaklik]")).toContainText("2012'den beri");
+  await expect(jasic.locator("[data-jasic-ortaklik]")).toContainText("Shenzhen Jasic");
+  await expect(jasic.getByRole("link", { name: /Tümünü Gör/ })).toHaveAttribute("href", "/ekipmanlar/lazer-makineleri");
+  expect(await rowGap(jasic.getByRole("list", { name: "Jasic Lazer Ürünleri" }))).toBeLessThan(2);
+
+  // Kampanyali Urunler: siranin basinda en yuksek indirim ve urun sayisi.
+  const hot = section(page, "Kampanyalı Ürünler");
+  const lead = hot.locator("[data-kampanya-kutusu]");
+  await expect(lead).toBeVisible();
+  await expect(lead).toContainText("En yüksek indirim");
+  await expect(lead).toContainText(/%\d+/);
+  await expect(lead).toContainText(/\d+ üründe sınırlı süreli fiyat/);
+  await expect(lead.getByRole("link", { name: /Tümünü Gör/ })).toHaveAttribute("href", "/ekipmanlar");
+  const hotRow = hot.getByRole("list", { name: "Kampanyalı Ürünler" });
+  // Kutu + urunler 5 yuvaya sigiyorsa dugme yok ve sira dolu.
+  const slots = await hotRow.locator(":scope > li").count();
+  expect(slots).toBeGreaterThan(1);
+  if (slots <= 5) {
+    await expect(hot.getByRole("button", { name: "Sonraki ürünler" })).toBeHidden();
+    expect(await rowGap(hotRow)).toBeLessThan(2);
+  }
+  // Telefonda kutu yerine basligin altinda tek satir.
+  await expect(hot.locator("[data-kampanya-ozeti]")).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(lead).toBeHidden();
+  await expect(hot.locator("[data-kampanya-ozeti]")).toBeVisible();
+  await expect(hot.locator("[data-kampanya-ozeti]")).toContainText(/En yüksek indirim %\d+/);
+  expect(problems).toEqual([]);
+});
+
+test("Neden Zenweld?: yalnızca bağlantı olan kutular tıklanır gibi görünür; sıra numarası yok", async ({ page, problems }) => {
+  await page.goto("/");
+  const why = section(page, "Neden Zenweld?");
+  await expect(why.getByText("01", { exact: true })).toHaveCount(0);
+  await expect(why.locator('[data-neden-kutusu="bilgi"] a')).toHaveCount(0);
+  await expect(why.getByRole("link", { name: /Garanti Sorgula/ })).toHaveAttribute("href", "/garanti/sorgulama");
+  await expect(why.getByRole("link", { name: /Yetkili Bayi ve Servis Ağı/ })).toHaveAttribute("href", "/yetkili-bayi-ve-servis-agi");
+  await expect(why.getByRole("link", { name: /Zenweld'i Tanıyın/ })).toHaveAttribute("href", "/hakkimizda");
+  // Bilgi kutusu uzerine gelince degismez.
+  const info = why.locator('[data-neden-kutusu="bilgi"]').first();
+  const bg = () => info.evaluate((el) => getComputedStyle(el.firstElementChild!).backgroundColor);
+  const before = await bg();
+  await info.hover();
+  await page.waitForTimeout(250);
+  expect(await bg()).toBe(before);
+  expect(problems).toEqual([]);
+});
+
+test("telefonda video büyük, ürünü altında yapışık kısa şeritte: ad, fiyat, favori, adet ve Sepete Ekle (K-125, K-126)", async ({ page, problems }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const videos = page.getByRole("region", { name: "Videolar" });
+  await videos.scrollIntoViewIfNeeded();
+  const center = videos.locator("div.z-20");
+  const play = center.getByRole("button", { name: "1. videoyu oynat" });
+  await expect(play).toBeVisible();
+  const [video, region] = await Promise.all([play.boundingBox(), videos.boundingBox()]);
+  expect(video!.width / region!.width).toBeGreaterThan(0.8);
+  const bar = center.locator("[data-video-urun-seridi]");
+  await expect(bar).toBeVisible();
+  // Serit videonun hemen altinda.
+  const barBox = (await bar.boundingBox())!;
+  expect(Math.abs(barBox.y - (video!.y + video!.height))).toBeLessThan(3);
+  await expect(bar.getByRole("link", { name: "Y300 QCW Lazer Kaynak Makinesi" })).toHaveAttribute("href", "/urun/y300-qcw");
+  await expect(bar).toContainText("₺");
+  await expect(bar.getByRole("button", { name: "Favori" })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Sepete Ekle" })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
