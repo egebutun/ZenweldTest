@@ -21,18 +21,15 @@ Sahibiyle konuşulup sırası belirlenen işler; biten buradan silinir. Her iş
 bitince test edilir, commit edilir, gönderilir ve Vercel kontrol edilir
 (CLAUDE.md › Doğrulama ve Yayın; toplu düzen K-162 bitti).
 
-1. **Toplu tam test turu ve gönderim** (K-162): garanti +1 yıl (K-166) bitti; bütün
-   tarayıcı testleri (demo ve veritabanı modu), `test:db`, `build`;
-   GitHub'a gönderim ve Vercel yayınının kontrolü.
-2. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
+1. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
    kaydeder; Profil'de izin kutusu; Panel › Bülten Aboneleri ve CSV;
    İYS notu ([Bülten ve İYS](#bülten-ve-i̇ys)). Sahibine sorulan iki soru
    cevap bekliyor: (1) tek liste: üyelerin `newsletter` izni abone
    listesine taşınsın mı (öneri: evet); (2) paneldeki yeri: Müşteriler ve
    Servis › Bülten Aboneleri.
-3. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
+2. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
    simge geçici; sahibi tam beğenmedi.
-4. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
+3. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
    sahibiyle teyit edilecek): Bayilik başvurusunda "E-posta gönder" kutusu
    önerisi; yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
    Hesabım › Değerlendirmelerim; panelde E-posta menüsünün yeri; Force
