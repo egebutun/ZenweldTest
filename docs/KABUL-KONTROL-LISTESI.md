@@ -469,6 +469,8 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Aynı ürün ve seçenek tekrar eklenince adet artar; farklı seçenek ayrı
       satırdır ve seçenek adıyla kodu yazar.
 - [ ] Adet 1–99 arasında kalır (500 yazılınca 99 olur).
+- [ ] Dolu sepet 320 ve 360 px genişlikte kesilmez: toplam tutar tam görünür, adet
+      ve Kaldır düğmeleri ekrandadır (`tests/e2e/genislik.spec.ts`).
 - [ ] Ürün kartında adet ve Sepete Ekle (K-126): her kartta adet kutusu
       (– / +) ve Sepete Ekle var, "Seçenekleri Gör" yok. Seçeneksiz üründe
       (ForceMIG 200) adet 2 → Sepete Ekle: pencere açılmaz, sepete 2 adet

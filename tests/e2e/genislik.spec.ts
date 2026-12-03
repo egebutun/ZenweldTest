@@ -132,6 +132,31 @@ test("site: telefonda ve tablette sayfalar taşmaz, ürün sekmeleri ekranda", a
   await check(page, 768, SITE);
 });
 
+test("sepet: dolu sepet 320 ve 360 px'te kesilmez; tutar, adet ve silme düğmeleri ekranda", async ({ page }) => {
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/urun/evomig-205-p");
+    await page.locator("main").getByRole("button", { name: "Sepete Ekle" }).first().click();
+    await page.goto("/sepet");
+    await expect(page.getByRole("button", { name: "Kaldır" }).first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const clipped = await page.evaluate(() => {
+      const view = document.documentElement.clientWidth;
+      const out: string[] = [];
+      for (const el of document.querySelectorAll("main button, main a, main input, main dd, main dt")) {
+        const box = el.getBoundingClientRect();
+        if (box.width > 0 && (box.left < -0.5 || box.right > view + 0.5)) {
+          out.push(`${el.tagName} ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 24)} ${Math.round(box.right)}`);
+        }
+      }
+      const main = document.querySelector("main")!;
+      if (main.scrollWidth > main.clientWidth) out.push(`main ${main.scrollWidth - main.clientWidth} px kırpılıyor`);
+      return out;
+    });
+    expect(clipped, `${width} px`).toEqual([]);
+  }
+});
+
 test.describe("teknik servis paneli", () => {
   test.use({ storageState: SESSION.service });
 

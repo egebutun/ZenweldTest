@@ -50,13 +50,13 @@ export default function CartPage() {
         {t.cart.items.replace("{count}", String(cart.count))}
       </p>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
-        <ul className="divide-y divide-zw-grey-200 border-y border-zw-grey-200">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <ul className="min-w-0 divide-y divide-zw-grey-200 border-y border-zw-grey-200">
           {cart.lines.map((line) => (
-            <li key={line.key} className="flex gap-4 py-5">
+            <li key={line.key} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-3 py-5 sm:flex">
               <Link
                 href={`/urun/${line.product.slug}`}
-                className="h-24 w-24 shrink-0 overflow-hidden rounded-[4px] bg-zw-grey-50"
+                className="h-20 w-20 shrink-0 overflow-hidden sm:h-24 sm:w-24 rounded-[4px] bg-zw-grey-50"
               >
                 <ProductImage
                   src={line.image}
@@ -66,7 +66,7 @@ export default function CartPage() {
                 />
               </Link>
 
-              <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start">
+              <div className="contents sm:flex sm:min-w-0 sm:flex-1 sm:flex-row sm:items-start sm:gap-3">
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/urun/${line.product.slug}`}
@@ -88,7 +88,7 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                <div className="col-span-2 flex items-center justify-between gap-3 sm:col-auto sm:flex-col sm:items-end sm:gap-4">
                   <div className="font-display text-xl font-bold">
                     {formatPrice(line.totalIncVat)}
                   </div>
@@ -113,7 +113,7 @@ export default function CartPage() {
           ))}
         </ul>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <OrderSummary totals={cart.totals} couponCode={cart.coupon?.code} before={<CouponField />}>
             {block ? (
               <>
