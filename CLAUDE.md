@@ -171,4 +171,7 @@ ilgili belge **aynı commit'te** güncellenir:
     çakışma çıkarsa sahibine sorulur.
   - Kod değiştiyse **ana dalın** Vercel yayını kontrol edilir (aşağıdaki
     Yayın kuralı ana dal için geçerlidir).
+- **Deneme tasarım dalı (sahibinin kuralı):** `design-iterations-zenweld-web`
+  dalında sahibi deneme tasarımlar üzerinde çalışır. Bu dal ana dala ya da
+  çalışma dalına birleştirilmez, ona gönderilmez, ona dokunulmaz.
 - Commit mesajı Türkçedir; ne yapıldığını ve nedenini anlatır.
