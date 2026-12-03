@@ -160,7 +160,7 @@ ilgili belge **aynı commit'te** güncellenir:
 ## Git
 
 - Yalnızca sahibin belirttiği dala gönderilir. İstenmedikçe PR açılmaz.
-- **Ana dal (sahibinin kuralı; KARARLAR K-168):** Sitenin ana adresi
+- **Ana dal (sahibinin kuralı; KARARLAR K-138):** Sitenin ana adresi
   GitHub'daki varsayılan daldan yayınlanır (bugün
   `claude/tender-knuth-9it4y3`); sahibi GitHub'da ve Vercel'de bu dala
   bakar.
