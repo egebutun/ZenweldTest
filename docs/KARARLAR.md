@@ -1267,8 +1267,11 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   - Makine **Force serisi** (ürünün Model Serisi filtresinde Force;
     anasayfadaki Force Serisi şeridiyle aynı ölçüt) **ve** ya faturadaki
     satıcı VKN panelde **Force Bayi** işaretli bir bayinin VKN'si ya da
-    makine **Zenweld'in doğrudan satışı** (sitemiz ya da SAP'ta alıcısı
-    son kullanıcı).
+    makine **Zenweld'in doğrudan satışı** (SAP satış kaydında alıcı son
+    kullanıcı: sitemizden, merkezden ya da mağazadan satış; sitemizin
+    siparişleri de SAP'a gider).
+  - Fatura Kontrol'de faturadaki VKN'nin yanında "Satıcı: Force bayisi:
+    <ad>" ya da "Force bayisi değil" yazar.
   - Kayıt fatura (doğrudan satışta satış) tarihinden sonraki **30 gün
     içinde**; 30 gün kuralı (K-133) aynen kalır.
 - Force serisi olmayan makine Force bayisinden alınsa da almaz; alt

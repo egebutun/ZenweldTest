@@ -840,6 +840,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       bir kayıt "Kontrol bekleyenler"de görünür. **İncele**: solda fatura
       çerçevede açılır, sağda müşterinin yazdıkları, SAP satış kaydı ve
       uyarılar (ör. satıcı VKN bayininki değilse "Alt satıcı olabilir.").
+      Satıcı VKN'nin altında "Satıcı": Force bayisinin faturasında "Force
+      bayisi: <ad>" (demo: `3900000001` → Başak Hırdavat), değilse "Force
+      bayisi değil"; yönetim panelinde ve merkez servisin panelinde aynı
+      (iki modda; `tests/e2e/fatura-kontrol.spec.ts`,
+      `tests/db/fatura-kontrol.test.ts`).
 - [ ] Not yazmadan **Reddet** ya da **Yeni fatura iste** hata verir;
       **Onayla** not istemez. Karar "Son karar: … · Yönetici · <ad>"
       olarak görünür.

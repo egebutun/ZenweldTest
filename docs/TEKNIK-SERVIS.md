@@ -148,8 +148,10 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     kalktı; müşteri seçmez.
   - +12 ay kendiliğinden: makine Force serisi ve faturadaki satıcı VKN
     bir Force bayisinin (Panel › Bayiler'de Force Bayi işaretli) ya da
-    Zenweld'in doğrudan satışı (sitemiz ya da SAP'ta alıcısı son
-    kullanıcı); kayıt 30 gün içinde.
+    Zenweld'in doğrudan satışı (SAP satış kaydında alıcı son kullanıcı:
+    sitemizden, merkezden ya da mağazadan satış); kayıt 30 gün içinde.
+  - Fatura Kontrol'de (yönetim ve merkez servis) "Satıcı: Force bayisi:
+    <ad>" ya da "Force bayisi değil" satırı.
   - Faturalı servis talebinde ve Fatura Kontrol'ün yeni faturasında aynı
     kural; panelde "+12 ay" (K-40) elle de verilebilir.
   - Zenweld'in doğrudan sattığı makinede (site siparişi ya da SAP'ta
@@ -733,6 +735,9 @@ değişir):
       kalktı; Force bayisinin faturası (VKN) ya da Zenweld'in doğrudan
       satışı, 30 gün içinde kayıtta kendiliğinden; faturalı servis
       talebinde ve Fatura Kontrol'ün yeni faturasında da aynı.
+- [x] Fatura Kontrol'de "Satıcı" satırı (sahibinin isteği): faturadaki VKN
+      bir Force bayisininse "Force bayisi: <ad>", değilse "Force bayisi
+      değil" (yönetim paneli ve merkez servis; iki modda).
 - [x] Faturayı görenler: yönetici (Panel › Garantiler), müşteri (Hesabım ›
       Garantilerim), merkez ve yetkili servisler (veritabanı modunda
       yetkili uç; servis panelindeki ekranı 2.3 ve 3. aşamada).

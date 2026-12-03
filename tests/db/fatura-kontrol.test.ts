@@ -62,7 +62,6 @@ async function withWarranty(run: (db: Db, client: PoolClient, ctx: { catalog: Fo
         invoiceDate: "2026-11-14",
         sellerTaxNumber: "4800000077",
         invoiceFile: { dataUrl: PDF, name: "fatura.pdf" },
-        extended: false,
       },
       at,
       catalog,
@@ -86,6 +85,17 @@ describe("Fatura Kontrol", () => {
       const data = await readInvoiceChecks(db);
       expect(data.warranties.map((w) => [w.id, w.check, Boolean(w.updatedAt)])).toEqual([[id, "pending", true]]);
       expect(data.serials.map((m) => [m.serialNumber, m.buyerTaxNumber])).toEqual([["ZW-KONTROL-1", "3900000001"]]);
+      // Faturadaki VKN hicbir Force bayisinin degil.
+      expect(data.forceSellers).toEqual([]);
+
+      // Force bayisi saticilari: yalnizca listedeki faturalarda gecen VKN'ler; Force olmayan bayi gelmez (K-166).
+      await client.query(
+        `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, force_dealer, tax_number, updated_at)
+         VALUES ('d-f', 'Force Satıcı', 'Ankara', 'Yenimahalle', 'Adres', '0555', 39.9, 32.7, '{yetkili-satici}', '09-18', true, '4800000077', now()),
+                ('d-g', 'Başka Force', 'Konya', 'Selçuklu', 'Adres', '0555', 37.9, 32.5, '{yetkili-satici}', '09-18', true, '3900000009', now()),
+                ('d-h', 'Force Değil', 'İzmir', 'Bornova', 'Adres', '0555', 38.4, 27.2, '{yetkili-satici}', '09-18', false, '4800000078', now())`,
+      );
+      expect((await readInvoiceChecks(db)).forceSellers).toEqual([{ name: "Force Satıcı", taxNumber: "4800000077" }]);
     });
   });
 

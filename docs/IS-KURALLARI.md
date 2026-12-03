@@ -893,7 +893,8 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
      anasayfadaki Force Serisi şeridiyle aynı ölçüt) **ve** ya faturadaki
      **satıcı VKN** panelde **Force Bayi** işaretli bir bayinin VKN'si
      (bayi pasif olsa da) ya da makine **Zenweld'in doğrudan satışı**
-     (sitemiz ya da SAP'ta alıcısı son kullanıcı; fatura istenmez).
+     (SAP satış kaydında alıcı son kullanıcı: sitemizden, merkezden ya
+     da mağazadan satış; fatura istenmez).
   2. Kayıt fatura (doğrudan satışta satış) tarihinden sonraki **30 gün
      içinde**.
 - Force serisi olmayan makine Force bayisinden alınsa da +1 yıl almaz;
@@ -941,6 +942,11 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
     olabilir."); son kullanıcıya satışta bakılmaz.
   - Aynı satıcının (aynı VKN) aynı fatura numarası başka kayıtta var
     (büyük/küçük harf ve boşluk önemsiz).
+- **Satıcı satırı** (K-166): faturadaki VKN panelde Force Bayi işaretli
+  bir bayinin ise "Force bayisi: <bayinin adı>", değilse "Force bayisi
+  değil". Uyarı değildir; Force serisinin +1 yılını kontrol eden görsün
+  diye. Veritabanı modunda yalnızca listedeki faturalarda geçen VKN'lerin
+  Force bayileri gönderilir.
 - **Karar:**
   - **Onayla** → "Onaylı". Not isteğe bağlı.
   - **Yeni fatura iste** → "Yeni fatura bekleniyor". Not zorunlu

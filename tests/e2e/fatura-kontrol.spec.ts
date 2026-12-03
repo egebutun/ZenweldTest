@@ -17,7 +17,8 @@ const dayKey = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).
 const EMAIL = "kontrol@ornek.com";
 
 /** Bayiden alinmis makine faturayla kaydedilir; satici VKN bayininki degil (uyari). */
-async function registerWithInvoice(page: Page, serial: string) {
+/** sellerTaxNumber: faturadaki satici VKN (varsayilan Force bayisi olmayan bir firma). */
+async function registerWithInvoice(page: Page, serial: string, sellerTaxNumber = "4800000077") {
   await page.goto("/garanti/kayit");
   const main = page.locator("main");
   await field(main, "Seri Numarası").fill(serial);
@@ -30,7 +31,7 @@ async function registerWithInvoice(page: Page, serial: string) {
   await field(main, "Adres").fill("Deneme Mah. 1. Sok. No:1");
   await field(main, "Fatura No").fill("A-77");
   await field(main, "Fatura Tarihi").fill(dayKey(3));
-  await field(main, "Satıcı VKN").fill("4800000077");
+  await field(main, "Satıcı VKN").fill(sellerTaxNumber);
   await main.locator('input[type="file"]').setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: PDF });
   await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
   await expect(main.locator("[data-garanti-sonuc]")).toContainText("Faturanız Zenweld tarafından kontrol edilecek.");
@@ -59,6 +60,8 @@ test.describe("yönetici", () => {
     await expect(detail).toContainText("SAP satış kaydı");
     await expect(detail).toContainText("Zenweld'den çıkış");
     await expect(detail.locator('[data-uyari="seller-mismatch"]')).toContainText("Alt satıcı olabilir.");
+    // Faturadaki VKN bir Force bayisinin degil (K-166).
+    await expect(detail.locator("[data-force-satici]")).toHaveText("Force bayisi değil");
 
     // Ret ve yeni fatura isteminde not zorunlu.
     await detail.getByRole("button", { name: "Reddet" }).click();
@@ -113,7 +116,8 @@ test.describe("yönetici", () => {
 
 test.describe("teknik servis paneli", () => {
   test("merkez servis Fatura Kontrol'de karar verir; yetkili servis göremez", async ({ page, browser }) => {
-    await registerWithInvoice(page, "ZW-2026-900004");
+    // Basak Hirdavat'in faturasi: ornek veride Force bayisi (K-166).
+    await registerWithInvoice(page, "ZW-2026-900004", "3900000001");
     const center = serviceAccount("Merkez Servis");
     await page.goto("/teknik-servis/giris");
     await field(page, "Kullanıcı adı").fill(center.username);
@@ -124,6 +128,7 @@ test.describe("teknik servis paneli", () => {
     const row = page.locator('[data-fatura-kayit="ZW-2026-900004"]');
     await row.getByRole("button", { name: "İncele" }).click();
     const detail = page.locator('[data-fatura-detay="ZW-2026-900004"]');
+    await expect(detail.locator("[data-force-satici]")).toHaveText("Force bayisi: Başak Hırdavat");
     await detail.getByRole("button", { name: "Onayla" }).click();
     await expect(detail).toContainText("Karar kaydedildi: Onaylı.");
     await expect(detail.locator("[data-son-karar]")).toContainText("Merkez servis ·");

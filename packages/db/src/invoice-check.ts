@@ -4,6 +4,7 @@ import {
   invoiceDecisionError,
   invoiceDecisionFields,
   isInvoiceDecision,
+  type ForceSeller,
   type MachineSerial,
   type WarrantyRecord,
 } from "@zenweld/data";
@@ -31,12 +32,14 @@ export interface InvoiceCheckData {
   serials: MachineSerial[];
   /** Acik servis talebi olan makineler (buyuk harf): kontrol sirasinda once (K-143) */
   openSerials: string[];
+  /** Listedeki faturalarda satici olarak gecen Force bayileri (ad, VKN; K-166) */
+  forceSellers: ForceSeller[];
 }
 
 export async function readInvoiceChecks(db: AuditDb): Promise<InvoiceCheckData> {
   const t = s.warranties;
   const warranties = await readWarranties(db, eq(t.proof, "invoice"));
-  if (!warranties.length) return { warranties: [], serials: [], openSerials: [] };
+  if (!warranties.length) return { warranties: [], serials: [], openSerials: [], forceSellers: [] };
   const ids = warranties.map((w) => w.id);
   const stamps = await db.select({ id: t.id, updatedAt: t.updatedAt }).from(t).where(inArray(t.id, ids));
   const updatedAt = new Map(stamps.map((r) => [r.id, r.updatedAt.toISOString()]));
@@ -49,10 +52,18 @@ export async function readInvoiceChecks(db: AuditDb): Promise<InvoiceCheckData> 
     .select({ serial: sql<string>`upper(${s.serviceRequests.serialNumber})` })
     .from(s.serviceRequests)
     .where(and(inArray(sql`upper(${s.serviceRequests.serialNumber})`, serialNumbers), notInArray(s.serviceRequests.status, ["done", "cancelled"])));
+  const sellerVkns = [...new Set(warranties.map((w) => w.sellerTaxNumber).filter((v): v is string => Boolean(v)))];
+  const sellers = sellerVkns.length
+    ? await db
+        .select({ name: s.dealers.name, taxNumber: s.dealers.taxNumber })
+        .from(s.dealers)
+        .where(and(eq(s.dealers.forceDealer, true), inArray(s.dealers.taxNumber, sellerVkns)))
+    : [];
   return {
     warranties: warranties.map((w) => ({ ...w, updatedAt: updatedAt.get(w.id) })),
     serials: serials.map(machineSerialRecord),
     openSerials: [...new Set(open.map((r) => r.serial))],
+    forceSellers: sellers.map((d) => ({ name: d.name, taxNumber: d.taxNumber ?? "" })),
   };
 }
 

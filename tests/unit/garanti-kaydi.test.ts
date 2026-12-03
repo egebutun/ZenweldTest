@@ -7,6 +7,7 @@ import {
   daysBetween,
   forceBonusEligible,
   forceDealerTaxNumbers,
+  forceSellersOf,
   invoiceFileKey,
   isForceSeries,
   isInvoiceKey,
@@ -93,6 +94,8 @@ describe("Force serisi +1 yıl (K-166)", () => {
     expect(isForceSeries({})).toBe(false);
     expect(isForceSeries(undefined)).toBe(false);
     expect(forceDealerTaxNumbers(dealers)).toEqual([FORCE_VKN]);
+    // Fatura Kontrol'deki "Satici" satiri icin ad ve VKN.
+    expect(forceSellersOf(dealers.map((d, i) => ({ ...d, name: `Bayi ${i + 1}` })))).toEqual([{ taxNumber: FORCE_VKN, name: "Bayi 1" }]);
   });
 
   it("hak: Force serisi ve (Force bayisinin faturası ya da Zenweld'in doğrudan satışı)", () => {

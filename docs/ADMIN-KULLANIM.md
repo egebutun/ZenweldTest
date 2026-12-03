@@ -3127,8 +3127,10 @@ kullanır (`/teknik-servis/fatura-kontrol`). Kurallar:
   - Solda fatura (PDF ya da fotoğraf) çerçevede; altında **Faturayı yeni
     sekmede aç**.
   - Sağda **Müşterinin yazdıkları** (ad soyad, e-posta, telefon, adres,
-    model, fatura no ve tarihi, satıcı VKN, kayıt, garanti
-    başlangıcı–bitişi), **SAP satış kaydı** (model, Zenweld'den çıkış,
+    model, fatura no ve tarihi, satıcı VKN, **Satıcı**: VKN bir Force
+    bayisininse "Force bayisi: <ad>", değilse "Force bayisi değil"
+    (KARARLAR K-166), kayıt, garanti başlangıcı–bitişi; +12 ay varsa
+    "(+12 ay)"), **SAP satış kaydı** (model, Zenweld'den çıkış,
     alıcı ve türü, alıcı VKN, SAP belge no, varsa site siparişi; kayıt
     yoksa "Bu seri numarası satış kayıtlarında yok.") ve **Sistemin
     uyarıları**.

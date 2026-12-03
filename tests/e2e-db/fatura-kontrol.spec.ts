@@ -85,6 +85,8 @@ test("yönetici panelden yeni fatura ister; fatura aynı sitenin çerçevesinde 
   await admin.locator(`[data-fatura-kayit="${SERIAL}"]`).getByRole("button", { name: "İncele" }).click();
   const detail = admin.locator(`[data-fatura-detay="${SERIAL}"]`);
   await expect(detail.locator('iframe[title="Fatura"]')).toHaveAttribute("src", `/api/garanti/fatura/${id}`);
+  // Faturadaki VKN (4800000077) hicbir Force bayisinin degil (K-166).
+  await expect(detail.locator("[data-force-satici]")).toHaveText("Force bayisi değil");
   const file = await admin.request.get(`/api/garanti/fatura/${id}`);
   expect(file.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
   expect(file.headers()["x-frame-options"]).toBe("SAMEORIGIN");
@@ -115,10 +117,16 @@ test("merkez servis kendi panelinden onaylar; yetkili servis ve ziyaretçi karar
   expect((await authorized.request.post("/api/teknik-servis/fatura-kontrol", { data: { id, decision: "approve" } })).status()).toBe(403);
   await signOut(authorized);
 
+  // Faturanin saticisi bir Force bayisi olsun: merkez servis bayinin adini gorur (dealers tablosundan; K-166).
+  const [force] = await sql<{ name: string; tax_number: string }>(
+    "SELECT name, tax_number FROM dealers WHERE force_dealer AND tax_number IS NOT NULL ORDER BY tax_number LIMIT 1",
+  );
+  await sql("UPDATE warranties SET seller_tax_number = $1 WHERE serial_number = $2", [force.tax_number, SERIAL]);
   const center = await servicePage(browser, "Merkez Servis");
   await center.getByRole("link", { name: "Fatura Kontrol" }).first().click();
   await center.locator(`[data-fatura-kayit="${SERIAL}"]`).getByRole("button", { name: "İncele" }).click();
   const detail = center.locator(`[data-fatura-detay="${SERIAL}"]`);
+  await expect(detail.locator("[data-force-satici]")).toHaveText(`Force bayisi: ${force.name}`);
   await detail.getByRole("button", { name: "Onayla" }).click();
   await expect(detail).toContainText("Karar kaydedildi: Onaylı.");
   await expect.poll(async () => (await row()).check_status).toBe("approved");

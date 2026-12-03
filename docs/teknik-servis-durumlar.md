@@ -20,7 +20,8 @@ commit'te değişir.
 Yalnızca **Force serisi** makineye, iki koşul birlikte olunca kendiliğinden
 eklenir: (1) faturadaki satıcı VKN bir **Force bayisinin** (Panel ›
 Bayiler'de Force Bayi işaretli) ya da makine **Zenweld'in doğrudan
-satışı** (sitemiz ya da SAP'ta alıcısı son kullanıcı); (2) kayıt fatura
+satışı** (SAP satış kaydında alıcı son kullanıcı: sitemizden, merkezden
+ya da mağazadan satış); (2) kayıt fatura
 (doğrudan satışta satış) tarihinden sonraki **30 gün içinde**. Force
 serisinde formda koşulları anlatan not çıkar; sonuçta eklendiyse "Force
 serisi +1 yıl garanti eklendi." yazar.

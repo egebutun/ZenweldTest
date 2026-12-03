@@ -18,8 +18,9 @@ import type { Dealer, MachineSerial, Order, Product, WarrantyCheck, WarrantyReco
  *   kayit gunu baslar; daha gecse fatura tarihinden baslar.
  * - +1 YIL (K-166): Force serisi makine Force bayisinin faturasiyla (satici
  *   VKN panelde Force Bayi isaretli bir bayinin VKN'si) ya da Zenweld'in
- *   dogrudan satisiyla (sitemiz ya da SAP'ta alicisi son kullanici) alindiysa ve kayit 30 gun icindeyse garantiye kendiliginden 12 ay
- *   eklenir. Musteri bir sey secmez.
+ *   dogrudan satisiyla (SAP satis kaydinda alici son kullanici: sitemizden,
+ *   merkezden ya da magazadan satis) alindiysa ve kayit 30 gun icindeyse
+ *   garantiye kendiliginden 12 ay eklenir. Musteri bir sey secmez.
  */
 
 /** Fatura tarihinden sonra garantinin kayit gununden basladigi en fazla gun. */
@@ -35,11 +36,21 @@ export const isForceSeries = (product: Pick<Product, "filterValues"> | undefined
 export const forceDealerTaxNumbers = (dealers: readonly Pick<Dealer, "forceDealer" | "taxNumber">[]): string[] =>
   dealers.filter((d) => d.forceDealer && d.taxNumber).map((d) => d.taxNumber!);
 
+/** Force bayisi satici: Fatura Kontrol'de faturadaki VKN'nin hangi Force bayisine ait oldugu (K-166). */
+export interface ForceSeller {
+  taxNumber: string;
+  name: string;
+}
+
+/** Force Bayi isaretli, VKN'si olan bayiler (ad ve VKN). */
+export const forceSellersOf = (dealers: readonly Pick<Dealer, "forceDealer" | "taxNumber" | "name">[]): ForceSeller[] =>
+  dealers.filter((d) => d.forceDealer && d.taxNumber).map((d) => ({ taxNumber: d.taxNumber!, name: d.name }));
+
 /**
  * +1 yil hakki (K-166; 30 gun kurali ayrica warrantyTerms'te): makine Force
  * serisi ve ya faturadaki satici VKN bir Force bayisinin ya da makine
- * makine Zenweld'in dogrudan satisi (sitemiz ya da SAP'ta alicisi son
- * kullanici; fatura istenmez).
+ * Zenweld'in dogrudan satisi (SAP satis kaydinda alici son kullanici:
+ * sitemizden, merkezden ya da magazadan satis; fatura istenmez).
  */
 export function forceBonusEligible(input: {
   product: Pick<Product, "filterValues"> | undefined;

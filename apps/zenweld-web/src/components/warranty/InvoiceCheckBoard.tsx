@@ -11,6 +11,7 @@ import {
   invoiceWarnings,
   normalizeSerial,
   warrantyCheckOf,
+  type ForceSeller,
   type InvoiceCheckFilter,
   type InvoiceDecision,
   type MachineSerial,
@@ -40,6 +41,8 @@ interface BoardProps {
   warranties: WarrantyRecord[];
   serials: MachineSerial[];
   productName: (id: string) => string;
+  /** Force bayileri (ad, VKN): faturadaki satici Force bayisi mi (K-166) */
+  forceSellers: readonly ForceSeller[];
   decide: InvoiceDecide;
   /** Istek surerken dugmeler kapali */
   busy?: boolean;
@@ -49,7 +52,7 @@ interface BoardProps {
 
 const FILTERS = Object.keys(INVOICE_CHECK_FILTERS) as InvoiceCheckFilter[];
 
-export function InvoiceCheckBoard({ warranties, serials, productName, decide, busy, priority }: BoardProps) {
+export function InvoiceCheckBoard({ warranties, serials, productName, forceSellers, decide, busy, priority }: BoardProps) {
   const [filter, setFilter] = useState<InvoiceCheckFilter>("pending");
   const [openId, setOpenId] = useState<string | null>(null);
   const serialOf = (w: WarrantyRecord) => serials.find((m) => normalizeSerial(m.serialNumber) === normalizeSerial(w.serialNumber));
@@ -82,6 +85,7 @@ export function InvoiceCheckBoard({ warranties, serials, productName, decide, bu
           w={open}
           serial={serialOf(open)}
           productName={productName}
+          forceSeller={forceSellers.find((f) => f.taxNumber === open.sellerTaxNumber?.trim())}
           warnings={warningsOf(open)}
           decide={decide}
           busy={busy}
@@ -180,6 +184,7 @@ function InvoiceCheckDetail({
   w,
   serial,
   productName,
+  forceSeller,
   warnings,
   decide,
   busy,
@@ -188,6 +193,8 @@ function InvoiceCheckDetail({
   w: WarrantyRecord;
   serial?: MachineSerial;
   productName: (id: string) => string;
+  /** Faturadaki VKN'nin ait oldugu Force bayisi; yoksa Force bayisi degil */
+  forceSeller?: ForceSeller;
   warnings: ReturnType<typeof invoiceWarnings>;
   decide: InvoiceDecide;
   busy?: boolean;
@@ -236,6 +243,8 @@ function InvoiceCheckDetail({
               ["Fatura No", w.invoiceNo],
               ["Fatura Tarihi", w.purchaseDate && formatDate(w.purchaseDate)],
               ["Satıcı VKN", <span key="vkn" className="font-mono">{w.sellerTaxNumber}</span>],
+              // Faturadaki VKN bir Force bayisinin mi (Force serisinde +1 yil; K-166)
+              ["Satıcı", <span key="satici" data-force-satici={forceSeller ? "force" : "diger"}>{forceSeller ? `Force bayisi: ${forceSeller.name}` : "Force bayisi değil"}</span>],
               ["Kayıt", formatDateTime(w.registeredAt)],
               ["Garanti", `${w.startsAt ? formatDate(w.startsAt) : formatDate(w.registeredAt)} – ${formatDate(w.expiresAt)}${w.extended ? " (+12 ay)" : ""}`],
             ]}

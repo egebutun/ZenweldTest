@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useServiceAuth } from "@zenweld/auth";
-import { openRequestSerials } from "@zenweld/data";
+import { forceSellersOf, openRequestSerials, type ForceSeller } from "@zenweld/data";
 import { decideInvoice, useDatabase } from "@zenweld/store";
 import { InvoiceCheckBoard, type InvoiceDecide } from "@/components/warranty/InvoiceCheckBoard";
 import { ServiceNotice } from "@/components/service/ui";
@@ -18,7 +18,7 @@ const SERVER_DATA = process.env.NEXT_PUBLIC_DATA_SOURCE === "database";
  * tarayiciya, veritabani modunda sunucuya yazilir
  * (/api/teknik-servis/fatura-kontrol); ardindan sayfanin verisi yenilenir.
  */
-export function ServiceInvoiceCheck({ openSerials }: { openSerials?: string[] }) {
+export function ServiceInvoiceCheck({ openSerials, forceSellers }: { openSerials?: string[]; forceSellers?: ForceSeller[] }) {
   const t = useT().servicePanel;
   const db = useDatabase();
   const { account } = useServiceAuth();
@@ -63,6 +63,7 @@ export function ServiceInvoiceCheck({ openSerials }: { openSerials?: string[] })
         warranties={db.warranties}
         serials={db.machineSerials}
         productName={productName}
+        forceSellers={forceSellers ?? forceSellersOf(db.dealers)}
         decide={decide}
         busy={sending || refreshing}
         priority={openSerials ? new Set(openSerials) : openRequestSerials(db.serviceRequests)}

@@ -16,10 +16,10 @@ export default async function ServiceInvoiceCheckPage() {
   if (!usesDatabase()) return <ServiceInvoiceCheck />;
   const session = await readServiceSession(database(), (await cookies()).get(SERVICE_SESSION_COOKIE)?.value);
   if (session?.account.kind !== "center") return <ServiceInvoiceCheck />;
-  const [{ warranties, serials, openSerials }, catalog] = await Promise.all([readInvoiceChecks(database()), getDatabaseCatalog()]);
+  const [{ warranties, serials, openSerials, forceSellers }, catalog] = await Promise.all([readInvoiceChecks(database()), getDatabaseCatalog()]);
   return (
     <PageData data={{ products: catalog?.products ?? [], warranties, machineSerials: serials }}>
-      <ServiceInvoiceCheck openSerials={openSerials} />
+      <ServiceInvoiceCheck openSerials={openSerials} forceSellers={forceSellers} />
     </PageData>
   );
 }
