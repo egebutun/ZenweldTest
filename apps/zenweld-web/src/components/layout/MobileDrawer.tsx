@@ -30,7 +30,7 @@ export function MobileDrawer({ menus, place, onClose }: { menus: TopMenu[]; plac
   useDialogFocus(panelRef, true, onClose);
 
   return (
-    <div className="fixed inset-0 z-[200] lg:hidden">
+    <div className="fixed inset-0 z-zw-dialog lg:hidden">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
@@ -43,7 +43,7 @@ export function MobileDrawer({ menus, place, onClose }: { menus: TopMenu[]; plac
         <div className="flex items-center justify-between border-b border-zw-grey-200 px-4 py-4">
           <ZenweldLogo className="h-7 w-auto" />
           {/* Kapat: 44 px dokunma alani (simge 22 px). */}
-          <button onClick={onClose} aria-label={t.common.close} className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded-[4px]">
+          <button onClick={onClose} aria-label={t.common.close} className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded-zw">
             <X size={22} />
           </button>
         </div>

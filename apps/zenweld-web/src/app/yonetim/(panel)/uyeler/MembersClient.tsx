@@ -88,7 +88,7 @@ export function MembersClient({ page }: { page?: ListPage<User> }) {
       </div>
 
       <div
-        className={`overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
+        className={`overflow-x-auto rounded-zw border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
         aria-busy={list.pending}
       >
         <table className="w-full text-sm">
@@ -145,7 +145,7 @@ export function MembersClient({ page }: { page?: ListPage<User> }) {
                         <button
                           disabled={actions.pending}
                           onClick={() => save(u, { status: "active" })}
-                          className="rounded-[3px] border border-zw-grey-300 px-2 py-0.5 text-[11px] font-semibold hover:border-emerald-500 hover:text-emerald-700"
+                          className="rounded-zw-sm border border-zw-grey-300 px-2 py-0.5 text-[11px] font-semibold hover:border-zw-success-500 hover:text-zw-success-700"
                         >
                           Aktifleştir
                         </button>
@@ -154,7 +154,7 @@ export function MembersClient({ page }: { page?: ListPage<User> }) {
                         <button
                           disabled={actions.pending}
                           onClick={() => save(u, { status: "suspended" })}
-                          className="rounded-[3px] border border-zw-grey-300 px-2 py-0.5 text-[11px] font-semibold hover:border-amber-500 hover:text-amber-700"
+                          className="rounded-zw-sm border border-zw-grey-300 px-2 py-0.5 text-[11px] font-semibold hover:border-zw-warning-500 hover:text-zw-warning-700"
                         >
                           Askıya al
                         </button>
@@ -172,7 +172,7 @@ export function MembersClient({ page }: { page?: ListPage<User> }) {
                     onClick={() => {
                       if (confirm(`${u.email} silinsin mi?`)) void run(actions.remove(u));
                     }}
-                    className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600 disabled:opacity-30"
+                    className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600 disabled:opacity-30"
                   >
                     <Trash2 size={16} />
                   </button>

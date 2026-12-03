@@ -47,7 +47,7 @@ export function OptionsClient() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -84,7 +84,7 @@ export function OptionsClient() {
                         type="button"
                         aria-label={`${o.name} düzenle`}
                         onClick={() => setEditing({ definition: o })}
-                        className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-ink"
+                        className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-ink"
                       >
                         <Pencil size={16} />
                       </button>
@@ -100,7 +100,7 @@ export function OptionsClient() {
                           const answer = await actions.deleteOptionDefinition(o);
                           if (!answer.ok) setError(answer.error);
                         }}
-                        className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                        className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
                       >
                         <Trash2 size={16} />
                       </button>

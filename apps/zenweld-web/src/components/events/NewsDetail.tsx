@@ -2,9 +2,9 @@
 
 import { useMemo } from "react";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { findMovedNews, findNewsBySlug, listNews, useDatabase } from "@zenweld/store";
 import Link from "@/components/common/Link";
+import { PageHero } from "@/components/common/PageShell";
 import { ProductImage, RichText } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
 import { formatDate } from "@zenweld/utils";
@@ -30,32 +30,20 @@ export function NewsDetail({ slug }: { slug: string }) {
   }
 
   return (
-    <article className="zw-container py-10">
-      <Link
-        href="/haberler"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-zw-grey-600 hover:text-zw-red-600"
-      >
-        <ArrowLeft size={16} />
-        {t.news.backToList}
-      </Link>
-
-      <div className="max-w-3xl">
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-zw-grey-500">
-            {formatDate(item.publishedAt)}
-          </span>
-        </div>
-        <h1 className="mt-3 font-display text-4xl font-bold uppercase leading-tight sm:text-5xl">
-          {item.title}
-        </h1>
-        <p className="mt-4 text-lg text-zw-grey-600">{item.summary}</p>
-      </div>
+    <article>
+      <PageHero
+        title={item.title}
+        subtitle={item.summary}
+        back={{ href: "/haberler", label: t.news.backToList }}
+        meta={<time dateTime={item.publishedAt}>{formatDate(item.publishedAt)}</time>}
+      />
+      <div className="zw-container py-10">
 
       {/* Sabit en-boy orani yok: afis, yatay fotograf, dikey fotograf —
           hepsi kendi oraninda tam gorunur. Onceden 21/9 kutuya object-cover
           ile basiliyordu ve afislerin alt/ust kismi (tarih, telefon, adres)
           kirpiliyordu. */}
-      <div className="mt-8 max-w-4xl overflow-hidden rounded-[4px] bg-zw-grey-100">
+      <div className="max-w-4xl overflow-hidden rounded-zw bg-zw-grey-100">
         <ProductImage
           src={item.coverUrl}
           alt={item.title}
@@ -77,7 +65,7 @@ export function NewsDetail({ slug }: { slug: string }) {
             {item.images.map((img, i) => (
               <div
                 key={i}
-                className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[4px] bg-zw-grey-100"
+                className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-zw bg-zw-grey-100"
               >
                 <ProductImage
                   src={img}
@@ -99,7 +87,7 @@ export function NewsDetail({ slug }: { slug: string }) {
               <Link
                 key={n.id}
                 href={`/haberler/${n.slug}`}
-                className="group overflow-hidden rounded-[4px] border border-zw-grey-200"
+                className="group overflow-hidden rounded-zw border border-zw-grey-200"
               >
                 <div className="flex aspect-[16/9] items-center justify-center overflow-hidden bg-zw-grey-100">
                   <ProductImage
@@ -119,6 +107,7 @@ export function NewsDetail({ slug }: { slug: string }) {
           </div>
         </div>
       )}
+      </div>
     </article>
   );
 }

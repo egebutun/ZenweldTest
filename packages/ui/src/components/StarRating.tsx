@@ -39,7 +39,7 @@ export function StarRating({
             aria-checked={n === Math.round(value)}
             aria-label={`${n}`}
             onClick={() => onChange?.(n)}
-            className="rounded-[3px] p-0.5 zw-focus"
+            className="rounded-zw-sm p-0.5 zw-focus"
           >
             {star}
           </button>

@@ -153,7 +153,7 @@ export function ContentFormShell({
 /** Sekme iceriginin beyaz kutusu. */
 export function FormPanel({ children }: { children: ReactNode }) {
   return (
-    <div className="space-y-4 rounded-[4px] border border-zw-grey-200 bg-white p-5">{children}</div>
+    <div className="space-y-4 rounded-zw border border-zw-grey-200 bg-white p-5">{children}</div>
   );
 }
 
@@ -206,7 +206,7 @@ export function ContentTextFields<T>({
   onChange: (key: TextKeys<T>, value: string) => void;
 }) {
   return (
-    <div className="space-y-4 rounded-[4px] border border-zw-grey-200 bg-white p-5">
+    <div className="space-y-4 rounded-zw border border-zw-grey-200 bg-white p-5">
       <Alert tone="info">
         {intro} Metinde boş satır bırakarak paragraf oluşturabilirsiniz. Biçimlendirme için: satır
         başına <code>## </code> koyarsanız ara başlık, <code>- </code> koyarsanız madde olur;{" "}
@@ -226,7 +226,7 @@ export function ContentTextFields<T>({
 }
 
 const UPLOAD_LABEL =
-  "inline-flex h-11 cursor-pointer items-center gap-2 rounded-[4px] border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink";
+  "inline-flex h-11 cursor-pointer items-center gap-2 rounded-zw border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink";
 
 /** Tek gorsel (kapak veya logo): URL ile ya da dosya yukleyerek. */
 export function SingleImageField({
@@ -263,7 +263,7 @@ export function SingleImageField({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
       <div
-        className={`shrink-0 overflow-hidden rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 ${previewClassName}`}
+        className={`shrink-0 overflow-hidden rounded-zw border border-zw-grey-200 bg-zw-grey-50 ${previewClassName}`}
       >
         <ProductImage
           src={value}
@@ -393,8 +393,8 @@ export function GalleryField({
 
       <div className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {images.map((img, i) => (
-          <div key={i} className="rounded-[4px] border border-zw-grey-200 p-2">
-            <div className="aspect-[4/3] overflow-hidden rounded-[3px] bg-zw-grey-50">
+          <div key={i} className="rounded-zw border border-zw-grey-200 p-2">
+            <div className="aspect-[4/3] overflow-hidden rounded-zw-sm bg-zw-grey-50">
               <ProductImage
                 src={img}
                 alt={`${alt} — ${i + 1}`}
@@ -405,7 +405,7 @@ export function GalleryField({
             <button
               type="button"
               onClick={() => onChange((list) => list.filter((_, x) => x !== i))}
-              className="mt-2 w-full rounded-[3px] border border-zw-grey-300 py-1 text-xs text-zw-red-600 hover:border-zw-red-600"
+              className="mt-2 w-full rounded-zw-sm border border-zw-grey-300 py-1 text-xs text-zw-red-600 hover:border-zw-red-600"
             >
               <Trash2 size={13} className="mx-auto" />
             </button>

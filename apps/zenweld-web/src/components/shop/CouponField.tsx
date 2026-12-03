@@ -28,8 +28,8 @@ export function CouponField() {
     const { code: applied, result } = cart.coupon;
     return (
       <div
-        className={`rounded-[4px] border px-3 py-2.5 text-sm ${
-          result.ok ? "border-emerald-200 bg-emerald-50" : "border-zw-red-200 bg-zw-red-50"
+        className={`rounded-zw border px-3 py-2.5 text-sm ${
+          result.ok ? "border-zw-success-200 bg-zw-success-50" : "border-zw-red-200 bg-zw-red-50"
         }`}
         data-testid="coupon-applied"
       >
@@ -44,7 +44,7 @@ export function CouponField() {
               cart.removeCoupon();
               setError(null);
             }}
-            className="flex items-center gap-1 rounded-[3px] px-1.5 py-1 text-xs font-semibold text-zw-grey-600 hover:bg-white hover:text-zw-red-600"
+            className="flex items-center gap-1 rounded-zw-sm px-1.5 py-1 text-xs font-semibold text-zw-grey-600 hover:bg-white hover:text-zw-red-600"
           >
             <X size={14} />
             {t.cart.couponRemove}

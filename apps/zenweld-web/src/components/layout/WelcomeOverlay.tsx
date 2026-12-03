@@ -70,7 +70,7 @@ export function WelcomeOverlay() {
 
   return (
     <div
-      className={`fixed inset-0 z-[400] flex overflow-y-auto p-4 transition-opacity duration-250 ${
+      className={`fixed inset-0 z-zw-welcome flex overflow-y-auto p-4 transition-opacity duration-250 ${
         closing ? "opacity-0" : "opacity-100"
       }`}
     >
@@ -83,7 +83,7 @@ export function WelcomeOverlay() {
         aria-labelledby="zw-welcome-title"
         aria-describedby="zw-welcome-text"
         tabIndex={-1}
-        className={`relative m-auto w-full max-w-3xl overflow-hidden rounded-[6px] bg-zw-ink shadow-2xl transition-all duration-300 focus:outline-none ${
+        className={`relative m-auto w-full max-w-3xl overflow-hidden rounded-zw-lg bg-zw-ink shadow-2xl transition-all duration-300 focus:outline-none ${
           closing ? "translate-y-2 scale-[0.98]" : "translate-y-0 scale-100"
         }`}
       >

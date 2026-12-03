@@ -14,8 +14,9 @@ import {
   Wrench,
 } from "lucide-react";
 import { useAuth, ROLE_LABELS } from "@zenweld/auth";
-import { Badge, Button, EmptyState } from "@zenweld/ui";
+import { Badge, EmptyState } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { useT } from "@/lib/i18n-client";
 
 /** Siparis verilince acilan onay sayfasi: /hesabim/siparislerim/<no>?yeni=1 */
@@ -62,9 +63,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           title={t.auth.loginTitle}
           text={t.auth.loginSubtitle}
           action={
-            <Link href="/giris">
-              <Button size="lg">{t.nav.login}</Button>
-            </Link>
+            <ButtonLink href="/giris" size="lg">{t.nav.login}</ButtonLink>
           }
         />
       </div>
@@ -117,7 +116,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[4px] border px-3.5 text-sm font-semibold transition-colors lg:min-h-0 lg:border-transparent lg:px-3 lg:py-2.5 ${
+                  className={`flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-zw border px-3.5 text-sm font-semibold transition-colors lg:min-h-0 lg:border-transparent lg:px-3 lg:py-2.5 ${
                     active
                       ? "border-zw-ink bg-zw-ink text-white"
                       : "border-zw-grey-300 text-zw-grey-700 hover:bg-zw-grey-100 lg:border-transparent"
@@ -130,7 +129,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             })}
             <Link
               href="/cikis"
-              className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] border border-zw-grey-300 px-3.5 text-sm font-semibold text-zw-grey-700 hover:border-zw-ink lg:mt-3 lg:block lg:min-h-0 lg:py-2.5 lg:text-center"
+              className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-zw border border-zw-grey-300 px-3.5 text-sm font-semibold text-zw-grey-700 hover:border-zw-ink lg:mt-3 lg:block lg:min-h-0 lg:py-2.5 lg:text-center"
             >
               {t.nav.logout}
             </Link>

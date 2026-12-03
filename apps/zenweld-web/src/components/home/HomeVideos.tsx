@@ -182,7 +182,7 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
                 key={slotNo}
                 aria-hidden={!reachable}
                 inert={!reachable}
-                className={`absolute flex overflow-hidden rounded-[6px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.6)] transition-[left,top,height,opacity,filter] duration-500 ease-in-out ${
+                className={`absolute flex overflow-hidden rounded-zw-lg shadow-zw-media transition-[left,top,height,opacity,filter] duration-500 ease-in-out ${
                   center ? "z-20" : "z-10 opacity-50 grayscale"
                 } ${paired ? "border border-zw-grey-200 bg-white" : "bg-zw-ink"}`}
                 style={{

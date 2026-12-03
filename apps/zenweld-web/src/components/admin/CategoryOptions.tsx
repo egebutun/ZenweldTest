@@ -62,7 +62,7 @@ export function CategoryOptionsPanel({
         ekranında düzenlenir; aynı seçenek birden çok kategoride kullanılabilir.
       </p>
 
-      <ul className="divide-y divide-zw-grey-100 rounded-[4px] border border-zw-grey-200 bg-white">
+      <ul className="divide-y divide-zw-grey-100 rounded-zw border border-zw-grey-200 bg-white">
         {definitions.map((o) => {
           const count = usedBy(o.id);
           return (

@@ -7,7 +7,7 @@ import type { ProductTabProps } from "./types";
 /** Teknik Ozellikler sekmesi: ozellik–deger satirlari. */
 export function SpecsTab({ draft, set }: ProductTabProps) {
   return (
-    <div className="rounded-[4px] border border-zw-grey-200 bg-white p-5">
+    <div className="rounded-zw border border-zw-grey-200 bg-white p-5">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-sm font-semibold text-zw-grey-600">
           Teknik özellik satırları
@@ -66,7 +66,7 @@ export function SpecsTab({ draft, set }: ProductTabProps) {
 /** Kutu Icerigi sekmesi: madde listesi. */
 export function InTheBoxTab({ draft, set }: ProductTabProps) {
   return (
-    <div className="rounded-[4px] border border-zw-grey-200 bg-white p-5">
+    <div className="rounded-zw border border-zw-grey-200 bg-white p-5">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-sm font-semibold text-zw-grey-600">Kutu içeriği maddeleri</span>
         <Button

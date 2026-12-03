@@ -25,7 +25,8 @@ export function LegalPageView({ id }: { id: string }) {
 
   return (
     <>
-      <PageHero title={page.title} />
+      {/* Baslik, ortadaki metin sutunuyla ayni hizada. */}
+      <PageHero title={page.title} container="max-w-4xl" />
       <div className="zw-container max-w-4xl py-10">
         {id === "iade" && <p className="mb-6 font-bold text-zw-ink">{t.legal.returnsNotice}</p>}
         <p className="mb-6 text-xs text-zw-grey-500">

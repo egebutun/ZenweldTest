@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Handshake } from "lucide-react";
 import { isValidEmail, useAuth } from "@zenweld/auth";
 import type { User } from "@zenweld/data";
 import { addDealerApplication } from "@zenweld/store";
@@ -9,7 +8,8 @@ import { Button, FormErrorSummary, FormRow, Input, Select, Textarea, useFormErro
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { PageHero } from "@/components/common/PageShell";
 import { useBotTrap } from "@/components/common/BotTrap";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
+import { FormSuccess } from "@/components/common/FormSuccess";
 import { useT } from "@/lib/i18n-client";
 import { postForm, reached } from "@/lib/notify";
 import { useMemberPrefill } from "@/lib/member-prefill";
@@ -86,25 +86,18 @@ export default function DealerApplicationPage() {
 
   return (
     <>
-      <PageHero title={t.dealerApply.title} subtitle={t.dealerApply.subtitle} />
+      <PageHero title={t.dealerApply.title} subtitle={t.dealerApply.subtitle} inner="mx-auto max-w-3xl" />
 
       <div className="zw-container py-12">
         {sent ? (
-          <div className="mx-auto max-w-2xl rounded-[6px] border border-zw-grey-200 bg-white p-8 text-center">
-            <CheckCircle2 size={44} className="mx-auto text-zw-red-600" />
-            <h2 className="mt-4 font-display text-2xl font-bold uppercase">
-              {t.dealerApply.thanksTitle}
-            </h2>
-            <p className="mt-3 text-zw-grey-600">{t.dealerApply.thanks}</p>
-            <Link href="/" className="mt-6 inline-block">
-              <Button variant="outline">{t.dealerApply.backHome}</Button>
-            </Link>
-          </div>
+          <FormSuccess title={t.dealerApply.thanksTitle} actions={<ButtonLink href="/">{t.common.backHome}</ButtonLink>}>
+            <p>{t.dealerApply.thanks}</p>
+          </FormSuccess>
         ) : (
           <form onSubmit={submit} noValidate className="mx-auto max-w-3xl space-y-5">
             <FormErrorSummary form={v} text={t.form.summary} />
 
-            <div className="rounded-[6px] border border-zw-grey-200 bg-white p-6">
+            <div className="rounded-zw-lg border border-zw-grey-200 bg-white p-6">
               <h2 className="mb-4 font-display text-lg font-bold uppercase">
                 {t.dealerApply.companySection}
               </h2>
@@ -150,7 +143,7 @@ export default function DealerApplicationPage() {
               </div>
             </div>
 
-            <div className="rounded-[6px] border border-zw-grey-200 bg-white p-6">
+            <div className="rounded-zw-lg border border-zw-grey-200 bg-white p-6">
               <h2 className="mb-4 font-display text-lg font-bold uppercase">
                 {t.dealerApply.contactSection}
               </h2>
@@ -179,7 +172,7 @@ export default function DealerApplicationPage() {
             {bot.field}
             <KvkkNotice />
 
-            <Button type="submit" size="lg" disabled={sending} leftIcon={<Handshake size={18} />}>
+            <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={sending}>
               {sending ? t.dealerApply.sending : t.dealerApply.send}
             </Button>
           </form>

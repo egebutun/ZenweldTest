@@ -17,7 +17,7 @@ import { useT } from "@/lib/i18n-client";
 export function DealerActions({ dealer, dark = false }: { dealer: Dealer; dark?: boolean }) {
   const t = useT();
   const base =
-    "inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 text-sm font-semibold transition-colors zw-focus @max-[17rem]:px-1";
+    "inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-zw border px-2 text-sm font-semibold transition-colors zw-focus @max-[17rem]:px-1";
   // Dar kartta (telefonda, pencere icinde) simgeler gizlenir; yazi tek satir kalir.
   const icon = "shrink-0 @max-[21rem]:hidden";
   const primary = `${base} border-transparent bg-zw-red-600 text-white hover:bg-zw-red-700`;

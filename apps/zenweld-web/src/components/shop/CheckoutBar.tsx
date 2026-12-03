@@ -134,7 +134,7 @@ export function CheckoutBar({
           toggle.current?.focus();
         }
       }}
-      className={`fixed inset-x-0 bottom-0 z-[90] border-t border-zw-grey-200 bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.12)] transition-[translate,visibility] duration-200 motion-reduce:transition-none lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-zw-float border-t border-zw-grey-200 bg-white shadow-zw-bar transition-[translate,visibility] duration-200 motion-reduce:transition-none lg:hidden ${
         shown ? "" : "invisible translate-y-full"
       }`}
     >
@@ -155,7 +155,7 @@ export function CheckoutBar({
           aria-expanded={expanded}
           aria-controls={id}
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-11 grow basis-36 items-center gap-3 rounded-[4px] text-left"
+          className="flex min-h-11 grow basis-36 items-center gap-3 rounded-zw text-left"
         >
           <span className="flex flex-col">
             <span className="text-xs text-zw-grey-600">{t.checkout.barTotal.replace("{count}", String(count))}</span>

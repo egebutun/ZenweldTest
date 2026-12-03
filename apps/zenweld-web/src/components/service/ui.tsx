@@ -58,7 +58,7 @@ export function ServiceButton({
 
 const NOTICE = {
   danger: "border-zw-red-200 bg-zw-red-50 text-zw-red-800",
-  success: "border-emerald-200 bg-emerald-50 text-emerald-900",
+  success: "border-zw-success-200 bg-zw-success-50 text-zw-success-900",
   info: "border-sv-line bg-white text-sv-ink",
 };
 

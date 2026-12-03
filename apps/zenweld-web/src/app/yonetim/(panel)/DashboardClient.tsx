@@ -161,7 +161,7 @@ function DashboardView({
             </button>
           ))}
         </div>
-        <div role="radiogroup" aria-label="Dönem" className="mb-3 grid grid-cols-4 rounded-[4px] border border-zw-grey-300 bg-white p-0.5 sm:inline-flex">
+        <div role="radiogroup" aria-label="Dönem" className="mb-3 grid grid-cols-4 rounded-zw border border-zw-grey-300 bg-white p-0.5 sm:inline-flex">
           {RANGES.map((r) => (
             <button
               key={r.key}
@@ -170,7 +170,7 @@ function DashboardView({
               aria-checked={range.key === r.key}
               title={r.title}
               onClick={() => onRange(r.key)}
-              className={`rounded-[3px] px-3 py-1.5 text-sm font-semibold transition-colors sm:px-4 ${
+              className={`rounded-zw-sm px-3 py-1.5 text-sm font-semibold transition-colors sm:px-4 ${
                 range.key === r.key ? "bg-zw-ink text-white" : "text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
               }`}
             >

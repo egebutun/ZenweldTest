@@ -133,7 +133,7 @@ export function SparePartsClient() {
         </Alert>
       </div>
 
-      <section className="mb-8 space-y-3 rounded-[4px] border border-zw-grey-200 bg-white p-4" data-excel-yukle>
+      <section className="mb-8 space-y-3 rounded-zw border border-zw-grey-200 bg-white p-4" data-excel-yukle>
         <h2 className="font-display text-lg font-bold">Excel'le yükle</h2>
         <p className="text-sm text-zw-grey-700">
           Sütunlar: <b>Parça Kodu</b>, <b>Parça Adı</b>, <b>Fiyat (KDV dahil)</b>, <b>Modeller</b> (sitedeki ürün kodu ya da ürün adı; birden çoksa virgülle).
@@ -177,7 +177,7 @@ export function SparePartsClient() {
         {importNotice && <Alert tone={importNotice.tone}>{importNotice.text}</Alert>}
       </section>
 
-      <section className="mb-8 space-y-3 rounded-[4px] border border-zw-grey-200 bg-white p-4" data-sema-excel>
+      <section className="mb-8 space-y-3 rounded-zw border border-zw-grey-200 bg-white p-4" data-sema-excel>
         <h2 className="font-display text-lg font-bold">Şema numaralarını Excel'le yükle</h2>
         <p className="text-sm text-zw-grey-700">
           Sütunlar: <b>Model</b> (sitedeki ürün kodu ya da ürün adı), <b>Şema Adı</b>, <b>Numara</b>, <b>Parça Kodu</b>. Önce parça listesini yükleyin:
@@ -227,7 +227,7 @@ export function SparePartsClient() {
 
       <section className="mb-8">
         <h2 className="mb-2 font-display text-lg font-bold">Parçalar</h2>
-        <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+        <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
               <tr>
@@ -296,7 +296,7 @@ export function SparePartsClient() {
                 <SchematicEditor key={s.id} schematic={s} modelParts={modelParts} allParts={db.spareParts} actions={actions} />
               ))}
               <form
-                className="space-y-2 rounded-[4px] border border-dashed border-zw-grey-300 p-4"
+                className="space-y-2 rounded-zw border border-dashed border-zw-grey-300 p-4"
                 data-sema-ekle
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -320,7 +320,7 @@ export function SparePartsClient() {
               {modelParts.length === 0 ? (
                 <p className="text-sm text-zw-grey-600">Bu modelde kayıtlı parça yok.</p>
               ) : (
-                <ul className="divide-y divide-zw-grey-100 rounded-[4px] border border-zw-grey-200 bg-white text-sm">
+                <ul className="divide-y divide-zw-grey-100 rounded-zw border border-zw-grey-200 bg-white text-sm">
                   {modelParts.map((p) => (
                     <li key={p.id} className="flex justify-between gap-3 px-3 py-2">
                       <span>

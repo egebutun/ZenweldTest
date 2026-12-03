@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import {
   DEFAULT_EMAIL_ADDRESS,
@@ -25,6 +24,8 @@ import { tr } from "@zenweld/i18n";
 import { addEmailMessage, createServiceRequest, getEmailSettings, listProducts, registerWarranty, useDatabase } from "@zenweld/store";
 import { Button, Checkbox, FormErrorSummary, FormRow, Input, Select, Textarea, useFormErrors } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
+import { FormSuccess } from "@/components/common/FormSuccess";
 import { PageHero } from "@/components/common/PageShell";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
@@ -224,7 +225,6 @@ export default function ServiceRequestPage() {
       setSending(false);
       if (!answer.ok) return v.fail(answer.error);
       setCode(answer.code);
-      window.scrollTo({ top: 0 });
       return;
     }
 
@@ -281,7 +281,6 @@ export default function ServiceRequestPage() {
       sourcePath: "/servis-talebi",
     });
     setCode(record.code);
-    window.scrollTo({ top: 0 });
   };
 
   // Uye talebini Hesabim › Servis Taleplerim'de izler (yonetici hesabinda bu sayfa yok).
@@ -289,53 +288,47 @@ export default function ServiceRequestPage() {
 
   if (code) {
     return (
-      <div className="zw-container py-20">
-        <div className="mx-auto max-w-lg text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-            <Check size={32} />
-          </div>
-          <h1 className="mt-6 font-display text-3xl font-bold uppercase">{t.service.successTitle}</h1>
-          <p className="mt-3 text-zw-grey-600">{t.service.successText.replace("{code}", code)}</p>
-          <p className="mt-2 text-sm text-zw-grey-600">{t.service.successAssigned}</p>
-          {member ? (
-            <p className="mt-2 text-sm text-zw-grey-600">{t.service.successMember}</p>
-          ) : (
-            <p className="mt-2 text-sm text-zw-grey-600">
-              {t.service.successStatus}{" "}
-              <Link href="/servis-talebi/durum" className="font-semibold text-zw-red-600 hover:underline">
-                {t.service.statusLink}
-              </Link>
-            </p>
-          )}
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            {member && (
-              <Link href="/hesabim/servis-taleplerim">
-                <Button>{t.account.myServiceRequests}</Button>
-              </Link>
-            )}
-            <Button
-              variant="outline"
-              onClick={() => {
-                setCode(null);
-                setReasons([]);
-                setConsent(false);
-                setForm((f) => ({ ...f, serialNumber: "", categorySlug: "", productId: "", complaint: "" }));
-                setAddWarranty(false);
-                setInvoiceFile(null);
-                v.reset();
-              }}
-            >
-              {t.service.newRequest}
-            </Button>
-          </div>
+      <>
+        <PageHero title={t.service.title} container="max-w-3xl" />
+        <div className="zw-container max-w-3xl">
+          <FormSuccess
+            title={t.service.successTitle}
+            reference={{ label: t.service.requestNo, code }}
+            actions={
+              <>
+                {member ? (
+                  <ButtonLink href="/hesabim/servis-taleplerim">{t.account.myServiceRequests}</ButtonLink>
+                ) : (
+                  <ButtonLink href="/servis-talebi/durum">{t.service.statusLink}</ButtonLink>
+                )}
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setCode(null);
+                    setReasons([]);
+                    setConsent(false);
+                    setForm((f) => ({ ...f, serialNumber: "", categorySlug: "", productId: "", complaint: "" }));
+                    setAddWarranty(false);
+                    setInvoiceFile(null);
+                    v.reset();
+                  }}
+                >
+                  {t.service.newRequest}
+                </Button>
+              </>
+            }
+          >
+            <p>{t.service.successAssigned}</p>
+            <p className="text-sm">{member ? t.service.successMember : t.service.successStatus}</p>
+          </FormSuccess>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
     <>
-      <PageHero title={t.service.title} />
+      <PageHero title={t.service.title} container="max-w-3xl" />
 
       <div className="zw-container max-w-3xl py-10">
         <h2 className="font-display text-3xl font-bold uppercase">{t.service.formTitle}</h2>
@@ -372,7 +365,7 @@ export default function ServiceRequestPage() {
               />
             </FormRow>
             {lookup && (
-              <div className="space-y-2 rounded-[4px] border border-zw-grey-200 p-3 text-sm" data-servis-seri={lookup.state}>
+              <div className="space-y-2 rounded-zw border border-zw-grey-200 p-3 text-sm" data-servis-seri={lookup.state}>
                 {lookup.productName && <p>{t.service.serialFound.replace("{model}", lookup.productName)}</p>}
                 <p>
                   {t.service.warrantyStatus}: <b>{SERVICE_WARRANTY_LABELS[lookup.state]}</b>
@@ -553,7 +546,7 @@ export default function ServiceRequestPage() {
 
           {bot.field}
 
-          <Button type="submit" size="lg" disabled={sending}>
+          <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={sending}>
             {t.service.submit}
           </Button>
         </form>

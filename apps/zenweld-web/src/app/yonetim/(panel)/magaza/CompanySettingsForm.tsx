@@ -130,7 +130,7 @@ export function CompanySettingsForm() {
           </p>
           <div className="space-y-3">
             {draft.offices.map((o, i) => (
-              <div key={o.id} className="grid gap-3 rounded-[4px] border border-zw-grey-200 p-3 md:grid-cols-[1fr_2fr_1.4fr_auto]">
+              <div key={o.id} className="grid gap-3 rounded-zw border border-zw-grey-200 p-3 md:grid-cols-[1fr_2fr_1.4fr_auto]">
                 <FormRow label={i === 0 ? "Şehir (merkez)" : "Şehir"}>
                   <Input value={o.city} onChange={(e) => setOffice(o.id, { city: e.target.value })} />
                 </FormRow>

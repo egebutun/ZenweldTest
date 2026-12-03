@@ -79,7 +79,7 @@ export function RetailersClient() {
           return (
             <div
               key={r.id}
-              className={`rounded-[4px] border bg-white p-5 ${r.active ? "border-zw-grey-200" : "border-zw-grey-200 opacity-50"}`}
+              className={`rounded-zw border bg-white p-5 ${r.active ? "border-zw-grey-200" : "border-zw-grey-200 opacity-50"}`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="font-display text-lg font-bold uppercase leading-tight">
@@ -123,7 +123,7 @@ export function RetailersClient() {
                     const answer = await actions.deleteRetailer(r);
                     setListError(answer.ok ? null : answer.error);
                   }}
-                  className="rounded-[3px] px-2 text-zw-grey-400 hover:text-zw-red-600 disabled:opacity-40"
+                  className="rounded-zw-sm px-2 text-zw-grey-400 hover:text-zw-red-600 disabled:opacity-40"
                 >
                   <Trash2 size={17} />
                 </button>

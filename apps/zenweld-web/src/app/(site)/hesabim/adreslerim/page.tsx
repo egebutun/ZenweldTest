@@ -62,7 +62,7 @@ export default function AddressesPage() {
       <div className="flex justify-end">{addButton}</div>
       <div className="grid gap-4 sm:grid-cols-2">
         {addresses.map((a) => (
-          <div key={a.id} className="flex flex-col rounded-[4px] border border-zw-grey-200 p-5">
+          <div key={a.id} className="flex flex-col rounded-zw border border-zw-grey-200 p-5">
             <div className="flex items-center gap-2">
               <h3 className="font-display text-lg font-semibold uppercase">{a.title}</h3>
               {a.isDefault && <Badge tone="dark">{t.account.defaultAddress}</Badge>}
@@ -132,7 +132,7 @@ function AddressForm({
   };
 
   return (
-    <form onSubmit={save} className="space-y-4 rounded-[4px] border border-zw-grey-200 p-5">
+    <form onSubmit={save} className="space-y-4 rounded-zw border border-zw-grey-200 p-5">
       <h2 className="font-display text-xl font-semibold uppercase">{heading}</h2>
       <AddressFields value={address} onChange={set} />
       <div className="grid gap-4 sm:grid-cols-2">

@@ -25,10 +25,10 @@ export function CustomerRequestCard({
 }) {
   const t = useT();
   return (
-    <div data-servis-talebi={r.code} className="rounded-[4px] border border-zw-grey-200 p-5">
+    <div data-servis-talebi={r.code} className="rounded-zw border border-zw-grey-200 p-5">
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-display text-lg font-bold">{r.code}</span>
-        <ServiceStatusBadge status={r.status} />
+        <ServiceStatusBadge status={r.status} customer />
         <span className="ml-auto text-sm text-zw-grey-500">{formatDate(r.createdAt)}</span>
       </div>
       <dl className="mt-3 grid gap-1 text-sm text-zw-grey-700 sm:grid-cols-[140px_1fr]">

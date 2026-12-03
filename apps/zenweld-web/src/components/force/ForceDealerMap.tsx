@@ -101,7 +101,7 @@ export function ForceDealerMap() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* Harita: il sinirlari, bayisi olan iller tonlu; il noktalari dokunulabilir dugme */}
-        <div className="flex flex-col justify-center rounded-[6px] border border-white/10 bg-white/[0.03] p-3 sm:p-5">
+        <div className="flex flex-col justify-center rounded-zw-lg border border-white/10 bg-white/[0.03] p-3 sm:p-5">
           {/* Haritaya dokunma (tapNearest) yalnizca parmak icin genis alan; klavyede noktalar dugmedir. */}
           <div className="relative" onClick={tapNearest} style={{ aspectRatio: `${TURKIYE_ALANI.width} / ${TURKIYE_ALANI.height}` }}>
             <svg viewBox={TURKIYE_VIEWBOX} role="img" aria-label={f.mapLabel} className="absolute inset-0 h-full w-full">
@@ -160,7 +160,7 @@ export function ForceDealerMap() {
             <select
               value={city}
               onChange={(e) => pickCity(e.target.value)}
-              className="mt-2 block h-11 w-full rounded-[4px] border border-white/40 bg-[#15181c] px-3 text-sm font-normal normal-case tracking-normal text-white focus:border-white focus:outline-none"
+              className="mt-2 block h-11 w-full rounded-zw border border-white/40 bg-zw-ink px-3 text-sm font-normal normal-case tracking-normal text-white focus:border-white focus:outline-none"
             >
               <option value="">{f.mapAllCities}</option>
               {groups.map((g) => (
@@ -172,7 +172,7 @@ export function ForceDealerMap() {
           </label>
 
           {selected ? (
-            <div className="rounded-[6px] border border-zw-red-600/60 bg-white/[0.06] p-4" aria-live="polite">
+            <div className="rounded-zw-lg border border-zw-red-600/60 bg-white/[0.06] p-4" aria-live="polite">
               <p className="font-display text-xl font-bold leading-tight">{selected.name}</p>
               <p className="mt-2 flex items-start gap-2 text-sm text-white/70">
                 <MapPin size={15} className="mt-0.5 shrink-0 text-zw-red-500" />
@@ -187,10 +187,10 @@ export function ForceDealerMap() {
               <DealerActions dealer={selected} dark />
             </div>
           ) : (
-            <p className="rounded-[6px] border border-dashed border-white/15 px-4 py-3 text-sm text-white/55">{f.mapHint}</p>
+            <p className="rounded-zw-lg border border-dashed border-white/15 px-4 py-3 text-sm text-white/55">{f.mapHint}</p>
           )}
 
-          <ul className="max-h-[320px] overflow-y-auto overscroll-contain rounded-[6px] border border-white/10 lg:max-h-[300px]">
+          <ul className="max-h-[320px] overflow-y-auto overscroll-contain rounded-zw-lg border border-white/10 lg:max-h-[300px]">
             {shown.map((d) => {
               const on = d.id === selectedId;
               return (

@@ -23,8 +23,9 @@ import {
 } from "lucide-react";
 import type { Product } from "@zenweld/data";
 import { isProductInStock, useDatabase } from "@zenweld/store";
-import { ProductImage } from "@zenweld/ui";
+import { ProductImage, buttonClasses } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { CardCartButton, ProductPrice } from "@/components/product/ProductCard";
 import { useFavourites } from "@/lib/favourites";
 import { FORCE_SHOWCASE, useForceProducts, type ForceMachine, type ForceMachineKey } from "@/lib/force";
@@ -130,17 +131,11 @@ function Hero() {
           <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/65 md:text-base">{f.heroText}</p>
         </div>
         <div className="zw-force-in flex flex-wrap gap-3 [animation-delay:650ms]">
-          <a
-            href="#makineler"
-            className="inline-flex items-center gap-2 rounded-[4px] bg-zw-red-600 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-700"
-          >
+          <a href="#makineler" className={buttonClasses({ size: "lg" })}>
             {f.heroCta}
-            <ArrowDown size={16} />
+            <ArrowDown size={16} aria-hidden="true" />
           </a>
-          <a
-            href="#karsilastirma"
-            className="inline-flex items-center gap-2 rounded-[4px] border border-white/25 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:border-white hover:bg-white hover:text-zw-ink"
-          >
+          <a href="#karsilastirma" className={buttonClasses({ size: "lg", variant: "inverse" })}>
             {f.heroCompare}
           </a>
         </div>
@@ -188,7 +183,7 @@ function Lineup() {
               href={`#force-${m.key}`}
               data-fx="up"
               style={{ "--d": `${150 + i * 110}ms` } as React.CSSProperties}
-              className="group flex flex-col rounded-[4px] border border-white/10 bg-zw-grey-900 p-4 transition-colors hover:border-white/40 md:p-6"
+              className="group flex flex-col rounded-zw border border-white/10 bg-zw-grey-900 p-4 transition-colors hover:border-white/40 md:p-6"
             >
               <div className="flex aspect-square items-center justify-center">
                 <ProductImage src={m.image} alt={m.name} label={m.name} className="w-[88%]" />
@@ -305,7 +300,7 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
           {machine.features.map((key) => {
             const Icon = FEATURE_ICONS[key];
             return (
-              <li key={key} className="flex items-center gap-2.5 rounded-[4px] border border-white/10 bg-white/[0.03] px-3 py-2.5">
+              <li key={key} className="flex items-center gap-2.5 rounded-zw border border-white/10 bg-white/[0.03] px-3 py-2.5">
                 <Icon size={18} strokeWidth={1.75} className="shrink-0 text-white/60" />
                 <span className="text-xs leading-snug text-white/70">{f.featureLabels[key]}</span>
               </li>
@@ -331,7 +326,7 @@ function ChapterActions({ product }: { product: Product }) {
         onClick={() => favourites.toggle(product.id)}
         aria-label="Favori"
         aria-pressed={liked}
-        className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-white/25 text-white/70 transition-colors hover:border-white hover:text-white"
+        className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-zw border border-white/25 text-white/70 transition-colors hover:border-white hover:text-white"
       >
         <Heart size={17} className={liked ? "fill-zw-red-500 text-zw-red-500" : ""} />
       </button>
@@ -353,7 +348,7 @@ function Dna() {
     <section ref={ref} className="zw-fx bg-white py-16 md:py-24">
       <SectionHead eyebrow={f.dnaEyebrow} title={f.dnaTitle} />
       <div className="zw-container mt-10 md:mt-14">
-        <div className="grid gap-px overflow-hidden rounded-[4px] border border-zw-grey-200 bg-zw-grey-200 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-px overflow-hidden rounded-zw border border-zw-grey-200 bg-zw-grey-200 sm:grid-cols-2 lg:grid-cols-3">
           {f.dna.map((item, i) => {
             const Icon = DNA_ICONS[i % DNA_ICONS.length];
             return (
@@ -411,12 +406,9 @@ function FinalCta() {
           {f.ctaTitle}
         </h2>
         <div data-fx="up" style={{ "--d": "250ms" } as React.CSSProperties} className="mt-7">
-          <Link
-            href="/destek"
-            className="inline-flex items-center gap-2 rounded-[4px] border border-white/25 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:border-white hover:bg-white hover:text-zw-ink"
-          >
+          <ButtonLink href="/destek" variant="inverse" size="lg">
             {f.ctaSupport}
-          </Link>
+          </ButtonLink>
         </div>
         <ForceDealerMap />
       </div>

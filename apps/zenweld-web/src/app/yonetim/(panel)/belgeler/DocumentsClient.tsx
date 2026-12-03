@@ -88,7 +88,7 @@ export function DocumentsClient() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -200,7 +200,7 @@ function PageTextForm({ section, href, actions }: { section: DocumentSection; hr
   };
 
   return (
-    <div className="mb-5 space-y-3 rounded-[4px] border border-zw-grey-200 bg-white p-4">
+    <div className="mb-5 space-y-3 rounded-zw border border-zw-grey-200 bg-white p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-bold uppercase tracking-wide text-zw-grey-700">Sayfa metni</h2>
         <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-zw-red-600 hover:underline">
@@ -230,7 +230,7 @@ function PageTextForm({ section, href, actions }: { section: DocumentSection; hr
         <Button size="sm" disabled={!title.trim() || !changed || actions.pending} onClick={() => void save()}>
           Kaydet
         </Button>
-        {saved && <span className="text-xs font-semibold text-emerald-700">Kaydedildi</span>}
+        {saved && <span className="text-xs font-semibold text-zw-success-700">Kaydedildi</span>}
       </div>
       {error && <Alert tone="danger">{error}</Alert>}
     </div>
@@ -343,7 +343,7 @@ function DocumentForm({
                   setAutoTitle(true);
                 }
               }}
-              className="block w-full text-sm file:mr-3 file:rounded-[4px] file:border file:border-zw-grey-300 file:bg-white file:px-3 file:py-2 file:text-sm file:font-semibold hover:file:border-zw-ink"
+              className="block w-full text-sm file:mr-3 file:rounded-zw file:border file:border-zw-grey-300 file:bg-white file:px-3 file:py-2 file:text-sm file:font-semibold hover:file:border-zw-ink"
             />
             {(file || doc) && (
               <div className="mt-1.5 text-xs text-zw-grey-500">

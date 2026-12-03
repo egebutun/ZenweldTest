@@ -18,7 +18,7 @@ export function LinkTiles({
         <li key={l.href + l.label}>
           <Link
             href={l.href}
-            className="flex min-h-14 items-center justify-between gap-3 rounded-[4px] border-2 border-zw-grey-200 px-5 py-3 font-semibold transition-colors hover:border-zw-red-600"
+            className="flex min-h-14 items-center justify-between gap-3 rounded-zw border-2 border-zw-grey-200 px-5 py-3 font-semibold transition-colors hover:border-zw-red-600"
           >
             {l.label}
             <ArrowRight size={18} className="shrink-0 text-zw-red-600" />

@@ -120,13 +120,13 @@ function RegisterInner() {
               key={id}
               type="button"
               onClick={() => setType(id)}
-              className={`rounded-[4px] border-2 p-4 text-left transition-colors ${
+              className={`rounded-zw border-2 p-4 text-left transition-colors ${
                 type === id
-                  ? "border-zw-red-600 bg-zw-red-50"
+                  ? "border-zw-ink bg-zw-grey-50"
                   : "border-zw-grey-200 hover:border-zw-grey-400"
               }`}
             >
-              <Icon size={22} className={type === id ? "text-zw-red-600" : "text-zw-grey-500"} />
+              <Icon size={22} className={type === id ? "text-zw-ink" : "text-zw-grey-500"} />
               <div className="mt-2 font-display text-lg font-semibold uppercase">{label}</div>
             </button>
           ))}

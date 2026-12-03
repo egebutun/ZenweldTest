@@ -30,7 +30,7 @@ export function CustomerApprovalBox({ approval, onDecide }: { approval: Customer
     if (!answer.ok) setError(answer.error);
   };
   return (
-    <div className="mt-4 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-4 text-sm" data-ucret-onayi={approval.decision ?? (approval.pending ? "bekliyor" : "gecersiz")}>
+    <div className="mt-4 rounded-zw border border-zw-grey-200 bg-zw-grey-50 p-4 text-sm" data-ucret-onayi={approval.decision ?? (approval.pending ? "bekliyor" : "gecersiz")}>
       <div className="font-display text-base font-bold">{t.service.approvalTitle}</div>
       {approval.pending && <p className="mt-1 text-zw-grey-700">{t.service.approvalIntro}</p>}
       <ul className="mt-2 divide-y divide-zw-grey-200">
@@ -49,7 +49,7 @@ export function CustomerApprovalBox({ approval, onDecide }: { approval: Customer
         <span data-onay-toplami>{formatAmount(approval.total)}</span>
       </div>
       {approval.decision && (
-        <p className={`mt-2 font-semibold ${approval.decision === "approved" ? "text-emerald-700" : "text-zw-red-600"}`}>
+        <p className={`mt-2 font-semibold ${approval.decision === "approved" ? "text-zw-success-700" : "text-zw-red-600"}`}>
           {approval.decision === "approved" ? t.service.approvalApproved : t.service.approvalRejected} · {formatDateTime(approval.decidedAt!)}
           {approval.channel && approval.channel !== "site" && (
             <span className="block text-xs font-normal text-zw-grey-600">
@@ -60,10 +60,10 @@ export function CustomerApprovalBox({ approval, onDecide }: { approval: Customer
       )}
       {approval.pending && onDecide && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => void decide("approved")} className="rounded-[4px] bg-zw-red-600 px-4 py-2 font-semibold text-white hover:bg-zw-red-700 disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void decide("approved")} className="rounded-zw bg-zw-red-600 px-4 py-2 font-semibold text-white hover:bg-zw-red-700 disabled:opacity-50">
             {t.service.approvalApprove}
           </button>
-          <button type="button" disabled={busy} onClick={() => void decide("rejected")} className="rounded-[4px] border border-zw-grey-300 bg-white px-4 py-2 font-semibold hover:border-zw-ink disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void decide("rejected")} className="rounded-zw border border-zw-grey-300 bg-white px-4 py-2 font-semibold hover:border-zw-ink disabled:opacity-50">
             {t.service.approvalReject}
           </button>
         </div>

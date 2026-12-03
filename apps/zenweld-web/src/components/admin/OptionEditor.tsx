@@ -121,7 +121,7 @@ export function ValueListEditor({
     <div>
       <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zw-grey-600">Değerler</div>
       {values.length > 0 && (
-        <ul className="mb-3 divide-y divide-zw-grey-100 rounded-[4px] border border-zw-grey-200">
+        <ul className="mb-3 divide-y divide-zw-grey-100 rounded-zw border border-zw-grey-200">
           {values.map((v, i) => (
             <li key={v.id} className="flex items-center gap-2 px-2 py-1.5">
               <button
@@ -129,7 +129,7 @@ export function ValueListEditor({
                 aria-label="Yukarı taşı"
                 disabled={i === 0}
                 onClick={() => move(i, -1)}
-                className="rounded-[3px] p-1 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-30"
+                className="rounded-zw-sm p-1 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-30"
               >
                 <ArrowUp size={14} />
               </button>
@@ -138,7 +138,7 @@ export function ValueListEditor({
                 aria-label="Aşağı taşı"
                 disabled={i === values.length - 1}
                 onClick={() => move(i, 1)}
-                className="rounded-[3px] p-1 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-30"
+                className="rounded-zw-sm p-1 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-30"
               >
                 <ArrowDown size={14} />
               </button>
@@ -156,7 +156,7 @@ export function ValueListEditor({
                   if (typeof answer === "string") return setError(answer);
                   if (answer) onChange(values.filter((x) => x.id !== v.id));
                 }}
-                className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
               >
                 <X size={15} />
               </button>

@@ -8,6 +8,7 @@ import { dealersWithProduct, listDealers, useDatabase, useNow } from "@zenweld/s
 import { Badge, Button, Checkbox, FormRow, Select, Skeleton } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
 import { CITY_CENTERS, haversineKm } from "@/lib/geo";
+import { PageHero } from "@/components/common/PageShell";
 import { DealerActions } from "./DealerActions";
 
 const DealerMapLoaded = dynamic(() => import("./DealerMap").then((m) => m.DealerMap), {
@@ -52,7 +53,7 @@ function DealerMap(props: DealerMapProps) {
   // tutucu oynamaz: ekran disinda sonsuz animasyon olmaz (madde 7).
   return (
     <div ref={ref} className={props.className}>
-      {near ? <DealerMapLoaded {...props} className="h-full w-full" /> : <div className="h-full w-full rounded-[4px] bg-zw-grey-200" />}
+      {near ? <DealerMapLoaded {...props} className="h-full w-full" /> : <div className="h-full w-full rounded-zw bg-zw-grey-200" />}
     </div>
   );
 }
@@ -175,31 +176,25 @@ export function DealerFinder({
   };
 
   const selectedCard = selected ? (
-    <div className="mt-4 rounded-[4px] border border-zw-red-600 bg-white p-4">
+    <div className="mt-4 rounded-zw border border-zw-red-600 bg-white p-4">
       <DealerDetails
         dealer={selected}
         title={<h3 className="font-display text-lg font-semibold leading-tight">{selected.name}</h3>}
       />
     </div>
   ) : (
-    <p className="mt-4 rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-5 text-center text-sm text-zw-grey-600">
+    <p className="mt-4 rounded-zw border border-dashed border-zw-grey-300 px-4 py-5 text-center text-sm text-zw-grey-600">
       {t.dealers.selectHint}
     </p>
   );
 
   return (
-    <div className={compact ? "" : "zw-container zw-section"}>
-      {!compact && (
-        <div className="mb-8 max-w-3xl">
-          <h1 className="font-display text-4xl font-bold uppercase sm:text-5xl">
-            {t.dealers.title}
-          </h1>
-          <p className="mt-3 text-zw-grey-600">{t.dealers.subtitle}</p>
-        </div>
-      )}
+    <>
+    {!compact && <PageHero title={t.dealers.title} subtitle={t.dealers.subtitle} />}
+    <div className={compact ? "" : "zw-container py-10 lg:pb-20"}>
 
       {productId && productName && (
-        <div className="mb-5 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 px-4 py-3 text-sm">
+        <div className="mb-5 rounded-zw border border-zw-grey-200 bg-zw-grey-50 px-4 py-3 text-sm">
           <span className="text-zw-grey-600">
             {t.dealers.searchedProduct}{" "}
           </span>
@@ -244,7 +239,7 @@ export function DealerFinder({
       </div>
 
       {geoError && (
-        <p className="mb-4 rounded-[4px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+        <p className="mb-4 rounded-zw border border-zw-warning-200 bg-zw-warning-50 px-4 py-2.5 text-sm text-zw-warning-800">
           {t.dealers.locationDenied}
         </p>
       )}
@@ -255,7 +250,7 @@ export function DealerFinder({
             {(productId ? t.dealers.stockedCount : t.dealers.resultCount).replace("{count}", String(dealers.length))}
           </div>
           <div ref={stageRef} className="scroll-mb-4 scroll-mt-[89px]">
-            <div className="overflow-hidden rounded-[4px] border border-zw-grey-200">
+            <div className="overflow-hidden rounded-zw border border-zw-grey-200">
               <DealerMap
                 dealers={dealers}
                 selectedId={selectedId}
@@ -285,7 +280,7 @@ export function DealerFinder({
               ref={stageRef}
               className={`scroll-mb-4 ${scrollMargin} lg:sticky lg:order-2 ${inDialog ? "lg:top-4" : "lg:top-[89px]"}`}
             >
-              <div className="overflow-hidden rounded-[4px] border border-zw-grey-200">
+              <div className="overflow-hidden rounded-zw border border-zw-grey-200">
                 <DealerMap
                   dealers={dealers}
                   selectedId={selectedId}
@@ -311,8 +306,8 @@ export function DealerFinder({
                     onClick={(e) => {
                       if (!(e.target as HTMLElement).closest("a, button")) pickInList(dealer.id);
                     }}
-                    className={`${scrollMargin} scroll-mb-4 cursor-pointer rounded-[4px] border p-4 transition-colors ${
-                      on ? "border-zw-red-600 bg-zw-red-50" : "border-zw-grey-200 bg-white hover:border-zw-grey-400"
+                    className={`${scrollMargin} scroll-mb-4 cursor-pointer rounded-zw border p-4 transition-colors ${
+                      on ? "border-zw-ink bg-zw-grey-50" : "border-zw-grey-200 bg-white hover:border-zw-grey-400"
                     }`}
                   >
                     <DealerDetails
@@ -335,7 +330,7 @@ export function DealerFinder({
               })}
 
               {dealers.length === 0 && (
-                <li className="rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-10 text-center text-sm text-zw-grey-500">
+                <li className="rounded-zw border border-dashed border-zw-grey-300 px-4 py-10 text-center text-sm text-zw-grey-500">
                   {t.common.noResults}
                 </li>
               )}
@@ -346,6 +341,7 @@ export function DealerFinder({
 
       <p className="mt-3 text-xs text-zw-grey-600">{t.dealers.mapHint}</p>
     </div>
+    </>
   );
 }
 
@@ -363,7 +359,7 @@ function DealerDetails({ dealer, title }: { dealer: DealerWithDistance; title: R
       <div className="flex items-start justify-between gap-3">
         {title}
         {dealer.distanceKm != null && (
-          <span className="shrink-0 rounded-[3px] bg-zw-ink px-2 py-0.5 text-xs font-bold text-white">
+          <span className="shrink-0 rounded-zw-sm bg-zw-ink px-2 py-0.5 text-xs font-bold text-white">
             {dealer.distanceKm.toFixed(0)} {t.common.km}
           </span>
         )}

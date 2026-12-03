@@ -25,7 +25,7 @@ import {
   type FilterState,
 } from "./ProductFilters";
 import { useT } from "@/lib/i18n-client";
-import { Breadcrumbs } from "@/components/common/Breadcrumbs";
+import { PageHero } from "@/components/common/PageShell";
 import { catalogTrail } from "@/lib/catalog";
 import { CatalogAbout } from "./CatalogAbout";
 import { EmptyPage, Pager } from "@/components/common/Pager";
@@ -124,13 +124,7 @@ export function CategoryListing({ section, categorySlug, page: initialPage = 1 }
 
   return (
     <>
-      <div className="border-b border-zw-grey-200 bg-zw-grey-50">
-        <div className="zw-container pb-10 pt-4">
-          <Breadcrumbs trail={trail} current={title} />
-          <h1 className="mt-6 font-display text-4xl font-bold uppercase sm:text-5xl">{title}</h1>
-          <p className="mt-3 max-w-2xl text-zw-grey-600">{description}</p>
-        </div>
-      </div>
+      <PageHero title={title} subtitle={description} breadcrumbs={{ trail, current: title }} />
 
 
       <div className="zw-container py-8">
@@ -203,7 +197,7 @@ export function CategoryListing({ section, categorySlug, page: initialPage = 1 }
       <CatalogAbout name={title} text={category?.aboutText} />
 
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-[200] lg:hidden">
+        <div className="fixed inset-0 z-zw-dialog lg:hidden">
           <div
             className="absolute inset-0 bg-black/50"
             onClick={() => setMobileFiltersOpen(false)}

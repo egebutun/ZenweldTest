@@ -4,6 +4,7 @@ import { ShoppingCart, Trash2 } from "lucide-react";
 import { Button, EmptyState, ProductImage } from "@zenweld/ui";
 import { formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { QuantityStepper } from "@/components/product/QuantityStepper";
 import { CouponField } from "@/components/shop/CouponField";
 import { OrderSummary } from "@/components/shop/OrderSummary";
@@ -27,9 +28,7 @@ export default function CartPage() {
           title={t.cart.empty}
           text={t.cart.emptyText}
           action={
-            <Link href="/">
-              <Button size="lg">{t.cart.continueShopping}</Button>
-            </Link>
+            <ButtonLink href="/" size="lg">{t.cart.continueShopping}</ButtonLink>
           }
         />
       </div>
@@ -56,7 +55,7 @@ export default function CartPage() {
             <li key={line.key} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-3 py-5 sm:flex">
               <Link
                 href={`/urun/${line.product.slug}`}
-                className="h-20 w-20 shrink-0 overflow-hidden sm:h-24 sm:w-24 rounded-[4px] bg-zw-grey-50"
+                className="h-20 w-20 shrink-0 overflow-hidden sm:h-24 sm:w-24 rounded-zw bg-zw-grey-50"
               >
                 <ProductImage
                   src={line.image}
@@ -79,7 +78,7 @@ export default function CartPage() {
                   )}
                   <div className="mt-0.5 text-xs text-zw-grey-500">{line.sku}</div>
                   {!line.inStock && (
-                    <div className="mt-1 inline-block rounded-[3px] bg-zw-ink px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+                    <div className="mt-1 inline-block rounded-zw-sm bg-zw-ink px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
                       {t.product.outOfStock}
                     </div>
                   )}
@@ -102,7 +101,7 @@ export default function CartPage() {
                       onClick={() => cart.remove(line.key)}
                       aria-label={t.cart.remove}
                       title={t.cart.remove}
-                      className="rounded-[4px] p-2 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-red-600 pointer-coarse:p-[13px]"
+                      className="rounded-zw p-2 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-red-600 pointer-coarse:p-[13px]"
                     >
                       <Trash2 size={18} />
                     </button>
@@ -123,11 +122,9 @@ export default function CartPage() {
                 <p className="mt-2 text-center text-sm font-semibold text-zw-red-600">{block}</p>
               </>
             ) : (
-              <Link href="/odeme">
-                <Button size="lg" fullWidth>
-                  {t.cart.checkout}
-                </Button>
-              </Link>
+              <ButtonLink href="/odeme" size="lg" fullWidth>
+                {t.cart.checkout}
+              </ButtonLink>
             )}
             <p className="mt-2 text-center text-xs text-zw-grey-500">{t.cart.loginToCheckout}</p>
             <Link

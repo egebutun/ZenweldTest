@@ -16,7 +16,7 @@ import { Alert, Badge, Button, FormErrorSummary, FormRow, Input, useFormErrors }
 import { accountRequest } from "@/lib/account-api";
 import { useT } from "@/lib/i18n-client";
 import { readInvoiceFile } from "@/lib/stored-file";
-import { CHECK_TONE } from "./check-tone";
+import { WARRANTY_CHECK_TONE } from "@/components/account/status-tone";
 import { SerialHelp } from "./SerialField";
 import { formatDate, localDateKey, optimizeImageFile } from "@zenweld/utils";
 
@@ -90,7 +90,7 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
           />
         </FormRow>
         <SerialHelp />
-        <Button type="submit" size="lg">
+        <Button type="submit" size="lg" className="w-full sm:w-auto">
           {t.warranty.check}
         </Button>
       </form>
@@ -115,9 +115,9 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
       )}
 
       {result && (
-        <div className="mt-6 rounded-[4px] border border-zw-grey-200 p-6">
+        <div className="mt-6 rounded-zw border border-zw-grey-200 p-6">
           <div className="flex items-center gap-2">
-            <ShieldCheck size={22} className="text-emerald-600" />
+            <ShieldCheck size={22} className="text-zw-success-600" />
             <h2 className="font-display text-xl font-bold uppercase">{t.warranty.found}</h2>
             {result.extended && <Badge tone="green">{t.warranty.extended}</Badge>}
             {result.check === "rejected" ? <Badge tone="red">{t.warranty.invalid}</Badge> : expired && <Badge tone="outline">Süresi Doldu</Badge>}
@@ -142,7 +142,7 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
             </div>
             <div>
               <dt className="text-zw-grey-500">{t.warranty.expiresAt}</dt>
-              <dd className={`font-semibold ${valid ? "text-emerald-700" : "text-zw-grey-500"}`}>
+              <dd className={`font-semibold ${valid ? "text-zw-success-700" : "text-zw-grey-500"}`}>
                 {formatDate(result.expiresAt)}
               </dd>
             </div>
@@ -150,7 +150,7 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
               <div data-kontrol-durumu={result.check}>
                 <dt className="text-zw-grey-500">{t.warranty.checkStatus}</dt>
                 <dd>
-                  <Badge tone={CHECK_TONE[result.check]}>{WARRANTY_CHECK_LABELS[result.check]}</Badge>
+                  <Badge tone={WARRANTY_CHECK_TONE[result.check]}>{WARRANTY_CHECK_LABELS[result.check]}</Badge>
                 </dd>
               </div>
             )}

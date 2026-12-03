@@ -67,7 +67,7 @@ export function InvoiceCheckBoard({ warranties, serials, productName, decide, bu
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={`rounded-[3px] border px-3 py-1.5 text-sm font-semibold ${
+            className={`rounded-zw-sm border px-3 py-1.5 text-sm font-semibold ${
               filter === f ? "border-zw-ink bg-zw-ink text-white" : "border-zw-grey-300 bg-white text-zw-grey-700 hover:border-zw-ink"
             }`}
           >
@@ -89,7 +89,7 @@ export function InvoiceCheckBoard({ warranties, serials, productName, decide, bu
         />
       )}
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full min-w-[820px] text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -106,7 +106,7 @@ export function InvoiceCheckBoard({ warranties, serials, productName, decide, bu
               const warnings = warningsOf(w);
               const state = warrantyCheckOf(w);
               return (
-                <tr key={w.id} data-fatura-kayit={w.serialNumber} className={w.id === openId ? "bg-amber-50/50" : undefined}>
+                <tr key={w.id} data-fatura-kayit={w.serialNumber} className={w.id === openId ? "bg-zw-warning-50/50" : undefined}>
                   <td className="px-4 py-2.5">
                     <div className="font-semibold">{productName(w.productId)}</div>
                     <div className="font-mono text-xs text-zw-grey-500">{w.serialNumber}</div>
@@ -208,7 +208,7 @@ function InvoiceCheckDetail({
   };
 
   return (
-    <div className="rounded-[4px] border border-zw-grey-300 bg-white p-4 sm:p-5" data-fatura-detay={w.serialNumber}>
+    <div className="rounded-zw border border-zw-grey-300 bg-white p-4 sm:p-5" data-fatura-detay={w.serialNumber}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-display text-xl font-bold">
@@ -265,7 +265,7 @@ function InvoiceCheckDetail({
             {warnings.length ? (
               <ul className="space-y-1.5">
                 {warnings.map((x) => (
-                  <li key={x.code} data-uyari={x.code} className="flex gap-2 rounded-[3px] bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  <li key={x.code} data-uyari={x.code} className="flex gap-2 rounded-zw-sm bg-zw-warning-50 px-3 py-2 text-sm text-zw-warning-800">
                     <AlertTriangle size={16} className="mt-0.5 shrink-0" />
                     {x.text}
                   </li>
@@ -333,11 +333,11 @@ function InvoicePreview({ file }: { file?: WarrantyInvoiceFile }) {
   }, [file]);
 
   if (!file) {
-    return <div className="flex min-h-64 items-center justify-center rounded-[3px] bg-zw-grey-50 text-sm text-zw-grey-500">Fatura dosyası yok.</div>;
+    return <div className="flex min-h-64 items-center justify-center rounded-zw-sm bg-zw-grey-50 text-sm text-zw-grey-500">Fatura dosyası yok.</div>;
   }
   return (
     <div className="space-y-2">
-      {address && <iframe src={address} title="Fatura" className="h-[560px] w-full rounded-[3px] border border-zw-grey-200 bg-zw-grey-50" />}
+      {address && <iframe src={address} title="Fatura" className="h-[560px] w-full rounded-zw-sm border border-zw-grey-200 bg-zw-grey-50" />}
       <button
         type="button"
         onClick={() => openStoredFile(file.url)}

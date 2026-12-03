@@ -2,9 +2,10 @@
 
 import { Package, Truck } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
-import { Button, EmptyState } from "@zenweld/ui";
+import { EmptyState } from "@zenweld/ui";
 import { formatDate, formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { OrderStatusBadge } from "@/components/shop/OrderParts";
 import { useT } from "@/lib/i18n-client";
 import { useMemberOrders } from "@/lib/member-orders";
@@ -24,9 +25,7 @@ export default function MyOrdersPage() {
         icon={<Package size={38} />}
         title={t.account.noOrders}
         action={
-          <Link href="/">
-            <Button>{t.cart.continueShopping}</Button>
-          </Link>
+          <ButtonLink href="/">{t.cart.continueShopping}</ButtonLink>
         }
       />
     );
@@ -38,7 +37,7 @@ export default function MyOrdersPage() {
         <Link
           key={o.id}
           href={`/hesabim/siparislerim/${o.code}`}
-          className="block rounded-[4px] border border-zw-grey-200 p-5 transition-colors hover:border-zw-ink"
+          className="block rounded-zw border border-zw-grey-200 p-5 transition-colors hover:border-zw-ink"
         >
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-display text-lg font-bold">{o.code}</span>

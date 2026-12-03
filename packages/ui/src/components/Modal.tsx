@@ -26,8 +26,8 @@ const sizes = {
 };
 
 const layers = {
-  default: "z-[200]",
-  top: "z-[600]",
+  default: "z-zw-dialog",
+  top: "z-zw-top",
 };
 
 export function Modal({ open, onClose, title, children, size = "lg", layer = "default" }: ModalProps) {
@@ -50,7 +50,7 @@ export function Modal({ open, onClose, title, children, size = "lg", layer = "de
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={`relative z-10 w-full ${sizes[size]} rounded-[4px] bg-white shadow-2xl focus:outline-none`}
+        className={`relative z-10 w-full ${sizes[size]} rounded-zw bg-white shadow-2xl focus:outline-none`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-zw-grey-200 px-5 py-4">
           <div id={titleId} className="font-display text-xl font-semibold uppercase tracking-tight">
@@ -59,7 +59,7 @@ export function Modal({ open, onClose, title, children, size = "lg", layer = "de
           <button
             onClick={onClose}
             aria-label="Kapat"
-            className="rounded-[3px] p-1 text-zw-grey-500 transition-colors hover:bg-zw-grey-100 hover:text-zw-ink zw-focus"
+            className="rounded-zw-sm p-1 text-zw-grey-500 transition-colors hover:bg-zw-grey-100 hover:text-zw-ink zw-focus"
           >
             <X size={20} />
           </button>

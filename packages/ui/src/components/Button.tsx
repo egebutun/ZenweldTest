@@ -2,8 +2,10 @@
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "primary" | "dark" | "light" | "outline" | "ghost" | "danger";
-type Size = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "dark" | "light" | "outline" | "inverse" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg";
+type Variant = ButtonVariant;
+type Size = ButtonSize;
 
 const variants: Record<Variant, string> = {
   primary:
@@ -14,6 +16,8 @@ const variants: Record<Variant, string> = {
   light: "bg-white text-zw-red-700 hover:bg-zw-grey-100 border border-transparent",
   outline:
     "bg-white text-zw-ink border border-zw-grey-300 hover:border-zw-ink hover:bg-zw-grey-50",
+  // Koyu zeminde ikincil eylem: beyaz cerceve, uzerine gelince beyaz dolgu.
+  inverse: "bg-transparent text-white border border-white/40 hover:border-white hover:bg-white hover:text-zw-ink",
   ghost: "bg-transparent text-zw-ink hover:bg-zw-grey-100 border border-transparent",
   danger: "bg-white text-zw-red-700 border border-zw-red-200 hover:bg-zw-red-50",
 };
@@ -34,7 +38,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 /**
  * Dugme gorunumunun siniflari. Dugme gibi gorunmesi gereken bir baglanti
- * (<a>) icin kullanilir; baglantinin icine <button> konmaz.
+ * (<a>) icin kullanilir; baglantinin icine <button> konmaz (iki Tab duragi
+ * olur). Sitede bunun icin ButtonLink vardir (components/common/ButtonLink).
+ *
+ * Kural: birincil eylem kirmizi (primary), ikincil eylem cerceveli
+ * (outline; koyu zeminde inverse, kirmizi zeminde light). Uc boy: sm 36 px,
+ * md 44 px, lg 56 px (form gonderme ve sayfanin ana eylemi).
  */
 export function buttonClasses({
   variant = "primary",
@@ -43,7 +52,7 @@ export function buttonClasses({
   className = "",
 }: { variant?: Variant; size?: Size; fullWidth?: boolean; className?: string } = {}): string {
   return [
-    "inline-flex items-center justify-center gap-2 rounded-[4px] font-semibold uppercase tracking-wide",
+    "inline-flex items-center justify-center gap-2 rounded-zw font-semibold uppercase tracking-wide",
     "transition-colors duration-150 zw-focus disabled:opacity-50 disabled:cursor-not-allowed",
     variants[variant],
     sizes[size],

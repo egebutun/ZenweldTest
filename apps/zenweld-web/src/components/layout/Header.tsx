@@ -217,7 +217,7 @@ export function Header() {
   return (
     <>
       <header
-        className="sticky top-0 z-[100] border-b border-zw-grey-200 bg-white"
+        className="sticky top-0 z-zw-header border-b border-zw-grey-200 bg-white"
         onPointerEnter={(e) => {
           if (isMouse(e) && intent.current.kind === "close") clearIntent();
         }}
@@ -232,7 +232,7 @@ export function Header() {
             dugmesinin dokunma alani kenar boslugunu kullanir (simgeler yerinde). */}
         <div ref={rowRef} className="zw-container flex h-[72px] items-center gap-2 sm:gap-4 max-sm:pointer-coarse:gap-0">
           <button
-            className="-ml-1 rounded-[3px] p-2 text-zw-ink pointer-coarse:-ml-[11px] pointer-coarse:p-[11px] lg:hidden zw-focus"
+            className="-ml-1 rounded-zw-sm p-2 text-zw-ink pointer-coarse:-ml-[11px] pointer-coarse:p-[11px] lg:hidden zw-focus"
             onClick={() => setDrawerOpen(true)}
             aria-label={t.nav.mobileMenu}
             aria-haspopup="dialog"
@@ -335,7 +335,7 @@ export function Header() {
                     aria-label={t.nav.menuOf.replace("{label}", menu.label)}
                     onClick={(e) => toggleMenu(menu.id, e)}
                     onKeyDown={onTriggerKey(menu.id)}
-                    className="flex h-5 w-7 items-center justify-center rounded-[3px] text-zw-grey-700 hover:text-zw-ink max-2xl:pointer-events-none max-2xl:absolute max-2xl:left-1/2 max-2xl:top-[calc(100%-6px)] max-2xl:h-4 max-2xl:-translate-x-1/2 max-2xl:bg-white max-2xl:opacity-0 max-2xl:focus-visible:pointer-events-auto max-2xl:focus-visible:opacity-100 2xl:-ml-1 2xl:h-9 2xl:w-6"
+                    className="flex h-5 w-7 items-center justify-center rounded-zw-sm text-zw-grey-700 hover:text-zw-ink max-2xl:pointer-events-none max-2xl:absolute max-2xl:left-1/2 max-2xl:top-[calc(100%-6px)] max-2xl:h-4 max-2xl:-translate-x-1/2 max-2xl:bg-white max-2xl:opacity-0 max-2xl:focus-visible:pointer-events-auto max-2xl:focus-visible:opacity-100 2xl:-ml-1 2xl:h-9 2xl:w-6"
                   >
                     {chevron}
                   </button>
@@ -347,7 +347,7 @@ export function Header() {
           <div className="ml-auto flex items-center gap-1 sm:gap-2 max-sm:pointer-coarse:gap-0">
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex h-10 items-center gap-2 rounded-[4px] border pointer-coarse:h-11 border-zw-grey-300 px-3 text-sm text-zw-grey-500 transition-colors hover:border-zw-ink md:w-44 lg:w-auto xl:w-44 2xl:w-60 zw-focus"
+              className="flex h-10 items-center gap-2 rounded-zw border pointer-coarse:h-11 border-zw-grey-300 px-3 text-sm text-zw-grey-500 transition-colors hover:border-zw-ink md:w-44 lg:w-auto xl:w-44 2xl:w-60 zw-focus"
               aria-label={t.common.search}
             >
               <Search size={18} />
@@ -362,7 +362,7 @@ export function Header() {
                 bulma Destek ve Garanti menusunde de var. */}
             <Link
               href="/yetkili-bayi-ve-servis-agi"
-              className="rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:p-3 max-[374px]:hidden lg:hidden xl:block"
+              className="rounded-zw p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:p-3 max-[374px]:hidden lg:hidden xl:block"
               aria-label={t.nav.findDealer}
               title={t.nav.findDealer}
             >
@@ -371,7 +371,7 @@ export function Header() {
 
             <Link
               href="/sepet"
-              className="relative rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:p-3"
+              className="relative rounded-zw p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:p-3"
               aria-label={t.cart.title}
               title={t.cart.title}
             >
@@ -386,7 +386,7 @@ export function Header() {
             <div ref={accountRef} className="relative">
               <button
                 onClick={() => setAccountOpen((v) => !v)}
-                className="flex items-center gap-1 rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:-mr-3 pointer-coarse:p-3 zw-focus"
+                className="flex items-center gap-1 rounded-zw p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:-mr-3 pointer-coarse:p-3 zw-focus"
                 // Gorunen ad (uyenin adi) okunan adin icinde de gecer.
                 aria-label={user ? t.nav.accountOf.replace("{name}", user.firstName) : t.nav.account}
                 aria-expanded={accountOpen}
@@ -401,7 +401,7 @@ export function Header() {
               </button>
 
               {accountOpen && (
-                <div id={ACCOUNT_MENU_ID} className="absolute right-0 top-full z-50 mt-1 w-60 rounded-[4px] border border-zw-grey-200 bg-white py-1 shadow-xl">
+                <div id={ACCOUNT_MENU_ID} className="absolute right-0 top-full z-50 mt-1 w-60 rounded-zw border border-zw-grey-200 bg-white py-1 shadow-xl">
                   {user ? (
                     <>
                       <div className="border-b border-zw-grey-100 px-4 py-2.5">

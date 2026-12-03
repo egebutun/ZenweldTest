@@ -50,7 +50,7 @@ export function ReviewRow({
           {items.map((r) => (
             <figure
               key={r.id}
-              className="flex h-full flex-col rounded-[6px] border border-zw-grey-200 bg-white p-5"
+              className="flex h-full flex-col rounded-zw-lg border border-zw-grey-200 bg-white p-5"
             >
               <Quote size={20} className="text-zw-red-600" />
               <StarRating value={r.rating} size={15} />

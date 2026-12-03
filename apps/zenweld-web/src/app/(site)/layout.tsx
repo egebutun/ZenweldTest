@@ -57,7 +57,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               gider. Cerez bandi aciksa ondan sonra, degilse ilk Tab duragi. */}
           <a
             href="#icerik"
-            className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[700] focus-visible:rounded-[4px] focus-visible:bg-zw-ink focus-visible:px-4 focus-visible:py-3 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-white"
+            className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-zw-skip focus-visible:rounded-zw focus-visible:bg-zw-ink focus-visible:px-4 focus-visible:py-3 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-white"
           >
             {tr.common.skipToContent}
           </a>

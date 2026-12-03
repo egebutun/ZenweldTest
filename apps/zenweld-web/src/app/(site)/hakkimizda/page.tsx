@@ -6,6 +6,7 @@ import type { AboutContent, AboutHeading } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { ProductImage, RichText } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 
 /**
  * HAKKIMIZDA (KARARLAR K-45, K-160)
@@ -43,7 +44,7 @@ function SectionHeading({ heading, light = false }: { heading: AboutHeading; lig
 /** Olculu kutuda fotograf: yuklenirken sayfa kaymaz. */
 function Photo({ src, alt, className, priority }: { src: string; alt: string; className: string; priority?: boolean }) {
   return (
-    <div className={`overflow-hidden rounded-[4px] bg-zw-grey-200 ${className}`}>
+    <div className={`overflow-hidden rounded-zw bg-zw-grey-200 ${className}`}>
       <ProductImage src={src} alt={alt} label={alt} priority={priority} className="h-full w-full object-cover" />
     </div>
   );
@@ -65,18 +66,16 @@ function Hero({ hero }: { hero: AboutContent["hero"] }) {
           {buttons.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-3">
               {buttons.map((b, i) => (
-                <Link
+                <ButtonLink
                   key={b.href + i}
                   href={b.href}
-                  className={`group inline-flex items-center gap-2 rounded-[4px] px-6 py-3.5 text-sm font-bold uppercase tracking-wide transition-colors zw-focus ${
-                    i === 0
-                      ? "bg-zw-red-600 text-white hover:bg-zw-red-700"
-                      : "border border-zw-ink text-zw-ink hover:bg-zw-ink hover:text-white"
-                  }`}
+                  size="lg"
+                  variant={i === 0 ? "primary" : "outline"}
+                  className="group"
+                  rightIcon={i === 0 && <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />}
                 >
                   {b.label}
-                  {i === 0 && <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />}
-                </Link>
+                </ButtonLink>
               ))}
             </div>
           )}
@@ -117,7 +116,7 @@ function Story({ story }: { story: AboutContent["story"] }) {
           </div>
         )}
         {(highlight.title || highlight.text) && (
-          <div className="mt-12 grid gap-4 rounded-[4px] border border-zw-grey-200 border-l-4 border-l-zw-red-600 bg-zw-grey-50 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_2fr] md:gap-10">
+          <div className="mt-12 grid gap-4 rounded-zw border border-zw-grey-200 border-l-4 border-l-zw-red-600 bg-zw-grey-50 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_2fr] md:gap-10">
             <div>
               {highlight.eyebrow && <Eyebrow>{highlight.eyebrow}</Eyebrow>}
               {highlight.title && (
@@ -157,7 +156,7 @@ function Offer({ offer }: { offer: AboutContent["offer"] }) {
                   )}
                 </>
               );
-              const box = "flex h-full flex-col rounded-[4px] border border-zw-grey-200 bg-white p-6";
+              const box = "flex h-full flex-col rounded-zw border border-zw-grey-200 bg-white p-6";
               return (
                 <li key={card.id}>
                   {card.href ? (
@@ -210,7 +209,7 @@ function Partnership({ partnership }: { partnership: AboutContent["partnership"]
           <ul className="divide-y divide-zw-grey-200 border-y border-zw-grey-200">
             {partnership.items.map((item) => (
               <li key={item.id} className="flex gap-4 py-6">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-zw-red-600 text-white">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-zw bg-zw-red-600 text-white">
                   <Check size={16} aria-hidden />
                 </span>
                 <div>
@@ -239,7 +238,7 @@ function Facilities({ facilities }: { facilities: AboutContent["facilities"] }) 
             {facilities.image && <Photo src={facilities.image} alt={facilities.imageAlt} className="aspect-[3/2] lg:aspect-auto" />}
             <div className="grid gap-4">
               {facilities.sites.map((site) => (
-                <div key={site.id} className="rounded-[4px] border border-zw-grey-200 bg-white p-6">
+                <div key={site.id} className="rounded-zw border border-zw-grey-200 bg-white p-6">
                   {site.label && <Eyebrow>{site.label}</Eyebrow>}
                   <h3 className="mt-2 font-display text-2xl font-bold uppercase leading-tight">{site.title}</h3>
                   {site.text && <p className="mt-2 leading-relaxed text-zw-grey-700">{site.text}</p>}
@@ -279,7 +278,7 @@ function VisionMission({ vision, mission }: Pick<AboutContent, "vision" | "missi
     <section className="bg-white py-16 lg:py-24">
       <div className={`zw-container grid gap-6 ${boxes.length > 1 ? "md:grid-cols-2" : ""}`}>
         {boxes.map(({ key, box, className }) => (
-          <div key={key} className={`rounded-[4px] p-8 text-white sm:p-10 ${className}`}>
+          <div key={key} className={`rounded-zw p-8 text-white sm:p-10 ${className}`}>
             {/* Etiket bolumun basligidir (H2); gorunumu diger etiketlerle ayni. */}
             {box.eyebrow && (
               <h2>

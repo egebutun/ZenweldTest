@@ -166,7 +166,7 @@ function Correspondence({
         />
       )}
 
-      <form action={PATH} method="get" className="grid gap-3 rounded-[4px] border border-zw-grey-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-6">
+      <form action={PATH} method="get" className="grid gap-3 rounded-zw border border-zw-grey-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-6">
         <input type="hidden" name="tur" value={type} />
         <Select name="yon" defaultValue={filter.yon ?? ""} aria-label="Giden / gelen">
           <option value="">Giden ve gelen</option>
@@ -284,7 +284,7 @@ function AddressForm({ type, defaults }: { type: EmailType; defaults: { sender: 
         <Button size="sm" disabled={actions.pending} onClick={() => void save()}>
           Kaydet
         </Button>
-        {saved && <span className="text-xs text-emerald-700">Kaydedildi</span>}
+        {saved && <span className="text-xs text-zw-success-700">Kaydedildi</span>}
       </div>
     </AdminCard>
   );

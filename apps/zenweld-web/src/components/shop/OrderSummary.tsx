@@ -29,7 +29,7 @@ export function OrderSummary({
   const row = "flex justify-between gap-4";
 
   return (
-    <div className="rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-5">
+    <div className="rounded-zw border border-zw-grey-200 bg-zw-grey-50 p-5">
       <h2 className="font-display text-xl font-bold uppercase">{t.cart.summary}</h2>
       {before && <div className="mt-4">{before}</div>}
       <dl className="mt-4 space-y-2 text-sm">
@@ -40,7 +40,7 @@ export function OrderSummary({
         {totals.couponDiscount > 0 && (
           <div className={row} data-testid="coupon-row">
             <dt className="text-zw-grey-600">{t.cart.couponDiscount.replace("{code}", couponCode ?? "")}</dt>
-            <dd className="font-semibold text-emerald-700">−{formatPrice(totals.couponDiscount)}</dd>
+            <dd className="font-semibold text-zw-success-700">−{formatPrice(totals.couponDiscount)}</dd>
           </div>
         )}
         <div className={`${row} text-xs text-zw-grey-500`}>
@@ -49,7 +49,7 @@ export function OrderSummary({
         </div>
         <div className={row}>
           <dt className="text-zw-grey-600">{t.cart.shipping}</dt>
-          <dd className={totals.shipping === 0 ? "font-semibold text-emerald-700" : "font-semibold"}>
+          <dd className={totals.shipping === 0 ? "font-semibold text-zw-success-700" : "font-semibold"}>
             {totals.shipping === 0 ? t.cart.free : formatPrice(totals.shipping)}
           </dd>
         </div>
@@ -69,10 +69,10 @@ export function OrderSummary({
 
       {totals.subtotal > 0 && (
         <p
-          className={`mt-4 flex items-center gap-2 rounded-[4px] px-3 py-2 text-xs font-semibold ${
+          className={`mt-4 flex items-center gap-2 rounded-zw px-3 py-2 text-xs font-semibold ${
             totals.remainingForFreeShipping > 0
               ? "bg-white text-zw-grey-700"
-              : "bg-emerald-50 text-emerald-800"
+              : "bg-zw-success-50 text-zw-success-800"
           }`}
         >
           <Truck size={15} className="shrink-0" />

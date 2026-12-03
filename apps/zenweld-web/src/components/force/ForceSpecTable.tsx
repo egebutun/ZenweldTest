@@ -38,7 +38,7 @@ export function ForceSpecTable({ products }: { products: Record<ForceMachineKey,
   return (
     <div className="flex flex-col gap-6">
       {/* Makine secimi */}
-      <div className="rounded-[6px] border border-zw-grey-200 bg-white p-4 shadow-[0_20px_60px_-40px_rgb(20_22_25/0.35)] sm:p-6">
+      <div className="rounded-zw-lg border border-zw-grey-200 bg-white p-4 shadow-zw-table sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <h3 className="font-display text-xl font-bold uppercase text-zw-ink">{f.tablePick}</h3>
           {selected.length > 0 && (
@@ -76,7 +76,7 @@ export function ForceSpecTable({ products }: { products: Record<ForceMachineKey,
       </div>
 
       {selected.length === 0 ? (
-        <p className="rounded-[6px] border border-dashed border-zw-grey-300 bg-white px-6 py-12 text-center text-zw-grey-600">{f.tableEmpty}</p>
+        <p className="rounded-zw-lg border border-dashed border-zw-grey-300 bg-white px-6 py-12 text-center text-zw-grey-600">{f.tableEmpty}</p>
       ) : (
         <>
           <div className="sm:hidden">
@@ -107,7 +107,7 @@ function Table({
   const cell = "border-l border-zw-grey-100 px-3 py-3.5 align-top text-sm font-medium leading-snug text-zw-ink lg:px-6";
 
   return (
-    <div className="overflow-x-auto overscroll-x-contain rounded-[6px] border border-zw-grey-200 bg-white shadow-[0_30px_80px_-40px_rgb(20_22_25/0.35)]">
+    <div className="overflow-x-auto overscroll-x-contain rounded-zw-lg border border-zw-grey-200 bg-white shadow-zw-table">
       {/* Kolonlar esit ve en az 150 px: fiyat, adet ve Sepete Ekle sigar;
           daha dar ekranda tablo yana kayar (yazilar kesilmez). */}
       <table className="w-full table-fixed border-separate border-spacing-0 text-left" style={{ minWidth: 128 + machines.length * 150 }}>
@@ -208,7 +208,7 @@ function PriceAndActions({ product }: { product: Product }) {
       onClick={() => favourites.toggle(product.id)}
       aria-label="Favori"
       aria-pressed={liked}
-      className="flex h-9 w-10 items-center justify-center rounded-[4px] border border-zw-grey-300 text-zw-grey-500 transition-colors hover:border-zw-red-600 hover:text-zw-red-600 zw-focus"
+      className="flex h-9 w-10 items-center justify-center rounded-zw border border-zw-grey-300 text-zw-grey-500 transition-colors hover:border-zw-red-600 hover:text-zw-red-600 zw-focus"
     >
       <Heart size={17} className={liked ? "fill-zw-red-600 text-zw-red-600" : ""} />
     </button>
@@ -240,7 +240,7 @@ function SpecList({
   return (
     <div className="flex flex-col gap-4">
       {/* Sarmalayicida overflow yok: yoksa yapiskan baslik calismaz. */}
-      <table className="w-full table-fixed border-separate border-spacing-0 rounded-[6px] border border-zw-grey-200 bg-white text-left">
+      <table className="w-full table-fixed border-separate border-spacing-0 rounded-zw-lg border border-zw-grey-200 bg-white text-left">
         <thead>
           <tr>
             {machines.map((m, i) => (
@@ -249,8 +249,8 @@ function SpecList({
                 scope="col"
                 data-machine
                 className={`sticky top-[73px] z-10 border-b-2 border-b-zw-ink bg-white px-1.5 py-2.5 text-center font-display text-base font-bold leading-tight text-zw-ink ${
-                  i ? "" : "rounded-tl-[6px]"
-                } ${i === machines.length - 1 ? "rounded-tr-[6px]" : ""}`}
+                  i ? "" : "rounded-tl-zw-lg"
+                } ${i === machines.length - 1 ? "rounded-tr-zw-lg" : ""}`}
               >
                 {m.name}
               </th>
@@ -280,7 +280,7 @@ function SpecList({
         ))}
       </table>
 
-      <div className="overflow-hidden rounded-[6px] border border-zw-grey-200 bg-white">
+      <div className="overflow-hidden rounded-zw-lg border border-zw-grey-200 bg-white">
         <div className={`${heading} border-b-2 border-b-zw-ink bg-white`}>{f.tablePrice}</div>
         <ul className="divide-y divide-zw-grey-200">
           {machines.map((m) => {
@@ -296,7 +296,7 @@ function SpecList({
             return (
               <li key={m.key} className="p-4">
                 <div className="mb-3 flex items-center gap-3">
-                  <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-[4px] bg-zw-grey-50">
+                  <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-zw bg-zw-grey-50">
                     <ProductImage src={m.image} alt={m.name} label={m.name} className="max-h-14 max-w-[90%] object-contain" />
                   </div>
                   {product ? (

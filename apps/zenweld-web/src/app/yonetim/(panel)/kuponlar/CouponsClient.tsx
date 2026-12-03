@@ -87,7 +87,7 @@ export function CouponsClient() {
         </Select>
       </div>
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -127,14 +127,14 @@ export function CouponsClient() {
                       title={c.active ? "Pasife al" : "Aktif yap"}
                       disabled={actions.pending}
                       onClick={() => void run(actions.setCouponActive(c, !c.active))}
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-50"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-50"
                     >
                       {c.active ? <Eye size={16} /> : <EyeOff size={16} />}
                     </button>
                     <Link
                       href={`/yonetim/kuponlar/${c.id}`}
                       title="Düzenle"
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
                     >
                       <Pencil size={16} />
                     </Link>
@@ -165,7 +165,7 @@ function DeleteButton({ coupon, disabled, onDelete }: { coupon: Coupon; disabled
     return (
       <span
         title="Siparişlerde kullanılan kupon silinemez; pasife alabilirsiniz."
-        className="cursor-not-allowed rounded-[3px] p-1.5 text-zw-grey-300"
+        className="cursor-not-allowed rounded-zw-sm p-1.5 text-zw-grey-300"
       >
         <Trash2 size={16} />
       </span>
@@ -178,7 +178,7 @@ function DeleteButton({ coupon, disabled, onDelete }: { coupon: Coupon; disabled
       onClick={() => {
         if (confirm(`"${coupon.code}" kuponu silinsin mi? Bu işlem geri alınamaz.`)) onDelete();
       }}
-      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600 disabled:opacity-50"
+      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600 disabled:opacity-50"
     >
       <Trash2 size={16} />
     </button>

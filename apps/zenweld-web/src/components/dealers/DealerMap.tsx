@@ -90,7 +90,7 @@ export function DealerMap({
         className: "",
         html: `<div style="transform:translate(-50%,-100%);">
           <svg width="${active ? 34 : 28}" height="${active ? 46 : 38}" viewBox="0 0 24 32">
-            <path d="M12 0C5.4 0 0 5.4 0 12c0 8.4 12 20 12 20s12-11.6 12-20c0-6.6-5.4-12-12-12z" fill="${color}"/>
+            <path d="M12 0C5.4 0 0 5.4 0 12c0 8.4 12 20 12 20s12-11.6 12-20c0-6.6-5.4-12-12-12z" style="fill:${color}"/>
             <circle cx="12" cy="12" r="4.5" fill="#fff"/>
           </svg>
         </div>`,
@@ -102,7 +102,8 @@ export function DealerMap({
     dealers.forEach((d) => {
       const active = d.id === selectedId;
       const marker = L.marker([d.lat, d.lng], {
-        icon: pin(active ? "#141619" : "#b82429", active),
+        // Bayi isareti marka kirmizisi, secili olan murekkep (tema renkleri).
+        icon: pin(active ? "var(--color-zw-ink)" : "var(--color-zw-red-600)", active),
         // Ekran okuyucu ve klavye icin isaretin adi (Lighthouse: komutun adi yok).
         title: d.name,
         zIndexOffset: active ? 1000 : 0,
@@ -118,6 +119,8 @@ export function DealerMap({
     });
 
     if (userPosition) {
+      // Ziyaretcinin konumu bilerek mavi: haritalarda "buradasiniz" isaretinin
+      // alisilmis rengi, bayi isaretleriyle karismaz. Sitedeki tek mavi budur.
       L.circleMarker([userPosition.lat, userPosition.lng], {
         radius: 8,
         color: "#1d4ed8",

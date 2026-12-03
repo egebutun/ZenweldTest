@@ -45,7 +45,7 @@ test("üye: girişliyken gönderilen mesaj hesabına bağlanır; Mesajlarım'da 
   await input(tr.support.subject).fill(subject);
   await input(tr.support.message).fill("Multicut 105 CNC kaç mm sac keser?");
   await form.locator("button[type=submit]").click();
-  await expect(page.getByText(tr.support.sent)).toBeVisible();
+  await expect(page.getByRole("heading", { name: tr.support.sentTitle })).toBeVisible();
   await expect(page.getByText(tr.support.inAccount)).toBeVisible();
 
   const [row] = await sql<{ status: string; email: string }>(

@@ -44,7 +44,7 @@ export function PaymentPosSettings({ pos, onChange }: { pos: PaymentPos[]; onCha
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -85,7 +85,7 @@ export function PaymentPosSettings({ pos, onChange }: { pos: PaymentPos[]; onCha
                   <div className="text-xs text-zw-grey-500">{p.program ? `Program: ${p.program}` : "Kart programı yok"}</div>
                   {p.isDefault && <div className="text-xs text-zw-grey-500">Varsayılan · diğer kartlar tek çekim</div>}
                   {p.active && shadowed(p, i) && (
-                    <div className="text-xs text-amber-700">Kullanılmıyor: aynı programda üstte aktif POS var</div>
+                    <div className="text-xs text-zw-warning-700">Kullanılmıyor: aynı programda üstte aktif POS var</div>
                   )}
                 </td>
                 <td className="px-3 py-2 tabular-nums">{p.merchantNo || "—"}</td>

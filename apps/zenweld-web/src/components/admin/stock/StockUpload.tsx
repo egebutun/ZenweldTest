@@ -105,7 +105,7 @@ export function StockUpload({
           olmayan ürünler stoktan çıkar.
         </p>
 
-        <div className="rounded-[4px] bg-zw-grey-50 px-3 py-2 text-xs text-zw-grey-600">
+        <div className="rounded-zw bg-zw-grey-50 px-3 py-2 text-xs text-zw-grey-600">
           {columns ? (
             <>
               Başlık satırı {columns.headerRow + 1}. Okunan sütunlar: Kod = {colLetter(columns.code)}, Adet ={" "}
@@ -137,7 +137,7 @@ export function StockUpload({
         {!columns && <Alert tone="danger">{STOCK_FILE_NO_HEADER}</Alert>}
         {columns && file.incoming.length === 0 && <Alert tone="danger">{STOCK_FILE_NO_MATCH}</Alert>}
         {truncated && (
-          <div className="rounded-[4px] border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <div className="rounded-zw border border-zw-warning-300 bg-zw-warning-50 p-3 text-sm text-zw-warning-900">
             <div className="flex items-start gap-2">
               <AlertTriangle size={18} className="mt-0.5 shrink-0" />
               <div>
@@ -196,7 +196,7 @@ export function StockUpload({
           ))}
         </div>
 
-        <div className="max-h-[42vh] overflow-auto rounded-[4px] border border-zw-grey-200">
+        <div className="max-h-[42vh] overflow-auto rounded-zw border border-zw-grey-200">
           {view === "changes" && (
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
@@ -351,9 +351,9 @@ export function StockUpload({
 }
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "green" | "amber" | "red" }) {
-  const color = tone === "green" ? "text-emerald-700" : tone === "amber" ? "text-amber-700" : tone === "red" ? "text-zw-red-600" : "text-zw-ink";
+  const color = tone === "green" ? "text-zw-success-700" : tone === "amber" ? "text-zw-warning-700" : tone === "red" ? "text-zw-red-600" : "text-zw-ink";
   return (
-    <div className="rounded-[4px] border border-zw-grey-200 px-3 py-2">
+    <div className="rounded-zw border border-zw-grey-200 px-3 py-2">
       <div className="text-xs text-zw-grey-500">{label}</div>
       <div className={`text-xl font-semibold ${color}`} style={{ fontVariantNumeric: "tabular-nums" }}>
         {value}

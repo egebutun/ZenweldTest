@@ -258,7 +258,7 @@ export function ServiceRequestList({ points: serverPoints }: { points?: ServiceP
                   </span>
                   <span className="flex flex-col items-start gap-1">
                     <ServiceStatusBadge status={r.status} />
-                    {isUnanswered(r, now) && pointOf(r) === desk.point && <span className="text-xs font-semibold text-amber-700">24 saattir yanıt bekliyor</span>}
+                    {isUnanswered(r, now) && pointOf(r) === desk.point && <span className="text-xs font-semibold text-zw-warning-700">24 saattir yanıt bekliyor</span>}
                   </span>
                   <span className="text-xs text-sv-steel">{formatDateTime(r.createdAt)}</span>
                 </Link>
@@ -477,7 +477,7 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
 function CustomerDecisionForm({ busy, onDecide }: { busy: boolean; onDecide: (decision: ApprovalDecision, channel: "phone" | "in-person") => Promise<void> }) {
   const [channel, setChannel] = useState<"phone" | "in-person" | "">("");
   return (
-    <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 p-3" data-musteri-adina>
+    <div className="space-y-2 rounded-md border border-zw-warning-200 bg-zw-warning-50 p-3" data-musteri-adina>
       <p className="text-sm">Liste müşterinin onayını bekliyor; bu sırada değiştirilemez. Müşteri kararını size bildirdiyse buradan işleyin.</p>
       <div className="flex flex-wrap items-center gap-2">
         <label className="text-sm font-semibold">

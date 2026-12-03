@@ -118,13 +118,13 @@ export function CardPayment({
         </div>
 
         {!program ? (
-          <p className="rounded-[4px] bg-zw-grey-50 px-3 py-2.5 text-xs text-zw-grey-600">
+          <p className="rounded-zw bg-zw-grey-50 px-3 py-2.5 text-xs text-zw-grey-600">
             {t.checkout.installmentHint}
           </p>
         ) : !pos ? (
-          <p className="rounded-[4px] bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-800">{t.checkout.noPos}</p>
+          <p className="rounded-zw bg-zw-warning-50 px-3 py-2.5 text-xs font-semibold text-zw-warning-800">{t.checkout.noPos}</p>
         ) : (
-          <div className="overflow-hidden rounded-[4px] border border-zw-grey-200">
+          <div className="overflow-hidden rounded-zw border border-zw-grey-200">
             {options.map((option) => {
               const quote = installmentQuote(total, option);
               const isSelected = selected === option.count;
@@ -132,7 +132,7 @@ export function CardPayment({
                 <label
                   key={option.count}
                   className={`flex cursor-pointer items-center gap-3 border-b border-zw-grey-100 px-4 py-3 text-sm last:border-0 ${
-                    isSelected ? "bg-zw-red-50" : "bg-white hover:bg-zw-grey-50"
+                    isSelected ? "bg-zw-grey-100" : "bg-white hover:bg-zw-grey-50"
                   }`}
                 >
                   <input
@@ -140,7 +140,7 @@ export function CardPayment({
                     name="installments"
                     checked={isSelected}
                     onChange={() => set("installments", option.count)}
-                    className="accent-zw-red-600"
+                    className="accent-zw-ink"
                   />
                   <span className="min-w-28 font-semibold">
                     {option.count === 1
@@ -153,7 +153,7 @@ export function CardPayment({
                         .replace("{amount}", formatPrice(quote.monthly))
                         .replace("{count}", String(option.count))}
                     {option.count > 1 && option.ratePercent === 0 && (
-                      <span className="ml-2 rounded-[3px] bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">
+                      <span className="ml-2 rounded-zw-sm bg-zw-success-50 px-1.5 py-0.5 font-semibold text-zw-success-700">
                         {t.checkout.noInterest}
                       </span>
                     )}

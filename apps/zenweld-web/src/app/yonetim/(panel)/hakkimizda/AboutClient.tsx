@@ -139,22 +139,22 @@ function ListEditor<T extends { id: string }>({
       </div>
       <div className="space-y-3">
         {items.map((item, i) => (
-          <div key={item.id} data-liste-ogesi className="rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-3">
+          <div key={item.id} data-liste-ogesi className="rounded-zw border border-zw-grey-200 bg-zw-grey-50 p-3">
             <div className="mb-2 flex items-center gap-1">
               <span className="text-xs font-bold uppercase tracking-wide text-zw-grey-500">
                 {itemLabel} {i + 1}
               </span>
               <div className="ml-auto flex gap-1">
-                <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-white disabled:opacity-30" aria-label="Yukarı taşı">
+                <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="rounded-zw-sm p-1.5 text-zw-grey-600 hover:bg-white disabled:opacity-30" aria-label="Yukarı taşı">
                   <ArrowUp size={15} />
                 </button>
-                <button type="button" disabled={i === items.length - 1} onClick={() => move(i, 1)} className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-white disabled:opacity-30" aria-label="Aşağı taşı">
+                <button type="button" disabled={i === items.length - 1} onClick={() => move(i, 1)} className="rounded-zw-sm p-1.5 text-zw-grey-600 hover:bg-white disabled:opacity-30" aria-label="Aşağı taşı">
                   <ArrowDown size={15} />
                 </button>
                 <button
                   type="button"
                   onClick={() => onChange(items.filter((x) => x.id !== item.id))}
-                  className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-white hover:text-zw-red-600"
+                  className="rounded-zw-sm p-1.5 text-zw-grey-600 hover:bg-white hover:text-zw-red-600"
                   aria-label={`${itemLabel} ${i + 1} sil`}
                 >
                   <Trash2 size={15} />
@@ -310,7 +310,7 @@ export function AboutClient() {
             onChange={(body) => patch("story", { body })}
           />
           <ImageFields label="Görsel" image={story.image} alt={story.imageAlt} onChange={(v) => patch("story", v)} {...images} />
-          <div className="rounded-[4px] border border-zw-grey-200 p-4">
+          <div className="rounded-zw border border-zw-grey-200 p-4">
             <h3 className="mb-3 text-sm font-bold">Vurgu kutusu</h3>
             <div className="space-y-4">
               <HeadingFields value={story.highlight} onChange={(v) => patch("story", { highlight: { ...story.highlight, ...v } })} />

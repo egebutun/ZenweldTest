@@ -78,7 +78,7 @@ export function CategoryShowcase() {
             <li key={c.id}>
               <Link
                 href={c.href}
-                className="zw-cat-card group relative flex h-full flex-col overflow-hidden rounded-[6px] bg-zw-grey-100 p-4 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_44px_-16px_rgb(20_22_25/0.35)] sm:p-5 zw-focus"
+                className="zw-cat-card group relative flex h-full flex-col overflow-hidden rounded-zw-lg bg-zw-grey-100 p-4 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-zw-lift sm:p-5 zw-focus"
               >
                 <div className="text-right text-xs font-semibold text-zw-grey-600">
                   {t.home.categoryCount.replace("{count}", String(c.count))}
@@ -109,9 +109,9 @@ export function CategoryShowcase() {
             <li key={s.section}>
               <Link
                 href={`/${s.section}`}
-                className="group relative flex h-full items-center gap-4 overflow-hidden rounded-[6px] bg-zw-ink p-5 text-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_44px_-16px_rgb(20_22_25/0.6)] zw-focus"
+                className="group relative flex h-full items-center gap-4 overflow-hidden rounded-zw-lg bg-zw-ink p-5 text-white transition duration-300 hover:-translate-y-1 hover:shadow-zw-lift-dark zw-focus"
               >
-                <span className="flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[4px] bg-white/95">
+                <span className="flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-zw bg-white/95">
                   <ProductImage src={s.image} alt="" label={s.title} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-110" />
                 </span>
                 <span className="min-w-0 flex-1">

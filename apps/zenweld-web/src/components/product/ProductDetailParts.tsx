@@ -77,7 +77,7 @@ export function ProductGallery({
 
   return (
     <div className="grid gap-3">
-      <div className="aspect-[5/4] overflow-hidden rounded-[4px] bg-zw-grey-50">
+      <div className="aspect-[5/4] overflow-hidden rounded-zw bg-zw-grey-50">
         {video ? (
           // Dik video: kutunun ortasinda 9:16; once kapak, Oynat'a basinca oynatici.
           <div className="flex h-full items-center justify-center bg-zw-ink">
@@ -116,7 +116,7 @@ export function ProductGallery({
             <button
               key={i}
               onClick={() => select(i)}
-              className={`aspect-square overflow-hidden rounded-[4px] border-2 bg-zw-grey-50 transition-colors ${
+              className={`aspect-square overflow-hidden rounded-zw border-2 bg-zw-grey-50 transition-colors ${
                 i === active ? "border-zw-red-600" : "border-transparent hover:border-zw-grey-300"
               }`}
             >
@@ -136,7 +136,7 @@ export function ProductGallery({
                 type="button"
                 aria-label={t.home.videos.showVideo(n + 1)}
                 onClick={() => select(i)}
-                className={`relative aspect-square overflow-hidden rounded-[4px] border-2 bg-zw-ink transition-colors ${
+                className={`relative aspect-square overflow-hidden rounded-zw border-2 bg-zw-ink transition-colors ${
                   i === active ? "border-zw-red-600" : "border-transparent hover:border-zw-grey-300"
                 }`}
               >
@@ -201,7 +201,7 @@ export function PriceBlock({ product }: { product: Product }) {
     <div className="mt-4 border-y border-zw-grey-200 py-4">
       {percent > 0 && (
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-[3px] bg-zw-red-600 px-2 py-1 text-xs font-bold uppercase tracking-wide text-white">
+          <span className="inline-flex items-center gap-1 rounded-zw-sm bg-zw-red-600 px-2 py-1 text-xs font-bold uppercase tracking-wide text-white">
             {percent >= FLASH_DISCOUNT_THRESHOLD && <Flame size={13} />}
             {percent >= FLASH_DISCOUNT_THRESHOLD ? `${t.product.flashDeal} ` : ""}%{percent}{" "}
             {t.product.discount}
@@ -217,7 +217,7 @@ export function PriceBlock({ product }: { product: Product }) {
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span
           className={`text-3xl font-bold tracking-tight tabular-nums sm:text-[2rem] ${
-            percent > 0 ? "rounded-[4px] bg-zw-red-600 px-3 py-1 text-white" : ""
+            percent > 0 ? "rounded-zw bg-zw-red-600 px-3 py-1 text-white" : ""
           }`}
         >
           {formatPrice(incVat)}
@@ -295,7 +295,7 @@ export function AddToCart({
           aria-pressed={favourite}
           aria-label={favourite ? t.product.removeFavourite : t.product.addFavourite}
           title={favourite ? t.product.removeFavourite : t.product.addFavourite}
-          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] border bg-white transition-colors max-[389px]:w-12 ${
+          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-zw border bg-white transition-colors max-[389px]:w-12 ${
             favourite ? "border-zw-red-600 text-zw-red-600" : "border-zw-grey-300 text-zw-grey-700 hover:border-zw-ink"
           }`}
         >
@@ -303,12 +303,12 @@ export function AddToCart({
         </button>
       </div>
       {added && inStock && (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-[4px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800">
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-zw border border-zw-success-200 bg-zw-success-50 px-4 py-2.5 text-sm font-semibold text-zw-success-800">
           <span className="flex items-center gap-2">
             <Check size={16} />
             {t.cart.added}
           </span>
-          <Link href="/sepet" className="underline underline-offset-2 hover:text-emerald-950">
+          <Link href="/sepet" className="underline underline-offset-2 hover:text-zw-success-950">
             {t.cart.goToCart} →
           </Link>
         </div>
@@ -369,7 +369,7 @@ export function WhereToBuy({
   const moreCities = summary.cities.length - 3;
 
   return (
-    <section aria-label={t.product.whereToBuyLabel} className="rounded-[4px] border border-zw-grey-200 p-4">
+    <section aria-label={t.product.whereToBuyLabel} className="rounded-zw border border-zw-grey-200 p-4">
       {summary.dealers > 0 ? (
         <>
           <div className="flex items-start gap-3">

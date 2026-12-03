@@ -35,7 +35,7 @@ export function QuantityStepper({
   return (
     // Adet kutusu odaktayken butun kutunun cevresinde sitenin odak halkasi.
     <div
-      className={`flex shrink-0 items-stretch rounded-[4px] border border-zw-grey-300 bg-white ${height} has-[input:focus-visible]:shadow-[0_0_0_2px_#fff] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-zw-ink has-[input:focus-visible]:outline-solid`}
+      className={`flex shrink-0 items-stretch rounded-zw border border-zw-grey-300 bg-white ${height} has-[input:focus-visible]:shadow-[0_0_0_2px_#fff] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-zw-ink has-[input:focus-visible]:outline-solid`}
     >
       <button type="button" aria-label={t.cart.decrease} className={button} disabled={value <= 1} onClick={() => step(value - 1)}>
         <Minus size={16} />

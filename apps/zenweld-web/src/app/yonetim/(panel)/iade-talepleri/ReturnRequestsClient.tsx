@@ -49,7 +49,7 @@ export function ReturnRequestsClient({ page }: { page?: ReturnListPage }) {
       />
 
       <div
-        className={`overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
+        className={`overflow-x-auto rounded-zw border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
         aria-busy={list.pending}
       >
         <table className="w-full text-sm">
@@ -213,7 +213,7 @@ function RequestDetail({
           <Button size="sm" disabled={actions.pending} onClick={() => void save()}>
             Kaydet
           </Button>
-          {saved && <span className="text-xs text-emerald-700">Kaydedildi</span>}
+          {saved && <span className="text-xs text-zw-success-700">Kaydedildi</span>}
         </div>
         {error && <Alert tone="danger">{error}</Alert>}
       </div>

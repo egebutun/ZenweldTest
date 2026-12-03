@@ -38,7 +38,7 @@ export function OrderConfirmation({ order }: { order: Order }) {
     <div className="space-y-8" data-testid="order-confirmation">
       <header className="border-b border-zw-grey-200 pb-6">
         <div className="flex items-center gap-3">
-          <CheckCircle2 size={32} aria-hidden className="shrink-0 text-emerald-700" />
+          <CheckCircle2 size={32} aria-hidden className="shrink-0 text-zw-success-700" />
           <h1 className="font-display text-3xl font-bold uppercase sm:text-4xl">{t.orders.successTitle}</h1>
         </div>
         <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-4">
@@ -94,7 +94,7 @@ export function OrderConfirmation({ order }: { order: Order }) {
           </section>
 
           {hasWarranty && (
-            <section className="rounded-[4px] border border-zw-grey-200 p-5" aria-labelledby="siparis-garanti">
+            <section className="rounded-zw border border-zw-grey-200 p-5" aria-labelledby="siparis-garanti">
               <h2 id="siparis-garanti" className="font-display text-xl font-bold uppercase">
                 {t.orders.warrantyTitle}
               </h2>
@@ -116,7 +116,7 @@ export function OrderConfirmation({ order }: { order: Order }) {
         </div>
 
         <aside className="min-w-0">
-          <section className="rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-5" aria-labelledby="siparis-ozet">
+          <section className="rounded-zw border border-zw-grey-200 bg-zw-grey-50 p-5" aria-labelledby="siparis-ozet">
             <h2 id="siparis-ozet" className="mb-3 font-display text-xl font-bold uppercase">
               {t.cart.summary}
             </h2>

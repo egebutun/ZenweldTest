@@ -100,7 +100,7 @@ export function SchematicEditor({
   const placed = schematic.parts.filter(isPlaced).length;
 
   return (
-    <div className="space-y-3 rounded-[4px] border border-zw-grey-200 bg-white p-4" data-sema-kutusu={schematic.title}>
+    <div className="space-y-3 rounded-zw border border-zw-grey-200 bg-white p-4" data-sema-kutusu={schematic.title}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         {renaming === null ? (
           <div>
@@ -130,7 +130,7 @@ export function SchematicEditor({
           {uploads.imageNote ? (
             <span className="text-xs text-zw-grey-500">{uploads.imageNote}</span>
           ) : (
-            <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-zw-grey-300 px-3 py-1.5 text-xs font-semibold hover:border-zw-ink ${busy ? "pointer-events-none opacity-50" : ""}`}>
+            <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-zw border border-zw-grey-300 px-3 py-1.5 text-xs font-semibold hover:border-zw-ink ${busy ? "pointer-events-none opacity-50" : ""}`}>
               <ImagePlus size={14} />
               {schematic.imageUrl ? "Görseli değiştir" : "Görsel yükle"}
               <input
@@ -159,7 +159,7 @@ export function SchematicEditor({
       {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
 
       {placing !== null && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[4px] bg-zw-red-50 px-3 py-2 text-sm" data-isaretleme-notu>
+        <div className="flex flex-wrap items-center gap-3 rounded-zw bg-zw-red-50 px-3 py-2 text-sm" data-isaretleme-notu>
           <span>
             <b>{placing}</b> numarasının yerini işaretlemek için görselde parçanın üzerine tıklayın.
           </span>

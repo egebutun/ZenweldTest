@@ -62,7 +62,7 @@ function SectionTree({
   const groups = sectionGroups(section, db.categoryGroups);
 
   return (
-    <div className="overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white">
+    <div className="overflow-hidden rounded-zw border border-zw-grey-200 bg-white">
       <div className="flex items-center justify-between gap-3 border-b border-zw-grey-200 px-4 py-3">
         <h2 className="font-display text-xl font-bold uppercase">{SECTION_TITLES[section]}</h2>
         <Link href={`/yonetim/kategoriler/grup/yeni?bolum=${section}`}>
@@ -189,7 +189,7 @@ function OrderArrows({
         aria-label="Yukarı taşı"
         disabled={first || disabled}
         onClick={() => onMove(-1)}
-        className="rounded-[3px] p-1 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-30"
+        className="rounded-zw-sm p-1 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-30"
       >
         <ArrowUp size={15} />
       </button>
@@ -198,7 +198,7 @@ function OrderArrows({
         aria-label="Aşağı taşı"
         disabled={last || disabled}
         onClick={() => onMove(1)}
-        className="rounded-[3px] p-1 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-30"
+        className="rounded-zw-sm p-1 text-zw-grey-500 hover:bg-zw-grey-100 disabled:opacity-30"
       >
         <ArrowDown size={15} />
       </button>
@@ -226,7 +226,7 @@ function RowActions({
         href={editHref}
         aria-label={`${name} düzenle`}
         title="Düzenle"
-        className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-ink"
+        className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-ink"
       >
         <Pencil size={16} />
       </Link>
@@ -238,7 +238,7 @@ function RowActions({
         onClick={() => {
           if (window.confirm(`"${name}" silinsin mi? Bu işlem geri alınamaz.`)) onDelete();
         }}
-        className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zw-grey-400"
+        className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zw-grey-400"
       >
         <Trash2 size={16} />
       </button>

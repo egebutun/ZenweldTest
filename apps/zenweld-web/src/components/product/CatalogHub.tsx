@@ -6,7 +6,7 @@ import Link from "@/components/common/Link";
 import { byProductOrder, type TopLevelSection } from "@zenweld/data";
 import { listProducts, useDatabase } from "@zenweld/store";
 import { ProductImage } from "@zenweld/ui";
-import { Breadcrumbs } from "@/components/common/Breadcrumbs";
+import { PageHero } from "@/components/common/PageShell";
 import { useT } from "@/lib/i18n-client";
 import {
   SECTION_DESCRIPTIONS,
@@ -63,13 +63,7 @@ function HubPage({
   const t = useT();
   return (
     <>
-      <div className="border-b border-zw-grey-200 bg-zw-grey-50">
-        <div className="zw-container pb-10 pt-4">
-          <Breadcrumbs trail={trail} current={title} />
-          <h1 className="mt-6 font-display text-4xl font-bold uppercase sm:text-5xl">{title}</h1>
-          <p className="mt-3 max-w-2xl text-zw-grey-600">{description}</p>
-        </div>
-      </div>
+      <PageHero title={title} subtitle={description} breadcrumbs={{ trail, current: title }} />
 
       <div className="zw-container py-10">
         <div className={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${cards.length > 2 ? "lg:grid-cols-3" : ""}`}>
@@ -78,7 +72,7 @@ function HubPage({
               key={card.key}
               href={card.href}
               data-bos={card.productCount === 0 ? "" : undefined}
-              className={`group flex flex-col overflow-hidden rounded-[4px] border border-zw-grey-200 ${
+              className={`group flex flex-col overflow-hidden rounded-zw border border-zw-grey-200 ${
                 card.productCount === 0 ? "bg-zw-grey-50" : "bg-white transition-shadow hover:shadow-lg"
               }`}
             >

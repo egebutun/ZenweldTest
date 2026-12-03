@@ -37,7 +37,7 @@ export default function AccountHome() {
         <Link
           key={href}
           href={href}
-          className="rounded-[4px] border border-zw-grey-200 p-5 transition-colors hover:border-zw-ink"
+          className="rounded-zw border border-zw-grey-200 p-5 transition-colors hover:border-zw-ink"
         >
           <Icon size={22} className="text-zw-red-600" />
           <div className="mt-3 font-display text-3xl font-bold">{value}</div>

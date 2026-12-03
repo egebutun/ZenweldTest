@@ -33,7 +33,7 @@ test("formlar tarayıcıya kaydedilir; panelde görünür, durum ve not kaydedil
   await field(page, tr.support.subject).fill(`Bayi bilgisi ${stamp}`);
   await field(page, tr.support.message).fill("Konya'da en yakın bayi?");
   await page.locator("main form button[type=submit]").click();
-  await expect(page.getByText(tr.support.sent)).toBeVisible();
+  await expect(page.getByRole("heading", { name: tr.support.sentTitle })).toBeVisible();
   // Ziyaretcinin mesaji hesaba baglanmaz: Mesajlarim baglantisi yok (K-130).
   await expect(page.getByText(tr.support.inAccount)).toHaveCount(0);
 

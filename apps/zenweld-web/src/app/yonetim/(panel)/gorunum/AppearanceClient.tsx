@@ -236,7 +236,7 @@ function ColorRow({
           aria-label={label}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-11 w-14 shrink-0 cursor-pointer rounded-[4px] border border-zw-grey-300 bg-white p-1"
+          className="h-11 w-14 shrink-0 cursor-pointer rounded-zw border border-zw-grey-300 bg-white p-1"
         />
         <Input value={value} onChange={(e) => onChange(e.target.value)} className="flex-1" />
       </div>

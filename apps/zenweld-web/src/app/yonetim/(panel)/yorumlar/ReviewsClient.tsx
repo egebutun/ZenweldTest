@@ -73,8 +73,8 @@ export function ReviewsClient({ page }: { page?: ReviewListPage }) {
         {reviews.map((r) => (
           <div
             key={r.id}
-            className={`rounded-[6px] border p-4 ${
-              r.approved ? "border-zw-grey-200 bg-white" : "border-amber-300 bg-amber-50"
+            className={`rounded-zw-lg border p-4 ${
+              r.approved ? "border-zw-grey-200 bg-white" : "border-zw-warning-300 bg-zw-warning-50"
             }`}
           >
             <div className="flex flex-wrap items-center gap-3">
@@ -94,10 +94,10 @@ export function ReviewsClient({ page }: { page?: ReviewListPage }) {
               <div className="mt-2 flex flex-wrap gap-2">
                 {r.media.map((m, i) =>
                   m.kind === "video" ? (
-                    <video key={i} src={m.url} controls className="h-20 rounded-[4px]" />
+                    <video key={i} src={m.url} controls className="h-20 rounded-zw" />
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={i} src={m.url} alt="" className="h-20 rounded-[4px] object-cover" />
+                    <img key={i} src={m.url} alt="" className="h-20 rounded-zw object-cover" />
                   ),
                 )}
               </div>
@@ -142,7 +142,7 @@ export function ReviewsClient({ page }: { page?: ReviewListPage }) {
         ))}
 
         {reviews.length === 0 && (
-          <p className="rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-10 text-center text-sm text-zw-grey-500">
+          <p className="rounded-zw border border-dashed border-zw-grey-300 px-4 py-10 text-center text-sm text-zw-grey-500">
             Yorum bulunamadı.
           </p>
         )}

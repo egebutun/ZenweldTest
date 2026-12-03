@@ -133,7 +133,7 @@ export function ServiceAccountsClient() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full min-w-[900px] text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -198,7 +198,7 @@ export function ServiceAccountsClient() {
                           },
                           });
                         }}
-                        className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
+                        className="rounded-zw-sm p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
                         aria-label={`${a.username} düzenle`}
                       >
                         <Pencil size={16} />
@@ -209,7 +209,7 @@ export function ServiceAccountsClient() {
                         onClick={() => {
                           if (window.confirm(`${a.username} hesabı silinsin mi? Bu hesapla artık giriş yapılamaz.`)) void run(actions.deleteAccount(a));
                         }}
-                        className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                        className="rounded-zw-sm p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-red-600"
                         aria-label={`${a.username} sil`}
                       >
                         <Trash2 size={16} />
@@ -282,7 +282,7 @@ export function ServiceAccountsClient() {
                   setTechnicianError(null);
                   setTechnician({ stored: t, name: t.name, active: t.active });
                 }}
-                className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
+                className="rounded-zw-sm p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
                 aria-label={`${t.name} düzenle`}
               >
                 <Pencil size={16} />
@@ -293,7 +293,7 @@ export function ServiceAccountsClient() {
                 onClick={() => {
                   if (window.confirm(`${t.name} teknisyen listesinden silinsin mi?`)) void run(actions.deleteTechnician(t));
                 }}
-                className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                className="rounded-zw-sm p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-red-600"
                 aria-label={`${t.name} sil`}
               >
                 <Trash2 size={16} />
@@ -324,7 +324,7 @@ export function ServiceAccountsClient() {
               </Select>
             </FormRow>
             {form.kind === "center" && (
-              <fieldset className="space-y-3 rounded-[4px] border border-zw-grey-200 p-3" data-merkez-konumu>
+              <fieldset className="space-y-3 rounded-zw border border-zw-grey-200 p-3" data-merkez-konumu>
                 <legend className="px-1 text-sm font-semibold">Servis noktası</legend>
                 <p className="text-xs text-zw-grey-500">
                   Talepler en yakın servis noktasına atanır; merkez servis de bu sıralamadadır. Konum (enlem ve boylam) girilmezse merkeze uzaklık bilinmez: merkez yalnızca aynı ildeki taleplerde ya da başka nokta kalmazsa atanır.

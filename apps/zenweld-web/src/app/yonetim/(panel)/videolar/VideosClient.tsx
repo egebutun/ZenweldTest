@@ -207,7 +207,7 @@ export function VideosClient() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -248,7 +248,7 @@ export function VideosClient() {
                   </td>
                   <td className="px-4 py-2.5">
                     <div className="flex items-center gap-3">
-                      <span className="flex aspect-[9/16] w-10 shrink-0 overflow-hidden rounded-[3px] bg-zw-ink">
+                      <span className="flex aspect-[9/16] w-10 shrink-0 overflow-hidden rounded-zw-sm bg-zw-ink">
                         {videoPoster(v) ? (
                           <ProductImage src={videoPoster(v)} alt="" label="" className="h-full w-full object-cover" />
                         ) : v.youtubeId ? (
@@ -384,7 +384,7 @@ export function VideosClient() {
               hint={`İsteğe bağlı. Boşsa ${editing.source === "youtube" ? "YouTube'un en yüksek çözünürlüklü kapak resmi" : "videonun 1. saniyesinden alınan kare"} kullanılır. En keskin sonuç için dik (9:16), en az 1080×1920 görsel.`}
             >
               <div className="flex gap-3">
-                <span className="flex aspect-[9/16] w-16 shrink-0 overflow-hidden rounded-[3px] bg-zw-ink">
+                <span className="flex aspect-[9/16] w-16 shrink-0 overflow-hidden rounded-zw-sm bg-zw-ink">
                   {!editing.cover && previewId && <VideoCover youtubeId={previewId} className="h-full w-full object-cover" />}
                   {!editing.cover && storedEditing?.file?.poster && !progress && (
                     <ProductImage src={storedEditing.file.poster} alt="" label="" className="h-full w-full object-cover" />

@@ -176,7 +176,7 @@ function ShopGeneral() {
 
           <div className="space-y-3">
             {draft.bankAccounts.map((b) => (
-              <div key={b.id} className="grid gap-3 rounded-[4px] border border-zw-grey-200 p-3 md:grid-cols-[1fr_1fr_1.4fr_auto] md:items-end">
+              <div key={b.id} className="grid gap-3 rounded-zw border border-zw-grey-200 p-3 md:grid-cols-[1fr_1fr_1.4fr_auto] md:items-end">
                 <FormRow label="Banka">
                   <Input value={b.bankName} onChange={(e) => setBank(b.id, { bankName: e.target.value })} />
                 </FormRow>

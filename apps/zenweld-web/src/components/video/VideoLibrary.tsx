@@ -116,7 +116,7 @@ function VideoCard({ video, product, playing, onPlay }: { video: SiteVideo; prod
   const title = videoTitle(video, product);
   return (
     <article className="flex h-full flex-col">
-      <div className="relative aspect-[9/16] overflow-hidden rounded-[6px] bg-zw-ink">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-zw-lg bg-zw-ink">
         {playing ? (
           <VideoPlayer video={video} title={title} className="absolute inset-0 h-full w-full" />
         ) : (
@@ -133,9 +133,9 @@ function VideoCard({ video, product, playing, onPlay }: { video: SiteVideo; prod
       {product && (
         <Link
           href={`/urun/${product.slug}`}
-          className="mt-2 flex items-center gap-2 rounded-[4px] border border-zw-grey-200 p-2 transition-colors hover:border-zw-red-600 zw-focus"
+          className="mt-2 flex items-center gap-2 rounded-zw border border-zw-grey-200 p-2 transition-colors hover:border-zw-red-600 zw-focus"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-zw-grey-50">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-zw-sm bg-zw-grey-50">
             <ProductImage src={product.images[0]?.url} alt="" label="" className="h-full w-full object-contain" />
           </span>
           <span className="line-clamp-2 text-xs font-semibold leading-snug text-zw-grey-700">{product.name}</span>

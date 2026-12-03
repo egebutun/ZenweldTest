@@ -65,20 +65,22 @@ export default function ServiceStatusPage() {
 
   return (
     <>
-      <PageHero title={t.service.statusTitle} />
+      <PageHero title={t.service.statusTitle} container="max-w-2xl" />
       <div className="zw-container max-w-2xl py-10">
         <p className="text-zw-grey-700">{t.service.statusIntro}</p>
         <div className="mt-6 space-y-4">
           <FormErrorSummary form={v} text={t.form.summary} />
-          <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-4 sm:grid-cols-[1fr_200px_auto] sm:items-start" data-servis-durum-formu>
+          <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-4 sm:grid-cols-[1fr_200px] sm:items-start" data-servis-durum-formu>
             <FormRow label={t.service.statusCode} required error={v.errors.code}>
               <Input required value={code} onChange={(e) => setCode(e.target.value)} placeholder="SRV-2026-0001" />
             </FormRow>
             <FormRow label={t.service.statusPhone} required error={v.errors.last4}>
               <Input required inputMode="numeric" maxLength={4} value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, ""))} />
             </FormRow>
-            {/* Etiket yuksekligi kadar asagida: hata satiri dugmeyi kaydirmaz. */}
-            <Button type="submit" className="sm:mt-[22px]">{t.service.statusSubmit}</Button>
+            {/* Sitenin gonderme dugmesi: alanlarin altinda, buyuk boy. */}
+            <Button type="submit" size="lg" className="w-full sm:col-span-2 sm:w-auto sm:justify-self-start">
+              {t.service.statusSubmit}
+            </Button>
           </form>
         </div>
         {result && (

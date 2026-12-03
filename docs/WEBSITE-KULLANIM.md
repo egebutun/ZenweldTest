@@ -1673,6 +1673,13 @@ Adres: `/hesabim/...`.
   ekranda sayfa başlığının altında tek satır, yana kayan sekmelerdir
   (aynı bağlantılar, aynı sıra; seçili bölüm görünür kalır), böylece
   telefonda sayfanın içeriği ilk ekranda başlar.
+- **Durum rozetleri:** Siparişlerde, servis taleplerinde, iadelerde,
+  tekliflerde, mesajlarda ve garanti kayıtlarında (Fatura Kontrol) rozet
+  aynı dört anlamdan birini taşır: sizi bekliyor (havale bekleniyor, ücret
+  onayı, fatura istendi, teklif gönderildi), Zenweld'de ilerliyor,
+  tamamlandı, reddedildi ya da iptal edildi. Aynı anlam her sayfada aynı
+  görünür; Talep Durumu ve Garanti Sorgula sayfaları da bu ölçeği
+  kullanır. Yönetim ve servis panelleri kendi rozetlerinde kalır.
 - Bu sayfalar arama motorlarına kapalıdır.
 
 ### Genel Bakış
@@ -1998,14 +2005,25 @@ gelinir.
   Satırlar "adet × ad (seçenek) · kod" biçimindedir.
 - **Ekran:**
   - Teklif listesi boşalır.
-  - "Teklif talebiniz alındı — Teklif numaranız <no>. Satış ekibimiz en geç 1
-    iş günü içinde sizinle iletişime geçecek." yazar.
-  - Düğmeler: **Geri** ve (üyeyse) **Tekliflerim**.
+  - Formun yerinde gönderim kutusu açılır ([16. Formlar](#16-formlar) ›
+    Gönderince): "Teklif talebiniz alındı", **Teklif Numaranız** (yanında
+    **Kopyala**) ve "Satış ekibimiz en geç 1 iş günü içinde sizinle
+    iletişime geçecek."
+  - Düğmeler: (üyeyse) **Tekliflerim** ve **Ana Sayfaya Dön**.
 - Bot tuzağı vardır.
 
 ---
 
 ## 16. Formlar
+
+**Gönderince (bütün formlarda aynı):** Teklif Al, iletişim, bayilik
+başvurusu, servis talebi ve garanti kaydı gönderilince formun yerinde aynı
+kutu açılır: onay işareti, başlık, (varsa) kayıt numarası ve yanında
+**Kopyala**, sırada ne olduğu, altında önce ana eylem sonra ikincisi.
+Sayfanın başlığı yerinde kalır. Kutu ekrana kaydırılır, odak başlığına
+alınır ve ekran okuyucuya duyurulur (telefonda altbilgide kalmaz).
+Gönderme düğmeleri her formda büyük boydadır (telefonda tam genişlik) ve ne
+gönderdiğini söyler (**Mesajı Gönder**, **Başvuruyu Gönder**…).
 
 ### İletişim (`/iletisim`)
 
@@ -2013,7 +2031,9 @@ gelinir.
   - Zorunlu: Ad Soyad, E-posta, Konu, Mesajınız.
   - KVKK notu ve bot tuzağı vardır.
 - **Sonuç:**
-  - Başarı: "Mesajınız alındı. En kısa sürede dönüş yapacağız."
+  - Gönderme düğmesi **Mesajı Gönder**.
+  - Başarı: form yerine "Mesajınız alındı — En kısa sürede dönüş
+    yapacağız." ve **Ana Sayfaya Dön**.
   - Hata: "Mesajınız şu an gönderilemedi. Lütfen tekrar deneyin ya da
     info@zenweld.com adresine e-posta gönderin."
 - **Kayıt:** Demo modunda form ulaşınca (demo adresinde e-posta gitmese de)
@@ -2022,9 +2042,9 @@ gelinir.
   Veritabanı modunda mesaj veritabanına kaydedilir; kayıt
   yapıldıysa e-posta gitmese de başarı mesajı çıkar. Üye girişliyse mesaj
   ve Zenweld'in panelden yazdığı yanıt Hesabım › [Mesajlarım](#mesajlarım)'da
-  görünür (KARARLAR K-130); başarı mesajının altında "Mesajınızı ve
-  yanıtımızı Hesabım › Mesajlarım'da da görebilirsiniz. **Mesajlarım**"
-  yazar (bağlantı). Ziyaretçide bu satır çıkmaz.
+  görünür (KARARLAR K-130); başarı kutusunda ayrıca "Mesajınızı ve
+  yanıtımızı Hesabım › Mesajlarım'da da görebilirsiniz." yazar ve ilk
+  düğme **Mesajlarım** olur. Ziyaretçide bu satır ve düğme çıkmaz.
 - **Ofislerimiz:** Panelde girilen ofislerin kartları, panelindeki sırayla
   (örnek veride İstanbul ve İzmir).
   - Kartta şehir, başlık (merkezde ticari unvan, diğerlerinde "Zenweld
@@ -2044,7 +2064,7 @@ gelinir.
 - **İletişim:**
   - Zorunlu: Yetkili Kişi, E-posta, Telefon.
   - İsteğe bağlı: Eklemek İstedikleriniz.
-- KVKK notu ve bot tuzağı vardır.
+- KVKK notu ve bot tuzağı vardır. Gönderme düğmesi **Başvuruyu Gönder**.
 - **Kayıt:** `info@zenweld.com`'a "Bayilik başvurusu — <firma>" e-postası
   gider. Demo modunda form ulaşınca (demo adresinde e-posta gitmese de) başvuru tarayıcıya da kaydedilir ve
   aynı tarayıcıda panelin Bayilik Başvuruları ekranında görünür (KARARLAR
@@ -2053,7 +2073,7 @@ gelinir.
 - **Sonuç:**
   - Başarı: Form yerine "Başvurunuz Alındı — İlginiz için teşekkür ederiz.
     Sizlere info@zenweld.com maili üzerinden dönüş sağlıyor olacağız." ve
-    **Anasayfaya Dön** görünür.
+    **Ana Sayfaya Dön** görünür.
   - Hata: "Başvurunuz şu an iletilemedi. Lütfen tekrar deneyin ya da
     info@zenweld.com adresine e-posta gönderin."
 
@@ -2146,15 +2166,14 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
     "Gönderilmedi" olarak yazılır.
   - Atanan servise "yeni talebiniz var" e-postası gider (veritabanı modu;
     müşterinin kişisel bilgisi yok).
-  - Ekranda "Servis talebiniz alındı — Talep numaranız <no>. Talebiniz
-    başarıyla oluşturulmuştur. En yakın yetkili servisimiz sizinle iletişime
-    geçecektir." ve "Talebiniz en yakın servis noktamıza iletildi; servis
-    üstlenince sizinle iletişime geçecek." yazar.
+  - Formun yerinde (sayfa başlığı kalır) "Servis talebiniz alındı",
+    **Talep Numaranız** (yanında **Kopyala**) ve "Talebiniz en yakın servis
+    noktamıza iletildi; servis üstlenince sizinle iletişime geçecek." yazar.
     - Üyeyse "Talebinizi Hesabım › Servis Taleplerim'den
       izleyebilirsiniz." ve **Servis Taleplerim** düğmesi.
     - Üye değilse "Talebinizin durumunu talep numaranız ve telefonunuzun son
       4 hanesiyle Talep Durumu sayfasından sorgulayabilirsiniz." ve **Talep
-      Durumu** bağlantısı.
+      Durumu** düğmesi.
   - **Yeni talep oluştur** düğmesi seri numarası, makine, model, şikayet,
     nedenler, fatura ve onayı temizler; iletişim bilgileri kalır.
   - Veritabanı modunda talebi (ve garanti kaydını) sunucu kaydeder ve
@@ -2283,8 +2302,8 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 
 - "Garanti kaydınız oluşturuldu." ve "Garantiniz <başlangıç> tarihinde
   başladı, <bitiş> tarihinde bitecek." yazar; faturalı kayıtta ayrıca
-  "Faturanız Zenweld tarafından kontrol edilecek." Altında **Garanti
-  Sorgula** ve (üyeyse) **Garantilerim** düğmeleri vardır. Form
+  "Faturanız Zenweld tarafından kontrol edilecek." Altında (üyeyse)
+  **Garantilerim** ve **Garanti Sorgula** düğmeleri vardır. Form
   kısaldığı için onay yazısı ekrana kaydırılır, odak onun başlığına
   alınır ve ekran okuyucuya duyurulur (telefonda altbilgide kalmaz).
 - Kayıt panelde Garantiler'e düşer; `info@zenweld.com`'a "Yeni garanti kaydı"

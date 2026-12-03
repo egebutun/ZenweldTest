@@ -8,6 +8,7 @@ import { listProducts, useDatabase, useNow } from "@zenweld/store";
 import { Button } from "@zenweld/ui";
 import { PageHero } from "@/components/common/PageShell";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { categoryHref } from "@/lib/catalog";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { useT } from "@/lib/i18n-client";
@@ -169,17 +170,17 @@ function ProductSelector({ preset = "" }: { preset?: string }) {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggle([...current.value], current.set, item.id)}
-                    className={`flex items-center gap-3 rounded-[4px] border-2 px-5 py-4 text-left font-semibold transition-colors ${
+                    className={`flex items-center gap-3 rounded-zw border-2 px-5 py-4 text-left font-semibold transition-colors ${
                       selected
-                        ? "border-zw-red-600 bg-zw-red-50"
+                        ? "border-zw-ink bg-zw-grey-50"
                         : "border-zw-grey-200 hover:border-zw-grey-500"
                     }`}
                   >
                     {/* Secim kutusu: coklu secim oldugu belli olsun */}
                     <span
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] border-2 ${
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-zw-sm border-2 ${
                         selected
-                          ? "border-zw-red-600 bg-zw-red-600 text-white"
+                          ? "border-zw-ink bg-zw-ink text-white"
                           : "border-zw-grey-300"
                       }`}
                     >
@@ -229,7 +230,7 @@ function ProductSelector({ preset = "" }: { preset?: string }) {
                     <li key={c.id}>
                       <Link
                         href={categoryHref(c)}
-                        className="flex min-h-14 items-center justify-between gap-3 rounded-[4px] border-2 border-zw-grey-200 px-5 py-3 font-semibold transition-colors hover:border-zw-red-600"
+                        className="flex min-h-14 items-center justify-between gap-3 rounded-zw border-2 border-zw-grey-200 px-5 py-3 font-semibold transition-colors hover:border-zw-red-600"
                       >
                         {c.name}
                         <ArrowRight size={18} className="shrink-0 text-zw-red-600" />
@@ -238,14 +239,10 @@ function ProductSelector({ preset = "" }: { preset?: string }) {
                   ))}
                 </ul>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Link href="/ekipmanlar/kaynak-makineleri">
-                    <Button size="lg">{t.explore.selectorAllMachines}</Button>
-                  </Link>
-                  <Link href="/teklif-al">
-                    <Button size="lg" variant="outline">
-                      {t.quote.title}
-                    </Button>
-                  </Link>
+                  <ButtonLink href="/ekipmanlar/kaynak-makineleri" size="lg">{t.explore.selectorAllMachines}</ButtonLink>
+                  <ButtonLink href="/teklif-al" size="lg" variant="outline">
+                    {t.quote.title}
+                  </ButtonLink>
                 </div>
                 <p className="mt-3 text-sm text-zw-grey-600">
                   {t.explore.selectorAskBefore}

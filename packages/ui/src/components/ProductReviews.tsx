@@ -147,7 +147,7 @@ export function ProductReviews({
       </div>
 
       {sent && (
-        <p className="mb-5 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 px-4 py-3 text-sm text-zw-grey-700">
+        <p className="mb-5 rounded-zw border border-zw-grey-200 bg-zw-grey-50 px-4 py-3 text-sm text-zw-grey-700">
           {texts.pending}
         </p>
       )}
@@ -155,12 +155,12 @@ export function ProductReviews({
       {open && (
         <form
           onSubmit={(e) => void submit(e)}
-          className="mb-6 space-y-4 rounded-[6px] border border-zw-grey-200 bg-white p-5"
+          className="mb-6 space-y-4 rounded-zw-lg border border-zw-grey-200 bg-white p-5"
         >
           <h3 className="font-display text-lg font-bold uppercase">{texts.formTitle}</h3>
 
           {error && (
-            <p className="rounded-[4px] bg-zw-red-50 px-3 py-2 text-sm font-semibold text-zw-red-700">
+            <p className="rounded-zw bg-zw-red-50 px-3 py-2 text-sm font-semibold text-zw-red-700">
               {error}
             </p>
           )}
@@ -180,7 +180,7 @@ export function ProductReviews({
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-11 w-full rounded-[4px] border border-zw-grey-300 px-3 text-sm zw-focus"
+                className="h-11 w-full rounded-zw border border-zw-grey-300 px-3 text-sm zw-focus"
               />
             </label>
             <label className="block">
@@ -190,7 +190,7 @@ export function ProductReviews({
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="h-11 w-full rounded-[4px] border border-zw-grey-300 px-3 text-sm zw-focus"
+                className="h-11 w-full rounded-zw border border-zw-grey-300 px-3 text-sm zw-focus"
               />
             </label>
           </div>
@@ -202,13 +202,13 @@ export function ProductReviews({
             <textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              className="min-h-28 w-full rounded-[4px] border border-zw-grey-300 p-3 text-sm zw-focus"
+              className="min-h-28 w-full rounded-zw border border-zw-grey-300 p-3 text-sm zw-focus"
             />
           </label>
 
           {onPickMedia && (
             <div>
-              <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[4px] border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink">
+              <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-zw border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink">
                 <ImagePlus size={16} />
                 {texts.addMedia}
                 <input
@@ -234,7 +234,7 @@ export function ProductReviews({
                   {media.map((m, i) => (
                     <div
                       key={i}
-                      className="relative h-20 w-20 overflow-hidden rounded-[4px] border border-zw-grey-200"
+                      className="relative h-20 w-20 overflow-hidden rounded-zw border border-zw-grey-200"
                     >
                       {m.kind === "video" ? (
                         <video src={m.url} className="h-full w-full object-cover" />
@@ -245,7 +245,7 @@ export function ProductReviews({
                       <button
                         type="button"
                         onClick={() => setMedia((list) => list.filter((_, x) => x !== i))}
-                        className="absolute right-0.5 top-0.5 rounded-[3px] bg-white/90 p-1 text-zw-red-600"
+                        className="absolute right-0.5 top-0.5 rounded-zw-sm bg-white/90 p-1 text-zw-red-600"
                       >
                         <Trash2 size={12} />
                       </button>
@@ -270,13 +270,13 @@ export function ProductReviews({
       )}
 
       {items.length === 0 ? (
-        <p className="rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-8 text-center text-sm text-zw-grey-500">
+        <p className="rounded-zw border border-dashed border-zw-grey-300 px-4 py-8 text-center text-sm text-zw-grey-500">
           {texts.empty}
         </p>
       ) : (
         <div className="space-y-4">
           {items.map((r) => (
-            <div key={r.id} className="rounded-[6px] border border-zw-grey-200 bg-white p-5">
+            <div key={r.id} className="rounded-zw-lg border border-zw-grey-200 bg-white p-5">
               <div className="flex flex-wrap items-center gap-3">
                 <StarRating value={r.rating} size={16} />
                 <span className="font-semibold text-zw-ink">{r.authorName}</span>
@@ -300,7 +300,7 @@ export function ProductReviews({
                         key={i}
                         src={m.url}
                         controls
-                        className="h-28 rounded-[4px] border border-zw-grey-200"
+                        className="h-28 rounded-zw border border-zw-grey-200"
                       />
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -308,7 +308,7 @@ export function ProductReviews({
                         key={i}
                         src={m.url}
                         alt=""
-                        className="h-28 rounded-[4px] border border-zw-grey-200 object-cover"
+                        className="h-28 rounded-zw border border-zw-grey-200 object-cover"
                       />
                     ),
                   )}

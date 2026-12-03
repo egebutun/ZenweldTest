@@ -51,13 +51,13 @@ export function ProductBuyBar({
   }, []);
 
   const icon =
-    "flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] border border-zw-grey-300 bg-white text-zw-ink transition-colors hover:border-zw-ink zw-focus";
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded-zw border border-zw-grey-300 bg-white text-zw-ink transition-colors hover:border-zw-ink zw-focus";
 
   return (
     <div
       role="region"
       aria-label={t.product.buyBarLabel}
-      className="fixed inset-x-0 bottom-0 z-[90] border-t border-zw-grey-200 bg-white pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] lg:hidden [body:has([role=dialog])_&]:hidden"
+      className="fixed inset-x-0 bottom-0 z-zw-float border-t border-zw-grey-200 bg-white pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-zw-bar lg:hidden [body:has([role=dialog])_&]:hidden"
     >
       <div className="zw-container flex items-center gap-2">
         <div className="mr-auto min-w-0">
@@ -102,7 +102,7 @@ export function ProductBuyBar({
             {t.product.stockedDealersShort}
           </Button>
         ) : (
-          <span className="rounded-[4px] bg-zw-grey-100 px-3 py-2.5 text-sm font-semibold uppercase tracking-wide text-zw-grey-700">
+          <span className="rounded-zw bg-zw-grey-100 px-3 py-2.5 text-sm font-semibold uppercase tracking-wide text-zw-grey-700">
             {t.product.outOfStock}
           </span>
         )}

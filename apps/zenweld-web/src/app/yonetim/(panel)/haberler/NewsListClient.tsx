@@ -60,7 +60,7 @@ export function NewsListClient() {
         />
       </div>
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -79,7 +79,7 @@ export function NewsListClient() {
                       src={n.coverUrl}
                       alt={n.title}
                       label={n.title}
-                      className="h-11 w-16 shrink-0 rounded-[3px] border border-zw-grey-200 object-cover"
+                      className="h-11 w-16 shrink-0 rounded-zw-sm border border-zw-grey-200 object-cover"
                     />
                     <div className="min-w-0">
                       <div className="truncate font-semibold">{n.title}</div>
@@ -101,14 +101,14 @@ export function NewsListClient() {
                     <button
                       title={n.active ? "Yayından kaldır" : "Yayına al"}
                       onClick={() => void run(actions.news.setActive(n, !n.active))}
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
                     >
                       {n.active ? <Eye size={16} /> : <EyeOff size={16} />}
                     </button>
                     <Link
                       href={`/yonetim/haberler/${n.id}`}
                       title="Düzenle"
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
                     >
                       <Pencil size={16} />
                     </Link>
@@ -119,7 +119,7 @@ export function NewsListClient() {
                           void run(actions.news.remove(n));
                         }
                       }}
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600"
                     >
                       <Trash2 size={16} />
                     </button>

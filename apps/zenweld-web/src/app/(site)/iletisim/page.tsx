@@ -4,9 +4,10 @@ import { useState } from "react";
 import { ExternalLink, Navigation } from "lucide-react";
 import { isValidEmail, useAuth } from "@zenweld/auth";
 import { addSupportMessage } from "@zenweld/store";
-import { Alert, Button, FormErrorSummary, FormRow, Input, Textarea, useFormErrors } from "@zenweld/ui";
+import { Button, FormErrorSummary, FormRow, Input, Textarea, useFormErrors } from "@zenweld/ui";
 import { useBotTrap } from "@/components/common/BotTrap";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
+import { FormSuccess } from "@/components/common/FormSuccess";
 import { PageHero } from "@/components/common/PageShell";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useT } from "@/lib/i18n-client";
@@ -68,17 +69,20 @@ export default function ContactPage() {
         <div className="grid gap-10 lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr]">
           <div>
             {sent ? (
-              <div className="space-y-3">
-                <Alert tone="success">{t.support.sent}</Alert>
-                {inAccount && (
-                  <p className="text-sm text-zw-grey-600">
-                    {t.support.inAccount}{" "}
-                    <Link href="/hesabim/mesajlarim" className="font-semibold text-zw-red-700 hover:underline">
-                      {t.account.myMessages}
-                    </Link>
-                  </p>
-                )}
-              </div>
+              <FormSuccess
+                title={t.support.sentTitle}
+                actions={
+                  <>
+                    {inAccount && <ButtonLink href="/hesabim/mesajlarim">{t.account.myMessages}</ButtonLink>}
+                    <ButtonLink href="/" variant={inAccount ? "outline" : "primary"}>
+                      {t.common.backHome}
+                    </ButtonLink>
+                  </>
+                }
+              >
+                <p>{t.support.sentText}</p>
+                {inAccount && <p className="text-sm">{t.support.inAccount}</p>}
+              </FormSuccess>
             ) : (
               <form onSubmit={submit} noValidate className="space-y-4">
                 <FormErrorSummary form={v} text={t.form.summary} />
@@ -96,7 +100,7 @@ export default function ContactPage() {
                 </FormRow>
                 {bot.field}
                 <KvkkNotice />
-                <Button type="submit" size="lg" disabled={sending}>
+                <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={sending}>
                   {sending ? t.support.sending : t.support.send}
                 </Button>
               </form>
@@ -133,7 +137,7 @@ function OfficeCard({ office, title, email }: { office: Office; title: string; e
   const t = useT();
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white">
+    <div className="flex h-full flex-col overflow-hidden rounded-zw border border-zw-grey-200 bg-white">
       <div className="flex-1 p-5">
         <div className="text-xs font-bold uppercase tracking-wide text-zw-red-600">
           {office.city}

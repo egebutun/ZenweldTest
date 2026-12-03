@@ -84,7 +84,7 @@ export function ProductFilters({
                 >
                   <input
                     type="checkbox"
-                    className="h-4 w-4 accent-zw-red-600"
+                    className="h-4 w-4 accent-zw-ink"
                     checked={v.selected}
                     disabled={disabled}
                     onChange={() => onToggleValue(f.id, v.id)}
@@ -99,7 +99,7 @@ export function ProductFilters({
       ))}
 
 
-      <div className="rounded-[4px] bg-zw-grey-50 px-3 py-2 text-sm text-zw-grey-600">
+      <div className="rounded-zw bg-zw-grey-50 px-3 py-2 text-sm text-zw-grey-600">
         {t.filters.productCount.replace("{count}", String(resultCount))}
       </div>
     </div>

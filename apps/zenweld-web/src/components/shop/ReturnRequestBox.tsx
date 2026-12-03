@@ -12,14 +12,8 @@ import {
 import { Alert, Badge, Button, FormRow, Select, Textarea } from "@zenweld/ui";
 import { formatDate, formatDateTime } from "@zenweld/utils";
 import type { ReturnInput } from "@/lib/member-orders";
+import { RETURN_TONE } from "@/components/account/status-tone";
 import { useT } from "@/lib/i18n-client";
-
-const STATUS_TONE: Record<ReturnRequest["status"], "amber" | "grey" | "green" | "red"> = {
-  new: "amber",
-  reviewing: "grey",
-  approved: "green",
-  rejected: "red",
-};
 
 /**
  * SIPARIS DETAYINDA IADE (CAYMA) TALEBI
@@ -71,7 +65,7 @@ export function ReturnRequestBox({
   };
 
   return (
-    <section className="rounded-[4px] border border-zw-grey-200 p-5">
+    <section className="rounded-zw border border-zw-grey-200 p-5">
       <h3 className="mb-4 font-sans text-xs font-semibold uppercase tracking-wide text-zw-grey-600">{t.returns.title}</h3>
 
       {created && (
@@ -86,7 +80,7 @@ export function ReturnRequestBox({
             <li key={r.id} className="py-2.5">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-semibold">{r.code}</span>
-                <Badge tone={STATUS_TONE[r.status]}>{t.returns.status[r.status]}</Badge>
+                <Badge tone={RETURN_TONE[r.status]}>{t.returns.status[r.status]}</Badge>
                 <span className="ml-auto text-xs text-zw-grey-500">{formatDateTime(r.createdAt)}</span>
               </div>
               <div className="mt-1 text-zw-grey-600">

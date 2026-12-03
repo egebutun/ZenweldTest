@@ -26,7 +26,7 @@ export function BlogList({ page = 1 }: { page?: number }) {
             <Link
               key={post.id}
               href={`/blog/${post.slug}`}
-              className="group overflow-hidden rounded-[4px] border border-zw-grey-200"
+              className="group overflow-hidden rounded-zw border border-zw-grey-200"
             >
               <div className="aspect-[16/9] overflow-hidden bg-zw-grey-100">
                 <ProductImage

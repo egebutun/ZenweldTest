@@ -263,7 +263,7 @@ export function CostList({
           {error}
         </p>
       )}
-      {done && <p className="text-sm font-semibold text-emerald-700">{done}</p>}
+      {done && <p className="text-sm font-semibold text-zw-success-700">{done}</p>}
     </div>
   );
 }

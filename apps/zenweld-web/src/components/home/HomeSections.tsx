@@ -8,6 +8,7 @@ import { Accordion, ProductImage } from "@zenweld/ui";
 import { discountPercent, HOME_FAQ_COUNT, isDiscountActive } from "@zenweld/data";
 import { DealerFinder } from "@/components/dealers/DealerFinder";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { ProductRow } from "@/components/product/ProductRow";
 import { SectionTitle } from "@/components/home/CategoryShowcase";
 import { useT } from "@/lib/i18n-client";
@@ -80,7 +81,7 @@ export function HotSale() {
           products={items}
           label={t.home.hotSaleTitle}
           lead={
-            <div className="flex h-full flex-col rounded-[4px] bg-zw-ink p-6 text-white" data-kampanya-kutusu>
+            <div className="flex h-full flex-col rounded-zw bg-zw-ink p-6 text-white" data-kampanya-kutusu>
               <p className="text-xs font-semibold uppercase tracking-wide text-white/70">{t.home.hotSaleTopLabel}</p>
               <p className="mt-2 font-display text-7xl font-bold leading-none text-zw-red-400">%{top}</p>
               <p className="mt-4 text-sm leading-relaxed text-white/80">{count}</p>
@@ -144,13 +145,13 @@ function ForceStrip({ products }: { products: Product[] }) {
             <p className="whitespace-nowrap text-sm font-semibold uppercase tracking-wide text-white/70 xl:border-t xl:border-white/15 xl:pt-4" data-force-sayisi>
               {t.home.forceStripCount.replace("{count}", String(products.length))}
             </p>
-            <Link
+            <ButtonLink
               href="/force"
-              className="group inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 rounded-[4px] bg-zw-red-600 px-5 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-700 zw-focus xl:w-full"
+              className="group w-fit shrink-0 xl:w-full"
+              rightIcon={<ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />}
             >
               {t.home.forceStripCta}
-              <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
-            </Link>
+            </ButtonLink>
           </div>
         </div>
         <ProductRow products={products} label={title} dark preset="series" />
@@ -196,7 +197,7 @@ export function FinderBand() {
   const t = useT();
   return (
     <section className="zw-container py-12 sm:py-16">
-      <div className="zw-finder relative overflow-hidden rounded-[6px] bg-zw-red-600 px-6 py-10 text-white sm:px-10 lg:px-14">
+      <div className="zw-finder relative overflow-hidden rounded-zw-lg bg-zw-red-600 px-6 py-10 text-white sm:px-10 lg:px-14">
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-5">
             <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/30 sm:flex">
@@ -204,13 +205,15 @@ export function FinderBand() {
             </span>
             <h2 className="font-display text-3xl font-bold uppercase leading-[1.04] sm:text-[44px]">{t.finder.question}</h2>
           </div>
-          <Link
+          <ButtonLink
             href="/urun-secici"
-            className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-[4px] bg-white px-7 py-4 text-sm font-bold uppercase tracking-wide text-zw-red-700 shadow-lg transition-colors hover:bg-zw-ink hover:text-white zw-focus"
+            variant="light"
+            size="lg"
+            className="group w-fit shrink-0"
+            rightIcon={<ArrowRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />}
           >
             {t.finder.cta}
-            <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     </section>
@@ -239,11 +242,11 @@ export function WhyZenweld() {
     <section className="zw-steel-section relative overflow-hidden bg-zw-ink text-white">
       <div className="zw-container zw-section relative">
         <SectionTitle title={t.home.whyTitle} dark />
-        <ul className="grid gap-px overflow-hidden rounded-[6px] bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-px overflow-hidden rounded-zw-lg bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(({ Icon, title, href }) => {
             const body = (
               <>
-                <span className="flex h-12 w-12 items-center justify-center rounded-[4px] bg-zw-red-600/15 text-zw-red-400 ring-1 ring-zw-red-600/40">
+                <span className="flex h-12 w-12 items-center justify-center rounded-zw bg-zw-red-600/15 text-zw-red-400 ring-1 ring-zw-red-600/40">
                   <Icon size={24} aria-hidden="true" />
                 </span>
                 <h3 className="mt-6 flex items-center gap-2 font-display text-2xl font-bold uppercase">
@@ -354,7 +357,7 @@ function CtaCard({
 }) {
   return (
     <div
-      className={`zw-cta-card relative flex flex-col overflow-hidden rounded-[6px] p-8 text-white sm:p-10 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
+      className={`zw-cta-card relative flex flex-col overflow-hidden rounded-zw-lg p-8 text-white sm:p-10 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 ${
         tone === "red" ? "bg-zw-red-600" : "zw-steel-section bg-zw-ink"
       }`}
     >
@@ -370,15 +373,15 @@ function CtaCard({
       </div>
       <h2 className="relative max-w-md self-end text-balance font-display lg:max-w-sm text-3xl font-bold uppercase leading-[1.04] sm:text-4xl">{title}</h2>
       <p className="relative mt-3 max-w-md text-white/85">{text}</p>
-      <Link
+      {/* Kirmizi kartta beyaz dugme, koyu kartta kirmizi (birincil) dugme. */}
+      <ButtonLink
         href={href}
-        className={`group relative mt-8 inline-flex w-fit self-start items-center gap-2 rounded-[4px] px-6 py-3.5 text-sm font-bold uppercase tracking-wide transition-colors zw-focus ${
-          tone === "red" ? "bg-white text-zw-red-700 hover:bg-zw-ink hover:text-white" : "bg-zw-red-600 text-white hover:bg-white hover:text-zw-ink"
-        }`}
+        variant={tone === "red" ? "light" : "primary"}
+        className="group relative mt-8 w-fit self-start"
+        rightIcon={<ArrowRight size={17} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />}
       >
         {cta}
-        <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
-      </Link>
+      </ButtonLink>
     </div>
   );
 }
@@ -417,8 +420,8 @@ export function FaqAndBlog() {
           <ul className="space-y-4">
             {posts.map((post) => (
               <li key={post.id}>
-                <Link href={`/blog/${post.slug}`} className="group flex gap-4 rounded-[6px] p-2 transition-colors hover:bg-zw-grey-50">
-                  <div className="aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-[4px] bg-zw-grey-100 sm:w-40">
+                <Link href={`/blog/${post.slug}`} className="group flex gap-4 rounded-zw-lg p-2 transition-colors hover:bg-zw-grey-50">
+                  <div className="aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-zw bg-zw-grey-100 sm:w-40">
                     <ProductImage
                       src={post.coverUrl}
                       alt={post.title}

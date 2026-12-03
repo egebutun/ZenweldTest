@@ -48,12 +48,12 @@ function LoginForm() {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center justify-center gap-3">
           <ZenweldLogo variant="light" className="h-8 w-auto" />
-          <span className="rounded-[3px] bg-zw-red-600 px-2 py-0.5 text-[11px] font-bold uppercase text-white">
+          <span className="rounded-zw-sm bg-zw-red-600 px-2 py-0.5 text-[11px] font-bold uppercase text-white">
             Yönetim
           </span>
         </div>
 
-        <form onSubmit={submit} className="space-y-4 rounded-[6px] bg-white p-6 shadow-xl">
+        <form onSubmit={submit} className="space-y-4 rounded-zw-lg bg-white p-6 shadow-xl">
           <div className="flex items-center gap-2">
             <Lock size={18} className="text-zw-red-600" />
             <h1 className="font-display text-2xl font-bold uppercase">Yönetici Girişi</h1>

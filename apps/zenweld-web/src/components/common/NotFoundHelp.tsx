@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import { useDatabase } from "@zenweld/store";
 import { Button } from "@zenweld/ui";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { LinkTiles } from "@/components/common/LinkTiles";
 import { groupCategories, categoryHref, sectionGroups } from "@/lib/catalog";
 import { useT } from "@/lib/i18n-client";
@@ -39,7 +39,7 @@ export function NotFoundHelp() {
               name="q"
               type="search"
               placeholder={t.search.placeholder}
-              className="h-12 w-full rounded-[4px] border border-zw-grey-500 pl-10 pr-4 text-base outline-none placeholder:text-zw-grey-500 focus:border-zw-ink focus:ring-1 focus:ring-zw-ink sm:text-sm"
+              className="h-12 w-full rounded-zw border border-zw-grey-500 pl-10 pr-4 text-base outline-none placeholder:text-zw-grey-500 focus:border-zw-ink focus:ring-1 focus:ring-zw-ink sm:text-sm"
             />
           </div>
           <Button type="submit" size="lg">
@@ -69,11 +69,9 @@ export function NotFoundHelp() {
           />
         </section>
         <div className="mt-10 text-center">
-          <Link href="/">
-            <Button variant="outline" size="lg">
-              {t.nextSteps.notFoundHome}
-            </Button>
-          </Link>
+          <ButtonLink href="/" variant="outline" size="lg">
+            {t.nextSteps.notFoundHome}
+          </ButtonLink>
         </div>
       </div>
     </div>

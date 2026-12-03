@@ -35,7 +35,7 @@ export function ImagesTab({
   };
 
   return (
-    <div className="space-y-5 rounded-[4px] border border-zw-grey-200 bg-white p-5">
+    <div className="space-y-5 rounded-zw border border-zw-grey-200 bg-white p-5">
       <Alert tone="info">
         {uploadNote ? (
           <>{uploadNote} İlk görsel kapak görselidir.</>
@@ -70,7 +70,7 @@ export function ImagesTab({
           URL Ekle
         </Button>
         {!uploadNote && (
-          <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[4px] border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink">
+          <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-zw border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink">
             <Upload size={16} />
             Dosya Yükle
             <input
@@ -89,8 +89,8 @@ export function ImagesTab({
 
       <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {draft.images.map((img, i) => (
-          <div key={i} className="rounded-[4px] border border-zw-grey-200 p-2">
-            <div className="relative aspect-square overflow-hidden rounded-[3px] bg-zw-grey-50">
+          <div key={i} className="rounded-zw border border-zw-grey-200 p-2">
+            <div className="relative aspect-square overflow-hidden rounded-zw-sm bg-zw-grey-50">
               <ProductImage
                 src={img.url}
                 alt={img.alt}
@@ -112,14 +112,14 @@ export function ImagesTab({
                   [next[i - 1], next[i]] = [next[i], next[i - 1]];
                   set("images", next);
                 }}
-                className="flex-1 rounded-[3px] border border-zw-grey-300 py-1 text-xs disabled:opacity-40"
+                className="flex-1 rounded-zw-sm border border-zw-grey-300 py-1 text-xs disabled:opacity-40"
               >
                 <GripVertical size={13} className="mx-auto" />
               </button>
               <button
                 type="button"
                 onClick={() => set("images", draft.images.filter((_, x) => x !== i))}
-                className="flex-1 rounded-[3px] border border-zw-grey-300 py-1 text-xs text-zw-red-600 hover:border-zw-red-600"
+                className="flex-1 rounded-zw-sm border border-zw-grey-300 py-1 text-xs text-zw-red-600 hover:border-zw-red-600"
               >
                 <Trash2 size={13} className="mx-auto" />
               </button>

@@ -98,8 +98,8 @@ export function QuoteProductPicker({
                 setCategorySlug(undefined);
                 chooseProduct(undefined);
               }}
-              className={`rounded-[4px] border-2 px-4 py-3 text-left transition-colors ${
-                active ? "border-zw-red-600 bg-zw-red-50" : "border-zw-grey-200 hover:border-zw-grey-400"
+              className={`rounded-zw border-2 px-4 py-3 text-left transition-colors ${
+                active ? "border-zw-ink bg-zw-grey-50" : "border-zw-grey-200 hover:border-zw-grey-400"
               }`}
             >
               <div className="font-display text-lg font-bold uppercase leading-tight">{g.name}</div>
@@ -145,11 +145,11 @@ export function QuoteProductPicker({
               type="button"
               aria-pressed={selected}
               onClick={() => chooseProduct(selected ? undefined : p.id)}
-              className={`flex items-center gap-3 rounded-[4px] border-2 bg-white p-2 pr-3 text-left transition-colors ${
-                selected ? "border-zw-red-600 bg-zw-red-50" : "border-zw-grey-200 hover:border-zw-grey-400"
+              className={`flex items-center gap-3 rounded-zw border-2 bg-white p-2 pr-3 text-left transition-colors ${
+                selected ? "border-zw-ink bg-zw-grey-50" : "border-zw-grey-200 hover:border-zw-grey-400"
               }`}
             >
-              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[3px] bg-zw-grey-50">
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-zw-sm bg-zw-grey-50">
                 <ProductImage
                   src={p.images[0]?.url}
                   alt={p.images[0]?.alt || p.name}
@@ -162,7 +162,7 @@ export function QuoteProductPicker({
                 <div className="mt-0.5 flex items-center gap-2 text-xs text-zw-grey-500">
                   {hasOptions ? t.quote.withOptions : p.sku}
                   {inList(p.id) && (
-                    <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-0.5 font-semibold text-zw-success-700">
                       <Check size={12} /> {t.quote.inList}
                     </span>
                   )}
@@ -179,10 +179,10 @@ export function QuoteProductPicker({
           ref={panel}
           role="region"
           aria-label={t.quote.selectedModel}
-          className="scroll-mt-6 rounded-[4px] border-2 border-zw-red-600 bg-white p-4 sm:p-5"
+          className="scroll-mt-6 rounded-zw border-2 border-zw-ink bg-white p-4 sm:p-5"
         >
           <div className="grid gap-5 sm:grid-cols-[220px_1fr]">
-            <div className="aspect-square overflow-hidden rounded-[4px] bg-zw-grey-50">
+            <div className="aspect-square overflow-hidden rounded-zw bg-zw-grey-50">
               <ProductImage
                 key={image}
                 src={image}
@@ -210,7 +210,7 @@ export function QuoteProductPicker({
               />
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center rounded-[4px] border border-zw-grey-300">
+                <div className="inline-flex items-center rounded-zw border border-zw-grey-300">
                   <button
                     type="button"
                     aria-label="Azalt"
@@ -247,7 +247,7 @@ export function QuoteProductPicker({
                 </Button>
               </div>
               {added && (
-                <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
+                <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-zw-success-700">
                   <Check size={16} /> {t.quote.added}
                 </p>
               )}

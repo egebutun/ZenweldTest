@@ -49,7 +49,7 @@ export function StockByProduct({ initialProduct }: { initialProduct?: string }) 
         satıcı kartı için ürün linki de olmalı; online mağazası olan bayiler bu sayıya bayinin dosyasından girer.
       </p>
 
-      <div className="overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-hidden rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -64,18 +64,18 @@ export function StockByProduct({ initialProduct }: { initialProduct?: string }) 
               const expanded = open === product.id;
               return (
                 <Fragment key={product.id}>
-                  <tr className={`cursor-pointer hover:bg-zw-grey-50 ${product.id === initialProduct ? "bg-amber-50" : ""}`} onClick={() => setOpen(expanded ? null : product.id)}>
+                  <tr className={`cursor-pointer hover:bg-zw-grey-50 ${product.id === initialProduct ? "bg-zw-warning-50" : ""}`} onClick={() => setOpen(expanded ? null : product.id)}>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-3">
-                        <ProductImage src={product.images[0]?.url} alt={product.name} label={product.name} className="h-9 w-9 shrink-0 rounded-[3px] border border-zw-grey-200 object-cover" />
+                        <ProductImage src={product.images[0]?.url} alt={product.name} label={product.name} className="h-9 w-9 shrink-0 rounded-zw-sm border border-zw-grey-200 object-cover" />
                         <div className="min-w-0">
                           <div className="truncate font-semibold">{product.name}</div>
                           <div className="text-xs text-zw-grey-500">{product.sku}</div>
                         </div>
                       </div>
                     </td>
-                    <td className={`px-4 py-2.5 text-right font-semibold ${dealers === 0 ? "text-amber-700" : ""}`}>{dealers}</td>
-                    <td className={`px-4 py-2.5 text-right font-semibold ${retailers === 0 ? "text-amber-700" : ""}`}>{retailers}</td>
+                    <td className={`px-4 py-2.5 text-right font-semibold ${dealers === 0 ? "text-zw-warning-700" : ""}`}>{dealers}</td>
+                    <td className={`px-4 py-2.5 text-right font-semibold ${retailers === 0 ? "text-zw-warning-700" : ""}`}>{retailers}</td>
                     <td className="px-4 py-2.5 text-right">
                       <ChevronDown size={16} className={`inline transition-transform ${expanded ? "rotate-180" : ""}`} />
                     </td>
@@ -110,7 +110,7 @@ export function StockByProduct({ initialProduct }: { initialProduct?: string }) 
                                       <td className="py-1.5 pr-3 text-zw-grey-600">{l.variantId ? productLabel(db, l.productId, l.variantId).replace(product.name, "").trim() : ""}</td>
                                       <td className="py-1.5 pr-3 text-right font-semibold">{l.quantity} adet</td>
                                       <td className="py-1.5 pr-3 text-zw-grey-500">{ageText(l.updatedAt, now)}</td>
-                                      <td className={`py-1.5 text-right font-semibold ${shown ? "text-emerald-700" : "text-zw-grey-400"}`}>
+                                      <td className={`py-1.5 text-right font-semibold ${shown ? "text-zw-success-700" : "text-zw-grey-400"}`}>
                                         {shown ? "Sitede" : live ? "Link yok · gizli" : l.quantity > 0 ? "Eski · gizli" : "Stokta yok"}
                                       </td>
                                     </tr>

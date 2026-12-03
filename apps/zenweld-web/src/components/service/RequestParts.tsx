@@ -10,6 +10,7 @@ import {
   type WarrantyRecord,
 } from "@zenweld/data";
 import { Badge } from "@zenweld/ui";
+import { SERVICE_TONE } from "@/components/account/status-tone";
 import { formatDate, formatDateTime, localDateKey } from "@zenweld/utils";
 
 /**
@@ -29,9 +30,14 @@ export const SERVICE_STATUS_TONE: Record<ServiceRequestStatus, "amber" | "grey" 
   cancelled: "outline",
 };
 
-export function ServiceStatusBadge({ status }: { status: ServiceRequestStatus }) {
+/**
+ * Durum rozeti. Panellerde renk sirasi panelin isini gosterir (yeni talep
+ * kirmizi); musteriye (customer) sitenin tek olcegiyle gosterilir:
+ * components/account/status-tone.ts.
+ */
+export function ServiceStatusBadge({ status, customer }: { status: ServiceRequestStatus; customer?: boolean }) {
   return (
-    <Badge tone={SERVICE_STATUS_TONE[status]}>
+    <Badge tone={customer ? SERVICE_TONE[status] : SERVICE_STATUS_TONE[status]}>
       <span data-talep-durumu={status}>{SERVICE_STATUS_LABELS[status]}</span>
     </Badge>
   );

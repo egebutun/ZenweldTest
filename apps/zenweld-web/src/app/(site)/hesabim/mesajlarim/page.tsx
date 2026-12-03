@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { MessageSquare } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
-import { Badge, Button, EmptyState } from "@zenweld/ui";
+import { Badge, EmptyState } from "@zenweld/ui";
 import { formatDate } from "@zenweld/utils";
+import { messageTone } from "@/components/account/status-tone";
 import { useT } from "@/lib/i18n-client";
 import { useMemberRecords } from "@/lib/member-records";
 
@@ -31,9 +32,7 @@ export default function MyMessagesPage() {
         icon={<MessageSquare size={38} />}
         title={t.account.noMessages}
         action={
-          <Link href="/iletisim">
-            <Button>{t.account.newMessage}</Button>
-          </Link>
+          <ButtonLink href="/iletisim">{t.account.newMessage}</ButtonLink>
         }
       />
     );
@@ -44,10 +43,10 @@ export default function MyMessagesPage() {
       {messages.map((m) => {
         const answered = m.status === "answered";
         return (
-          <div key={m.id} data-mesaj className="rounded-[4px] border border-zw-grey-200 p-5">
+          <div key={m.id} data-mesaj className="rounded-zw border border-zw-grey-200 p-5">
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-display text-lg font-bold">{m.productName ?? m.subject ?? t.account.messageContact}</span>
-              <Badge tone={answered ? "green" : "amber"}>{answered ? t.account.messageAnswered : t.account.messageWaiting}</Badge>
+              <Badge tone={messageTone(answered)}>{answered ? t.account.messageAnswered : t.account.messageWaiting}</Badge>
               <span className="ml-auto text-sm text-zw-grey-500">{formatDate(m.createdAt)}</span>
             </div>
             <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-zw-grey-500">

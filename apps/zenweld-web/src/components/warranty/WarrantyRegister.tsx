@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { isValidEmail, useAuth } from "@zenweld/auth";
 import {
   DEFAULT_WARRANTY_MONTHS,
@@ -20,7 +19,8 @@ import {
 import { listProducts, registerWarranty, useDatabase } from "@zenweld/store";
 import { Alert, Button, Checkbox, FormErrorSummary, FormRow, Input, Select, Textarea, useFormErrors } from "@zenweld/ui";
 import { formatDate, optimizeImageFile } from "@zenweld/utils";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
+import { FormSuccess } from "@/components/common/FormSuccess";
 import { useT } from "@/lib/i18n-client";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
@@ -100,14 +100,6 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
   // Secilen fatura dosyasi uygun degilse (tur, boyut) hemen dosya alaninin altinda yazar.
   const [fileError, setFileError] = useState<string | null>(null);
   const bot = useBotTrap();
-  // Kayit tamamlaninca form kisalir; onay mesaji gorunur ve odakli olsun (telefonda altbilgiye dusmesin).
-  const successBox = useRef<HTMLDivElement>(null);
-  const successTitle = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (!outcome) return;
-    successBox.current?.scrollIntoView({ block: "start" });
-    successTitle.current?.focus({ preventScroll: true });
-  }, [outcome]);
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -190,28 +182,26 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
 
   if (outcome) {
     return (
-      <div ref={successBox} className="scroll-mt-4 py-12 text-center" role="status">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-          <Check size={32} />
-        </div>
-        <h2 ref={successTitle} tabIndex={-1} className="mt-6 font-display text-3xl font-bold uppercase">{t.warranty.success}</h2>
-        <p className="mt-3 text-zw-grey-700" data-garanti-sonuc>
+      // Kayit tamamlaninca form yerine onay kutusu acilir; ekrana gelir ve
+      // odaklanir (telefonda altbilgiye dusmez).
+      <FormSuccess
+        title={t.warranty.success}
+        actions={
+          <>
+            {user && <ButtonLink href="/hesabim/garantilerim">{t.account.warranties}</ButtonLink>}
+            <Button variant={user ? "outline" : "primary"} onClick={onCheck}>
+              {t.explore.checkWarranty}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-zw-grey-700" data-garanti-sonuc>
           {t.warranty.successTerms
             .replace("{start}", formatDate(outcome.startsAt ?? today))
             .replace("{end}", formatDate(outcome.expiresAt))}
           {outcome.pending && ` ${t.warranty.successPending}`}
         </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <Button variant="outline" onClick={onCheck}>
-            {t.explore.checkWarranty}
-          </Button>
-          {user && (
-            <Link href="/hesabim/garantilerim">
-              <Button>{t.account.warranties}</Button>
-            </Link>
-          )}
-        </div>
-      </div>
+      </FormSuccess>
     );
   }
 
@@ -363,11 +353,11 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
             {/* Uzatma bos gelir (KARARLAR K-48); secilince kart isaretlenir. */}
             <div
               data-uzatma
-              className={`rounded-[4px] border-2 p-4 transition-colors ${
+              className={`rounded-zw border-2 p-4 transition-colors ${
                 !preview.extensionAllowed
                   ? "border-zw-grey-200 bg-zw-grey-50"
                   : form.extended
-                    ? "border-zw-red-600 bg-zw-red-50"
+                    ? "border-zw-ink bg-zw-grey-50"
                     : "border-zw-grey-200 hover:border-zw-grey-400"
               }`}
             >
@@ -424,7 +414,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
         <div className="space-y-4">
           {bot.field}
           <KvkkNotice />
-          <Button type="submit" size="lg" fullWidth disabled={sending}>
+          <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={sending}>
             {t.warranty.submit}
           </Button>
         </div>
@@ -446,7 +436,7 @@ function WarrantyOffer() {
     { value: w.offerTotal, label: w.offerTotalLabel, accent: false },
   ];
   return (
-    <section aria-labelledby="garanti-teklifi" className="rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-5 sm:p-6" data-garanti-teklifi>
+    <section aria-labelledby="garanti-teklifi" className="rounded-zw border border-zw-grey-200 bg-zw-grey-50 p-5 sm:p-6" data-garanti-teklifi>
       <h2 id="garanti-teklifi" className="font-display text-2xl font-bold uppercase leading-tight text-zw-ink">
         {w.offerTitle}
       </h2>

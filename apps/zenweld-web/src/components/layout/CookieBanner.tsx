@@ -79,7 +79,7 @@ export function CookieBanner() {
       <div
         role="region"
         aria-label={t.cookies.title}
-        className="fixed inset-x-0 bottom-0 z-[500] border-t border-zw-grey-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(0,0,0,0.12)]"
+        className="fixed inset-x-0 bottom-0 z-zw-cookie border-t border-zw-grey-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-zw-bar"
       >
         <div className="zw-container flex flex-col gap-3 pb-1 pt-3 sm:py-4 lg:flex-row lg:items-center lg:gap-8">
           <div className="flex gap-3 lg:flex-1">
@@ -108,7 +108,7 @@ export function CookieBanner() {
             <button
               type="button"
               onClick={() => setSettings(true)}
-              className="col-span-2 min-h-10 rounded-[4px] px-2 text-sm font-semibold text-zw-ink underline underline-offset-2 transition-colors hover:text-zw-red-600 zw-focus sm:order-1 sm:min-h-11 sm:px-3"
+              className="col-span-2 min-h-10 rounded-zw px-2 text-sm font-semibold text-zw-ink underline underline-offset-2 transition-colors hover:text-zw-red-600 zw-focus sm:order-1 sm:min-h-11 sm:px-3"
             >
               {t.cookies.settings}
             </button>

@@ -161,7 +161,7 @@ export function ServiceDashboard({ s }: { s: ServiceSummary }) {
             }))}
           />
           {kpis.unanswered > 0 && (
-            <p className="mt-4 rounded-[4px] bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <p className="mt-4 rounded-zw bg-zw-warning-50 px-3 py-2 text-xs text-zw-warning-800">
               {kpis.unanswered} talep 24 saattir servisin yanıtını bekliyor.
             </p>
           )}
@@ -210,7 +210,7 @@ export function ServiceDashboard({ s }: { s: ServiceSummary }) {
               render: (p) => (
                 <span>
                   {p.open}
-                  {p.unanswered > 0 && <span className="ml-1 text-xs font-semibold text-amber-700">({p.unanswered} yanıtsız)</span>}
+                  {p.unanswered > 0 && <span className="ml-1 text-xs font-semibold text-zw-warning-700">({p.unanswered} yanıtsız)</span>}
                 </span>
               ),
             },

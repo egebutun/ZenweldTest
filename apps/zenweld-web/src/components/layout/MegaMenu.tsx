@@ -73,7 +73,7 @@ export function MegaBackdrop({ closing, onClose }: { closing: boolean; onClose: 
   return (
     <div
       aria-hidden="true"
-      className="zw-mega-backdrop fixed inset-0 z-[90] hidden lg:block"
+      className="zw-mega-backdrop fixed inset-0 z-zw-float hidden lg:block"
       data-state={closing ? "closing" : "open"}
       onClick={onClose}
     />
@@ -184,14 +184,14 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                 href={menu.href}
                 onClick={onNavigate}
                 aria-label={`${t.nav.seeAll}: ${menu.label}`}
-                className="mb-1 flex min-h-11 items-center gap-1 rounded-[4px] px-4 text-sm font-semibold text-zw-red-600 hover:underline"
+                className="mb-1 flex min-h-11 items-center gap-1 rounded-zw px-4 text-sm font-semibold text-zw-red-600 hover:underline"
               >
                 {t.nav.seeAll}
                 <ChevronRight size={15} aria-hidden />
               </Link>
             )}
             {menu.columns.map((col, i) => {
-              const className = `flex w-full items-center justify-between rounded-[4px] px-4 py-3 text-left text-[15px] font-semibold transition-colors ${
+              const className = `flex w-full items-center justify-between rounded-zw px-4 py-3 text-left text-[15px] font-semibold transition-colors ${
                 i === activeColumn
                   ? "bg-zw-grey-100 text-zw-ink"
                   : "text-zw-grey-700 hover:text-zw-ink"
@@ -247,7 +247,7 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                 onPointerEnter={onDwell(() => setActiveLink(i))}
                 onPointerLeave={cancelDwell}
                 onFocus={now(() => setActiveLink(i))}
-                className={`flex items-center justify-between gap-2 rounded-[4px] px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                className={`flex items-center justify-between gap-2 rounded-zw px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
                   i === activeLink
                     ? "bg-zw-grey-100 text-zw-ink"
                     : "text-zw-grey-700 hover:text-zw-ink"
@@ -322,10 +322,10 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                     key={product.id}
                     href={product.href}
                     onClick={onNavigate}
-                    className="group rounded-[4px] p-2.5 transition-colors hover:bg-zw-grey-50"
+                    className="group rounded-zw p-2.5 transition-colors hover:bg-zw-grey-50"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[3px] border border-zw-grey-200 bg-white">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-zw-sm border border-zw-grey-200 bg-white">
                         <ProductImage
                           src={product.imageUrl}
                           alt={product.name}
@@ -379,7 +379,7 @@ function SoonNote({
   const t = useT();
   const link = "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-zw-ink underline-offset-4 hover:text-zw-red-700 hover:underline";
   return (
-    <div className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 px-5 py-4" data-menu-yakinda>
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-zw border border-zw-grey-200 bg-zw-grey-50 px-5 py-4" data-menu-yakinda>
       <div className="min-w-0 flex-1 basis-72">
         <p className="text-sm font-semibold text-zw-ink">{title}</p>
         {text && <p className="mt-1 text-sm leading-snug text-zw-grey-600">{text}</p>}
@@ -450,7 +450,7 @@ function IntroMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void
                       className="group flex items-center gap-4 border-b border-zw-grey-200 py-3.5"
                     >
                       {link.icon && (
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] bg-zw-grey-100 text-zw-red-600 transition-colors group-hover:bg-zw-red-600 group-hover:text-white">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-zw-lg bg-zw-grey-100 text-zw-red-600 transition-colors group-hover:bg-zw-red-600 group-hover:text-white">
                           <MenuIcon name={link.icon} size={22} />
                         </span>
                       )}

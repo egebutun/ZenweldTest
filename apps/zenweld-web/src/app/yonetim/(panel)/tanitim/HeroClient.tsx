@@ -158,7 +158,7 @@ export function HeroClient() {
                       setDragged(null);
                     }}
                     onDragEnd={() => setDragged(null)}
-                    className={`flex items-center gap-2 rounded-[4px] border p-2 ${
+                    className={`flex items-center gap-2 rounded-zw border p-2 ${
                       i === index ? "border-zw-red-600 bg-zw-red-600/5 ring-1 ring-zw-red-600" : "border-zw-grey-200"
                     } ${dragged === i ? "opacity-50" : ""}`}
                   >
@@ -169,7 +169,7 @@ export function HeroClient() {
                       aria-current={i === index}
                       className="flex min-w-0 flex-1 items-center gap-2 text-left zw-focus"
                     >
-                      <span className="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-zw-ink">
+                      <span className="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-zw-sm bg-zw-ink">
                         {s.image && (
                           <ProductImage
                             src={s.image}
@@ -192,10 +192,10 @@ export function HeroClient() {
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         status === "Yayında"
-                          ? "bg-emerald-50 text-emerald-700"
+                          ? "bg-zw-success-50 text-zw-success-700"
                           : status === "Kapalı"
                             ? "bg-zw-grey-100 text-zw-grey-600"
-                            : "bg-amber-50 text-amber-700"
+                            : "bg-zw-warning-50 text-zw-warning-700"
                       }`}
                     >
                       {status}
@@ -231,7 +231,7 @@ export function HeroClient() {
                 setSlides([...draft.slides, newSlide()]);
                 setSelected(draft.slides.length);
               }}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-[4px] border border-dashed border-zw-grey-300 py-2.5 text-sm font-semibold text-zw-grey-600 hover:border-zw-ink hover:text-zw-ink disabled:cursor-not-allowed disabled:opacity-50 zw-focus"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-zw border border-dashed border-zw-grey-300 py-2.5 text-sm font-semibold text-zw-grey-600 hover:border-zw-ink hover:text-zw-ink disabled:cursor-not-allowed disabled:opacity-50 zw-focus"
             >
               <Plus size={16} /> Yeni sayfa ekle
             </button>
@@ -366,12 +366,12 @@ export function HeroClient() {
                       role="radio"
                       aria-checked={on}
                       onClick={() => update({ look: look.look })}
-                      className={`rounded-[4px] border p-2 text-left zw-focus ${
+                      className={`rounded-zw border p-2 text-left zw-focus ${
                         on ? "border-zw-red-600 ring-1 ring-zw-red-600" : "border-zw-grey-200 hover:border-zw-grey-400"
                       }`}
                     >
                       <span
-                        className={`block h-12 rounded-[3px] ${
+                        className={`block h-12 rounded-zw-sm ${
                           look.look === "photo"
                             ? "bg-gradient-to-r from-zw-ink via-zw-ink/70 to-zw-grey-500"
                             : look.look === "product-dark"
@@ -492,7 +492,7 @@ function ListEditor({
               type="button"
               aria-label={`${i + 1}. satırı sil`}
               onClick={() => onChange(items.filter((_, j) => j !== i))}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] border border-zw-grey-300 text-zw-grey-600 hover:border-zw-red-600 hover:text-zw-red-600 zw-focus"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-zw border border-zw-grey-300 text-zw-grey-600 hover:border-zw-red-600 hover:text-zw-red-600 zw-focus"
             >
               <X size={16} />
             </button>
@@ -565,7 +565,7 @@ function Preview({ draft, active }: { draft: Draft; active: number }) {
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zw-grey-500">
           <Eye size={15} /> Önizleme — kaydedilmemiş değişikliklerle
         </div>
-        <div role="group" aria-label="Önizleme ekranı" className="flex overflow-hidden rounded-[4px] border border-zw-grey-300 text-xs font-semibold">
+        <div role="group" aria-label="Önizleme ekranı" className="flex overflow-hidden rounded-zw border border-zw-grey-300 text-xs font-semibold">
           {(Object.keys(DEVICES) as (keyof typeof DEVICES)[]).map((key) => {
             const { label, Icon } = DEVICES[key];
             return (
@@ -584,7 +584,7 @@ function Preview({ draft, active }: { draft: Draft; active: number }) {
       </div>
       <div ref={area} className="w-full">
         <div
-          className={phone ? "mx-auto w-fit rounded-[22px] border-[6px] border-zw-ink bg-zw-ink" : "w-fit rounded-[4px] border border-zw-grey-200"}
+          className={phone ? "mx-auto w-fit rounded-[22px] border-[6px] border-zw-ink bg-zw-ink" : "w-fit rounded-zw border border-zw-grey-200"}
         >
           <div
             className={`relative overflow-hidden ${phone ? "rounded-[16px]" : ""}`}

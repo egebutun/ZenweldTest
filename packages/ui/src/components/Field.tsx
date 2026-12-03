@@ -21,7 +21,9 @@ const FieldRowContext = createContext<RowInfo | undefined>(undefined);
  * Alanlarin gorunumu. Ana site SiteFieldStyle ile sarilir: kenarlik daha
  * belirgin (beyaz zeminde 3:1'in ustunde), telefonda yazi 16 px (iPhone
  * odaklaninca sayfayi buyutmesin), hatali alanin kenarligi kirmizi, alan
- * odaklaninca etiketi yapiskan ust menunun altinda kalmaz. Paneller
+ * odaklaninca etiketi yapiskan ust menunun altinda kalmaz. Kirmizi yalnizca
+ * hatayi gosterir: odaklanan alanin cercevesi ve isaretli onay kutusu
+ * murekkep rengindedir (hatali alan odaklaninca kirmizi kalir). Paneller
  * (yonetim, teknik servis) bugunku gorunumde kalir.
  */
 const SiteStyleContext = createContext(false);
@@ -53,8 +55,8 @@ function useControl({ id, "aria-invalid": ariaInvalid, "aria-describedby": descr
   const invalid = ariaInvalid === undefined ? Boolean(row?.invalid) : ariaInvalid === true || ariaInvalid === "true";
   const describedByAll = [describedBy, row?.describedBy].filter(Boolean).join(" ") || undefined;
   const look = site
-    ? `scroll-mt-8 text-base placeholder:text-zw-grey-500 sm:text-sm ${invalid ? "border-zw-red-600" : "border-zw-grey-500"}`
-    : "border-zw-grey-300 text-sm placeholder:text-zw-grey-400";
+    ? `scroll-mt-8 text-base placeholder:text-zw-grey-500 sm:text-sm ${invalid ? "border-zw-red-600 focus:border-zw-red-600 focus:ring-zw-red-600" : "border-zw-grey-500 focus:border-zw-ink focus:ring-zw-ink"}`
+    : "border-zw-grey-300 text-sm placeholder:text-zw-grey-400 focus:border-zw-red-600 focus:ring-zw-red-600";
   return {
     id: id ?? row?.id,
     "aria-invalid": ariaInvalid ?? (invalid || undefined),
@@ -64,7 +66,7 @@ function useControl({ id, "aria-invalid": ariaInvalid, "aria-describedby": descr
 }
 
 const base =
-  "w-full rounded-[4px] border bg-white px-3 py-2.5 text-zw-ink transition-colors focus:border-zw-red-600 focus:outline-none focus:ring-1 focus:ring-zw-red-600 disabled:bg-zw-grey-100";
+  "w-full rounded-zw border bg-white px-3 py-2.5 text-zw-ink transition-colors focus:outline-none focus:ring-1 disabled:bg-zw-grey-100";
 
 const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zw-grey-600";
 
@@ -208,11 +210,12 @@ export function Checkbox({
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode; error?: ReactNode }) {
   const errorId = `${useId()}-hata`;
+  const site = useContext(SiteStyleContext);
   const box = (
     <label className={`flex cursor-pointer items-start gap-2.5 text-sm text-zw-grey-700 ${error ? "" : className}`}>
       <input
         type="checkbox"
-        className="mt-0.5 h-4 w-4 shrink-0 accent-zw-red-600"
+        className={`mt-0.5 h-4 w-4 shrink-0 ${site ? "accent-zw-ink" : "accent-zw-red-600"}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         {...rest}

@@ -20,7 +20,7 @@ export function DiscountFields({ draft, set }: ProductTabProps) {
   const now = useNow();
 
   return (
-    <div className="rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-4">
+    <div className="rounded-zw border border-zw-grey-200 bg-zw-grey-50 p-4">
       <Checkbox
         label="Bu ürüne kampanya / indirim uygula"
         checked={Boolean(draft.discount)}
@@ -76,7 +76,7 @@ export function DiscountFields({ draft, set }: ProductTabProps) {
           </div>
 
           {/* Canli onizleme: musterinin gorecegi fiyat ve kampanya durumu */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[4px] border border-zw-grey-200 bg-white px-4 py-3 text-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-zw border border-zw-grey-200 bg-white px-4 py-3 text-sm">
             <span className="text-zw-grey-600">
               Normal:{" "}
               <span className="line-through">
@@ -85,7 +85,7 @@ export function DiscountFields({ draft, set }: ProductTabProps) {
             </span>
             <span className="font-semibold text-zw-ink">
               Kampanya fiyatı:{" "}
-              <span className="rounded-[3px] bg-zw-red-600 px-2 py-0.5 text-white">
+              <span className="rounded-zw-sm bg-zw-red-600 px-2 py-0.5 text-white">
                 {formatPrice(
                   priceWithVat(
                     applyDiscount(draft.priceExVat, draft.discount.percent),

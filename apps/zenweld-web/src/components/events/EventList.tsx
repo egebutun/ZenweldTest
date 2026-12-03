@@ -6,6 +6,7 @@ import { POSTS_PER_PAGE, pageCount, pageItems } from "@zenweld/data";
 import { listEvents, useDatabase, useNow } from "@zenweld/store";
 import { Button, EmptyState, FormRow, Select } from "@zenweld/ui";
 import { EmptyPage, Pager } from "@/components/common/Pager";
+import { PageHero } from "@/components/common/PageShell";
 import { EventCard } from "./EventCard";
 import { eventWindow } from "./event-dates";
 import { useT } from "@/lib/i18n-client";
@@ -70,14 +71,11 @@ export function EventList({ page = 1 }: { page?: number }) {
   };
 
   return (
+    <>
+    <PageHero title={t.events.title} subtitle={t.events.subtitle} />
     <div className="zw-container py-10">
-      <h1 className="font-display text-4xl font-bold uppercase sm:text-5xl">
-        {t.events.title}
-      </h1>
-      <p className="mt-3 max-w-3xl text-zw-grey-600">{t.events.subtitle}</p>
-
       {/* Filtreler */}
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <FormRow label={t.events.status}>
           <Select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
             <option value="">{t.events.allStatus}</option>
@@ -110,7 +108,7 @@ export function EventList({ page = 1 }: { page?: number }) {
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <span className="rounded-[4px] bg-zw-grey-100 px-3 py-1.5 text-sm text-zw-grey-600">
+        <span className="rounded-zw bg-zw-grey-100 px-3 py-1.5 text-sm text-zw-grey-600">
           {t.events.count.replace("{count}", String(events.length))}
         </span>
         {hasFilter && (
@@ -143,5 +141,6 @@ export function EventList({ page = 1 }: { page?: number }) {
       )}
       {paged && <Pager page={page} pageCount={pageCount(events.length, POSTS_PER_PAGE)} basePath="/etkinlikler" />}
     </div>
+    </>
   );
 }

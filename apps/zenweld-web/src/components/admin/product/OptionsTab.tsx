@@ -222,7 +222,7 @@ export function OptionsTab({ draft, set }: ProductTabProps) {
 
         <div className="mt-5 space-y-3">
           {defs.map((d, index) => (
-            <div key={d.id} className="rounded-[4px] border border-zw-grey-200 p-4">
+            <div key={d.id} className="rounded-zw border border-zw-grey-200 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="font-display text-lg font-bold">
                   {index + 1}. {d.name}
@@ -234,7 +234,7 @@ export function OptionsTab({ draft, set }: ProductTabProps) {
                       aria-label={`${d.name} seçeneğini yukarı taşı`}
                       title="Sayfada üste taşı"
                       onClick={() => moveUp(index)}
-                      className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-ink"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-ink"
                     >
                       <ArrowUp size={16} />
                     </button>
@@ -243,7 +243,7 @@ export function OptionsTab({ draft, set }: ProductTabProps) {
                     type="button"
                     aria-label={`${d.name} seçeneğini kaldır`}
                     onClick={() => removeOption(d.id)}
-                    className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                    className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -258,7 +258,7 @@ export function OptionsTab({ draft, set }: ProductTabProps) {
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggleValue(d.id, value.id)}
-                      className={`rounded-[4px] border-2 px-3 py-1.5 text-sm font-semibold ${
+                      className={`rounded-zw border-2 px-3 py-1.5 text-sm font-semibold ${
                         on
                           ? "border-zw-red-600 bg-zw-red-50 text-zw-ink"
                           : "border-zw-grey-200 text-zw-grey-600 hover:border-zw-grey-500"
@@ -310,7 +310,7 @@ export function OptionsTab({ draft, set }: ProductTabProps) {
               />
             ))}
             {variants.length === 0 && (
-              <p className="rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-6 text-center text-sm text-zw-grey-500">
+              <p className="rounded-zw border border-dashed border-zw-grey-300 px-4 py-6 text-center text-sm text-zw-grey-500">
                 Satılan kombinasyon yok. Aşağıdan geri ekleyin ya da değer işaretleyin.
               </p>
             )}
@@ -339,7 +339,7 @@ export function OptionsTab({ draft, set }: ProductTabProps) {
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-[4px] border border-zw-grey-200 bg-white p-5">{children}</div>;
+  return <div className="rounded-zw border border-zw-grey-200 bg-white p-5">{children}</div>;
 }
 
 /** Kategoride isaretli tanimlardan urunun kullanmadigi biri secilir. */
@@ -443,7 +443,7 @@ function VariantCard({
   const extras = Boolean(variant.image || specs.length || variant.inTheBox);
 
   return (
-    <div className="rounded-[4px] border border-zw-grey-200">
+    <div className="rounded-zw border border-zw-grey-200">
       <div className="flex items-center justify-between gap-3 border-b border-zw-grey-100 bg-zw-grey-50 px-4 py-2">
         <span className="font-semibold">{label}</span>
         <button
@@ -451,7 +451,7 @@ function VariantCard({
           aria-label={`${label} kombinasyonunu kaldır`}
           title="Bu kombinasyon satılmıyor"
           onClick={onRemove}
-          className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
+          className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
         >
           <Trash2 size={16} />
         </button>
@@ -488,7 +488,7 @@ function VariantCard({
           </p>
         ))}
 
-        <details open={extras} className="rounded-[4px] border border-zw-grey-100">
+        <details open={extras} className="rounded-zw border border-zw-grey-100">
           <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-zw-grey-700">
             Bu kombinasyonda farklı olanlar (isteğe bağlı)
           </summary>
@@ -568,7 +568,7 @@ function VariantImage({
             type="button"
             aria-pressed={!value}
             onClick={() => onChange(undefined)}
-            className={`flex h-16 w-16 items-center justify-center rounded-[3px] border-2 px-1 text-center text-[11px] leading-tight ${
+            className={`flex h-16 w-16 items-center justify-center rounded-zw-sm border-2 px-1 text-center text-[11px] leading-tight ${
               !value ? "border-zw-red-600 bg-zw-red-50" : "border-zw-grey-200 text-zw-grey-600 hover:border-zw-grey-500"
             }`}
           >
@@ -581,7 +581,7 @@ function VariantImage({
               aria-label={`${i + 1}. görsel`}
               aria-pressed={value === img.url}
               onClick={() => onChange(img.url)}
-              className={`h-16 w-16 overflow-hidden rounded-[3px] border-2 bg-zw-grey-50 ${
+              className={`h-16 w-16 overflow-hidden rounded-zw-sm border-2 bg-zw-grey-50 ${
                 value === img.url ? "border-zw-red-600" : "border-zw-grey-200 hover:border-zw-grey-500"
               }`}
             >

@@ -32,7 +32,7 @@ export function FiltersTab({ draft, set }: ProductTabProps) {
 
   if (filters.length === 0) {
     return (
-      <div className="rounded-[4px] border border-zw-grey-200 bg-white p-5 text-sm text-zw-grey-600">
+      <div className="rounded-zw border border-zw-grey-200 bg-white p-5 text-sm text-zw-grey-600">
         Bu ürünün kategorisinde filtre yok. Filtreler kategorinin Filtreler sekmesinde tanımlanır
         {categoryLink && <> ({categoryLink})</>}.
       </div>
@@ -40,7 +40,7 @@ export function FiltersTab({ draft, set }: ProductTabProps) {
   }
 
   return (
-    <div className="rounded-[4px] border border-zw-grey-200 bg-white p-5">
+    <div className="rounded-zw border border-zw-grey-200 bg-white p-5">
       <p className="text-sm text-zw-grey-600">
         Kategori sayfasındaki filtrelerde bu ürünün değerleri; bir filtrede birden çok değer işaretlenebilir. Seçenekli
         üründe değerler ürünün tamamı içindir. Filtreler ve değerleri {categoryLink} kategorisinin Filtreler sekmesinde
@@ -62,7 +62,7 @@ export function FiltersTab({ draft, set }: ProductTabProps) {
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggle(f.id, v.id)}
-                      className={`rounded-[4px] border-2 px-3 py-1.5 text-sm font-semibold ${
+                      className={`rounded-zw border-2 px-3 py-1.5 text-sm font-semibold ${
                         on
                           ? "border-zw-red-600 bg-zw-red-50 text-zw-ink"
                           : "border-zw-grey-200 text-zw-grey-600 hover:border-zw-grey-500"

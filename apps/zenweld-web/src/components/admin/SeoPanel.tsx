@@ -81,7 +81,7 @@ export function SeoPanel({
           hint="Linkte Türkçe karakter ve boşluk kullanılmaz; yazdığınız metin otomatik düzeltilir."
         >
           <div className="flex">
-            <span className="flex shrink-0 items-center rounded-l-[4px] border border-r-0 border-zw-grey-300 bg-zw-grey-50 px-3 text-sm text-zw-grey-500">
+            <span className="flex shrink-0 items-center rounded-l-zw border border-r-0 border-zw-grey-300 bg-zw-grey-50 px-3 text-sm text-zw-grey-500">
               {path}/
             </span>
             <Input
@@ -94,7 +94,7 @@ export function SeoPanel({
         </FormRow>
 
         {linkChanged && (
-          <p className="rounded-[4px] bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <p className="rounded-zw bg-zw-warning-50 px-3 py-2 text-sm text-zw-warning-800">
             Kaydedince eski link <strong>{storedLink}</strong> yeni linke yönlendirilir;
             paylaşılmış bağlantılar ve Google'daki eski sonuç çalışmaya devam eder.
             {linkNote && <> {linkNote}</>}

@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { isValidEmail, useAuth } from "@zenweld/auth";
 import { createQuote, useDatabase } from "@zenweld/store";
 import { productOptionsView, type PaymentPreference, type User } from "@zenweld/data";
 import { Alert, Badge, Button, FormErrorSummary, FormRow, Input, ProductImage, Select, Textarea, useFormErrors } from "@zenweld/ui";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
+import { FormSuccess } from "@/components/common/FormSuccess";
+import { PageHero } from "@/components/common/PageShell";
 import { accountRequest } from "@/lib/account-api";
 import { quoteNotice } from "@/lib/form-text";
 import { useT } from "@/lib/i18n-client";
@@ -80,31 +82,30 @@ export default function QuotePage() {
 
   const stepTitles = [t.quote.step1, t.quote.step2, t.quote.step3, t.quote.step4];
 
+  // Sayfanin basi: bant, govdedeki ortali sutunla ayni hizada.
+  const hero = <PageHero title={t.quote.title} subtitle={t.quote.subtitle} inner="mx-auto max-w-3xl" />;
+
   if (code) {
     return (
-      <div className="zw-container py-20">
-        <div className="mx-auto max-w-lg text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-            <Check size={32} />
-          </div>
-          <h1 className="mt-6 font-display text-3xl font-bold uppercase">
-            {t.quote.successTitle}
-          </h1>
-          <p className="mt-3 text-zw-grey-600">
-            {t.quote.successText.replace("{code}", code)}
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/">
-              <Button variant="outline">{t.common.back}</Button>
-            </Link>
-            {user && (
-              <Link href="/hesabim/tekliflerim">
-                <Button>{t.nav.myQuotes}</Button>
-              </Link>
-            )}
-          </div>
+      <>
+        {hero}
+        <div className="zw-container">
+          <FormSuccess
+            title={t.quote.successTitle}
+            reference={{ label: t.quote.quoteNo, code }}
+            actions={
+              <>
+                {user && <ButtonLink href="/hesabim/tekliflerim">{t.nav.myQuotes}</ButtonLink>}
+                <ButtonLink href="/" variant={user ? "outline" : "primary"}>
+                  {t.common.backHome}
+                </ButtonLink>
+              </>
+            }
+          >
+            <p>{t.quote.successText}</p>
+          </FormSuccess>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -178,13 +179,12 @@ export default function QuotePage() {
   };
 
   return (
+    <>
+    {hero}
     <div className="zw-container py-12">
       <div className="mx-auto max-w-3xl">
-        <h1 className="font-display text-4xl font-bold uppercase sm:text-5xl">{t.quote.title}</h1>
-        <p className="mt-3 text-zw-grey-600">{t.quote.subtitle}</p>
-
         {/* Adim gostergesi */}
-        <ol className="mt-8 flex flex-wrap gap-2">
+        <ol className="flex flex-wrap gap-2">
           {stepTitles.map((title, i) => (
             <li key={title} className="flex-1">
               <button
@@ -283,10 +283,10 @@ export default function QuotePage() {
               {quoteList.items.length === 0 ? (
                 <Alert tone="info">{t.quote.emptyList}</Alert>
               ) : (
-                <ul className="divide-y divide-zw-grey-100 overflow-hidden rounded-[4px] border border-zw-grey-200">
+                <ul className="divide-y divide-zw-grey-100 overflow-hidden rounded-zw border border-zw-grey-200">
                   {quoteList.items.map((item) => (
                     <li key={item.key} className="flex items-center gap-3 px-3 py-3 sm:px-4">
-                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[3px] bg-zw-grey-50">
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-zw-sm bg-zw-grey-50">
                         <ProductImage
                           src={lineImage(item.productId, item.variantId)}
                           alt={item.productName}
@@ -307,7 +307,7 @@ export default function QuotePage() {
                         aria-label={t.quote.quantity}
                         value={item.quantity}
                         onChange={(e) => quoteList.setQuantity(item.key, Number(e.target.value))}
-                        className="w-16 rounded-[3px] border border-zw-grey-500 px-2 py-1"
+                        className="w-16 rounded-zw-sm border border-zw-grey-500 px-2 py-1"
                       />
                       <button
                         onClick={() => quoteList.remove(item.key)}
@@ -339,9 +339,9 @@ export default function QuotePage() {
                       key={value}
                       type="button"
                       onClick={() => set("paymentPreference", value)}
-                      className={`rounded-[4px] border-2 px-4 py-3 text-left font-semibold transition-colors ${
+                      className={`rounded-zw border-2 px-4 py-3 text-left font-semibold transition-colors ${
                         form.paymentPreference === value
-                          ? "border-zw-red-600 bg-zw-red-50"
+                          ? "border-zw-ink bg-zw-grey-50"
                           : "border-zw-grey-200 hover:border-zw-grey-400"
                       }`}
                     >
@@ -378,7 +378,7 @@ export default function QuotePage() {
 
           {step === 4 && (
             <div className="space-y-5">
-              <div className="rounded-[4px] border border-zw-grey-200 p-5">
+              <div className="rounded-zw border border-zw-grey-200 p-5">
                 <h2 className="font-display text-xl font-bold uppercase">{t.quote.step1}</h2>
                 <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                   <div>
@@ -400,7 +400,7 @@ export default function QuotePage() {
                 </dl>
               </div>
 
-              <div className="rounded-[4px] border border-zw-grey-200 p-5">
+              <div className="rounded-zw border border-zw-grey-200 p-5">
                 <h2 className="font-display text-xl font-bold uppercase">{t.quote.products}</h2>
                 <ul className="mt-3 space-y-1 text-sm">
                   {quoteList.items.map((i) => (
@@ -415,7 +415,7 @@ export default function QuotePage() {
                 </ul>
               </div>
 
-              <div className="rounded-[4px] border border-zw-grey-200 p-5">
+              <div className="rounded-zw border border-zw-grey-200 p-5">
                 <h2 className="font-display text-xl font-bold uppercase">
                   {t.quote.paymentPreference}
                 </h2>
@@ -463,5 +463,6 @@ export default function QuotePage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

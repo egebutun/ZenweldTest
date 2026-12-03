@@ -54,7 +54,7 @@ export function QuickAddPanel({
   return createPortal(
     <Modal open onClose={onClose} title={t.cart.quickAdd} size="md">
       <div className="flex items-center gap-4">
-        <div className="h-24 w-24 shrink-0 overflow-hidden rounded-[4px] bg-zw-grey-50 sm:h-28 sm:w-28">
+        <div className="h-24 w-24 shrink-0 overflow-hidden rounded-zw bg-zw-grey-50 sm:h-28 sm:w-28">
           <ProductImage src={image} alt="" label={product.name} className="h-full w-full object-contain p-1.5" />
         </div>
         <div className="min-w-0">

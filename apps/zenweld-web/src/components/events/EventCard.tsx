@@ -23,7 +23,7 @@ function DateBlock({ event }: { event: ZenweldEvent }) {
     : `${start.getDate()}.${start.getMonth() + 1} - ${end.getDate()}.${end.getMonth() + 1}`;
 
   return (
-    <div className="flex h-[92px] w-[120px] shrink-0 flex-col items-center justify-center rounded-[4px] bg-zw-ink px-3 text-white">
+    <div className="flex h-[92px] w-[120px] shrink-0 flex-col items-center justify-center rounded-zw bg-zw-ink px-3 text-white">
       <span className="font-display text-xl font-bold leading-none">{days}</span>
       <span className="mt-1 text-[13px] capitalize leading-none text-zw-grey-300">
         {month}
@@ -47,7 +47,7 @@ export function EventCard({ event }: { event: ZenweldEvent }) {
   const isPast = now > end;
 
   return (
-    <div className="flex h-full flex-col rounded-[4px] border border-zw-grey-200 bg-white p-5 transition-shadow hover:shadow-lg">
+    <div className="flex h-full flex-col rounded-zw border border-zw-grey-200 bg-white p-5 transition-shadow hover:shadow-lg">
       {/* Üst şerit: tarih bloğu + etkinlik logosu */}
       <div className="flex items-start justify-between gap-4">
         <DateBlock event={event} />
@@ -98,7 +98,7 @@ export function EventCard({ event }: { event: ZenweldEvent }) {
         </span>
         <Link
           href={`/etkinlikler/${event.slug}`}
-          className="mt-3 inline-block rounded-[4px] bg-zw-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zw-red-700"
+          className="mt-3 inline-block rounded-zw bg-zw-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zw-red-700"
         >
           {t.events.details}
         </Link>

@@ -79,11 +79,11 @@ export function DocumentLibrary({ section }: { section: DocumentSection }) {
               </div>
             )}
 
-            <ul className="divide-y divide-zw-grey-200 rounded-[4px] border border-zw-grey-200">
+            <ul className="divide-y divide-zw-grey-200 rounded-zw border border-zw-grey-200">
               {rows.map(({ doc, product }) => (
                 <li key={doc.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-start gap-3">
-                    <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] bg-zw-red-50 text-[10px] font-bold text-zw-red-700">
+                    <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-zw bg-zw-red-50 text-[10px] font-bold text-zw-red-700">
                       {fileTypeLabel(doc)}
                     </span>
                     <div className="min-w-0">

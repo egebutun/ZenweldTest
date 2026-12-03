@@ -7,7 +7,7 @@ import type { ProductTabProps } from "./types";
 /** Aciklamalar sekmesi: kisa ve detayli aciklama, one cikan ozellikler. */
 export function DescriptionTab({ draft, set }: ProductTabProps) {
   return (
-    <div className="space-y-5 rounded-[4px] border border-zw-grey-200 bg-white p-5">
+    <div className="space-y-5 rounded-zw border border-zw-grey-200 bg-white p-5">
       <FormRow label="Kısa Açıklama">
         <Textarea
           className="min-h-20"
@@ -58,7 +58,7 @@ export function DescriptionTab({ draft, set }: ProductTabProps) {
             return (
               <div
                 key={i}
-                className={`flex items-center gap-2 rounded-[4px] p-2 ${
+                className={`flex items-center gap-2 rounded-zw p-2 ${
                   onMenu ? "bg-zw-red-50" : "bg-zw-grey-50"
                 }`}
               >

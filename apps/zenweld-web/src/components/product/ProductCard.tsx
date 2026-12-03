@@ -59,7 +59,7 @@ export function ProductCard({
 
   // Indirimli bir urun ayni zamanda yeni olabilir; ikisi de gosterilir.
   const badge = flash ? (
-    <span className="inline-flex items-center gap-1 rounded-[3px] bg-zw-red-600 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow">
+    <span className="inline-flex items-center gap-1 rounded-zw-sm bg-zw-red-600 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow">
       <Flame size={12} />
       {t.product.flashDeal} %{discount}
     </span>
@@ -69,7 +69,7 @@ export function ProductCard({
 
   const card = (
     <div
-      className={`group relative flex h-full flex-col overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white transition-shadow hover:shadow-lg ${
+      className={`group relative flex h-full flex-col overflow-hidden rounded-zw border border-zw-grey-200 bg-white transition-shadow hover:shadow-lg ${
         rowOnPhone ? "max-sm:grid max-sm:grid-cols-[7rem_minmax(0,1fr)] max-sm:content-start max-sm:gap-x-3 max-sm:p-3" : ""
       }`}
     >
@@ -92,7 +92,7 @@ export function ProductCard({
           kartin tek baglantisi addir (fotograf Tab duragi degil). */}
       <Link href={`/urun/${product.slug}`} className={`block ${rowOnPhone ? "max-sm:self-start" : ""}`} tabIndex={-1} aria-hidden>
         <div
-          className={`relative overflow-hidden bg-zw-grey-50 ${compact ? "aspect-[4/3]" : "aspect-square"} ${rowOnPhone ? "max-sm:rounded-[3px]" : ""}`}
+          className={`relative overflow-hidden bg-zw-grey-50 ${compact ? "aspect-[4/3]" : "aspect-square"} ${rowOnPhone ? "max-sm:rounded-zw-sm" : ""}`}
         >
           <ProductImage
             src={product.images[0]?.url}
@@ -207,7 +207,7 @@ export function ProductPrice({
       {discount > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-block rounded-[4px] bg-zw-red-600 px-2.5 py-1 font-bold text-white ${
+            className={`inline-block rounded-zw bg-zw-red-600 px-2.5 py-1 font-bold text-white ${
               compact ? "text-xl" : "text-2xl"
             } ${rowOnPhone ? "max-sm:px-2 max-sm:py-0.5 max-sm:text-xl" : ""}`}
           >
@@ -278,7 +278,7 @@ export function CardCartButton({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const className =
-    "flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-[4px] px-3 pointer-coarse:h-[46px] text-center text-xs font-bold uppercase tracking-wide transition-colors @max-[9rem]:px-1.5";
+    "flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-zw px-3 pointer-coarse:h-[46px] text-center text-xs font-bold uppercase tracking-wide transition-colors @max-[9rem]:px-1.5";
   const solid = accent ? "bg-zw-red-600 hover:bg-zw-red-700" : "bg-zw-ink hover:bg-zw-red-600";
 
   // Depoda yok: sepete eklenmez (KARARLAR K-82).
@@ -324,7 +324,7 @@ export function CardCartButton({
         <button
           type="button"
           onClick={add}
-          className={`${className} min-w-0 grow text-white ${added ? "bg-emerald-600 hover:bg-emerald-700" : solid}`}
+          className={`${className} min-w-0 grow text-white ${added ? "bg-zw-success-600 hover:bg-zw-success-700" : solid}`}
         >
           {/* Cok dar kartta (telefonda video yanindaki kart) simge gizlenir; yazi tek satir. */}
           {added ? <Check size={15} className="shrink-0 @max-[9rem]:hidden" /> : <ShoppingCart size={15} className="shrink-0 @max-[9rem]:hidden" />}

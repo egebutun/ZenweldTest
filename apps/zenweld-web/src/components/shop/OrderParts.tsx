@@ -4,19 +4,12 @@ import { Check, X } from "lucide-react";
 import type { Order, OrderStatus } from "@zenweld/data";
 import { Badge } from "@zenweld/ui";
 import { formatDateTime, formatPrice } from "@zenweld/utils";
+import { ORDER_TONE } from "@/components/account/status-tone";
 import { useT } from "@/lib/i18n-client";
-
-const TONE: Record<OrderStatus, "amber" | "grey" | "dark" | "green" | "outline"> = {
-  awaiting_payment: "amber",
-  preparing: "grey",
-  shipped: "dark",
-  delivered: "green",
-  cancelled: "outline",
-};
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   const t = useT();
-  return <Badge tone={TONE[status]}>{t.orders.status[status]}</Badge>;
+  return <Badge tone={ORDER_TONE[status]}>{t.orders.status[status]}</Badge>;
 }
 
 /**
@@ -38,7 +31,7 @@ export function OrderTimeline({ order }: { order: Order }) {
   if (order.status === "cancelled") {
     const cancelled = order.history.find((h) => h.status === "cancelled");
     return (
-      <div className="flex items-start gap-3 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 px-4 py-3 text-sm">
+      <div className="flex items-start gap-3 rounded-zw border border-zw-grey-200 bg-zw-grey-50 px-4 py-3 text-sm">
         <X size={18} className="mt-0.5 shrink-0 text-zw-red-600" />
         <div>
           <div className="font-semibold">{t.orders.status.cancelled}</div>
@@ -66,7 +59,7 @@ export function OrderTimeline({ order }: { order: Order }) {
             {i > 0 && (
               <span
                 className={`absolute hidden h-0.5 sm:block sm:left-[-50%] sm:right-1/2 sm:top-4 ${
-                  done ? "bg-zw-red-600" : "bg-zw-grey-200"
+                  done ? "bg-zw-ink" : "bg-zw-grey-200"
                 }`}
                 aria-hidden
               />
@@ -74,7 +67,7 @@ export function OrderTimeline({ order }: { order: Order }) {
             <span
               className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold ${
                 done
-                  ? "border-zw-red-600 bg-zw-red-600 text-white"
+                  ? "border-zw-ink bg-zw-ink text-white"
                   : "border-zw-grey-300 bg-white text-zw-grey-500"
               }`}
             >
@@ -120,7 +113,7 @@ export function OrderItemsTotals({ order }: { order: Order }) {
         {order.coupon && (
           <AmountRow
             label={t.cart.couponDiscount.replace("{code}", order.coupon.code)}
-            value={<span className="text-emerald-700">−{formatPrice(order.coupon.discount)}</span>}
+            value={<span className="text-zw-success-700">−{formatPrice(order.coupon.discount)}</span>}
           />
         )}
         <AmountRow label={t.cart.shipping} value={order.shipping === 0 ? t.cart.free : formatPrice(order.shipping)} />

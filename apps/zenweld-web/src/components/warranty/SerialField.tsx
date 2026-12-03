@@ -19,11 +19,11 @@ export function SerialHelp() {
         {help.title}
         <ChevronDown size={16} aria-hidden className="transition-transform group-open:rotate-180" />
       </summary>
-      <div className="space-y-2 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-4 text-zw-grey-700">
+      <div className="space-y-2 rounded-zw border border-zw-grey-200 bg-zw-grey-50 p-4 text-zw-grey-700">
         <p>{help.where}</p>
         <p>
           {help.format}{" "}
-          <span className="whitespace-nowrap rounded-[3px] border border-zw-grey-300 bg-white px-1.5 py-0.5 font-mono text-sm text-zw-ink">
+          <span className="whitespace-nowrap rounded-zw-sm border border-zw-grey-300 bg-white px-1.5 py-0.5 font-mono text-sm text-zw-ink">
             {t.warranty.serialPlaceholder}
           </span>
         </p>

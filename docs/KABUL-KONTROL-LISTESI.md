@@ -209,6 +209,25 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       sepette Kaldır, alt bilgi bağlantıları, İletişim'deki telefon ve
       e-posta en az 44 × 44 px; 320 ve 360 px'te üst bar taşmaz, sayfa yana
       kaymaz. Fareli bilgisayarda ölçüler eskisi gibi.
+- [ ] Tek sistem (`tests/e2e/sistem.spec.ts`):
+  - Bir sayfaya götüren düğme görünümlü eylemler (sepette Ödemeye Geç,
+    boş sepette Alışverişe Devam Et, ödemede Giriş Yap / Üye Ol, Hesabım'daki
+    "yeni …" düğmeleri, formların sonuç kutuları) tek Tab durağıdır:
+    bağlantının içinde ayrıca düğme yoktur.
+  - Teklif Al, İletişim, Bayilik Başvurusu, Servis Talebi ve Garanti Kaydı
+    gönderilince aynı sonuç kutusu açılır: başlık odaklı ve duyurulur;
+    numarası olan kayıtta numara ve **Kopyala**; teklifte **Ana Sayfaya
+    Dön** (eskiden "Geri").
+  - Yasal metinlerde (ör. `/yasal/kvkk`) ve ortalı formlu sayfalarda
+    (Servis Talebi, Talep Durumu, Teklif Al, Bayilik Başvurusu) bandın
+    başlığı alttaki metin sütunuyla aynı soldan başlar.
+  - Sitede seçili kutucuk (ödemede adres ve fatura türü, Üye Ol'da hesap
+    türü, Teklif Al, garanti seçimi, ürün seçenekleri, sayfa numarası)
+    hatadan ayrı görünür; odaklanan alanın çerçevesi hata rengi değildir.
+    Panellerde görünüm değişmez.
+  - Hesabım'da aynı anlamdaki durum (ör. sizi bekleyen havale ve ücret
+    onayı) her sayfada aynı renkte rozettir; normal durumda siyah rozet
+    yoktur.
 - [ ] Telefon genişliğinde menü, ürün sayfası, sepet, ödeme ve panel
       kullanılabilir.
 - [ ] Telefonda, tablette ve dizüstünde hiçbir sayfa yana taşmaz; sekmeler
@@ -964,11 +983,10 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       İstanbul seçili gelir. Onayın üstünde "Talebinizin yerine
       getirilebilmesi için adınız, telefonunuz, e-postanız ve adresiniz,
       talebinizi üstlenecek Zenweld yetkili servis noktasıyla paylaşılır."
-      yazar. Gönderince "Talebiniz başarıyla oluşturulmuştur. En yakın
-      yetkili servisimiz sizinle iletişime geçecektir." ve "Talebiniz en
-      yakın servis noktamıza iletildi; …" yazar; üyede **Servis
-      Taleplerim** düğmesi, üye olmayanda **Talep Durumu** bağlantısı çıkar
-      (K-117, K-134).
+      yazar. Gönderince talep numarası (yanında **Kopyala**) ve "Talebiniz
+      en yakın servis noktamıza iletildi; …" yazar; üyede **Servis
+      Taleplerim**, üye olmayanda **Talep Durumu** düğmesi çıkar (K-117,
+      K-134).
 - [ ] Servis talebi gönderilince panelde talebin yazışmalarında müşteriye
       giden "Servis talebiniz alındı — <no>" e-postası görünür; metninde
       servis bilgisi yoktur (demo: "Gönderilmedi").

@@ -98,7 +98,7 @@ export function OrderDetailClient({ id }: { id: string }) {
                       )
                     </>
                   }
-                  value={<span className="text-emerald-700">−{formatPrice(order.coupon.discount)}</span>}
+                  value={<span className="text-zw-success-700">−{formatPrice(order.coupon.discount)}</span>}
                 />
               )}
               <Row label="İçindeki KDV" value={formatPrice(order.vat)} muted />
@@ -307,7 +307,7 @@ function Actions({ order }: { order: Order }) {
                 <Input value={reason} onChange={(e) => setReason(e.target.value)} />
               </FormRow>
               {order.payment.paidAt && (
-                <p className="text-xs text-amber-700">
+                <p className="text-xs text-zw-warning-700">
                   Ödeme alınmış bir sipariş. İadeyi ödeme kuruluşu / banka üzerinden ayrıca yapmanız gerekir.
                 </p>
               )}
@@ -455,7 +455,7 @@ function AdminNote({ order }: { order: Order }) {
         <Button size="sm" variant="outline" disabled={actions.pending} onClick={() => void save()}>
           Notu Kaydet
         </Button>
-        {saved && <span className="text-xs text-emerald-700">Kaydedildi</span>}
+        {saved && <span className="text-xs text-zw-success-700">Kaydedildi</span>}
       </div>
       {error && (
         <div className="mt-2">

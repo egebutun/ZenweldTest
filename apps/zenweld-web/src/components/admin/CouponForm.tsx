@@ -353,7 +353,7 @@ function TargetPicker({
           {chips.map((c) => (
             <span
               key={c.id}
-              className="inline-flex items-center gap-1 rounded-[3px] border border-zw-grey-300 bg-zw-grey-50 py-1 pl-2.5 pr-1 text-xs font-semibold"
+              className="inline-flex items-center gap-1 rounded-zw-sm border border-zw-grey-300 bg-zw-grey-50 py-1 pl-2.5 pr-1 text-xs font-semibold"
             >
               {c.label}
               <button type="button" onClick={c.remove} title="Çıkar" className="rounded-[2px] p-0.5 hover:bg-zw-grey-200">
@@ -459,7 +459,7 @@ function CustomerEmails({ emails, onChange }: { emails: string[]; onChange: (ema
       </div>
       {error && <p className="text-xs font-semibold text-zw-red-700">{error}</p>}
       {emails.length > 0 && (
-        <ul className="divide-y divide-zw-grey-100 rounded-[4px] border border-zw-grey-200" data-testid="coupon-emails">
+        <ul className="divide-y divide-zw-grey-100 rounded-zw border border-zw-grey-200" data-testid="coupon-emails">
           {emails.map((email) => {
             const member = memberOf(email);
             return (
@@ -491,7 +491,7 @@ function PickList({ title, children }: { title: string; children: React.ReactNod
   return (
     <div>
       <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-zw-grey-600">{title}</div>
-      <div className="max-h-80 space-y-2 overflow-y-auto rounded-[4px] border border-zw-grey-200 p-3">{children}</div>
+      <div className="max-h-80 space-y-2 overflow-y-auto rounded-zw border border-zw-grey-200 p-3">{children}</div>
     </div>
   );
 }
@@ -501,7 +501,7 @@ function UsageTable({ couponId }: { couponId: string }) {
   const db = useDatabase();
   const rows = couponRedemptions(couponId, db);
   return (
-    <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+    <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
       <table className="w-full text-sm">
         <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
           <tr>

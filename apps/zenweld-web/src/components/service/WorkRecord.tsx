@@ -162,7 +162,7 @@ export function WorkRecord({
           İş kaydını kaydet
         </button>
         {notice && (
-          <span role={notice.tone === "danger" ? "alert" : "status"} className={`text-sm font-semibold ${notice.tone === "danger" ? "text-zw-red-600" : "text-emerald-700"}`}>
+          <span role={notice.tone === "danger" ? "alert" : "status"} className={`text-sm font-semibold ${notice.tone === "danger" ? "text-zw-red-600" : "text-zw-success-700"}`}>
             {notice.text}
           </span>
         )}

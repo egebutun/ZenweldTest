@@ -76,7 +76,7 @@ export function ServiceRequestsClient({ page, points: serverPoints }: { page?: S
       )}
 
       <div
-        className={`overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
+        className={`overflow-x-auto rounded-zw border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
         aria-busy={list.pending}
       >
         <table className="w-full min-w-[900px] text-sm">
@@ -114,7 +114,7 @@ export function ServiceRequestsClient({ page, points: serverPoints }: { page?: S
                     <ServiceStatusBadge status={r.status} />
                     {pointName(r) && <div className="mt-1 text-xs text-zw-grey-500">{pointName(r)}</div>}
                     {isUnanswered(r, now) && (
-                      <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-700" data-yanitsiz>
+                      <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-zw-warning-700" data-yanitsiz>
                         <AlertTriangle size={12} /> 24 saattir yanıtsız
                       </div>
                     )}
@@ -231,7 +231,7 @@ function RequestDetail({
       </div>
 
       <div className="space-y-3">
-        <div className="space-y-2 rounded-[4px] border border-zw-grey-200 bg-white p-3 text-sm" data-servis-atama>
+        <div className="space-y-2 rounded-zw border border-zw-grey-200 bg-white p-3 text-sm" data-servis-atama>
           <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Servis noktası</div>
           <p>
             Şu anda: <b>{points.find((p) => p.id === current)?.name ?? "Atanmadı"}</b> · <ServiceStatusBadge status={request.status} />
@@ -255,7 +255,7 @@ function RequestDetail({
           <p className="text-xs text-zw-grey-500">Atanan servise “yeni talebiniz var” e-postası gider; servis talebi kendi panelinden üstlenir.</p>
         </div>
 
-        <div className="space-y-2 rounded-[4px] border border-zw-grey-200 bg-white p-3 text-sm">
+        <div className="space-y-2 rounded-zw border border-zw-grey-200 bg-white p-3 text-sm">
           <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Duruma müdahale</div>
           <Select aria-label="Durum" value={status} onChange={(e) => setStatus(e.target.value as ServiceRequestStatus)}>
             {/* "Ücret onayı bekleniyor" yalnizca servisin listeyi onaya gondermesiyle olur. */}

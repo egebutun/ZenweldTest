@@ -92,7 +92,7 @@ function SearchPageInner() {
             onChange={(e) => setInput(e.target.value)}
             placeholder={t.search.placeholder}
             aria-label={t.search.placeholder}
-            className="h-12 w-full rounded-[4px] border border-zw-grey-500 pl-10 pr-4 text-sm outline-none placeholder:text-zw-grey-500 focus:border-zw-ink focus:ring-1 focus:ring-zw-ink max-sm:text-base"
+            className="h-12 w-full rounded-zw border border-zw-grey-500 pl-10 pr-4 text-sm outline-none placeholder:text-zw-grey-500 focus:border-zw-ink focus:ring-1 focus:ring-zw-ink max-sm:text-base"
           />
         </div>
         <Button type="submit" size="lg">
@@ -115,7 +115,7 @@ function SearchPageInner() {
                   <li key={g.id}>
                     <a
                       href={`#sonuc-${g.id}`}
-                      className="inline-flex h-10 items-center gap-2 rounded-[4px] border border-zw-grey-300 bg-white pl-3 pr-2 text-sm font-semibold text-zw-ink transition-colors hover:border-zw-ink pointer-coarse:h-11"
+                      className="inline-flex h-10 items-center gap-2 rounded-zw border border-zw-grey-300 bg-white pl-3 pr-2 text-sm font-semibold text-zw-ink transition-colors hover:border-zw-ink pointer-coarse:h-11"
                     >
                       {g.label}
                       <span className="rounded-full bg-zw-grey-100 px-2 py-0.5 text-xs font-semibold text-zw-grey-700">{g.count}</span>
@@ -176,14 +176,14 @@ function HitSection({ id, label, hits }: { id: GroupId; label: string; hits: Sea
           <li key={hit.id}>
             <Link
               href={hit.href}
-              className="flex h-full min-h-16 items-center gap-3 rounded-[4px] border border-zw-grey-200 p-3 transition-colors hover:border-zw-ink"
+              className="flex h-full min-h-16 items-center gap-3 rounded-zw border border-zw-grey-200 p-3 transition-colors hover:border-zw-ink"
             >
               {hit.image && (
                 <ProductImage
                   src={hit.image}
                   alt=""
                   label={hit.title}
-                  className="h-12 w-12 shrink-0 rounded-[3px] object-cover"
+                  className="h-12 w-12 shrink-0 rounded-zw-sm object-cover"
                 />
               )}
               <span className="min-w-0 flex-1">

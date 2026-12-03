@@ -21,7 +21,7 @@ export function ApprovalHistory({ approvals }: { approvals?: readonly ServiceApp
             <span className="font-semibold">
               {i + 1}. liste · {formatDateTime(a.sentAt)} · {a.sentBy}
             </span>
-            <span className={`font-semibold ${a.decision === "approved" ? "text-emerald-700" : a.decision === "rejected" ? "text-zw-red-600" : "text-amber-700"}`}>
+            <span className={`font-semibold ${a.decision === "approved" ? "text-zw-success-700" : a.decision === "rejected" ? "text-zw-red-600" : "text-zw-warning-700"}`}>
               {a.decision === "approved" ? "Onaylandı" : a.decision === "rejected" ? "Reddedildi" : "Onay bekliyor"}
             </span>
           </div>

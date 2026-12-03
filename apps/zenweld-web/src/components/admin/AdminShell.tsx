@@ -209,7 +209,7 @@ function AdminNav({ onNavigate }: { onNavigate: () => void }) {
     });
 
   const linkClass = (active: boolean) =>
-    `flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-sm font-semibold transition-colors ${
+    `flex items-center gap-2.5 rounded-zw px-3 py-2 text-sm font-semibold transition-colors ${
       active ? "bg-zw-ink text-white" : "text-zw-grey-700 hover:bg-zw-grey-200"
     }`;
 
@@ -228,7 +228,7 @@ function AdminNav({ onNavigate }: { onNavigate: () => void }) {
               type="button"
               onClick={() => toggle(group.id)}
               aria-expanded={expanded}
-              className={`flex w-full items-center gap-2.5 rounded-[4px] px-3 py-2.5 text-left text-sm font-bold transition-colors hover:bg-zw-grey-200 ${
+              className={`flex w-full items-center gap-2.5 rounded-zw px-3 py-2.5 text-left text-sm font-bold transition-colors hover:bg-zw-grey-200 ${
                 group.id === current ? "text-zw-red-700" : "text-zw-ink"
               }`}
             >
@@ -280,7 +280,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="zw-container flex flex-wrap items-center gap-3 py-3">
           <Link href="/yonetim" className="flex items-center gap-3">
             <ZenweldLogo variant="light" className="h-6 w-auto" />
-            <span className="rounded-[3px] bg-zw-red-600 px-2 py-0.5 text-[11px] font-bold uppercase">
+            <span className="rounded-zw-sm bg-zw-red-600 px-2 py-0.5 text-[11px] font-bold uppercase">
               Yönetim Paneli
             </span>
           </Link>
@@ -305,7 +305,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 await logout();
                 router.replace("/yonetim/giris");
               }}
-              className="flex items-center gap-1.5 rounded-[4px] bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20"
+              className="flex items-center gap-1.5 rounded-zw bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20"
             >
               <LogOut size={15} />
               Çıkış
@@ -322,7 +322,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMenuOpen((o) => !o)}
               aria-expanded={menuOpen}
               aria-controls="panel-menu"
-              className="flex w-full items-center gap-2.5 rounded-[4px] border border-zw-grey-200 bg-white px-3 py-2.5 text-left text-sm font-bold lg:hidden"
+              className="flex w-full items-center gap-2.5 rounded-zw border border-zw-grey-200 bg-white px-3 py-2.5 text-left text-sm font-bold lg:hidden"
             >
               <Menu size={17} />
               <span className="flex-1">Menü</span>
@@ -381,7 +381,7 @@ export function AdminPageHeader({
 
 export function AdminCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-[4px] border border-zw-grey-200 bg-white p-5 ${className}`}>
+    <div className={`rounded-zw border border-zw-grey-200 bg-white p-5 ${className}`}>
       {children}
     </div>
   );

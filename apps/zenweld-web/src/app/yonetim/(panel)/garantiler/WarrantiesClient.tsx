@@ -104,7 +104,7 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
       </div>
 
       <div
-        className={`overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
+        className={`overflow-x-auto rounded-zw border border-zw-grey-200 bg-white transition-opacity ${list.pending ? "opacity-60" : ""}`}
         aria-busy={list.pending}
       >
         <table className="w-full min-w-[960px] text-sm">
@@ -178,7 +178,7 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
                       value={w.expiresAt}
                       disabled={actions.pending}
                       onChange={(e) => e.target.value && void run(actions.setWarrantyExpiry(w, e.target.value))}
-                      className="rounded-[3px] border border-zw-grey-300 px-2 py-1 text-sm"
+                      className="rounded-zw-sm border border-zw-grey-300 px-2 py-1 text-sm"
                       aria-label="Garanti bitiş tarihi"
                     />
                     <div className="mt-1">
@@ -207,7 +207,7 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
                           void run(actions.deleteWarranty(w));
                         }
                       }}
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-red-600"
                       aria-label="Sil"
                     >
                       <Trash2 size={16} />

@@ -103,7 +103,7 @@ function Tooltip({ title, rows, x, y, containerWidth }: { title: string; rows: T
   return (
     <div
       role="tooltip"
-      className="pointer-events-none absolute z-10 min-w-40 rounded-[4px] border border-zw-grey-200 bg-white px-3 py-2 text-xs shadow-lg"
+      className="pointer-events-none absolute z-10 min-w-40 rounded-zw border border-zw-grey-200 bg-white px-3 py-2 text-xs shadow-lg"
       style={{ left: x, top: y, transform: `translate(${flip ? "calc(-100% - 12px)" : "12px"}, -50%)` }}
     >
       <div className="mb-1 text-zw-grey-500">{title}</div>
@@ -144,7 +144,7 @@ export function ChartCard({
   id?: string;
 }) {
   return (
-    <section data-pano-karti={id} className={`min-w-0 rounded-[4px] border border-zw-grey-200 bg-white p-5 ${className}`}>
+    <section data-pano-karti={id} className={`min-w-0 rounded-zw border border-zw-grey-200 bg-white p-5 ${className}`}>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
           <h2 className="font-display text-xl font-semibold leading-tight text-zw-ink">{title}</h2>
@@ -284,7 +284,7 @@ function KpiBody({ label, value, hint, delta, spark, now, alert }: KpiProps) {
     <>
       <div className="flex items-start gap-1.5 text-[13px] leading-tight text-zw-grey-600" title={hint}>
         <span className="line-clamp-2">{label}</span>
-        {alert && <AlertCircle size={14} className="shrink-0 text-amber-600" aria-label="İşlem bekliyor" />}
+        {alert && <AlertCircle size={14} className="shrink-0 text-zw-warning-600" aria-label="İşlem bekliyor" />}
       </div>
       <div className="mt-1.5 flex items-end justify-between gap-3">
         <span data-kpi-degeri className="font-display text-[26px] font-bold leading-none text-zw-ink sm:text-[32px]">
@@ -323,7 +323,7 @@ export function Kpi(props: KpiProps) {
  */
 export function KpiStrip({ children, columns }: { children: ReactNode; columns: 3 | 4 | 6 }) {
   const lg = { 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 6: "lg:grid-cols-3 2xl:grid-cols-6" }[columns];
-  return <div className={`grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border border-zw-grey-200 bg-zw-grey-200 ${lg}`}>{children}</div>;
+  return <div className={`grid grid-cols-2 gap-px overflow-hidden rounded-zw border border-zw-grey-200 bg-zw-grey-200 ${lg}`}>{children}</div>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -494,7 +494,7 @@ export function TimeTable({ bins, columns }: { bins: Bin[]; columns: { label: st
   return (
     <details className="mt-3 text-sm">
       <summary className="cursor-pointer text-xs font-semibold text-zw-grey-600 hover:text-zw-ink">Tablo olarak göster</summary>
-      <div className="mt-2 max-h-64 overflow-auto rounded-[4px] border border-zw-grey-200">
+      <div className="mt-2 max-h-64 overflow-auto rounded-zw border border-zw-grey-200">
         <table className="w-full text-xs">
           <thead className="sticky top-0 bg-zw-grey-50 text-left text-zw-grey-600">
             <tr>
@@ -568,10 +568,10 @@ export function BarList({ rows, empty = "Bu dönemde kayıt yok.", id }: { rows:
               )}
             </span>
           </div>
-          <div className="mt-1 h-2 rounded-r-[4px] bg-zw-grey-100">
+          <div className="mt-1 h-2 rounded-r-zw bg-zw-grey-100">
             {r.value > 0 && (
               <div
-                className="h-full rounded-r-[4px]"
+                className="h-full rounded-r-zw"
                 style={{ width: `${Math.max(1.5, (r.value / max) * 100)}%`, background: r.emphasis === false ? VIZ.muted : VIZ.s1 }}
               />
             )}
@@ -614,7 +614,7 @@ export function ShareBar({
             onPointerLeave={() => setHover(null)}
             onFocus={() => setHover(p.key)}
             onBlur={() => setHover(null)}
-            className={`h-full outline-none transition-opacity ${i === 0 ? "rounded-l-[4px]" : ""} ${i === visible.length - 1 ? "rounded-r-[4px]" : ""} ${
+            className={`h-full outline-none transition-opacity ${i === 0 ? "rounded-l-zw" : ""} ${i === visible.length - 1 ? "rounded-r-zw" : ""} ${
               hover && hover !== p.key ? "opacity-60" : ""
             }`}
             style={{ width: `${(p.value / total) * 100}%`, background: p.color }}
@@ -623,7 +623,7 @@ export function ShareBar({
       </div>
       <ul className="mt-4 space-y-2.5 text-sm">
         {parts.map((p) => (
-          <li key={p.key} className={`flex items-start gap-2 rounded-[4px] px-1 ${hover === p.key ? "bg-zw-grey-50" : ""}`}>
+          <li key={p.key} className={`flex items-start gap-2 rounded-zw px-1 ${hover === p.key ? "bg-zw-grey-50" : ""}`}>
             <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: p.color }} />
             <span className="min-w-0 flex-1">
               <span className="block text-zw-grey-700">{p.label}</span>
@@ -723,7 +723,7 @@ export function ActionList({ items }: { items: { key: string; label: string; cou
             data-bekleyen={i.key}
             className="group flex items-center gap-3 py-2.5 text-sm"
           >
-            <span className={`h-2 w-2 shrink-0 rounded-full ${i.count > 0 ? "bg-amber-500" : "bg-zw-grey-200"}`} aria-hidden />
+            <span className={`h-2 w-2 shrink-0 rounded-full ${i.count > 0 ? "bg-zw-warning-500" : "bg-zw-grey-200"}`} aria-hidden />
             <span className={`min-w-0 flex-1 truncate ${i.count > 0 ? "text-zw-ink" : "text-zw-grey-500"} group-hover:underline`}>{i.label}</span>
             <span className={`font-semibold ${i.count > 0 ? "text-zw-ink" : "text-zw-grey-400"}`} style={tabular} data-sayi>
               {i.count}

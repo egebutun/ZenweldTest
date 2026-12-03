@@ -36,13 +36,13 @@ export function FreshnessBadge({ status, staleDays }: { status: SourceStatus; st
   if (!status.lastUpdate) return <Badge tone="outline">Stok yüklenmedi</Badge>;
   if (status.fresh) {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-zw-success-700">
         <CheckCircle2 size={14} /> Sitede görünüyor
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700" title={`${staleDays} günden eski stok sitede gösterilmez`}>
+    <span className="inline-flex items-center gap-1 text-xs font-semibold text-zw-warning-700" title={`${staleDays} günden eski stok sitede gösterilmez`}>
       <AlertTriangle size={14} /> {status.ageDays} gündür güncellenmedi · sitede gizli
     </span>
   );

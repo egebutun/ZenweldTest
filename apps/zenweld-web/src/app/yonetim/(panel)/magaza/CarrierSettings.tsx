@@ -28,7 +28,7 @@ export function CarrierSettings({ carriers, onChange }: { carriers: Carrier[]; o
         &quot;Kargoyu takip et&quot; bağlantısını görür. Adres boşsa bağlantı gösterilmez; adresi kargo firmasından öğrenin.
       </p>
       {carriers.map((c, i) => (
-        <div key={i} className="grid gap-3 rounded-[4px] border border-zw-grey-200 p-3 md:grid-cols-[1fr_2fr_auto] md:items-end">
+        <div key={i} className="grid gap-3 rounded-zw border border-zw-grey-200 p-3 md:grid-cols-[1fr_2fr_auto] md:items-end">
           <FormRow label="Firma">
             <Input value={c.name} onChange={(e) => update(i, { name: e.target.value })} />
           </FormRow>

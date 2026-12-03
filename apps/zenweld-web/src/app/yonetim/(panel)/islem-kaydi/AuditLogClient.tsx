@@ -36,7 +36,7 @@ export function AuditLogClient({
     <>
       <AdminPageHeader title="İşlem Kaydı" description="Panelde yapılan her değişiklik ve panele giriş/çıkış; en yeni önce." />
 
-      <form action={PATH} method="get" className="mb-4 grid gap-3 rounded-[4px] border border-zw-grey-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-6">
+      <form action={PATH} method="get" className="mb-4 grid gap-3 rounded-zw border border-zw-grey-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-6">
         <Select name="tur" defaultValue={filter.tur ?? ""} aria-label="Kayıt türü">
           <option value="">Tüm kayıtlar</option>
           {facets.entityTypes.map((t) => (
@@ -71,7 +71,7 @@ export function AuditLogClient({
         </div>
       </form>
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>

@@ -175,7 +175,7 @@ export function ChargeList({
         </div>
       )}
       {notice && (
-        <p role={notice.tone === "danger" ? "alert" : "status"} className={`text-sm font-semibold ${notice.tone === "danger" ? "text-zw-red-600" : "text-emerald-700"}`}>
+        <p role={notice.tone === "danger" ? "alert" : "status"} className={`text-sm font-semibold ${notice.tone === "danger" ? "text-zw-red-600" : "text-zw-success-700"}`}>
           {notice.text}
         </p>
       )}

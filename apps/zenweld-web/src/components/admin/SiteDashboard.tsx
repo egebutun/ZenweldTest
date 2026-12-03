@@ -151,7 +151,7 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
                   <Link
                     key={x.id}
                     href={`/yonetim/stok?sekme=urun&urun=${x.id}`}
-                    className="rounded-[3px] border border-zw-grey-300 px-2 py-0.5 text-xs font-semibold hover:border-zw-ink"
+                    className="rounded-zw-sm border border-zw-grey-300 px-2 py-0.5 text-xs font-semibold hover:border-zw-ink"
                   >
                     {x.name}
                   </Link>
@@ -169,7 +169,7 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
           title="En çok satan ürünler"
           subtitle={productsBy === "revenue" ? "Ciroya göre ilk 8" : "Adede göre ilk 8"}
           action={
-            <div role="radiogroup" aria-label="Sıralama" className="inline-flex rounded-[4px] border border-zw-grey-300 p-0.5 text-xs">
+            <div role="radiogroup" aria-label="Sıralama" className="inline-flex rounded-zw border border-zw-grey-300 p-0.5 text-xs">
               {(["revenue", "qty"] as const).map((k) => (
                 <button
                   key={k}
@@ -177,7 +177,7 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
                   role="radio"
                   aria-checked={productsBy === k}
                   onClick={() => setProductsBy(k)}
-                  className={`rounded-[3px] px-2.5 py-1 font-semibold ${productsBy === k ? "bg-zw-ink text-white" : "text-zw-grey-600 hover:text-zw-ink"}`}
+                  className={`rounded-zw-sm px-2.5 py-1 font-semibold ${productsBy === k ? "bg-zw-ink text-white" : "text-zw-grey-600 hover:text-zw-ink"}`}
                 >
                   {k === "revenue" ? "Ciro" : "Adet"}
                 </button>
@@ -225,7 +225,7 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
               <div className="mb-2 text-xs text-zw-grey-500">Taksit sayısı</div>
               <div className="flex flex-wrap gap-2">
                 {s.payment.installments.map((x) => (
-                  <span key={x.n} className="rounded-[4px] border border-zw-grey-200 px-2.5 py-1 text-xs text-zw-grey-600">
+                  <span key={x.n} className="rounded-zw border border-zw-grey-200 px-2.5 py-1 text-xs text-zw-grey-600">
                     {x.n} taksit: <strong className="text-zw-ink">{x.count}</strong>
                   </span>
                 ))}
@@ -362,7 +362,7 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
         </ChartCard>
       </div>
 
-      <section data-pano-karti="katalog" aria-label="Katalog ve içerik" className="rounded-[4px] border border-zw-grey-200 bg-white">
+      <section data-pano-karti="katalog" aria-label="Katalog ve içerik" className="rounded-zw border border-zw-grey-200 bg-white">
         <h2 className="border-b border-zw-grey-100 px-5 py-3 font-display text-lg font-semibold">Katalog ve içerik</h2>
         <div className="grid grid-cols-2 divide-zw-grey-100 sm:grid-cols-4 sm:divide-x">
           {[

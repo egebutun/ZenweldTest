@@ -67,7 +67,7 @@ export function SupportHub() {
             <li key={link.href} className="w-[calc(50%-6px)] sm:w-[calc(50%-8px)] lg:w-[calc(25%-12px)]">
               <Link
                 href={link.href}
-                className="group flex h-full flex-col rounded-[6px] bg-zw-grey-100 p-4 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_14px_40px_-12px_rgb(20_22_25/0.25)] sm:p-6 zw-focus"
+                className="group flex h-full flex-col rounded-zw-lg bg-zw-grey-100 p-4 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-zw-lift sm:p-6 zw-focus"
               >
                 {link.icon && (
                   <MenuIcon name={link.icon} size={34} className="h-7 w-7 text-zw-red-600 sm:h-[34px] sm:w-[34px]" />

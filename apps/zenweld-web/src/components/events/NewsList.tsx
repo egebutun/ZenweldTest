@@ -35,7 +35,7 @@ export function NewsList({ page = 1 }: { page?: number }) {
             <Link
               key={item.id}
               href={`/haberler/${item.slug}`}
-              className="group overflow-hidden rounded-[4px] border border-zw-grey-200"
+              className="group overflow-hidden rounded-zw border border-zw-grey-200"
             >
               <div className="flex aspect-[16/9] items-center justify-center overflow-hidden bg-zw-grey-100">
                 <ProductImage

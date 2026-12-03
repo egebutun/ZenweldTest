@@ -85,7 +85,7 @@ export function CategoryFiltersPanel({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[4px] border border-zw-grey-200 bg-white p-5">
+      <div className="rounded-zw border border-zw-grey-200 bg-white p-5">
         <p className="text-sm text-zw-grey-600">
           Kategori sayfasında soldaki filtreler (telefonda Filtreler penceresi), bu sırayla. Değeri olmayan filtre
           sitede görünmez. Hiçbir ürüne eşlenmemiş filtre sitede seçilebilir ama sonucu daraltmaz.
@@ -95,7 +95,7 @@ export function CategoryFiltersPanel({
           {filters.map((f, index) => {
             const count = usedBy(f.id);
             return (
-              <div key={f.id} className="rounded-[4px] border border-zw-grey-200 p-4">
+              <div key={f.id} className="rounded-zw border border-zw-grey-200 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-display text-lg font-bold">{index + 1}.</span>
                   <Input
@@ -115,7 +115,7 @@ export function CategoryFiltersPanel({
                       aria-label={`${f.name} filtresini yukarı taşı`}
                       disabled={index === 0}
                       onClick={() => move(index, -1)}
-                      className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-ink disabled:opacity-30"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-ink disabled:opacity-30"
                     >
                       <ArrowUp size={16} />
                     </button>
@@ -124,7 +124,7 @@ export function CategoryFiltersPanel({
                       aria-label={`${f.name} filtresini aşağı taşı`}
                       disabled={index === filters.length - 1}
                       onClick={() => move(index, 1)}
-                      className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-ink disabled:opacity-30"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-ink disabled:opacity-30"
                     >
                       <ArrowDown size={16} />
                     </button>
@@ -132,7 +132,7 @@ export function CategoryFiltersPanel({
                       type="button"
                       aria-label={`${f.name} filtresini sil`}
                       onClick={() => remove(f)}
-                      className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -158,7 +158,7 @@ export function CategoryFiltersPanel({
             );
           })}
           {filters.length === 0 && (
-            <p className="rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-6 text-center text-sm text-zw-grey-500">
+            <p className="rounded-zw border border-dashed border-zw-grey-300 px-4 py-6 text-center text-sm text-zw-grey-500">
               Bu kategoride filtre yok; kategori sayfasında yalnızca sıralama görünür.
             </p>
           )}
@@ -185,7 +185,7 @@ export function CategoryFiltersPanel({
         {error && <p className="mt-1 text-xs font-semibold text-zw-red-600">{error}</p>}
       </div>
 
-      <div className="rounded-[4px] border border-zw-grey-200 bg-white p-5">
+      <div className="rounded-zw border border-zw-grey-200 bg-white p-5">
         <div className="text-xs font-semibold uppercase tracking-wide text-zw-grey-600">
           Ürünlerin Değerleri ({products.length})
         </div>
@@ -229,7 +229,7 @@ export function CategoryFiltersPanel({
                     {columns.map((f) => {
                       const own = valuesOf(p)[f.id] ?? [];
                       return (
-                        <td key={f.id} className={`px-3 py-2 align-top ${own.length ? "" : "bg-amber-50"}`}>
+                        <td key={f.id} className={`px-3 py-2 align-top ${own.length ? "" : "bg-zw-warning-50"}`}>
                           <div className="flex flex-col gap-1">
                             {f.values.map((v) => (
                               <label key={v.id} className="flex cursor-pointer items-center gap-2 whitespace-nowrap">

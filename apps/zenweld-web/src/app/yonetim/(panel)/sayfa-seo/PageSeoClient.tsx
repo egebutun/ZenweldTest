@@ -33,7 +33,7 @@ export function PageSeoClient() {
         description="Sabit sayfaların Google'da ve tarayıcı sekmesinde görünen başlığı ve açıklaması. Boş bırakılan alanda varsayılan metin kullanılır. Bu sayfaların linkleri menüye bağlı olduğu için değiştirilmez."
       />
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -83,7 +83,7 @@ export function PageSeoClient() {
                           aria-label={`${page.name} düzenle`}
                           disabled={actions.pending}
                           onClick={() => setEditing(page)}
-                          className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-ink"
+                          className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-ink"
                         >
                           <Pencil size={16} />
                         </button>
@@ -134,7 +134,7 @@ function PageSeoForm({
   return (
     <div className="space-y-4">
       <FormRow label="Sayfa Linki" group hint="Link sabittir; menüye ve sayfalar arasındaki bağlantılara bağlı.">
-        <div className="flex items-center gap-2 rounded-[4px] border border-zw-grey-200 bg-zw-grey-100 px-3 py-2.5 text-sm text-zw-grey-600">
+        <div className="flex items-center gap-2 rounded-zw border border-zw-grey-200 bg-zw-grey-100 px-3 py-2.5 text-sm text-zw-grey-600">
           <Lock size={14} className="shrink-0" />
           {path}
         </div>
@@ -171,7 +171,7 @@ function PageSeoForm({
         />
       </FormRow>
 
-      <div className="space-y-2 rounded-[4px] border border-zw-grey-200 p-4">
+      <div className="space-y-2 rounded-zw border border-zw-grey-200 p-4">
         <GooglePreview path={path} title={seo.title} description={seo.description} />
       </div>
 

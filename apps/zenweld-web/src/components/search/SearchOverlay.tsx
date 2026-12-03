@@ -108,10 +108,10 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             src={hit.image}
             alt={hit.title}
             label={hit.title}
-            className="h-11 w-11 shrink-0 rounded-[3px] border border-zw-grey-200 object-cover"
+            className="h-11 w-11 shrink-0 rounded-zw-sm border border-zw-grey-200 object-cover"
           />
         ) : (
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[3px] bg-zw-grey-100 text-zw-grey-500">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-zw-sm bg-zw-grey-100 text-zw-grey-500">
             <Icon size={18} />
           </span>
         )}
@@ -131,14 +131,14 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const searched = query.trim().length >= 2;
 
   return (
-    <div className="fixed inset-0 z-[300] bg-black/50" onClick={onClose}>
+    <div className="fixed inset-0 z-zw-search bg-black/50" onClick={onClose}>
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={t.common.search}
         tabIndex={-1}
-        className="mx-auto flex h-dvh w-full max-w-3xl flex-col bg-white shadow-2xl outline-none sm:mt-20 sm:h-auto sm:max-h-[calc(100dvh-10rem)] sm:rounded-[4px]"
+        className="mx-auto flex h-dvh w-full max-w-3xl flex-col bg-white shadow-2xl outline-none sm:mt-20 sm:h-auto sm:max-h-[calc(100dvh-10rem)] sm:rounded-zw"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Arama kutusu odaktayken altinda koyu cizgi (kutunun odak gorunumu). */}
@@ -156,7 +156,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           <button
             onClick={onClose}
             aria-label={t.common.close}
-            className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[3px] text-zw-grey-500 hover:bg-zw-grey-100"
+            className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-zw-sm text-zw-grey-500 hover:bg-zw-grey-100"
           >
             <X size={18} />
           </button>

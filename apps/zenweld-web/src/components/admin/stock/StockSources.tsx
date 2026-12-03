@@ -43,13 +43,13 @@ export function StockSources({ summaries }: { summaries?: StockSourceSummary[] }
       <StaleDaysSetting settings={settings} />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="inline-flex rounded-[4px] border border-zw-grey-300 bg-white p-0.5">
+        <div className="inline-flex rounded-zw border border-zw-grey-300 bg-white p-0.5">
           {([["", "Tümü"], ["dealer", "Bayiler"], ["retailer", "Online satıcılar"]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"
               onClick={() => setType(value)}
-              className={`rounded-[3px] px-3 py-1.5 text-sm font-semibold ${type === value ? "bg-zw-ink text-white" : "text-zw-grey-600 hover:bg-zw-grey-100"}`}
+              className={`rounded-zw-sm px-3 py-1.5 text-sm font-semibold ${type === value ? "bg-zw-ink text-white" : "text-zw-grey-600 hover:bg-zw-grey-100"}`}
             >
               {label}
             </button>
@@ -60,13 +60,13 @@ export function StockSources({ summaries }: { summaries?: StockSourceSummary[] }
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Bayi/satıcı veya şehir ara…" className="pl-9" />
         </div>
         {staleCount > 0 && (
-          <span className="text-sm font-semibold text-amber-700 sm:ml-auto">
+          <span className="text-sm font-semibold text-zw-warning-700 sm:ml-auto">
             {staleCount} kaynağın stoğu {staleDays} günden eski
           </span>
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -80,7 +80,7 @@ export function StockSources({ summaries }: { summaries?: StockSourceSummary[] }
           </thead>
           <tbody className="divide-y divide-zw-grey-100">
             {rows.map(({ source, status }) => (
-              <tr key={`${source.type}:${source.id}`} className={status.fresh ? "hover:bg-zw-grey-50" : "bg-amber-50/50 hover:bg-amber-50"}>
+              <tr key={`${source.type}:${source.id}`} className={status.fresh ? "hover:bg-zw-grey-50" : "bg-zw-warning-50/50 hover:bg-zw-warning-50"}>
                 <td className="px-4 py-3">
                   <Link href={`/yonetim/stok?kaynak=${sourceParam(source.type, source.id)}`} className="font-semibold hover:text-zw-red-600">
                     {source.name}
@@ -152,7 +152,7 @@ function StaleDaysSetting({ settings }: { settings: StockSettings }) {
   const valid = Number.isInteger(parsed) && parsed >= 0 && parsed <= 365;
 
   return (
-    <div className="mb-5 flex flex-col gap-3 rounded-[4px] border border-zw-grey-200 bg-white p-4 sm:flex-row sm:items-center">
+    <div className="mb-5 flex flex-col gap-3 rounded-zw border border-zw-grey-200 bg-white p-4 sm:flex-row sm:items-center">
       <div className="flex-1 text-sm text-zw-grey-700">
         <strong className="text-zw-ink">Stok geçerlilik süresi.</strong> Son{" "}
         <strong>{value || "∞"}</strong> gün içinde güncellenen stoklar sitede gösterilir. Bir bayi ya da satıcı bu süre
@@ -184,7 +184,7 @@ function StaleDaysSetting({ settings }: { settings: StockSettings }) {
         >
           Kaydet
         </Button>
-        {saved && <span className="text-xs font-semibold text-emerald-700">Kaydedildi</span>}
+        {saved && <span className="text-xs font-semibold text-zw-success-700">Kaydedildi</span>}
       </div>
       {error && (
         <div className="mt-2">

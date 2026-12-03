@@ -99,7 +99,7 @@ export function Footer() {
 
           <div className="lg:justify-self-end lg:text-right">
             {subscribed ? (
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="text-sm font-semibold text-zw-success-700">
                 {t.footer.newsletterThanks}
               </p>
             ) : (
@@ -125,11 +125,11 @@ export function Footer() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t.footer.newsletterPlaceholder}
-                  className="h-12 min-w-0 flex-1 rounded-[4px] border border-zw-grey-500 px-4 text-sm outline-none placeholder:text-zw-grey-500 focus:border-zw-ink focus:ring-2 focus:ring-zw-ink"
+                  className="h-12 min-w-0 flex-1 rounded-zw border border-zw-grey-500 px-4 text-sm outline-none placeholder:text-zw-grey-500 focus:border-zw-ink focus:ring-2 focus:ring-zw-ink"
                 />
                 <button
                   type="submit"
-                  className="h-12 shrink-0 rounded-[4px] bg-zw-ink px-6 text-sm font-semibold uppercase text-white transition-colors hover:bg-zw-grey-800"
+                  className="h-12 shrink-0 rounded-zw bg-zw-ink px-6 text-sm font-semibold uppercase text-white transition-colors hover:bg-zw-grey-800"
                 >
                   {t.footer.newsletterCta}
                 </button>
@@ -146,7 +146,7 @@ export function Footer() {
                       setConsent(e.target.checked);
                       setConsentError(false);
                     }}
-                    className="mt-0.5 accent-zw-red-600"
+                    className="mt-0.5 accent-zw-ink"
                   />
                   <span className="max-w-md">{t.footer.newsletterConsent}</span>
                 </label>

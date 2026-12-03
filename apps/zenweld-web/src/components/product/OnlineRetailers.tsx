@@ -45,7 +45,7 @@ export function OnlineRetailers({
     return (
       <section id="online-saticilar" className="mt-8 scroll-mt-24 border-t border-zw-grey-200 pt-6">
         <h2 className="mb-3 font-sans text-sm font-semibold text-zw-ink">{t.product.onlineRetailers}</h2>
-        <p className="rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 px-4 py-4 text-sm text-zw-grey-600">
+        <p className="rounded-zw border border-zw-grey-200 bg-zw-grey-50 px-4 py-4 text-sm text-zw-grey-600">
           {t.product.noOnlineStock}
         </p>
       </section>
@@ -65,7 +65,7 @@ export function OnlineRetailers({
             href={stock.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative flex h-24 flex-col items-center justify-center rounded-[4px] border border-zw-grey-200 bg-white px-3 py-2 text-center transition-all hover:border-zw-ink hover:shadow-md"
+            className="group relative flex h-24 flex-col items-center justify-center rounded-zw border border-zw-grey-200 bg-white px-3 py-2 text-center transition-all hover:border-zw-ink hover:shadow-md"
             title={`${retailer.name} — ${t.product.goToStore}`}
           >
             {retailer.isOwnStore && (

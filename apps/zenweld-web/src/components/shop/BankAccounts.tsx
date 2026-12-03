@@ -11,12 +11,12 @@ export function BankAccounts({ accounts }: { accounts: BankAccount[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {accounts.map((a) => (
-        <div key={a.id} className="rounded-[4px] border border-zw-grey-200 bg-white p-4 text-sm">
+        <div key={a.id} className="rounded-zw border border-zw-grey-200 bg-white p-4 text-sm">
           <div className="font-semibold text-zw-ink">{a.bankName}</div>
           <div className="mt-1 text-xs text-zw-grey-500">
             {t.checkout.accountHolder}: {a.accountHolder}
           </div>
-          <div className="mt-2 flex items-center justify-between gap-2 rounded-[3px] bg-zw-grey-50 px-2 py-1.5">
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-zw-sm bg-zw-grey-50 px-2 py-1.5">
             <span className="font-mono text-xs tracking-wide text-zw-ink">{a.iban}</span>
             <CopyButton value={a.iban.replace(/\s/g, "")} />
           </div>

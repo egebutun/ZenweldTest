@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { visibleHeroSlides, type HeroSlide } from "@zenweld/data";
 import { getHomeHero, useDatabase, useNow } from "@zenweld/store";
@@ -312,20 +312,18 @@ function SlideContent({ slide, narrow }: { slide: HeroSlide; narrow: boolean }) 
           </ul>
         )}
         <div className="zw-hero-in mt-7 flex flex-wrap gap-2.5 [animation-delay:300ms] sm:mt-8 sm:gap-3">
-          <Link
+          {/* Telefonda orta boy (44 px), genis ekranda buyuk boy (56 px). */}
+          <ButtonLink
             href={slide.primary.href}
-            className="group inline-flex items-center gap-2 rounded-[4px] bg-zw-red-600 px-4 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-700 sm:px-6 sm:py-3.5 sm:text-sm zw-focus"
+            className="group sm:h-14 sm:px-7 sm:text-base"
+            rightIcon={<ArrowRight size={17} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />}
           >
             {slide.primary.label}
-            <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
-          </Link>
+          </ButtonLink>
           {slide.secondary && (
-            <Link
-              href={slide.secondary.href}
-              className="inline-flex items-center rounded-[4px] border border-white/40 px-4 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition-colors hover:border-white hover:bg-white hover:text-zw-ink sm:px-6 sm:py-3.5 sm:text-sm zw-focus"
-            >
+            <ButtonLink href={slide.secondary.href} variant="inverse" className="sm:h-14 sm:px-7 sm:text-base">
               {slide.secondary.label}
-            </Link>
+            </ButtonLink>
           )}
         </div>
       </div>

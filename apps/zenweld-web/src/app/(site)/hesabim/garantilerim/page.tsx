@@ -3,11 +3,12 @@
 import { FileText, Plus, ShieldCheck } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import { findProductById, useDatabase } from "@zenweld/store";
-import { Badge, Button, EmptyState } from "@zenweld/ui";
+import { Badge, EmptyState } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { useT } from "@/lib/i18n-client";
 import { WARRANTY_CHECK_LABELS, isWarrantyValid } from "@zenweld/data";
-import { CHECK_TONE } from "@/components/warranty/check-tone";
+import { WARRANTY_CHECK_TONE } from "@/components/account/status-tone";
 import { useMemberRecords } from "@/lib/member-records";
 import { openStoredFile } from "@/lib/stored-file";
 import { formatDate, localDateKey } from "@zenweld/utils";
@@ -27,9 +28,7 @@ export default function MyWarrantiesPage() {
         icon={<ShieldCheck size={38} />}
         title={t.account.noWarranties}
         action={
-          <Link href="/garanti/kayit">
-            <Button>{t.explore.registerWarranty}</Button>
-          </Link>
+          <ButtonLink href="/garanti/kayit">{t.explore.registerWarranty}</ButtonLink>
         }
       />
     );
@@ -38,20 +37,18 @@ export default function MyWarrantiesPage() {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Link href="/garanti/kayit">
-          <Button leftIcon={<Plus size={17} />}>{t.account.newWarranty}</Button>
-        </Link>
+        <ButtonLink href="/garanti/kayit" leftIcon={<Plus size={17} />}>{t.account.newWarranty}</ButtonLink>
       </div>
       {records.map((w) => {
         const product = findProductById(w.productId, db);
         return (
-          <div key={w.id} data-garanti={w.serialNumber} className="rounded-[4px] border border-zw-grey-200 p-5">
+          <div key={w.id} data-garanti={w.serialNumber} className="rounded-zw border border-zw-grey-200 p-5">
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-display text-lg font-bold">{product?.name ?? w.productId}</span>
               {w.extended && <Badge tone="green">{t.warranty.extended}</Badge>}
               {/* Fatura Kontrol durumu (KARARLAR K-142); eski kayitta yok. */}
               {w.check && (
-                <Badge tone={CHECK_TONE[w.check]}>
+                <Badge tone={WARRANTY_CHECK_TONE[w.check]}>
                   {t.warranty.checkStatus}: {WARRANTY_CHECK_LABELS[w.check]}
                 </Badge>
               )}

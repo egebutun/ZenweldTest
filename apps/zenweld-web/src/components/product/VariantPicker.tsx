@@ -41,9 +41,9 @@ export function VariantPicker({
                     const next = pickValue(view, active, group.id, value.id);
                     if (next) onChange(next.id);
                   }}
-                  className={`rounded-[4px] border-2 px-4 py-2 text-sm font-semibold transition-colors ${
+                  className={`rounded-zw border-2 px-4 py-2 text-sm font-semibold transition-colors ${
                     selected
-                      ? "border-zw-red-600 bg-zw-red-50 text-zw-ink"
+                      ? "border-zw-ink bg-zw-grey-50 text-zw-ink"
                       : available
                         ? "border-zw-grey-200 text-zw-grey-700 hover:border-zw-grey-500"
                         : "border-dashed border-zw-grey-200 text-zw-grey-500 hover:border-zw-grey-400"

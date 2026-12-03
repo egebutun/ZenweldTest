@@ -22,7 +22,7 @@ export function LegalListClient() {
         description="Alt bilgideki Politikalar & Yasal sayfaları. Başlık ve metni düzenlemek için satıra tıklayın."
       />
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -57,7 +57,7 @@ export function LegalListClient() {
                     <Link
                       href={`/yonetim/yasal-metinler/${p.id}`}
                       aria-label="Düzenle"
-                      className="inline-flex rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-ink"
+                      className="inline-flex rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-ink"
                     >
                       <Pencil size={16} />
                     </Link>

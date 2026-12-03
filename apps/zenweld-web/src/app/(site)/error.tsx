@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "@/components/common/Link";
+import { Button } from "@zenweld/ui";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { useT } from "@/lib/i18n-client";
 
 /**
@@ -17,19 +18,12 @@ export default function SiteError({ reset }: { error: Error & { digest?: string 
       <h1 className="font-display text-3xl font-bold uppercase">{t.errorPage.title}</h1>
       <p className="mt-2 text-zw-grey-600">{t.errorPage.text}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <button
-          type="button"
-          onClick={reset}
-          className="rounded-[4px] bg-zw-ink px-6 py-3 text-sm font-semibold uppercase text-white hover:bg-zw-red-600"
-        >
+        <Button size="lg" onClick={reset}>
           {t.errorPage.retry}
-        </button>
-        <Link
-          href="/"
-          className="rounded-[4px] border border-zw-ink px-6 py-3 text-sm font-semibold uppercase hover:border-zw-red-600 hover:text-zw-red-600"
-        >
+        </Button>
+        <ButtonLink href="/" size="lg" variant="outline">
           {t.errorPage.home}
-        </Link>
+        </ButtonLink>
       </div>
     </div>
   );

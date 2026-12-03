@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-[4px] bg-zw-grey-200 ${className}`} />;
+  return <div className={`animate-pulse rounded-zw bg-zw-grey-200 ${className}`} />;
 }
 
 export function SectionHeading({
@@ -51,7 +51,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[4px] border border-dashed border-zw-grey-300 bg-zw-grey-50 px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center rounded-zw border border-dashed border-zw-grey-300 bg-zw-grey-50 px-6 py-16 text-center">
       {icon && <div className="mb-4 text-zw-grey-400">{icon}</div>}
       <h3 className="font-display text-xl font-semibold uppercase">{title}</h3>
       {text && <p className="mt-2 max-w-md text-sm text-zw-grey-600">{text}</p>}
@@ -69,11 +69,11 @@ export function Alert({
 }) {
   const tones = {
     info: "bg-zw-grey-100 text-zw-grey-700 border-zw-grey-300",
-    success: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    warning: "bg-amber-50 text-amber-800 border-amber-200",
+    success: "bg-zw-success-50 text-zw-success-800 border-zw-success-200",
+    warning: "bg-zw-warning-50 text-zw-warning-800 border-zw-warning-200",
     danger: "bg-zw-red-50 text-zw-red-800 border-zw-red-200",
   };
   return (
-    <div className={`rounded-[4px] border px-4 py-3 text-sm ${tones[tone]}`}>{children}</div>
+    <div className={`rounded-zw border px-4 py-3 text-sm ${tones[tone]}`}>{children}</div>
   );
 }

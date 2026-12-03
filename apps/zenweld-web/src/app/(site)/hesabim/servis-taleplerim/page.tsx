@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { Wrench } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@zenweld/auth";
 import type { ApprovalDecision, MemberServiceRequest } from "@zenweld/data";
 import { decideServiceApprovalAsCustomer, useDatabase } from "@zenweld/store";
-import { Button, EmptyState } from "@zenweld/ui";
+import { EmptyState } from "@zenweld/ui";
 import { CustomerRequestCard } from "@/components/service/CustomerRequest";
 import { accountRequest } from "@/lib/account-api";
 import { useT } from "@/lib/i18n-client";
@@ -50,9 +50,7 @@ export default function MyServiceRequestsPage() {
         icon={<Wrench size={38} />}
         title={t.account.noServiceRequests}
         action={
-          <Link href="/servis-talebi">
-            <Button>{t.account.newServiceRequest}</Button>
-          </Link>
+          <ButtonLink href="/servis-talebi">{t.account.newServiceRequest}</ButtonLink>
         }
       />
     );

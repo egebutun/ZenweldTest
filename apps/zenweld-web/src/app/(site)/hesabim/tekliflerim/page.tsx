@@ -3,17 +3,10 @@
 import { useAuth } from "@zenweld/auth";
 import { Badge, EmptyState } from "@zenweld/ui";
 import { FileText } from "lucide-react";
+import { QUOTE_TONE } from "@/components/account/status-tone";
 import { useT } from "@/lib/i18n-client";
 import { useMemberRecords } from "@/lib/member-records";
 import { formatDate } from "@zenweld/utils";
-
-const STATUS_TONE = {
-  new: "amber",
-  reviewing: "grey",
-  sent: "green",
-  won: "green",
-  lost: "outline",
-} as const;
 
 const STATUS_LABEL = {
   new: "Yeni",
@@ -38,10 +31,10 @@ export default function MyQuotesPage() {
   return (
     <div className="space-y-4">
       {quotes.map((q) => (
-        <div key={q.id} className="rounded-[4px] border border-zw-grey-200 p-5">
+        <div key={q.id} className="rounded-zw border border-zw-grey-200 p-5">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-display text-lg font-bold">{q.code}</span>
-            <Badge tone={STATUS_TONE[q.status]}>{STATUS_LABEL[q.status]}</Badge>
+            <Badge tone={QUOTE_TONE[q.status]}>{STATUS_LABEL[q.status]}</Badge>
             <span className="ml-auto text-sm text-zw-grey-500">
               {formatDate(q.createdAt)}
             </span>

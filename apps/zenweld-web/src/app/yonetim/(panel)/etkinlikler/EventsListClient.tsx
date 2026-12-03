@@ -74,7 +74,7 @@ export function EventsListClient() {
         </Select>
       </div>
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -90,7 +90,7 @@ export function EventsListClient() {
               <tr key={e.id} className={e.active ? "" : "opacity-50"}>
                 <td className="px-4 py-2.5">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-[3px] border border-zw-grey-200 bg-zw-grey-50 p-1">
+                    <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-zw-sm border border-zw-grey-200 bg-zw-grey-50 p-1">
                       <ProductImage
                         src={e.logoUrl}
                         alternates={logoAlternates(e.logoUrl)}
@@ -126,14 +126,14 @@ export function EventsListClient() {
                     <button
                       title={e.active ? "Yayından kaldır" : "Yayına al"}
                       onClick={() => void run(actions.events.setActive(e, !e.active))}
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
                     >
                       {e.active ? <Eye size={16} /> : <EyeOff size={16} />}
                     </button>
                     <Link
                       href={`/yonetim/etkinlikler/${e.id}`}
                       title="Düzenle"
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
                     >
                       <Pencil size={16} />
                     </Link>
@@ -144,7 +144,7 @@ export function EventsListClient() {
                           void run(actions.events.remove(e));
                         }
                       }}
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600"
                     >
                       <Trash2 size={16} />
                     </button>

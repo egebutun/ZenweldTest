@@ -89,7 +89,7 @@ export function QuotesClient({ page }: { page?: ListPage<Quote> }) {
           const expanded = open === q.id;
           const statusMeta = STATUS.find((s) => s.id === q.status);
           return (
-            <div key={q.id} className="rounded-[4px] border border-zw-grey-200 bg-white">
+            <div key={q.id} className="rounded-zw border border-zw-grey-200 bg-white">
               <button
                 onClick={() => setOpen(expanded ? null : q.id)}
                 className="flex w-full flex-wrap items-center gap-3 px-5 py-4 text-left"
@@ -197,7 +197,7 @@ export function QuotesClient({ page }: { page?: ListPage<Quote> }) {
                       <div className="flex gap-2">
                         <a
                           href={`mailto:${q.email}?subject=${encodeURIComponent(`Zenweld Teklif ${q.code}`)}`}
-                          className="inline-flex h-9 items-center rounded-[4px] bg-zw-ink px-4 text-sm font-semibold uppercase text-white hover:bg-zw-grey-800"
+                          className="inline-flex h-9 items-center rounded-zw bg-zw-ink px-4 text-sm font-semibold uppercase text-white hover:bg-zw-grey-800"
                         >
                           E-posta Gönder
                         </a>
@@ -205,7 +205,7 @@ export function QuotesClient({ page }: { page?: ListPage<Quote> }) {
                           onClick={() => {
                             if (confirm(`${q.code} silinsin mi?`)) void run(actions.deleteQuote(q));
                           }}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-zw-grey-300 px-3 text-sm font-semibold text-zw-grey-600 hover:border-zw-red-600 hover:text-zw-red-600"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-zw border border-zw-grey-300 px-3 text-sm font-semibold text-zw-grey-600 hover:border-zw-red-600 hover:text-zw-red-600"
                         >
                           <Trash2 size={15} /> Sil
                         </button>

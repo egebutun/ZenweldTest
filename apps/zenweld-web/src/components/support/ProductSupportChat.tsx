@@ -157,7 +157,7 @@ export function ProductSupportChat({
   return (
     <>
       {/* Acma dugmesi: sag altta notr, yuvarlak simge. Pencerelerin
-          (z-200) ve cerez bildiriminin altinda; bir pencere acikken gizli. */}
+          (zw-dialog) ve cerez bildiriminin altinda; bir pencere acikken gizli. */}
       {!open && !hideLauncher && (
         <button
           type="button"
@@ -165,7 +165,7 @@ export function ProductSupportChat({
           aria-label={t.support.chatButton}
           title={t.support.chatButton}
           data-destek-dugmesi=""
-          className="fixed bottom-5 right-5 z-[90] flex h-12 w-12 items-center justify-center rounded-full border border-zw-grey-300 bg-white text-zw-ink shadow-xl transition-colors hover:border-zw-ink zw-focus max-lg:[html[data-urun-cubugu]_&]:hidden [body:has([aria-modal=true])_&]:hidden"
+          className="fixed bottom-5 right-5 z-zw-float flex h-12 w-12 items-center justify-center rounded-full border border-zw-grey-300 bg-white text-zw-ink shadow-xl transition-colors hover:border-zw-ink zw-focus max-lg:[html[data-urun-cubugu]_&]:hidden [body:has([aria-modal=true])_&]:hidden"
         >
           <MessageCircle size={22} aria-hidden="true" />
         </button>
@@ -175,7 +175,7 @@ export function ProductSupportChat({
         <div
           role="dialog"
           aria-label={t.support.chatTitle}
-          className="fixed bottom-5 right-5 z-[190] flex max-h-[80vh] w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[6px] border border-zw-grey-200 bg-white shadow-2xl"
+          className="fixed bottom-5 right-5 z-zw-chat flex max-h-[80vh] w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-zw-lg border border-zw-grey-200 bg-white shadow-2xl"
         >
           <div className="flex shrink-0 items-center justify-between bg-zw-ink px-4 py-3 text-white">
             <div>
@@ -187,7 +187,7 @@ export function ProductSupportChat({
             <button
               onClick={() => setOpen(false)}
               aria-label={t.common.close}
-              className="rounded-[4px] p-1 hover:bg-white/10"
+              className="rounded-zw p-1 hover:bg-white/10"
             >
               <X size={18} />
             </button>
@@ -197,7 +197,7 @@ export function ProductSupportChat({
             {messages.map((m, i) => (
               <div
                 key={i}
-                className={`max-w-[85%] whitespace-pre-line rounded-[6px] px-3 py-2 text-sm ${
+                className={`max-w-[85%] whitespace-pre-line rounded-zw-lg px-3 py-2 text-sm ${
                   m.from === "bot"
                     ? "bg-white text-zw-grey-800 shadow-sm"
                     : "ml-auto bg-zw-red-600 text-white"
@@ -215,7 +215,7 @@ export function ProductSupportChat({
               </p>
             )}
             {sent && delivered === false && (
-              <p className="rounded-[4px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <p className="rounded-zw border border-zw-warning-200 bg-zw-warning-50 px-3 py-2 text-xs text-zw-warning-800">
                 {t.support.chatMailFallback}
               </p>
             )}
@@ -225,7 +225,7 @@ export function ProductSupportChat({
           {!sent && (
             <form onSubmit={submit} className="shrink-0 space-y-2.5 border-t border-zw-grey-200 p-3">
               {error && (
-                <p className="rounded-[4px] bg-zw-red-50 px-3 py-2 text-xs font-semibold text-zw-red-700">
+                <p className="rounded-zw bg-zw-red-50 px-3 py-2 text-xs font-semibold text-zw-red-700">
                   {error}
                 </p>
               )}

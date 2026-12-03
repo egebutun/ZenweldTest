@@ -71,7 +71,7 @@ export default function SalesRepsPage() {
             {shown.map((rep) => (
               <article
                 key={rep.id}
-                className="flex flex-col rounded-[4px] border border-zw-grey-200 bg-white p-5 transition-shadow hover:shadow-md"
+                className="flex flex-col rounded-zw border border-zw-grey-200 bg-white p-5 transition-shadow hover:shadow-md"
               >
                 <div className="flex items-center gap-4">
                   {rep.photoUrl ? (
@@ -117,7 +117,7 @@ export default function SalesRepsPage() {
                 <div className="mt-auto grid grid-cols-2 gap-2 pt-5">
                   <a
                     href={`tel:+${digits(rep.phone)}`}
-                    className="flex items-center justify-center gap-1.5 rounded-[4px] bg-zw-ink py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-600"
+                    className="flex items-center justify-center gap-1.5 rounded-zw bg-zw-ink py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-zw-red-600"
                   >
                     <Phone size={14} /> {t.explore.salesRepsCall}
                   </a>
@@ -125,7 +125,7 @@ export default function SalesRepsPage() {
                     href={`https://wa.me/${digits(rep.phone)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 rounded-[4px] border border-zw-grey-300 py-2.5 text-xs font-bold uppercase tracking-wide text-zw-ink transition-colors hover:border-[#25D366] hover:text-[#128C7E]"
+                    className="flex items-center justify-center gap-1.5 rounded-zw border border-zw-grey-300 py-2.5 text-xs font-bold uppercase tracking-wide text-zw-ink transition-colors hover:border-[#25D366] hover:text-[#128C7E]"
                   >
                     <MessageCircle size={14} /> WhatsApp
                   </a>

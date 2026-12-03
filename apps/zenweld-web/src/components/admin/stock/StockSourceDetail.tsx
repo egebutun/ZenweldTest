@@ -117,7 +117,7 @@ export function StockSourceDetail({ source }: { source: StockSource }) {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[4px] border border-zw-grey-200 bg-white px-4 py-3 text-sm">
+      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-zw border border-zw-grey-200 bg-white px-4 py-3 text-sm">
         <span>
           <span className="text-zw-grey-500">Stoktaki ürün:</span> <strong>{status.inStock}</strong>
           <span className="text-zw-grey-400"> / {status.rows} satır</span>
@@ -129,7 +129,7 @@ export function StockSourceDetail({ source }: { source: StockSource }) {
         </span>
         <FreshnessBadge status={status} staleDays={staleDays} />
         {noLink > 0 && (
-          <span className="text-xs font-semibold text-amber-700">
+          <span className="text-xs font-semibold text-zw-warning-700">
             {noLink} stoktaki ürünün linki yok · online satıcı kartında görünmez
           </span>
         )}
@@ -169,7 +169,7 @@ export function StockSourceDetail({ source }: { source: StockSource }) {
             </label>
           </div>
 
-          <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+          <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
             <table className="w-full text-sm">
               <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
                 <tr>
@@ -209,7 +209,7 @@ export function StockSourceDetail({ source }: { source: StockSource }) {
 
         <aside>
           <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-zw-grey-700">Geçmiş</h2>
-          <div className="divide-y divide-zw-grey-100 rounded-[4px] border border-zw-grey-200 bg-white">
+          <div className="divide-y divide-zw-grey-100 rounded-zw border border-zw-grey-200 bg-white">
             {history.slice(0, 30).map((h) => (
               <div key={h.id} className={`px-3 py-2.5 text-sm ${h.revertedAt ? "opacity-60" : ""}`}>
                 <div className="flex items-center gap-2">
@@ -226,7 +226,7 @@ export function StockSourceDetail({ source }: { source: StockSource }) {
                   </div>
                 )}
                 {h.createdBy && <div className="text-xs text-zw-grey-400">{h.createdBy}</div>}
-                {h.revertedAt && <div className="text-xs font-semibold text-amber-700">Geri alındı · {formatDateTime(h.revertedAt)}</div>}
+                {h.revertedAt && <div className="text-xs font-semibold text-zw-warning-700">Geri alındı · {formatDateTime(h.revertedAt)}</div>}
                 {revertable?.id === h.id && (
                   <button
                     type="button"
@@ -327,7 +327,7 @@ function StockRow({
           onBlur={commitQty}
           onKeyDown={onEnter}
           aria-label={`${label} adet`}
-          className="w-20 rounded-[3px] border border-zw-grey-300 px-2 py-1 text-right"
+          className="w-20 rounded-zw-sm border border-zw-grey-300 px-2 py-1 text-right"
         />
       </td>
       <td className="px-3 py-1.5 text-right">
@@ -339,7 +339,7 @@ function StockRow({
           onKeyDown={onEnter}
           title={level.price != null ? formatPrice(level.price) : undefined}
           aria-label={`${label} fiyat`}
-          className="w-28 rounded-[3px] border border-zw-grey-300 px-2 py-1 text-right"
+          className="w-28 rounded-zw-sm border border-zw-grey-300 px-2 py-1 text-right"
         />
       </td>
       {source.withUrl && (
@@ -351,7 +351,7 @@ function StockRow({
             onKeyDown={onEnter}
             placeholder="https://…"
             aria-label={`${label} link`}
-            className="w-56 rounded-[3px] border border-zw-grey-300 px-2 py-1 text-xs"
+            className="w-56 rounded-zw-sm border border-zw-grey-300 px-2 py-1 text-xs"
           />
         </td>
       )}
@@ -366,7 +366,7 @@ function StockRow({
           onClick={async () => {
             if (window.confirm(`${label} bu listeden çıkarılsın mı?`)) report(await actions.deleteStockLevel(target, level));
           }}
-          className="rounded-[3px] p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
+          className="rounded-zw-sm p-1.5 text-zw-grey-400 hover:bg-zw-grey-100 hover:text-zw-red-600"
         >
           <Trash2 size={15} />
         </button>
@@ -385,7 +385,7 @@ function AddRow({ source, by, report }: { source: StockSource; by?: string; repo
   const n = Number(qty);
 
   return (
-    <div className="mt-3 flex flex-col gap-2 rounded-[4px] border border-dashed border-zw-grey-300 bg-white p-3 sm:flex-row sm:items-center">
+    <div className="mt-3 flex flex-col gap-2 rounded-zw border border-dashed border-zw-grey-300 bg-white p-3 sm:flex-row sm:items-center">
       <span className="text-sm font-semibold text-zw-grey-700">Satır ekle:</span>
       <Select value={choice} onChange={(e) => setChoice(e.target.value)} className="min-w-0 flex-1">
         <option value="">Ürün seçin…</option>

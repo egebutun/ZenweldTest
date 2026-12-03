@@ -95,7 +95,7 @@ export function SalesRepsClient() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
         <table className="w-full min-w-[860px] text-sm">
           <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
             <tr>
@@ -116,7 +116,7 @@ export function SalesRepsClient() {
                       type="button"
                       disabled={i === 0 || actions.pending}
                       onClick={() => void run(actions.moveSalesRep(reps, i, -1))}
-                      className="rounded-[3px] p-1 hover:bg-zw-grey-100 disabled:opacity-30"
+                      className="rounded-zw-sm p-1 hover:bg-zw-grey-100 disabled:opacity-30"
                       aria-label="Yukarı taşı"
                     >
                       <ArrowUp size={15} />
@@ -125,7 +125,7 @@ export function SalesRepsClient() {
                       type="button"
                       disabled={i === reps.length - 1 || actions.pending}
                       onClick={() => void run(actions.moveSalesRep(reps, i, 1))}
-                      className="rounded-[3px] p-1 hover:bg-zw-grey-100 disabled:opacity-30"
+                      className="rounded-zw-sm p-1 hover:bg-zw-grey-100 disabled:opacity-30"
                       aria-label="Aşağı taşı"
                     >
                       <ArrowDown size={15} />
@@ -159,7 +159,7 @@ export function SalesRepsClient() {
                         setError(null);
                         setEditing({ ...r });
                       }}
-                      className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-ink"
                       aria-label="Düzenle"
                     >
                       <Pencil size={16} />
@@ -170,7 +170,7 @@ export function SalesRepsClient() {
                       onClick={() => {
                         if (window.confirm(`${r.name} listeden silinsin mi?`)) void run(actions.deleteSalesRep(r));
                       }}
-                      className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                      className="rounded-zw-sm p-1.5 text-zw-grey-600 hover:bg-zw-grey-100 hover:text-zw-red-600"
                       aria-label={`${r.name} sil`}
                     >
                       <Trash2 size={16} />

@@ -89,7 +89,7 @@ export function EmailComposer({
     onSent(answer);
   };
   return (
-    <div data-eposta-yaz className="space-y-3 rounded-[4px] border border-zw-grey-300 bg-white p-4">
+    <div data-eposta-yaz className="space-y-3 rounded-zw border border-zw-grey-300 bg-white p-4">
       <div className="text-sm">
         <span className="text-zw-grey-500">Gönderen: </span>
         <span className="font-semibold">{from}</span>
@@ -131,7 +131,7 @@ function EmailView({ m, onReply }: { m: EmailMessage; onReply?: () => void }) {
   return (
     <div className="space-y-3 text-sm">
       {m.body ? (
-        <pre data-eposta-metni className="max-h-[480px] overflow-auto whitespace-pre-wrap break-words rounded-[4px] border border-zw-grey-200 bg-white p-4 font-sans text-sm leading-relaxed">
+        <pre data-eposta-metni className="max-h-[480px] overflow-auto whitespace-pre-wrap break-words rounded-zw border border-zw-grey-200 bg-white p-4 font-sans text-sm leading-relaxed">
           {m.body}
         </pre>
       ) : (
@@ -171,7 +171,7 @@ export function EmailList({
   const [open, setOpen] = useState<string | null>(null);
   const cols = showType ? 6 : 5;
   return (
-    <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
+    <div className="overflow-x-auto rounded-zw border border-zw-grey-200 bg-white">
       <table className="w-full text-sm">
         <thead className="bg-zw-grey-50 text-left text-xs uppercase tracking-wide text-zw-grey-600">
           <tr>

@@ -1,5 +1,5 @@
 export { Button, buttonClasses } from "./components/Button";
-export type { ButtonProps } from "./components/Button";
+export type { ButtonProps, ButtonVariant, ButtonSize } from "./components/Button";
 export { Badge } from "./components/Badge";
 export { Modal } from "./components/Modal";
 export type { ModalProps } from "./components/Modal";

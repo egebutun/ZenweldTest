@@ -37,6 +37,14 @@ async function sendQuote(page: Page): Promise<string> {
   await expect(page.locator("main")).toContainText("Teklif talebiniz alındı");
   const code = (await page.locator("main").innerText()).match(/TKL-\d{4}-\d{4}/)?.[0];
   expect(code).toBeTruthy();
+  // Sitenin tek sonuc kutusu: baslik odakta, numara ayri ve kopyalanabilir,
+  // "Geri" yerine Ana Sayfaya Don (bir baglanti, icinde dugme yok).
+  const box = page.locator("main [role=status]");
+  await expect(box.getByRole("heading", { name: "Teklif talebiniz alındı" })).toBeFocused();
+  await expect(box.locator("[data-kayit-no]")).toHaveText(code!);
+  await expect(box.getByRole("button", { name: "Kopyala" })).toBeVisible();
+  await expect(box.getByRole("link", { name: "Ana Sayfaya Dön" })).toHaveAttribute("href", "/");
+  await expect(box.locator("a button")).toHaveCount(0);
   return code!;
 }
 

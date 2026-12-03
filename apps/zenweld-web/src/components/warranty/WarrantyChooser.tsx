@@ -61,15 +61,15 @@ export function WarrantyChooser({ selected: action }: { selected: WarrantyAction
               type="button"
               onClick={() => choose(id)}
               aria-pressed={selected}
-              className={`flex items-start gap-4 rounded-[6px] border-2 p-5 text-left transition-colors ${
+              className={`flex items-start gap-4 rounded-zw-lg border-2 p-5 text-left transition-colors ${
                 selected
-                  ? "border-zw-red-600 bg-zw-red-50"
-                  : "border-zw-grey-200 hover:border-zw-red-600"
+                  ? "border-zw-ink bg-zw-grey-50"
+                  : "border-zw-grey-200 hover:border-zw-grey-400"
               }`}
             >
               <span
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
-                  selected ? "bg-zw-red-600 text-white" : "bg-zw-grey-100 text-zw-red-600"
+                  selected ? "bg-zw-ink text-white" : "bg-zw-grey-100 text-zw-red-600"
                 }`}
               >
                 <Icon size={22} />

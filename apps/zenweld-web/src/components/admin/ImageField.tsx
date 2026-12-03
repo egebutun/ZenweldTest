@@ -33,7 +33,7 @@ export function ImageField({
     <div className="flex items-start gap-3">
       <div
         className={`flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden border border-zw-grey-200 bg-zw-grey-50 ${
-          rounded ? "rounded-full" : "rounded-[4px]"
+          rounded ? "rounded-full" : "rounded-zw"
         }`}
       >
         {value ? (
@@ -51,12 +51,12 @@ export function ImageField({
           value={uploaded ? "(yüklenen dosya)" : (value ?? "")}
           onChange={(e) => onChange(e.target.value.trim() || undefined)}
           placeholder={uploadNote ? "Görsel adresi (https://…)" : "Görsel adresi (https://…) veya dosya yükleyin"}
-          className={`w-full rounded-[4px] border border-zw-grey-300 px-3 py-2 text-sm ${uploaded ? "bg-zw-grey-50 text-zw-grey-500" : ""}`}
+          className={`w-full rounded-zw border border-zw-grey-300 px-3 py-2 text-sm ${uploaded ? "bg-zw-grey-50 text-zw-grey-500" : ""}`}
         />
         {uploadNote && <p className="text-xs text-zw-grey-500">{uploadNote}</p>}
         <div className="flex gap-2">
           {!uploadNote && (
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-zw-grey-300 px-3 py-1.5 text-xs font-semibold hover:border-zw-ink">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-zw border border-zw-grey-300 px-3 py-1.5 text-xs font-semibold hover:border-zw-ink">
               <ImagePlus size={14} />
               Dosya yükle
               <input
@@ -74,7 +74,7 @@ export function ImageField({
             <button
               type="button"
               onClick={() => onChange(undefined)}
-              className="inline-flex items-center gap-1 rounded-[4px] px-2 py-1.5 text-xs font-semibold text-zw-grey-600 hover:text-zw-red-600"
+              className="inline-flex items-center gap-1 rounded-zw px-2 py-1.5 text-xs font-semibold text-zw-grey-600 hover:text-zw-red-600"
             >
               <X size={14} /> Kaldır
             </button>
