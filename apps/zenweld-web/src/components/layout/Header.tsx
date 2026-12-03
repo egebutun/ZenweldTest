@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -12,7 +12,7 @@ import {
   ShoppingCart,
   User as UserIcon,
 } from "lucide-react";
-import { ZenweldLogo } from "@zenweld/ui";
+import { ZenweldLogo, focusables } from "@zenweld/ui";
 import { useAuth } from "@zenweld/auth";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
@@ -22,6 +22,14 @@ import { MegaBackdrop, MegaPanel } from "./MegaMenu";
 import { MobileDrawer } from "./MobileDrawer";
 
 // Arama penceresi ve arama kutuphanesi yalnizca ilk acilista yuklenir.
+/** Acik menunun paneli; basliktaki dugmeler aria-controls ile buna baglanir. */
+const PANEL_ID = "zw-mega-panel";
+const ACCOUNT_MENU_ID = "zw-account-menu";
+
+/** Menuyu acan dugme (bolumlerde baslik yanindaki ok, Kesfet'te basligin kendisi). */
+const triggerOf = (id: string) =>
+  document.querySelector<HTMLElement>(`[data-menu="${id}"] button, button[data-menu="${id}"]`);
+
 const SearchOverlay = dynamic(
   () => import("@/components/search/SearchOverlay").then((m) => m.SearchOverlay),
   { ssr: false },
@@ -46,7 +54,17 @@ export function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
+  const rowRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+
+  // Sayfa degisince acik menuler kapanir. Ilk cizimde calismaz: sayfa
+  // hazirlanirken farenin actigi menu (React olayi sonradan isler) hemen
+  // kapanmasin.
+  const lastPath = useRef(pathname);
   useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
     setOpenMenu(null);
     setDrawerOpen(false);
     setAccountOpen(false);
@@ -58,11 +76,64 @@ export function Header() {
         e.preventDefault();
         setSearchOpen(true);
       }
-      if (e.key === "Escape") setOpenMenu(null);
+      if (e.key !== "Escape") return;
+      // Esc menuyu kapatir; odak menunun icindeyse acan dugmeye doner.
+      const active = document.activeElement;
+      if (openMenu) {
+        setOpenMenu(null);
+        if (panelRef.current?.contains(active)) triggerOf(openMenu)?.focus();
+      }
+      if (accountOpen) {
+        setAccountOpen(false);
+        if (accountRef.current?.contains(active)) accountRef.current.querySelector("button")?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [openMenu, accountOpen]);
+
+  // Klavye odagi menunun basligindan ve panelinden cikinca menu kapanir.
+  useEffect(() => {
+    if (!openMenu) return;
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target as Node;
+      if (panelRef.current?.contains(target)) return;
+      if (document.querySelector(`[data-menu="${openMenu}"]`)?.contains(target)) return;
+      setOpenMenu(null);
+    };
+    document.addEventListener("focusin", onFocusIn);
+    return () => document.removeEventListener("focusin", onFocusIn);
+  }, [openMenu]);
+
+  /**
+   * Panel ust menunun altinda cizilir ama klavyede basligin hemen ardindan
+   * gelir: acik menunun dugmesinden Tab panelin ilk baglantisina, panelin
+   * sonundan Tab bir sonraki basliga, panelin basindan Shift+Tab dugmeye gider.
+   */
+  const onTriggerKey = (id: string) => (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (e.key !== "Tab" || e.shiftKey || openMenu !== id || !panelRef.current) return;
+    const first = focusables(panelRef.current)[0];
+    if (!first) return;
+    e.preventDefault();
+    first.focus();
+  };
+  const onPanelKey = (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (e.key !== "Tab" || e.defaultPrevented || !openMenu || !panelRef.current || !rowRef.current) return;
+    const items = focusables(panelRef.current);
+    const trigger = triggerOf(openMenu);
+    if (!trigger) return;
+    if (e.shiftKey && document.activeElement === items[0]) {
+      e.preventDefault();
+      trigger.focus();
+    } else if (!e.shiftKey && document.activeElement === items[items.length - 1]) {
+      const row = focusables(rowRef.current);
+      const next = row[row.indexOf(trigger) + 1];
+      if (next) {
+        e.preventDefault();
+        next.focus();
+      }
+    }
+  };
 
   return (
     <>
@@ -71,11 +142,13 @@ export function Header() {
         onMouseLeave={() => setOpenMenu(null)}
       >
         {/* Dar telefonda (≤ 375px) tek satira sigsin diye bosluklar daralir. */}
-        <div className="zw-container flex h-[72px] items-center gap-2 sm:gap-4">
+        <div ref={rowRef} className="zw-container flex h-[72px] items-center gap-2 sm:gap-4">
           <button
             className="-ml-1 rounded-[3px] p-2 text-zw-ink lg:hidden zw-focus"
             onClick={() => setDrawerOpen(true)}
-            aria-label="Menü"
+            aria-label={t.nav.mobileMenu}
+            aria-haspopup="dialog"
+            aria-expanded={drawerOpen}
           >
             <Menu size={22} />
           </button>
@@ -101,40 +174,53 @@ export function Header() {
                   </Link>
                 );
               }
+              const open = openMenu === menu.id;
               const className = `flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm xl:px-3 font-semibold transition-colors zw-focus ${
-                openMenu === menu.id
-                  ? "bg-zw-grey-100 text-zw-ink"
-                  : "text-zw-grey-700 hover:text-zw-ink"
+                open ? "bg-zw-grey-100 text-zw-ink" : "text-zw-grey-700 hover:text-zw-ink"
               }`;
-              const content = (
-                <>
-                  {menu.label}
-                  <ChevronDown
-                    size={16}
-                    className={`hidden transition-transform 2xl:block ${openMenu === menu.id ? "rotate-180" : ""}`}
-                  />
-                </>
+              const chevron = (
+                <ChevronDown size={16} aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`} />
               );
-              // Urun menulerinin basligi bolum sayfasina gider; ustune gelince menu acilir.
-              return menu.href ? (
-                <Link
-                  key={menu.id}
-                  href={menu.href}
-                  onMouseEnter={() => showMenu(menu.id)}
-                  onClick={() => setOpenMenu(null)}
-                  className={className}
-                >
-                  {content}
-                </Link>
-              ) : (
-                <button
-                  key={menu.id}
-                  onMouseEnter={() => showMenu(menu.id)}
-                  onClick={() => showMenu(openMenu === menu.id ? null : menu.id)}
-                  className={className}
-                >
-                  {content}
-                </button>
+              // Kesfet: basligin kendisi menuyu acan dugmedir; bir sayfa acmaz.
+              if (!menu.href) {
+                return (
+                  <button
+                    key={menu.id}
+                    type="button"
+                    data-menu={menu.id}
+                    aria-expanded={open}
+                    aria-controls={PANEL_ID}
+                    onMouseEnter={() => showMenu(menu.id)}
+                    onClick={() => showMenu(open ? null : menu.id)}
+                    onKeyDown={onTriggerKey(menu.id)}
+                    className={className}
+                  >
+                    {menu.label}
+                    <span className="hidden 2xl:block">{chevron}</span>
+                  </button>
+                );
+              }
+              // Urun bolumleri ve Destek ve Garanti: baslik bolum sayfasina gider,
+              // ustune gelince menu acilir. Yanindaki ok dugmesi menuyu klavyeyle
+              // acar; 1536 px'ten dar ekranda yer kaplamaz, klavyeyle gelince
+              // basligin altinda gorunur.
+              return (
+                <div key={menu.id} data-menu={menu.id} className="relative flex items-center" onMouseEnter={() => showMenu(menu.id)}>
+                  <Link href={menu.href} onClick={() => setOpenMenu(null)} className={`${className} 2xl:pr-1`}>
+                    {menu.label}
+                  </Link>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={PANEL_ID}
+                    aria-label={t.nav.menuOf.replace("{label}", menu.label)}
+                    onClick={() => showMenu(open ? null : menu.id)}
+                    onKeyDown={onTriggerKey(menu.id)}
+                    className="flex h-5 w-7 items-center justify-center rounded-[3px] text-zw-grey-700 hover:text-zw-ink max-2xl:pointer-events-none max-2xl:absolute max-2xl:left-1/2 max-2xl:top-[calc(100%-2px)] max-2xl:h-4 max-2xl:-translate-x-1/2 max-2xl:opacity-0 max-2xl:focus-visible:pointer-events-auto max-2xl:focus-visible:opacity-100 2xl:-ml-1 2xl:h-9 2xl:w-6"
+                  >
+                    {chevron}
+                  </button>
+                </div>
               );
             })}
           </nav>
@@ -178,11 +264,14 @@ export function Header() {
               )}
             </Link>
 
-            <div className="relative">
+            <div ref={accountRef} className="relative">
               <button
                 onClick={() => setAccountOpen((v) => !v)}
                 className="flex items-center gap-1 rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 zw-focus"
-                aria-label={t.nav.account}
+                // Gorunen ad (uyenin adi) okunan adin icinde de gecer.
+                aria-label={user ? t.nav.accountOf.replace("{name}", user.firstName) : t.nav.account}
+                aria-expanded={accountOpen}
+                aria-controls={ACCOUNT_MENU_ID}
               >
                 <UserIcon size={20} />
                 {user && (
@@ -193,7 +282,7 @@ export function Header() {
               </button>
 
               {accountOpen && (
-                <div className="absolute right-0 top-full z-50 mt-1 w-60 rounded-[4px] border border-zw-grey-200 bg-white py-1 shadow-xl">
+                <div id={ACCOUNT_MENU_ID} className="absolute right-0 top-full z-50 mt-1 w-60 rounded-[4px] border border-zw-grey-200 bg-white py-1 shadow-xl">
                   {user ? (
                     <>
                       <div className="border-b border-zw-grey-100 px-4 py-2.5">
@@ -250,6 +339,9 @@ export function Header() {
 
         {shownMenu && (
           <MegaPanel
+            id={PANEL_ID}
+            ref={panelRef}
+            onKeyDown={onPanelKey}
             menu={menus.find((m) => m.id === shownMenu)!}
             closing={openMenu === null}
             onClosed={() => setShownMenu(null)}

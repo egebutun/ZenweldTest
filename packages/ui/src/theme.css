@@ -123,6 +123,32 @@
   }
 }
 
+/* KLAVYE ODAGI (yalnizca site; <html class="zw-site">). Her dugme ve
+   baglantida ayni iki renkli halka: icte beyaz, dista murekkep; beyaz,
+   koyu ve kirmizi zeminde gorunur. .zw-focus'u da sitede bu halka gecer
+   (paneller kirmizi halkada kalir). Yazi alanlarinin kendi odak gorunumu
+   vardir (kenarlik); tabindex="-1" ile yalnizca kodla odaklanan kaplar
+   (pencere, ana icerik) halka almaz. Bilerek katmansizdir: bir ogedeki
+   Tailwind sinifi (golge, outline-none) odak halkasini silemesin; .zw-focus
+   (components katmani) de bu yuzden sitede yerini buna birakir. */
+.zw-site
+  :focus-visible:not(
+    [tabindex="-1"],
+    textarea,
+    select,
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="button"], [type="submit"], [type="reset"])
+  ) {
+  outline: 2px solid var(--color-zw-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* Kodla odaklanan kaplar (pencere paneli, "Icerige atla"nin gittigi ana
+   icerik) tarayicinin kendi cercevesini de almaz. */
+.zw-site [tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 /* Leaflet harita — varsayilan z-index'i header'in altina cek */
 .leaflet-container {
   z-index: 0;

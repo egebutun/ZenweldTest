@@ -6,7 +6,7 @@ import { Search, X, Package, FolderOpen, FileText, File } from "lucide-react";
 import { useSearch } from "@/lib/search/use-search";
 import { useT } from "@/lib/i18n-client";
 import { formatPrice } from "@zenweld/utils";
-import { ProductImage } from "@zenweld/ui";
+import { ProductImage, useDialogFocus } from "@zenweld/ui";
 import type { SearchDocType } from "@/lib/search/search-client";
 
 const ICONS: Record<SearchDocType, typeof Package> = {
@@ -22,6 +22,10 @@ const ICONS: Record<SearchDocType, typeof Package> = {
  * Yalnizca acikken ekranda bulunur (Header, ilk acilista bu dosyayi ve
  * arama kutuphanesini ayrica yukler). Boylece arama dizini her sayfa
  * acilisinda degil, yalnizca kullanici aramaya basladiginda kurulur.
+ *
+ * Pencere davranisi sitenin diger pencereleriyle ayni (useDialogFocus):
+ * odak arama kutusuna gelir ve pencerede doner, Esc kapatir, arkadaki sayfa
+ * kaymaz ve etkisizdir, kapaninca odak Ara dugmesine doner.
  */
 export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const t = useT();
@@ -29,6 +33,8 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, true, onClose, { initialFocus: inputRef });
 
   const { hits, suggestions } = useSearch(query, 24);
 
@@ -48,14 +54,6 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
     [grouped],
   );
 
-  useEffect(() => {
-    inputRef.current?.focus();
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, []);
-
   useEffect(() => setActiveIndex(0), [query]);
 
   const go = (path: string) => {
@@ -64,7 +62,6 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") return onClose();
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((i) => Math.min(i + 1, flat.length - 1));
@@ -92,13 +89,20 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[300] bg-black/50" onClick={onClose}>
       <div
-        className="mx-auto mt-0 w-full max-w-3xl bg-white shadow-2xl sm:mt-20 sm:rounded-[4px]"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.common.search}
+        tabIndex={-1}
+        className="mx-auto mt-0 w-full max-w-3xl bg-white shadow-2xl outline-none sm:mt-20 sm:rounded-[4px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-zw-grey-200 px-4 py-3">
-          <Search size={20} className="shrink-0 text-zw-grey-500" />
+        {/* Arama kutusu odaktayken altinda koyu cizgi (kutunun odak gorunumu). */}
+        <div className="flex items-center gap-3 border-b border-zw-grey-200 px-4 py-3 has-[input:focus-visible]:shadow-[inset_0_-2px_0_var(--color-zw-ink)]">
+          <Search size={20} aria-hidden className="shrink-0 text-zw-grey-500" />
           <input
             ref={inputRef}
+            aria-label={t.search.placeholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}

@@ -3,7 +3,7 @@ export type { ButtonProps } from "./components/Button";
 export { Badge } from "./components/Badge";
 export { Modal } from "./components/Modal";
 export type { ModalProps } from "./components/Modal";
-export { useDialogFocus } from "./components/useDialogFocus";
+export { useDialogFocus, focusables } from "./components/useDialogFocus";
 export { Accordion } from "./components/Accordion";
 export { Tabs } from "./components/Tabs";
 export { ZenweldLogo } from "./components/Logo";

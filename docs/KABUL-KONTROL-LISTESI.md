@@ -184,6 +184,19 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       panelde ürün formunda "Ürün Adı"). Sayfa taraması her sayfada her
       etiketin bir alana bağlı olduğunu da dener
       (`tests/e2e/tarama.spec.ts`).
+- [ ] Klavye (sitede; `tests/e2e/klavye.spec.ts`):
+  - İlk Tab'da sol üstte "İçeriğe atla" görünür; Enter ana içeriğe gider,
+    sonraki Tab üst menüye değil sayfanın içeriğine gelir.
+  - Anasayfa, kategori, ürün sayfası, sepet ve ödemede Tab ile gezerken her
+    düğme ve bağlantıda iki renkli odak çerçevesi görünür: kırmızı düğmede
+    (Ürünleri Keşfet, Teste Başla!), koyu bölümlerde, siyah Sepete Ekle'de
+    ve adet kutusunda da. Fareyle tıklayınca düğmede çerçeve çıkmaz.
+  - Arama penceresi, telefon menüsü, Stoktaki Bayileri Gör ve ödemedeki
+    sözleşme penceresi: açılınca odak içeride; Tab içeride döner, arkadaki
+    sayfaya geçmez; arkadaki sayfa kaymaz; Esc kapatır ve odak açan düğmeye
+    döner.
+  - Girişli üyede hesap düğmesi ekran okuyucuda "Hesabım (Ad)" okunur; Esc
+    hesap menüsünü kapatır.
 - [ ] Telefon genişliğinde menü, ürün sayfası, sepet, ödeme ve panel
       kullanılabilir.
 - [ ] Telefonda, tablette ve dizüstünde hiçbir sayfa yana taşmaz; sekmeler
@@ -216,6 +229,15 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Üst menü: FORCE · Ekipmanlar · Güvenlik · Aksesuarlar · Dolgu
       Metalleri · Destek ve Garanti · Keşfet. FORCE menü açmaz, `/force`'u
       açar (telefon menüsünde de en üstte; `tests/e2e/force.spec.ts`).
+- [ ] Üst menü klavyeyle (1440 px; `tests/e2e/klavye.spec.ts`): Tab
+      "Ekipmanlar"dan sonra yanındaki ok düğmesine gelir (1536 px'ten dar
+      ekranda düğme başlığın altında belirir); Enter menüyü açar, sonraki Tab
+      panelin içine gider. Ürün menüsünde Tab grubu seçer, sonra o grubun
+      kategorilerine geçer. Panelin sonundan Tab sıradaki başlığa gider, menü
+      kapanır. Esc menüyü kapatır, odak ok düğmesine döner. Keşfet Enter ile
+      açılır.
+- [ ] Fare menü başlığının üzerindeyken sayfa yeni açılıyor olsa da menü
+      açılınca kendiliğinden kapanmaz (`tests/e2e/destek.spec.ts`).
 - [ ] `/force`: açılışta dev FORCE yazısı, altında kaynak ustası ve önünde
       aralıklı dört makine (üst üste binmez); yazı okunur, ustanın
       eldivenleri ve torcu makinelerin üstünde görünür; Makineleri Keşfet

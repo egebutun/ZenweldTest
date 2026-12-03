@@ -51,6 +51,7 @@ export function ProductCard({
       <button
         onClick={() => favourites.toggle(product.id)}
         aria-label="Favori"
+        aria-pressed={favourites.has(product.id)}
         className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 text-zw-grey-500 transition-colors hover:text-zw-red-600"
       >
         <Heart
@@ -59,7 +60,9 @@ export function ProductCard({
         />
       </button>
 
-      <Link href={`/urun/${product.slug}`} className="block">
+      {/* Fotograf ve ad ayni sayfaya gider: klavyede ve ekran okuyucuda
+          kartin tek baglantisi addir (fotograf Tab duragi degil). */}
+      <Link href={`/urun/${product.slug}`} className="block" tabIndex={-1} aria-hidden>
         <div
           className={`relative overflow-hidden bg-zw-grey-50 ${compact ? "aspect-[4/3]" : "aspect-square"}`}
         >

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { ChevronRight } from "lucide-react";
-import { ProductImage } from "@zenweld/ui";
+import { ProductImage, focusables } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { MenuIcon } from "@/components/common/MenuIcons";
 import { useT } from "@/lib/i18n-client";
@@ -18,13 +18,20 @@ import type { TopMenu } from "@/lib/menu";
  * zw-mega; hareket azaltma tercihinde aninda acilir.
  *
  * closing: kapanma efekti suruyor; bitince onClosed cagrilir.
+ * Klavye sirasi (basliktan panele, panelden sonraki basliga) Header'da.
  */
 export function MegaPanel({
+  id,
+  ref,
+  onKeyDown,
   menu,
   closing,
   onClosed,
   onNavigate,
 }: {
+  id: string;
+  ref: Ref<HTMLDivElement>;
+  onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
   menu: TopMenu;
   closing: boolean;
   onClosed: () => void;
@@ -43,6 +50,9 @@ export function MegaPanel({
 
   return (
     <div
+      id={id}
+      ref={ref}
+      onKeyDown={onKeyDown}
       className="zw-mega absolute left-0 right-0 top-full hidden overflow-hidden border-t border-zw-grey-200 bg-white shadow-xl lg:block"
       data-state={closing ? "closing" : "open"}
       style={{ height }}
@@ -79,6 +89,10 @@ export function MegaBackdrop({ closing, onClose }: { closing: boolean; onClose: 
  * toplam sayi da gosterilir.
  *
  * Alt basligi olmayan menulerde (tek, basliksiz kolon) sol bolme gosterilmez.
+ *
+ * Klavye: Tab bir gruba gelince grubu secer; sonraki Tab o grubun
+ * kategorilerine ve urunlerine, grubun son ogesinden sonraki Tab bir sonraki
+ * gruba gider. Shift+Tab ilk kategoriden gruba doner.
  */
 function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void }) {
   const t = useT();
@@ -95,10 +109,29 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
     setActiveLink(0);
   };
 
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab" || !hasGroups) return;
+    const root = e.currentTarget;
+    const groups = Array.from(root.querySelectorAll<HTMLElement>("[data-mega-group]"));
+    const detail = Array.from(root.querySelectorAll<HTMLElement>("[data-mega-detail]")).flatMap(focusables);
+    const active = document.activeElement as HTMLElement | null;
+    const group = active ? groups.indexOf(active) : -1;
+    if (!e.shiftKey && group !== -1 && detail.length) {
+      e.preventDefault();
+      detail[0].focus();
+    } else if (!e.shiftKey && active === detail[detail.length - 1] && groups[activeColumn + 1]) {
+      e.preventDefault();
+      groups[activeColumn + 1].focus();
+    } else if (e.shiftKey && active === detail[0] && groups[activeColumn]) {
+      e.preventDefault();
+      groups[activeColumn].focus();
+    }
+  };
+
   if (menu.intro) return <IntroMenu menu={menu} onNavigate={onNavigate} />;
 
   return (
-    <div className="zw-mega-content">
+    <div className="zw-mega-content" onKeyDown={onKeyDown}>
       <div
         className={`zw-container grid gap-8 py-8 ${
           hasProducts
@@ -127,6 +160,7 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                 <Link
                   key={col.label}
                   href={col.href}
+                  data-mega-group=""
                   onClick={onNavigate}
                   onMouseEnter={() => selectColumn(i)}
                   onFocus={() => selectColumn(i)}
@@ -137,6 +171,8 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
               ) : (
                 <button
                   key={col.label}
+                  type="button"
+                  data-mega-group=""
                   onMouseEnter={() => selectColumn(i)}
                   onFocus={() => selectColumn(i)}
                   className={className}
@@ -149,7 +185,7 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
         )}
 
         {/* 2. bolme — kategoriler (alt alta) */}
-        <div className={hasProducts ? "border-r border-zw-grey-200 pr-4" : "grid grid-cols-3 gap-x-10 gap-y-7 pr-4"}>
+        <div data-mega-detail="" className={hasProducts ? "border-r border-zw-grey-200 pr-4" : "grid grid-cols-3 gap-x-10 gap-y-7 pr-4"}>
           {column?.links.map((item, i) =>
             hasProducts ? (
               <Link
@@ -190,7 +226,7 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
 
         {/* 3. bolme — secili kategorinin urunleri */}
         {hasProducts && link && (
-          <div className="min-w-0">
+          <div data-mega-detail="" className="min-w-0">
             <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-zw-grey-200 pb-3">
               <div className="min-w-0">
                 <div className="truncate font-display text-lg font-bold uppercase text-zw-ink">

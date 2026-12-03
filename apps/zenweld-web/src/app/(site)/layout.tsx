@@ -6,6 +6,7 @@ import "@fontsource/barlow-condensed/700.css";
 import "../fonts.css";
 import "../globals.css";
 
+import { tr } from "@zenweld/i18n";
 import { SITE_DESCRIPTION, SITE_NAME, getSiteUrl, isNoIndex, socialMetadata } from "@/lib/seo";
 import { HOME_TITLE } from "@/lib/page-meta";
 import { StaticPageSeoTitle } from "@/lib/page-seo-client";
@@ -45,20 +46,28 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const data = await getLayoutData();
   return (
     // scroll-pt: baglantiyla ya da odakla gidilen yer yapiskan ust menunun
-    // (72 px) altinda kalmaz.
-    <html lang="tr" className="scroll-pt-[72px]">
+    // (72 px) altinda kalmaz. zw-site: sitenin klavye odak halkasi (theme.css).
+    <html lang="tr" className="zw-site scroll-pt-[72px]">
       <body className="min-h-screen bg-white antialiased">
         <Providers data={data}>
           {/* Cerez bandi belgede en basta: klavyeyle ilk ulasilan odur. Ekranda
               sayfanin altinda durur. Karsilama penceresi secim yapilinca acilir. */}
           <CookieBanner />
+          {/* Icerige atla: Tab'a basinca gorunur, ust menuyu atlayip ana icerige
+              gider. Cerez bandi aciksa ondan sonra, degilse ilk Tab duragi. */}
+          <a
+            href="#icerik"
+            className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[700] focus-visible:rounded-[4px] focus-visible:bg-zw-ink focus-visible:px-4 focus-visible:py-3 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-white"
+          >
+            {tr.common.skipToContent}
+          </a>
           <WelcomeGate />
           <StaticPageSeoTitle />
           <Header />
           {/* Indirimli kartlarin alev susu bilerek kart disina tasar; ekranin
               kenarindaki kartta sayfayi yana kaydirmasin diye yatayda kirpilir.
               (clip, hidden'dan farkli olarak yapiskan basligi bozmaz.) */}
-          <main className="min-h-[60vh] overflow-x-clip">{children}</main>
+          <main id="icerik" tabIndex={-1} className="min-h-[60vh] overflow-x-clip">{children}</main>
           <Footer />
         </Providers>
       </body>

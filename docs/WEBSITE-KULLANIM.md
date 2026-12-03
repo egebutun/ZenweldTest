@@ -131,6 +131,25 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
   - Ad, e-posta, telefon, firma ve adres alanları tarayıcının otomatik
     doldurmasına açıktır. Telefonda alan yazıları büyütmeye yol açmayacak
     boydadır (iPhone alana dokununca sayfayı büyütmez).
+- **Klavyeyle kullanım:**
+  - Sayfada ilk Tab'da sol üstte **İçeriğe atla** bağlantısı görünür
+    (çerez bandı açıksa banttan sonra); Enter üst menüyü atlayıp sayfanın
+    ana içeriğine gider.
+  - Tab ile gelinen her düğme ve bağlantının çevresinde aynı odak
+    çerçevesi çıkar (içte beyaz, dışta koyu iki çizgi): beyaz, koyu ve
+    kırmızı zeminde görünür. Yazı alanlarında alanın kenarlığı belirginleşir;
+    adet kutusunda bütün kutunun (−, adet, +) çevresinde çerçeve çıkar.
+    Fareyle tıklayınca çerçeve çıkmaz (yazı alanları hariç).
+  - **Pencereler** (arama penceresi, telefon menüsü, karşılama penceresi,
+    Tanımlama Bilgisi Ayarları, sözleşme metinleri, Stoktaki Bayileri Gör ve
+    sitedeki diğer açılır pencereler) aynı davranır: açılınca odak
+    pencereye geçer (arama penceresinde arama kutusuna), Tab pencerenin
+    içinde döner, **Esc** kapatır. Pencere açıkken arkadaki sayfa kaymaz,
+    tıklanmaz, klavyeyle ve ekran okuyucuyla ulaşılmaz; pencere kapanınca
+    odak pencereyi açan düğmeye döner. Pencerenin dışındaki karartılmış
+    alana tıklamak da kapatır.
+  - Ürün kartında fotoğraf ve ürün adı aynı sayfaya gider; klavyede ve ekran
+    okuyucuda kartın tek bağlantısı ürün adıdır.
 - **Tarayıcıda tutulanlar:** Sepet, teklif listesi, çerez seçimi,
   karşılama penceresinin görülmesi ve giriş yapmamış ziyaretçinin
   favorileri ziyaretçinin tarayıcısında tutulur. **Demo notu:** Demo
@@ -163,13 +182,13 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 |---|---|
 | Logo | Anasayfaya gider. |
 | **FORCE** (ilk başlık, kırmızı) | Menüsü yoktur; tıklayınca [Force Serisi sayfası](#force-serisi-force) (`/force`) açılır. |
-| **Ekipmanlar, Güvenlik, Aksesuarlar, Dolgu Metalleri** | Başlığa tıklayınca bölüm sayfası açılır; üzerine gelince mega menü açılır. |
-| **Destek ve Garanti** | Başlığa tıklayınca [Destek ve Garanti sayfası](#destek-ve-garanti-destek) (`/destek`) açılır. Üzerine gelince menü açılır: solda başlık, kısa açıklama ve **Tümünü Gör** (`/destek`); sağda iki kolonda, sembolleriyle ve kısa açıklamalarıyla: 1. kolon İletişim, Yetkili Bayi ve Servis Bul, Servis Talebi, Sık Sorulan Sorular; 2. kolon Garanti Kaydı, Garanti Sorgulama, Garanti Koşulları, İade ve Değişim (`/yasal/iade`). |
-| **Keşfet** (en sonda) | Başlık bir sayfa açmaz; üzerine gelince ya da tıklayınca menü açılır. Solda "Keşfet" ve "Zenweld'i tanıyın; haberler, etkinlikler, rehberler ve belgeler tek yerde."; sağda üç başlıklı kolonda, sembolleriyle ve kısa açıklamalarıyla: **Kurumsal** (Hakkımızda, Satış Temsilcilerimiz, Bayimiz Olun), **Güncel** (Haberler, Etkinlikler, Blog, Videolar), **Diğer** (Ürün Seçici, Ultimate Kaynak Rehberi, MSDS, Parti Sertifikaları). "Tümünü Gör" yoktur. |
+| **Ekipmanlar, Güvenlik, Aksesuarlar, Dolgu Metalleri** | Başlığa tıklayınca bölüm sayfası açılır; üzerine gelince mega menü açılır. Başlığın yanındaki ok düğmesi menüyü açıp kapatır (klavyeyle; 1536 px'ten dar ekranda yalnızca Tab ile gelince başlığın altında görünür). |
+| **Destek ve Garanti** | Başlığa tıklayınca [Destek ve Garanti sayfası](#destek-ve-garanti-destek) (`/destek`) açılır. Üzerine gelince ya da yanındaki ok düğmesiyle (klavye) menü açılır: solda başlık, kısa açıklama ve **Tümünü Gör** (`/destek`); sağda iki kolonda, sembolleriyle ve kısa açıklamalarıyla: 1. kolon İletişim, Yetkili Bayi ve Servis Bul, Servis Talebi, Sık Sorulan Sorular; 2. kolon Garanti Kaydı, Garanti Sorgulama, Garanti Koşulları, İade ve Değişim (`/yasal/iade`). |
+| **Keşfet** (en sonda) | Başlık bir sayfa açmaz; üzerine gelince, tıklayınca ya da Enter ile menü açılır. Solda "Keşfet" ve "Zenweld'i tanıyın; haberler, etkinlikler, rehberler ve belgeler tek yerde."; sağda üç başlıklı kolonda, sembolleriyle ve kısa açıklamalarıyla: **Kurumsal** (Hakkımızda, Satış Temsilcilerimiz, Bayimiz Olun), **Güncel** (Haberler, Etkinlikler, Blog, Videolar), **Diğer** (Ürün Seçici, Ultimate Kaynak Rehberi, MSDS, Parti Sertifikaları). "Tümünü Gör" yoktur. |
 | **Ara** kutusu | Arama penceresini açar. Klavyede **⌘K / Ctrl+K** ile de açılır. |
 | Konum simgesi | Yetkili Bayi ve Servis Ağı sayfasına gider. |
 | Sepet simgesi | Sepete gider; sepetteki toplam adet rozetle yazar (99'dan fazlaysa "99+"). |
-| Hesap simgesi | Girişliyse: ad soyad, e-posta, **Hesabım**, **Siparişlerim**, **Çıkış Yap** (çıkınca anasayfa). Girişsizse: **Giriş Yap**, **Üye Ol**. |
+| Hesap simgesi | Girişliyse: ad soyad, e-posta, **Hesabım**, **Siparişlerim**, **Çıkış Yap** (çıkınca anasayfa). Girişsizse: **Giriş Yap**, **Üye Ol**. Simgeye tekrar basınca ya da **Esc** ile kapanır. Ekran okuyucu düğmeyi "Hesabım" (girişliyse "Hesabım (Ad)") diye okur. |
 
 Sayfa değişince açık menüler kapanır.
 
@@ -177,6 +196,16 @@ Sayfa değişince açık menüler kapanır.
 soluk görünür. Fare menüden ve başlıklardan çıkınca, bulanık alana
 tıklanınca ya da **Esc** tuşuna basılınca menü kapanır. Bir başlıktan
 diğerine geçince menü kapanmadan içeriği değişir.
+
+**Menüler klavyeyle:** Bölümlerde ve Destek ve Garanti'de başlığın
+yanındaki ok düğmesi, Keşfet'te başlığın kendisi menüyü açar (Enter ya da
+boşluk); düğme menünün açık ya da kapalı olduğunu ekran okuyucuya bildirir.
+Menü açıkken sonraki Tab panelin ilk bağlantısına gider; panelin sonundan
+Tab bir sonraki başlığa geçer ve menü kapanır, panelin başından Shift+Tab
+düğmeye döner. Ürün menüsünde Tab bir grubu seçer, sonraki Tab o grubun
+kategorilerine ve ürünlerine, grubun sonundan sonraki gruba gider. **Esc**
+menüyü kapatır ve odak düğmeye döner; odak menünün dışına çıkınca menü
+kapanır.
 
 **Ürün mega menüsü** (bölüm başlığının üzerine gelince):
 
@@ -196,7 +225,9 @@ menüler aynı sırada açılıp kapanır; en üstteki FORCE açılmaz, doğruda
 (`/destek`) "Tümünü Gör", bölümlerde tıklanabilir grup başlıkları vardır.
 Keşfet'te Kurumsal, Güncel, Diğer başlıkları görünür; Destek ve Garanti'nin
 iki listesi başlıksız alt alta durur. Semboller ve açıklamalar telefonda
-gösterilmez.
+gösterilmez. Menü bir penceredir ([Klavyeyle kullanım](#1-ortak-davranışlar)):
+açıkken arkadaki sayfa kaymaz, **Esc** ya da karartılmış alana dokunmak
+kapatır.
 
 ### Alt bilgi (her sayfada)
 
@@ -919,7 +950,9 @@ listelenir.
   - **Kategoriler.**
   - **Yazılar:** Blog, haber, etkinlik.
   - **Sayfalar.**
-- **Klavye:** Ok tuşları ve Enter ile seçilir; Esc kapatır.
+- **Klavye:** Açılınca imleç arama kutusundadır. Ok tuşları ve Enter ile
+  seçilir; Esc kapatır ve odak Ara düğmesine döner. Pencere davranışı:
+  [Klavyeyle kullanım](#1-ortak-davranışlar).
 - **2 harften kısa sorguda ipucu:** "Arama yazım hatalarını tolere eder —
   "kanak makinesi" yazsanız da bulur."
 - **Sonuç yoksa:** "Sonuç bulunamadı" ve "Bunu mu demek istediniz?" önerileri.

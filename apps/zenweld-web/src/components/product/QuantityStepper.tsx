@@ -31,7 +31,10 @@ export function QuantityStepper({
   };
   const button = `flex ${size === "sm" ? "w-8" : "w-10"} items-center justify-center text-zw-grey-600 hover:text-zw-ink disabled:opacity-30`;
   return (
-    <div className={`flex shrink-0 items-stretch rounded-[4px] border border-zw-grey-300 bg-white ${height}`}>
+    // Adet kutusu odaktayken butun kutunun cevresinde sitenin odak halkasi.
+    <div
+      className={`flex shrink-0 items-stretch rounded-[4px] border border-zw-grey-300 bg-white ${height} has-[input:focus-visible]:shadow-[0_0_0_2px_#fff] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-zw-ink has-[input:focus-visible]:outline-solid`}
+    >
       <button type="button" aria-label={t.cart.decrease} className={button} disabled={value <= 1} onClick={() => step(value - 1)}>
         <Minus size={16} />
       </button>
@@ -51,7 +54,7 @@ export function QuantityStepper({
           } else setDraft(e.target.value);
         }}
         onBlur={() => setDraft(null)}
-        className={`${size === "sm" ? "w-9 min-w-0 grow" : "w-12"} border-x border-zw-grey-200 bg-white text-center text-sm font-semibold text-zw-ink [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none`}
+        className={`${size === "sm" ? "w-9 min-w-0 grow" : "w-12"} border-x border-zw-grey-200 bg-white text-center text-sm font-semibold text-zw-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none`}
       />
       <button type="button" aria-label={t.cart.increase} className={button} disabled={value >= MAX_LINE_QUANTITY} onClick={() => step(value + 1)}>
         <Plus size={16} />

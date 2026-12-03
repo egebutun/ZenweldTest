@@ -1853,14 +1853,10 @@ Anasayfa](WEBSITE-KULLANIM.md#3-anasayfa)). Kalanlar:
 
 Türkiye'de özel e-ticaret siteleri için genel bir erişilebilirlik
 zorunluluğu bilinmiyor; AB'ye satış yapılırsa durum değişebilir (hukukçuyla
-teyit edilmeli). Yapılacaklar:
+teyit edilmeli). "İçeriğe atla" bağlantısı (1) ve görünür klavye odağı
+(2) yapıldı (3 Aralık 2026; kayıt: [SEO.md](SEO.md) › 18, madde 20).
+Kalanlar:
 
-1. **"İçeriğe atla" bağlantısı:** Sayfanın en başında, Tab'a basınca
-   görünen bir bağlantı; klavyeyle gezen ziyaretçi menüyü atlayıp doğrudan
-   sayfa içeriğine geçer. Bugün yok.
-2. **Klavye odağı her yerde görünsün:** Tab ile gezinirken seçili düğme ya
-   da bağlantı belirgin bir çerçeveyle görünmeli; bütün sayfalarda
-   denetlenmeli.
 3. **Dokunma alanları:** Telefonda düğme ve bağlantılar en az 44 × 44 piksel
    olmalı; küçük simge düğmeler (sepetten çıkar, adet artır/azalt vb.)
    denetlenmeli.

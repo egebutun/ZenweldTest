@@ -1538,7 +1538,7 @@ Kalın: 90 altı.
 | 17 | Sayfanın çizimini bekleten CSS | Denendi, açılmadı, 27 Kasım 2026; tur 2 ve 4'te yeniden |
 | 18 | Eski tarayıcılar için ek kod | İncelendi, 27 Kasım 2026: kaldırılamıyor; Next.js güncellemelerinde yeniden bakılır |
 | 19 | Sayfanın kodunu çalıştırma süresi | İzleniyor (7 ile) |
-| 20 | Erişilebilirlik | **Kod tarafı yapıldı**, 27 Kasım 2026; renk kontrastı tasarımla |
+| 20 | Erişilebilirlik | **Kod tarafı yapıldı**, 27 Kasım 2026; form hataları, klavye odağı ve pencereler 3 Aralık 2026; renk kontrastı tasarımla |
 
 ### Maddeler: ayrıntı
 
@@ -1750,6 +1750,37 @@ Kalın: 90 altı.
       alanı ve bağlantıyla gidilen yeri örtmez (`scroll-padding-top`).
       Ayrıntı: [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) › 1 › Form
       hataları. Panel alanları değişmedi.
+    - **Klavye odağı ve pencereler (yapıldı, 3 Aralık 2026; tasarım
+      incelemesi):**
+      - "İçeriğe atla" bağlantısı: ilk Tab durağı (çerez bandı açıksa
+        banttan sonra); ana içeriğe gider. Önce masaüstünde içeriğe
+        gelmeden 12 üst menü durağı geçiliyordu → 1.
+      - Sitenin her düğme ve bağlantısında aynı iki renkli odak halkası
+        (içte beyaz, dışta koyu): önceki kırmızı halka koyu zeminde 2,9,
+        kırmızı düğmede 1,0 karşıtlıktaydı (görünmüyordu) → beyaz halka
+        koyu zeminde ~18, kırmızı düğmede 6,3; beyaz zeminde koyu halka ~18.
+        Halkası olmayan 188 düğme ve bağlantı da artık halka alır. Adet
+        kutusunun odağı hiç görünmüyordu → bütün kutunun çevresinde halka.
+        Panel (yönetim, teknik servis) görünümü değişmedi.
+      - Arama penceresi, telefon menüsü, karşılama penceresi ve sitenin
+        pencereleri (Modal) tek davranışta: odak içeri geçer ve içinde
+        döner, Esc kapatır, arkadaki sayfa kaymaz ve etkisizdir (`inert`),
+        kapanınca odak açan düğmeye döner. Önce arama penceresinde 25 Tab
+        durağından 24'ü, telefon menüsünde 17'si arkadaki sayfadaydı; Esc
+        telefon menüsünü kapatmıyordu.
+      - Üst menüler klavyeyle açılır: bölümlerin yanında ok düğmesi
+        (`aria-expanded`), panel klavyede başlığın hemen ardından gelir. Önce
+        beş menü yalnızca fareyle açılıyordu; Keşfet'in paneli dört durak
+        sonra geliyordu.
+      - Adlar: hesap düğmesinin okunan adında görünen ad da var, açık/kapalı
+        bildirir; arama kutusunun adı var; ürün kartında fotoğraf bağlantısı
+        Tab durağı değil (kart başına 6 → 5 durak); kalp düğmesi seçili
+        olup olmadığını bildirir.
+      - Üst menüde fare başlığın üzerindeyken sayfa yeni açılıyorsa menü
+        açılıp hemen kapanıyordu (sayfa değişince menüyü kapatan kod ilk
+        açılışta da çalışıyordu); düzeltildi.
+      - Ayrıntı: [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) › 1 ›
+        Klavyeyle kullanım, › 2 › Üst menü.
     - **Renk kontrastı (bekliyor; sahibinin kararıyla tasarımla birlikte,
       30 Kasım 2026):** yetersiz kalan renkler (sınır 4,5):
       - küçük gri yazılar: `zw-grey-500` açık gri zeminde 4,4;
@@ -1758,8 +1789,7 @@ Kalın: 90 altı.
         Force sayfasında `zw-red-600` 3,0;
       - koyu zemindeki silik büyük süs yazıları: 1,3;
       - anasayfa video şeridinde soluk gösterilen yan kartlar.
-    - Genel erişilebilirlik işleri ("İçeriğe atla" bağlantısı, klavye
-      odağı, dokunma alanları):
+    - Kalan genel erişilebilirlik işi (dokunma alanları):
       [YAPILACAKLAR.md](YAPILACAKLAR.md#erişilebilirlik--önerilen-zorunlu-değil).
 
 **Dokunulmayanlar:** React ve Next.js çekirdeği (~115 KB) kaçınılmaz.

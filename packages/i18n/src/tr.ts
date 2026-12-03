@@ -9,6 +9,8 @@ export const tr = {
   common: {
     brand: "ZENWELD",
     search: "Ara",
+    /** Sayfanin en basinda, Tab'a basinca gorunen baglanti (ust menuyu atlar) */
+    skipToContent: "İçeriğe atla",
     loading: "Yükleniyor…",
     close: "Kapat",
     cancel: "Vazgeç",
@@ -76,6 +78,12 @@ export const tr = {
     warrantyTermsDesc: "Garanti kapsamı, süresi ve şartları",
     findDealerService: "Yetkili Bayi ve Servis Bul",
     seeAll: "Tümünü Gör",
+    /** Ust menude bolum basliginin yanindaki menuyu acan dugmenin adi */
+    menuOf: "{label} menüsü",
+    /** Telefon menusu (cekmece) penceresinin adi */
+    mobileMenu: "Menü",
+    /** Girisli uyenin hesap dugmesi: gorunen ad da okunur */
+    accountOf: "Hesabım ({name})",
     seeAllCount: "Tümünü Gör ({count})",
     menuEmptyGroup: "Bu grupta henüz kategori yok.",
     menuEmptyCategory: "Bu kategoriye henüz ürün eklenmedi.",

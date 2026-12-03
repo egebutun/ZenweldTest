@@ -59,7 +59,7 @@ function SearchPageInner() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t.search.placeholder}
-            className="h-12 w-full rounded-[4px] border border-zw-grey-300 pl-10 pr-4 text-sm outline-none focus:border-zw-ink"
+            className="h-12 w-full rounded-[4px] border border-zw-grey-300 pl-10 pr-4 text-sm outline-none focus:border-zw-ink focus:ring-1 focus:ring-zw-ink"
           />
         </div>
         <Button type="submit" size="lg">
