@@ -38,7 +38,7 @@ export function CopyButton({ value }: { value: string }) {
           setTimeout(() => setCopied(false), 1500);
         });
       }}
-      className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-zw-grey-600 hover:text-zw-red-600"
+      className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-zw-grey-600 hover:text-zw-red-600 pointer-coarse:min-h-11"
       aria-label={t.orders.copy}
     >
       {copied ? <Check size={13} /> : <Copy size={13} />}

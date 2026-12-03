@@ -157,6 +157,42 @@ test("sepet: dolu sepet 320 ve 360 px'te kesilmez; tutar, adet ve silme düğmel
   }
 });
 
+test.describe("üye", () => {
+  test.use({ storageState: SESSION.member });
+
+  test("ödeme: 320 ve 360 px'te tutar çubuğu ekranda; toplam ve düğme kesilmez, sayfa taşmaz", async ({ page }) => {
+    await page.goto("/urun/evomig-205-p");
+    await page.locator("main").getByRole("button", { name: "Sepete Ekle" }).first().click();
+    for (const width of [320, 360]) {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto("/odeme");
+      const bar = page.getByTestId("checkout-bar");
+      await expect(bar).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      const clipped = await page.evaluate(() => {
+        const view = document.documentElement.clientWidth;
+        const out: string[] = [];
+        const els = document.querySelectorAll("main button, main a, main input, main dd, main dt, [data-testid=checkout-bar] *");
+        for (const el of els) {
+          if (el.closest("[aria-hidden=true]") || !el.checkVisibility({ visibilityProperty: true })) continue;
+          const box = el.getBoundingClientRect();
+          if (box.width > 0 && (box.left < -0.5 || box.right > view + 0.5)) {
+            out.push(`${el.tagName} ${(el.textContent ?? "").trim().slice(0, 24)} ${Math.round(box.right)}`);
+          }
+        }
+        const main = document.querySelector("main")!;
+        if (main.scrollWidth > main.clientWidth) out.push(`main ${main.scrollWidth - main.clientWidth} px kırpılıyor`);
+        return out;
+      });
+      expect(clipped, `${width} px`).toEqual([]);
+      // Cubugun dugmeleri en az 44 px yuksekliginde.
+      for (const button of await bar.getByRole("button").all()) {
+        expect((await button.boundingBox())!.height, `${width} px`).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+});
+
 test("ürün listesi telefonda: kartlar satır halinde, bir ekranda en az iki ürün; adet, Sepete Ekle ve kalp kartta", async ({ page }) => {
   const path = "/ekipmanlar/kaynak-makineleri/mig-gazalti-kaynak-makineleri";
   for (const width of [360, 390]) {

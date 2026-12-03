@@ -1219,7 +1219,8 @@ Adres: `/sepet`. Sepet için giriş gerekmez; ödeme adımında istenir.
 
 ## 11. Ödeme
 
-Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
+Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır (telefonda ve
+tablette özet adımların altındadır).
 
 - **Giriş yapılmamışsa:** "Sipariş vermek için giriş yapın — Online
   siparişler yalnızca üye hesaplarla verilebilir. Sepetiniz giriş yaptıktan
@@ -1297,8 +1298,6 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
   ödeyebilirsiniz."
 - **Vade farkı:** Özette ve sözleşmede ayrı satırdır. Ödenecek tutar vade
   farkı dahil düğmede yazar.
-- **Güvenlik notu:** "Kart bilgileriniz Zenweld'de saklanmaz; ödeme bankanızın
-  3D Secure sayfasında onaylanır."
 - Kart programı, banka eşleşmesi ve vade farkı hesabı:
   [IS-KURALLARI.md](IS-KURALLARI.md).
 
@@ -1321,6 +1320,30 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
   okudum ve kabul ediyorum." İki bağlantı da pencerede, **o siparişin
   bilgileriyle doldurulmuş** metni açar.
 - **Düğme:** Kartta "<tutar> Öde", havalede "Siparişi Tamamla".
+- **Düğmenin altında:**
+  - **Güvenli ödeme** (yalnızca kartta): "Kart bilgileriniz Zenweld'de
+    saklanmaz; ödeme bankanızın 3D Secure sayfasında onaylanır."
+  - **İade hakkı:** "Teslimden itibaren 14 gün içinde Hesabım ›
+    Siparişlerim'den iade talebi açabilirsiniz." ve yeni sekmede açılan
+    **İade ve Değişim** bağlantısı (KARARLAR K-65).
+  - **Sorunuz mu var?** Şirketin telefonu ve e-postası (Mağaza Ayarları ›
+    Şirket ve İletişim); telefona dokununca arama açılır.
+
+**Tutar çubuğu (telefon ve tablet, 1024 px altı):**
+
+- Sayfanın altında durur: "Toplam · <N> ürün", ödenecek toplam (vade farkı
+  dahil; özetteki Toplam'la aynı) ve düğme (kartta **Öde**, havalede
+  **Siparişi Tamamla**).
+- Toplama dokununca sipariş özeti (ürünler, tutarlar, düğmenin altındaki
+  bilgiler) çubuğun üstünde açılır; tekrar dokununca ya da **Esc** ile
+  kapanır.
+- Düğme özetteki düğmeyle aynı işi yapar: eksik ya da hatalı alan varsa
+  sayfa ilk hatalı alana (onay kutusu boşsa onay kutusuna) gider; her şey
+  tamamsa sipariş verilir.
+- Çubuk şu durumlarda görünmez: özetteki düğme ekrana girince ya da
+  geçilince, bir yazı alanına odaklanınca (telefonda klavye açıkken alanı ve
+  hatasını örtmesin), çerez bandı açıkken. Sözleşme penceresi, menü ve arama
+  çubuğun üstünde açılır.
 
 **Kontroller ve hata mesajları** (gösterilişi:
 [1](#1-ortak-davranışlar) › Form hataları):
@@ -1357,8 +1380,9 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
   varsa "Kupon" satırıyla). T.C. kimlik numarası ve kart bilgisi e-postaya
   yazılmaz. Veritabanı modunda e-postayı sipariş kaydedildikten sonra sunucu
   gönderir; müşteri e-postayı beklemez.
-- **Sonrası:** Sepet boşalır ve müşteri sipariş detayına gider; bkz.
-  [Siparişlerim](#siparişlerim-ve-sipariş-detayı).
+- **Sonrası:** Sepet boşalır ve müşteri sipariş onayına gider
+  (`/hesabim/siparislerim/<sipariş-no>?yeni=1`); bkz.
+  [Siparişlerim](#siparişlerim-ve-sipariş-detayı) › Sipariş onayı.
 
 **Not (iki modda da, ödeme kuruluşu bağlanana kadar; K-97):**
 
@@ -1590,11 +1614,32 @@ gelir; gelene kadar "…" yazar.
 
 - **Erişim:** Üye yalnızca kendi siparişini görür; değilse "Sipariş
   bulunamadı."
-- **Yeni sipariş mesajı:** Sipariş yeni verildiyse üstte başarı mesajı çıkar.
-  - Kartla: "Ödemeniz onaylandı, siparişiniz hazırlanıyor. Kargoya
-    verildiğinde takip numarası bu sayfada görünecek."
-  - Havaleyle: "Siparişiniz oluşturuldu. Ödemeniz hesabımıza geçtiğinde
-    hazırlanmaya başlayacak."
+- **Sipariş onayı** (sipariş verilince açılan adres, `?yeni=1`): Hesabım
+  başlığı ve menüsü olmadan kendi sayfasıdır.
+  - Başlık "Siparişiniz alındı"; altında Sipariş No (kopyalanır), sipariş
+    tarihi ve durumu, Toplam ve ödeme ("Visa •••• 1111 · 3 taksit" ya da
+    "Havale / EFT").
+  - **Sırada ne var?** üç adım:
+    1. Kartla **Hazırlık**: "Ödemeniz onaylandı; siparişiniz
+       hazırlanıyor." Havaleyle **Havale / EFT ile ödeme**: son ödeme
+       tarihi ve sipariş numarasıyla ödeme metni (aşağıdaki "Ödeme
+       bekleniyorsa" metni) ve banka hesapları.
+    2. **Kargo**: "Kargoya verildiğinde kargo firması ve takip numarası
+       sipariş detayında görünür."
+    3. **Teslim ve iade hakkı**: "Teslimden itibaren 14 gün içinde sipariş
+       detayından iade talebi açabilirsiniz."
+  - Siparişte garantisi olan ürün (makine) varsa **Makinenizin garanti
+    kaydını yapın**: seri numarasıyla kayıt, satıştan sonraki 30 gün
+    içindeki kayıtta 12 ay ücretsiz uzatma, kayıtta siparişteki e-posta
+    (KARARLAR K-133, K-139, K-152); **Garanti Kaydına Git** garanti kaydı
+    formunu açar.
+  - **Sipariş Detayını Gör** (aynı sipariş, Hesabım içinde) ve
+    **Alışverişe Devam Et** (anasayfa).
+  - Sipariş Özeti: ürünler ve tutarlar (aşağıdaki Ürünler gibi), teslimat
+    adresi.
+  - Onay adresi sonradan açılırsa ve sipariş ilk durumundan çıkmışsa
+    (kartta Hazırlanıyor, havalede Ödeme Bekleniyor değilse) adres
+    `?yeni=1` olmadan sipariş detayına döner.
 - **Durum ve tarih:** Durum rozeti ve sipariş tarihi/saati.
 - **Sipariş Durumu çizelgesi:**
   - Adımlar: (havalede) Ödeme Bekleniyor → Hazırlanıyor → Kargoya Verildi →

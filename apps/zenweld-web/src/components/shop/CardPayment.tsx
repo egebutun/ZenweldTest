@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Lock } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { installmentQuote, type InstallmentOption, type PaymentPos } from "@zenweld/data";
 import { FormRow, Input } from "@zenweld/ui";
 import { formatPrice } from "@zenweld/utils";
@@ -22,7 +22,8 @@ export const EMPTY_CARD: CardDraft = { holder: "", number: "", expiry: "", cvc: 
  * kart programi bulunur (gercek sistemde odeme kurulusunun BIN sorgusu) ve
  * o programin bankasinin (POS) taksitleri gosterilir. Programi eslesen
  * banka yoksa varsayilan POS'tan tek cekim. errors: kart alanlarinin
- * altinda yazan hatalar (odeme sayfasi; useFormErrors).
+ * altinda yazan hatalar (odeme sayfasi; useFormErrors). Guvenli odeme notu
+ * odeme dugmesinin altindadir (PaymentAssurance).
  */
 export function CardPayment({
   card,
@@ -173,11 +174,6 @@ export function CardPayment({
           </p>
         )}
       </div>
-
-      <p className="flex items-start gap-2 text-xs text-zw-grey-500">
-        <Lock size={14} className="mt-px shrink-0" />
-        {t.checkout.secure}
-      </p>
     </div>
   );
 }

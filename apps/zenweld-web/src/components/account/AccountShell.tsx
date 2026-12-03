@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   FileText,
   Heart,
@@ -18,10 +18,26 @@ import { Badge, Button, EmptyState } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
 
+/** Siparis verilince acilan onay sayfasi: /hesabim/siparislerim/<no>?yeni=1 */
+const ORDER_PAGE = /^\/hesabim\/siparislerim\/[^/]+$/;
+
 export function AccountShell({ children }: { children: React.ReactNode }) {
+  const t = useT();
+  // Adresteki ?yeni=1 tarayicida okunur; sunucuda bekleme yazisi gorunur
+  // (giris bilgisi de tarayicida oldugu icin sunucuda zaten o gorunur).
+  return (
+    <Suspense fallback={<div className="zw-container py-20 text-center text-zw-grey-500">{t.common.loading}</div>}>
+      <Shell>{children}</Shell>
+    </Suspense>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
   const t = useT();
   const { user, ready } = useAuth();
   const pathname = usePathname();
+  const search = useSearchParams();
+  const isNewOrder = ORDER_PAGE.test(pathname) && search.get("yeni") === "1";
   const navRef = useRef<HTMLElement>(null);
 
   // Telefonda menü tek satırda yana kayar; seçili bölüm görünür kalsın.
@@ -53,6 +69,12 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         />
       </div>
     );
+  }
+
+  // Siparis onayi kendi basligiyla, hesap menusu olmadan gorunur; sayfa
+  // siparis henuz ilk durumundaysa onayi, degilse detayi gosterir.
+  if (isNewOrder) {
+    return <div className="zw-container py-10">{children}</div>;
   }
 
   const items = [

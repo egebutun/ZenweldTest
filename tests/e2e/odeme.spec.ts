@@ -1,5 +1,5 @@
 import { withLuhn } from "../unit/ornek";
-import { SESSION, expect, field, test } from "./yardimci";
+import { SESSION, changeDb, expect, field, test } from "./yardimci";
 
 /**
  * SEPET VE ODEME (docs/IS-KURALLARI.md › 3–5, KABUL-KONTROL-LISTESI › 7–8)
@@ -40,6 +40,115 @@ test.describe("üye", () => {
     await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}/, { timeout: 15_000 });
     await expect(main).toContainText("Hazırlanıyor");
     expect(problems).toEqual([]);
+  });
+
+  test("masaüstünde tutar çubuğu yok; havale onayında banka hesapları; eski onay adresi detaya döner", async ({ page, problems }) => {
+    await page.goto("/urun/ultimate-255-mma");
+    await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+    await page.goto("/odeme");
+    const main = page.locator("main");
+    await expect(main).toContainText("1 × Ultimate 255 MMA");
+    await expect(page.getByTestId("checkout-bar")).toBeHidden();
+    // Odeme dugmesinin altinda: iade hakki ve iletisim (kartta guvenli odeme de).
+    const assurance = page.locator("aside").getByTestId("payment-assurance");
+    await expect(assurance).toContainText("3D Secure");
+    await expect(assurance).toContainText("14 gün");
+    await expect(assurance.getByRole("link", { name: "İade ve Değişim" })).toHaveAttribute("target", "_blank");
+    await expect(assurance.locator('a[href^="tel:"]')).toHaveCount(1);
+
+    const tc = page.locator("input[maxlength='11']").first();
+    if (await tc.count()) await tc.fill(TEST_TC);
+    await page.getByRole("button", { name: "Havale / EFT" }).click();
+    await expect(assurance).not.toContainText("3D Secure");
+    await page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]').check();
+    await page.locator("button:has-text('Siparişi Tamamla')").last().click();
+
+    await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}\?yeni=1$/, { timeout: 15_000 });
+    const code = decodeURIComponent(new URL(page.url()).pathname.split("/").pop()!);
+    const confirmation = page.getByTestId("order-confirmation");
+    await expect(page.getByRole("heading", { level: 1, name: "Siparişiniz alındı" })).toBeVisible();
+    await expect(confirmation).toContainText("Ödeme Bekleniyor");
+    await expect(confirmation).toContainText(`açıklamaya ${code} yazın`);
+    await expect(confirmation.getByRole("button", { name: "Kopyala" }).nth(1)).toBeVisible();
+    await expect(main.locator("nav[aria-label='Hesabım']")).toHaveCount(0);
+
+    // Siparis ilerledikten sonra onay adresi acilirsa detay gorunur.
+    await changeDb(page, (db) => {
+      const order = db.orders.find((o) => o.code === code)!;
+      order.status = "preparing";
+    });
+    await page.goto(`/hesabim/siparislerim/${code}?yeni=1`);
+    await expect(page).toHaveURL(new RegExp(`/hesabim/siparislerim/${code}$`));
+    await expect(main.locator("nav[aria-label='Hesabım']")).toBeVisible();
+    await expect(page.getByTestId("order-confirmation")).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test.describe("telefonda", () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test("tutar çubuğu: toplam özetle aynı, özet açılır, sipariş çubuktan verilir; onay sıradaki adımları gösterir", async ({ page, problems }) => {
+      await page.goto("/urun/ultimate-255-mma");
+      await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+      await page.goto("/odeme");
+      const main = page.locator("main");
+      const bar = page.getByTestId("checkout-bar");
+      const barTotal = page.getByTestId("checkout-bar-total");
+      const summaryTotal = page.locator("aside dt", { hasText: /^Toplam$/ }).locator("xpath=following-sibling::dd");
+      await expect(bar).toBeVisible();
+      await expect(barTotal).toHaveText((await summaryTotal.textContent())!);
+
+      // Ozet cubugun ustunde acilir, Esc kapatir.
+      const toggle = bar.getByRole("button", { name: /Toplam · 1 ürün/ });
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      const sheet = bar.getByRole("region", { name: "Sipariş Özeti" });
+      await expect(sheet).toContainText("1 × Ultimate 255 MMA");
+      await expect(sheet).toContainText("İade hakkı");
+      await page.keyboard.press("Escape");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(toggle).toBeFocused();
+
+      // Yazi alanina odaklaninca (klavye acikken) cubuk alani ortmez.
+      const tc = page.locator("input[maxlength='11']").first();
+      if (await tc.count()) await tc.fill(TEST_TC);
+      await page.fill("input[autocomplete=cc-name]", "Deneme Kişi");
+      await expect(bar).toBeHidden();
+      await page.fill("input[autocomplete=cc-number]", card);
+      await page.fill("input[autocomplete=cc-exp]", expiry);
+      await page.fill("input[autocomplete=cc-csc]", "123");
+      // Vade farkli taksit: cubuktaki tutar ozetle birlikte degisir.
+      await page.locator("input[name=installments]").last().check();
+      await expect(page.locator("aside")).toContainText("Vade farkı");
+      await expect(bar).toBeVisible();
+      await expect(barTotal).toHaveText((await summaryTotal.textContent())!);
+
+      // Onay kutusu bossa cubuktaki dugme onay kutusuna goturur.
+      await bar.getByRole("button", { name: "Öde", exact: true }).click();
+      const consent = page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]');
+      await expect(consent).toBeFocused();
+      await expect(main).toContainText("Devam etmek için Ön Bilgilendirme Formu");
+      await consent.check();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(bar).toBeVisible();
+      await bar.getByRole("button", { name: "Öde", exact: true }).click();
+
+      await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}\?yeni=1$/, { timeout: 15_000 });
+      const confirmation = page.getByTestId("order-confirmation");
+      await expect(page.getByRole("heading", { level: 1, name: "Siparişiniz alındı" })).toBeVisible();
+      await expect(confirmation).toContainText("Hazırlanıyor");
+      await expect(confirmation).toContainText("Sırada ne var?");
+      await expect(confirmation).toContainText("12 taksit");
+      await expect(confirmation).toContainText("Vade farkı");
+      await expect(main.locator("nav[aria-label='Hesabım']")).toHaveCount(0);
+      await expect(confirmation.getByRole("link", { name: "Garanti Kaydına Git" })).toHaveAttribute("href", "/garanti/kayit");
+      await expect(confirmation.getByRole("link", { name: "Alışverişe Devam Et" })).toBeVisible();
+      await confirmation.getByRole("link", { name: "Sipariş Detayını Gör" }).click();
+      await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}$/);
+      await expect(main.locator("nav[aria-label='Hesabım']")).toBeVisible();
+      await expect(main).toContainText("Sözleşmeler");
+      expect(problems).toEqual([]);
+    });
   });
 });
 

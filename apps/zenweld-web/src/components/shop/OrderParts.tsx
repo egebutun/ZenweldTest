@@ -3,7 +3,7 @@
 import { Check, X } from "lucide-react";
 import type { Order, OrderStatus } from "@zenweld/data";
 import { Badge } from "@zenweld/ui";
-import { formatDateTime } from "@zenweld/utils";
+import { formatDateTime, formatPrice } from "@zenweld/utils";
 import { useT } from "@/lib/i18n-client";
 
 const TONE: Record<OrderStatus, "amber" | "grey" | "dark" | "green" | "outline"> = {
@@ -90,5 +90,52 @@ export function OrderTimeline({ order }: { order: Order }) {
         );
       })}
     </ol>
+  );
+}
+
+/**
+ * Siparisin urunleri ve tutarlari (sipariş detayi ve onay sayfasi): urun,
+ * secenek, kod, satir tutari; Ara Toplam, kupon, Kargo, vade farki, Toplam.
+ */
+export function OrderItemsTotals({ order }: { order: Order }) {
+  const t = useT();
+  return (
+    <>
+      <ul className="divide-y divide-zw-grey-100 text-sm">
+        {order.items.map((item, i) => (
+          <li key={i} className="flex justify-between gap-4 py-2.5">
+            <span>
+              <span className="font-semibold">
+                {item.quantity} × {item.productName}
+              </span>
+              {item.variantLabel && <span className="text-zw-grey-500"> — {item.variantLabel}</span>}
+              <span className="block text-xs text-zw-grey-500">{item.sku}</span>
+            </span>
+            <span className="shrink-0 font-semibold">{formatPrice(item.unitPrice * item.quantity)}</span>
+          </li>
+        ))}
+      </ul>
+      <dl className="mt-3 space-y-1.5 border-t border-zw-grey-200 pt-3 text-sm">
+        <AmountRow label={t.cart.subtotal} value={formatPrice(order.subtotal)} />
+        {order.coupon && (
+          <AmountRow
+            label={t.cart.couponDiscount.replace("{code}", order.coupon.code)}
+            value={<span className="text-emerald-700">−{formatPrice(order.coupon.discount)}</span>}
+          />
+        )}
+        <AmountRow label={t.cart.shipping} value={order.shipping === 0 ? t.cart.free : formatPrice(order.shipping)} />
+        {order.installmentFee > 0 && <AmountRow label={t.checkout.installmentFee} value={formatPrice(order.installmentFee)} />}
+        <AmountRow label={t.cart.total} value={<strong className="text-base">{formatPrice(order.total)}</strong>} />
+      </dl>
+    </>
+  );
+}
+
+function AmountRow({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <dt className="text-zw-grey-600">{label}</dt>
+      <dd>{value}</dd>
+    </div>
   );
 }

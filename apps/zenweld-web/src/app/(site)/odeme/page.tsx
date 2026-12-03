@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, CreditCard, Landmark, User as UserIcon } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
@@ -28,6 +28,7 @@ import { useAddresses } from "@/lib/addresses";
 import { AddressFields, EMPTY_ADDRESS, addressComplete } from "@/components/shop/AddressFields";
 import { BankAccounts } from "@/components/shop/BankAccounts";
 import { CardPayment, EMPTY_CARD, type CardDraft } from "@/components/shop/CardPayment";
+import { CheckoutBar } from "@/components/shop/CheckoutBar";
 import {
   useDocumentTitle,
   LegalDocument,
@@ -35,6 +36,7 @@ import {
   type LegalDocumentKind,
 } from "@/components/shop/LegalDocument";
 import { OrderSummary } from "@/components/shop/OrderSummary";
+import { PaymentAssurance } from "@/components/shop/PaymentAssurance";
 import { useCart } from "@/lib/cart";
 import { couponProblemText } from "@/lib/coupon";
 import { useT } from "@/lib/i18n-client";
@@ -116,6 +118,8 @@ export default function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
   const bot = useBotTrap();
+  // Ozetteki odeme dugmesi; telefondaki tutar cubugu onu izler.
+  const payAnchor = useRef<HTMLDivElement>(null);
 
   if (!ready || !cart.ready || !addressesReady || placed) {
     return <div className="zw-container py-20 text-center text-zw-grey-500">{t.common.loading}</div>;
@@ -373,6 +377,26 @@ export default function CheckoutPage() {
     }
   };
 
+  const payLabel = processing
+    ? t.checkout.processing
+    : method === "card"
+      ? t.checkout.pay.replace("{amount}", formatPrice(quote.grandTotal))
+      : t.checkout.placeOrder;
+  // Urun satirlari: ozette tutarlarin altinda, telefondaki cubukta ustunde.
+  const lines = (className: string) => (
+    <ul className={`space-y-2 border-zw-grey-200 text-xs text-zw-grey-700 ${className}`}>
+      {cart.lines.map((l) => (
+        <li key={l.key} className="flex justify-between gap-3">
+          <span>
+            {l.quantity} × {l.product.name}
+            {l.variantLabel && <span className="text-zw-grey-500"> — {l.variantLabel}</span>}
+          </span>
+          <span className="shrink-0 font-semibold">{formatPrice(l.totalIncVat)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+
   const setNew = (k: keyof typeof newAddress, v: string) => setNewAddress((a) => ({ ...a, [k]: v }));
   const setInv = (k: keyof typeof invoice, v: string) => setInvoice((i) => ({ ...i, [k]: v }));
 
@@ -388,6 +412,25 @@ export default function CheckoutPage() {
       {/* Ozet adimlarin ve siparis ozetinin ustunde; odak bu kabin icindeki ilk hatali alana gider. */}
       <div className="mt-8 space-y-6">
         <FormErrorSummary form={{ ...v, count: Object.keys(errors).length }} text={t.form.summary} />
+        {/* Telefonda ve tablette: toplam ve odeme dugmesi hep elde (ozetteki
+            asil dugme ekrana girince gizlenir). Ozetten once: asil dugme
+            sayfadaki son odeme dugmesidir. */}
+        <CheckoutBar
+          total={quote.grandTotal}
+          count={cart.count}
+          payLabel={processing ? t.checkout.processing : method === "card" ? t.checkout.barPay : t.checkout.placeOrder}
+          onPay={submit}
+          disabled={processing || cart.couponPending}
+          anchor={payAnchor}
+        >
+          <OrderSummary
+            totals={totals}
+            couponCode={applied?.code}
+            installmentFee={quote.fee}
+            before={lines("border-b pb-4")}
+          />
+          <PaymentAssurance method={method} />
+        </CheckoutBar>
         <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
           <div className="space-y-8">
             {/* 1. Teslimat adresi */}
@@ -538,17 +581,7 @@ export default function CheckoutPage() {
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <OrderSummary totals={totals} couponCode={applied?.code} installmentFee={quote.fee}>
-              <ul className="mb-5 space-y-2 border-b border-zw-grey-200 pb-4 text-xs text-zw-grey-700">
-                {cart.lines.map((l) => (
-                  <li key={l.key} className="flex justify-between gap-3">
-                    <span>
-                      {l.quantity} × {l.product.name}
-                      {l.variantLabel && <span className="text-zw-grey-500"> — {l.variantLabel}</span>}
-                    </span>
-                    <span className="shrink-0 font-semibold">{formatPrice(l.totalIncVat)}</span>
-                  </li>
-                ))}
-              </ul>
+              {lines("mb-5 border-b pb-4")}
 
               <Checkbox
                 checked={consent}
@@ -567,13 +600,12 @@ export default function CheckoutPage() {
               <KvkkNotice className="mt-2" />
               {bot.field}
 
-              <Button size="lg" fullWidth className="mt-4" onClick={submit} disabled={processing || cart.couponPending}>
-                {processing
-                  ? t.checkout.processing
-                  : method === "card"
-                    ? t.checkout.pay.replace("{amount}", formatPrice(quote.grandTotal))
-                    : t.checkout.placeOrder}
-              </Button>
+              <div ref={payAnchor} className="mt-4">
+                <Button size="lg" fullWidth onClick={submit} disabled={processing || cart.couponPending}>
+                  {payLabel}
+                </Button>
+              </div>
+              <PaymentAssurance method={method} className="mt-4 border-t border-zw-grey-200 pt-4" />
             </OrderSummary>
           </aside>
         </div>

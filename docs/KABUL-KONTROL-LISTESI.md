@@ -678,7 +678,24 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       **Hazırlanıyor** durumunda açılır; numara `SIP-<yıl>-<5 hane>`.
 - [ ] Havaleyle sipariş **Ödeme Bekleniyor** açılır; son ödeme bugün + 3 gün;
       banka hesapları ve IBAN kopyalama görünür.
-- [ ] Sipariş sonrası sepet boşalır ve sipariş detayı açılır.
+- [ ] Sipariş sonrası sepet boşalır ve sipariş onayı açılır (`?yeni=1`):
+      Hesabım menüsü yok; "Siparişiniz alındı", sipariş no, tarih ve durum,
+      toplam, ödeme; "Sırada ne var?" üç adımı (havalede ilk adımda son
+      ödeme günü ve banka hesapları); makinede garanti kaydı hatırlatması ve
+      Garanti Kaydına Git; Sipariş Detayını Gör ve Alışverişe Devam Et.
+      Sipariş ilerledikten sonra onay adresi açılınca sipariş detayı
+      görünür (`tests/e2e/odeme.spec.ts`).
+- [ ] Ödeme düğmesinin altında kartta güvenli ödeme notu, her iki yöntemde
+      14 günlük iade hakkı (İade ve Değişim yeni sekmede) ve şirketin
+      telefonu ile e-postası yazar.
+- [ ] Telefonda (390 px) ve tablette (820 px) ödeme sayfasının altında tutar
+      çubuğu: toplam özetteki Toplam'la aynıdır (vade farklı taksit ve
+      kuponla da); toplama dokununca özet açılır, Esc kapatır; yazı alanına
+      odaklanınca çubuk gizlenir; özetteki düğme ekrana girince çubuk
+      gizlenir; onay kutusu boşken çubuktaki düğme onay kutusuna götürür,
+      işaretliyken sipariş verir. 320 px'te çubuk kesilmez, düğmeler 44 px
+      (`tests/e2e/odeme.spec.ts`, `tests/e2e/genislik.spec.ts`). 1440 px'te
+      çubuk yoktur.
 - [ ] Sipariş detayında ürün adı, seçenek ve kod sipariş anındaki gibidir;
       ürün panelde değiştirilse de değişmez.
 - [ ] Kuponlu siparişte ödeme özetinde, sözleşmelerde, sipariş detayında ve
