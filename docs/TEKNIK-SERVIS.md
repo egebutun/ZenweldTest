@@ -155,7 +155,9 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
 - **K-136 · SAP'a sipariş aktarımı kalır** (K-84)
 - **K-137 · Bu dosya tutulur ve her değişiklikte güncellenir**
 - **K-138 · Çalışma dalındaki iş ana dala da gönderilir** (GitHub'da ve
-  yayındaki sitede görünsün)
+  yayındaki sitede görünsün). **Değişti → K-168:** ana dala hiçbir başka
+  dal birleştirilmez; başka dala yazan oturum yalnızca kendi dalına
+  gönderir.
 - **K-140 · Yedek parça listesi, patlatılmış şema, parça değişim kaydı**
   - Bir parça birden çok modelde kullanılabilir; bir modelin birden çok
     şeması olabilir.

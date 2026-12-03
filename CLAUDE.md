@@ -160,18 +160,20 @@ ilgili belge **aynı commit'te** güncellenir:
 ## Git
 
 - Yalnızca sahibin belirttiği dala gönderilir. İstenmedikçe PR açılmaz.
-- **Ana dal (sahibinin kuralı; KARARLAR K-138):** Sitenin ana adresi
+- **Ana dal (sahibinin kuralı; KARARLAR K-168):** Sitenin ana adresi
   GitHub'daki varsayılan daldan yayınlanır (bugün
   `claude/tender-knuth-9it4y3`); sahibi GitHub'da ve Vercel'de bu dala
-  bakar. Oturuma ayrı bir çalışma dalı verildiyse iş o dala gönderilir **ve
-  aynı gönderimde ana dala da gönderilir**; sahibinden ayrıca izin
-  istenmez.
-  - Ana dala zorla gönderilmez (force yok). Ana dalda çalışma dalında
-    olmayan değişiklik varsa önce ana dal çalışma dalına birleştirilir;
+  bakar.
+  - Ana dala **hiçbir başka dal birleştirilmez**: merge, cherry-pick,
+    başka daldan ana dala gönderim ya da PR yok. Aynı repoyu kullanıp başka
+    dala yazan oturumların (ör. sahibinin deneme tasarımları:
+    `design-iterations-zenweld-web`) işi kendi dalında kalır.
+  - Ana dala yalnızca çalışma dalı ana dalın kendisi olan oturum gönderir.
+    Oturuma başka bir çalışma dalı verildiyse iş yalnızca o dala
+    gönderilir.
+  - Ana dala zorla gönderilmez (force yok). Gönderimden önce ana dalın
+    GitHub'daki hali alınır; oturumda olmayan commit varsa önce o alınır,
     çakışma çıkarsa sahibine sorulur.
   - Kod değiştiyse **ana dalın** Vercel yayını kontrol edilir (aşağıdaki
     Yayın kuralı ana dal için geçerlidir).
-- **Deneme tasarım dalı (sahibinin kuralı):** `design-iterations-zenweld-web`
-  dalında sahibi deneme tasarımlar üzerinde çalışır. Bu dal ana dala ya da
-  çalışma dalına birleştirilmez, ona gönderilmez, ona dokunulmaz.
 - Commit mesajı Türkçedir; ne yapıldığını ve nedenini anlatır.

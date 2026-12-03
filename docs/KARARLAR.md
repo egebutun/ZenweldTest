@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-167; yeni karar K-168'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-168; yeni karar K-169'dan başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -39,7 +39,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122
-13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162
+13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168
 
 ---
 
@@ -2097,6 +2097,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   birleştirilir, çakışma çıkarsa sahibine sorulur. Kod değiştiyse ana dalın
   Vercel yayını kontrol edilir.
 - Kural CLAUDE.md › Git'tedir.
+- **Değişti → K-168:** ana dala hiçbir başka dal birleştirilmez; başka
+  dala yazan oturum yalnızca kendi dalına gönderir.
 - **Neden:** Sahibi teknik servis modülünün ilk aşamasını GitHub'da ve
   yayındaki sitede göremedi; iş yalnızca çalışma dalındaydı.
 
@@ -2117,3 +2119,17 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kategori kartları, garanti +1 yıl) içindi. Yeniden CLAUDE.md ›
   Doğrulama ve Yayın geçerli: her iş bitince test, commit, gönderim ve
   Vercel kontrolü (sahibinin açıklaması).
+
+### K-168 · Ana dala hiçbir başka dal birleştirilmez
+- Ana dala (sitenin yayınlandığı varsayılan dal) hiçbir başka dal
+  birleştirilmez: merge, cherry-pick, başka daldan ana dala gönderim ya da
+  PR yok.
+- Aynı repoyu kullanıp başka dala yazan oturumların işi kendi dalında
+  kalır. Örnek: sahibinin deneme tasarımları
+  (`design-iterations-zenweld-web`).
+- Ana dala yalnızca çalışma dalı ana dalın kendisi olan oturum gönderir;
+  zorla gönderilmez.
+- Kural CLAUDE.md › Git'tedir.
+- **Neden:** Sahibinin kararı: başka dallarda deneme yapılıyor ve aynı
+  repoda başka dala yazan oturumlar açılabilir; onların işi yanlışlıkla
+  ana dala, yani yayındaki siteye karışmasın.
