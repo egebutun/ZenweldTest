@@ -34,7 +34,7 @@ export function Footer() {
           {columns.map((col) => (
             <div key={col.title}>
               {/* h2: sayfanin basligindan (h1) sonra siradaki duzey (erisilebilirlik). */}
-              <h2 className="mb-4 text-sm font-bold text-zw-ink">{col.title}</h2>
+              <h2 className="mb-4 font-sans text-[13px] font-semibold uppercase tracking-[0.08em] text-zw-ink">{col.title}</h2>
               <ul className="space-y-2.5">
                 {col.links.map((link) => (
                   <li key={link.href + link.label}>

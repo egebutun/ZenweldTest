@@ -406,7 +406,7 @@ export function ProductHighlights({ product }: { product: Product }) {
 
   return (
     <div className="mt-6">
-      <h2 className="mb-3 text-sm font-semibold text-zw-ink">{t.product.highlights}</h2>
+      <h2 className="mb-3 font-sans text-sm font-semibold text-zw-ink">{t.product.highlights}</h2>
       <div className="grid gap-2 sm:grid-cols-2">
         {product.highlights.map((h, i) => (
           <div key={i} className="flex items-start gap-2 text-sm text-zw-grey-700">

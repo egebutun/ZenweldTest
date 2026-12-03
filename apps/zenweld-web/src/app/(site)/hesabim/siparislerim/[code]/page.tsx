@@ -213,7 +213,7 @@ function invoiceLines(order: Order): string[] {
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-[4px] border border-zw-grey-200 p-5">
-      <h3 className="mb-4 text-xs font-bold uppercase tracking-wide text-zw-grey-600">{title}</h3>
+      <h3 className="mb-4 font-sans text-xs font-semibold uppercase tracking-wide text-zw-grey-600">{title}</h3>
       {children}
     </section>
   );
