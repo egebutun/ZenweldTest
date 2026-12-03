@@ -35,12 +35,13 @@ export function Footer() {
             <div key={col.title}>
               {/* h2: sayfanin basligindan (h1) sonra siradaki duzey (erisilebilirlik). */}
               <h2 className="mb-4 font-sans text-[13px] font-semibold uppercase tracking-[0.08em] text-zw-ink">{col.title}</h2>
-              <ul className="space-y-2.5">
+              {/* Dokunmatik ekranda her baglanti 44 px yuksekliginde bir satir. */}
+              <ul className="space-y-2.5 pointer-coarse:space-y-0">
                 {col.links.map((link) => (
                   <li key={link.href + link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm text-zw-grey-600 transition-colors hover:text-zw-red-600"
+                      className="text-sm text-zw-grey-600 transition-colors hover:text-zw-red-600 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center"
                     >
                       {link.label}
                     </Link>
@@ -58,7 +59,7 @@ export function Footer() {
             <p className="mt-1 text-sm text-zw-grey-500">
               {company.phone} · {company.email}
             </p>
-            <div className="mt-5 flex gap-3">
+            <div className="mt-5 flex gap-3 pointer-coarse:-ml-3 pointer-coarse:gap-0">
               {socialLinks(company).map(({ key, url }) => {
                 const { Icon, label } = SOCIAL[key];
                 return (
@@ -69,7 +70,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     aria-label={label}
                     title={label}
-                    className="text-zw-ink transition-colors hover:text-zw-red-600"
+                    className="text-zw-ink transition-colors hover:text-zw-red-600 pointer-coarse:flex pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:items-center pointer-coarse:justify-center"
                   >
                     <Icon size={20} />
                   </a>

@@ -52,12 +52,15 @@ export function ProductCard({
         onClick={() => favourites.toggle(product.id)}
         aria-label="Favori"
         aria-pressed={favourites.has(product.id)}
-        className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 text-zw-grey-500 transition-colors hover:text-zw-red-600"
+        // Dokunma alani 44 px; gorunen beyaz daire 29 px.
+        className="absolute right-1 top-1 z-10 flex h-11 w-11 items-center justify-center rounded-full text-zw-grey-500 transition-colors hover:text-zw-red-600"
       >
-        <Heart
-          size={17}
-          className={favourites.has(product.id) ? "fill-zw-red-600 text-zw-red-600" : ""}
-        />
+        <span className="rounded-full bg-white/90 p-1.5">
+          <Heart
+            size={17}
+            className={favourites.has(product.id) ? "fill-zw-red-600 text-zw-red-600" : ""}
+          />
+        </span>
       </button>
 
       {/* Fotograf ve ad ayni sayfaya gider: klavyede ve ekran okuyucuda
@@ -230,7 +233,7 @@ export function CardCartButton({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const className =
-    "flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-[4px] px-3 text-center text-xs font-bold uppercase tracking-wide transition-colors @max-[9rem]:px-1.5";
+    "flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-[4px] px-3 pointer-coarse:h-[46px] text-center text-xs font-bold uppercase tracking-wide transition-colors @max-[9rem]:px-1.5";
   const solid = accent ? "bg-zw-red-600 hover:bg-zw-red-700" : "bg-zw-ink hover:bg-zw-red-600";
 
   // Depoda yok: sepete eklenmez (KARARLAR K-82).

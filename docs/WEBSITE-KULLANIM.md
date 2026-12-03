@@ -150,6 +150,16 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
     alana tıklamak da kapatır.
   - Ürün kartında fotoğraf ve ürün adı aynı sayfaya gider; klavyede ve ekran
     okuyucuda kartın tek bağlantısı ürün adıdır.
+- **Dokunmatik ekranda** (telefon ve tablet, parmakla): Üst bar simgeleri
+  (Menü, Ara, konum, sepet, hesap), telefon menüsünün satırları ve kapatma
+  düğmesi, ürün kartındaki kalp ve adet kutusu (−, adet, +), sepetteki
+  **Kaldır**, alt bilginin bağlantıları ve sosyal medya simgeleri, İletişim
+  sayfasındaki telefon ve e-posta bağlantıları en az 44 × 44 piksellik
+  dokunma alanı taşır (görünen simge küçük kalabilir). Fareli bilgisayarda
+  ölçüler değişmez. Üst menü tablette dokunmayla açılır
+  ([Üst menü](#üst-menü-her-sayfada-sayfa-kaydırılırken-üstte-sabit));
+  Force bayileri haritasında noktanın yanına dokunmak da o ili seçer
+  ([Force Serisi](#force-serisi-force)).
 - **Tarayıcıda tutulanlar:** Sepet, teklif listesi, çerez seçimi,
   karşılama penceresinin görülmesi ve giriş yapmamış ziyaretçinin
   favorileri ziyaretçinin tarayıcısında tutulur. **Demo notu:** Demo
@@ -192,6 +202,14 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 
 Sayfa değişince açık menüler kapanır.
 
+**Menüler dokunmatik ekranda** (tablet, 1024 px ve geniş, parmakla):
+Üzerine gelme olmadığı için bölüm başlığına ve Destek ve Garanti'ye ilk
+dokunuş sayfaya gitmez, menüyü açar; açık başlığa ikinci dokunuş başlığın
+sayfasına gider. Bölüm sayfası menünün içinden de açılır (ürün menüsünde
+grupların üstündeki **Tümünü Gör**, Destek ve Garanti'de soldaki **Tümünü
+Gör**). Keşfet'e dokunmak menüyü açar ve kapatır. Fareyle tıklama eskisi
+gibi doğrudan sayfaya gider.
+
 **Menü açıkken** (bütün üst menüler) sayfanın geri kalanı bulanık ve
 soluk görünür. Fare menüden ve başlıklardan çıkınca, bulanık alana
 tıklanınca ya da **Esc** tuşuna basılınca menü kapanır. Bir başlıktan
@@ -210,6 +228,8 @@ kapanır.
 **Ürün mega menüsü** (bölüm başlığının üzerine gelince):
 
 - Solda bölümün grupları vardır; grup adına tıklayınca grup sayfası açılır.
+  Grupların üstündeki **Tümünü Gör** bölüm sayfasını açar (başlıkla aynı
+  sayfa; tablette menüden bölüme gitmenin yolu).
 - Grubun kategorileri, her birinin ürün sayısıyla listelenir.
 - Kategorinin üzerine gelince o kategorinin ilk 6 ürünü (görsel, ad ve ürün
   kartındaki gibi en fazla 3 öne çıkan özellik) ve **Tümünü Gör** görünür. Kategoride 6'dan fazla
@@ -600,7 +620,9 @@ bağlantısı ürün kaydından gelir.
      seçilince liste daralır, haritada o il koyu boyanır, öteki illerin
      noktaları solar.
    - İlin noktasına dokununca o il seçilir (ilin tek bayisi varsa
-     bilgileri hemen açılır); yeniden dokununca seçim kalkar. Listedeki
+     bilgileri hemen açılır); yeniden dokununca seçim kalkar. Noktalar
+     küçük olduğundan noktanın yanına (22 piksel içine) dokunmak da en
+     yakın noktanın ilini seçer; klavyede noktalar ayrı düğmedir. Listedeki
      bayiye dokununca bayinin adı, adresi, çalışma saatleri ve **Ara** /
      **WhatsApp** (varsa) / **Yol Tarifi** görünür; yeniden dokununca
      kapanır.

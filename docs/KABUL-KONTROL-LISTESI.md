@@ -197,6 +197,12 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
     döner.
   - Girişli üyede hesap düğmesi ekran okuyucuda "Hesabım (Ad)" okunur; Esc
     hesap menüsünü kapatır.
+- [ ] Dokunma alanları (telefon, parmakla; 360 ve 390 px;
+      `tests/e2e/dokunma.spec.ts`): üst bar simgeleri, telefon menüsünün
+      satırları ve Kapat, ürün kartındaki kalp, −/+ ve adet, Sepete Ekle,
+      sepette Kaldır, alt bilgi bağlantıları, İletişim'deki telefon ve
+      e-posta en az 44 × 44 px; 320 ve 360 px'te üst bar taşmaz, sayfa yana
+      kaymaz. Fareli bilgisayarda ölçüler eskisi gibi.
 - [ ] Telefon genişliğinde menü, ürün sayfası, sepet, ödeme ve panel
       kullanılabilir.
 - [ ] Telefonda, tablette ve dizüstünde hiçbir sayfa yana taşmaz; sekmeler
@@ -236,6 +242,11 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       kategorilerine geçer. Panelin sonundan Tab sıradaki başlığa gider, menü
       kapanır. Esc menüyü kapatır, odak ok düğmesine döner. Keşfet Enter ile
       açılır.
+- [ ] Üst menü tablette parmakla (1024×768 ve 1180×820;
+      `tests/e2e/dokunma.spec.ts`): "Ekipmanlar"a ilk dokunuş menüyü açar,
+      sayfa değişmez; grupların üstündeki "Tümünü Gör" ve açık başlığa ikinci
+      dokunuş bölüm sayfasını açar. Keşfet'e dokunmak açar, yeniden dokunmak
+      kapatır. Fareyle tıklama başlığın sayfasını doğrudan açar.
 - [ ] Fare menü başlığının üzerindeyken sayfa yeni açılıyor olsa da menü
       açılınca kendiliğinden kapanmaz (`tests/e2e/destek.spec.ts`).
 - [ ] `/force`: açılışta dev FORCE yazısı, altında kaynak ustası ve önünde
@@ -268,7 +279,8 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       (`/destek`); Yetkili Bayi Bul yok. Altında Force Bayileri haritası:
       örnek veride 29 bayi · 25 il, her ile bir nokta (Ankara'da "2"); ilin
       noktası ili seçer (tek bayili ilde bayinin bilgileri hemen açılır);
-      listedeki bayiye dokununca adres, çalışma saatleri, Ara / WhatsApp /
+      telefonda noktanın 15 px yanına dokunmak da o ili seçer
+      (`tests/e2e/dokunma.spec.ts`); listedeki bayiye dokununca adres, çalışma saatleri, Ara / WhatsApp /
       Yol Tarifi; İl seçimi listeyi daraltır. Panel › Bayiler'de Force Bayi işareti kaldırılan bayi
       haritadan çıkar; işaret Yetkili Bayi ve Servis Ağı'nda ve başka
       yerde görünmez (iki modda; `tests/e2e/force.spec.ts`,

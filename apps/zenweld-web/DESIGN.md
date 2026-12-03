@@ -413,6 +413,8 @@ The home hero is a full-bleed slideshow (up to five slides) over a darkened work
 
 **Focus (fixed 2026-12-03):** the site no longer depends on opting into `.zw-focus`; the global two-tone ring covers raw `<button>` and `<Link>` elements too (drawer, card favourite, stepper buttons). Dialogs (Modal, search, mobile drawer, welcome) share `useDialogFocus`.
 
+**Touch (fixed 2026-12-03):** on coarse pointers (`pointer-coarse:` variant) header icons, drawer rows and close, card favourite, quantity stepper, cart remove, footer links and contact phone links get a 44px hit area while the visible glyph keeps its size; mouse layouts are unchanged. Below 640px the header closes its gaps and lets the Menü and account hit areas reach into the side padding so 44px icons fit at 320px. Mega menus open on first tap (title second tap navigates), and the product mega menu starts with a "Tümünü Gör" link to the section page.
+
 ## Do's and Don'ts
 
 ### Do:

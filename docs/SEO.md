@@ -1556,7 +1556,7 @@ Kalın: 90 altı.
 | 17 | Sayfanın çizimini bekleten CSS | Denendi, açılmadı, 27 Kasım 2026; tur 2 ve 4'te yeniden |
 | 18 | Eski tarayıcılar için ek kod | İncelendi, 27 Kasım 2026: kaldırılamıyor; Next.js güncellemelerinde yeniden bakılır |
 | 19 | Sayfanın kodunu çalıştırma süresi | İzleniyor (7 ile) |
-| 20 | Erişilebilirlik | **Kod tarafı yapıldı**, 27 Kasım 2026; form hataları, klavye odağı ve pencereler 3 Aralık 2026; renk kontrastı tasarımla |
+| 20 | Erişilebilirlik | **Kod tarafı yapıldı**, 27 Kasım 2026; form hataları, klavye odağı, pencereler, dokunma alanları ve renk kontrastı 3 Aralık 2026 |
 
 ### Maddeler: ayrıntı
 
@@ -1847,6 +1847,30 @@ Kalın: 90 altı.
         açılışta da çalışıyordu); düzeltildi.
       - Ayrıntı: [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) › 1 ›
         Klavyeyle kullanım, › 2 › Üst menü.
+    - **Dokunma alanları ve dokunmatik menü (yapıldı, 3 Aralık 2026;
+      tasarım incelemesi):**
+      - Parmakla kullanılan ekranda (telefon, tablet) dokunma alanı en az
+        44 × 44 px; görünen simgeler büyümedi, fareli bilgisayarda ölçüler
+        değişmedi. 360 ve 390 px'te ölçülen (önce → sonra): Menü 38 → 44,
+        üst bar simgeleri 36 → 44, ürün kartında kalp 29 → 44, adet kutusu
+        (−, adet, +) 32 × 34 → 44 × 46, sepette Kaldır 34 → 44, alt bilgi
+        bağlantıları 17 → 44 yükseklik, telefon menüsünde Kapat 30 → 44 ve
+        satırlar 17–32 → 44, İletişim'deki telefon ve e-posta 17 → 44.
+        Ölçümde üst bar, telefon menüsü, kart, sepet ve alt bilgide 44 px
+        altında düğme kalmadı (kalanlar yazı içi bağlantılar: KVKK metni,
+        ürün kartındaki ürün adı).
+      - 320 ve 360 px'te 44 px'lik simgeler üst bara sığar (aralar
+        kapandı); sayfa yana kaymaz.
+      - Force haritasında noktalar 16 px kaldı (Marmara'da noktalar birkaç
+        piksel arayla); noktanın 22 px yakınına dokunmak en yakın noktanın
+        ilini seçer.
+      - Tablette (1024 px ve üstü) üst menü dokunmayla açılır: başlığa ilk
+        dokunuş menüyü açar, ikinci dokunuş sayfaya gider; ürün menüsünün
+        grupları üstüne bölüm sayfasına giden **Tümünü Gör** eklendi. Önce
+        1024 ve 1180 px tablette ilk dokunuş menüyü göstermeden bölüm
+        sayfasına gidiyordu (menüye dokunmayla ulaşılamıyordu).
+      - Ayrıntı: [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) › 1 ›
+        Dokunmatik ekranda, › 2 › Üst menü; test: `tests/e2e/dokunma.spec.ts`.
     - **Renk kontrastı (yapıldı, 3 Aralık 2026; tasarım incelemesi;
       sahibi 30 Kasım 2026'da tasarımla birlikte ele alınmasını
       istemişti):** marka kırmızısı ve koyu renk değişmedi; her yerde
@@ -1892,7 +1916,7 @@ Kalın: 90 altı.
         80/80 → 0/80. Harita parçaları (dış servis) denenmedi.
       - Kalan: simgeler (büyüteç, ok gibi) `zw-grey-400`'te kaldı
         (simge, yazı değil); panel ekranları bu işe dahil değildi.
-    - Kalan genel erişilebilirlik işi (dokunma alanları):
+    - Sıradaki genel erişilebilirlik işi kalmadı:
       [YAPILACAKLAR.md](YAPILACAKLAR.md#erişilebilirlik--önerilen-zorunlu-değil).
 
 **Dokunulmayanlar:** React ve Next.js çekirdeği (~115 KB) kaçınılmaz.

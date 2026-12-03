@@ -98,12 +98,16 @@ test("üst menü klavyeyle: ok düğmesi menüyü açar, panel sıradaki Tab dur
   const equipment = nav.getByRole("button", { name: "Ekipmanlar menüsü" });
   await equipment.focus();
   await page.keyboard.press("Enter");
+  // Panelin ilk duragi ana sayfa baglantisi (Tumunu Gor), sonra gruplar.
+  await page.keyboard.press("Tab");
+  await expect(panel.getByRole("link", { name: "Tümünü Gör: Ekipmanlar" })).toBeFocused();
   await page.keyboard.press("Tab");
   const group = await (await focused(page)).evaluate((el) => (el as HTMLElement).hasAttribute("data-mega-group"));
   expect(group).toBe(true);
   await page.keyboard.press("Tab");
   expect(await (await focused(page)).evaluate((el) => !!(el as Element).closest("[data-mega-detail]"))).toBe(true);
-  // Shift+Tab ilk kategoriden gruba, gruptan da ok dugmesine doner.
+  // Shift+Tab ilk kategoriden gruba, oradan Tumunu Gor'e, sonra ok dugmesine doner.
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await expect(equipment).toBeFocused();

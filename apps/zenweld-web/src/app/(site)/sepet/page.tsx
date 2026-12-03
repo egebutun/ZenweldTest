@@ -102,7 +102,7 @@ export default function CartPage() {
                       onClick={() => cart.remove(line.key)}
                       aria-label={t.cart.remove}
                       title={t.cart.remove}
-                      className="rounded-[4px] p-2 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                      className="rounded-[4px] p-2 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-red-600 pointer-coarse:p-[13px]"
                     >
                       <Trash2 size={18} />
                     </button>
@@ -132,7 +132,7 @@ export default function CartPage() {
             <p className="mt-2 text-center text-xs text-zw-grey-500">{t.cart.loginToCheckout}</p>
             <Link
               href="/"
-              className="mt-4 block text-center text-sm font-semibold text-zw-grey-700 hover:text-zw-red-600"
+              className="mt-4 block text-center text-sm font-semibold text-zw-grey-700 hover:text-zw-red-600 pointer-coarse:mt-2 pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:justify-center"
             >
               {t.cart.continueShopping}
             </Link>

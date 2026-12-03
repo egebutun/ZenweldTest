@@ -1846,13 +1846,9 @@ Anasayfa](WEBSITE-KULLANIM.md#3-anasayfa)). Kalanlar:
 Türkiye'de özel e-ticaret siteleri için genel bir erişilebilirlik
 zorunluluğu bilinmiyor; AB'ye satış yapılırsa durum değişebilir (hukukçuyla
 teyit edilmeli). "İçeriğe atla" bağlantısı (1), görünür klavye odağı
-(2) ve renk karşıtlığı (4) yapıldı (3 Aralık 2026; kayıt: [SEO.md](SEO.md)
-› 18, madde 20).
-Kalanlar:
-
-3. **Dokunma alanları:** Telefonda düğme ve bağlantılar en az 44 × 44 piksel
-   olmalı; küçük simge düğmeler (sepetten çıkar, adet artır/azalt vb.)
-   denetlenmeli.
+(2), 44 piksellik dokunma alanları (3) ve renk karşıtlığı (4) yapıldı
+(3 Aralık 2026; kayıt: [SEO.md](SEO.md) › 18, madde 20). Bu başlıkta
+sıradaki iş yok.
 
 ## Görsel optimizasyonu — önerilen, zorunlu değil
 

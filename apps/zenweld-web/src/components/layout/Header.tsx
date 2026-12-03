@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -117,6 +123,30 @@ export function Header() {
     e.preventDefault();
     first.focus();
   };
+  /**
+   * Dokunmatik ekranda (1024 px ve genis tablet, dokunmatik dizustu) ilk
+   * dokunus menuyu acar, bolum sayfasina gitmez; acik menunun basligina
+   * ikinci dokunus sayfayi acar. Bolum sayfasinin baglantisi panelde de
+   * vardir (Tumunu Gor). Dokunusta tarayici once "fare girdi" der ve menu
+   * acilir; bu yuzden menunun dokunustan ONCEKI hali (pointerdown) saklanir.
+   */
+  const tap = useRef<{ id: string; wasOpen: boolean; at: number } | null>(null);
+  const onTitlePointerDown = (id: string) => (e: ReactPointerEvent) => {
+    tap.current = e.pointerType === "mouse" ? null : { id, wasOpen: openMenu === id, at: e.timeStamp };
+  };
+  /** Bu basliga az once (1 sn) yapilan dokunus; yoksa null (fare, klavye). */
+  const takeTap = (id: string, e: { timeStamp: number }) => {
+    const t = tap.current;
+    tap.current = null;
+    return t && t.id === id && e.timeStamp - t.at < 1000 ? t : null;
+  };
+  /** Ok dugmesi ve Kesfet: ac / kapat (dokunusta dokunmadan onceki hale gore). */
+  const toggleMenu = (id: string, e: { timeStamp: number }) => {
+    const t = takeTap(id, e);
+    const wasOpen = t ? t.wasOpen : openMenu === id;
+    showMenu(wasOpen ? null : id);
+  };
+
   const onPanelKey = (e: ReactKeyboardEvent<HTMLElement>) => {
     if (e.key !== "Tab" || e.defaultPrevented || !openMenu || !panelRef.current || !rowRef.current) return;
     const items = focusables(panelRef.current);
@@ -142,9 +172,11 @@ export function Header() {
         onMouseLeave={() => setOpenMenu(null)}
       >
         {/* Dar telefonda (≤ 375px) tek satira sigsin diye bosluklar daralir. */}
-        <div ref={rowRef} className="zw-container flex h-[72px] items-center gap-2 sm:gap-4">
+        {/* Dokunmatik telefonda simgeler 44 px: aralar kapanir, Menu ve hesap
+            dugmesinin dokunma alani kenar boslugunu kullanir (simgeler yerinde). */}
+        <div ref={rowRef} className="zw-container flex h-[72px] items-center gap-2 sm:gap-4 max-sm:pointer-coarse:gap-0">
           <button
-            className="-ml-1 rounded-[3px] p-2 text-zw-ink lg:hidden zw-focus"
+            className="-ml-1 rounded-[3px] p-2 text-zw-ink pointer-coarse:-ml-[11px] pointer-coarse:p-[11px] lg:hidden zw-focus"
             onClick={() => setDrawerOpen(true)}
             aria-label={t.nav.mobileMenu}
             aria-haspopup="dialog"
@@ -153,7 +185,7 @@ export function Header() {
             <Menu size={22} />
           </button>
 
-          <Link href="/" className="shrink-0">
+          <Link href="/" className="shrink-0 pointer-coarse:flex pointer-coarse:h-11 pointer-coarse:items-center">
             <ZenweldLogo className="h-7 w-auto sm:h-8" />
           </Link>
 
@@ -191,7 +223,8 @@ export function Header() {
                     aria-expanded={open}
                     aria-controls={PANEL_ID}
                     onMouseEnter={() => showMenu(menu.id)}
-                    onClick={() => showMenu(open ? null : menu.id)}
+                    onPointerDown={onTitlePointerDown(menu.id)}
+                    onClick={(e) => toggleMenu(menu.id, e)}
                     onKeyDown={onTriggerKey(menu.id)}
                     className={className}
                   >
@@ -201,12 +234,31 @@ export function Header() {
                 );
               }
               // Urun bolumleri ve Destek ve Garanti: baslik bolum sayfasina gider,
-              // ustune gelince menu acilir. Yanindaki ok dugmesi menuyu klavyeyle
+              // ustune gelince (dokunmatik ekranda ilk dokunusta) menu acilir. Yanindaki ok dugmesi menuyu klavyeyle
               // acar; 1536 px'ten dar ekranda yer kaplamaz, klavyeyle gelince
               // basligin altinda gorunur.
               return (
-                <div key={menu.id} data-menu={menu.id} className="relative flex items-center" onMouseEnter={() => showMenu(menu.id)}>
-                  <Link href={menu.href} onClick={() => setOpenMenu(null)} className={`${className} 2xl:pr-1`}>
+                <div
+                  key={menu.id}
+                  data-menu={menu.id}
+                  className="relative flex items-center"
+                  onMouseEnter={() => showMenu(menu.id)}
+                  onPointerDown={onTitlePointerDown(menu.id)}
+                >
+                  <Link
+                    href={menu.href}
+                    onClick={(e) => {
+                      const t = takeTap(menu.id, e);
+                      if (t && !t.wasOpen) {
+                        // Dokunmatik: ilk dokunus menuyu acar.
+                        e.preventDefault();
+                        showMenu(menu.id);
+                        return;
+                      }
+                      setOpenMenu(null);
+                    }}
+                    className={`${className} 2xl:pr-1`}
+                  >
                     {menu.label}
                   </Link>
                   <button
@@ -214,7 +266,7 @@ export function Header() {
                     aria-expanded={open}
                     aria-controls={PANEL_ID}
                     aria-label={t.nav.menuOf.replace("{label}", menu.label)}
-                    onClick={() => showMenu(open ? null : menu.id)}
+                    onClick={(e) => toggleMenu(menu.id, e)}
                     onKeyDown={onTriggerKey(menu.id)}
                     className="flex h-5 w-7 items-center justify-center rounded-[3px] text-zw-grey-700 hover:text-zw-ink max-2xl:pointer-events-none max-2xl:absolute max-2xl:left-1/2 max-2xl:top-[calc(100%-2px)] max-2xl:h-4 max-2xl:-translate-x-1/2 max-2xl:opacity-0 max-2xl:focus-visible:pointer-events-auto max-2xl:focus-visible:opacity-100 2xl:-ml-1 2xl:h-9 2xl:w-6"
                   >
@@ -225,10 +277,10 @@ export function Header() {
             })}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="ml-auto flex items-center gap-1 sm:gap-2 max-sm:pointer-coarse:gap-0">
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex h-10 items-center gap-2 rounded-[4px] border border-zw-grey-300 px-3 text-sm text-zw-grey-500 transition-colors hover:border-zw-ink md:w-44 lg:w-auto xl:w-44 2xl:w-60 zw-focus"
+              className="flex h-10 items-center gap-2 rounded-[4px] border pointer-coarse:h-11 border-zw-grey-300 px-3 text-sm text-zw-grey-500 transition-colors hover:border-zw-ink md:w-44 lg:w-auto xl:w-44 2xl:w-60 zw-focus"
               aria-label={t.common.search}
             >
               <Search size={18} />
@@ -243,7 +295,7 @@ export function Header() {
                 menusunde de var. */}
             <Link
               href="/yetkili-bayi-ve-servis-agi"
-              className="rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 max-[359px]:hidden lg:hidden xl:block"
+              className="rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:p-3 max-[359px]:hidden lg:hidden xl:block"
               aria-label={t.nav.findDealer}
               title={t.nav.findDealer}
             >
@@ -252,13 +304,13 @@ export function Header() {
 
             <Link
               href="/sepet"
-              className="relative rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100"
+              className="relative rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:p-3"
               aria-label={t.cart.title}
               title={t.cart.title}
             >
               <ShoppingCart size={20} />
               {cart.count > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-zw-red-600 px-1 text-[10px] font-bold leading-none text-white">
+                <span className="absolute -right-0.5 -top-0.5 pointer-coarse:right-0.5 pointer-coarse:top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-zw-red-600 px-1 text-[10px] font-bold leading-none text-white">
                   {cart.count > 99 ? "99+" : cart.count}
                 </span>
               )}
@@ -267,7 +319,7 @@ export function Header() {
             <div ref={accountRef} className="relative">
               <button
                 onClick={() => setAccountOpen((v) => !v)}
-                className="flex items-center gap-1 rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 zw-focus"
+                className="flex items-center gap-1 rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:-mr-3 pointer-coarse:p-3 zw-focus"
                 // Gorunen ad (uyenin adi) okunan adin icinde de gecer.
                 aria-label={user ? t.nav.accountOf.replace("{name}", user.firstName) : t.nav.account}
                 aria-expanded={accountOpen}

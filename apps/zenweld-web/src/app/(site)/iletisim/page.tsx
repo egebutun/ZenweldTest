@@ -146,12 +146,13 @@ function OfficeCard({ office, title, email }: { office: Office; title: string; e
             <div key={line}>{line}</div>
           ))}
         </div>
-        <div className="mt-2.5 space-y-0.5 text-sm">
+        {/* Telefon ve e-posta: dokunmatik ekranda 44 px yuksekliginde satir. */}
+        <div className="mt-2.5 space-y-0.5 text-sm pointer-coarse:mt-1 pointer-coarse:space-y-0">
           {office.phones.map((phone) => (
             <div key={phone}>
               <a
                 href={`tel:${phone.replace(/\s/g, "")}`}
-                className="font-semibold text-zw-ink hover:text-zw-red-600"
+                className="font-semibold text-zw-ink hover:text-zw-red-600 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
               >
                 {phone}
               </a>
@@ -160,7 +161,7 @@ function OfficeCard({ office, title, email }: { office: Office; title: string; e
         </div>
         <a
           href={`mailto:${email}`}
-          className="mt-2.5 inline-block text-sm text-zw-grey-700 hover:text-zw-red-600"
+          className="mt-2.5 inline-block text-sm text-zw-grey-700 hover:text-zw-red-600 pointer-coarse:mt-0 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
           title={t.support.emailNote}
         >
           {email}

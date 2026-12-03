@@ -144,6 +144,19 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
         {/* 1. bolme — gruplar */}
         {hasGroups && (
           <div className="border-r border-zw-grey-200 pr-4">
+            {/* Bolum sayfasi (dokunmatik ekranda baslik ilk dokunusta menuyu
+                actigi icin bolum sayfasina buradan da gidilir). */}
+            {menu.href && (
+              <Link
+                href={menu.href}
+                onClick={onNavigate}
+                aria-label={`${t.nav.seeAll}: ${menu.label}`}
+                className="mb-1 flex min-h-11 items-center gap-1 rounded-[4px] px-4 text-sm font-semibold text-zw-red-600 hover:underline"
+              >
+                {t.nav.seeAll}
+                <ChevronRight size={15} aria-hidden />
+              </Link>
+            )}
             {menu.columns.map((col, i) => {
               const className = `flex w-full items-center justify-between rounded-[4px] px-4 py-3 text-left text-[15px] font-semibold transition-colors ${
                 i === activeColumn

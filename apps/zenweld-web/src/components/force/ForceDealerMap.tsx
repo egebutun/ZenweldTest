@@ -63,6 +63,25 @@ export function ForceDealerMap() {
     else if (value && selected?.city !== value) setSelectedId(null);
   };
 
+  // Dokunma alani: noktalar kucuk ve sik (Marmara'da birkac piksel arayla).
+  // Noktanin disina dokunulursa 22 px icindeki EN YAKIN nokta secilir; boylece
+  // her nokta 44 px'lik alanla dokunulur, komsu noktalarin alanlari birbirini
+  // ortmez.
+  const tapNearest = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as Element).closest("button")) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    let best: (typeof groups)[number] | null = null;
+    let bestDistance = 22;
+    for (const g of groups) {
+      const d = Math.hypot(box.left + (g.left / 100) * box.width - e.clientX, box.top + (g.top / 100) * box.height - e.clientY);
+      if (d <= bestDistance) {
+        best = g;
+        bestDistance = d;
+      }
+    }
+    if (best) pickCity(best.city === city ? "" : best.city);
+  };
+
   return (
     <div
       id="force-bayileri"
@@ -83,7 +102,8 @@ export function ForceDealerMap() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* Harita: il sinirlari, bayisi olan iller tonlu; il noktalari dokunulabilir dugme */}
         <div className="flex flex-col justify-center rounded-[6px] border border-white/10 bg-white/[0.03] p-3 sm:p-5">
-          <div className="relative" style={{ aspectRatio: `${TURKIYE_ALANI.width} / ${TURKIYE_ALANI.height}` }}>
+          {/* Haritaya dokunma (tapNearest) yalnizca parmak icin genis alan; klavyede noktalar dugmedir. */}
+          <div className="relative" onClick={tapNearest} style={{ aspectRatio: `${TURKIYE_ALANI.width} / ${TURKIYE_ALANI.height}` }}>
             <svg viewBox={TURKIYE_VIEWBOX} role="img" aria-label={f.mapLabel} className="absolute inset-0 h-full w-full">
               {TURKIYE_ILLERI.map((il) => {
                 const key = ilAnahtari(il.name);
