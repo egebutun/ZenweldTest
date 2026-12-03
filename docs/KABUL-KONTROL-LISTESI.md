@@ -351,8 +351,6 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       bulanık değildir (YouTube'un yüksek çözünürlüklü kapağı). Ürünü
       olan videonun sağında yapışık ürün kartı durur (fotoğraf, ad, geniş
       ekranda öne çıkan özellikler, fiyat, favori, adet ve Sepete Ekle;
-      telefonda video neredeyse tam genişlikte, ürün altında yapışık kısa
-      şeritte: küçük fotoğraf, ad, fiyat, favori, adet ve Sepete Ekle;
       Y300 QCW'de Sepete Ekle hızlı seçim penceresini açar, Tepe Güç
       seçilir); kartın adı ve fotoğrafı ürün sayfasını açar;
       kaydırınca video ve kart birlikte kayar; videonun altında ayrıca

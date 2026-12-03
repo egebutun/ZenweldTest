@@ -292,28 +292,6 @@ test("Neden Zenweld?: yalnızca bağlantı olan kutular tıklanır gibi görün�
   expect(problems).toEqual([]);
 });
 
-test("telefonda video büyük, ürünü altında yapışık kısa şeritte: ad, fiyat, favori, adet ve Sepete Ekle (K-125, K-126)", async ({ page, problems }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const videos = page.getByRole("region", { name: "Videolar" });
-  await videos.scrollIntoViewIfNeeded();
-  const center = videos.locator("div.z-20");
-  const play = center.getByRole("button", { name: "1. videoyu oynat" });
-  await expect(play).toBeVisible();
-  const [video, region] = await Promise.all([play.boundingBox(), videos.boundingBox()]);
-  expect(video!.width / region!.width).toBeGreaterThan(0.8);
-  const bar = center.locator("[data-video-urun-seridi]");
-  await expect(bar).toBeVisible();
-  // Serit videonun hemen altinda.
-  const barBox = (await bar.boundingBox())!;
-  expect(Math.abs(barBox.y - (video!.y + video!.height))).toBeLessThan(3);
-  await expect(bar.getByRole("link", { name: "Y300 QCW Lazer Kaynak Makinesi" })).toHaveAttribute("href", "/urun/y300-qcw");
-  await expect(bar).toContainText("₺");
-  await expect(bar.getByRole("button", { name: "Favori" })).toBeVisible();
-  await expect(bar.getByRole("button", { name: "Sepete Ekle" })).toBeVisible();
-  expect(problems).toEqual([]);
-});
-
 test("ürün şeridinde klavye: Tab ile gelinen kart görünür alana gelir ve yerinde durur", async ({ page, problems }) => {
   await page.goto("/");
   const row = page.getByRole("list", { name: "Force Serisi" });

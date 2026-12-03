@@ -428,12 +428,6 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
      seçim penceresi açılır; stokta yoksa STOKTA YOK) bulunur. Fotoğrafa ya da
      ada tıklanınca ürün sayfası açılır. Videonun altında ayrıca ürün
      satırı yoktur.
-   - **Telefonda (640 px altı)** video ekranın neredeyse tamamını kaplar;
-     ürün kartı videonun hemen altına yapışık kısa bir şerit olur:
-     küçük fotoğraf, ürün adı (ikisi de ürün sayfasını açar), fiyat
-     (kampanyada indirimli ve üstü çizili), favori (kalp), adet kutusu ve
-     **Sepete Ekle**. KDV satırı ve öne çıkan özellikler şeritte yoktur.
-     Şerit videoyla birlikte kayar; yandaki ürün kartı telefonda yoktur.
    - Geniş ekranda ortada bir çift (video + ürün kartı), iki yanda
      komşu çiftlerin ucu; tablet ve telefonda da ortadaki çift tam görünür.
      Ortadaki çift renkli, yanlardakiler soluk. Soluk çiftin ürün kartı
