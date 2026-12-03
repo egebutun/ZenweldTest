@@ -59,9 +59,10 @@ test("sepete eklendikten sonra stoğu biten ürünle ödemeye geçilmez", async 
   await expect(page.getByRole("button", { name: "Ödemeye Geç" })).toBeDisabled();
   await expect(main).toContainText("Sepetinizde stokta olmayan ürün var");
 
-  // Stok gelince yeniden ödemeye geçilebilir.
+  // Stok gelince yeniden ödemeye geçilebilir (düğme görünümlü bağlantı).
   await setWarehouseStock(page, { [sku]: 3 });
-  await expect(page.getByRole("button", { name: "Ödemeye Geç" })).toBeEnabled();
+  await expect(page.getByRole("link", { name: "Ödemeye Geç" })).toHaveAttribute("href", "/odeme");
+  await expect(page.getByRole("button", { name: "Ödemeye Geç" })).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 

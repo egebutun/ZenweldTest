@@ -61,13 +61,20 @@ export function CheckoutBar({
   const shown = below && !typing && !cookieOpen;
   const expanded = open && shown;
 
-  // Asil dugme ekranin altindaysa cubuk gorunur.
+  // Asil dugme ekranin altindaysa cubuk gorunur. Gozlem alani ekranin
+  // ustune dogru sinirsiz uzatilir: dugme ekrandayken ya da gecildiginde
+  // "kesisiyor", yalnizca ekranin altindayken "kesismiyor". Boylece en alttan
+  // en uste bir atlayista da (dugme ekranin ustunden altina gecer) durum
+  // degisir ve cubuk geri gelir.
   useEffect(() => {
     const el = anchor.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => {
-      setBelow(!entry.isIntersecting && entry.boundingClientRect.top > 0);
-    });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setBelow(!entry.isIntersecting);
+      },
+      { rootMargin: "1000000px 0px 0px 0px" },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [anchor]);

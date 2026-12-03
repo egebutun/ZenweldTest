@@ -407,25 +407,6 @@ export default function CheckoutPage() {
       {/* Ozet adimlarin ve siparis ozetinin ustunde; odak bu kabin icindeki ilk hatali alana gider. */}
       <div className="mt-8 space-y-6">
         <FormErrorSummary form={{ ...v, count: Object.keys(errors).length }} text={t.form.summary} />
-        {/* Telefonda ve tablette: toplam ve odeme dugmesi hep elde (ozetteki
-            asil dugme ekrana girince gizlenir). Ozetten once: asil dugme
-            sayfadaki son odeme dugmesidir. */}
-        <CheckoutBar
-          total={quote.grandTotal}
-          count={cart.count}
-          payLabel={processing ? t.checkout.processing : method === "card" ? t.checkout.barPay : t.checkout.placeOrder}
-          onPay={submit}
-          disabled={processing || cart.couponPending}
-          anchor={payAnchor}
-        >
-          <OrderSummary
-            totals={totals}
-            couponCode={applied?.code}
-            installmentFee={quote.fee}
-            before={lines("border-b pb-4")}
-          />
-          <PaymentAssurance method={method} />
-        </CheckoutBar>
         <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
           <div className="space-y-8">
             {/* 1. Teslimat adresi */}
@@ -573,6 +554,28 @@ export default function CheckoutPage() {
               </div>
             </Step>
           </div>
+
+          {/* Telefonda ve tablette: toplam ve odeme dugmesi hep elde (ozetteki
+              asil dugme ekrana girince gizlenir). Sayfada formdan sonra,
+              ozetten once: klavyede formdan sonra cubugun dugmesine gelinir;
+              asil dugme sayfadaki son odeme dugmesi kalir. Sabit konumlu
+              oldugu icin izgaranin hucrelerini etkilemez. */}
+          <CheckoutBar
+            total={quote.grandTotal}
+            count={cart.count}
+            payLabel={processing ? t.checkout.processing : method === "card" ? t.checkout.barPay : t.checkout.placeOrder}
+            onPay={submit}
+            disabled={processing || cart.couponPending}
+            anchor={payAnchor}
+          >
+            <OrderSummary
+              totals={totals}
+              couponCode={applied?.code}
+              installmentFee={quote.fee}
+              before={lines("border-b pb-4")}
+            />
+            <PaymentAssurance method={method} />
+          </CheckoutBar>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <OrderSummary totals={totals} couponCode={applied?.code} installmentFee={quote.fee}>

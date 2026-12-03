@@ -125,7 +125,8 @@ export function ProductCard({
             {hasOptions ? <span className={rowOnPhone ? "max-sm:hidden" : ""}>{"\u00a0"}</span> : <span>{product.sku}</span>}
             {rowOnPhone && badge && <span className="sm:hidden">{badge}</span>}
           </div>
-          <Link href={`/urun/${product.slug}`}>
+          {/* Dokunmatik ekranda adin dokunma alani en az 44 px yuksekliginde. */}
+          <Link href={`/urun/${product.slug}`} className="block pointer-coarse:min-h-11">
             {/* Ad iki seviyede: model buyuk, tur ("MIG Gazaltı Kaynak
                 Makinesi") altinda kucuk; makineleri ayiran kisim one cikar. */}
             <h3

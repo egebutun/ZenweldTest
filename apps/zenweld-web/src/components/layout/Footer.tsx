@@ -138,7 +138,9 @@ export function Footer() {
             )}
             {!subscribed && (
               <>
-                <label className="mt-3 flex items-start gap-2 text-xs text-zw-grey-500 lg:justify-end">
+                {/* Dokunmatik ekranda onay satiri ve KVKK baglantisi en az 44 px
+                    yuksekliginde (etiketin tamami kutuyu isaretler). */}
+                <label className="mt-3 flex items-start gap-2 text-xs text-zw-grey-500 pointer-coarse:min-h-11 lg:justify-end">
                   <input
                     type="checkbox"
                     checked={consent}
@@ -153,7 +155,7 @@ export function Footer() {
                 {consentError && (
                   <p className="mt-1 text-xs font-semibold text-zw-red-600">{t.legal.newsletterRequired}</p>
                 )}
-                <KvkkNotice className="mt-1" />
+                <KvkkNotice className="mt-1 pointer-coarse:mt-0 pointer-coarse:[&_a]:inline-flex pointer-coarse:[&_a]:min-h-11 pointer-coarse:[&_a]:items-center" />
               </>
             )}
           </div>

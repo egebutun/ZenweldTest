@@ -152,8 +152,9 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
     okuyucuda kartın tek bağlantısı ürün adıdır.
 - **Dokunmatik ekranda** (telefon ve tablet, parmakla): Üst bar simgeleri
   (Menü, Ara, konum, sepet, hesap), telefon menüsünün satırları ve kapatma
-  düğmesi, ürün kartındaki kalp ve adet kutusu (−, adet, +), sepetteki
-  **Kaldır**, alt bilginin bağlantıları ve sosyal medya simgeleri, İletişim
+  düğmesi, ürün kartındaki kalp, ürün adı ve adet kutusu (−, adet, +),
+  sepetteki **Kaldır**, alt bilginin bağlantıları, bülten onay kutusunun
+  satırı, KVKK bağlantısı ve sosyal medya simgeleri, İletişim
   sayfasındaki telefon ve e-posta bağlantıları en az 44 × 44 piksellik
   dokunma alanı taşır (görünen simge küçük kalabilir). Fareli bilgisayarda
   ölçüler değişmez. Üst menü tablette dokunmayla açılır
@@ -1461,7 +1462,9 @@ tablette özet adımların altındadır).
 - Çubuk şu durumlarda görünmez: özetteki düğme ekrana girince ya da
   geçilince, bir yazı alanına odaklanınca (telefonda klavye açıkken alanı ve
   hatasını örtmesin), çerez bandı açıkken. Sözleşme penceresi, menü ve arama
-  çubuğun üstünde açılır.
+  çubuğun üstünde açılır. Özetteki düğme yeniden ekranın altında kalınca
+  çubuk geri gelir (sayfanın sonundan başına bir atlayışta da).
+- Klavyede çubuğun düğmeleri formdan sonra, özetten önce gelir.
 
 **Kontroller ve hata mesajları** (gösterilişi:
 [1](#1-ortak-davranışlar) › Form hataları):

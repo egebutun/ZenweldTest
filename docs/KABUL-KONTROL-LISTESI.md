@@ -205,9 +205,10 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
     hesap menüsünü kapatır.
 - [ ] Dokunma alanları (telefon, parmakla; 360 ve 390 px;
       `tests/e2e/dokunma.spec.ts`): üst bar simgeleri, telefon menüsünün
-      satırları ve Kapat, ürün kartındaki kalp, −/+ ve adet, Sepete Ekle,
-      sepette Kaldır, alt bilgi bağlantıları, İletişim'deki telefon ve
-      e-posta en az 44 × 44 px; 320 ve 360 px'te üst bar taşmaz, sayfa yana
+      satırları ve Kapat, ürün kartındaki kalp, ürün adı, −/+ ve adet,
+      Sepete Ekle, sepette Kaldır, alt bilgi bağlantıları, bülten onay
+      kutusunun satırı ve KVKK bağlantısı, İletişim'deki telefon ve e-posta
+      en az 44 × 44 px; 320 ve 360 px'te üst bar taşmaz, sayfa yana
       kaymaz. Fareli bilgisayarda ölçüler eskisi gibi.
 - [ ] Tek sistem (`tests/e2e/sistem.spec.ts`):
   - Bir sayfaya götüren düğme görünümlü eylemler (sepette Ödemeye Geç,
@@ -775,7 +776,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       çubuğu: toplam özetteki Toplam'la aynıdır (vade farklı taksit ve
       kuponla da); toplama dokununca özet açılır, Esc kapatır; yazı alanına
       odaklanınca çubuk gizlenir; özetteki düğme ekrana girince çubuk
-      gizlenir; onay kutusu boşken çubuktaki düğme onay kutusuna götürür,
+      gizlenir, sayfanın sonundan başına atlayınca geri gelir; klavyede
+      çubuğun düğmeleri formdan sonra, özetten önce gelir; onay kutusu boşken çubuktaki düğme onay kutusuna götürür,
       işaretliyken sipariş verir. 320 px'te çubuk kesilmez, düğmeler 44 px
       (`tests/e2e/odeme.spec.ts`, `tests/e2e/genislik.spec.ts`). 1440 px'te
       çubuk yoktur.

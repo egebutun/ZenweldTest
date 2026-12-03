@@ -149,6 +149,32 @@ test.describe("üye", () => {
       await expect(main).toContainText("Sözleşmeler");
       expect(problems).toEqual([]);
     });
+
+    test("tutar çubuğu: en alttan en üste atlayınca geri gelir; klavyede formdan sonra, özetten önce", async ({ page, problems }) => {
+      await page.goto("/urun/ultimate-255-mma");
+      await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+      await page.goto("/odeme");
+      const bar = page.getByTestId("checkout-bar");
+      await expect(bar).toBeVisible();
+
+      // En alta atla: asil dugme gecildi, cubuk gizlenir.
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      await expect(bar).toBeHidden();
+      // En uste atla: asil dugme yeniden ekranin altinda, cubuk geri gelir.
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await expect(bar).toBeVisible();
+
+      // Sayfadaki sira (Tab sirasi): formun son alani, cubugun dugmesi, ozetteki onay kutusu.
+      const order = await page.evaluate(() => {
+        const note = document.querySelector("main textarea")!;
+        const pay = document.querySelector("[data-testid=checkout-bar] button:last-of-type")!;
+        const consent = document.querySelector('aside input[type=checkbox]')!;
+        const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        return { payAfterForm: after(note, pay), consentAfterPay: after(pay, consent) };
+      });
+      expect(order).toEqual({ payAfterForm: true, consentAfterPay: true });
+      expect(problems).toEqual([]);
+    });
   });
 });
 

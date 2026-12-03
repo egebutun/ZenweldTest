@@ -11,8 +11,9 @@ import { expect, openDrawer, test } from "./yardimci";
  *   gibi dogrudan gider.
  * - Parmakla kullanilan ekranda ust bar simgeleri, telefon menusunun
  *   satirlari ve kapatma dugmesi, urun kartindaki kalp, adet kutusu,
- *   sepetteki silme dugmesi, alt bilgi baglantilari ve iletisim
- *   sayfasindaki telefonlar en az 44 px'lik dokunma alani tasir.
+ *   sepetteki silme dugmesi, kartta urunun adi, alt bilgi baglantilari,
+ *   bulten onay kutusunun satiri ve KVKK baglantisi ve iletisim sayfasindaki
+ *   telefonlar en az 44 px'lik dokunma alani tasir.
  * - Force haritasinda noktanin yanina (22 px icine) dokunmak en yakin ili
  *   secer.
  */
@@ -103,6 +104,9 @@ test.describe("telefon (390 px, parmakla)", () => {
     const count = await links.count();
     expect(count).toBeGreaterThan(5);
     for (let i = 0; i < count; i++) expect((await size(links.nth(i))).h).toBeGreaterThanOrEqual(44);
+    // Bulten: onay kutusunun satiri (etiketin tamami kutuyu isaretler) ve KVKK baglantisi.
+    await atLeast44(footer.locator("label").filter({ has: page.locator("input[type=checkbox]") }));
+    await atLeast44(footer.locator("p a[href='/yasal/kvkk']"));
 
     const drawer = await openDrawer(page);
     const dialog = page.getByRole("dialog", { name: "Menü" });
@@ -116,7 +120,7 @@ test.describe("telefon (390 px, parmakla)", () => {
     expect(problems).toEqual([]);
   });
 
-  test("ürün kartı ve sepet: kalp, adet kutusu, Sepete Ekle ve Kaldır en az 44 px; satır taşmaz", async ({ page, problems }) => {
+  test("ürün kartı ve sepet: kalp, ad, adet kutusu, Sepete Ekle ve Kaldır en az 44 px; satır taşmaz", async ({ page, problems }) => {
     await page.goto("/ekipmanlar/kaynak-makineleri/mig-gazalti-kaynak-makineleri");
     const favourite = page.locator("main").getByRole("button", { name: "Favori" }).first();
     const card = favourite.locator("..");
@@ -126,6 +130,8 @@ test.describe("telefon (390 px, parmakla)", () => {
     expect((await size(card.getByRole("spinbutton", { name: "Adet" }))).h).toBeGreaterThanOrEqual(44);
     const add = card.getByRole("button", { name: "Sepete Ekle" });
     expect((await size(add)).h).toBeGreaterThanOrEqual(44);
+    // Urunun adi (kartin tek baglantisi).
+    await atLeast44(card.getByRole("link").filter({ has: page.locator("h3") }));
 
     await page.goto("/urun/evomig-205-p");
     await page.locator("main").getByRole("button", { name: "Sepete Ekle" }).first().tap();
