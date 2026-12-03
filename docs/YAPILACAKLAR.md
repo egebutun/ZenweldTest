@@ -17,8 +17,9 @@ için kalan her şey ve kimi beklediği). Ayrıntılar konu konu aşağıdadır.
 
 ## Sıradaki işler (sahibinin sırasıyla)
 
-Sahibiyle konuşulup sırası belirlenen işler; biten buradan silinir. Testler
-ve gönderim toplu yapılır (KARARLAR K-162).
+Sahibiyle konuşulup sırası belirlenen işler; biten buradan silinir. Her iş
+bitince denetlenir, commit edilir, gönderilir ve Vercel kontrol edilir
+(KARARLAR K-167).
 
 1. **Toplu tam test turu ve gönderim** (K-162): garanti +1 yıl (K-166) bitti; bütün
    tarayıcı testleri (demo ve veritabanı modu), `test:db`, `build`;

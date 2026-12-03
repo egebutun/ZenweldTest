@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-166; yeni karar K-167'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-167; yeni karar K-168'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -39,7 +39,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122
-13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162
+13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-167
 
 ---
 
@@ -2085,7 +2085,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Sahibi teknik servis modülünün ilk aşamasını GitHub'da ve
   yayındaki sitede göremedi; iş yalnızca çalışma dalındaydı.
 
-### K-162 · Planlı adımlarda testler ve gönderim toplu
+### K-162 · Planlı adımlarda testler ve gönderim toplu — Bitti → K-167
 - Birden çok planlı adımla ilerlenirken her adımdan sonra yalnızca hızlı
   kontroller yapılır: typecheck, lint, birim testleri ve o adımın
   değiştirdiği sayfanın tarayıcı testleri (veritabanını ilgilendiriyorsa
@@ -2098,3 +2098,19 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   yerine bu adımlar için geçerlidir.
 - **Neden:** Sahibinin kararı: her adımda aynı uzun testler ve yayın
   vakit kaybettiriyordu.
+- **Bitti → K-167:** yalnızca o günkü planlı adımlar (Force işleri, B2B,
+  kategori kartları, garanti +1 yıl) içindi.
+
+### K-167 · Her iş bitince denetim, commit, gönderim ve Vercel
+- K-162'nin toplu düzeni bitti; CLAUDE.md'deki düzene dönüldü. Her iş
+  bitince sırayla:
+  1. Denetimler (CLAUDE.md › Doğrulama): typecheck, lint, testler, build;
+     davranış değiştiyse tarayıcı testleri, veritabanına dokunduysa
+     `test:db` ve `test:e2e:db` de.
+  2. Commit.
+  3. GitHub'a gönderim (çalışma dalı ve ana dal; K-138).
+  4. Vercel yayınının kontrolü (yalnızca belge değiştiyse beklenmez).
+- Sahibi yeniden toplu düzen isterse o iş için ayrıca söyler.
+- **Neden:** Sahibinin açıklaması: toplu düzen yalnızca o günlük
+  maddeler içindi; bugüne kadar her işlemden sonra commit ve gönderim
+  yapılıyordu.
