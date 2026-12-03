@@ -20,7 +20,12 @@ import { useT } from "@/lib/i18n-client";
  * sayfadaki sirayla yan yana gosterir (acilista dordu de secili). Her
  * kolonun ustunde fotograf, tur ve ad (kolonu cikaran carpi), altinda urun
  * kaydindan fiyat, Sepete Ekle ve favori kalbi; urun yayinda degilse "—".
- * Telefonda tablo yana kayar; satir adlari solda sabit kalir.
+ *
+ * Telefonda (640 px alti) satir adlari kolon kaplamaz: her ozellik tam
+ * genislikte, altinda makinelerin degerleri yan yana; makine adlari sayfa
+ * kayarken ustte sabit (yana kaydirma yok). Fiyat, Sepete Ekle ve kalp
+ * tablonun altinda makine makine. 640 px'ten itibaren tablo; satir adlari
+ * solda sabit, dar ekranda tablo yana kayar.
  */
 export function ForceSpecTable({ products }: { products: Record<ForceMachineKey, Product | undefined> }) {
   const f = useT().forcePage;
@@ -73,7 +78,14 @@ export function ForceSpecTable({ products }: { products: Record<ForceMachineKey,
       {selected.length === 0 ? (
         <p className="rounded-[6px] border border-dashed border-zw-grey-300 bg-white px-6 py-12 text-center text-zw-grey-600">{f.tableEmpty}</p>
       ) : (
-        <Table machines={selected} products={products} onRemove={toggle} />
+        <>
+          <div className="sm:hidden">
+            <SpecList machines={selected} products={products} />
+          </div>
+          <div className="hidden sm:block">
+            <Table machines={selected} products={products} onRemove={toggle} />
+          </div>
+        </>
       )}
     </div>
   );
@@ -91,13 +103,14 @@ function Table({
   const f = useT().forcePage;
 
   const labelCell =
-    "sticky left-0 z-10 w-[132px] border-r border-zw-grey-200 px-3 py-3.5 text-left align-top text-xs font-semibold uppercase tracking-[0.06em] text-zw-grey-500 sm:w-[210px] sm:px-6";
-  const cell = "border-l border-zw-grey-100 px-4 py-3.5 align-top text-sm font-medium leading-snug text-zw-ink sm:px-6";
+    "sticky left-0 z-10 w-[128px] border-r border-zw-grey-200 px-3 py-3.5 text-left align-top text-xs font-semibold uppercase tracking-[0.06em] text-zw-grey-500 lg:w-[210px] lg:px-6";
+  const cell = "border-l border-zw-grey-100 px-3 py-3.5 align-top text-sm font-medium leading-snug text-zw-ink lg:px-6";
 
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-[6px] border border-zw-grey-200 bg-white shadow-[0_30px_80px_-40px_rgb(20_22_25/0.35)]">
-      {/* Kolonlar esit; telefonda her kolon en az ~170 px, gerisi yana kayar. */}
-      <table className="w-full table-fixed border-separate border-spacing-0 text-left" style={{ minWidth: 132 + machines.length * 170 }}>
+      {/* Kolonlar esit ve en az 150 px: fiyat, adet ve Sepete Ekle sigar;
+          daha dar ekranda tablo yana kayar (yazilar kesilmez). */}
+      <table className="w-full table-fixed border-separate border-spacing-0 text-left" style={{ minWidth: 128 + machines.length * 150 }}>
         <thead>
           <tr>
             <th scope="col" className={`${labelCell} bg-white align-bottom`}>
@@ -169,14 +182,7 @@ function Table({
               const product = products[m.key];
               return (
                 <td key={m.key} className={`${cell} border-t-2 border-t-zw-ink bg-white pb-6 pt-4`}>
-                  {product ? (
-                    <>
-                      <ProductPrice product={product} compact />
-                      <TableActions product={product} />
-                    </>
-                  ) : (
-                    <span className="text-zw-grey-300">—</span>
-                  )}
+                  {product ? <PriceAndActions product={product} /> : <span className="text-zw-grey-300">—</span>}
                 </td>
               );
             })}
@@ -187,25 +193,126 @@ function Table({
   );
 }
 
-/** Sepete Ekle (urun kartindaki kurallarla) ve favori kalbi. */
-function TableActions({ product }: { product: Product }) {
+/**
+ * Fiyat; altinda adet, Sepete Ekle (urun kartindaki kurallarla) ve favori
+ * kalbi. Dar kolonda kalp adet kutusunun yaninda durur, Sepete Ekle
+ * kolonun butun genisligini alir: yazisi kesilmez.
+ */
+function PriceAndActions({ product }: { product: Product }) {
   const favourites = useFavourites();
   const inStock = isProductInStock(product, undefined, useDatabase());
   const liked = favourites.has(product.id);
+  const heart = (
+    <button
+      type="button"
+      onClick={() => favourites.toggle(product.id)}
+      aria-label="Favori"
+      aria-pressed={liked}
+      className="flex h-9 w-10 items-center justify-center rounded-[4px] border border-zw-grey-300 text-zw-grey-500 transition-colors hover:border-zw-red-600 hover:text-zw-red-600 zw-focus"
+    >
+      <Heart size={17} className={liked ? "fill-zw-red-600 text-zw-red-600" : ""} />
+    </button>
+  );
   return (
-    <div className="mt-1 flex items-end gap-2">
-      <div className="min-w-0 flex-1">
-        <CardCartButton product={product} inStock={inStock} />
+    <>
+      <ProductPrice product={product} compact />
+      <CardCartButton product={product} inStock={inStock} aside={heart} />
+    </>
+  );
+}
+
+/**
+ * Telefondaki tablo: makine adlari ustte ve sayfa kaydirilirken basligin
+ * altinda sabit; her teknik ozellik kendi satirinda tam genislikte, altinda
+ * secili makinelerin degerleri yan yana (yana kaydirma yok, satir adi
+ * kolon kaplamaz). Altta her makine icin fotograf, ad (urun sayfasina),
+ * fiyat, Sepete Ekle ve kalp.
+ */
+function SpecList({
+  machines,
+  products,
+}: {
+  machines: ForceMachine[];
+  products: Record<ForceMachineKey, Product | undefined>;
+}) {
+  const f = useT().forcePage;
+  const heading = "bg-zw-grey-50 px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-[0.06em] text-zw-grey-500";
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Sarmalayicida overflow yok: yoksa yapiskan baslik calismaz. */}
+      <table className="w-full table-fixed border-separate border-spacing-0 rounded-[6px] border border-zw-grey-200 bg-white text-left">
+        <thead>
+          <tr>
+            {machines.map((m, i) => (
+              <th
+                key={m.key}
+                scope="col"
+                data-machine
+                className={`sticky top-[73px] z-10 border-b-2 border-b-zw-ink bg-white px-1.5 py-2.5 text-center font-display text-base font-bold leading-tight text-zw-ink ${
+                  i ? "" : "rounded-tl-[6px]"
+                } ${i === machines.length - 1 ? "rounded-tr-[6px]" : ""}`}
+              >
+                {m.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {FORCE_SPEC_ROWS.map((row) => (
+          <tbody key={row}>
+            <tr>
+              <th scope="colgroup" colSpan={machines.length} className={heading}>
+                {f.specLabels[row]}
+              </th>
+            </tr>
+            <tr>
+              {machines.map((m, i) => (
+                <td
+                  key={m.key}
+                  className={`px-1.5 py-2.5 text-center text-sm font-semibold leading-snug text-zw-ink [overflow-wrap:anywhere] ${
+                    i ? "border-l border-zw-grey-100" : ""
+                  }`}
+                >
+                  {f.machines[m.key].specs[row]}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        ))}
+      </table>
+
+      <div className="overflow-hidden rounded-[6px] border border-zw-grey-200 bg-white">
+        <div className={`${heading} border-b-2 border-b-zw-ink bg-white`}>{f.tablePrice}</div>
+        <ul className="divide-y divide-zw-grey-200">
+          {machines.map((m) => {
+            const product = products[m.key];
+            const name = (
+              <>
+                <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-zw-red-600">{f.machines[m.key].method}</span>
+                <span data-name className="mt-0.5 block font-display text-xl font-bold leading-tight text-zw-ink">
+                  {m.name}
+                </span>
+              </>
+            );
+            return (
+              <li key={m.key} className="p-4">
+                <div className="mb-3 flex items-center gap-3">
+                  <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-[4px] bg-zw-grey-50">
+                    <ProductImage src={m.image} alt={m.name} label={m.name} className="max-h-14 max-w-[90%] object-contain" />
+                  </div>
+                  {product ? (
+                    <Link href={`/urun/${product.slug}`} className="min-w-0 hover:[&_[data-name]]:text-zw-red-600">
+                      {name}
+                    </Link>
+                  ) : (
+                    <div className="min-w-0">{name}</div>
+                  )}
+                </div>
+                {product ? <PriceAndActions product={product} /> : <span className="text-zw-grey-300">—</span>}
+              </li>
+            );
+          })}
+        </ul>
       </div>
-      <button
-        type="button"
-        onClick={() => favourites.toggle(product.id)}
-        aria-label="Favori"
-        aria-pressed={liked}
-        className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-zw-grey-300 text-zw-grey-500 transition-colors hover:border-zw-red-600 hover:text-zw-red-600"
-      >
-        <Heart size={17} className={liked ? "fill-zw-red-600 text-zw-red-600" : ""} />
-      </button>
     </div>
   );
 }

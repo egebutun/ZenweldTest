@@ -20,7 +20,7 @@ test("/force: teknik özelliklerde dört makine; fiyat ve stok veritabanıyla ay
   const slugs = ["forcemig-200", "forcetig-200", "forcearc-200-mma", "forcecut-45"];
 
   await page.goto("/force#karsilastirma");
-  const table = page.locator("#karsilastirma table");
+  const table = page.locator("#karsilastirma table").filter({ visible: true });
   await expect(table.locator("thead [data-model]")).toHaveText(["ForceMIG 200", "ForceTIG 200", "ForceArc 200", "ForceCut 45"]);
 
   const cells = table.locator("tfoot td");

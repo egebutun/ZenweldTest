@@ -90,7 +90,8 @@ test("/force teknik özellikler: dört makine, katalogdaki değerler; makineler 
   await page.goto("/force#karsilastirma");
   const section = page.locator("#karsilastirma");
   await expect(section.getByRole("heading", { level: 2 })).toHaveText("Teknik Özellikler");
-  const table = section.locator("table");
+  // Genis ekranda tablo; telefon listesi (gizli) sayilmaz.
+  const table = section.locator("table").filter({ visible: true });
   const columns = table.locator("thead [data-model]");
   const pick = (name: string) => section.locator("label").filter({ hasText: new RegExp(`^${name}$`) });
 
@@ -139,6 +140,60 @@ test("/force teknik özellikler: dört makine, katalogdaki değerler; makineler 
 
   await page.goto("/sepet");
   await expect(page.locator("main")).toContainText("ForceMIG 200");
+  expect(problems).toEqual([]);
+});
+
+test("/force teknik özellikler tablette ve dizüstünde: Sepete Ekle yazısı hiçbir kolonda kesilmez", async ({ page, problems }) => {
+  for (const width of [820, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/force#karsilastirma");
+    const table = page.locator("#karsilastirma table").filter({ visible: true });
+    const buttons = table.locator("tfoot").getByRole("button", { name: /Sepete Ekle/i });
+    await expect(buttons).toHaveCount(4);
+    for (const button of await buttons.all()) {
+      const fits = await button.evaluate((b) => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().width >= 90);
+      expect(fits, `${width} px: Sepete Ekle kesiliyor`).toBe(true);
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
+test("/force teknik özellikler telefonda: yana kaydırma yok, makine adları sabit, değerler yan yana; altında fiyat ve Sepete Ekle", async ({ page, problems }) => {
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/force#karsilastirma");
+    const section = page.locator("#karsilastirma");
+    const table = section.locator("table").filter({ visible: true });
+    await expect(table).toHaveCount(1);
+    const names = table.locator("thead [data-machine]");
+    await expect(names).toHaveText(["ForceMIG 200", "ForceTIG 200", "ForceArc 200", "ForceCut 45"]);
+    // Tablo ekrana sigar: ne sayfa ne tablo yana kayar
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const box = (await table.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    // Her ozellik kendi satirinda; altinda makinelerin degerleri yan yana
+    const values = (label: string) => table.locator("tbody").filter({ has: page.locator(`th:text-is("${label}")`) }).locator("td");
+    await expect(values("Akım ayar aralığı")).toHaveText(["30–200 A", "10–200 A", "20–200 A", "18–45 A"]);
+    await expect(values("Net ağırlık")).toHaveText(["11,00 kg", "5,00 kg", "3,56 kg", "4,60 kg"]);
+    // Asagi inince makine adlari basligin altinda gorunur kalir
+    await values("Net ağırlık").first().scrollIntoViewIfNeeded();
+    const head = (await names.first().boundingBox())!;
+    expect(head.y).toBeGreaterThanOrEqual(70);
+    expect(head.y).toBeLessThan(120);
+    // Altta her makine: fiyat, kesilmeyen Sepete Ekle ve kalp
+    const cards = section.locator("li").filter({ visible: true });
+    await expect(cards).toHaveCount(4);
+    for (const card of await cards.all()) {
+      await expect(card).toContainText("₺");
+      await expect(card.getByRole("button", { name: "Favori" })).toBeVisible();
+      const add = card.getByRole("button", { name: /Sepete Ekle/i });
+      expect(await add.evaluate((b) => b.scrollWidth <= b.clientWidth)).toBe(true);
+    }
+  }
+  // Isaret kaldirilinca kolon da kalkar
+  const section = page.locator("#karsilastirma");
+  await section.locator("label").filter({ hasText: /^ForceTIG 200$/ }).click();
+  await expect(section.locator("table").filter({ visible: true }).locator("thead [data-machine]")).toHaveText(["ForceMIG 200", "ForceArc 200", "ForceCut 45"]);
   expect(problems).toEqual([]);
 });
 

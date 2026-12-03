@@ -235,6 +235,11 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       özellikler değişmez. Her kolonun altında ürün kaydından fiyat, Sepete
       Ekle ve kalp; depoda olmayanda "STOKTA YOK" (iki modda;
       `tests/e2e-db/force.spec.ts`).
+- [ ] `/force` Teknik Özellikler 820, 1024 ve 1280 px'te: Sepete Ekle
+      yazısı hiçbir kolonda kesilmez. Telefonda (360 ve 390 px) tablo yana
+      kaymaz; makine adları aşağı inerken başlığın altında görünür kalır,
+      değerler yan yana; altta her makine için fiyat, Sepete Ekle ve kalp
+      (`tests/e2e/force.spec.ts`).
 - [ ] `/force` kapanış teknik özelliklerin üstünde: "Force'u yakından görün." altında Destek ve Garanti
       (`/destek`); Yetkili Bayi Bul yok. Altında Force Bayileri haritası:
       örnek veride 29 bayi · 25 il, her ile bir nokta (Ankara'da "2"); ilin

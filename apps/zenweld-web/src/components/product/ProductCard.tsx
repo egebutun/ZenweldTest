@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Flame, Heart, ShoppingCart } from "lucide-react";
 import {
   discountPercent,
@@ -207,10 +207,16 @@ export function CardCartButton({
   inStock,
   /** Kirmizi dugme (Force sayfasinin koyu bolumleri). */
   accent = false,
+  /**
+   * Adet kutusunun yanina konan kucuk dugme (Force tablosunda favori kalbi).
+   * Dar yerde adet kutusuyla ayni satirda, genis yerde Sepete Ekle'nin saginda.
+   */
+  aside,
 }: {
   product: Product;
   inStock: boolean;
   accent?: boolean;
+  aside?: ReactNode;
 }) {
   const t = useT();
   const cart = useCart();
@@ -227,9 +233,12 @@ export function CardCartButton({
   // Depoda yok: sepete eklenmez (KARARLAR K-82).
   if (!inStock) {
     return (
-      <span aria-disabled="true" className={`${className} mt-3 w-full cursor-not-allowed bg-zw-grey-300 text-zw-grey-700`}>
-        {t.product.outOfStock}
-      </span>
+      <div className="mt-3 flex gap-2">
+        <span aria-disabled="true" className={`${className} w-full min-w-0 cursor-not-allowed bg-zw-grey-300 text-zw-grey-700`}>
+          {t.product.outOfStock}
+        </span>
+        {aside}
+      </div>
     );
   }
 
@@ -251,7 +260,16 @@ export function CardCartButton({
   return (
     <div className="@container mt-3">
       <div className="flex flex-col gap-2 @min-[16rem]:flex-row">
-        <QuantityStepper value={quantity} onChange={setQuantity} size="sm" />
+        {aside ? (
+          <div className="flex gap-2 @min-[16rem]:contents">
+            <div className="flex min-w-0 grow flex-col @min-[16rem]:grow-0">
+              <QuantityStepper value={quantity} onChange={setQuantity} size="sm" />
+            </div>
+            <div className="shrink-0 @min-[16rem]:order-last">{aside}</div>
+          </div>
+        ) : (
+          <QuantityStepper value={quantity} onChange={setQuantity} size="sm" />
+        )}
         <button
           type="button"
           onClick={add}

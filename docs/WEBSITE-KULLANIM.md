@@ -552,7 +552,16 @@ bağlantısı ürün kaydından gelir.
    - Her kolonun en altında fiyat, adet kutusu, **Sepete Ekle** ve favori
      kalbi (ürün kartındaki kurallar: depoda yoksa "STOKTA YOK"); ürün yayında değilse
      "—".
-   - Telefonda tablo yana kayar; satır adları solda sabit kalır.
+   - Tablet ve bilgisayarda kolonlar en az 150 piksel genişliktedir; ekran
+     dar kalırsa tablo kendi kutusunda yana kayar, satır adları solda sabit
+     kalır. Sepete Ekle yazısı hiçbir genişlikte kesilmez (kalp adet
+     kutusunun yanındadır).
+   - **Telefonda** (640 pikselden dar) yana kaydırma yoktur: makine adları
+     üstte yan yana durur ve sayfa aşağı kaydırılırken başlığın altında
+     sabit kalır; her satırın adı tam genişlikte, altında seçili makinelerin
+     değerleri yan yana. Fiyat, adet kutusu, **Sepete Ekle** ve kalp tablonun
+     altında her makine için ayrı bir kutudadır (fotoğraf, tür ve ad ürün
+     sayfasına gider). Seçim ve çıkarma yukarıdaki işaretlerle yapılır.
 
 ---
 
