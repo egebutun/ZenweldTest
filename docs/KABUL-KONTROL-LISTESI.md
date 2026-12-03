@@ -313,12 +313,17 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       Keşfet'te Kurumsal, Güncel, Diğer başlıkları vardır, Destek ve
       Garanti'de kolon başlığı yoktur; **Teklif Al bağlantısı yoktur**
       (masaüstüyle aynı).
-- [ ] Alt bilgi sütunları: Destek, Garanti, Kurumsal, Güncel, Diğer,
-      Politikalar & Yasal; İletişim Destek sütunundadır.
+- [ ] Alt bilgi sütunları: Destek, Garanti, Kurumsal, Güncel, Diğer;
+      İletişim Destek sütunundadır. Politikalar & Yasal alttaki gri şeritte
+      durur; telefonda kapalı bir başlıktır, dokununca açılır. Alt bilgide
+      Teklif Al bağlantısı yoktur (K-26).
+- [ ] Alt bilgideki telefon ve e-posta tıklanabilir (`tel:`, `mailto:`).
 - [ ] Sağ üstteki kullanıcı menüsünde Hesabım ve Siparişlerim vardır,
       **Tekliflerim yoktur**.
-- [ ] Alt bilgide Politikalar & Yasal altında 11 yasal metin vardır.
-- [ ] Alt bilgide bülten kaydı: izin kutusu boş gelir; işaretlemeden kayıt
+- [ ] Alt bilgide Politikalar & Yasal altında 11 yasal metin vardır
+      (telefonda başlığa dokununca açılır).
+- [ ] Alt bilgide bülten kaydı: "Kampanya ve yeni ürün duyuruları" başlığı
+      ve **Abone Ol** düğmesi vardır; izin kutusu boş gelir; işaretlemeden kayıt
       olmaz ("Bülten kaydı için onay kutusunu işaretleyin."); kayıt hiçbir
       yere gönderilmez.
 - [ ] İlk ziyarette çerez bandı çıkar (Tümünü Kabul Et / Tümünü Reddet /

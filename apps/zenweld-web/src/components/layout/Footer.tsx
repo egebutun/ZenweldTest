@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Instagram, Linkedin, Youtube } from "lucide-react";
+import { ChevronDown, Instagram, Linkedin, Youtube } from "lucide-react";
 import { ZenweldLogo } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { TikTokIcon } from "@/components/common/TikTokIcon";
@@ -19,7 +19,13 @@ const SOCIAL = {
 
 export function Footer() {
   const t = useT();
-  const columns = useFooterMenu();
+  const menu = useFooterMenu();
+  // Yasal metinler ayrı, sıkı bir şeritte durur (alttaki gri şerit); sütunlar
+  // yalnızca destek, garanti ve keşfet bağlantılarıdır.
+  const columns = menu.filter((col) => col.title !== t.footer.legal);
+  const legalLinks = menu.find((col) => col.title === t.footer.legal)?.links ?? [];
+  // Telefonda yasal liste kapalı gelir (iki ekran boyunda alt bilgi olmasın).
+  const [legalOpen, setLegalOpen] = useState(false);
   const company = useCompany();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
@@ -30,7 +36,7 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t border-zw-grey-200 bg-white">
       <div className="zw-container py-14">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
           {columns.map((col) => (
             <div key={col.title}>
               {/* h2: sayfanin basligindan (h1) sonra siradaki duzey (erisilebilirlik). */}
@@ -56,8 +62,20 @@ export function Footer() {
           <div>
             <ZenweldLogo className="h-8 w-auto" />
             <p className="mt-4 max-w-sm text-sm text-zw-grey-500">{headOfficeAddress(company)}</p>
-            <p className="mt-1 text-sm text-zw-grey-500">
-              {company.phone} · {company.email}
+            {/* Telefon ve e-posta ayrı satırlarda, dokunulabilir bağlantı. */}
+            <p className="mt-2 text-sm">
+              <a
+                href={`tel:${company.phone.replace(/[^+\d]/g, "")}`}
+                className="block text-zw-grey-600 hover:text-zw-red-600 pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+              >
+                {company.phone}
+              </a>
+              <a
+                href={`mailto:${company.email}`}
+                className="block text-zw-grey-600 hover:text-zw-red-600 pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+              >
+                {company.email}
+              </a>
             </p>
             <div className="mt-5 flex gap-3 pointer-coarse:-ml-3 pointer-coarse:gap-0">
               {socialLinks(company).map(({ key, url }) => {
@@ -85,6 +103,11 @@ export function Footer() {
                 {t.footer.newsletterThanks}
               </p>
             ) : (
+              <>
+                <h2 id="footer-newsletter" className="mb-1 font-sans text-[13px] font-semibold uppercase tracking-[0.08em] text-zw-ink">
+                  {t.footer.newsletterTitle}
+                </h2>
+                <p className="mb-3 text-sm text-zw-grey-600">{t.footer.newsletterHint}</p>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -95,11 +118,14 @@ export function Footer() {
               >
                 <input
                   type="email"
+                  name="email"
+                  autoComplete="email"
+                  aria-labelledby="footer-newsletter"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t.footer.newsletterPlaceholder}
-                  className="h-12 min-w-0 flex-1 rounded-[4px] border border-zw-grey-500 px-4 text-sm outline-none placeholder:text-zw-grey-500 focus:border-zw-ink focus:ring-1 focus:ring-zw-ink"
+                  className="h-12 min-w-0 flex-1 rounded-[4px] border border-zw-grey-500 px-4 text-sm outline-none placeholder:text-zw-grey-500 focus:border-zw-ink focus:ring-2 focus:ring-zw-ink"
                 />
                 <button
                   type="submit"
@@ -108,6 +134,7 @@ export function Footer() {
                   {t.footer.newsletterCta}
                 </button>
               </form>
+              </>
             )}
             {!subscribed && (
               <>
@@ -134,7 +161,36 @@ export function Footer() {
       </div>
 
       <div className="bg-zw-grey-100">
-        <div className="zw-container flex flex-col gap-3 py-5 text-xs text-zw-grey-600 sm:flex-row sm:items-center sm:justify-between">
+        <div className="zw-container pt-3 md:pt-5">
+          <nav aria-label={t.footer.legal}>
+            <h2 className="mb-2 hidden font-sans text-[13px] font-semibold uppercase tracking-[0.08em] text-zw-ink md:block">
+              {t.footer.legal}
+            </h2>
+            <button
+              type="button"
+              aria-expanded={legalOpen}
+              aria-controls="footer-legal"
+              onClick={() => setLegalOpen((v) => !v)}
+              className="flex min-h-11 w-full items-center justify-between font-sans text-[13px] font-semibold uppercase tracking-[0.08em] text-zw-ink md:hidden"
+            >
+              {t.footer.legal}
+              <ChevronDown size={18} className={`transition-transform ${legalOpen ? "rotate-180" : ""}`} />
+            </button>
+            <ul id="footer-legal" className={`${legalOpen ? "flex" : "hidden"} flex-col pb-2 md:flex md:flex-row md:flex-wrap md:gap-x-6 md:gap-y-1 md:pb-0`}>
+              {legalLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-xs text-zw-grey-600 hover:text-zw-red-600 hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <div className="zw-container flex flex-col gap-3 py-4 text-xs text-zw-grey-600 sm:flex-row sm:items-center sm:justify-between md:py-5">
           {/* Yil elle yazilmaz; her 1 Ocak'ta kendiliginden guncellenir. */}
           <span>{t.footer.rights.replace("{year}", String(new Date().getFullYear()))}</span>
         </div>

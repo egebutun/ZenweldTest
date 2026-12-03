@@ -251,20 +251,27 @@ kapatır.
 
 ### Alt bilgi (her sayfada)
 
-- **Altı sütun:** Üst menüyle aynı sırada Destek (İletişim, Yetkili Bayi ve
+- **Beş sütun:** Üst menüyle aynı sırada Destek (İletişim, Yetkili Bayi ve
   Servis Bul, Servis Talebi, Sık Sorulan Sorular), Garanti (Garanti Kaydı,
   Garanti Sorgulama, Garanti Koşulları), Kurumsal, Güncel, Diğer (üst
   menüdekiyle aynı bağlantılar; İade ve Değişim yalnızca Politikalar &
-  Yasal'da) ve **Politikalar & Yasal**. Yasal sütundaki adlar panelden
+  Yasal'da).
+- **Politikalar & Yasal:** 11 yasal metin sütun olarak değil, alttaki gri
+  şeritte durur. Geniş ekranda (768 px ve üstü) başlığın altında sarılan tek
+  satırdır; telefonda "Politikalar & Yasal" başlığı kapalı gelir, dokununca
+  liste açılır (alt bilgi iki ekran boyunda olmasın). Adlar panelden
   değişebildiği için kayıtlı başlıklardan okunur; sırası
   [21. bölümdeki](#21-yasal-metinler) gibidir.
-- **İletişim:** Logo, merkez ofisin adresi, telefon ve e-posta (örnek veride
+- **İletişim:** Logo, merkez ofisin adresi, telefon ve e-posta; telefon `tel:`, e-posta
+  `mailto:` bağlantısıdır, ayrı satırlardadır (dokunmatik ekranda 44 px
+  yüksekliğinde) (örnek veride
   İstanbul, +90 212 549 61 86, `info@zenweld.com`). Sosyal medya bağlantıları
   yeni sekmede açılır: Instagram, YouTube, LinkedIn, TikTok (adresi boş
   olan gösterilmez). Hepsi panelden (Mağaza Ayarları › Şirket ve İletişim;
   KARARLAR K-105) değişir.
 - **Bülten kaydı:**
-  - E-posta kutusu, **Kayıt Ol** düğmesi ve "Zenweld'den bülten ve pazarlama
+  - "Kampanya ve yeni ürün duyuruları" başlığı ve kısa bir açıklama; altında
+    e-posta kutusu (başlıkla adlandırılır), **Abone Ol** düğmesi ve "Zenweld'den bülten ve pazarlama
     e-postaları almayı kabul ediyorum" onay kutusu vardır. Kutu boş gelir;
     işaretlenmeden kayıt yapılmaz: "Bülten kaydı için onay kutusunu
     işaretleyin."

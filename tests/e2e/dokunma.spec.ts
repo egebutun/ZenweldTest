@@ -97,6 +97,8 @@ test.describe("telefon (390 px, parmakla)", () => {
     await atLeast44(header.getByRole("button", { name: /^Hesabım/ }).or(header.getByRole("link", { name: /^Hesabım/ })).first());
 
     const footer = page.locator("footer");
+    // Yasal bağlantılar telefonda kapalı gelir; açılınca onlar da 44 px olmalı.
+    await footer.getByRole("button", { name: "Politikalar & Yasal" }).tap();
     const links = footer.locator("ul a");
     const count = await links.count();
     expect(count).toBeGreaterThan(5);
