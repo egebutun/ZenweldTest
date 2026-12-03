@@ -25,6 +25,23 @@ export function isQuotable(product: Pick<Product, "active" | "section">): boolea
   return product.active && product.section === "ekipmanlar";
 }
 
+/** Urun turunun ilk kelimesi olabilecek kelimeler (KARARLAR K-71: ad "model + tur"). */
+const PRODUCT_TYPE_START = new Set(["MIG", "TIG", "MMA", "Çok", "Plazma", "Lazer", "Portatif"]);
+
+/**
+ * Urun adini model ve ture ayirir (yalnizca gosterim; ad tek parca saklanir):
+ * "Evomig 405 P MIG Gazaltı Kaynak Makinesi" -> model "Evomig 405 P",
+ * tur "MIG Gazaltı Kaynak Makinesi". Tur, ilk tur kelimesinden baslar ve
+ * "Makinesi" ile biter; boyle bir parca yoksa butun ad modeldir, tur bostur.
+ */
+export function productNameParts(name: string): { model: string; type: string } {
+  const words = name.trim().split(/\s+/);
+  if (words[words.length - 1] !== "Makinesi") return { model: name, type: "" };
+  const start = words.findIndex((w, i) => i > 0 && PRODUCT_TYPE_START.has(w));
+  if (start < 1) return { model: name, type: "" };
+  return { model: words.slice(0, start).join(" "), type: words.slice(start).join(" ") };
+}
+
 /** Markasi yazilmamis urunun markasi. */
 export const DEFAULT_BRAND = "Zenweld";
 

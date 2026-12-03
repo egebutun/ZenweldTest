@@ -201,7 +201,7 @@ export function DealerFinder({
       {productId && productName && (
         <div className="mb-5 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 px-4 py-3 text-sm">
           <span className="text-zw-grey-600">
-            {"Aranan ürün:"}{" "}
+            {t.dealers.searchedProduct}{" "}
           </span>
           <strong>{productName}</strong>
         </div>
@@ -252,7 +252,7 @@ export function DealerFinder({
       {variant === "home" ? (
         <>
           <div className="mb-3 text-sm font-semibold text-zw-grey-600">
-            {t.dealers.resultCount.replace("{count}", String(dealers.length))}
+            {(productId ? t.dealers.stockedCount : t.dealers.resultCount).replace("{count}", String(dealers.length))}
           </div>
           <div ref={stageRef} className="scroll-mb-4 scroll-mt-[89px]">
             <div className="overflow-hidden rounded-[4px] border border-zw-grey-200">
@@ -273,7 +273,7 @@ export function DealerFinder({
       ) : (
         <>
           <div className="mb-3 text-sm font-semibold text-zw-grey-600">
-            {t.dealers.resultCount.replace("{count}", String(dealers.length))}
+            {(productId ? t.dealers.stockedCount : t.dealers.resultCount).replace("{count}", String(dealers.length))}
           </div>
           {/* Ekranda gorunmez: bayi kartlarinin basliklari (h3) sirali olsun. */}
           <h2 className="sr-only">{t.dealers.listHeading}</h2>

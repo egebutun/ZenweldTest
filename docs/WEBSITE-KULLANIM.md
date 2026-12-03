@@ -721,7 +721,10 @@ Katalogda, anasayfa şeritlerinde, aramada, Ürün Seçici'de, favorilerde ve
     **STOKTA YOK** yazar ([IS-KURALLARI.md › Zenweld depo
     stoğu](IS-KURALLARI.md#20-zenweld-depo-stoğu)).
 - **Ürün kodu ve adı:** Ad ürün sayfasına gider. Seçenekli üründe kartta kod
-  yazmaz; kod seçilen kombinasyona göre ürün sayfasında görünür.
+  yazmaz; kod seçilen kombinasyona göre ürün sayfasında görünür. Makinenin
+  adı iki satırda yazar: model büyük ("Evomig 405 P"), tür altında küçük
+  ("MIG Gazaltı Kaynak Makinesi"). Ad aynı kalır (ekran okuyucu tam adı
+  okur); türü olmayan ürünün adı tek satırdır.
 - **Öne çıkan özellikler:** Panelde girilen ilk 3 özellik. Yer tutucu (lorem
   ipsum) metinler gösterilmez; hiç gerçek özellik yoksa kısa açıklama gösterilir.
 - **Fiyat:**
@@ -769,6 +772,12 @@ hiçbiri değilse 404 çıkar.
 
 ### Üst bölüm
 
+Sayfanın üstü iki kısımdır: fotoğraflar ve satın alma bölümü (geniş ekranda
+yan yana; sayfa kaydırılırken fotoğraflar satın alma bölümü bitene kadar
+ekranda kalır). Altında tam genişlikte sekmeler, online satıcılar,
+değerlendirmeler ve İlgili Ürünler gelir. Telefonda sıra aynıdır: teknik
+özellikler online satıcı kutularından önce gelir.
+
 - **Konum satırı:** Bölüm › Grup › Kategori › Ürün adı.
 - **Galeri:**
   - Büyük görsel ve küçük resimler; küçük resme tıklayınca büyür.
@@ -780,9 +789,10 @@ hiçbiri değilse 404 çıkar.
     oynat işareti). Seçilince büyük alanda dik (9:16) kapak ve **Oynat**;
     basınca video orada oynar (YouTube'un çerezsiz oynatıcısı ya da kendi
     videomuz). Başka küçük resme geçilince oynatıcı kapanır.
-- **Ürün adı ve kısa açıklama.**
+- **Ürün adı ve kısa açıklama:** Makinenin adı iki satırda yazar: model
+  büyük, tür ("Çok Fonksiyonlu Kaynak Makinesi") altında küçük; sayfa
+  başlığı tam addır ([5. bölüm](#5-ürün-kartı)'teki gibi).
 - **Bilgi satırı:**
-  - "<N> ay garanti".
   - **Ürün Kodu:** Seçenekli üründe seçilen kombinasyonun kodu.
   - **Model:** Model kodu girilmişse.
 - **Seçenek seçici** (yalnızca seçenekli üründe):
@@ -811,24 +821,68 @@ hiçbiri değilse 404 çıkar.
     "<tutar> KDV Hariç · KDV %<oran>" yazar.
   - Kampanyanın bitiş tarihi varsa "Kampanya <tarih saat> tarihinde sona
     eriyor" yazar.
-- **Öne Çıkan Özellikler:** Panelde girilen özelliklerin tamamı.
 - **Sepete ekleme:**
   - Adet kutusu (1–99; – ve + düğmeleri, elle de yazılır).
   - **Sepete Ekle** düğmesi ve favori kalbi.
   - Ekleyince "Sepete eklendi · Sepete Git →" çıkar. Seçili kombinasyon da
     eklenir.
   - Seçili kombinasyon Zenweld deposunda yoksa adet kutusu ve **Sepete Ekle**
-    yerine devre dışı **STOKTA YOK** düğmesi görünür; sepete eklenmez. Başka
-    bir kombinasyon seçilince (o depodaysa) düğme geri gelir. Stoktaki
-    bayiler ve online satıcılar ayrıca gösterilmeye devam eder.
-- **Stoktaki Bayileri Gör:**
-  - Pencerede bayi bulucuyu açar
-    ([7. bölüm](#7-bayi-ve-servis-bulucu)).
-  - Yalnızca bu ürünü (seçenekli üründe seçilen kombinasyonu) stokta tutan
-    bayiler listelenir.
-  - Üstte "Aranan ürün: <ad> (<kombinasyon>)" yazar (ör. "(Su Soğutmalı ·
-    8 m)").
-- **"Ayrıca online alışveriş olarak şurada da mevcuttur:"**
+    yerine devre dışı **STOKTA YOK** düğmesi görünür (kırmızı değil); sepete
+    eklenmez. Başka bir kombinasyon seçilince (o depodaysa) düğme geri
+    gelir.
+- **Depoda yoksa önce alternatif:** STOKTA YOK'un altında "Zenweld
+  deposunda şu anda yok." ve nereden alınacağı yazar: "Stoktaki bayilerden
+  ya da online mağazalardan alabilirsiniz." (yalnızca bayi ya da yalnızca
+  online mağaza varsa yalnızca o; hiçbiri yoksa "Yetkili bayilerimize
+  sorabilirsiniz."). Hemen altında bayi kutusu gelir; **Stoktaki Bayileri
+  Gör** bu durumda kırmızı (birincil) düğmedir.
+- **Satın alma bilgileri** (Sepete Ekle'nin altında; depoda yoksa bayi
+  kutusunun altında yalnızca garanti satırı):
+  - **Taksit:** "Kredi kartına <N> aya varan taksit; havale / EFT ile de
+    ödenir". N, bu fiyata ödeme sayfasında sunulabilecek en çok taksittir
+    ([IS-KURALLARI.md › 5](IS-KURALLARI.md#5-kartla-ödeme-taksit-ve-banka-komisyonu)).
+    Fiyat taksit için en düşük tutarın altındaysa ya da hiçbir POS taksit
+    sunmuyorsa "Kredi kartı ya da havale / EFT ile ödeme" yazar.
+  - **Kargo:** Fiyat ücretsiz kargo sınırına ulaşıyorsa "Kargo ücretsiz",
+    değilse "<sınır> üzeri siparişlerde ücretsiz kargo" (Mağaza
+    Ayarları'ndan).
+  - **İade:** "14 gün iade hakkı".
+  - **Garanti:** "<N> ay garanti · Online kayıtla +12 ay"; ikinci kısım
+    Garanti Kaydı'na gider.
+- **Nereden alınır kutusu** (ürün ya da seçilen kombinasyon için):
+  - "<N> bayide stokta" ve bayilerin illeri (en çok bayisi olan ilk üç il,
+    "… ve <N> il daha"). Bayi adları burada yazmaz; yalnızca haritada
+    görünür (KARARLAR K-29).
+  - **Stoktaki Bayileri Gör:** Pencerede bayi bulucuyu açar
+    ([7. bölüm](#7-bayi-ve-servis-bulucu)). Pencerenin başlığı "Bu ürünü
+    stokta tutan bayiler"dir; yalnızca bu ürünü (seçenekli üründe seçilen
+    kombinasyonu) stokta tutan bayiler listelenir, sayı "<N> bayide
+    stokta" diye yazar. Üstte "Aranan ürün: <ad> (<kombinasyon>)" yazar
+    (ör. "(Su Soğutmalı · 8 m)").
+  - Stokta bayi yoksa: "Şu anda stokta gösteren bayi yok." ve **Bayi ve
+    servis ağını görün** bağlantısı (Yetkili Bayi ve Servis Ağı sayfası).
+  - Online satıcı varsa "<N> online mağazada stokta" ve **Mağazaları Gör**
+    (sayfanın altındaki online satıcılara iner).
+  - Altında "Stok bilgisi <tarih> itibarıyladır" (bayi ve satıcı stok
+    dosyalarının en yenisi).
+- **Öne Çıkan Özellikler:** Panelde girilen özelliklerin tamamı.
+- **Ürün desteği satırı:** "Ürün hakkında sorunuz mu var?" ve **Ürün
+  Desteği** düğmesi; [ürün destek sohbetini](#ürün-destek-sohbeti) açar.
+- **Telefonda alt satın alma çubuğu** (1024 px altı): Sayfadaki Sepete Ekle
+  satırı ekranın üstünden çıkınca ekranın altında bir çubuk belirir:
+  fiyat (KDV dahil), destek sohbeti, stoktaki bayiler (bayi varsa; pencereyi
+  açar) ve **Sepete Ekle** (seçilen kombinasyondan 1 adet; eklenince 2
+  saniye "✓ Eklendi" yazar). Depoda yoksa Sepete Ekle yerine **Stoktaki
+  Bayiler** (bayi yoksa "STOKTA YOK" yazısı). Yukarı çıkılıp Sepete Ekle
+  görününce çubuk kaybolur. Bir pencere (bayi haritası, menü, arama, destek
+  sohbeti) açıkken çubuk gizlenir; çerez bandı çubuğun üstünde kalır.
+  Çubuk varken sayfanın altına çubuk kadar boşluk eklenir; sayfanın son
+  satırı çubuğun altında kalmaz.
+
+### Online satıcılar
+
+- **"Ayrıca online alışveriş olarak şurada da mevcuttur:"** (sekmelerin
+  altında):
   - Ürünü (seçenekli üründe seçilen kombinasyonu) stokta tutan online
     satıcıların kartları; kendi mağazamız en başta, diğerleri ada göre.
   - Kart, satıcının o ürüne ya da kombinasyona ait sayfasına yeni sekmede gider.
@@ -837,11 +891,13 @@ hiçbiri değilse 404 çıkar.
   - Altında "Stok bilgisi <tarih> itibarıyladır" yazar.
   - Hiç satıcı yoksa: "Bu ürün şu anda online satıcılarda stokta değil. En
     yakın Zenweld bayisinden temin edebilirsiniz."
-- **Güven rozetleri:** Sanayinin Tercihi, Ödüllü Marka, Kolay Destek.
-- **"Ürün hakkında sorularınız mı var? — Bize yazın":** Ürün destek sohbetini
-  açar.
 
 ### Sekmeler
+
+Sekmeler sayfa genişliğindedir. Geniş ekranda Teknik Özellikler tablosu iki
+kolona bölünür (önce sol kolon yukarıdan aşağı, sonra sağ); telefonda tek
+liste.
+
 
 | Sekme | İçerik |
 |---|---|
@@ -893,7 +949,14 @@ Aynı kategorideki yayındaki ürünlerden ilk 4 tanesi (ürünün kendisi hari�
 
 ### Ürün destek sohbeti
 
-Yalnızca ürün sayfalarında, sağ altta bir düğme olarak durur.
+Yalnızca ürün sayfalarında açılır. Açan düğmeler:
+
+- Satın alma bölümündeki **Ürün Desteği** ve telefondaki alt çubuğun sohbet
+  düğmesi.
+- Sağ alttaki yuvarlak sohbet düğmesi ("Ürün Desteği"). Satın alma bölümü
+  ekrandayken görünmez (aynı düğme orada var); telefonda alt çubuk varken
+  de görünmez (sohbet çubuktan açılır). Bir pencere (bayi haritası, arama,
+  hızlı seçim) açıkken gizlenir; pencerelerin üstüne çıkmaz.
 
 - **Açılınca:** İlk mesaj olarak "Merhaba! Bu ürünle ilgili sorunuzu buraya
   yazabilirsiniz." ve "Sorum bu ürün hakkında: <ürün adı> · <ürün kodu>" hazır
@@ -983,7 +1046,8 @@ Türkiye çizimidir; ayrıca yüklenen kod yoktur.
 
 **Liste (bayi sayfasında ve ürün penceresinde):**
 
-- **Üstte:** "<N> nokta bulundu" yazar.
+- **Üstte:** "<N> nokta bulundu" yazar; ürün penceresinde "<N> bayide
+  stokta".
 - **Kart:**
   - Ad, uzaklık, adres ve çalışma saatleri.
   - Rozetler: **Yetkili Bayi** / **Yetkili Servis**; online mağazası varsa

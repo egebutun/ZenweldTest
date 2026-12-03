@@ -149,6 +149,29 @@ export function dealersWithProduct(
   );
 }
 
+/**
+ * Urun sayfasindaki bayi ozeti icin: urunu (secenekte o secenegi) stokta
+ * tutan bayilerin stok satirlarinin en son guncellemesi.
+ */
+export function lastDealerStockUpdate(
+  productId: string,
+  db: ZenweldDatabase = getSnapshot(),
+  variantId?: string,
+  now: number = Date.now(),
+): string | undefined {
+  const { staleDays } = getStockSettings(db);
+  return db.dealerStock
+    .filter(
+      (l) =>
+        l.productId === productId &&
+        (!variantId || !l.variantId || l.variantId === variantId) &&
+        isInStock(l, staleDays, now),
+    )
+    .map((l) => l.updatedAt)
+    .sort()
+    .pop();
+}
+
 /** Urun sayfasindaki "stok bilgisi ... tarihinde guncellendi" icin: saticilarin en son guncellemesi. */
 export function lastStockUpdate(
   productId: string,

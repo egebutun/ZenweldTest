@@ -43,7 +43,7 @@ export function OnlineRetailers({
 
   if (inStock.length === 0) {
     return (
-      <section className="mt-8 border-t border-zw-grey-200 pt-6">
+      <section id="online-saticilar" className="mt-8 scroll-mt-24 border-t border-zw-grey-200 pt-6">
         <h2 className="mb-3 font-sans text-sm font-semibold text-zw-ink">{t.product.onlineRetailers}</h2>
         <p className="rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 px-4 py-4 text-sm text-zw-grey-600">
           {t.product.noOnlineStock}
@@ -55,10 +55,10 @@ export function OnlineRetailers({
   const visible = expanded ? inStock : inStock.slice(0, 8);
 
   return (
-    <section className="mt-8 border-t border-zw-grey-200 pt-6">
+    <section id="online-saticilar" className="mt-8 scroll-mt-24 border-t border-zw-grey-200 pt-6">
       <h2 className="mb-3 font-sans text-sm font-semibold text-zw-ink">{t.product.onlineRetailers}</h2>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
         {visible.map(({ retailer, stock }) => (
           <a
             key={retailer.id}

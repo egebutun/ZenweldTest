@@ -39,7 +39,17 @@ import Link from "@/components/common/Link";
 
 type Message = { from: "bot" | "user"; text: string };
 
-export function ProductSupportChat({ product }: { product: Product }) {
+export function ProductSupportChat({
+  product,
+  hideLauncher = false,
+}: {
+  product: Product;
+  /**
+   * Acma dugmesini gizle: satin alma bolumu ekrandayken (orada ayni
+   * sohbeti acan dugme var) ya da telefonda alt cubuk gorunurken.
+   */
+  hideLauncher?: boolean;
+}) {
   const t = useT();
   const { api, user } = useAuth();
 
@@ -58,7 +68,7 @@ export function ProductSupportChat({ product }: { product: Product }) {
 
   const endRef = useRef<HTMLDivElement>(null);
 
-  // Sayfa icindeki "Bize yazin" baglantisi sohbeti acabilsin.
+  // Satin alma bolumundeki ve alt cubuktaki dugmeler sohbeti acabilsin.
   useEffect(() => onOpenSupportChat(() => setOpen(true)), []);
 
   // Uye girisi varsa iletisim bilgileri hazir gelir.
@@ -146,15 +156,18 @@ export function ProductSupportChat({ product }: { product: Product }) {
 
   return (
     <>
-      {/* Acma dugmesi — sag alt kose */}
-      {!open && (
+      {/* Acma dugmesi: sag altta notr, yuvarlak simge. Pencerelerin
+          (z-200) ve cerez bildiriminin altinda; bir pencere acikken gizli. */}
+      {!open && !hideLauncher && (
         <button
+          type="button"
           onClick={() => setOpen(true)}
           aria-label={t.support.chatButton}
-          className="fixed bottom-5 right-5 z-[200] flex items-center gap-2 rounded-full bg-zw-red-600 px-5 py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-xl transition-colors hover:bg-zw-red-700 zw-focus"
+          title={t.support.chatButton}
+          data-destek-dugmesi=""
+          className="fixed bottom-5 right-5 z-[90] flex h-12 w-12 items-center justify-center rounded-full border border-zw-grey-300 bg-white text-zw-ink shadow-xl transition-colors hover:border-zw-ink zw-focus max-lg:[html[data-urun-cubugu]_&]:hidden [body:has([aria-modal=true])_&]:hidden"
         >
-          <MessageCircle size={20} />
-          <span className="hidden sm:inline">{t.support.chatButton}</span>
+          <MessageCircle size={22} aria-hidden="true" />
         </button>
       )}
 
@@ -162,7 +175,7 @@ export function ProductSupportChat({ product }: { product: Product }) {
         <div
           role="dialog"
           aria-label={t.support.chatTitle}
-          className="fixed bottom-5 right-5 z-[200] flex max-h-[80vh] w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[6px] border border-zw-grey-200 bg-white shadow-2xl"
+          className="fixed bottom-5 right-5 z-[190] flex max-h-[80vh] w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[6px] border border-zw-grey-200 bg-white shadow-2xl"
         >
           <div className="flex shrink-0 items-center justify-between bg-zw-ink px-4 py-3 text-white">
             <div>

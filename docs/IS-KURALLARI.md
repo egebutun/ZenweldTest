@@ -340,6 +340,19 @@ eklenir. Kart bilgisi saklanmaz; bugün ödeme temsilidir.
 - Toplam, **taksit için en düşük tutarın** altındaysa yalnızca tek çekim
   sunulur.
 
+**Ürün sayfasındaki "<N> aya varan taksit":**
+
+- N, ürünün KDV dahil (kampanyalı) fiyatı için sunulabilecek en büyük
+  taksit sayısıdır: her kart programında listedeki ilk aktif POS'un
+  "sunulsun" işaretli taksitlerinin en büyüğü.
+- Fiyat taksit için en düşük tutarın altındaysa ya da hiçbir POS taksit
+  sunmuyorsa taksit yazılmaz ("Kredi kartı ya da havale / EFT ile ödeme").
+- Aynı programda alttaki POS, kapalı POS ve "sunulsun" işaretsiz taksit
+  sayılmaz.
+- Örnek: en düşük tutar 1.000 ₺; Bonus POS'ta 2 ve 6, World POS'ta 12
+  sunuluyor → 10.000 ₺ ürün için "12 aya varan taksit"; 999 ₺ ürün için
+  taksit yazılmaz.
+
 **Vade farkı:**
 
 - Vade farkı = toplam (kupon düşülmüş, kargo dahil) × taksitin vade farkı

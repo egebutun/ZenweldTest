@@ -1,30 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  Award,
   Check,
-  Factory,
+  CreditCard,
   Flame,
-  Headphones,
   Heart,
   MapPin,
   MessageCircle,
   Play,
+  RotateCcw,
   ShieldCheck,
   ShoppingCart,
+  Store,
+  Truck,
 } from "lucide-react";
 import {
   discountPercent,
   FLASH_DISCOUNT_THRESHOLD,
+  maxCardInstallments,
+  productNameParts,
+  RETURN_WINDOW_DAYS,
   salePriceExVat,
   videoPoster,
   videoTitle,
+  WARRANTY_EXTENSION_MONTHS,
   type Product,
   type SiteVideo,
 } from "@zenweld/data";
-import { useNow } from "@zenweld/store";
-import { Badge, Button, Modal, ProductImage } from "@zenweld/ui";
+import {
+  dealersWithProduct,
+  getShopSettings,
+  lastDealerStockUpdate,
+  lastStockUpdate,
+  listDealers,
+  retailersInStockFor,
+  useDatabase,
+  useNow,
+} from "@zenweld/store";
+import { Button, Modal, ProductImage } from "@zenweld/ui";
 import { DealerFinder } from "@/components/dealers/DealerFinder";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
@@ -35,7 +49,7 @@ import { useCart } from "@/lib/cart";
 // Adet kutusu kendi dosyasinda: urun kartlari bu buyuk dosyayi yuklemesin.
 import { QuantityStepper } from "./QuantityStepper";
 import { useFavourites } from "@/lib/favourites";
-import { formatDateTime, formatPrice, priceWithVat } from "@zenweld/utils";
+import { formatDate, formatDateTime, formatPrice, priceWithVat } from "@zenweld/utils";
 
 /* ---------------------------------------------------------------- */
 
@@ -144,6 +158,31 @@ export function ProductGallery({
 /* ---------------------------------------------------------------- */
 
 /**
+ * Urun adi iki satirda: model buyuk (aranan, makineyi ayiran kisim), tur
+ * altinda kucuk ("MIG Gazaltı Kaynak Makinesi"). Ad tek parca kalir:
+ * ekran okuyucu ve arama motoru tam adi okur (KARARLAR K-71).
+ */
+export function ProductTitle({ name }: { name: string }) {
+  const { model, type } = productNameParts(name);
+  // Urun adi ozel isim: CSS uppercase Turkce yerelde i -> İ cevirir.
+  return (
+    <h1 className="font-display text-[2rem] font-bold leading-[1.05] sm:text-[2.5rem]">
+      {model}
+      {type && (
+        <>
+          {" "}
+          <span className="mt-1.5 block font-sans text-base font-medium leading-snug tracking-normal text-zw-grey-600 sm:text-lg">
+            {type}
+          </span>
+        </>
+      )}
+    </h1>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+
+/**
  * Urun sayfasindaki fiyat. Kampanya gecerliyse indirimli fiyat kirmizi
  * kutuda, normal fiyat ustu cizili, oran rozetle ve (varsa) bitis tarihi
  * gosterilir — kartlardaki gorunumle ayni dil. Onceden urun sayfasi
@@ -177,7 +216,7 @@ export function PriceBlock({ product }: { product: Product }) {
       )}
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span
-          className={`font-display text-3xl font-bold tracking-tight ${
+          className={`text-3xl font-bold tracking-tight tabular-nums sm:text-[2rem] ${
             percent > 0 ? "rounded-[4px] bg-zw-red-600 px-3 py-1 text-white" : ""
           }`}
         >
@@ -232,9 +271,9 @@ export function AddToCart({
               size="lg"
               fullWidth
               // Telefonda adet kutusu ve favori butonuyla ayni satira sigsin:
-              // yazi kuculur, cok dar ekranda sepet simgesi gizlenir.
-              className="max-sm:px-3 max-sm:text-sm"
-              leftIcon={<ShoppingCart size={20} className="max-[389px]:hidden" />}
+              // yazi kuculur, 420 px altinda sepet simgesi gizlenir (yazi tek satir).
+              className="whitespace-nowrap max-sm:px-2 max-sm:text-sm"
+              leftIcon={<ShoppingCart size={20} className="max-[419px]:hidden" />}
               onClick={() => {
                 cart.add(product.id, variantId, quantity);
                 setAdded(true);
@@ -244,7 +283,9 @@ export function AddToCart({
             </Button>
           </>
         ) : (
-          <Button size="lg" fullWidth disabled>
+          // Depoda yok (K-82): notr, devre disi; kirmizi vurgu alttaki
+          // stoktaki bayiler dugmesinde.
+          <Button variant="outline" size="lg" fullWidth disabled className="disabled:opacity-100 disabled:bg-zw-grey-100 disabled:text-zw-grey-700">
             {t.product.outOfStock}
           </Button>
         )}
@@ -254,7 +295,7 @@ export function AddToCart({
           aria-pressed={favourite}
           aria-label={favourite ? t.product.removeFavourite : t.product.addFavourite}
           title={favourite ? t.product.removeFavourite : t.product.addFavourite}
-          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] border bg-white transition-colors ${
+          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] border bg-white transition-colors max-[389px]:w-12 ${
             favourite ? "border-zw-red-600 text-zw-red-600" : "border-zw-grey-300 text-zw-grey-700 hover:border-zw-ink"
           }`}
         >
@@ -279,41 +320,231 @@ export function AddToCart({
 
 /* ---------------------------------------------------------------- */
 
-export function WhereToBuyButton({
+/**
+ * Urunu (secenekli urunde secili secenegi) stokta tutan bayi ve online
+ * magaza sayilari. Bayiler yalnizca haritada gosterilir (K-29); burada
+ * yalnizca sayi ve iller yazar.
+ */
+export function useStockSummary(productId: string, variantId?: string) {
+  const db = useDatabase();
+  const now = useNow();
+  return useMemo(() => {
+    const ids = dealersWithProduct(productId, db, variantId, now.getTime());
+    const dealers = listDealers(db).filter((d) => ids.has(d.id));
+    // Iller: en cok bayisi olan once, esitse ada gore.
+    const byCity = new Map<string, number>();
+    for (const d of dealers) byCity.set(d.city, (byCity.get(d.city) ?? 0) + 1);
+    const cities = [...byCity.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr"))
+      .map(([city]) => city);
+    const retailers = retailersInStockFor(productId, db, now.getTime(), variantId).length;
+    const updatedAt = [lastDealerStockUpdate(productId, db, variantId, now.getTime()), lastStockUpdate(productId, db, now.getTime(), variantId)]
+      .filter((d): d is string => Boolean(d))
+      .sort()
+      .pop();
+    return { dealers: dealers.length, cities, retailers, updatedAt };
+  }, [productId, variantId, db, now]);
+}
+
+/**
+ * Satin alma bolumundeki "nereden alinir" kutusu: kac bayide stokta (ilk
+ * uc il), haritayi acan dugme, kac online magazada stokta (asagidaki
+ * listeye atlar) ve stok bilgisinin tarihi. Urun depoda yoksa bayi
+ * dugmesi birincil (kirmizi) olur: alternatif one cikar.
+ */
+export function WhereToBuy({
   product,
-  /** Secili varyant; bayi listesi buna gore filtrelenir. */
   variantId,
-  /** Secili varyantin kisa adi (orn. "Su Soğutmalı · 8 m"); listenin basliginda urun adinin yaninda */
-  variantLabel,
+  inStock,
+  onOpenDealers,
 }: {
   product: Product;
   variantId?: string;
+  inStock: boolean;
+  onOpenDealers: () => void;
+}) {
+  const t = useT();
+  const summary = useStockSummary(product.id, variantId);
+  const shownCities = summary.cities.slice(0, 3).join(", ");
+  const moreCities = summary.cities.length - 3;
+
+  return (
+    <section aria-label={t.product.whereToBuyLabel} className="rounded-[4px] border border-zw-grey-200 p-4">
+      {summary.dealers > 0 ? (
+        <>
+          <div className="flex items-start gap-3">
+            <MapPin size={20} className="mt-0.5 shrink-0 text-zw-red-600" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="font-semibold text-zw-ink">
+                {t.product.dealersInStock.replace("{count}", String(summary.dealers))}
+              </p>
+              <p className="mt-0.5 text-sm text-zw-grey-600">
+                {moreCities > 0
+                  ? t.product.dealerCitiesMore.replace("{cities}", shownCities).replace("{count}", String(moreCities))
+                  : shownCities}
+              </p>
+            </div>
+          </div>
+          <Button
+            variant={inStock ? "outline" : "primary"}
+            size="lg"
+            fullWidth
+            className="mt-3"
+            onClick={onOpenDealers}
+            leftIcon={<MapPin size={20} />}
+          >
+            {t.product.whereToBuy}
+          </Button>
+        </>
+      ) : (
+        <div className="flex items-start gap-3">
+          <MapPin size={20} className="mt-0.5 shrink-0 text-zw-grey-500" aria-hidden="true" />
+          <p className="text-sm text-zw-grey-700">
+            {t.product.noDealerStock}{" "}
+            <Link href="/yetkili-bayi-ve-servis-agi" className="font-semibold text-zw-ink underline underline-offset-2 hover:text-zw-red-600">
+              {t.product.allDealers}
+            </Link>
+          </p>
+        </div>
+      )}
+
+      {summary.retailers > 0 && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-zw-grey-200 pt-3">
+          <p className="flex items-center gap-3 text-sm font-semibold text-zw-ink">
+            <Store size={20} className="shrink-0 text-zw-grey-600" aria-hidden="true" />
+            {t.product.retailersInStock.replace("{count}", String(summary.retailers))}
+          </p>
+          <a
+            href="#online-saticilar"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-zw-ink underline underline-offset-2 hover:text-zw-red-600"
+          >
+            {t.product.seeRetailers}
+          </a>
+        </div>
+      )}
+
+      {summary.updatedAt && (summary.dealers > 0 || summary.retailers > 0) && (
+        <p className="mt-2 text-xs text-zw-grey-500">
+          {t.product.stockUpdated.replace("{date}", formatDate(summary.updatedAt))}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Stoktaki bayiler haritasi (pencere). Satin alma kutusu ve telefondaki alt cubuk acar. */
+export function StockedDealersModal({
+  open,
+  onClose,
+  product,
+  variantId,
+  variantLabel,
+}: {
+  open: boolean;
+  onClose: () => void;
+  product: Product;
+  variantId?: string;
+  /** Secili varyantin kisa adi (orn. "Su Soğutmalı · 8 m"); urun adinin yaninda */
   variantLabel?: string;
 }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
-
   return (
-    <>
-      <Button
-        variant="outline"
-        size="lg"
-        fullWidth
-        onClick={() => setOpen(true)}
-        leftIcon={<MapPin size={20} />}
-      >
-        {t.product.whereToBuy}
-      </Button>
+    <Modal open={open} onClose={onClose} title={t.product.stockedDealersTitle} size="full">
+      <DealerFinder
+        productId={product.id}
+        productName={variantLabel ? `${product.name} (${variantLabel})` : product.name}
+        variantId={variantId}
+        compact
+      />
+    </Modal>
+  );
+}
 
-      <Modal open={open} onClose={() => setOpen(false)} title={t.dealers.title} size="full">
-        <DealerFinder
-          productId={product.id}
-          productName={variantLabel ? `${product.name} (${variantLabel})` : product.name}
-          variantId={variantId}
-          compact
-        />
-      </Modal>
-    </>
+/** Depoda olmayan urunde alternatifi soyleyen satir. */
+export function OutOfStockNote({ productId, variantId }: { productId: string; variantId?: string }) {
+  const t = useT();
+  const { dealers, retailers } = useStockSummary(productId, variantId);
+  const next =
+    dealers > 0 && retailers > 0
+      ? t.product.outOfStockBoth
+      : dealers > 0
+        ? t.product.outOfStockDealers
+        : retailers > 0
+          ? t.product.outOfStockRetailers
+          : t.product.outOfStockNone;
+  return (
+    <p className="text-sm text-zw-grey-700">
+      <strong className="font-semibold text-zw-ink">{t.product.outOfStockNote}</strong> {next}
+    </p>
+  );
+}
+
+/**
+ * Satin alma bilgileri: taksit, kargo, iade, garanti. Hepsi kurallardan
+ * hesaplanir (docs/IS-KURALLARI.md): taksit bu fiyata ve paneldeki POS
+ * taksitlerine, kargo ucretsiz kargo sinirina gore; iade 14 gun; garanti
+ * urunun suresi ve online kayitla uzatma.
+ */
+export function PurchaseFacts({
+  product,
+  /** Depoda yokken: Zenweld'den satin almaya ait satirlar (taksit, kargo, iade) gizlenir; garanti kalir. */
+  warrantyOnly = false,
+}: {
+  product: Product;
+  warrantyOnly?: boolean;
+}) {
+  const t = useT();
+  const db = useDatabase();
+  const now = useNow();
+  const shop = getShopSettings(db);
+  const price = priceWithVat(salePriceExVat(product, now), product.vatRate);
+  const installments = maxCardInstallments(price, shop);
+  const rows = warrantyOnly ? [] : [
+    {
+      Icon: CreditCard,
+      text: installments > 1 ? t.product.factInstallments.replace("{count}", String(installments)) : t.product.factPayment,
+    },
+    {
+      Icon: Truck,
+      text:
+        price >= shop.freeShippingThreshold
+          ? t.product.factFreeShipping
+          : t.product.factFreeShippingOver.replace("{amount}", formatPrice(shop.freeShippingThreshold)),
+    },
+    { Icon: RotateCcw, text: t.product.factReturns.replace("{days}", String(RETURN_WINDOW_DAYS)) },
+  ];
+  return (
+    <ul aria-label={t.product.factsLabel} className="grid gap-2.5 text-sm text-zw-grey-700">
+      {rows.map(({ Icon, text }) => (
+        <li key={text} className="flex items-start gap-3">
+          <Icon size={18} className="mt-px shrink-0 text-zw-grey-600" aria-hidden="true" />
+          {text}
+        </li>
+      ))}
+      <li className="flex items-start gap-3">
+        <ShieldCheck size={18} className="mt-px shrink-0 text-zw-grey-600" aria-hidden="true" />
+        <span>
+          {t.product.factWarranty.replace("{months}", String(product.warrantyMonths))}
+          <span aria-hidden="true" className="mx-1.5 text-zw-grey-400">·</span>
+          <Link href="/garanti/kayit" className="font-semibold text-zw-ink underline underline-offset-2 hover:text-zw-red-600">
+            {t.product.factWarrantyExtend.replace("{months}", String(WARRANTY_EXTENSION_MONTHS))}
+          </Link>
+        </span>
+      </li>
+    </ul>
+  );
+}
+
+/** Satin alma bolumunun sonundaki destek satiri: sag alttaki destek sohbetini acar. */
+export function AskSupport() {
+  const t = useT();
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-zw-grey-200 pt-4">
+      <p className="text-sm text-zw-grey-700">{t.product.askLead}</p>
+      <Button variant="outline" onClick={openSupportChat} leftIcon={<MessageCircle size={18} />}>
+        {t.support.chatButton}
+      </Button>
+    </div>
   );
 }
 
@@ -338,62 +569,29 @@ export function InTheBoxList({ product }: { product: Product }) {
 
 /* ---------------------------------------------------------------- */
 
+/**
+ * Teknik ozellikler. Genis ekranda satirlar iki kolona bolunur (once sol
+ * kolon yukaridan asagi, sonra sag); telefonda tek tablo gibi alt alta.
+ */
 export function SpecTable({ product }: { product: Product }) {
+  const half = Math.ceil(product.specs.length / 2);
+  const parts = [product.specs.slice(0, half), product.specs.slice(half)].filter((rows) => rows.length > 0);
   return (
-    <table className="w-full text-sm">
-      <tbody>
-        {product.specs.map((row, i) => (
-          <tr key={i} className="border-b border-zw-grey-200 last:border-0">
-            <th className="w-2/5 py-3 pr-4 text-left font-semibold text-zw-grey-700">
-              {row.label}
-            </th>
-            <td className="py-3 text-zw-grey-600">{row.value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/* ---------------------------------------------------------------- */
-
-export function TrustBadges() {
-  const t = useT();
-  const items = [
-    { Icon: Factory, label: t.trust.industry },
-    { Icon: Award, label: t.trust.award },
-    { Icon: Headphones, label: t.trust.support },
-  ];
-
-  return (
-    <div className="mt-6 grid grid-cols-1 gap-4 rounded-[4px] bg-zw-grey-100 px-5 py-4 sm:grid-cols-2">
-      {items.map(({ Icon, label }) => (
-        <div key={label} className="flex items-center gap-3 text-sm font-medium text-zw-ink">
-          <Icon size={22} className="shrink-0 text-zw-grey-600" />
-          {label}
-        </div>
+    <div className="grid lg:grid-cols-2 lg:gap-x-12">
+      {parts.map((rows, n) => (
+        <table key={n} className="w-full text-sm">
+          <tbody>
+            {rows.map((row, i) => (
+              <tr key={i} className="border-b border-zw-grey-200">
+                <th className="w-2/5 py-3 pr-4 text-left align-top font-semibold text-zw-grey-700">
+                  {row.label}
+                </th>
+                <td className="py-3 text-zw-grey-600">{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       ))}
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- */
-
-export function SupportCta() {
-  const t = useT();
-  return (
-    <div className="mt-6 overflow-hidden rounded-[4px] bg-zw-ink px-6 py-6 text-white">
-      <h3 className="font-display text-2xl font-bold uppercase">{t.supportCta.title}</h3>
-      <p className="mt-1 text-sm text-zw-grey-300">{t.supportCta.text}</p>
-      {/* Tiklaninca sag alttaki destek sohbetini acar. */}
-      <button
-        type="button"
-        onClick={openSupportChat}
-        className="mt-4 inline-flex items-center gap-2 border-b border-white pb-0.5 text-sm font-semibold transition-colors hover:border-zw-red-500 hover:text-zw-red-500 zw-focus"
-      >
-        <MessageCircle size={16} />
-        {t.supportCta.cta}
-      </button>
     </div>
   );
 }
@@ -405,7 +603,7 @@ export function ProductHighlights({ product }: { product: Product }) {
   if (product.highlights.length === 0) return null;
 
   return (
-    <div className="mt-6">
+    <div>
       <h2 className="mb-3 font-sans text-sm font-semibold text-zw-ink">{t.product.highlights}</h2>
       <div className="grid gap-2 sm:grid-cols-2">
         {product.highlights.map((h, i) => (
@@ -424,11 +622,7 @@ export function ProductHighlights({ product }: { product: Product }) {
 export function ProductMeta({ product }: { product: Product }) {
   const t = useT();
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge tone="grey">
-        <ShieldCheck size={11} />
-        {t.product.warrantyMonths.replace("{months}", String(product.warrantyMonths))}
-      </Badge>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
       <span className="text-xs text-zw-grey-500">
         {t.product.sku}: <strong className="text-zw-grey-700">{product.sku}</strong>
       </span>

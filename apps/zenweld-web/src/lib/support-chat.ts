@@ -1,10 +1,10 @@
 /**
  * DESTEK SOHBETINI DISARIDAN ACMA
  *
- * Sohbet penceresi sayfanin en altinda, "Bize yazin" baglantisi ise
- * sayfanin ortasinda duruyor. Ikisi arasinda prop tasimak yerine kucuk
- * bir tarayici olayi kullaniyoruz: baglantiya tiklaninca olay yayilir,
- * sohbet bileseni dinleyip aciliyor.
+ * Sohbet penceresi sayfanin en altinda; onu acan dugmeler satin alma
+ * bolumunde ve telefondaki alt cubukta duruyor. Aralarinda prop tasimak
+ * yerine kucuk bir tarayici olayi kullaniyoruz: dugmeye basilinca olay
+ * yayilir, sohbet bileseni dinleyip aciliyor.
  */
 const EVENT = "zw:destek-sohbeti-ac";
 

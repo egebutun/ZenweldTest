@@ -366,3 +366,11 @@
   .zw-fx[data-shown="true"] [data-fx="up"] { animation: zw-fx-up 800ms ease-out var(--d, 0ms) both; }
 }
 
+/* Urun sayfasi, telefon ve tablet: alt satin alma cubugu gorunurken sayfanin
+   (altbilgi dahil) son satirlari cubugun altinda kalmasin
+   (components/product/ProductBuyBar.tsx). */
+@media (max-width: 1023.98px) {
+  html[data-urun-cubugu] body {
+    padding-bottom: calc(3.5rem + max(0.5rem, env(safe-area-inset-bottom)));
+  }
+}

@@ -553,6 +553,42 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Ürün destek sorusu gönderilebilir; soru boşken ve üye olmayan
       ziyaretçide e-posta ya da telefon olmadan gönderilmez.
 
+**Satın alma bölümü** (`tests/e2e/urun-sayfasi.spec.ts`):
+
+- [ ] Makinenin adı iki satırdır: model büyük ("ForceMIG 200"), tür altında
+      küçük ("Çok Fonksiyonlu Kaynak Makinesi"); ürün kartlarında da aynı.
+- [ ] Sepete Ekle'nin altında satın alma bilgileri: "Kredi kartına 12 aya
+      varan taksit; havale / EFT ile de ödenir", "Kargo ücretsiz" (fiyat
+      5.000 ₺ altındaysa "₺5.000 üzeri siparişlerde ücretsiz kargo"), "14 gün
+      iade hakkı", "24 ay garanti · Online kayıtla +12 ay" (Garanti Kaydı'na
+      gider). Panelde POS taksitleri kapatılınca taksit satırı "Kredi kartı
+      ya da havale / EFT ile ödeme" olur.
+- [ ] Nereden alınır kutusu: "<N> bayide stokta" ve ilk üç il ("… ve <N> il
+      daha"), Stoktaki Bayileri Gör, "<N> online mağazada stokta" ve
+      Mağazaları Gör (online satıcılara iner), stok tarihi.
+- [ ] Bayi penceresinin başlığı "Bu ürünü stokta tutan bayiler", sayısı
+      "<N> bayide stokta" (kutudaki sayıyla aynı).
+- [ ] Depoda olmayan üründe (ya da kombinasyonda): STOKTA YOK gri ve devre
+      dışı; altında "Zenweld deposunda şu anda yok. Stoktaki bayilerden ya da
+      online mağazalardan alabilirsiniz."; Stoktaki Bayileri Gör kırmızı;
+      satın alma bilgilerinde yalnızca garanti satırı.
+- [ ] Eski güven rozetleri ("Sanayinin Tercihi" …) ve "Bize yazın" bandı ürün
+      sayfasında yoktur; satın alma bölümünün sonunda "Ürün hakkında sorunuz
+      mu var?" ve Ürün Desteği düğmesi sohbeti açar.
+- [ ] Geniş ekranda sekmeler sayfa genişliğindedir, Teknik Özellikler iki
+      kolondur; sayfa kaydırılırken fotoğraflar satın alma bölümünün yanında
+      kalır. Telefonda Teknik Özellikler online satıcı kutularından önce
+      gelir.
+- [ ] Telefonda (390 ve 360 px) Sepete Ekle satırı ekranın üstünden çıkınca
+      altta çubuk belirir: fiyat, sohbet, bayi haritası ve Sepete Ekle
+      (dokunma alanları en az 44 px); eklenince "✓ Eklendi". Depoda yoksa
+      "Stoktaki Bayiler". Bayi penceresi, menü ya da arama açıkken çubuk
+      görünmez; çerez bandı çubuğun üstündedir; sayfanın en altındaki satır
+      çubuğun altında kalmaz.
+- [ ] Sağ alttaki sohbet düğmesi yuvarlak ve nötrdür; satın alma bölümü
+      ekrandayken ve telefonda alt çubuk varken görünmez, bir pencere
+      açıkken gizlenir.
+
 ---
 
 ## 6. Arama ve Ürün Seçici

@@ -100,6 +100,20 @@ export function cardInstallments(
   };
 }
 
+/**
+ * Urun sayfasindaki "<N> aya varan taksit" icin: bu tutarda herhangi bir
+ * kart programinin POS'unun (programda listede ustteki aktif POS) sundugu en
+ * buyuk taksit sayisi. Tutar taksit icin en
+ * dusuk tutarin altindaysa ya da hicbir POS taksit sunmuyorsa 1 (tek cekim).
+ */
+export function maxCardInstallments(total: number, shop: Pick<ShopSettings, "pos" | "minInstallmentAmount">): number {
+  if (total < shop.minInstallmentAmount) return 1;
+  // Her programda listede ustteki aktif POS gecerlidir (posForCard).
+  const used = new Map<string, PaymentPos>();
+  for (const p of shop.pos) if (p.active && p.program && !used.has(p.program)) used.set(p.program, p);
+  return Math.max(1, ...[...used.values()].flatMap((p) => p.installments.filter((o) => o.enabled).map((o) => o.count)));
+}
+
 /** Bankanin bu taksit sayisinda Zenweld'den kestigi komisyon (%); girilmemisse undefined. */
 export const posCommission = (pos: PaymentPos, count: number) =>
   pos.commissions.find((c) => c.count === count)?.ratePercent;

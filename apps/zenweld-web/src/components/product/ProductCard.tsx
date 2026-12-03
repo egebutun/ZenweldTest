@@ -6,6 +6,7 @@ import {
   discountPercent,
   FLASH_DISCOUNT_THRESHOLD,
   productHighlights,
+  productNameParts,
   salePriceExVat,
   type Product,
 } from "@zenweld/data";
@@ -49,6 +50,7 @@ export function ProductCard({
   const inStock = isProductInStock(product, undefined, db);
 
   const highlights = productHighlights(product);
+  const name = productNameParts(product.name);
   // Fiyat ve kampanya kurallari tek yerden gelir (packages/data/src/discount.ts).
   // Kampanya tarihleri "now" ile degerlendirilir.
   const discount = discountPercent(product, now);
@@ -124,10 +126,20 @@ export function ProductCard({
             {rowOnPhone && badge && <span className="sm:hidden">{badge}</span>}
           </div>
           <Link href={`/urun/${product.slug}`}>
+            {/* Ad iki seviyede: model buyuk, tur ("MIG Gazaltı Kaynak
+                Makinesi") altinda kucuk; makineleri ayiran kisim one cikar. */}
             <h3
-              className={`font-display font-semibold leading-tight text-zw-ink transition-colors group-hover:text-zw-red-600 ${compact ? "text-base" : "text-lg"}`}
+              className={`font-display font-semibold leading-tight text-zw-ink transition-colors group-hover:text-zw-red-600 ${compact ? "text-lg" : "text-xl"}`}
             >
-              {product.name}
+              {name.model}
+              {name.type && (
+                <>
+                  {" "}
+                  <span className="mt-0.5 block font-sans text-xs font-medium leading-snug tracking-normal text-zw-grey-600">
+                    {name.type}
+                  </span>
+                </>
+              )}
             </h3>
           </Link>
         </div>

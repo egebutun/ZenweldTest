@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardInstallments, cartTotals, installmentQuote, posCommission, posForCard, priceCartLines } from "@zenweld/data";
+import { cardInstallments, cartTotals, installmentQuote, maxCardInstallments, posCommission, posForCard, priceCartLines } from "@zenweld/data";
 import { cardBrand, isValidCardNumber, isValidExpiry } from "@/lib/payment";
 import { hoseLength, options, pos, product, shop, withLuhn } from "./ornek";
 
@@ -131,6 +131,18 @@ describe("Sunulan taksitler ve vade farkı", () => {
     const result = cardInstallments(10000, "Axess", settings);
     expect(result.pos).toBe(fallback);
     expect(result.options.map((o) => o.count)).toEqual([1]);
+  });
+
+  it("ürün sayfasındaki \"<N> aya varan taksit\": programların geçerli POS'larındaki en büyük taksit", () => {
+    const world = pos({ id: "world", program: "World", installments: [{ count: 12, ratePercent: 10, enabled: true }] });
+    // Ayni programda alttaki POS kullanilmaz; kapali taksit ve kapali POS sayilmaz.
+    const bonusLower = pos({ id: "bonus-alt", program: "Bonus", installments: [{ count: 12, ratePercent: 9, enabled: true }] });
+    const axessOff = pos({ id: "axess", program: "Axess", active: false, installments: [{ count: 9, ratePercent: 7, enabled: true }] });
+    expect(maxCardInstallments(10000, settings)).toBe(6);
+    expect(maxCardInstallments(10000, shop({ pos: [bonus, bonusLower, axessOff, fallback] }))).toBe(6);
+    expect(maxCardInstallments(10000, shop({ pos: [bonus, world, fallback] }))).toBe(12);
+    expect(maxCardInstallments(999, settings)).toBe(1);
+    expect(maxCardInstallments(10000, shop({ pos: [fallback] }))).toBe(1);
   });
 
   it("örnek: 10.000 ₺, 6 taksit, %4,5 → vade farkı 450 ₺, ödenecek 10.450 ₺, ayda 1.741,67 ₺", () => {
