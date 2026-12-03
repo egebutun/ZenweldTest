@@ -468,7 +468,8 @@ yalnızca Force sayfasında görünür; ürün sayfalarındaki teknik özellikle
 ürün kayıtlarından gelir ve değişmez. Fiyat, stok, sepet ve ürün sayfası
 bağlantısı ürün kaydından gelir.
 
-1. **Açılış:** "Zenweld Force Serisi"; arkada dev **FORCE** yazısı, onun
+1. **Açılış:** Arkada dev **FORCE** yazısı (başlığın ekran okuyucudaki
+   adı "Zenweld Force Serisi"; üstünde kırmızı üst yazı yok), onun
    önünde ortada kaynak ustası (Force kataloğunun kapağındaki çizim;
    torcunun ucunda sabit ark ışığı), ustanın altında onu örtmeden aralıklı
    dört makine (ForceArc 200, ForceMIG 200, ForceTIG 200, ForceCut 45;

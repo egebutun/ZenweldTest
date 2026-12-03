@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
+// Yazi tipleri ve stiller butun yerlesimlerde (site, yonetim, teknik servis)
+// ayni sirayla: sira degisirse derlemede fonts.css paketlerin onune duser ve
+// sitede buyuk latin-ext yazi tipi dosyalari iner (docs/SEO.md › 18, madde 10).
 import "@fontsource-variable/inter";
+import "@fontsource/barlow-condensed/400.css";
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700.css";
 import "../fonts.css";
 import "../globals.css";
 import { tr } from "@zenweld/i18n";

@@ -1378,6 +1378,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   sayfasının bayi haritası ve Bayi Bul'u, anasayfa haritası, Yetkili Bayi
   ve Servis Ağı, ürün sayfasının Stoktaki Bayileri Gör'ü. Force Bayi
   işareti kaldırılınca yetkililer silinmez ama sitede görünmez.
+- K-145 değişmez: bayinin kendi kaydında e-posta alanı yoktur; yetkilinin
+  e-postası kişinin kendi iletişim bilgisidir.
 - Örnek veride her Force bayisine fotoğrafsız örnek yetkili atandı
   (Ostim'de 2, Kocaeli'nde 3).
 - **Neden:** Sahibi Force bayisinde müşterinin doğrudan ulaşacağı kişinin

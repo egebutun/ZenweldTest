@@ -135,14 +135,7 @@ function Hero() {
     <section className="relative isolate flex flex-col overflow-hidden pb-10 text-white md:pb-14">
       <div aria-hidden="true" className="zw-force-hero-bg absolute inset-0 -z-10" />
 
-      <div className="zw-container relative pt-8">
-        <p className="zw-force-in flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.32em] text-zw-red-500 md:text-xs">
-          <span className="h-px w-10 bg-zw-red-500" />
-          {f.eyebrow}
-        </p>
-      </div>
-
-      <h1 className="relative mt-3 select-none text-center font-display font-bold leading-[0.78] md:mt-0">
+      <h1 className="relative select-none pt-10 text-center font-display font-bold leading-[0.78] md:pt-8">
         <span className="sr-only">{f.title}</span>
         <span aria-hidden="true" className="zw-force-word block">
           FORCE

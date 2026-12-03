@@ -31,11 +31,7 @@ ve gönderim toplu yapılır (KARARLAR K-162).
    Servis › Bülten Aboneleri.
 3. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
    simge geçici; sahibi tam beğenmedi.
-4. **Garanti kaydı testi saat dilimi hatası:** `tests/e2e/garanti-kaydi.spec.ts`
-   › "geç kayıt" testi tarihi UTC'ye göre hesaplıyor, site İstanbul
-   saatine göre; İstanbul'da gece 00:00–03:00 arasında düşüyor (60 yerine
-   61 gün). Düzeltme yalnızca testte; sahibine soruldu.
-5. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
+4. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
    sahibiyle teyit edilecek): Bayilik başvurusunda "E-posta gönder" kutusu
    önerisi; yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
    Hesabım › Değerlendirmelerim; panelde E-posta menüsünün yeri; Force

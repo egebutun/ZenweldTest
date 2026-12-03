@@ -223,7 +223,8 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] `/force`: açılışta dev FORCE yazısı, önünde ortada Force kataloğunun
       kapağındaki kaynak ustası, ustanın altında aralıklı dört makine
       (gerçek renkli fotoğraflar; üst üste binmez); yazı okunur, usta
-      makinelerin arkasında kalmaz; açılışta slogan ve düğme yok. Kaydırınca makineler ve
+      makinelerin arkasında kalmaz; açılışta slogan, düğme ve kırmızı
+      "Zenweld Force Serisi" üst yazısı yok. Kaydırınca makineler ve
       usta yerinden oynamaz; kıvılcım, yanıp sönen zemin çizgisi, "Kaydırın"
       yazısı, bölüm başlarında uzayan çizgi, sıra numarası ve sayan rakam
       yoktur; bölümler yalnızca yumuşakça belirir. Dört makine bölümünde

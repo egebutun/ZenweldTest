@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { SESSION, expect, field, readDb, test } from "./yardimci";
+import { turkeyDateKey } from "@zenweld/data";
 
 /**
  * GARANTI KAYDI, ADIM 2.2 (docs/IS-KURALLARI.md › 10; KARARLAR K-133, K-139)
@@ -13,7 +14,8 @@ import { SESSION, expect, field, readDb, test } from "./yardimci";
 test.use({ storageState: SESSION.member });
 
 const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
-const dayKey = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+/** N gun onceki gun, sitenin hesapladigi gibi Istanbul saatine gore (UTC'ye gore gece 00:00-03:00 arasi bir gun kayardi). */
+const dayKey = (daysAgo: number) => turkeyDateKey(new Date(Date.now() - daysAgo * 86_400_000));
 
 async function fillOwner(page: Page) {
   const main = page.locator("main");

@@ -646,7 +646,6 @@ export const tr = {
    * Fiyat, stok ve sepet urun kayitlarindan gelir.
    */
   forcePage: {
-    eyebrow: "Zenweld Force Serisi",
     title: "Zenweld Force Serisi",
     ticker: ["MIG", "TIG Pulse", "MMA", "Plazma Kesim", "Sinerjik Program", "IGBT Teknolojisi", "Full Dijital Kontrol", "Jeneratör ile Çalışabilme"],
     /** Makine kartlarinin basligi (garanti vurgusunun altinda); "Tam guc." kirmizi. */

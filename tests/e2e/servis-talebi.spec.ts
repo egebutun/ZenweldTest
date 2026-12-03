@@ -354,6 +354,9 @@ test.describe("yönetici", () => {
     await page.locator("tr", { hasText: "Kocaeli Endüstriyel Kaynak" }).getByRole("button", { name: "Düzenle" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByLabel("Vergi Kimlik No (VKN)")).toBeVisible();
-    await expect(dialog.getByLabel("E-posta")).toHaveCount(0);
+    // Force yetkilisinin e-postasi kisinin iletisim bilgisidir (K-164); bayinin kendi alani yok.
+    await expect(dialog.locator("[data-force-yetkilileri]").getByLabel("E-posta").first()).toBeVisible();
+    const dealerEmail = await dialog.getByLabel("E-posta").evaluateAll((els) => els.filter((e) => !e.closest("[data-force-yetkilileri]")).length);
+    expect(dealerEmail).toBe(0);
   });
 });

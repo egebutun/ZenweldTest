@@ -52,6 +52,9 @@ test("/force: başlık, dört makine bölümü ürün sayfalarına bağlanır", 
   const hero = page.locator("section").first();
   await expect(hero.getByRole("link")).toHaveCount(0);
   await expect(hero).not.toContainText("Kompakt gövde");
+  // Kirmizi "Zenweld Force Serisi" ust yazisi yok: ad yalnizca basligin ekran okuyucu metni.
+  await expect(hero.getByText("Zenweld Force Serisi")).toHaveCount(1);
+  await expect(hero.locator("h1 .sr-only")).toHaveText("Zenweld Force Serisi");
   // Acilis: FORCE yazisinin onundeki kaynak ustasi (dekoratif) yuklenir.
   const welder = page.locator('img[src$="/images/force/kaynak-ustasi-katalog.webp"]');
   await expect(welder).toBeVisible();

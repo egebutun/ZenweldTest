@@ -440,7 +440,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .zw-force-word { animation: zw-fade-in 1s ease-out both; }
   .zw-force-rise { animation: zw-force-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
-  .zw-force-in { animation: zw-rise-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   .zw-force-welder-in { animation: zw-force-rise 1s cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
   .zw-force-marquee { animation: zw-force-marquee 32s linear infinite; }
   .zw-force-ticker:hover .zw-force-marquee { animation-play-state: paused; }
