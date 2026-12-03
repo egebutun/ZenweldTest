@@ -455,6 +455,12 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       kart ürünün satıcıdaki sayfasına yeni sekmede gider; kartta "STOKTA"
       yazmaz, fiyat ve adet görünmez; Zenweld'in kendi mağazası en baştadır.
 - [ ] "Stoktaki Bayileri Gör" yalnızca stoğu olan bayileri haritada gösterir.
+- [ ] Bayi bulucu telefonda (390 px; bayi sayfası, anasayfa, ürün
+      penceresi): harita listenin üstünde, liste ayrı kayan kutu değil;
+      işaretçiye dokununca o bayinin kartı haritanın altında ekranda
+      görünür. Ara / WhatsApp / Yol Tarifi en az 44 px yüksekliktedir. Geniş
+      ekranda işaretçi listedeki kartı seçip ekrana getirir, harita yanda
+      kalır (`tests/e2e/bayi.spec.ts`).
 - [ ] Değerlendirme yazılabilir; puan, ad ve yorum zorunlu; gönderince
       "Değerlendirmeniz alındı. Yayınlanmadan önce ekibimiz tarafından kontrol
       edilecek." yazar ve yorum panelde onaylanana kadar görünmez.

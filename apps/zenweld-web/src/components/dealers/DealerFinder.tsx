@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Building2, Clock, LocateFixed, MapPin, Wrench } from "lucide-react";
 import type { Dealer } from "@zenweld/data";
@@ -104,8 +104,46 @@ export function DealerFinder({
     );
   };
 
-  const badgeLabel = (b: Dealer["badges"][number]) =>
-    b === "yetkili-servis" ? t.dealers.badgeService : t.dealers.badgeSeller;
+  // Urun sayfasindaki pencerede sitenin yapiskan basligi yoktur.
+  const inDialog = compact && variant === "full";
+  const scrollMargin = inDialog ? "scroll-mt-4" : "scroll-mt-[89px]";
+  /** Harita ve altindaki secili nokta karti (telefonda birlikte gorunur alana gelir). */
+  const stageRef = useRef<HTMLDivElement>(null);
+  const cardIdPrefix = useId();
+  const cardId = (id: string) => `${cardIdPrefix}-${id}`;
+  const smooth = (): ScrollBehavior =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  const wide = () => window.matchMedia("(min-width: 1024px)").matches;
+
+  // Haritada isaretciye dokununca: genis ekranda listedeki kart, telefonda
+  // harita ve hemen altindaki secili nokta karti gorunur alana gelir.
+  const pickOnMap = (id: string) => {
+    setSelectedId(id);
+    requestAnimationFrame(() => {
+      const target = variant === "full" && wide() ? document.getElementById(cardId(id)) : stageRef.current;
+      target?.scrollIntoView({ block: "nearest", behavior: smooth() });
+    });
+  };
+
+  // Listeden secince: telefonda harita ve secili nokta (listenin ustunde)
+  // gorunur alana gelir.
+  const pickInList = (id: string) => {
+    setSelectedId(id);
+    if (!wide()) requestAnimationFrame(() => stageRef.current?.scrollIntoView({ block: "start", behavior: smooth() }));
+  };
+
+  const selectedCard = selected ? (
+    <div className="mt-4 rounded-[4px] border border-zw-red-600 bg-white p-4">
+      <DealerDetails
+        dealer={selected}
+        title={<h3 className="font-display text-lg font-semibold leading-tight">{selected.name}</h3>}
+      />
+    </div>
+  ) : (
+    <p className="mt-4 rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-5 text-center text-sm text-zw-grey-500">
+      {t.dealers.selectHint}
+    </p>
+  );
 
   return (
     <div className={compact ? "" : "zw-container zw-section"}>
@@ -174,130 +212,141 @@ export function DealerFinder({
           <div className="mb-3 text-sm font-semibold text-zw-grey-600">
             {t.dealers.resultCount.replace("{count}", String(dealers.length))}
           </div>
-          <div className="overflow-hidden rounded-[4px] border border-zw-grey-200">
-            <DealerMap
-              dealers={dealers}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              userPosition={position}
-              className="h-[380px] w-full lg:h-[440px]"
-            />
-          </div>
-
-          {/* Haritada bir isaretciye tiklanildiginda noktanin bilgileri ve
-              Ara / WhatsApp / Yol Tarifi baglantilari burada acilir.
-              Onceden anasayfada yalnizca harita vardi, secilen noktaya
-              ulasmanin bir yolu yoktu. */}
-          {selected ? (
-            <div className="mt-4 rounded-[4px] border border-zw-red-600 bg-white p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-lg font-semibold leading-tight">
-                    {selected.name}
-                  </h3>
-                  <p className="mt-1 flex items-start gap-1.5 text-sm text-zw-grey-600">
-                    <MapPin size={15} className="mt-0.5 shrink-0" />
-                    {selected.address}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm text-zw-grey-600">
-                    <Clock size={15} className="shrink-0" />
-                    {selected.workingHours}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {selected.badges.map((b) => (
-                    <Badge key={b} tone={b === "yetkili-servis" ? "dark" : "grey"}>
-                      {b === "yetkili-servis" ? <Wrench size={11} /> : <Building2 size={11} />}
-                      {badgeLabel(b)}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-              <DealerActions dealer={selected} />
+          <div ref={stageRef} className="scroll-mb-4 scroll-mt-[89px]">
+            <div className="overflow-hidden rounded-[4px] border border-zw-grey-200">
+              <DealerMap
+                dealers={dealers}
+                selectedId={selectedId}
+                onSelect={pickOnMap}
+                userPosition={position}
+                className="h-[380px] w-full lg:h-[440px]"
+              />
             </div>
-          ) : (
-            <p className="mt-4 rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-5 text-center text-sm text-zw-grey-500">
-              {t.dealers.selectHint}
-            </p>
-          )}
+
+            {/* Haritada bir isaretciye dokununca noktanin bilgileri ve
+                Ara / WhatsApp / Yol Tarifi baglantilari burada acilir. */}
+            <div aria-live="polite">{selectedCard}</div>
+          </div>
         </>
       ) : (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
-        <div>
+        <>
           <div className="mb-3 text-sm font-semibold text-zw-grey-600">
             {t.dealers.resultCount.replace("{count}", String(dealers.length))}
           </div>
           {/* Ekranda gorunmez: bayi kartlarinin basliklari (h3) sirali olsun. */}
           <h2 className="sr-only">{t.dealers.listHeading}</h2>
-          <div className="max-h-[560px] space-y-3 overflow-y-auto pr-1">
-            {dealers.map((dealer) => (
-              <button
-                key={dealer.id}
-                onClick={() => setSelectedId(dealer.id)}
-                className={`block w-full rounded-[4px] border p-4 text-left transition-colors ${
-                  selectedId === dealer.id
-                    ? "border-zw-red-600 bg-zw-red-50"
-                    : "border-zw-grey-200 bg-white hover:border-zw-grey-400"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-display text-lg font-semibold leading-tight">
-                    {dealer.name}
-                  </h3>
-                  {dealer.distanceKm != null && (
-                    <span className="shrink-0 rounded-[3px] bg-zw-ink px-2 py-0.5 text-xs font-bold text-white">
-                      {dealer.distanceKm.toFixed(0)} {t.common.km}
-                    </span>
-                  )}
-                </div>
+          {/* Telefonda once harita (sabit yukseklikte), altinda secili nokta,
+              sonra liste sayfayla birlikte akar: icinde ayrica kayan kutu yok.
+              Genis ekranda liste solda sayfayla akar, harita sagda yapiskan. */}
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
+            <div
+              ref={stageRef}
+              className={`scroll-mb-4 ${scrollMargin} lg:sticky lg:order-2 ${inDialog ? "lg:top-4" : "lg:top-[89px]"}`}
+            >
+              <div className="overflow-hidden rounded-[4px] border border-zw-grey-200">
+                <DealerMap
+                  dealers={dealers}
+                  selectedId={selectedId}
+                  onSelect={pickOnMap}
+                  userPosition={position}
+                  className="h-[340px] w-full sm:h-[420px] lg:h-[560px]"
+                />
+              </div>
+              <div aria-live="polite" className="lg:hidden">
+                {selectedCard}
+              </div>
+            </div>
 
-                <p className="mt-1 flex items-start gap-1.5 text-sm text-zw-grey-600">
-                  <MapPin size={15} className="mt-0.5 shrink-0" />
-                  {dealer.address}
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-zw-grey-600">
-                  <Clock size={15} className="shrink-0" />
-                  {dealer.workingHours}
-                </p>
+            <ul className="space-y-3 lg:order-1">
+              {dealers.map((dealer) => {
+                const on = selectedId === dealer.id;
+                return (
+                  <li
+                    key={dealer.id}
+                    id={cardId(dealer.id)}
+                    // Fareyle kartin bos yerine tiklamak da secer; klavye ve
+                    // ekran okuyucu icin secim dugmesi bayinin adidir.
+                    onClick={(e) => {
+                      if (!(e.target as HTMLElement).closest("a, button")) pickInList(dealer.id);
+                    }}
+                    className={`${scrollMargin} scroll-mb-4 cursor-pointer rounded-[4px] border p-4 transition-colors ${
+                      on ? "border-zw-red-600 bg-zw-red-50" : "border-zw-grey-200 bg-white hover:border-zw-grey-400"
+                    }`}
+                  >
+                    <DealerDetails
+                      dealer={dealer}
+                      title={
+                        <h3 className="font-display text-lg font-semibold leading-tight">
+                          <button
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => pickInList(dealer.id)}
+                            className="rounded-[2px] text-left transition-colors hover:text-zw-red-600 zw-focus"
+                          >
+                            {dealer.name}
+                          </button>
+                        </h3>
+                      }
+                    />
+                  </li>
+                );
+              })}
 
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {dealer.badges.map((b) => (
-                    <Badge key={b} tone={b === "yetkili-servis" ? "dark" : "grey"}>
-                      {b === "yetkili-servis" ? <Wrench size={11} /> : <Building2 size={11} />}
-                      {badgeLabel(b)}
-                    </Badge>
-                  ))}
-                  {dealer.retailerId && (
-                    <Badge tone="outline">{t.dealers.hasOnlineStore}</Badge>
-                  )}
-                </div>
-
-                <DealerActions dealer={dealer} />
-              </button>
-            ))}
-
-            {dealers.length === 0 && (
-              <p className="rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-10 text-center text-sm text-zw-grey-500">
-                {t.common.noResults}
-              </p>
-            )}
+              {dealers.length === 0 && (
+                <li className="rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-10 text-center text-sm text-zw-grey-500">
+                  {t.common.noResults}
+                </li>
+              )}
+            </ul>
           </div>
-        </div>
-
-        <div className="min-h-[420px] overflow-hidden rounded-[4px] border border-zw-grey-200 lg:min-h-[560px]">
-          <DealerMap
-            dealers={dealers}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-            userPosition={position}
-            className="h-[420px] w-full lg:h-[560px]"
-          />
-        </div>
-      </div>
-
+        </>
       )}
 
       <p className="mt-3 text-xs text-zw-grey-500">{t.dealers.mapHint}</p>
     </div>
+  );
+}
+
+/**
+ * Bir noktanin bilgileri: ad (baslik olarak verilir), uzaklik, adres,
+ * calisma saatleri, turu, online magazasi ve Ara / WhatsApp / Yol Tarifi.
+ * Listedeki kartta ve haritanin altindaki secili nokta kartinda ayni.
+ */
+function DealerDetails({ dealer, title }: { dealer: DealerWithDistance; title: ReactNode }) {
+  const t = useT();
+  const badgeLabel = (b: Dealer["badges"][number]) =>
+    b === "yetkili-servis" ? t.dealers.badgeService : t.dealers.badgeSeller;
+  return (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        {title}
+        {dealer.distanceKm != null && (
+          <span className="shrink-0 rounded-[3px] bg-zw-ink px-2 py-0.5 text-xs font-bold text-white">
+            {dealer.distanceKm.toFixed(0)} {t.common.km}
+          </span>
+        )}
+      </div>
+
+      <p className="mt-1 flex items-start gap-1.5 text-sm text-zw-grey-600">
+        <MapPin size={15} aria-hidden className="mt-0.5 shrink-0" />
+        {dealer.address}
+      </p>
+      <p className="mt-1 flex items-center gap-1.5 text-sm text-zw-grey-600">
+        <Clock size={15} aria-hidden className="shrink-0" />
+        {dealer.workingHours}
+      </p>
+
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        {dealer.badges.map((b) => (
+          <Badge key={b} tone={b === "yetkili-servis" ? "dark" : "grey"}>
+            {b === "yetkili-servis" ? <Wrench size={11} /> : <Building2 size={11} />}
+            {badgeLabel(b)}
+          </Badge>
+        ))}
+        {dealer.retailerId && <Badge tone="outline">{t.dealers.hasOnlineStore}</Badge>}
+      </div>
+
+      <DealerActions dealer={dealer} />
+    </>
   );
 }

@@ -863,12 +863,20 @@ listelenir.
   - Ad, uzaklık, adres ve çalışma saatleri.
   - Rozetler: **Yetkili Bayi** / **Yetkili Servis**; online mağazası varsa
     "Online mağazası var".
-- **Düğmeler:**
+- **Düğmeler** (kartın altında yan yana, eşit genişlikte; telefonda
+  parmakla basılacak büyüklükte):
   - **Ara:** Telefon araması.
   - **WhatsApp:** Numara girilmişse.
   - **Yol Tarifi:** Google Haritalar'da bayinin koordinatına yol tarifi açar.
-- **Seçim:** Karta tıklayınca harita o noktaya yakınlaşır.
+- **Seçim:** Bayinin adına (klavyeyle de) ya da kartın boş yerine
+  tıklayınca harita o noktaya yakınlaşır ve kart seçili görünür. Telefonda
+  sayfa haritaya ve altındaki seçili nokta kartına kayar.
 - **Boşsa:** "Sonuç bulunamadı."
+- **Yerleşim:** Liste sayfayla birlikte akar; içinde ayrıca kayan bir kutu
+  yoktur. Telefonda ve tablette önce harita, hemen altında seçili noktanın
+  kartı (seçim yoksa "Haritadan veya listeden bir nokta seçin."), sonra
+  liste gelir. Geniş ekranda liste solda, harita sağda; sayfa aşağı
+  kaydırılırken harita ekranda kalır.
 
 **Harita:**
 
@@ -876,14 +884,17 @@ listelenir.
 - **İşaretçiler:** Her bayi için bir işaretçi vardır. Üzerine gelince bayi adı
   ve ilçe/şehir yazar; bu metin düz yazı olarak gösterilir, içine yazılan kod
   çalışmaz.
+- **İşaretçiye dokununca:** O nokta seçilir. Telefonda ve tablette nokta
+  kartı haritanın hemen altında açılır ve harita ile kart birlikte ekrana
+  gelir; geniş ekranda listedeki kartı seçili görünür ve ekrana gelir.
 - **Konum:** Ziyaretçinin konumu "Konumunuz" noktasıyla gösterilir.
 - **Kapsama:** Harita bütün noktaları sığdıracak şekilde açılır.
 
 **Anasayfa hali:**
 
 - Yalnızca filtreler, "<N> nokta bulundu" ve harita görünür.
-- Haritada bir noktaya tıklayınca altında o noktanın kartı (eylemleriyle)
-  açılır.
+- Haritada bir noktaya tıklayınca altında o noktanın kartı (uzaklık,
+  rozetler ve eylemleriyle) açılır ve ekrana gelir.
 - Seçim yoksa "Haritadan veya listeden bir nokta seçin." yazar.
 
 **Ürün sayfası hali:**
