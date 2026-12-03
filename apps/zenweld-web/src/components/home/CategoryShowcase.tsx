@@ -36,6 +36,12 @@ const OTHER_SECTIONS: TopLevelSection[] = ["guvenlik", "aksesuarlar", "dolgu-met
  * Ekipmanlar bolumunun kategorileri, panelde verilen sirayla (grup, sonra
  * kategori) kart olarak dizilir; kart kategorinin sayfasina gider. Altinda
  * diger uc bolumun (Guvenlik, Aksesuarlar, Dolgu Metalleri) genis kartlari.
+ *
+ * Olculer (sahibinin istegi): butun kartlar ayni boyda (en uzun baslikli
+ * kart olcu alinir); gorsel alani her kartta ayni ve en buyuk gorselin,
+ * lazer kaynak fotografinin (1100x942) oraninda, yani o fotografin sigdigi
+ * en kucuk alan. Her gorsel bu alanin tam ortasinda; kare fotograf alani
+ * buyutmez.
  */
 export function CategoryShowcase() {
   const t = useT();
@@ -73,7 +79,7 @@ export function CategoryShowcase() {
       <div className="zw-container zw-section">
         <SectionTitle title={t.home.categoriesTitle} subtitle={t.home.categoriesSubtitle} />
 
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <ul className="grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {categories.map((c) => (
             <li key={c.id}>
               <Link
@@ -83,12 +89,12 @@ export function CategoryShowcase() {
                 <div className="text-right text-xs font-semibold text-zw-grey-500">
                   {t.home.categoryCount.replace("{count}", String(c.count))}
                 </div>
-                <div className="relative mx-auto my-3 flex aspect-[4/3] w-full items-center justify-center sm:my-4">
+                <div className="relative mx-auto my-3 aspect-[1100/942] w-[86%] sm:my-4">
                   <ProductImage
                     src={c.image}
                     alt=""
                     label={c.name}
-                    className="max-h-full max-w-[86%] object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.07]"
+                    className="absolute inset-0 h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.07]"
                   />
                 </div>
                 <div className="mt-auto flex items-end justify-between gap-3">

@@ -20,28 +20,22 @@ için kalan her şey ve kimi beklediği). Ayrıntılar konu konu aşağıdadır.
 Sahibiyle konuşulup sırası belirlenen işler; biten buradan silinir. Testler
 ve gönderim toplu yapılır (KARARLAR K-162).
 
-1. **Grup ve kategori kartlarının boyu:** kartın görsel alanı, en büyük
-   makinenin (lazer kaynak makinesi) fotoğrafının sığacağı en küçük boyda
-   ve bütün kartlarda aynı olur; fotoğraflar kartın tam ortasında durur.
-   Bugün fotoğraflar kartta farklı yerlerde ve farklı ölçülerde duruyor
-   (sahibinin ekran görüntüsü: Lazer Kaynak, Lazer Temizleme, Lazer
-   Markalama, MMA kartları ve altındaki "N ürün" kartları).
-2. **Toplu tam test turu ve gönderim** (K-162): bütün tarayıcı testleri
+1. **Toplu tam test turu ve gönderim** (K-162): bütün tarayıcı testleri
    (demo ve veritabanı modu), `test:db`, `build`; GitHub'a gönderim ve
    Vercel yayınının kontrolü.
-3. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
+2. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
    kaydeder; Profil'de izin kutusu; Panel › Bülten Aboneleri ve CSV;
    İYS notu ([Bülten ve İYS](#bülten-ve-i̇ys)). Sahibine sorulan iki soru
    cevap bekliyor: (1) tek liste: üyelerin `newsletter` izni abone
    listesine taşınsın mı (öneri: evet); (2) paneldeki yeri: Müşteriler ve
    Servis › Bülten Aboneleri.
-4. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
+3. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
    simge geçici; sahibi tam beğenmedi.
-5. **Garanti kaydı testi saat dilimi hatası:** `tests/e2e/garanti-kaydi.spec.ts`
+4. **Garanti kaydı testi saat dilimi hatası:** `tests/e2e/garanti-kaydi.spec.ts`
    › "geç kayıt" testi tarihi UTC'ye göre hesaplıyor, site İstanbul
    saatine göre; İstanbul'da gece 00:00–03:00 arasında düşüyor (60 yerine
    61 gün). Düzeltme yalnızca testte; sahibine soruldu.
-6. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
+5. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
    sahibiyle teyit edilecek): Bayilik başvurusunda "E-posta gönder" kutusu
    önerisi; yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
    Hesabım › Değerlendirmelerim; panelde E-posta menüsünün yeri; Force

@@ -129,6 +129,33 @@ test("bölüm sırası, kategori kartları, Force ve Jasic şeritleri", async ({
   expect(problems).toEqual([]);
 });
 
+test("kategori kartları aynı boyda; görsel alanı her kartta aynı, lazer kaynak fotoğrafının oranında; görsel alanın ortasında", async ({ page, problems }) => {
+  await page.goto("/");
+  const cards = page.locator(".zw-cat-card");
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect(cards.first()).toBeVisible();
+  const sizes = await cards.evaluateAll((els) =>
+    els.map((card) => {
+      const r = card.getBoundingClientRect();
+      const box = card.querySelector("img")!.parentElement!.getBoundingClientRect();
+      const img = card.querySelector("img")!.getBoundingClientRect();
+      return {
+        card: `${Math.round(r.width)}x${Math.round(r.height)}`,
+        box: `${Math.round(box.width)}x${Math.round(box.height)}`,
+        // Gorsel (object-contain) alanin tamamini kaplar; icerigi alanin ortasinda.
+        fills: Math.round(img.x - box.x) === 0 && Math.round(img.y - box.y) === 0 && Math.round(img.width) === Math.round(box.width),
+        centered: Math.abs(box.x + box.width / 2 - (r.x + r.width / 2)) < 1,
+        ratio: Math.round((box.width / box.height) * 100) / 100,
+      };
+    }),
+  );
+  expect(sizes.length).toBeGreaterThan(4);
+  expect(new Set(sizes.map((s) => s.card)).size, JSON.stringify(sizes)).toBe(1);
+  expect(new Set(sizes.map((s) => s.box)).size, JSON.stringify(sizes)).toBe(1);
+  for (const s of sizes) expect(s).toMatchObject({ fills: true, centered: true, ratio: Math.round((1100 / 942) * 100) / 100 });
+  expect(problems).toEqual([]);
+});
+
 test("bayi haritası yakınlaşırken sayfadan çıkılınca hata vermez", async ({ page, problems }) => {
   // Leaflet yakinlasirken haritaya leaflet-zoom-anim ekler; yakinlasmayi CSS
   // gecisi bitince ya da 250 ms sonra bir zamanlayiciyla bitirir. Harita o
