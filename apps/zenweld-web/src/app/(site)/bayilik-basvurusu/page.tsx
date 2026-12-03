@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { CheckCircle2, Handshake } from "lucide-react";
-import { useAuth } from "@zenweld/auth";
+import { isValidEmail, useAuth } from "@zenweld/auth";
 import type { User } from "@zenweld/data";
 import { addDealerApplication } from "@zenweld/store";
-import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
+import { Button, FormErrorSummary, FormRow, Input, Select, Textarea, useFormErrors } from "@zenweld/ui";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { PageHero } from "@/components/common/PageShell";
 import { useBotTrap } from "@/components/common/BotTrap";
@@ -37,7 +37,6 @@ export default function DealerApplicationPage() {
 
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     company: "",
@@ -59,17 +58,25 @@ export default function DealerApplicationPage() {
   const set = (key: keyof typeof form, value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
   const bot = useBotTrap();
+  // Zorunlu: firma, il, yetkili, e-posta (bicimi de) ve telefon.
+  const v = useFormErrors({
+    company: !form.company.trim() && t.form.required,
+    city: !form.city.trim() && t.form.required,
+    contactName: !form.contactName.trim() && t.form.required,
+    email: !form.email.trim() ? t.form.required : !isValidEmail(form.email.trim()) && t.form.invalidEmail,
+    phone: !form.phone.trim() && t.form.required,
+  });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    if (!v.check()) return;
 
     setSending(true);
     // Basvuru e-postayla gider (veritabani modunda sunucu kaydeder);
     // ulasmazsa ziyaretci bilgilendirilir ve tekrar deneyebilir (lib/notify.ts).
     const result = await postForm("/api/bayilik", { ...form, website: bot.website });
     setSending(false);
-    if (!reached(result)) return setError(t.dealerApply.sendError);
+    if (!reached(result)) return v.fail(t.dealerApply.sendError);
     // Demo modunda basvuru panelde gorunsun diye tarayiciya da kaydedilir (KARARLAR K-109).
     if (api === null && !bot.website) {
       addDealerApplication(Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()])), user?.id);
@@ -94,22 +101,22 @@ export default function DealerApplicationPage() {
             </Link>
           </div>
         ) : (
-          <form onSubmit={submit} className="mx-auto max-w-3xl space-y-5">
-            {error && <Alert tone="danger">{error}</Alert>}
+          <form onSubmit={submit} noValidate className="mx-auto max-w-3xl space-y-5">
+            <FormErrorSummary form={v} text={t.form.summary} />
 
             <div className="rounded-[6px] border border-zw-grey-200 bg-white p-6">
               <h2 className="mb-4 font-display text-lg font-bold uppercase">
                 {t.dealerApply.companySection}
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormRow label={t.dealerApply.company} required>
-                  <Input required value={form.company} onChange={(e) => set("company", e.target.value)} />
+                <FormRow label={t.dealerApply.company} required error={v.errors.company}>
+                  <Input required autoComplete="organization" value={form.company} onChange={(e) => set("company", e.target.value)} />
                 </FormRow>
                 <FormRow label={t.dealerApply.taxOffice}>
                   <Input value={form.taxOffice} onChange={(e) => set("taxOffice", e.target.value)} />
                 </FormRow>
-                <FormRow label={t.dealerApply.city} required>
-                  <Input required value={form.city} onChange={(e) => set("city", e.target.value)} />
+                <FormRow label={t.dealerApply.city} required error={v.errors.city}>
+                  <Input required autoComplete="address-level1" value={form.city} onChange={(e) => set("city", e.target.value)} />
                 </FormRow>
                 <FormRow label={t.dealerApply.sector} hint={t.dealerApply.sectorHint}>
                   <Input value={form.sector} onChange={(e) => set("sector", e.target.value)} />
@@ -148,14 +155,14 @@ export default function DealerApplicationPage() {
                 {t.dealerApply.contactSection}
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormRow label={t.dealerApply.contactName} required>
-                  <Input required value={form.contactName} onChange={(e) => set("contactName", e.target.value)} />
+                <FormRow label={t.dealerApply.contactName} required error={v.errors.contactName}>
+                  <Input required autoComplete="name" value={form.contactName} onChange={(e) => set("contactName", e.target.value)} />
                 </FormRow>
-                <FormRow label={t.dealerApply.email} required>
-                  <Input required type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
+                <FormRow label={t.dealerApply.email} required error={v.errors.email}>
+                  <Input required type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
                 </FormRow>
-                <FormRow label={t.dealerApply.phone} required>
-                  <Input required type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+                <FormRow label={t.dealerApply.phone} required error={v.errors.phone}>
+                  <Input required type="tel" autoComplete="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
                 </FormRow>
               </div>
               <div className="mt-4">

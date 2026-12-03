@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { ExternalLink, Navigation } from "lucide-react";
-import { useAuth } from "@zenweld/auth";
+import { isValidEmail, useAuth } from "@zenweld/auth";
 import { addSupportMessage } from "@zenweld/store";
-import { Alert, Button, FormRow, Input, Textarea } from "@zenweld/ui";
+import { Alert, Button, FormErrorSummary, FormRow, Input, Textarea, useFormErrors } from "@zenweld/ui";
 import { useBotTrap } from "@/components/common/BotTrap";
 import Link from "@/components/common/Link";
 import { PageHero } from "@/components/common/PageShell";
@@ -19,9 +19,15 @@ export default function ContactPage() {
   // Uye girisliyken mesaj hesaba baglandiysa Mesajlarim baglantisi (KARARLAR K-130).
   const [inAccount, setInAccount] = useState(false);
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
+  // Dort alan da zorunlu; e-postanin bicimi denetlenir.
+  const v = useFormErrors({
+    name: !form.name.trim() && t.form.required,
+    email: !form.email.trim() ? t.form.required : !isValidEmail(form.email.trim()) && t.form.invalidEmail,
+    subject: !form.subject.trim() && t.form.required,
+    message: !form.message.trim() && t.form.required,
+  });
   const bot = useBotTrap();
   const company = useCompany();
   const { api, user } = useAuth();
@@ -29,11 +35,11 @@ export default function ContactPage() {
   // Mesaj info@zenweld.com'a e-postayla gider; gitmezse ziyaretciye soylenir.
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!v.check()) return;
     setSending(true);
-    setError(false);
     const result = await notifyZenweld("iletisim", form, bot.website);
     setSending(false);
-    if (!reached(result)) return setError(true);
+    if (!reached(result)) return v.fail(t.support.sendError);
     // Demo modunda mesaj panelde (Mesajlar) gorunsun diye tarayiciya da
     // kaydedilir; veritabani modunda sunucu kaydeder (KARARLAR K-109).
     const saved =
@@ -74,18 +80,18 @@ export default function ContactPage() {
                 )}
               </div>
             ) : (
-              <form onSubmit={submit} className="space-y-4">
-                {error && <Alert tone="danger">{t.support.sendError}</Alert>}
-                <FormRow label={t.support.name} required>
-                  <Input required value={form.name} onChange={(e) => set("name", e.target.value)} />
+              <form onSubmit={submit} noValidate className="space-y-4">
+                <FormErrorSummary form={v} text={t.form.summary} />
+                <FormRow label={t.support.name} required error={v.errors.name}>
+                  <Input required autoComplete="name" value={form.name} onChange={(e) => set("name", e.target.value)} />
                 </FormRow>
-                <FormRow label={t.support.email} required>
-                  <Input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} />
+                <FormRow label={t.support.email} required error={v.errors.email}>
+                  <Input type="email" required autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
                 </FormRow>
-                <FormRow label={t.support.subject} required>
+                <FormRow label={t.support.subject} required error={v.errors.subject}>
                   <Input required value={form.subject} onChange={(e) => set("subject", e.target.value)} />
                 </FormRow>
-                <FormRow label={t.support.message} required>
+                <FormRow label={t.support.message} required error={v.errors.message}>
                   <Textarea required value={form.message} onChange={(e) => set("message", e.target.value)} />
                 </FormRow>
                 {bot.field}

@@ -106,6 +106,31 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
     değerlendirmeyi sunucu kaydeder ve kuralları yeniden denetler; gönderilen
     her e-posta metniyle kayıt altına alınır ve panelde E-posta ›
     Yazışmalar'da görünür (`email_log`; K-116).
+- **Form hataları (bütün formlarda aynı):** Giriş, Üye Ol, Ödeme, Teklif
+  Al, İletişim, Bayilik Başvurusu, Servis Talebi, Servis Talebi Durumu,
+  Garanti Kaydı, Garanti Sorgulama ve Fatura Kontrol'ün istediği yeni
+  fatura formunda:
+  - Gönderince bütün eksik ve hatalı alanlar birden gösterilir; tarayıcının
+    kendi uyarı balonu çıkmaz.
+  - Her alanın mesajı alanın altında yazar, alan işaretlenir. Mesaj alana
+    bağlıdır: ekran okuyucu alana gelince adıyla birlikte okur.
+  - Formun başında kısa bir özet çıkar ve ekran okuyucuya duyurulur:
+    "Form gönderilmedi. İşaretli alanları düzeltin; ne yapılacağı alanın
+    altında yazıyor."
+  - İmleç ilk hatalı alana gider; alan ekranın ortasına gelir, üst menünün
+    altında kalmaz.
+  - Alan düzeltilince mesajı hemen kalkar; hepsi düzelince özet de kalkar.
+    Henüz gönderilmemiş formda alan yazılırken mesaj çıkmaz.
+  - Bir alana ait olmayan sorun (yanlış şifre, sunucunun cevabı, sepetteki
+    stok ya da kupon sorunu, bulunamayan talep) özetin yerinde yazar ve
+    imleç özete gider.
+  - Alana özel mesajı olmayan zorunlu alanda "Bu alanı doldurun.", açılır
+    listede "Listeden bir seçim yapın.", e-postada "Geçerli bir e-posta
+    adresi girin." yazar. Seçilen fatura dosyası uygun değilse (tür, boyut)
+    mesaj gönderimi beklemeden dosya alanının altında çıkar.
+  - Ad, e-posta, telefon, firma ve adres alanları tarayıcının otomatik
+    doldurmasına açıktır. Telefonda alan yazıları büyütmeye yol açmayacak
+    boydadır (iPhone alana dokununca sayfayı büyütmez).
 - **Tarayıcıda tutulanlar:** Sepet, teklif listesi, çerez seçimi,
   karşılama penceresinin görülmesi ve giriş yapmamış ziyaretçinin
   favorileri ziyaretçinin tarayıcısında tutulur. **Demo notu:** Demo
@@ -1150,17 +1175,25 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
   bilgileriyle doldurulmuş** metni açar.
 - **Düğme:** Kartta "<tutar> Öde", havalede "Siparişi Tamamla".
 
-**Kontrol sırası ve hata mesajları:**
+**Kontroller ve hata mesajları** (gösterilişi:
+[1](#1-ortak-davranışlar) › Form hataları):
 
-1. Teslimat ve fatura adresi eksikse: "Lütfen zorunlu alanları doldurun."
-2. Bireysel faturada ad ve T.C. kimlik no: "Geçerli bir T.C. kimlik numarası
-   girin."
-3. Kurumsal faturada unvan, vergi dairesi ve vergi no: "Vergi numarası 10
-   haneli olmalıdır."
-4. Kart alanları: "Kart numarası geçersiz.", "Son kullanma tarihi geçersiz.",
-   "CVC geçersiz." Bankası yoksa yukarıdaki "ödeme alınamıyor" mesajı.
-5. Sözleşme onayı: "Devam etmek için Ön Bilgilendirme Formu ve Mesafeli Satış
-   Sözleşmesi'ni onaylayın."
+- Önce sepet: stoğu biten ürün ya da artık geçmeyen kupon siparişi durdurur;
+  mesajı özette yazar.
+- Sonra alanlar, hepsi birden; mesaj alanın altında:
+  - Yeni adres ve ayrı fatura adresinin boş alanları: "Bu alanı doldurun."
+    Seçilen kayıtlı adres eksikse özette "Lütfen zorunlu alanları
+    doldurun."
+  - Bireysel faturada ad ("Bu alanı doldurun.") ve T.C. kimlik no:
+    "Geçerli bir T.C. kimlik numarası girin."
+  - Kurumsal faturada unvan, vergi dairesi ("Bu alanı doldurun.") ve vergi
+    no: "Vergi numarası 10 haneli olmalıdır."
+  - Kart alanları: kart üzerindeki isim ("Bu alanı doldurun."), "Kart
+    numarası geçersiz." (kartın bankası yoksa kart numarasının altında
+    yukarıdaki "ödeme alınamıyor" mesajı), "Son kullanma tarihi geçersiz.",
+    "CVC geçersiz."
+  - Sözleşme onayı (kutunun altında): "Devam etmek için Ön Bilgilendirme
+    Formu ve Mesafeli Satış Sözleşmesi'ni onaylayın."
 
 **Sipariş tamamlanınca:**
 
@@ -1275,9 +1308,13 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
   - "Zenweld'den haber ve kampanya e-postaları almak istiyorum": İsteğe bağlı,
     boş gelir.
 - KVKK notu ve bot tuzağı vardır.
-- **Hata mesajları:** "Şifreler eşleşmiyor.", "Üye olmak için Kullanım
-  Koşulları'nı kabul etmelisiniz.", "Bu e-posta adresi zaten kayıtlı.", "Şifre
-  en az 8 karakter olmalıdır."
+- **Hata mesajları** (gösterilişi: [1](#1-ortak-davranışlar) › Form
+  hataları): Şifre (Tekrar)'ın altında "Şifreler eşleşmiyor.", onay
+  kutusunun altında "Üye olmak için Kullanım Koşulları'nı kabul
+  etmelisiniz.", şifrenin altında "Şifre en az 8 karakter olmalıdır.",
+  e-postanın altında "Geçerli bir e-posta adresi girin."; boş zorunlu
+  alanda "Bu alanı doldurun.". "Bu e-posta adresi zaten kayıtlı." kayıt
+  sırasında anlaşılır ve özette yazar.
 - **Kayıt sonrası:**
   - Hesap hemen aktif olur ve oturum açılır; üye Hesabım'a gider. Panelden
     onay gerekmez; üye siteyi hemen kullanabilir.
@@ -1585,8 +1622,10 @@ gelinir.
    - Firma Ünvanı: Ziyaretçi ve kurumsal üye için zorunlu, bireysel üye için
      isteğe bağlı.
    - İsteğe bağlı: Vergi No, Şehir.
-   - Hata mesajları: "Lütfen firma ve iletişim bilgilerindeki zorunlu alanları
-     doldurun.", "Lütfen geçerli bir e-posta adresi girin."
+   - Hata mesajları (alanın altında; [1](#1-ortak-davranışlar) › Form
+     hataları): boş zorunlu alanda "Bu alanı doldurun.", e-posta biçimi
+     yanlışsa "Lütfen geçerli bir e-posta adresi girin." Eksik varken
+     sonraki adımlara geçilmez; 1. adım açılır.
 2. **Ürünler** (KARARLAR K-79, K-80):
    - **Ürün Seçin** (Teklif Al ürün listesi; ana sayfadaki
      [Ürün Seçici](#9-ürün-seçici) testinden ayrıdır): "Makine grubunu ve
@@ -1748,12 +1787,15 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
 - **Onay:** "**Gizlilik sözleşmesini** okudum, kabul ediyorum." Zorunlu;
   bağlantı yeni sekmede açılır.
 - Bot tuzağı vardır.
-- **Hata mesajları:** "Makinenin seri numarasını yazın.", "Lütfen zorunlu
-  alanları doldurun.", "İli listeden seçin.", "En az bir servis talep
-  nedeni seçin.", "Devam etmek için gizlilik sözleşmesini onaylayın.";
-  fatura eklenmişse garanti kaydının hataları (ör. "Faturanızın
-  fotoğrafını ya da PDF'ini ekleyin."). Garanti kaydı alınamazsa talep de
-  kaydedilmez. Makinenin açık talebi varsa (tamamlanmamış, iptal
+- **Hata mesajları** (alanın altında; [1](#1-ortak-davranışlar) › Form
+  hataları): "Makinenin seri numarasını yazın.", boş alanda "Bu alanı
+  doldurun.", boş listede (makine türü, model, il) "Listeden bir seçim
+  yapın.", "İli listeden seçin.", "En az bir servis talep nedeni seçin.",
+  "Devam etmek için gizlilik sözleşmesini onaylayın."; fatura eklenmişse
+  garanti kaydının fatura alanlarındaki hataları (ör. "Faturanızın
+  fotoğrafını ya da PDF'ini ekleyin."). Kayıt sırasında anlaşılan sorunlar
+  (siparişteki e-postayla uyuşmama, açık talep) özette yazar. Garanti
+  kaydı alınamazsa talep de kaydedilmez. Makinenin açık talebi varsa (tamamlanmamış, iptal
   edilmemiş): "Bu makine için açık bir servis talebi var; tamamlanmadan ya
   da iptal edilmeden aynı makine için yeni talep açılamaz. Talebinizin
   durumunu Talep Durumu sayfasından ya da üyeyseniz Hesabım › Servis
@@ -1797,6 +1839,9 @@ motorlarına kapalıdır, site haritasında yoktur.
 - **Talep No** (örnek "SRV-2026-0001"; büyük/küçük harf önemsiz) ve
   **Telefonun son 4 hanesi** (Telefon ya da Yetkili Kişi GSM; yalnızca
   rakam), **Sorgula**.
+- İki alan da zorunlu ("Bu alanı doldurun."). Eşleşmezse "Talep numarası
+  ve telefon eşleşmedi." formun üstündeki özette yazar
+  ([1](#1-ortak-davranışlar) › Form hataları).
 - Eşleşirse talebin kartı çıkar (Hesabım › Servis Taleplerim'deki kartla
   aynı). Ücret onayı bekliyorsa müşteri burada da onaylar ya da reddeder
   (sorgudaki talep no ve son 4 haneyle).
@@ -1876,12 +1921,16 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
   sonraki 30 gün içinde kayıtta kayıt günü; daha geç kayıtta fatura tarihi.
 - **Garanti bitişi:** başlangıç + ürünün garanti süresi (24 ay; KARARLAR
   K-139) + uzatma istendiyse ve 30 gün içindeyse 12 ay.
-- **Hata mesajları:** "Posta kodu 5 haneli olmalıdır.", "Satıcı VKN 10 haneli
+- **Hata mesajları** (alanın altında; [1](#1-ortak-davranışlar) › Form
+  hataları): "Posta kodu 5 haneli olmalıdır.", "Satıcı VKN 10 haneli
   (şahıs firmalarında 11 haneli) olmalıdır.", "Fatura numarasını yazın.",
   "Geçerli bir fatura tarihi girin.", "Fatura tarihi bugünden sonra
   olamaz.", "Faturanızın fotoğrafını ya da PDF'ini ekleyin.", "Fatura
   fotoğraf (JPG, PNG, WebP) ya da PDF olmalı.", "Fatura dosyası en fazla
-  10 MB olabilir."
+  10 MB olabilir."; boş zorunlu alanda "Bu alanı doldurun.", boş listede
+  "Listeden bir seçim yapın.", e-posta biçimi yanlışsa "Geçerli bir
+  e-posta adresi girin.". Kayıt sırasında anlaşılan sorunlar (aynı seri
+  numarası, siparişteki e-postayla uyuşmama) özette yazar.
 
 **Gönderince:**
 

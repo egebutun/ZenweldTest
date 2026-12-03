@@ -21,7 +21,8 @@ export const EMPTY_CARD: CardDraft = { holder: "", number: "", expiry: "", cvc: 
  * Kart formu ve taksit tablosu. Kart numarasinin ilk 6 hanesi girilince
  * kart programi bulunur (gercek sistemde odeme kurulusunun BIN sorgusu) ve
  * o programin bankasinin (POS) taksitleri gosterilir. Programi eslesen
- * banka yoksa varsayilan POS'tan tek cekim.
+ * banka yoksa varsayilan POS'tan tek cekim. errors: kart alanlarinin
+ * altinda yazan hatalar (odeme sayfasi; useFormErrors).
  */
 export function CardPayment({
   card,
@@ -31,6 +32,7 @@ export function CardPayment({
   options,
   selected,
   minInstallmentAmount,
+  errors = {},
 }: {
   card: CardDraft;
   onChange: (card: CardDraft) => void;
@@ -46,6 +48,7 @@ export function CardPayment({
   selected: number;
   /** Taksit secenekleri bu tutarin uzerinde sunulur (Magaza Ayarlari) */
   minInstallmentAmount: number;
+  errors?: Partial<Record<"holder" | "number" | "expiry" | "cvc", string>>;
 }) {
   const t = useT();
   const set = <K extends keyof CardDraft>(k: K, v: CardDraft[K]) => onChange({ ...card, [k]: v });
@@ -57,14 +60,14 @@ export function CardPayment({
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormRow label={t.checkout.cardHolder} required>
+        <FormRow label={t.checkout.cardHolder} required error={errors.holder}>
           <Input
             autoComplete="cc-name"
             value={card.holder}
             onChange={(e) => set("holder", e.target.value)}
           />
         </FormRow>
-        <FormRow label={t.checkout.cardNumber} required>
+        <FormRow label={t.checkout.cardNumber} required error={errors.number}>
           <div className="relative">
             <Input
               inputMode="numeric"
@@ -83,7 +86,7 @@ export function CardPayment({
             </span>
           </div>
         </FormRow>
-        <FormRow label={t.checkout.expiry} required>
+        <FormRow label={t.checkout.expiry} required error={errors.expiry}>
           <Input
             inputMode="numeric"
             autoComplete="cc-exp"
@@ -92,7 +95,7 @@ export function CardPayment({
             onChange={(e) => set("expiry", formatExpiry(e.target.value))}
           />
         </FormRow>
-        <FormRow label={t.checkout.cvc} required>
+        <FormRow label={t.checkout.cvc} required error={errors.cvc}>
           <Input
             inputMode="numeric"
             autoComplete="cc-csc"

@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { ShieldCheck, ShieldX } from "lucide-react";
-import { useAuth } from "@zenweld/auth";
+import { isValidEmail, useAuth } from "@zenweld/auth";
 import { findProductById, findWarranty, submitNewInvoice, useDatabase } from "@zenweld/store";
 import {
   INVOICE_FILE,
   INVOICE_FILE_ERRORS,
   WARRANTY_CHECK_LABELS,
+  isValidSellerTaxNumber,
   isWarrantyValid,
   type WarrantyRecord,
 } from "@zenweld/data";
-import { Alert, Badge, Button, FormRow, Input } from "@zenweld/ui";
+import { Alert, Badge, Button, FormErrorSummary, FormRow, Input, useFormErrors } from "@zenweld/ui";
 import { accountRequest } from "@/lib/account-api";
 import { useT } from "@/lib/i18n-client";
 import { readInvoiceFile } from "@/lib/stored-file";
@@ -43,7 +44,8 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
   const { api } = useAuth();
   const [serial, setSerial] = useState("");
   const [result, setResult] = useState<WarrantyResult | null | undefined>(undefined);
-  const [failed, setFailed] = useState<string | null>(null);
+  // Seri numarasi zorunlu; sunucuya ulasilamazsa ozette yazar.
+  const v = useFormErrors({ serial: !serial.trim() && t.form.required });
   // Yeni fatura gonderilince kayit "Kontrol bekliyor" olur, form kapanir; mesaj burada kalir.
   const [invoiceSent, setInvoiceSent] = useState(false);
 
@@ -55,9 +57,11 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
   return (
     <div className="max-w-xl">
       <form
+       
+        noValidate
         onSubmit={async (e) => {
           e.preventDefault();
-          setFailed(null);
+          if (!v.check()) return;
           setInvoiceSent(false);
           if (api === null) return setResult(findWarranty(serial, db) ?? null);
           const answer = await accountRequest<{ warranty: WarrantyResult | null }>(
@@ -65,11 +69,13 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
             `garanti?seri=${encodeURIComponent(serial)}`,
           );
           if (answer.ok) setResult(answer.warranty);
-          else setFailed(answer.error);
+          else v.fail(answer.error);
         }}
         className="space-y-4"
       >
+        <FormErrorSummary form={v} text={t.form.summary} />
         <FormRow
+          error={v.errors.serial}
           label={t.warranty.serialNumber}
           required
           hint={t.warranty.serialNumberHint}
@@ -85,12 +91,6 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
           {t.warranty.check}
         </Button>
       </form>
-
-      {failed && (
-        <div className="mt-6">
-          <Alert tone="danger">{failed}</Alert>
-        </div>
-      )}
 
       {result === null && (
         <div className="mt-6">
@@ -203,23 +203,33 @@ function NewInvoiceForm({
   const t = useT();
   const [form, setForm] = useState({ email: "", invoiceNo: "", invoiceDate: "", sellerTaxNumber: "" });
   const [file, setFile] = useState<{ dataUrl: string; name: string; size: number } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Secilen dosya uygun degilse (tur, boyut) hemen dosya alaninin altinda yazar.
+  const [fileError, setFileError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
   const max = server ? INVOICE_FILE.maxBytes : INVOICE_FILE.demoMaxBytes;
+  // Fatura alanlarinin kurali (checkInvoiceFields) burada alan alan gosterilir.
+  const today = localDateKey();
+  const v = useFormErrors({
+    email: !form.email.trim() ? t.form.required : !isValidEmail(form.email.trim()) && t.form.invalidEmail,
+    invoiceNo: !form.invoiceNo.trim() && t.warranty.invoiceNoRequired,
+    invoiceDate: !form.invoiceDate ? t.warranty.invoiceDateInvalid : form.invoiceDate > today && t.warranty.invoiceDateFuture,
+    sellerTaxNumber: !form.sellerTaxNumber ? t.form.required : !isValidSellerTaxNumber(form.sellerTaxNumber) && t.warranty.invalidSellerTaxNumber,
+    file: !file && t.warranty.invoiceFileRequired,
+  });
 
   const pick = async (picked: File | undefined) => {
-    setError(null);
+    setFileError(null);
     if (!picked) return setFile(null);
-    if (!picked.type.startsWith("image/") && picked.type !== "application/pdf") return setError(INVOICE_FILE_ERRORS.type);
+    if (!picked.type.startsWith("image/") && picked.type !== "application/pdf") return setFileError(INVOICE_FILE_ERRORS.type);
     const read = await readInvoiceFile(picked, (f) => optimizeImageFile(f));
-    if (read.size > max) return setError(server ? INVOICE_FILE_ERRORS.size : INVOICE_FILE_ERRORS.demoSize);
+    if (read.size > max) return setFileError(server ? INVOICE_FILE_ERRORS.size : INVOICE_FILE_ERRORS.demoSize);
     setFile({ dataUrl: read.dataUrl, name: picked.name, size: read.size });
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    if (!v.check()) return;
     if (server) {
       setSending(true);
       const answer = await accountRequest<{ check: WarrantyRecord["check"]; expiresAt: string }>("/api/formlar", "garanti-fatura", {
@@ -228,32 +238,33 @@ function NewInvoiceForm({
         invoiceFile: file ? { dataUrl: file.dataUrl, name: file.name } : undefined,
       });
       setSending(false);
-      if (!answer.ok) return setError(answer.error);
+      if (!answer.ok) return v.fail(answer.error);
       return onSent({ check: answer.check, checkNote: undefined, expiresAt: answer.expiresAt });
     }
     const saved = submitNewInvoice({ ...form, serialNumber, hasInvoiceFile: Boolean(file) }, file ? { url: file.dataUrl, name: file.name, size: file.size } : undefined);
-    if (saved === null) return setError(t.common.storageFull);
-    if (saved === "notFound") return setError(t.warranty.newInvoiceNotFound);
-    if (typeof saved === "string") return setError(t.warranty[saved]);
+    if (saved === null) return v.fail(t.common.storageFull);
+    if (saved === "notFound") return v.fail(t.warranty.newInvoiceNotFound);
+    if (typeof saved === "string") return v.fail(t.warranty[saved]);
     onSent({ check: saved.check, checkNote: undefined, expiresAt: saved.expiresAt });
   };
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="mt-5 space-y-3 border-t border-zw-grey-200 pt-4" data-yeni-fatura>
+    <form onSubmit={(e) => void submit(e)} noValidate className="mt-5 space-y-3 border-t border-zw-grey-200 pt-4" data-yeni-fatura>
       <h3 className="font-display text-lg font-bold">{t.warranty.newInvoiceTitle}</h3>
       <p className="text-sm text-zw-grey-600">{t.warranty.newInvoiceIntro}</p>
-      <FormRow label={t.warranty.newInvoiceEmail} required>
-        <Input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} />
+      <FormErrorSummary form={v} text={t.form.summary} />
+      <FormRow label={t.warranty.newInvoiceEmail} required error={v.errors.email}>
+        <Input type="email" required autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
       </FormRow>
       <div className="grid gap-3 sm:grid-cols-2">
-        <FormRow label={t.warranty.invoiceNo} required>
+        <FormRow label={t.warranty.invoiceNo} required error={v.errors.invoiceNo}>
           <Input required maxLength={40} value={form.invoiceNo} onChange={(e) => set("invoiceNo", e.target.value)} />
         </FormRow>
-        <FormRow label={t.warranty.invoiceDate} required>
+        <FormRow label={t.warranty.invoiceDate} required error={v.errors.invoiceDate}>
           <Input type="date" required max={localDateKey()} value={form.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />
         </FormRow>
       </div>
-      <FormRow label={t.warranty.sellerTaxNumber} required hint={t.warranty.sellerTaxNumberHint}>
+      <FormRow label={t.warranty.sellerTaxNumber} required hint={t.warranty.sellerTaxNumberHint} error={v.errors.sellerTaxNumber}>
         <Input
           required
           inputMode="numeric"
@@ -262,11 +273,15 @@ function NewInvoiceForm({
           onChange={(e) => set("sellerTaxNumber", e.target.value.replace(/\D/g, ""))}
         />
       </FormRow>
-      <FormRow label={t.warranty.invoiceFile} required hint={t.warranty.invoiceFileHint.replace("{max}", String(max / (1024 * 1024)))}>
+      <FormRow
+        label={t.warranty.invoiceFile}
+        required
+        hint={t.warranty.invoiceFileHint.replace("{max}", String(max / (1024 * 1024)))}
+        error={fileError ?? v.errors.file}
+      >
         <Input type="file" accept="image/*,application/pdf" onChange={(e) => void pick(e.target.files?.[0])} />
       </FormRow>
       {file && <p className="text-xs text-zw-grey-600">{t.warranty.invoiceFileChosen.replace("{name}", file.name)}</p>}
-      {error && <Alert tone="danger">{error}</Alert>}
       <Button type="submit" disabled={sending}>
         {t.warranty.newInvoiceSubmit}
       </Button>

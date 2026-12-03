@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { UserRole } from "@zenweld/data";
 import { AuthProvider } from "@zenweld/auth";
 import { ServerDataProvider, type ServerData } from "@zenweld/store";
+import { SiteFieldStyle } from "@zenweld/ui";
 import { CartProvider } from "@/lib/cart";
 import { FavouritesProvider } from "@/lib/favourites";
 import { QuoteListProvider } from "@/lib/quote-list";
@@ -17,7 +18,8 @@ const SITE_ROLES: UserRole[] = ["individual", "business"];
 /**
  * data: veri kaynagi veritabaniysa sunucuda okunan katalog (KARARLAR
  * K-88); demo modunda null, site tarayicidaki veriyle calisir. Veritabani
- * modunda uyelik de sunucudadir (Asama 4.2).
+ * modunda uyelik de sunucudadir (Asama 4.2). Form alanlari sitenin
+ * gorunumunu alir (SiteFieldStyle; paneller kendi gorunumunde kalir).
  */
 export function Providers({ data, children }: { data: ServerData | null; children: ReactNode }) {
   return (
@@ -25,7 +27,9 @@ export function Providers({ data, children }: { data: ServerData | null; childre
       <AuthProvider roles={SITE_ROLES} api={data !== null ? "/api/uyelik" : undefined}>
         <CartProvider>
           <FavouritesProvider>
-            <QuoteListProvider>{children}</QuoteListProvider>
+            <QuoteListProvider>
+              <SiteFieldStyle>{children}</SiteFieldStyle>
+            </QuoteListProvider>
           </FavouritesProvider>
         </CartProvider>
       </AuthProvider>

@@ -190,7 +190,7 @@ function Lineup() {
   const f = useT().forcePage;
   const ref = useReveal<HTMLElement>();
   return (
-    <section id="makineler" ref={ref} className="zw-fx scroll-mt-[72px] bg-[#0e1012] py-16 text-white md:py-24">
+    <section id="makineler" ref={ref} className="zw-fx bg-[#0e1012] py-16 text-white md:py-24">
       <SectionHead eyebrow={f.eyebrow} title={f.lineupTitle} text={f.lineupText} dark />
       <div className="zw-container mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-5 lg:grid-cols-4">
         {FORCE_SHOWCASE.map((m, i) => {
@@ -254,7 +254,7 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
   return (
     <section
       id={`force-${machine.key}`}
-      className={`relative isolate scroll-mt-[72px] overflow-hidden py-16 text-white md:py-28 ${
+      className={`relative isolate overflow-hidden py-16 text-white md:py-28 ${
         reverse ? "zw-steel" : "bg-[#0a0b0d]"
       }`}
     >
@@ -425,7 +425,7 @@ function Compare({ products }: { products: Record<ForceMachineKey, Product | und
   const f = useT().forcePage;
   const ref = useReveal<HTMLElement>();
   return (
-    <section id="karsilastirma" ref={ref} className="zw-fx scroll-mt-[72px] bg-zw-grey-50 py-16 md:py-24">
+    <section id="karsilastirma" ref={ref} className="zw-fx bg-zw-grey-50 py-16 md:py-24">
       <SectionHead eyebrow={f.tableEyebrow} title={f.tableTitle} text={f.tableText} />
       <div data-fx="up" style={{ "--d": "250ms" } as React.CSSProperties} className="mx-auto mt-10 max-w-[1680px] px-4 sm:px-6">
         <ForceSpecTable products={products} />

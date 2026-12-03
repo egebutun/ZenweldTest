@@ -68,7 +68,7 @@ export function ForceDealerMap() {
       id="force-bayileri"
       data-fx="up"
       style={{ "--d": "350ms" } as React.CSSProperties}
-      className="mt-14 w-full max-w-6xl scroll-mt-[72px] text-left md:mt-20"
+      className="mt-14 w-full max-w-6xl text-left md:mt-20"
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-white/10 pb-4">
         <div>

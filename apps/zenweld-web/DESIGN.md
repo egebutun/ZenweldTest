@@ -391,10 +391,9 @@ Small uppercase tags (3px corners, 2px × 8px padding, semibold, wide tracking) 
 - **Product card anatomy:** square image well with the product photo at `object-contain` (zooms to 105% on hover), favourite heart top right, discount or flash tag top left, an ink "STOKTA YOK" strip across the image bottom when out of stock; then SKU in 11px uppercase grey, the name in Barlow Condensed (turns red on hover), up to three highlights with red dot bullets, price block, stepper and cart button pinned to the bottom.
 
 ### Inputs / Fields
-- **Style:** white field, 1px Aluminium border, 4px corners, 10px × 12px padding, 14px Inter ink text, Pewter placeholder; about 42px tall. Labels sit above in 12px semibold uppercase Steel with a red asterisk for required fields; hints are 12px Brushed Steel, errors 12px Crown Red.
+- **Style:** white field, 1px border (Brushed Steel on the public site for 3:1 contrast; Aluminium in the admin panel), 4px corners, 10px × 12px padding, 14px Inter ink text (16px below `sm` on the public site), Pewter placeholder; about 42px tall. The public site gets this look through `SiteFieldStyle` in its providers; panels keep the default. Labels sit above in 12px semibold uppercase Steel with a red asterisk for required fields; hints are 12px Brushed Steel, errors 12px Crown Red.
 - **Focus:** border turns Crown Red with a 1px red ring; no glow.
-- **Error / Disabled:** errors are shown as red text under the field (the field itself does not change); disabled fields fill with Sheet Metal. Checkboxes and radios are native with a red accent colour.
-- **Note:** field text is 14px on phones as well as desktop.
+- **Error / Disabled:** errors are shown as red text under the field and tied to it (`aria-invalid`, `aria-describedby`, wired by `FormRow error`); on the public site the field border turns Crown Red. Site forms use `useFormErrors` with `FormErrorSummary` (one announced summary at the top, focus to the first invalid field). Disabled fields fill with Sheet Metal. Checkboxes and radios are native with a red accent colour.
 - **Observed drift:** the footer newsletter field and the search page field are 48px tall and focus to an ink border instead of red (`components/layout/Footer.tsx:101`, `app/(site)/arama/page.tsx:62`).
 
 ### Navigation

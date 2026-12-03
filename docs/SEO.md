@@ -1740,6 +1740,16 @@ Kalın: 90 altı.
       (alt bilgi başlıkları h2; kategori ve bayi listelerinde ekranda
       görünmeyen ara başlık); anasayfadaki video noktalarının dokunma
       alanı 24 px. Lighthouse erişilebilirlik puanı 91–96 → 96–97.
+    - **Form hataları (yapıldı, 3 Aralık 2026; tasarım incelemesi):**
+      sitenin formlarında hata mesajı alanın altında ve alana bağlı
+      (`aria-invalid`, `aria-describedby`), formun başında duyurulan özet
+      (`role="alert"`), imleç ilk hatalı alana gider; ad, e-posta, telefon,
+      firma ve adres alanlarında otomatik doldurma (`autocomplete`);
+      alan kenarlığı beyaz zeminde 1,6 → 4,9 karşıtlık; telefonda alan
+      yazısı 14 → 16 px (iPhone büyütmez); yapışkan üst menü odaklanan
+      alanı ve bağlantıyla gidilen yeri örtmez (`scroll-padding-top`).
+      Ayrıntı: [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) › 1 › Form
+      hataları. Panel alanları değişmedi.
     - **Renk kontrastı (bekliyor; sahibinin kararıyla tasarımla birlikte,
       30 Kasım 2026):** yetersiz kalan renkler (sınır 4,5):
       - küçük gri yazılar: `zw-grey-500` açık gri zeminde 4,4;

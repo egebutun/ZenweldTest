@@ -21,8 +21,11 @@ export {
   Select,
   FormRow,
   Checkbox,
+  SiteFieldStyle,
   useFieldId,
 } from "./components/Field";
+export { useFormErrors, FormErrorSummary } from "./components/FormErrors";
+export type { FieldProblems, FormErrors } from "./components/FormErrors";
 export { ProductImage, placeholderDataUri } from "./components/ProductImage";
 export { RichText } from "./components/RichText";
 export { CampaignBadge } from "./components/CampaignBadge";

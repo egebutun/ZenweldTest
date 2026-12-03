@@ -18,7 +18,7 @@ import {
   useDatabase,
   type NewOrder,
 } from "@zenweld/store";
-import { Alert, Button, EmptyState, FormRow, Input, Modal, Textarea } from "@zenweld/ui";
+import { Button, Checkbox, EmptyState, FormErrorSummary, FormRow, Input, Modal, Textarea, useFormErrors, type FieldProblems } from "@zenweld/ui";
 import { formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { KvkkNotice } from "@/components/legal/LegalLink";
@@ -51,6 +51,18 @@ import {
 } from "@/lib/payment";
 
 type InvoiceField = "fullName" | "tcKimlikNo" | "companyName" | "taxOffice" | "taxNumber";
+type AddressKey = keyof OrderAddress;
+/** Hata gosterilen alanlar: teslimat (ship.) ve fatura (bill.) adresi, fatura, kart, onay. */
+type CheckoutField =
+  | `ship.${AddressKey}`
+  | `bill.${AddressKey}`
+  | InvoiceField
+  | "holder"
+  | "number"
+  | "expiry"
+  | "cvc"
+  | "consent";
+const ADDRESS_KEYS: AddressKey[] = ["fullName", "phone", "city", "district", "line"];
 
 /** 3D Secure onayini taklit eden bekleme (demo). */
 const DEMO_3DS_MS = 1500;
@@ -99,7 +111,8 @@ export default function CheckoutPage() {
   const [note, setNote] = useState("");
   const [consent, setConsent] = useState(false);
   const [doc, setDoc] = useState<LegalDocumentKind | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Alan sorunlari asagida (uye ve sepet hazir olunca) hesaplanir.
+  const v = useFormErrors<CheckoutField>();
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
   const bot = useBotTrap();
@@ -231,32 +244,51 @@ export default function CheckoutPage() {
 
   const legalContext = orderLegalContext(draft, new Date().toISOString(), t);
 
-  const validate = (): string | null => {
+  // Sepetin sorunu siparisi durdurur; alanlarla ilgili degildir (ozette yazar).
+  const cartProblem = (): string | null => {
     // Sepete eklendikten sonra stogu biten urun siparise giremez (K-82).
     if (cart.hasOutOfStock) return t.cart.outOfStockBlock;
     // Kupon siparis aninda yeniden denetlenir (sure, sinirlar, uyenin hakki).
     if (cart.coupon && !cart.coupon.result.ok) {
       return t.cart.couponBlock.replace("{reason}", couponProblemText(cart.coupon.result, t));
     }
-    if (!addressComplete(shipping)) return t.checkout.required;
-    if (!addressComplete(billingAddress)) return t.checkout.required;
-    if (type === "individual") {
-      if (!inv.fullName.trim()) return t.checkout.required;
-      if (!isValidTcKimlikNo(inv.tcKimlikNo)) return t.checkout.invalidTc;
-    } else {
-      if (!inv.companyName.trim() || !inv.taxOffice.trim()) return t.checkout.required;
-      if (!isValidTaxNumber(inv.taxNumber)) return t.checkout.invalidTax;
-    }
-    if (method === "card") {
-      if (!card.holder.trim()) return t.checkout.required;
-      if (!isValidCardNumber(card.number)) return t.checkout.invalidCard;
-      if (!isValidExpiry(card.expiry)) return t.checkout.invalidExpiry;
-      if (!/^\d{3,4}$/.test(card.cvc)) return t.checkout.invalidCvc;
-      if (!pos) return t.checkout.noPos;
-    }
-    if (!consent) return t.checkout.consentRequired;
     return null;
   };
+
+  // Alanlarin sorunlari (IS-KURALLARI › odeme); gonderimde hepsi birden
+  // alanlarin altinda gosterilir. Kayitli adres secildiyse adres alani yoktur:
+  // eksik kayitli adres (addressComplete) ozette yazar.
+  const addressProblems = (prefix: "ship" | "bill", address: OrderAddress, shown: boolean): FieldProblems<CheckoutField> =>
+    shown ? Object.fromEntries(ADDRESS_KEYS.map((k) => [`${prefix}.${k}`, !address[k].trim() && t.form.required])) : {};
+  const problems: FieldProblems<CheckoutField> = {
+    ...addressProblems("ship", shipping, !selectedSaved),
+    ...addressProblems("bill", billingAddress, !sameAddress),
+    ...(type === "individual"
+      ? {
+          fullName: !inv.fullName.trim() && t.form.required,
+          tcKimlikNo: !isValidTcKimlikNo(inv.tcKimlikNo) && t.checkout.invalidTc,
+        }
+      : {
+          companyName: !inv.companyName.trim() && t.form.required,
+          taxOffice: !inv.taxOffice.trim() && t.form.required,
+          taxNumber: !isValidTaxNumber(inv.taxNumber) && t.checkout.invalidTax,
+        }),
+    ...(method === "card"
+      ? {
+          holder: !card.holder.trim() && t.form.required,
+          // Kartin bankasi yoksa (POS) bu kartla odeme alinamaz.
+          number: !isValidCardNumber(card.number) ? t.checkout.invalidCard : !pos && t.checkout.noPos,
+          expiry: !isValidExpiry(card.expiry) && t.checkout.invalidExpiry,
+          cvc: !/^\d{3,4}$/.test(card.cvc) && t.checkout.invalidCvc,
+        }
+      : {}),
+    consent: !consent && t.checkout.consentRequired,
+  };
+  const errors = v.errorsOf(problems);
+  const fieldErrors = <P extends string>(prefix: P) =>
+    Object.fromEntries(
+      Object.entries(errors).flatMap(([k, message]) => (k.startsWith(`${prefix}.`) ? [[k.slice(prefix.length + 1), message]] : [])),
+    ) as Partial<Record<AddressKey, string>>;
 
   const saveNewAddress = () => {
     if (!selectedSaved && saveNew) {
@@ -291,7 +323,7 @@ export default function CheckoutPage() {
     });
     if (!answer.ok) {
       setProcessing(false);
-      setError(answer.error === t.auth.errors.unreachable ? t.checkout.failed : answer.error);
+      v.fail(answer.error === t.auth.errors.unreachable ? t.checkout.failed : answer.error);
       return;
     }
     saveNewAddress();
@@ -301,9 +333,11 @@ export default function CheckoutPage() {
   };
 
   const submit = () => {
-    const problem = validate();
-    setError(problem);
-    if (problem) return;
+    const blocked = cartProblem();
+    if (blocked) return v.fail(blocked);
+    if (!v.check(problems)) return;
+    // Secilen kayitli adres eksikse (alanlari bu sayfada yok).
+    if (!addressComplete(shipping) || !addressComplete(billingAddress)) return v.fail(t.checkout.required);
     if (server) {
       void submitToServer();
       return;
@@ -351,202 +385,198 @@ export default function CheckoutPage() {
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-8">
-          {/* 1. Teslimat adresi */}
-          <Step n={1} title={t.checkout.shippingAddress}>
-            {saved.length > 0 && (
-              <div className="mb-4 grid gap-3 sm:grid-cols-2">
-                {saved.map((a) => (
-                  <Choice key={a.id} selected={selectedId === a.id} onSelect={() => setAddressId(a.id)}>
-                    <div className="font-semibold">{a.title}</div>
-                    <div className="mt-1 text-xs text-zw-grey-600">
-                      {a.fullName} · {a.phone}
-                      <br />
-                      {a.line}, {a.district} / {a.city}
-                    </div>
+      {/* Ozet adimlarin ve siparis ozetinin ustunde; odak bu kabin icindeki ilk hatali alana gider. */}
+      <div className="mt-8 space-y-6">
+        <FormErrorSummary form={{ ...v, count: Object.keys(errors).length }} text={t.form.summary} />
+        <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+          <div className="space-y-8">
+            {/* 1. Teslimat adresi */}
+            <Step n={1} title={t.checkout.shippingAddress}>
+              {saved.length > 0 && (
+                <div className="mb-4 grid gap-3 sm:grid-cols-2">
+                  {saved.map((a) => (
+                    <Choice key={a.id} selected={selectedId === a.id} onSelect={() => setAddressId(a.id)}>
+                      <div className="font-semibold">{a.title}</div>
+                      <div className="mt-1 text-xs text-zw-grey-600">
+                        {a.fullName} · {a.phone}
+                        <br />
+                        {a.line}, {a.district} / {a.city}
+                      </div>
+                    </Choice>
+                  ))}
+                  <Choice selected={selectedId === "new"} onSelect={() => setAddressId("new")}>
+                    <div className="font-semibold">+ {t.checkout.newAddress}</div>
                   </Choice>
-                ))}
-                <Choice selected={selectedId === "new"} onSelect={() => setAddressId("new")}>
-                  <div className="font-semibold">+ {t.checkout.newAddress}</div>
+                </div>
+              )}
+              {selectedId === "new" && (
+                <div className="space-y-4">
+                  <AddressFields value={newAddress} onChange={setNew} errors={fieldErrors("ship")} />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormRow label={t.checkout.addressTitle}>
+                      <Input
+                        value={newAddress.title}
+                        placeholder={t.checkout.addressTitlePlaceholder}
+                        onChange={(e) => setNew("title", e.target.value)}
+                      />
+                    </FormRow>
+                  </div>
+                  <label className="flex items-center gap-2 text-sm text-zw-grey-700">
+                    <input type="checkbox" checked={saveNew} onChange={(e) => setSaveNew(e.target.checked)} />
+                    {t.checkout.saveAddress}
+                  </label>
+                </div>
+              )}
+            </Step>
+
+            {/* 2. Fatura */}
+            <Step n={2} title={t.checkout.invoice}>
+              <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-md">
+                <Choice selected={type === "individual"} onSelect={() => setInvoiceType("individual")}>
+                  <span className="flex items-center gap-2 font-semibold">
+                    <UserIcon size={16} /> {t.checkout.invoiceIndividual}
+                  </span>
+                </Choice>
+                <Choice selected={type === "corporate"} onSelect={() => setInvoiceType("corporate")}>
+                  <span className="flex items-center gap-2 font-semibold">
+                    <Building2 size={16} /> {t.checkout.invoiceCorporate}
+                  </span>
                 </Choice>
               </div>
-            )}
-            {selectedId === "new" && (
-              <div className="space-y-4">
-                <AddressFields value={newAddress} onChange={setNew} />
+
+              {type === "individual" ? (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormRow label={t.checkout.addressTitle}>
+                  <FormRow label={t.checkout.fullName} required error={errors.fullName}>
+                    <Input autoComplete="name" value={inv.fullName} onChange={(e) => setInv("fullName", e.target.value)} />
+                  </FormRow>
+                  <FormRow label={t.checkout.tcKimlikNo} required error={errors.tcKimlikNo}>
                     <Input
-                      value={newAddress.title}
-                      placeholder={t.checkout.addressTitlePlaceholder}
-                      onChange={(e) => setNew("title", e.target.value)}
+                      inputMode="numeric"
+                      maxLength={11}
+                      value={inv.tcKimlikNo}
+                      onChange={(e) => setInv("tcKimlikNo", digitsOnly(e.target.value))}
                     />
                   </FormRow>
                 </div>
-                <label className="flex items-center gap-2 text-sm text-zw-grey-700">
-                  <input type="checkbox" checked={saveNew} onChange={(e) => setSaveNew(e.target.checked)} />
-                  {t.checkout.saveAddress}
-                </label>
-              </div>
-            )}
-          </Step>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <FormRow label={t.checkout.companyName} required error={errors.companyName}>
+                    <Input autoComplete="organization" value={inv.companyName} onChange={(e) => setInv("companyName", e.target.value)} />
+                  </FormRow>
+                  <FormRow label={t.checkout.taxOffice} required error={errors.taxOffice}>
+                    <Input value={inv.taxOffice} onChange={(e) => setInv("taxOffice", e.target.value)} />
+                  </FormRow>
+                  <FormRow label={t.checkout.taxNumber} required error={errors.taxNumber}>
+                    <Input
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={inv.taxNumber}
+                      onChange={(e) => setInv("taxNumber", digitsOnly(e.target.value))}
+                    />
+                  </FormRow>
+                </div>
+              )}
 
-          {/* 2. Fatura */}
-          <Step n={2} title={t.checkout.invoice}>
-            <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-md">
-              <Choice selected={type === "individual"} onSelect={() => setInvoiceType("individual")}>
-                <span className="flex items-center gap-2 font-semibold">
-                  <UserIcon size={16} /> {t.checkout.invoiceIndividual}
-                </span>
-              </Choice>
-              <Choice selected={type === "corporate"} onSelect={() => setInvoiceType("corporate")}>
-                <span className="flex items-center gap-2 font-semibold">
-                  <Building2 size={16} /> {t.checkout.invoiceCorporate}
-                </span>
-              </Choice>
-            </div>
-
-            {type === "individual" ? (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormRow label={t.checkout.fullName} required>
-                  <Input value={inv.fullName} onChange={(e) => setInv("fullName", e.target.value)} />
-                </FormRow>
-                <FormRow label={t.checkout.tcKimlikNo} required>
-                  <Input
-                    inputMode="numeric"
-                    maxLength={11}
-                    value={inv.tcKimlikNo}
-                    onChange={(e) => setInv("tcKimlikNo", digitsOnly(e.target.value))}
+              <label className="mt-4 flex items-center gap-2 text-sm text-zw-grey-700">
+                <input type="checkbox" checked={sameAddress} onChange={(e) => setSameAddress(e.target.checked)} />
+                {t.checkout.sameAddress}
+              </label>
+              {!sameAddress && (
+                <div className="mt-4">
+                  <h3 className="mb-3 text-sm font-semibold">{t.checkout.invoiceAddress}</h3>
+                  <AddressFields
+                    value={invoiceAddress}
+                    onChange={(k, value) => setInvoiceAddress((a) => ({ ...a, [k]: value }))}
+                    errors={fieldErrors("bill")}
                   />
-                </FormRow>
-              </div>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-3">
-                <FormRow label={t.checkout.companyName} required>
-                  <Input value={inv.companyName} onChange={(e) => setInv("companyName", e.target.value)} />
-                </FormRow>
-                <FormRow label={t.checkout.taxOffice} required>
-                  <Input value={inv.taxOffice} onChange={(e) => setInv("taxOffice", e.target.value)} />
-                </FormRow>
-                <FormRow label={t.checkout.taxNumber} required>
-                  <Input
-                    inputMode="numeric"
-                    maxLength={10}
-                    value={inv.taxNumber}
-                    onChange={(e) => setInv("taxNumber", digitsOnly(e.target.value))}
-                  />
-                </FormRow>
-              </div>
-            )}
+                </div>
+              )}
+            </Step>
 
-            <label className="mt-4 flex items-center gap-2 text-sm text-zw-grey-700">
-              <input type="checkbox" checked={sameAddress} onChange={(e) => setSameAddress(e.target.checked)} />
-              {t.checkout.sameAddress}
-            </label>
-            {!sameAddress && (
-              <div className="mt-4">
-                <h3 className="mb-3 text-sm font-semibold">{t.checkout.invoiceAddress}</h3>
-                <AddressFields
-                  value={invoiceAddress}
-                  onChange={(k, v) => setInvoiceAddress((a) => ({ ...a, [k]: v }))}
-                />
-              </div>
-            )}
-          </Step>
-
-          {/* 3. Odeme */}
-          <Step n={3} title={t.checkout.payment}>
-            <div className="mb-5 grid gap-3 sm:grid-cols-2">
-              <Choice selected={method === "card"} onSelect={() => setMethod("card")}>
-                <span className="flex items-center gap-2 font-semibold">
-                  <CreditCard size={17} /> {t.checkout.card}
-                </span>
-              </Choice>
-              <Choice selected={method === "transfer"} onSelect={() => setMethod("transfer")}>
-                <span className="flex items-center gap-2 font-semibold">
-                  <Landmark size={17} /> {t.checkout.transfer}
-                </span>
-              </Choice>
-            </div>
-
-            {method === "card" ? (
-              <CardPayment
-                card={card}
-                onChange={setCard}
-                total={totals.total}
-                pos={pos}
-                options={options}
-                selected={option.count}
-                minInstallmentAmount={shop.minInstallmentAmount}
-              />
-            ) : (
-              <div className="space-y-3">
-                <p className="text-sm text-zw-grey-700">
-                  {t.checkout.transferInfo.replace("{days}", String(shop.transferDueDays))}
-                </p>
-                <BankAccounts accounts={shop.bankAccounts} />
-              </div>
-            )}
-
-            <div className="mt-6">
-              <FormRow label={t.checkout.note}>
-                <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-20" />
-              </FormRow>
-            </div>
-          </Step>
-        </div>
-
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <OrderSummary totals={totals} couponCode={applied?.code} installmentFee={quote.fee}>
-            <ul className="mb-5 space-y-2 border-b border-zw-grey-200 pb-4 text-xs text-zw-grey-700">
-              {cart.lines.map((l) => (
-                <li key={l.key} className="flex justify-between gap-3">
-                  <span>
-                    {l.quantity} × {l.product.name}
-                    {l.variantLabel && <span className="text-zw-grey-500"> — {l.variantLabel}</span>}
+            {/* 3. Odeme */}
+            <Step n={3} title={t.checkout.payment}>
+              <div className="mb-5 grid gap-3 sm:grid-cols-2">
+                <Choice selected={method === "card"} onSelect={() => setMethod("card")}>
+                  <span className="flex items-center gap-2 font-semibold">
+                    <CreditCard size={17} /> {t.checkout.card}
                   </span>
-                  <span className="shrink-0 font-semibold">{formatPrice(l.totalIncVat)}</span>
-                </li>
-              ))}
-            </ul>
-
-            <label className="flex items-start gap-2.5 text-xs leading-relaxed text-zw-grey-700">
-              <input
-                type="checkbox"
-                className="mt-0.5"
-                checked={consent}
-                onChange={(e) => {
-                  setConsent(e.target.checked);
-                  setError(null);
-                }}
-              />
-              <span>
-                {t.checkout.consentBefore}
-                <DocLink onClick={() => setDoc("preInfo")}>{t.checkout.preInfo}</DocLink>
-                {t.checkout.consentAnd}
-                <DocLink onClick={() => setDoc("contract")}>{t.checkout.contract}</DocLink>
-                {t.checkout.consentAfter}
-              </span>
-            </label>
-            <KvkkNotice className="mt-2" />
-            {bot.field}
-
-            {error && (
-              <div className="mt-4">
-                <Alert tone="danger">{error}</Alert>
+                </Choice>
+                <Choice selected={method === "transfer"} onSelect={() => setMethod("transfer")}>
+                  <span className="flex items-center gap-2 font-semibold">
+                    <Landmark size={17} /> {t.checkout.transfer}
+                  </span>
+                </Choice>
               </div>
-            )}
 
-            <Button size="lg" fullWidth className="mt-4" onClick={submit} disabled={processing || cart.couponPending}>
-              {processing
-                ? t.checkout.processing
-                : method === "card"
-                  ? t.checkout.pay.replace("{amount}", formatPrice(quote.grandTotal))
-                  : t.checkout.placeOrder}
-            </Button>
-          </OrderSummary>
-        </aside>
+              {method === "card" ? (
+                <CardPayment
+                  card={card}
+                  onChange={setCard}
+                  total={totals.total}
+                  pos={pos}
+                  options={options}
+                  selected={option.count}
+                  minInstallmentAmount={shop.minInstallmentAmount}
+                  errors={errors}
+                />
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm text-zw-grey-700">
+                    {t.checkout.transferInfo.replace("{days}", String(shop.transferDueDays))}
+                  </p>
+                  <BankAccounts accounts={shop.bankAccounts} />
+                </div>
+              )}
+
+              <div className="mt-6">
+                <FormRow label={t.checkout.note}>
+                  <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-20" />
+                </FormRow>
+              </div>
+            </Step>
+          </div>
+
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <OrderSummary totals={totals} couponCode={applied?.code} installmentFee={quote.fee}>
+              <ul className="mb-5 space-y-2 border-b border-zw-grey-200 pb-4 text-xs text-zw-grey-700">
+                {cart.lines.map((l) => (
+                  <li key={l.key} className="flex justify-between gap-3">
+                    <span>
+                      {l.quantity} × {l.product.name}
+                      {l.variantLabel && <span className="text-zw-grey-500"> — {l.variantLabel}</span>}
+                    </span>
+                    <span className="shrink-0 font-semibold">{formatPrice(l.totalIncVat)}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Checkbox
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                error={errors.consent}
+                label={
+                  <span className="text-xs leading-relaxed">
+                    {t.checkout.consentBefore}
+                    <DocLink onClick={() => setDoc("preInfo")}>{t.checkout.preInfo}</DocLink>
+                    {t.checkout.consentAnd}
+                    <DocLink onClick={() => setDoc("contract")}>{t.checkout.contract}</DocLink>
+                    {t.checkout.consentAfter}
+                  </span>
+                }
+              />
+              <KvkkNotice className="mt-2" />
+              {bot.field}
+
+              <Button size="lg" fullWidth className="mt-4" onClick={submit} disabled={processing || cart.couponPending}>
+                {processing
+                  ? t.checkout.processing
+                  : method === "card"
+                    ? t.checkout.pay.replace("{amount}", formatPrice(quote.grandTotal))
+                    : t.checkout.placeOrder}
+              </Button>
+            </OrderSummary>
+          </aside>
+        </div>
       </div>
 
       <Modal open={doc !== null} onClose={() => setDoc(null)} title={doc ? docTitle(doc) : ""}>

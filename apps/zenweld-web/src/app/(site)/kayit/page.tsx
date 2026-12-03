@@ -3,8 +3,8 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Building2, Store, User as UserIcon } from "lucide-react";
-import { PASSWORD_MIN_LENGTH, useAuth, type RegisterInput } from "@zenweld/auth";
-import { Alert, Button, Checkbox, FormRow, Input } from "@zenweld/ui";
+import { PASSWORD_MIN_LENGTH, isValidEmail, passwordProblem, useAuth, type RegisterInput } from "@zenweld/auth";
+import { Button, Checkbox, FormErrorSummary, FormRow, Input, useFormErrors } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { KvkkNotice, LegalLink } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
@@ -21,7 +21,6 @@ function RegisterInner() {
   const { register } = useAuth();
 
   const [type, setType] = useState<AccountType>("individual");
-  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -41,6 +40,17 @@ function RegisterInner() {
   const set = (key: keyof typeof form, value: string | boolean) =>
     setForm((f) => ({ ...f, [key]: value }));
   const bot = useBotTrap();
+  // Uyelik kurallari (IS-KURALLARI › 16): sunucu da ayni kurallari denetler.
+  const v = useFormErrors({
+    firstName: !form.firstName.trim() && t.form.required,
+    lastName: !form.lastName.trim() && t.form.required,
+    companyName: type !== "individual" && !form.companyName.trim() && t.form.required,
+    email: !form.email.trim() ? t.form.required : !isValidEmail(form.email.trim()) && t.form.invalidEmail,
+    phone: !form.phone.trim() && t.form.required,
+    password: !form.password ? t.form.required : passwordProblem(form.password),
+    passwordAgain: !form.passwordAgain ? t.form.required : form.password !== form.passwordAgain && t.auth.passwordMismatch,
+    terms: !form.terms && t.legal.termsRequired,
+  });
 
   const types: { id: AccountType; label: string; Icon: typeof UserIcon }[] = [
     {
@@ -57,16 +67,7 @@ function RegisterInner() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-
-    if (form.password !== form.passwordAgain) {
-      setError(t.auth.passwordMismatch);
-      return;
-    }
-    if (!form.terms) {
-      setError(t.legal.termsRequired);
-      return;
-    }
+    if (!v.check()) return;
 
     const input: RegisterInput = {
       role: type,
@@ -89,7 +90,7 @@ function RegisterInner() {
 
     const result = await register(input);
     if (!result.ok) {
-      setError(result.error ?? "Kayıt oluşturulamadı.");
+      v.fail(result.error ?? "Kayıt oluşturulamadı.");
       return;
     }
     // Uye panelde Uyeler'de; info@zenweld.com'a da haber verilir.
@@ -143,20 +144,22 @@ function RegisterInner() {
           </Link>
         </p>
 
-        <form onSubmit={submit} className="mt-8 space-y-4">
-          {error && <Alert tone="danger">{error}</Alert>}
+        <form onSubmit={submit} noValidate className="mt-8 space-y-4">
+          <FormErrorSummary form={v} text={t.form.summary} />
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormRow label={t.auth.firstName} required>
+            <FormRow label={t.auth.firstName} required error={v.errors.firstName}>
               <Input
                 required
+                autoComplete="given-name"
                 value={form.firstName}
                 onChange={(e) => set("firstName", e.target.value)}
               />
             </FormRow>
-            <FormRow label={t.auth.lastName} required>
+            <FormRow label={t.auth.lastName} required error={v.errors.lastName}>
               <Input
                 required
+                autoComplete="family-name"
                 value={form.lastName}
                 onChange={(e) => set("lastName", e.target.value)}
               />
@@ -165,9 +168,10 @@ function RegisterInner() {
 
           {type !== "individual" && (
             <>
-              <FormRow label={t.auth.companyName} required>
+              <FormRow label={t.auth.companyName} required error={v.errors.companyName}>
                 <Input
                   required
+                  autoComplete="organization"
                   value={form.companyName}
                   onChange={(e) => set("companyName", e.target.value)}
                 />
@@ -181,6 +185,7 @@ function RegisterInner() {
                 </FormRow>
                 <FormRow label={t.auth.taxNumber}>
                   <Input
+                    inputMode="numeric"
                     value={form.taxNumber}
                     onChange={(e) => set("taxNumber", e.target.value)}
                   />
@@ -196,17 +201,20 @@ function RegisterInner() {
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormRow label={t.auth.email} required>
+            <FormRow label={t.auth.email} required error={v.errors.email}>
               <Input
                 type="email"
                 required
+                autoComplete="email"
                 value={form.email}
                 onChange={(e) => set("email", e.target.value)}
               />
             </FormRow>
-            <FormRow label={t.auth.phone} required>
+            <FormRow label={t.auth.phone} required error={v.errors.phone}>
               <Input
+                type="tel"
                 required
+                autoComplete="tel"
                 value={form.phone}
                 onChange={(e) => set("phone", e.target.value)}
               />
@@ -214,23 +222,25 @@ function RegisterInner() {
           </div>
 
           <FormRow label={t.auth.city}>
-            <Input value={form.city} onChange={(e) => set("city", e.target.value)} />
+            <Input autoComplete="address-level1" value={form.city} onChange={(e) => set("city", e.target.value)} />
           </FormRow>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormRow label={t.auth.password} required hint={t.auth.passwordHint}>
+            <FormRow label={t.auth.password} required hint={t.auth.passwordHint} error={v.errors.password}>
               <Input
                 type="password"
                 required
+                autoComplete="new-password"
                 minLength={PASSWORD_MIN_LENGTH}
                 value={form.password}
                 onChange={(e) => set("password", e.target.value)}
               />
             </FormRow>
-            <FormRow label={t.auth.passwordAgain} required>
+            <FormRow label={t.auth.passwordAgain} required error={v.errors.passwordAgain}>
               <Input
                 type="password"
                 required
+                autoComplete="new-password"
                 value={form.passwordAgain}
                 onChange={(e) => set("passwordAgain", e.target.value)}
               />
@@ -249,6 +259,7 @@ function RegisterInner() {
               }
               checked={form.terms}
               onChange={(e) => set("terms", e.target.checked)}
+              error={v.errors.terms}
             />
             <Checkbox
               label={t.auth.newsletter}

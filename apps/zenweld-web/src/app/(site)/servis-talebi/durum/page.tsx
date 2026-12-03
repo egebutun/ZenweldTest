@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useAuth } from "@zenweld/auth";
 import type { ApprovalDecision, MemberServiceRequest } from "@zenweld/data";
 import { decideServiceApprovalAsCustomer, findServiceRequestStatus, useDatabase } from "@zenweld/store";
-import { Alert, Button, FormRow, Input } from "@zenweld/ui";
+import { Button, FormErrorSummary, FormRow, Input, useFormErrors } from "@zenweld/ui";
 import { PageHero } from "@/components/common/PageShell";
 import { CustomerRequestCard } from "@/components/service/CustomerRequest";
 import { accountRequest } from "@/lib/account-api";
@@ -26,22 +26,26 @@ export default function ServiceStatusPage() {
   const [code, setCode] = useState("");
   const [last4, setLast4] = useState("");
   const [result, setResult] = useState<MemberServiceRequest | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Iki alan da zorunlu; bulunamayan talep ozette yazar.
+  const v = useFormErrors({
+    code: !code.trim() && t.form.required,
+    last4: !last4.trim() && t.form.required,
+  });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
     setResult(null);
+    if (!v.check()) return;
     if (api === null) {
       const found = findServiceRequestStatus(code, last4);
-      return found ? setResult(found) : setError(t.service.statusNotFound);
+      return found ? setResult(found) : v.fail(t.service.statusNotFound);
     }
     const answer = await accountRequest<{ request: MemberServiceRequest }>(
       "/api/formlar",
       `servis-durum?kod=${encodeURIComponent(code.trim())}&tel=${encodeURIComponent(last4.trim())}`,
     );
     if (answer.ok) setResult(answer.request);
-    else setError(answer.error);
+    else v.fail(answer.error);
   };
 
   // Ucret onayi: sorguda kullanilan talep no ve son 4 haneyle.
@@ -64,20 +68,19 @@ export default function ServiceStatusPage() {
       <PageHero title={t.service.statusTitle} />
       <div className="zw-container max-w-2xl py-10">
         <p className="text-zw-grey-700">{t.service.statusIntro}</p>
-        <form onSubmit={(e) => void submit(e)} className="mt-6 grid gap-4 sm:grid-cols-[1fr_200px_auto] sm:items-end" data-servis-durum-formu>
-          <FormRow label={t.service.statusCode} required>
-            <Input required value={code} onChange={(e) => setCode(e.target.value)} placeholder="SRV-2026-0001" />
-          </FormRow>
-          <FormRow label={t.service.statusPhone} required>
-            <Input required inputMode="numeric" maxLength={4} value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, ""))} />
-          </FormRow>
-          <Button type="submit">{t.service.statusSubmit}</Button>
-        </form>
-        {error && (
-          <div className="mt-6">
-            <Alert tone="danger">{error}</Alert>
-          </div>
-        )}
+        <div className="mt-6 space-y-4">
+          <FormErrorSummary form={v} text={t.form.summary} />
+          <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-4 sm:grid-cols-[1fr_200px_auto] sm:items-start" data-servis-durum-formu>
+            <FormRow label={t.service.statusCode} required error={v.errors.code}>
+              <Input required value={code} onChange={(e) => setCode(e.target.value)} placeholder="SRV-2026-0001" />
+            </FormRow>
+            <FormRow label={t.service.statusPhone} required error={v.errors.last4}>
+              <Input required inputMode="numeric" maxLength={4} value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, ""))} />
+            </FormRow>
+            {/* Etiket yuksekligi kadar asagida: hata satiri dugmeyi kaydirmaz. */}
+            <Button type="submit" className="sm:mt-[22px]">{t.service.statusSubmit}</Button>
+          </form>
+        </div>
         {result && (
           <div className="mt-6">
             <CustomerRequestCard request={result} categoryName={db.categories.find((c) => c.slug === result.categorySlug)?.name} onDecide={decide} />

@@ -179,7 +179,7 @@ export function QuoteProductPicker({
           ref={panel}
           role="region"
           aria-label={t.quote.selectedModel}
-          className="scroll-mt-24 rounded-[4px] border-2 border-zw-red-600 bg-white p-4 sm:p-5"
+          className="scroll-mt-6 rounded-[4px] border-2 border-zw-red-600 bg-white p-4 sm:p-5"
         >
           <div className="grid gap-5 sm:grid-cols-[220px_1fr]">
             <div className="aspect-square overflow-hidden rounded-[4px] bg-zw-grey-50">

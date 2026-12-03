@@ -738,6 +738,21 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       e-postası hariç).
 - [ ] Sipariş e-postasında T.C. kimlik no ve kart bilgisi yoktur.
 - [ ] Bot tuzağı alanı doldurulmuş gönderim e-posta üretmez.
+- [ ] Form hataları (Giriş, Üye Ol, Ödeme, Teklif Al, İletişim, Bayilik
+      Başvurusu, Servis Talebi, Talep Durumu, Garanti Kaydı, Garanti
+      Sorgulama; telefonda 360 ve 390 px genişlikte de): boş gönderince
+      tarayıcının balonu çıkmaz; bütün eksik alanlar birden işaretlenir ve
+      mesajları altlarında yazar; formun başında "Form gönderilmedi.
+      İşaretli alanları düzeltin; ne yapılacağı alanın altında yazıyor."
+      çıkar; imleç ilk hatalı alandadır ve alan üst menünün altında
+      kalmaz. Alan düzeltilince mesajı kalkar, hepsi düzelince özet kalkar.
+      Ekran okuyucu özeti duyurur, alana gelince mesajını okur.
+- [ ] Giriş'te yanlış şifre "E-posta ya da şifre hatalı." özetin yerinde
+      yazar ve imleç oraya gider. Ödemede onay kutusunun hatası kutunun
+      altında yazar.
+- [ ] Telefonda bir form alanına dokununca (iPhone) sayfa büyümez; alan
+      yazısı 16 px'tir. Ad, e-posta, telefon ve adres alanları tarayıcının
+      otomatik doldurmasını önerir.
 - [ ] Servis Talebi: seri numarası yazılmadan gönderilmez ("Makinenin seri
       numarasını yazın."); talep nedeni seçilmeden gönderilmez; şikayet en
       fazla 400 karakter; gizlilik onayı zorunlu; talep `SRV-<yıl>-<4 hane>`

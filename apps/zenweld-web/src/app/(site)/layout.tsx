@@ -44,7 +44,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   // eski) ve butun sayfalara verilir; demo modunda null.
   const data = await getLayoutData();
   return (
-    <html lang="tr">
+    // scroll-pt: baglantiyla ya da odakla gidilen yer yapiskan ust menunun
+    // (72 px) altinda kalmaz.
+    <html lang="tr" className="scroll-pt-[72px]">
       <body className="min-h-screen bg-white antialiased">
         <Providers data={data}>
           {/* Cerez bandi belgede en basta: klavyeyle ilk ulasilan odur. Ekranda

@@ -31,6 +31,16 @@ export const tr = {
     storageFull:
       "Gönderilemedi: tarayıcınızın deposu dolu, kayıt yapılmadı. Tarayıcının bu siteye ait verilerini temizleyip tekrar deneyin.",
   },
+  /**
+   * Sitedeki formlarin hata duzeni (useFormErrors): ozet formun basinda,
+   * mesaj alanin altinda. Alana ozel mesaj yoksa bunlar kullanilir.
+   */
+  form: {
+    summary: "Form gönderilmedi. İşaretli alanları düzeltin; ne yapılacağı alanın altında yazıyor.",
+    required: "Bu alanı doldurun.",
+    choose: "Listeden bir seçim yapın.",
+    invalidEmail: "Geçerli bir e-posta adresi girin.",
+  },
   /** Sitedeki listelerin sayfa numaralari (KARARLAR K-124) */
   pagination: {
     label: "Sayfalar",

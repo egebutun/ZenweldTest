@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { Check, Trash2 } from "lucide-react";
-import { useAuth } from "@zenweld/auth";
+import { isValidEmail, useAuth } from "@zenweld/auth";
 import { createQuote, useDatabase } from "@zenweld/store";
 import { productOptionsView, type PaymentPreference, type User } from "@zenweld/data";
-import { Alert, Badge, Button, FormRow, Input, ProductImage, Select, Textarea } from "@zenweld/ui";
+import { Alert, Badge, Button, FormErrorSummary, FormRow, Input, ProductImage, Select, Textarea, useFormErrors } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { accountRequest } from "@/lib/account-api";
 import { quoteNotice } from "@/lib/form-text";
@@ -40,7 +40,6 @@ export default function QuotePage() {
 
   const [step, setStep] = useState(1);
   const [code, setCode] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const bot = useBotTrap();
 
   const [form, setForm] = useState({
@@ -56,6 +55,17 @@ export default function QuotePage() {
     message: "",
   });
   useMemberPrefill(user, memberValues, setForm);
+
+  // 1. adim (firma ve iletisim) eksikse sonraki adimlara gecilmez ve teklif
+  // gonderilmez; satis ekibinin talep sahibine ulasabilmesi gerekir. Bireysel
+  // uyede firma unvani istege bagli.
+  const companyRequired = user?.role !== "individual";
+  const v = useFormErrors({
+    companyName: companyRequired && !form.companyName.trim() && t.form.required,
+    contactName: !form.contactName.trim() && t.form.required,
+    email: !form.email.trim() ? t.form.required : !isValidEmail(form.email.trim()) && t.quote.invalidEmail,
+    phone: !form.phone.trim() && t.form.required,
+  });
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -98,33 +108,21 @@ export default function QuotePage() {
     );
   }
 
-  // 1. adim (firma ve iletisim) eksikse sonraki adimlara gecilmez ve teklif
-  // gonderilmez; satis ekibinin talep sahibine ulasabilmesi gerekir.
-  const contactError = (): string | null => {
-    const companyRequired = user?.role !== "individual";
-    if ((companyRequired && !form.companyName.trim()) || !form.contactName.trim() || !form.phone.trim()) {
-      return t.quote.required;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return t.quote.invalidEmail;
-    return null;
-  };
-
   const goTo = (target: number) => {
-    const problem = target > 1 ? contactError() : null;
-    setError(problem);
-    setStep(problem ? 1 : target);
+    if (target === 1) {
+      v.reset();
+      return setStep(1);
+    }
+    setStep(v.check() ? target : 1);
   };
 
   const submit = async () => {
-    setError(null);
-    const problem = contactError();
-    if (problem) {
-      setError(problem);
+    if (!v.check()) {
       setStep(1);
       return;
     }
     if (quoteList.items.length === 0) {
-      setError(t.quote.emptyList);
+      v.fail(t.quote.emptyList);
       setStep(2);
       return;
     }
@@ -139,7 +137,7 @@ export default function QuotePage() {
       });
       setSending(false);
       if (!answer.ok) {
-        setError(answer.error);
+        v.fail(answer.error);
         return;
       }
       quoteList.clear();
@@ -168,7 +166,7 @@ export default function QuotePage() {
       message: form.message,
     });
     if (!quote) {
-      setError(t.common.storageFull);
+      v.fail(t.common.storageFull);
       return;
     }
 
@@ -206,22 +204,24 @@ export default function QuotePage() {
         </ol>
 
         <div className="mt-8 space-y-5">
-          {error && <Alert tone="danger">{error}</Alert>}
+          <FormErrorSummary form={v} text={t.form.summary} />
 
           {step === 1 && (
             <>
               {/* Bireysel uyede firma unvani istege bagli. */}
-              <FormRow label={t.quote.companyName} required={user?.role !== "individual"}>
+              <FormRow label={t.quote.companyName} required={companyRequired} error={v.errors.companyName}>
                 <Input
-                  required={user?.role !== "individual"}
+                  required={companyRequired}
+                  autoComplete="organization"
                   value={form.companyName}
                   onChange={(e) => set("companyName", e.target.value)}
                 />
               </FormRow>
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormRow label={t.quote.contactName} required>
+                <FormRow label={t.quote.contactName} required error={v.errors.contactName}>
                   <Input
                     required
+                    autoComplete="name"
                     value={form.contactName}
                     onChange={(e) => set("contactName", e.target.value)}
                   />
@@ -234,24 +234,27 @@ export default function QuotePage() {
                 </FormRow>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormRow label={t.quote.email} required>
+                <FormRow label={t.quote.email} required error={v.errors.email}>
                   <Input
                     type="email"
                     required
+                    autoComplete="email"
                     value={form.email}
                     onChange={(e) => set("email", e.target.value)}
                   />
                 </FormRow>
-                <FormRow label={t.quote.phone} required>
+                <FormRow label={t.quote.phone} required error={v.errors.phone}>
                   <Input
+                    type="tel"
                     required
+                    autoComplete="tel"
                     value={form.phone}
                     onChange={(e) => set("phone", e.target.value)}
                   />
                 </FormRow>
               </div>
               <FormRow label={t.quote.city}>
-                <Input value={form.city} onChange={(e) => set("city", e.target.value)} />
+                <Input autoComplete="address-level1" value={form.city} onChange={(e) => set("city", e.target.value)} />
               </FormRow>
             </>
           )}

@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
-import { useAuth } from "@zenweld/auth";
+import { isValidEmail, useAuth } from "@zenweld/auth";
 import {
   DEFAULT_WARRANTY_MONTHS,
   INVOICE_FILE,
   INVOICE_FILE_ERRORS,
+  isValidPostalCode,
+  isValidSellerTaxNumber,
   normalizeSerial,
   turkeyDateKey,
   warrantyBasis,
@@ -16,7 +18,7 @@ import {
   type WarrantyProblem,
 } from "@zenweld/data";
 import { listProducts, registerWarranty, useDatabase } from "@zenweld/store";
-import { Alert, Button, Checkbox, FormRow, Input, Select, Textarea } from "@zenweld/ui";
+import { Alert, Button, Checkbox, FormErrorSummary, FormRow, Input, Select, Textarea, useFormErrors } from "@zenweld/ui";
 import { formatDate, optimizeImageFile } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
@@ -91,7 +93,8 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
   });
   useMemberPrefill(user, memberValues, setForm);
   const [invoice, setInvoice] = useState<(WarrantyInvoiceFile & { dataUrl: string }) | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Secilen fatura dosyasi uygun degilse (tur, boyut) hemen dosya alaninin altinda yazar.
+  const [fileError, setFileError] = useState<string | null>(null);
   const bot = useBotTrap();
   // Kayit tamamlaninca form kisalir; onay mesaji gorunur ve odakli olsun (telefonda altbilgiye dusmesin).
   const successBox = useRef<HTMLDivElement>(null);
@@ -148,9 +151,30 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
     .filter((p) => p.categorySlug === form.categorySlug)
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
 
+  // Kaydin kurallari (planWarranty, checkInvoiceFields) alan alan; gonderimde
+  // hepsi birden gosterilir. Siparisteki e-postayla eslesme gibi kayit
+  // aninda denetlenen kurallar ozette yazar.
+  const filled = (key: "ownerName" | "email" | "phone" | "city" | "postalCode" | "address") => Boolean(form[key].trim());
+  const v = useFormErrors({
+    serialNumber: !serial && t.form.required,
+    categorySlug: !modelFromSale && !form.categorySlug && t.form.choose,
+    // Model listesi kategori secilince acilir; o zamana kadar yalnizca kategori isaretlenir.
+    productId: !modelFromSale && Boolean(form.categorySlug) && !form.productId && t.form.choose,
+    ownerName: !filled("ownerName") && t.form.required,
+    email: !filled("email") ? t.form.required : !isValidEmail(form.email.trim()) && t.form.invalidEmail,
+    phone: !filled("phone") && t.form.required,
+    city: !filled("city") && t.form.required,
+    postalCode: !filled("postalCode") ? t.form.required : !isValidPostalCode(form.postalCode.trim()) && t.warranty.invalidPostalCode,
+    address: !filled("address") && t.form.required,
+    invoiceNo: needsInvoice && !form.invoiceNo.trim() && t.warranty.invoiceNoRequired,
+    invoiceDate: needsInvoice && (!form.invoiceDate ? t.warranty.invoiceDateInvalid : form.invoiceDate > today && t.warranty.invoiceDateFuture),
+    sellerTaxNumber: needsInvoice && (!form.sellerTaxNumber ? t.form.required : !isValidSellerTaxNumber(form.sellerTaxNumber) && t.warranty.invalidSellerTaxNumber),
+    invoiceFile: needsInvoice && !invoice && t.warranty.invoiceFileRequired,
+  });
+
   if (outcome) {
     return (
-      <div ref={successBox} className="scroll-mt-20 py-12 text-center" role="status">
+      <div ref={successBox} className="scroll-mt-4 py-12 text-center" role="status">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
           <Check size={32} />
         </div>
@@ -176,12 +200,12 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
   }
 
   const pickInvoice = async (file: File | undefined) => {
-    setError(null);
+    setFileError(null);
     if (!file) return setInvoice(null);
-    if (!file.type.startsWith("image/") && file.type !== "application/pdf") return setError(INVOICE_FILE_ERRORS.type);
+    if (!file.type.startsWith("image/") && file.type !== "application/pdf") return setFileError(INVOICE_FILE_ERRORS.type);
     const read = await readInvoiceFile(file, (f) => optimizeImageFile(f));
     const max = server ? INVOICE_FILE.maxBytes : INVOICE_FILE.demoMaxBytes;
-    if (read.size > max) return setError(server ? INVOICE_FILE_ERRORS.size : INVOICE_FILE_ERRORS.demoSize);
+    if (read.size > max) return setFileError(server ? INVOICE_FILE_ERRORS.size : INVOICE_FILE_ERRORS.demoSize);
     setInvoice({ url: read.dataUrl, dataUrl: read.dataUrl, name: file.name, size: read.size });
   };
 
@@ -189,7 +213,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    if (!v.check()) return;
     // Satis kaydindan gelen model formdakinin yerine gecer (sunucu da boyle yapar).
     const sent = { ...form, extended: form.extended && preview.extensionAllowed };
     if (server) {
@@ -200,13 +224,13 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
         website: bot.website,
       });
       setSending(false);
-      if (!answer.ok) return setError(answer.error);
+      if (!answer.ok) return v.fail(answer.error);
       setOutcome({ startsAt: answer.startsAt, expiresAt: answer.expiresAt, pending: answer.check === "pending" });
       return;
     }
     const saved = registerWarranty(sent, needsInvoice && invoice ? { url: invoice.dataUrl, name: invoice.name, size: invoice.size } : undefined);
-    if (saved === null) return setError(t.common.storageFull);
-    if (typeof saved === "string") return setError(problemText(saved));
+    if (saved === null) return v.fail(t.common.storageFull);
+    if (typeof saved === "string") return v.fail(problemText(saved));
     // Kayit panelde Garantiler'e duser; info@zenweld.com'a da haber verilir.
     const productName = db.products.find((p) => p.id === saved.productId)?.name ?? "";
     void notifyZenweld("garanti", warrantyNotice(saved, productName), bot.website);
@@ -214,8 +238,9 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
   };
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="max-w-xl space-y-4">
-      <FormRow label={t.warranty.serialNumber} required hint={t.warranty.serialHint}>
+    <form onSubmit={(e) => void submit(e)} noValidate className="max-w-xl space-y-4">
+      <FormErrorSummary form={v} text={t.form.summary} />
+      <FormRow label={t.warranty.serialNumber} required hint={t.warranty.serialHint} error={v.errors.serialNumber}>
         <Input required value={form.serialNumber} onChange={(e) => set("serialNumber", e.target.value)} />
       </FormRow>
 
@@ -235,7 +260,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
 
       {!modelFromSale && (
         <>
-          <FormRow label={t.warranty.category} required>
+          <FormRow label={t.warranty.category} required error={v.errors.categorySlug}>
             <Select
               required
               value={form.categorySlug}
@@ -254,7 +279,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
             </Select>
           </FormRow>
 
-          <FormRow label={t.warranty.model} required>
+          <FormRow label={t.warranty.model} required error={v.errors.productId}>
             <Select required disabled={!form.categorySlug} value={form.productId} onChange={(e) => set("productId", e.target.value)}>
               <option value="">{form.categorySlug ? t.warranty.modelPlaceholder : t.warranty.modelFirst}</option>
               {models.map((p) => (
@@ -267,26 +292,27 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
         </>
       )}
 
-      <FormRow label={t.warranty.ownerName} required>
-        <Input required value={form.ownerName} onChange={(e) => set("ownerName", e.target.value)} />
+      <FormRow label={t.warranty.ownerName} required error={v.errors.ownerName}>
+        <Input required autoComplete="name" value={form.ownerName} onChange={(e) => set("ownerName", e.target.value)} />
       </FormRow>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormRow label={t.auth.email} required>
-          <Input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} />
+        <FormRow label={t.auth.email} required error={v.errors.email}>
+          <Input type="email" required autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
         </FormRow>
-        <FormRow label={t.auth.phone} required>
-          <Input type="tel" required value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+        <FormRow label={t.auth.phone} required error={v.errors.phone}>
+          <Input type="tel" required autoComplete="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
         </FormRow>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormRow label={t.warranty.city} required>
-          <Input required value={form.city} onChange={(e) => set("city", e.target.value)} />
+        <FormRow label={t.warranty.city} required error={v.errors.city}>
+          <Input required autoComplete="address-level1" value={form.city} onChange={(e) => set("city", e.target.value)} />
         </FormRow>
-        <FormRow label={t.warranty.postalCode} required>
+        <FormRow label={t.warranty.postalCode} required error={v.errors.postalCode}>
           <Input
             required
+            autoComplete="postal-code"
             inputMode="numeric"
             maxLength={5}
             value={form.postalCode}
@@ -295,8 +321,8 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
         </FormRow>
       </div>
 
-      <FormRow label={t.warranty.address} required>
-        <Textarea required className="min-h-20" value={form.address} onChange={(e) => set("address", e.target.value)} />
+      <FormRow label={t.warranty.address} required error={v.errors.address}>
+        <Textarea required autoComplete="street-address" className="min-h-20" value={form.address} onChange={(e) => set("address", e.target.value)} />
       </FormRow>
 
       {needsInvoice && (
@@ -304,14 +330,14 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
           <legend className="px-1 text-sm font-semibold">{t.warranty.invoiceTitle}</legend>
           <p className="text-sm text-zw-grey-600">{t.warranty.invoiceIntro}</p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormRow label={t.warranty.invoiceNo} required>
+            <FormRow label={t.warranty.invoiceNo} required error={v.errors.invoiceNo}>
               <Input required maxLength={40} value={form.invoiceNo} onChange={(e) => set("invoiceNo", e.target.value)} />
             </FormRow>
-            <FormRow label={t.warranty.invoiceDate} required>
+            <FormRow label={t.warranty.invoiceDate} required error={v.errors.invoiceDate}>
               <Input type="date" required max={today} value={form.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />
             </FormRow>
           </div>
-          <FormRow label={t.warranty.sellerTaxNumber} required hint={t.warranty.sellerTaxNumberHint}>
+          <FormRow label={t.warranty.sellerTaxNumber} required hint={t.warranty.sellerTaxNumberHint} error={v.errors.sellerTaxNumber}>
             <Input
               required
               inputMode="numeric"
@@ -324,6 +350,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
             label={t.warranty.invoiceFile}
             required
             hint={t.warranty.invoiceFileHint.replace("{max}", String((server ? INVOICE_FILE.maxBytes : INVOICE_FILE.demoMaxBytes) / (1024 * 1024)))}
+            error={fileError ?? v.errors.invoiceFile}
           >
             <Input type="file" accept="image/*,application/pdf" onChange={(e) => void pickInvoice(e.target.files?.[0])} />
           </FormRow>
@@ -346,8 +373,6 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
 
       {bot.field}
       <KvkkNotice />
-
-      {error && <Alert tone="danger">{error}</Alert>}
 
       <Button type="submit" size="lg" fullWidth disabled={sending}>
         {t.warranty.submit}
