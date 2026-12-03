@@ -323,20 +323,22 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
    bildirildiği (telefonla / yüz yüze) seçilmek zorunda ve kayda yazılır.
    Müşteriye ayrıca e-posta gitmez.
 4. **Tamamlama ("Tamamlandı")** servis için şu sırayla denetlenir:
-   * Liste boş değilse garanti kararı verilmiş olmalı.
-   * Garantili ya da karar yok (liste boş) → tamamlanır (karar yoksa tutar
-     0).
-   * Garanti dışı → son gönderilen liste **onaylanmış** ve onaydan sonra
-     **değişmemiş** olmalı; değiştiyse yeniden onaya gönderilir.
-   * Garanti dışı seçili ama liste boş → onaya gönderilemez ("Maliyet
-     listesi boş; önce parça ya da ücret ekleyin.") ve tamamlanamaz
-     ("Garanti dışı işte liste müşteriye onaylatılmadan iş
-     tamamlanamaz."). Seçim bir kez kaydedilince ekranda geri alınamıyor
-     (yalnızca Garantili / Garanti dışı var); servis takılır, ancak iptal
-     edebilir ya da yönetici "Tamamlandı" yapar. Açık konu: D › 9.
+   * **Liste boş** → tamamlanır; garanti kararı ne olursa olsun ("Garanti
+     dışı" seçili de olsa) onay istenmez, ücret alınmaz (K-167). Ör. iş
+     yapıldı ama ücret çıkmadı ya da makinede arıza çıkmadı. Müşteri
+     onayladıktan ya da reddettikten sonra servis listeyi boşaltırsa da
+     böyle tamamlanır.
+   * Liste dolu, garanti kararı yok → tamamlanamaz ("Tamamlamadan önce iş
+     kaydında garanti kararını verin.").
+   * Liste dolu, **Garantili** → tamamlanır.
+   * Liste dolu, **Garanti dışı** → son gönderilen liste **onaylanmış** ve
+     onaydan sonra **değişmemiş** olmalı. Onaylanmadıysa "Garanti dışı
+     işte liste müşteriye onaylatılmadan iş tamamlanamaz."; değiştiyse
+     yeniden onaya gönderilir.
 5. **Tamamlanınca** müşteriye "tamamlandı" e-postası: garantili işte "İş
    garanti kapsamında yapıldı; sizden ücret alınmaz.", garanti dışında
-   onaylanan tutar. Yönetici tamamlasa da gider.
+   onaylanan tutar. Liste boşsa ya da onaylanan liste yoksa tutar
+   yazılmaz. Yönetici tamamlasa da gider.
 
 ### B.7 İptal ve kapanış
 
@@ -421,8 +423,3 @@ Soruların kendisi ve sahibinin cevabı:
    tahsilat, fatura ya da "ödendi" bilgisi yok.
 8. **Pasif yapılan servisin açık talepleri.** Bugün kendiliğinden başka
    servise geçmiyor; yönetici elle atıyor.
-9. **Garanti dışı seçili, maliyet listesi boş iş** (ör. ücretsiz bilgi
-   verme, garantisi olmayan makinede). Bugün servis işi tamamlayamıyor
-   (B.6 › 4) ve garanti kararını ekrandan geri alamıyor. Sahibine
-   soruldu: boş listede garanti dışı iş onaysız tamamlansın mı, yoksa
-   "karar yok" seçeneği mi olsun.

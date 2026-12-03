@@ -149,12 +149,14 @@ export function applyCloseUnrepaired<T extends Approvable>(r: T, by: { point: st
 /**
  * "Tamamlandı"nin ek sorunu (K-153): listesi olan iste garanti karari
  * verilmeli; garanti disi iste son liste onaylanmis ve onaydan sonra
- * degismemis olmali. Sorun yoksa null.
+ * degismemis olmali. Liste bossa is, garanti karari ne olursa olsun,
+ * ucretsiz tamamlanir (K-167). Sorun yoksa null.
  */
 export function completionError(r: Pick<ServiceRequest, "parts" | "charges" | "work" | "approvals">): string | null {
   const lines = approvalLines(r);
+  if (!lines.length) return null;
   const coverage = r.work?.coverage;
-  if (lines.length && !coverage) return SERVICE_APPROVAL_ERRORS.completeNoCoverage;
+  if (!coverage) return SERVICE_APPROVAL_ERRORS.completeNoCoverage;
   if (coverage !== "paid") return null;
   const latest = latestApproval(r);
   if (!latest || latest.decision !== "approved") return SERVICE_APPROVAL_ERRORS.completeNotApproved;
@@ -199,13 +201,16 @@ export function servicePriceMail(r: MailRequest, approval: Pick<ServiceApproval,
   };
 }
 
-/** Musteriye "servis talebiniz tamamlandi": garantili iste ucret yok; garanti disinda onaylanan tutar. */
-export function serviceDoneMail(r: MailRequest & Pick<ServiceRequest, "work" | "approvals">, siteUrl: string): ServiceMail {
+/**
+ * Musteriye "servis talebiniz tamamlandi": garantili iste ucret yok; garanti
+ * disinda onaylanan tutar. Liste bos tamamlanan iste (K-167) tutar yazilmaz.
+ */
+export function serviceDoneMail(r: MailRequest & Pick<ServiceRequest, "work" | "approvals" | "parts" | "charges">, siteUrl: string): ServiceMail {
   const approved = latestApproval(r);
   const cost =
     r.work?.coverage === "warranty"
       ? "İş garanti kapsamında yapıldı; sizden ücret alınmaz."
-      : r.work?.coverage === "paid" && approved?.decision === "approved"
+      : r.work?.coverage === "paid" && approved?.decision === "approved" && approvalLines(r).length
         ? `Onayladığınız tutar: ${formatAmount(approved.total)} (KDV dahil).`
         : undefined;
   return {

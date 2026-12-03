@@ -1534,6 +1534,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       bildirdiğini seçin."; Telefonla → İşlemde, geçmişte "Müşteri adına:
       telefonla". Onaydan sonra yol ücreti eklenirse **Tamamlandı** → "Liste
       onaydan sonra değişti; …"; yeniden onaylanınca tamamlanır.
+- [ ] **Boş liste** (K-167): "Garanti dışı" kaydedilmiş işte listedeki
+      bütün satırlar silinir → **Tamamlandı** onaysız çalışır, durum
+      Tamamlandı; "Servis talebiniz tamamlandı" e-postasında tutar yazmaz.
 - [ ] Panel › Servis Kayıtları'nda ücret onayı geçmişi ve değişiklik
       kaydında "Onarmadan kapattı"; Duruma müdahale listesinde "Ücret onayı
       bekleniyor" yok.

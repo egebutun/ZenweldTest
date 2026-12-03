@@ -712,9 +712,10 @@ Ankara'dan gelen talep Ostim'deki servise atanır.
 - Üstlendikten sonra: İnceleniyor, İşlemde, Tamamlandı; **İptal et**
   (neden zorunlu); yetkili serviste **Merkez servise devret** (neden
   zorunlu). Notlar en fazla 500 karakter. Garanti dışı işte
-  **Tamamlandı** için müşteri onayı gerekir; ücret onayı beklerken durum
-  değişmez ve devredilmez, iptal edilebilir
-  ([32](#32-iş-kaydı-ve-tutarlar); K-153, K-154).
+  **Tamamlandı** için müşteri onayı gerekir (maliyet listesi boşsa
+  gerekmez, ücret alınmaz); ücret onayı beklerken durum değişmez ve
+  devredilmez, iptal edilebilir ([32](#32-iş-kaydı-ve-tutarlar); K-153,
+  K-154, K-167).
 - Müşterinin iletişim bilgileri (firma, yetkili kişi, GSM, telefon,
   e-posta, adres) yalnızca talebi **üstlenen** servise görünür; atanmış
   ama üstlenmemiş servis ve başka servisler görmez. İç not servislere hiç
@@ -784,7 +785,8 @@ ve "Servis talebi var" yazar (K-143).
 - **Müşteriye, iş tamamlanınca** (servis ya da yönetici "Tamamlandı"
   yapınca): "Servis talebiniz tamamlandı — `<talep no>`"; garantili işte
   "İş garanti kapsamında yapıldı; sizden ücret alınmaz.", garanti dışında
-  onaylanan tutar.
+  onaylanan tutar. Maliyet listesi boşsa ya da onaylanan liste yoksa tutar
+  yazılmaz (K-167).
 - Müşteriye giden servis e-postaları "servis" türünün göndericisinden
   gider; boşsa info@zenweld.com (K-155). Demo modunda gönderilmez,
   talebin yazışmalarına "Gönderilmedi" olarak yazılır.
@@ -2838,7 +2840,7 @@ kopyalanır; [31](#31-servis-fiyat-listeleri); TL, KDV dahil):
     öder; garantili işte Zenweld servise 2.000 + 600 + 1.050 = 3.650 ₺
     öder.
 
-**Ücret onayı** (garanti dışı iş; 5.2; K-153, K-154):
+**Ücret onayı** (garanti dışı iş; 5.2; K-153, K-154, K-167):
 
 - **Onaya gönderme:** talebi üstlenen servis, iş "Garanti dışı" ve listede
   en az bir parça ya da ücret varken **Müşteriye onaya gönder** der.
@@ -2868,15 +2870,20 @@ kopyalanır; [31](#31-servis-fiyat-listeleri); TL, KDV dahil):
   değişiklik kaydında "Ücreti onaya gönderdi", "Ücret onaylandı", "Ücret
   reddedildi", "Onarmadan kapattı" yazar. Değişmeyen parça raporda
   sayılmaz (K-148).
-- **Tamamlandı** (K-154): listesi olan işte garanti kararı verilmiş
-  olmalı ("Tamamlamadan önce iş kaydında garanti kararını verin.").
-  Garanti dışı işte son liste onaylanmış olmalı ("Garanti dışı işte liste
-  müşteriye onaylatılmadan iş tamamlanamaz.") ve onaydan sonra liste
-  değişmemiş olmalı ("Liste onaydan sonra değişti; tamamlamadan önce
-  yeniden onaya gönderin."). Garantili iş onaysız tamamlanır.
+- **Tamamlandı** (K-154, K-167): liste boşsa iş, garanti kararı ne
+  olursa olsun ("Garanti dışı" seçili de olsa), onaysız tamamlanır;
+  müşteriden ücret alınmaz. Liste doluysa garanti kararı verilmiş olmalı
+  ("Tamamlamadan önce iş kaydında garanti kararını verin."). Garanti dışı
+  işte son liste onaylanmış olmalı ("Garanti dışı işte liste müşteriye
+  onaylatılmadan iş tamamlanamaz.") ve onaydan sonra liste değişmemiş
+  olmalı ("Liste onaydan sonra değişti; tamamlamadan önce yeniden onaya
+  gönderin."). Garantili iş onaysız tamamlanır.
   - **Örnek:** Arıza tespiti (750 ₺) onaylandı; servis sonra 10 km yol
     ekledi (300 ₺) → tamamlanmaz; yeni liste (1.050 ₺) onaylanınca
     tamamlanır.
+  - **Örnek:** "Garanti dışı" seçildi, makinede arıza çıkmadı, listeye
+    bir şey eklenmedi → onaysız tamamlanır, tutar 0. Onaylanan listeyi
+    servis sonradan boşaltırsa da böyle.
 - Veritabanı modunda üye olmayanın kararı durum sorgusunun yanlış deneme
   sınırına tabidir.
 

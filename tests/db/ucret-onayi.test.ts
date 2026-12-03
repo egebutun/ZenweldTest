@@ -9,6 +9,7 @@ import {
   decideServiceApprovalForCustomer,
   memberServiceRequests,
   readServicePanel,
+  removeServiceCharge,
   sendServiceApproval,
   serviceRequestAct,
 } from "../../packages/db/src";
@@ -91,6 +92,18 @@ describe("ücret onayı", () => {
       ]);
       expect(await addServiceCharge(db, konya, { id: "r1", kind: "travel", km: 10 }, T1)).toMatchObject({ ok: false, error: "Liste müşterinin onayını bekliyor; bu sırada değiştirilemez." });
       expect(await sendServiceApproval(db, konya, { id: "r1" }, T1)).toMatchObject({ ok: false, status: 400 });
+    });
+  });
+
+  it("liste boşsa garanti dışı iş onaysız ve ücretsiz tamamlanır (K-167)", async () => {
+    await withPaidJob(async (db) => {
+      const [line] = (await readServicePanel(db, konya)).serviceRequests[0].charges ?? [];
+      const removed = await removeServiceCharge(db, konya, { id: "r1", lineId: line.id }, T1);
+      if (!removed.ok) throw new Error(removed.error);
+      const done = await serviceRequestAct(db, konya, { id: "r1", action: "status", status: "done" }, T1);
+      if (!done.ok) throw new Error(done.error);
+      expect(done.request).toMatchObject({ status: "done", work: { coverage: "paid" } });
+      expect(done.request.approvals ?? []).toEqual([]);
     });
   });
 

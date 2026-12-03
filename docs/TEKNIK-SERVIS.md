@@ -8,7 +8,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-159, K-166.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-159, K-166, K-167.
 - Bütün durumlar (garanti kaydı, servis talebi, servis paneli; kodla aynı,
   güncel): [teknik-servis-durumlar.md](teknik-servis-durumlar.md).
 
@@ -27,7 +27,8 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
 Aşamalar dışında eklenenler: siparişteki e-posta kontrolü (K-152), aynı
 makine için açık talep varken yeni talep açılmaması (K-159), garantide +1
 yılın yalnızca Force serisine verilmesi ve Fatura Kontrol'deki "Satıcı"
-satırı (K-166). Garanti süresi 24 ay (K-139).
+satırı (K-166), maliyet listesi boş işin ücretsiz tamamlanması (K-167).
+Garanti süresi 24 ay (K-139).
 
 ---
 
@@ -205,6 +206,11 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
 - **K-154 · Garanti dışı iş onaysız tamamlanmaz:** son liste onaylanmış
   ve onaydan sonra değişmemiş olmalı; listesi olan işte garanti kararı
   verilmiş olmalı. Yönetici panelden yine müdahale edebilir.
+  **Değişti → K-167:** liste boşsa onaysız tamamlanır.
+- **K-167 · Maliyet listesi boş iş ücretsiz tamamlanır:** garanti kararı
+  ne olursa olsun ("Garanti dışı" seçili de olsa) onay istenmez, ücret
+  alınmaz (ör. ücret çıkmadı ya da makinede arıza çıkmadı). "Tamamlandı"
+  yine yalnızca talep üstlenildikten sonra.
 - **K-153 · İş kaydı ve ücret onayı**
   - Garanti kararı işin tamamı için, servis seçer; "Garantili" yalnızca
     garantisi geçerli makinede ve bütün parça nedenleri garanti
@@ -272,6 +278,8 @@ Talep iki yoldan açılır:
    - **Garantili:** bedelsiz yapılır.
    - **Garanti dışı:** maliyet listesi çıkar, müşteri onaylar, tamir
      onaydan sonra yapılır.
+   - Maliyet listesi boşsa (ücret çıkmadı ya da arıza çıkmadı) iş onaysız
+     ve ücretsiz tamamlanır (K-167).
 6. Servis işi çözemezse **merkez servise devreder**.
 7. İş bitince kayıt **Tamamlandı** olur.
 
@@ -938,6 +946,9 @@ hesaplanması (sonra).
 - [x] Garanti dışı iş müşteri onayı olmadan, ya da onaydan sonra liste
       değiştiyse tamamlanmaz; listesi olan işte garanti kararı gerekir
       (sahibinin kararı, K-154).
+- [x] Maliyet listesi boş iş, "Garanti dışı" seçili de olsa onaysız ve
+      ücretsiz tamamlanır (K-167); "tamamlandı" e-postasında tutar
+      yazılmaz.
 - [x] 5.3 Müşteriye bilgi e-postaları: liste onaya gidince "Servis ücreti
       onayınızı bekliyor" (satırlar, toplam, onay sayfası) ve iş
       tamamlanınca "Servis talebiniz tamamlandı" (garantili işte ücret
@@ -998,12 +1009,11 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
       servisi kurulunca.)
 - [ ] Garanti dışı işte ödeme: müşteri parayı servise öder; sistemde
       tahsilat, fatura ya da "ödendi" bilgisi yok. Böyle mi kalacak?
-- [ ] İş kaydında "Garanti dışı" seçili ama maliyet listesi boşsa (ör.
-      ücretsiz bilgi verme) iş onaya gönderilemiyor ve tamamlanamıyor;
-      seçim ekranda geri alınamıyor (yalnızca Garantili / Garanti dışı).
-      Servis takılıyor; yalnızca iptal ya da yönetici "Tamamlandı" yapar.
-      Öneri: boş listede garanti dışı iş onaysız tamamlansın (tutar 0).
-      Ya da "karar yok" seçeneği eklensin. Sahibine soruldu.
+- [x] İş kaydında "Garanti dışı" seçili ama maliyet listesi boşsa iş
+      tamamlanamıyordu (seçim ekranda geri alınamıyor). Sahibinin kararı:
+      liste boşsa iş, garanti kararı ne olursa olsun, onaysız ve ücretsiz
+      tamamlanır (K-167; yapıldı). Servis talebi üstlenmeden iptal
+      edemez; bugünkü gibi kalır.
 - [ ] Yetkili servisin bayi kaydı pasif yapılınca, "Yetkili Servis" rozeti
       kaldırılınca ya da hesabı askıya alınınca üzerindeki açık talepler
       kendiliğinden başka servise geçsin mi? Bugün geçmez; yönetici elle

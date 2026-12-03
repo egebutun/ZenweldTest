@@ -146,6 +146,15 @@ describe("tamamlama (K-153)", () => {
     expect(completionError(request({ work: { coverage: "warranty" } }))).toBeNull();
     expect(completionError(request({ work: undefined, parts: undefined, charges: undefined }))).toBeNull();
   });
+
+  it("liste boşsa iş, garanti dışı seçili de olsa ücretsiz tamamlanır (K-167); onaydan sonra liste boşaltılsa da", () => {
+    expect(completionError(request({ parts: [], charges: [] }))).toBeNull();
+    expect(completionError(request({ parts: undefined, charges: undefined }))).toBeNull();
+    const approved = customerDecision(applySendApproval(request(), by, at, "a1"), "approved", later);
+    expect(completionError({ ...approved, parts: [], charges: [] })).toBeNull();
+    const rejected = customerDecision(applySendApproval(request(), by, at, "a1"), "rejected", later);
+    expect(completionError({ ...rejected, parts: [], charges: [] })).toBeNull();
+  });
 });
 
 describe("müşterinin gördüğü", () => {
@@ -183,7 +192,7 @@ describe("müşteriye e-postalar (5.3)", () => {
     expect(mail.body).not.toContain("600");
   });
 
-  it("tamamlandı: garantili işte ücret alınmaz; garanti dışında onaylanan tutar", () => {
+  it("tamamlandı: garantili işte ücret alınmaz; garanti dışında onaylanan tutar; boş listede tutar yok", () => {
     expect(serviceDoneMail({ ...r, work: { coverage: "warranty" } }, "https://zenweld.com")).toMatchObject({
       subject: "Servis talebiniz tamamlandı — SRV-2026-0001",
       body: expect.stringContaining("İş garanti kapsamında yapıldı; sizden ücret alınmaz."),
@@ -191,5 +200,7 @@ describe("müşteriye e-postalar (5.3)", () => {
     const approved = customerDecision(applySendApproval(request(), by, at, "a1"), "approved", later);
     expect(serviceDoneMail({ ...r, ...approved }, "https://zenweld.com").body).toContain("Onayladığınız tutar: ₺2.750 (KDV dahil).");
     expect(serviceDoneMail({ ...r, work: undefined }, "https://zenweld.com").body).not.toContain("tutar");
+    // Onaydan sonra liste bosaltilip ucretsiz tamamlanan is (K-167): eski tutar yazilmaz.
+    expect(serviceDoneMail({ ...r, ...approved, parts: [], charges: [] }, "https://zenweld.com").body).not.toContain("tutar");
   });
 });

@@ -9,6 +9,7 @@ import { SESSION, expect, field, readDb, serviceAccount, test } from "./yardimci
  * o sirada degismez, is onaysiz tamamlanmaz. Musteri durum sorgulamada ya
  * da Hesabim'da onaylar ya da reddeder; servis musteri adina isleyebilir.
  * Ret sonrasi servis isi onarmadan kapatir: "İptal", neden musteride.
+ * Liste bossa is onaysiz ve ucretsiz tamamlanir (K-167).
  * Veritabani modundaki hali: tests/e2e-db/ucret-onayi.spec.ts.
  */
 
@@ -146,6 +147,25 @@ test.describe("üye olmayan müşteri", () => {
     );
     expect(mails.filter((m) => m.subject.startsWith("Servis ücreti onayınızı bekliyor")).length).toBe(2);
     expect(mails.find((m) => m.subject.startsWith("Servis talebiniz tamamlandı"))?.body).toContain("Onayladığınız tutar: ₺1.050 (KDV dahil).");
+    expect(problems).toEqual([]);
+  });
+
+  test("liste boşsa garanti dışı iş onaysız ve ücretsiz tamamlanır (K-167); e-postada tutar yok", async ({ page, problems }) => {
+    await signInCenter(page);
+    const request = await paidRequest(page, false);
+    await preparePaidJob(page, request.id);
+    const charges = page.locator("[data-ucretler]");
+    await charges.locator('[data-ucret-satiri="Arıza tespiti"]').getByRole("button", { name: "Sil" }).click();
+    await expect(charges.locator("[data-ucret-satiri]")).toHaveCount(0);
+    await page.getByRole("button", { name: "Tamamlandı" }).click();
+    await expect(page.locator("[data-talep-durumu]").first()).toHaveText("Tamamlandı");
+    const db = await readDb(page);
+    const saved = db.serviceRequests.find((r) => r.id === request.id)!;
+    expect(saved).toMatchObject({ status: "done", work: { coverage: "paid" } });
+    expect(saved.approvals ?? []).toEqual([]);
+    const mail = db.emailMessages?.find((m) => m.entityId === request.id && m.subject.startsWith("Servis talebiniz tamamlandı"));
+    expect(mail?.body).toContain("makinenizle ilgili servis işi tamamlandı");
+    expect(mail?.body).not.toContain("tutar");
     expect(problems).toEqual([]);
   });
 });
