@@ -1673,6 +1673,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       (ileri tarih seçilse de).
 - [ ] Etkinlikte "Öne çıkan" seçeneği yoktur; bitiş başlangıçtan önce olamaz.
 - [ ] Blog yazarı boşsa "Zenweld" olur.
+- [ ] Uzun metinlerde (haber, etkinlik, blog, Hakkımızda, yasal sayfalar)
+      gövde 17 px, ara başlıklar gövdeden belirgin büyüktür (24 px) ve
+      satırda 80 karakteri geçmez; telefonda gövde en az 16 px kalır.
 - [ ] Hakkımızda (K-160): panelde on bölüm sabit sırayla gelir. Başlık
       zorunlu; düğme ya da kart adresine `https://…` yazılınca "Bağlantı
       adresi sitenin içinde olmalı…" çıkar. Kart başlığı değiştirilip bir

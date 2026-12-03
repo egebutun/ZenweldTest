@@ -279,7 +279,7 @@ function SlideContent({ slide, narrow }: { slide: HeroSlide; narrow: boolean }) 
           <span className="h-[2px] w-8 bg-zw-red-600" />
           {slide.tab}
         </div>
-        <h2 className="zw-hero-in font-display text-[40px] font-bold uppercase leading-[0.95] tracking-tight [animation-delay:80ms] sm:text-6xl lg:text-[68px]">
+        <h2 className="zw-hero-in font-display text-[40px] font-bold uppercase leading-[1.04] tracking-tight [animation-delay:80ms] sm:text-6xl lg:text-[68px]">
           {slide.title}
         </h2>
         {slide.text && (

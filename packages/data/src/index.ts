@@ -81,7 +81,7 @@ import { createSampleSerials } from "./seed/serials.seed";
 import { createSampleSchematics, createSampleServicePrices, createSampleSpareParts } from "./seed/spare-parts.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 114;
+export const DB_VERSION = 115;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida

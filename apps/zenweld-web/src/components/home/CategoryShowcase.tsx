@@ -155,7 +155,7 @@ export function SectionTitle({
             {eyebrow}
           </div>
         )}
-        <h2 className={`font-display text-4xl font-bold uppercase leading-[0.95] sm:text-5xl ${dark ? "text-white" : "text-zw-ink"}`}>
+        <h2 className={`font-display text-4xl font-bold uppercase leading-[1.04] sm:text-5xl ${dark ? "text-white" : "text-zw-ink"}`}>
           {title}
         </h2>
         {subtitle && <p className={`mt-3 ${dark ? "text-white/70" : "text-zw-grey-600"}`}>{subtitle}</p>}

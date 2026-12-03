@@ -2531,16 +2531,19 @@ yazıların punto ve renklerini buradan ayarlayın."
 
 | Bölüm | Ayar | Aralık | Başlangıç |
 |---|---|---|---|
-| Ara Başlık | Punto | 14–32 px | 18 |
+| Ara Başlık | Punto | 14–32 px | 24 |
 | Ara Başlık | Renk | renk seçici veya kod | #141619 |
 | Ara Başlık | BÜYÜK HARF göster | açık/kapalı | açık |
 | Vurgu Rengi | Çizgi ve madde noktası | renk | #b82429 |
 | Vurgu Rengi | Başlık altı çizgi genişliği | 0–160 px, 4'er | 40 ("0 yaparsanız çizgi gizlenir.") |
-| Metin | Giriş paragrafı puntosu | 14–26 px | 18 |
-| Metin | Gövde puntosu | 12–22 px | 15 |
+| Metin | Giriş paragrafı puntosu | 14–26 px | 20 |
+| Metin | Gövde puntosu | 12–22 px | 17 |
 | Metin | Gövde rengi | renk | #3d4348 |
 | Metin | Kalın vurgu rengi | renk | #141619 |
 
+- Metin sütununun genişliği gövde puntosuyla birlikte değişir (puntonun 36
+  katı; başlangıç puntosunda satırda yaklaşık 65–75 karakter), böylece
+  puntoyu büyütmek satırı uzatmaz.
 - **Canlı önizleme:** Kaydedilmemiş ayarlarla örnek metni gösterir.
 - **Ayarları Kaydet** → "Görünüm ayarları kaydedildi."
 - Hatalar (kaydedilmez):

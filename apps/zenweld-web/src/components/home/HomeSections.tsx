@@ -159,7 +159,7 @@ export function FinderBand() {
             <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/30 sm:flex">
               <Compass size={30} />
             </span>
-            <h2 className="font-display text-3xl font-bold uppercase leading-[0.95] sm:text-[44px]">{t.finder.question}</h2>
+            <h2 className="font-display text-3xl font-bold uppercase leading-[1.04] sm:text-[44px]">{t.finder.question}</h2>
           </div>
           <Link
             href="/urun-secici"
@@ -214,7 +214,7 @@ export function WhyZenweld() {
               href="/hakkimizda"
               className="group flex h-full flex-col justify-between bg-zw-red-600 p-7 transition-colors hover:bg-zw-red-700 zw-focus"
             >
-              <span className="font-display text-4xl font-bold uppercase leading-[0.95]">{t.home.whyAboutTile}</span>
+              <span className="font-display text-4xl font-bold uppercase leading-[1.04]">{t.home.whyAboutTile}</span>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide">
                 {t.explore.about}
                 <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
@@ -310,7 +310,7 @@ function CtaCard({
           </div>
         )}
       </div>
-      <h2 className="relative max-w-md self-end text-balance font-display lg:max-w-sm text-3xl font-bold uppercase leading-[0.95] sm:text-4xl">{title}</h2>
+      <h2 className="relative max-w-md self-end text-balance font-display lg:max-w-sm text-3xl font-bold uppercase leading-[1.04] sm:text-4xl">{title}</h2>
       <p className="relative mt-3 max-w-md text-white/85">{text}</p>
       <Link
         href={href}

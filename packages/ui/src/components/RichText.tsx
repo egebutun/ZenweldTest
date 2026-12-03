@@ -92,9 +92,14 @@ export function RichText({
   // Ilk paragraf giris paragrafi olur (lead) ve ustunde bosluk birakilmaz.
   const firstParagraph = blocks.findIndex((b) => b.kind === "paragraph");
 
+  // Satir uzunlugu okunur kalsin: sutun, govde puntosunun 36 kati
+  // genisliginde (Inter ile satirda yaklasik 65-75 karakter) durur;
+  // puntoyu panelden buyutmek sutunu da orantili buyutur.
   const vars = {
     "--zw-rt-accent": style.accentColor,
     "--zw-rt-strong": style.strongColor,
+    fontSize: `${style.bodySize}px`,
+    maxWidth: "36em",
   } as React.CSSProperties;
 
   return (
@@ -102,9 +107,9 @@ export function RichText({
       {blocks.map((block, i) => {
         if (block.kind === "heading") {
           return (
-            <h2 key={i} className="mt-9 first:mt-0">
+            <h2 key={i} className="mt-10 first:mt-0">
               <span
-                className="block font-display font-bold leading-snug tracking-wide"
+                className="block font-display font-bold leading-[1.15] tracking-wide"
                 style={{
                   fontSize: `${style.headingSize}px`,
                   color: style.headingColor,
@@ -125,7 +130,7 @@ export function RichText({
 
         if (block.kind === "list") {
           return (
-            <ul key={i} className="mt-4 space-y-2.5">
+            <ul key={i} className="mt-4 space-y-3">
               {block.items.map((item, j) => (
                 <li
                   key={j}

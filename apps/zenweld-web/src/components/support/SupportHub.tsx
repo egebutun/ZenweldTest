@@ -44,7 +44,7 @@ export function SupportHub() {
         <div aria-hidden="true" className="zw-support-hero-frost absolute inset-0" />
 
         <div className="zw-container relative pb-60 pt-12 md:py-24 lg:py-28">
-          <h1 className="zw-support-hero-text font-display text-[52px] font-bold leading-[0.92] text-zw-ink md:text-7xl">
+          <h1 className="zw-support-hero-text font-display text-[52px] font-bold leading-[1.04] text-zw-ink md:text-7xl">
             <span className="block text-zw-red-600">{s.brand}</span>
             <span className="block">{t.nav.supportWarranty}</span>
           </h1>

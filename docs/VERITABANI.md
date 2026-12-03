@@ -1616,9 +1616,9 @@ günden eski stok satırları sitede gösterilmez (0 = sınır yok; 0–365).
 Örnek değer 3.
 
 **`rich_text` — Görünüm** (koddaki `settings.richText`): biçimli metinlerin
-görünümü: `headingSize` (14–32, 18), `headingColor` (#141619),
+görünümü: `headingSize` (14–32, 24), `headingColor` (#141619),
 `headingUppercase` (evet), `accentColor` (#b82429), `accentWidth` (0–160,
-40), `leadSize` (14–26, 18), `bodySize` (12–22, 15), `bodyColor`
+40), `leadSize` (14–26, 20), `bodySize` (12–22, 17), `bodyColor`
 (#3d4348), `strongColor` (#141619). Parantez içinde aralık ve başlangıç
 değeri. Renkler `#RRGGBB` biçimindedir.
 
@@ -2113,7 +2113,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 114).
+- `packages/data/src/index.ts`'tedir (bugün 115).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**

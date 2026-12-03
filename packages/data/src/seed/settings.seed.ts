@@ -115,13 +115,13 @@ export const defaultSettings: SiteSettings = {
    */
   homeVideos: { title: "Gerçek İşler, Gerçek Kaynak" },
   richText: {
-    headingSize: 18,
+    headingSize: 24,
     headingColor: "#141619",
     headingUppercase: true,
     accentColor: "#b82429",
     accentWidth: 40,
-    leadSize: 18,
-    bodySize: 15,
+    leadSize: 20,
+    bodySize: 17,
     bodyColor: "#3d4348",
     strongColor: "#141619",
   },

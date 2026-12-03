@@ -2188,6 +2188,12 @@ sayfayı açar.
 
 İçeriklerin metni panelde basit biçimlendirmeyle yazılır: `## ara başlık`,
 `- madde`, `**kalın**`. Punto ve renk panelin Görünüm ekranından değişir.
+Başlangıç değerleri: gövde 17 px, ara başlık 24 px, giriş paragrafı 20 px.
+Metin sütunu gövde puntosunun 36 katı genişliğinde durur (satırda
+yaklaşık 65–75 karakter); yasal sayfalar, haber, etkinlik, blog ve
+Hakkımızda aynı sütunu kullanır. Birden çok satıra inen büyük başlıklarda
+satır aralığı, İ ve Ö gibi harflerin noktaları üstteki satıra değmeyecek
+kadar açıktır.
 
 Blog, haber ve etkinlik listeleri sayfa başına 12 kayıt gösterir; fazlası
 sonraki sayfalara geçer (`/blog/sayfa/2`), listenin altında sayfa numaraları

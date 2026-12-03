@@ -66,7 +66,7 @@ export function EventDetail({ slug }: { slug: string }) {
       <div className="zw-container py-10">
         <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
           <div>
-            <RichText source={event.description} className="max-w-3xl" />
+            <RichText source={event.description} />
 
             {event.images.length > 0 && (
               <div className="mt-10">

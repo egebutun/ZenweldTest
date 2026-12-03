@@ -65,7 +65,7 @@ export function NewsDetail({ slug }: { slug: string }) {
         />
       </div>
 
-      <RichText source={item.body} className="mt-8 max-w-3xl" />
+      <RichText source={item.body} className="mt-8" />
 
       {/* Fotograf galerisi — etkinlik detay sayfasindakiyle ayni duzen. */}
       {item.images.length > 0 && (

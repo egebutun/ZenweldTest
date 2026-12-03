@@ -64,7 +64,7 @@ export function HomeVideos() {
       <div className="zw-container zw-section">
         <h2
           id="ana-sayfa-videolar"
-          className="mb-6 text-center font-display text-4xl font-bold uppercase leading-[0.95] text-zw-ink sm:mb-8 sm:text-5xl"
+          className="mb-6 text-center font-display text-4xl font-bold uppercase leading-[1.04] text-zw-ink sm:mb-8 sm:text-5xl"
         >
           {settings.title}
         </h2>

@@ -39,10 +39,10 @@ export default function BlogPostPage({
         image={post.coverUrl}
       />
       <div className="zw-container py-12">
-        <p className="max-w-3xl text-lg font-medium text-zw-ink">{post.excerpt}</p>
+        <p className="max-w-2xl text-lg font-medium text-zw-ink">{post.excerpt}</p>
         {/* Yonetim panelinde girilen bicimlendirme (## ara baslik, - madde,
             **kalin**) haberlerdekiyle ayni sekilde uygulanir. */}
-        <RichText source={post.body} className="mt-6 max-w-3xl" />
+        <RichText source={post.body} className="mt-6" />
         <Link
           href="/blog"
           className="mt-8 inline-block font-semibold text-zw-red-600 hover:underline"
