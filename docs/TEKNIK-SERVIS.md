@@ -8,55 +8,26 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-159.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-159, K-166.
 - Bütün durumlar (garanti kaydı, servis talebi, servis paneli; kodla aynı,
   güncel): [teknik-servis-durumlar.md](teknik-servis-durumlar.md).
 
-**Durum:** 1. aşama (giriş ve çerçeve) bitti ve sahibi onayladı.
-[2. aşamada](#2-seri-numarası-fatura-ve-garanti) 2.1 (seri numarası kaydı),
-2.2 (garanti kaydı: seri numarasından model, bayiden alınan makinede
-fatura, 30 gün kuralı) ve 2.3 (Fatura Kontrol) bitti; 2.4'ten (siparişte
-seri numarası) sahibi vazgeçti (K-144). [3. aşama](#3-talep-akışı) (talep akışı: seri numaralı
-talep, en yakın servis noktasına otomatik atama, servis panelinde üstlen /
-reddet / durum / merkeze devir, elden kayıt, Panel › Servis Kayıtları,
-müşteride durum ve servis bilgisi, durum sorgulama) yapıldı; 2.3 ve 3
-sahibinin onayını bekliyor. Garanti süresi 24 ay (K-139).
-[4. aşamadan](#4-fiyat-listeleri-ve-patlatılmış-şemalar) ve
-[5. aşamadan](#5-i̇ş-kaydı-ve-ücret-onayı) bir parça yapıldı (sahibinin
-isteğiyle, sembolik örnekle; K-147, K-148): her makinede "Dijital panel"
-(1.000 ₺, KDV dahil) ve sembolik patlak şema; Panel › Yedek Parça ve
-Şemalar (salt okunur); servis panelinde talebin **maliyet listesi**
-(şemadan parça seçme, değişim nedeni zorunlu). Sahibinin onayını bekliyor.
-Panel › Teknik Servis › **Fiyat Listeleri** (işçilik işlem başına, kurulum
-modele göre, km ücreti; örnek değerlerle; K-150) ve yedek parça listesinin
-**Excel'le yüklenmesi** eklendi; sahibinin onayını bekliyor. Son olarak
-**patlak şemaların yüklenmesi** eklendi (görsel panelden dosyayla,
-numaralar Excel'le ya da panelde, yerleri görsele tıklanarak; K-151);
-böylece 4. aşamanın işleri bitti, sahibinin onayını bekliyor. Gerçek
-liste ve şemalar sahibinden gelecek. 5. aşamadan önce sahibinin isteğiyle
-sitede satılan makinenin garanti kaydına **siparişteki e-posta kontrolü**
-eklendi (garanti formu ve servis talebi formu; K-152).
-[5. aşama](#5-i̇ş-kaydı-ve-ücret-onayı) üç parçada yapılıyor; **5.1 (iş
-kaydı ve tutarlar)** bitti: teknisyen, tespit, işçilik süresi, garanti
-kararı (K-153), maliyet listesinde işçilik, kurulum ve yol (km şimdilik
-servis yazar), müşterinin ve Zenweld'in ödeyeceği tutar. **5.2 (ücret
-onayı)** bitti, sahibinin onayını bekliyor: servis garanti dışı işin
-listesini onaya gönderir, müşteri sitede onaylar ya da reddeder, servis
-müşteri adına işleyebilir; ret sonrası onarmadan kapatma; garanti dışı iş
-onaysız tamamlanmaz (K-154). **5.3'ün e-posta kısmı** bitti: müşteriye
-"ücret onayınızı bekliyor" ve "talebiniz tamamlandı" (info@zenweld.com'dan;
-K-155). Google Maps km'si sonra: sahibi gerçek sunucu ve veritabanı
-BT'den gelince Google ayarlarını yapacak. **7. aşama (Analiz)** bitti,
-sahibinin onayını bekliyor: panel ana sayfasında **Teknik Servis**
-sekmesi (K-157); gelen ve açık iş, üstlenme ve tamir süresi, hakediş,
-servis noktaları, teknisyenler, parça değişim raporu (aynı işte aynı
-parça bir kez; K-156), modele göre arıza, ücret onayı, garanti
-kayıtları. Ardından sahibinin isteğiyle aynı makine için açık talep
-varken yeni talep açılmaması eklendi (K-159). Sonra garantide +1 yıl
-değişti (K-166): müşterinin uzatma kutusu kalktı; +12 ay yalnızca Force
-serisine, Force bayisinin faturasıyla ya da Zenweld'in doğrudan satışıyla
-30 gün içinde kayıtta kendiliğinden. Sırada en son 6. aşama
-(parça siparişi; sahibinin isteğiyle sıra değişti) ([9](#9-açık-konular)).
+**Durum** (aşamaların ayrıntısı: [8](#8-aşamalar-ve-yapılacaklar)):
+
+| Aşama | Durum |
+|---|---|
+| 1. Giriş ve çerçeve | Bitti, sahibi onayladı. |
+| 2. Seri numarası, fatura ve garanti | 2.1 seri numarası kaydı, 2.2 garanti kaydı, 2.3 Fatura Kontrol bitti; 2.4'ten (siparişte seri numarası) vazgeçildi (K-144). 2.3 sahibinin onayını bekliyor. |
+| 3. Talep akışı | Bitti (atama, üstlen / reddet, durum, merkeze devir, elden kayıt, müşteride durum, durum sorgulama); sahibinin onayını bekliyor. |
+| 4. Fiyat listeleri ve patlak şemalar | Bitti, sembolik örnekle (K-147, K-148, K-150, K-151); gerçek liste ve şemalar sahibinden gelecek; sahibinin onayını bekliyor. |
+| 5. İş kaydı ve ücret onayı | 5.1 iş kaydı ve tutarlar, 5.2 ücret onayı, 5.3'ün e-postaları bitti (K-153–K-155); Google Maps km'si sunucu gelince. Sahibinin onayını bekliyor. |
+| 6. Parça siparişi | Sırada en son (sahibinin isteğiyle sıra değişti). |
+| 7. Analiz | Bitti (panel ana sayfasında Teknik Servis sekmesi; K-156, K-157); sahibinin onayını bekliyor. |
+
+Aşamalar dışında eklenenler: siparişteki e-posta kontrolü (K-152), aynı
+makine için açık talep varken yeni talep açılmaması (K-159), garantide +1
+yılın yalnızca Force serisine verilmesi ve Fatura Kontrol'deki "Satıcı"
+satırı (K-166). Garanti süresi 24 ay (K-139).
 
 ---
 
@@ -286,7 +257,7 @@ Talep iki yoldan açılır:
 1. Müşteri servis talebi formunda **seri numarasını** yazar. Garanti kaydı
    yoksa faturasını orada ekleyebilir; eklemezse iş garanti dışı yürür.
 2. Talep **en yakın servise** kendiliğinden atanır: önce aynı ilçe, sonra
-   aynı il, sonra kuş uçuşu en yakın (bugünkü kural,
+   aynı il, sonra müşterinin il merkezine kuş uçuşu en yakın (bugünkü kural,
    [IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi)).
    Merkez servis de bu sıralamada bir servis noktasıdır (K-134).
 3. Servise "yeni talebiniz var" e-postası gider; içinde müşterinin kişisel
@@ -312,15 +283,18 @@ Talep iki yoldan açılır:
 
 - Müşteri sitede onaylar ya da reddeder (Hesabım ya da durum sorgulama).
 - Servis (yetkili ya da merkez) "müşteri telefonla / yüz yüze onayladı"
-  diye işleyebilir. Kimin, ne zaman işlediği kaydedilir; müşteriye bilgi
-  e-postası gider.
+  diye işleyebilir. Kimin, ne zaman ve nasıl işlediği kaydedilir;
+  müşteriye ayrıca e-posta gitmez.
 - Ret (K-153): talep "İnceleniyor"a döner; servis listeyi değiştirip
   yeniden gönderir ya da işi onarmadan kapatır. Kapanan talep **İptal**
   olur, nedeni kendiliğinden yazılır ("Müşteri ücreti reddetti; makine
   onarılmadan iade edildi"); müşteri görür. Tespit ücreti alınmaz.
 
 **Müşterinin gördüğü:** durumlar; servis üstlendikten sonra servisin adı,
-adresi ve telefonu; garanti dışı işte maliyet listesi (5. aşamada).
+adresi ve telefonu (talep iptal olunca görünmez); garanti dışı işte onaya
+gönderilen liste ve tutarlar (garantili işin listesi görünmez); onarmadan
+kapanan işin nedeni. E-postalar: talep alındı, ücret onayınızı bekliyor,
+tamamlandı.
 
 **Yöneticinin yapabildiği:** bütün kayıtları görür; talebi başka servise
 atar; duruma müdahale eder; müşteriye ve servise elle e-posta yazar.
@@ -375,7 +349,8 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
 
 **Garanti başlangıcı**
 
-- Kayıt, fatura tarihinden sonraki **30 gün içinde** yapılırsa garanti
+- Kayıt, fatura tarihinden (doğrudan satışta SAP satış tarihinden; tarih
+  yoksa kayıt günü esas) sonraki **30 gün içinde** yapılırsa garanti
   kayıt gününden başlar.
 - Kayıt **daha geç** yapılırsa garanti fatura tarihinden sayılır; +1 yıl
   verilmez.
@@ -400,20 +375,23 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
   - Satıcı VKN, makinenin satıldığı bayininki değil (alt satıcı olabilir;
     yalnızca uyarı).
   - Aynı satıcının aynı fatura numarası başka kayıtta kullanılmış.
+- Satıcı VKN'nin altında "Satıcı: Force bayisi: <ad>" ya da "Force bayisi
+  değil" (K-166).
 - Karar: onay, ret ya da yeni fatura isteme. Kararı **merkez servis ve
   yönetici** verir; yetkili servis karar vermez. Ret ve yeni fatura
   isteminde not zorunlu, müşteri görür. Karar sonradan değiştirilebilir.
 - Reddedilen kaydın garantisi geçersizdir (K-142).
 - Yeni fatura istenen kaydın sahibi faturayı garanti sorgulamadan, seri
   numarası ve kayıttaki e-postayla yükler; kayıt yeniden "Kontrol
-  bekliyor" olur, garanti tarihleri yeni fatura tarihine göre yeniden
-  hesaplanır (K-142).
+  bekliyor" olur, garanti tarihleri ve +1 yıl yeni faturaya göre yeniden
+  hesaplanır (K-142, K-166).
 - Fatura dosyasını yönetici, müşteri (kendi faturasını), merkez servis ve
   bütün yetkili servisler görür.
 - Arıza talebi gelen makine kontrol sırasının başına geçer (3. aşamada,
   servis talebi seri numarasıyla gelince).
-- Zenweld'in doğrudan sattığı makinede (site siparişi ya da SAP'ta alıcısı
-  son kullanıcı olan satış) fatura yüklemesi istenmez: satış tarihi ve
+- Zenweld'in doğrudan sattığı makinede (SAP satış kaydında alıcı son
+  kullanıcı: sitemizden, merkezden ya da mağazadan satış) fatura yüklemesi
+  istenmez: satış tarihi ve
   alıcı SAP kaydından bilinir, kontrol kendiliğinden onaylıdır. Bayiden ya
   da alt satıcıdan alınan makinede fatura zorunludur.
 
@@ -1204,8 +1182,9 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
 - **Durum sorgusu sınırı:** Yanlış deneme sayacı sunucunun belleğinde
   tutulur; sunucu yeniden başlayınca sıfırlanır, birden çok sunucu
   çalışırsa her biri ayrı sayar ([SUNUCU.md](SUNUCU.md)).
-- **Müşteriye durum e-postası:** Durum değişince müşteriye e-posta gitmez
-  (5. aşamada ücret onayı ve tamamlandı e-postalarıyla).
+- **Müşteriye durum e-postası:** Durum değişince müşteriye e-posta gitmez;
+  yalnızca talep alındı, ücret onayınızı bekliyor ve tamamlandı
+  e-postaları var (5.3).
 
 ---
 
@@ -1217,10 +1196,10 @@ Modülün bir parçası bitince ayrıntısı şu belgelere yazılır:
 |---|---|
 | Sitede değişen sayfalar (giriş, servis talebi, garanti, Hesabım) | [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) |
 | Paneldeki Teknik Servis ekranları | [ADMIN-KULLANIM.md](ADMIN-KULLANIM.md) |
-| Kurallar (hesap ve oturum [28](IS-KURALLARI.md#28-teknik-servis-hesapları)'de, seri numaraları [29](IS-KURALLARI.md#29-makine-seri-numaraları)'da; garanti başlangıcı, atama, durumlar, onay sonraki aşamalarda) | [IS-KURALLARI.md](IS-KURALLARI.md) |
+| Kurallar: servis talebi, atama ve durumlar [9](IS-KURALLARI.md#9-servis-talebi); garanti ve Fatura Kontrol [10](IS-KURALLARI.md#10-garanti); hesap ve oturum [28](IS-KURALLARI.md#28-teknik-servis-hesapları); seri numaraları [29](IS-KURALLARI.md#29-makine-seri-numaraları); yedek parça [30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi); fiyat listeleri [31](IS-KURALLARI.md#31-servis-fiyat-listeleri); iş kaydı ve ücret onayı [32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar) | [IS-KURALLARI.md](IS-KURALLARI.md) |
 | Tablolar ve alanlar | [VERITABANI.md](VERITABANI.md) |
 | SAP'tan seri numarası okuma ([11](SUNUCU.md#sap-seri-numarası-okuma)), ortam değişkenleri | [SUNUCU.md](SUNUCU.md) |
-| Kararlar ve nedenleri | [KARARLAR.md](KARARLAR.md) K-131–K-138 |
+| Kararlar ve nedenleri | [KARARLAR.md](KARARLAR.md) K-131–K-159, K-166 |
 | Nasıl denenir | [KABUL-KONTROL-LISTESI.md](KABUL-KONTROL-LISTESI.md) |
 | Şirketten öğrenilecekler | [YAPILACAKLAR.md](YAPILACAKLAR.md) |
 | Servis panelinin ekranları | Bu dosya › [7](#7-ekranlar) (ayrıntı aşama bittikçe eklenir) |

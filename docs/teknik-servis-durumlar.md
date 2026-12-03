@@ -12,262 +12,362 @@ commit'te değişir.
 - E-postalar e-posta servisi kurulunca gider; o zamana kadar ilgili kaydın
   yazışmalarına "Gönderilmedi" olarak kaydedilir.
 
+**Kısaltmalar:** *Doğrudan satış* = SAP satış kaydında alıcı son kullanıcı
+(sitemizden, merkezden ya da mağazadan satış; sitemizin siparişleri de
+SAP'a gider). *Bayiye satış* = SAP satış kaydında alıcı bayi. *Force
+bayisi* = Panel › Bayiler'de Force Bayi işaretli bayi (pasif olsa da).
+
 ---
 
 ## A. Garanti kaydı
 
-**+1 yıl (12 ay ek garanti; K-166):** Müşteri seçmez, formda kutu yoktur.
-Yalnızca **Force serisi** makineye, iki koşul birlikte olunca kendiliğinden
-eklenir: (1) faturadaki satıcı VKN bir **Force bayisinin** (Panel ›
-Bayiler'de Force Bayi işaretli) ya da makine **Zenweld'in doğrudan
-satışı** (SAP satış kaydında alıcı son kullanıcı: sitemizden, merkezden
-ya da mağazadan satış); (2) kayıt fatura
-(doğrudan satışta satış) tarihinden sonraki **30 gün içinde**. Force
-serisinde formda koşulları anlatan not çıkar; sonuçta eklendiyse "Force
-serisi +1 yıl garanti eklendi." yazar.
+### A.1 Sistemin kararı (sırayla)
 
-1. **Makine sitemizden satın alındı, müşteri siparişteki e-postayla kayıt
-   yapıyor.**
-   * Fatura istenmez; kayıt hemen onaylı olur.
-   * Kayıt SAP satış tarihinden sonraki 30 gün içindeyse garanti kayıt
-     gününden başlar; makine Force serisiyse +1 yıl kendiliğinden eklenir.
-     30 günden sonraysa garanti satış tarihinden başlar, +1 yıl verilmez.
-2. **Makine sitemizden satın alındı ama müşteri başka bir e-posta
-   yazıyor.**
-   * Kayıt alınmaz; müşteriye siparişteki e-postayla kayıt yapması söylenir.
-   * Büyük/küçük harf farkı gözetilmez.
-   * SAP kaydında sipariş numarası var ama o sipariş sitede bulunamıyorsa
-     e-posta karşılaştırılmaz (mağaza satışı gibi).
-   * Kontrolün çalışması için SAP kaydında site sipariş numarası gelmelidir
-     (K-158; BT'den şart olarak istenecek). Gelmezse siteden satılan makine
-     mağaza satışı gibi görünür ve e-posta karşılaştırılmaz.
-3. **Makine merkez mağazadan (Zenweld'in doğrudan satışı) satın alındı.**
-   * Fatura istenmez; kayıt hemen onaylı olur.
-   * Hangi e-posta yazılırsa yazılsın kabul edilir.
-   * 30 gün kuralı ve Force serisinin +1 yılı 1. maddedeki gibi SAP satış
-     tarihine göre işler.
-4. **Makine bayiden alındı; kayıt fatura tarihinden sonraki 30 gün içinde
-   yapılıyor.**
-   * Fatura yüklemek zorunlu; kayıt Fatura Kontrol'de onay bekler.
-   * Garanti kayıt gününden başlar.
-   * Makine Force serisi ve faturadaki satıcı VKN bir Force bayisininse +1
-     yıl kendiliğinden eklenir (toplam 36 ay).
+1. **Seri numarası daha önce kaydedilmiş mi?** (büyük/küçük harf ve boşluk
+   önemsiz) Evet → kayıt alınmaz: "Bu seri numarası daha önce
+   kaydedilmiş."
+2. **Zorunlu alanlar:** ad soyad, e-posta, telefon, şehir, posta kodu (5
+   hane), adres, seri numarası ve model. Eksikse kayıt alınmaz.
+3. **Seri numarası SAP satış kayıtlarında var mı, alıcısı kim?**
+   * **Yok** → model müşteri seçer; fatura zorunlu; kayıt "Kontrol
+     bekliyor".
+   * **Var, bayiye satış** → fatura zorunlu; kayıt "Kontrol bekliyor".
+   * **Var, doğrudan satış** → fatura istenmez (gelse de alınmaz); kayıt
+     hemen "Onaylı"; Fatura Kontrol'e girmez.
+     * SAP kaydında site sipariş numarası var **ve** o sipariş sitede
+       bulunuyorsa: kaydı yapanın e-postası siparişteki e-postayla aynı
+       olmalı (büyük/küçük harf önemsiz); değilse kayıt alınmaz.
+     * Sipariş numarası yoksa ya da sipariş sitede bulunamıyorsa e-posta
+       karşılaştırılmaz.
+4. **Model:** SAP kaydındaki ürün sitede yayındaysa oradan gelir; formda
+   sorulmaz. Değilse (kayıt yok, ürün eşleşmiyor ya da yayından kalkmış)
+   müşteri yayındaki ürünlerden seçer.
+5. **Fatura** (yalnızca fatura istenen kayıtta): fatura no (en fazla 40
+   karakter), fatura tarihi (bugünden sonra olamaz), satıcı VKN (10 hane;
+   şahıs firmasında 11) ve fatura dosyası (JPG, PNG, WebP ya da PDF; en
+   fazla 10 MB, demo modunda 2 MB). Biri eksik ya da hatalıysa kayıt
+   alınmaz, nedeni yazar. Veritabanı modunda dosya deposu ayarlı değilse
+   faturalı kayıt alınmaz ("Fatura şu anda yüklenemiyor…").
+6. **Esas tarih:** fatura tarihi; doğrudan satışta SAP satış tarihi.
+7. **Garanti başlangıcı** (günler Türkiye saatine göre):
+   * Esas tarih yok (doğrudan satışta SAP'ta tarih yok) → kayıt günü.
+   * Kayıt günü − esas tarih **≤ 30 gün** → kayıt günü.
+   * **> 30 gün** → esas tarih ("Faturanız <N> gün önce kesilmiş…"
+     uyarısı formda çıkar).
+8. **+1 yıl (12 ay; K-166).** Müşteri seçmez, formda kutu yoktur. Şu üçü
+   birlikteyse kendiliğinden eklenir:
+   * makine **Force serisi** (ürünün Model Serisi filtresinde Force);
+   * **ve** satış **doğrudan satış** ya da faturadaki satıcı VKN bir
+     **Force bayisinin**;
+   * **ve** 7. adımda başlangıç kayıt günü (esas tarih yok ya da ≤ 30
+     gün).
+
+   Biri eksikse +1 yıl yok. Force serisinde formda koşulları anlatan not
+   çıkar (geç kayıtta "Force serisinin +1 yıl garantisi de verilmez.");
+   eklendiyse sonuçta "Force serisi +1 yıl garanti eklendi." yazar.
+9. **Bitiş** = başlangıç + ürünün garanti süresi (24 ay; ürün yoksa 24) +
+   (+1 yıl varsa 12 ay). Garanti **bitiş günü dahil** geçerlidir.
+
+### A.2 Durumlar
+
+1. **Sitemizden satın alınan makine, siparişteki e-postayla kayıt.**
+   Fatura istenmez, kayıt onaylı. Kayıt satış tarihinden sonraki 30 gün
+   içindeyse garanti kayıt gününden başlar ve makine Force serisiyse +1
+   yıl eklenir; 30 günden sonraysa garanti satış tarihinden başlar, +1 yıl
+   yok.
+2. **Sitemizden satın alınan makine, başka e-postayla kayıt.** Kayıt
+   alınmaz; müşteriye siparişteki e-postayla kayıt yapması söylenir.
+   Kontrolün çalışması için SAP kaydında site sipariş numarası gelmelidir
+   (K-158; BT'den şart). Gelmezse makine mağaza satışı gibi görünür,
+   e-posta karşılaştırılmaz.
+3. **Merkezden ya da mağazadan satın alınan makine.** Fatura istenmez,
+   kayıt onaylı; hangi e-posta yazılırsa yazılsın kabul edilir. 30 gün
+   kuralı ve +1 yıl 1. maddedeki gibi.
+4. **Doğrudan satış, SAP'ta satış tarihi yok.** Garanti kayıt gününden
+   başlar; Force serisiyse +1 yıl eklenir (geç kayıt sayılamaz).
+5. **Bayiden alınan makine, kayıt 30 gün içinde.** Fatura zorunlu, kayıt
+   Fatura Kontrol'de onay bekler; garanti kayıt gününden başlar.
+   * Force serisi ve satıcı VKN bir Force bayisinin → +1 yıl (toplam 36
+     ay).
    * Force serisi ama satıcı Force bayisi değil (alt satıcı ya da Force
-     olmayan bayi): +1 yıl yok (24 ay).
-   * Force serisi olmayan makine Force bayisinden alınsa da +1 yıl yok.
-5. **Makine bayiden alındı; kayıt 30 günden sonra yapılıyor.**
-   * Fatura zorunlu; kayıt yine onay bekler.
-   * Garanti fatura tarihinden başlar; Force bayisinin faturası olsa da +1
-     yıl verilmez (formda "Force serisinin +1 yıl garantisi de verilmez."
-     yazar).
-6. **Seri numarası satış kayıtlarımızda yok.**
-   * Müşteri modeli kendisi seçer.
-   * Fatura zorunlu; kayıt Fatura Kontrol'e gider.
-   * Fatura Kontrol'de "Seri numarası satış kayıtlarında yok" uyarısı
-     çıkar.
-7. **Seri numarası satış kayıtlarında var ama modeli sitede yok ya da
-   yayından kalkmış.**
-   * Müşteri modeli kendisi seçer.
-   * Satış doğrudan müşteriye yapılmışsa fatura istenmez; bayiye
-     satılmışsa fatura istenir.
-   * Fatura Kontrol'de "SAP'taki kalem sitedeki bir ürünle eşleşmiyor"
-     uyarısı çıkar.
-8. **Aynı seri numarasıyla ikinci kez garanti kaydı.** Kabul edilmez: "Bu
-   seri numarası daha önce kaydedilmiş."
-9. **Fatura bilgisi eksik ya da hatalı.** Kayıt alınmaz, nedeni yazar:
-   * fatura numarası boş;
-   * fatura tarihi geçersiz ya da bugünden sonra;
-   * satıcı VKN 10 hane değil (şahıs firmasında 11);
-   * fatura dosyası yok, türü uygun değil (JPG, PNG, WebP ya da PDF) ya da
-     10 MB'tan büyük (demo modunda 2 MB).
-10. **Fatura Kontrol faturayı yetersiz buluyor ve yenisini istiyor.**
-    * Neyin istendiği not olarak yazılmak zorunda; müşteri notu görür.
-    * Müşteri yeni faturayı Garanti Sorgulama'dan, seri numarası ve
-      kayıttaki e-postayla yükler. Yalnızca yeni fatura istenen kayda
-      yüklenir.
-    * Kayıt yeniden onaya düşer.
-    * Garanti başlangıcı ve bitişi yeni fatura tarihine göre yeniden
-      hesaplanır; +1 yıl da yeni faturaya göre: Force serisi, yeni
-      faturadaki satıcı VKN Force bayisinin ve 30 gün içindeyse verilir,
-      değilse düşer (panelde elle verilmiş +12 ay da).
-11. **Fatura Kontrol faturayı reddediyor.**
-    * Ret nedeni yazılmak zorunda; müşteri notu görür.
-    * Garanti geçersiz olur; müşteri bunu Garanti Sorgulama'da ve Hesabım ›
-      Garantilerim'de görür.
-12. **Faturadaki satıcı, makinenin satıldığı bayiden farklı.** Fatura
-    Kontrol'de uyarı çıkar ("alt satıcı olabilir"). Karşılaştırma SAP'taki
-    bayinin VKN'siyle yapılır; bayi panelde kayıtlı olmasa da uyarı
-    çalışır. Onaylama ya da reddetme kararı kontrolü yapanındır.
-13. **Makineyi satan bayi panelde kayıtlı değil.** Makine paneldeki bir
-    bayiye bağlanmaz (Seri Numaraları'nda bayi boş görünür); Fatura
-    Kontrol'deki karşılaştırma 12. maddedeki gibi çalışır.
-14. **Fatura Kontrol'ün diğer uyarıları** (karar yine kontrol edenin):
-    * kayıttaki model SAP'taki modelle uyuşmuyor;
-    * fatura tarihi makinenin Zenweld'den çıkışından önce;
-    * aynı satıcının aynı fatura numarası başka bir kayıtta da var.
-15. **Fatura Kontrol'ü kim yapar.** Yönetici (yönetim paneli) ve merkez
-    servis (servis paneli). Yetkili servis yapamaz; faturayı yalnızca kendi
-    talebinin sayfasında **Faturayı aç** ile görür.
-16. **Eski kayıt.** 2.2'den önce faturasız yapılmış kayıt "Eski kayıt"
-    görünür. Süresi içindeyse garantili sayılır; Fatura Kontrol'e girmez.
-17. **Kaydı yapan site üyesi.** Kayıt e-posta eşleşmesiyle Hesabım ›
-    Garantilerim'de görünür; Fatura Kontrol'ün kararı ve notu orada da
-    görünür.
-18. **Her garanti kaydında** Zenweld'e bildirim e-postası gider; faturası
+     olmayan bayi) → +1 yıl yok (24 ay).
+   * Force serisi değil → Force bayisinden alınsa da +1 yıl yok.
+6. **Bayiden alınan makine, kayıt 30 günden sonra.** Fatura zorunlu, onay
+   bekler; garanti fatura tarihinden başlar; Force bayisinin faturası olsa
+   da +1 yıl yok.
+7. **Seri numarası satış kayıtlarında yok.** Model müşteri seçer; fatura
+   zorunlu; Fatura Kontrol'de "Seri numarası satış kayıtlarında yok"
+   uyarısı çıkar. +1 yıl 5./6. maddedeki gibi satıcı VKN'ye göre.
+8. **Seri numarası satış kayıtlarında var, modeli sitede yok ya da
+   yayından kalkmış.** Model müşteri seçer; doğrudan satışta fatura
+   istenmez, bayiye satışta istenir; Fatura Kontrol'de "SAP'taki kalem
+   sitedeki bir ürünle eşleşmiyor" uyarısı çıkar.
+9. **Aynı seri numarasıyla ikinci kayıt.** Kabul edilmez.
+10. **Fatura bilgisi eksik ya da hatalı, dosya deposu yok.** Kayıt
+    alınmaz (A.1 › 5).
+11. **Bayi sonradan Force işaretini kaybediyor ya da kazanıyor.** Eski
+    kayıtların +1 yılı değişmez; karar kayıt anında verilir ve kayda
+    yazılır. Yalnızca yeni fatura yüklenirse yeniden hesaplanır (A.3 › 4).
+12. **Kaydı yapan site üyesi.** Kayıt e-posta eşleşmesiyle Hesabım ›
+    Garantilerim'de görünür (büyük/küçük harf önemsiz); Fatura Kontrol'ün
+    kararı ve notu da orada görünür. Kayıt üye olmadan da yapılabilir.
+13. **Her garanti kaydında** Zenweld'e bildirim e-postası gider; fatura
     e-postaya eklenmez, panelden açılır.
+14. **Eski kayıt.** 2.2'den önce faturasız yapılmış kayıt "Eski kayıt"
+    görünür; süresi içindeyse garantili sayılır; Fatura Kontrol'e girmez.
+
+### A.3 Fatura Kontrol
+
+Yalnızca faturayla yapılmış kayıtlar kontrol edilir (doğrudan satış ve
+eski kayıt girmez).
+
+1. **Kim yapar.** Yönetici (yönetim paneli) ve merkez servis (servis
+   paneli). Yetkili servis karar veremez; faturayı yalnızca kendi
+   talebinin sayfasında **Faturayı aç** ile görür.
+2. **Ekranda.** Fatura; müşterinin yazdıkları; "Satıcı: Force bayisi: <ad>"
+   ya da "Force bayisi değil" (faturadaki VKN'ye göre); +1 yıl verildiyse
+   Garanti satırında "(+12 ay)"; SAP satış kaydı; sistemin uyarıları.
+3. **Sistemin uyarıları** (karar yine kontrol edenin):
+   * seri numarası satış kayıtlarında yok;
+   * SAP'taki kalem sitedeki bir ürünle eşleşmiyor ya da kayıttaki model
+     SAP'takiyle uyuşmuyor;
+   * fatura tarihi makinenin Zenweld'den çıkışından önce;
+   * satıcı VKN makinenin SAP'ta satıldığı bayininki değil ("alt satıcı
+     olabilir"; yalnızca bayiye satışta bakılır; bayi panelde kayıtlı
+     olmasa da çalışır, çünkü SAP'taki VKN'yle karşılaştırılır);
+   * aynı satıcının (aynı VKN) aynı fatura numarası başka kayıtta da var.
+4. **Kararlar.**
+   * **Onayla** → "Onaylı"; not isteğe bağlı.
+   * **Yeni fatura iste** → "Yeni fatura bekleniyor"; not zorunlu,
+     müşteri görür. Müşteri yeni faturayı Garanti Sorgulama'dan seri
+     numarası ve kayıttaki e-postayla yükler (yalnızca yeni fatura
+     istenen kayda). Kayıt yeniden "Kontrol bekliyor" olur; başlangıç,
+     bitiş ve +1 yıl yeni faturaya göre A.1 › 6–9'daki gibi yeniden
+     hesaplanır (kayıt günü aynı; panelde elle verilmiş +12 ay da bu
+     hesaba göre değişir).
+   * **Reddet** → "Reddedildi"; not zorunlu, müşteri görür. Garanti
+     bitiş tarihinden önce de **geçersiz** olur.
+   * Not en fazla 500 karakter. Karar sonradan değiştirilebilir (ör.
+     reddedilen kayıt sonra onaylanırsa garanti yeniden geçerli olur);
+     aynı karar aynı notla yeniden verilirse kayıt değişmez.
+5. **Force bayisinin VKN'si yazıldı ama fatura başka satıcının.** +1 yıl
+   kayıtta verilir; Fatura Kontrol faturayla karşılaştırır: reddederse
+   garanti tümden geçersiz; yeni fatura isterse +1 yıl yeni faturaya göre
+   yeniden hesaplanır; onaylarsa kalır.
+6. **Sıra.** Açık servis talebi olan makinenin kaydı "Kontrol
+   bekleyenler"de en üstte.
+7. **Müşteriye e-posta** gitmez (açık konu D › 6); müşteri sorgulayınca ya
+   da Garantilerim'de görür.
+
+### A.4 Kayıt açıldıktan sonra
+
+1. **Garantinin durumu:**
+   * Sorgulama, Garantilerim ve panel: faturası reddedilmiş → "Geçersiz";
+     bitiş günü geçmiş → "Süresi doldu"; diğer → geçerli. Fatura Kontrol
+     durumu ("Kontrol bekliyor", "Yeni fatura bekleniyor", "Onaylı")
+     ayrıca yazar; eski kayıtta yazmaz.
+   * Servis (garanti kararı için): bunlara ek olarak kontrol bekleyen ya
+     da yeni fatura beklenen kayıt "Garanti: fatura kontrolde" sayılır;
+     iş "Garantili" seçilemez (B.4).
+2. **Yönetici düzenlemesi** (Panel › Garantiler): bitiş tarihini elle
+   değiştirir; "+12 ay" kutusuyla bitişe 12 ay ekler ya da çıkarır (elle
+   girilmiş tarih korunur; K-40); kaydı siler. Değişiklik sorgulamaya ve
+   Garantilerim'e anında yansır.
 
 ---
 
 ## B. Servis talebi
 
-1. **Talebin açılması.**
-   * Seri numarası zorunlu. Satış kaydında varsa model oradan gelir; yoksa
+### B.1 Talebin açılması
+
+1. **Siteden (Destek › Servis Talebi).**
+   * Zorunlu: seri numarası, model, firma / şahıs adı, telefon, yetkili
+     kişi, yetkili kişi GSM, e-posta, il (81 ilden), ilçe, adres, en az bir
+     neden
+     (Kurulum, Bakım, Onarım, Kullanım/Bakım Eğitimi), şikayet (en fazla
+     400 karakter) ve gizlilik onayı.
+   * Model SAP satış kaydında yayındaki bir ürünse oradan gelir; yoksa
      müşteri seçer.
-   * İl 81 ilden seçilir; en az bir neden; gizlilik sözleşmesi onayı
-     zorunlu.
-   * Müşteriye "talebiniz alındı" e-postası, Zenweld'e bildirim gider.
-2. **Makinenin açık talebi var** (aynı seri numarası; tamamlanmamış ve
-   iptal edilmemiş).
-   * Yeni talep açılmaz; müşteriye talebini Talep Durumu sayfasından ya da
-     Hesabım › Servis Taleplerim'den izleyebileceği söylenir.
-   * Formdaki faturayla garanti kaydı da açılmaz.
-   * Servis de aynı makine için "elden gelen makine" kaydı açamaz.
-   * Yönetici de aynı makinenin kapanmış bir talebini yeniden açamaz (C.6).
-   * Seri numarasının yazılışı (büyük/küçük harf, boşluk) önemsizdir.
-   * Talep tamamlanınca ya da iptal edilince aynı makine için yeni talep
-     açılabilir (K-159).
-3. **Atama.**
-   * Talep en yakın servis noktasına kendiliğinden atanır: önce aynı ilçe,
-     sonra aynı il, sonra en yakın mesafe.
-   * Aday noktalar: Bayiler'de aktif ve "Yetkili Servis" rozetli olanlar ve
-     merkez servis. Merkezin konumu girilmemişse merkez listenin sonunda
-     kalır.
-   * Atanan servise "yeni talep" e-postası gider; müşterinin kişisel
-     bilgileri yoktur.
-4. **Servis talebi üstlenmeden** müşterinin adını, telefonunu, e-postasını
-   ve adresini görmez. Müşteri de servisin bilgisini servis üstlenince
-   görür.
-5. **Müşterinin garanti kaydı yok; talep formunda "Faturamı ekle"yi
-   işaretliyor.**
-   * Talep ile birlikte garanti kaydı da açılır.
-   * Bayiden alınan ya da satış kayıtlarında olmayan makinede fatura
-     istenir; kayıt Fatura Kontrol'de onay bekler ve bu makine listede öne
-     alınır (servis bekliyor).
-   * Zenweld'in doğrudan sattığı makinede (site ya da mağaza) fatura
-     istenmez, yalnızca posta kodu; kayıt hemen onaylı olur, Fatura
-     Kontrol'e gitmez.
-   * Bu yoldan açılan kayıtta da +1 yıl aynı kuralla kendiliğinden
-     hesaplanır (Force serisi; Force bayisinin faturası ya da Zenweld'in
-     doğrudan satışı; 30 gün içinde). Kimse istemez (K-166).
-   * Garanti kaydı alınamazsa (fatura eksik, e-posta siparişle uyuşmuyor)
-     talep de gönderilmez.
-   * Makinenin garanti kaydı zaten varsa kutu görünmez, fatura istenmez.
-6. **Müşteri garanti kaydı yapmadan talep açıyor ve fatura da eklemiyor.**
-   Makine garantisiz sayılır; iş garanti dışı olur.
-7. **Garanti kaydı Fatura Kontrol'de onay bekliyor.** Servis işi
-   "Garantili" seçemez; önce faturanın onaylanması gerekir.
-8. **Faturası reddedilmiş (garanti geçersiz) ya da garanti süresi dolmuş
-   makine.** Servis işi "Garantili" seçemez; iş garanti dışı olur, müşteri
-   öder.
-9. **Garantili makine, arıza nedeni garanti kapsamında** (ör. üretim
-   hatası).
-   * Müşteri hiçbir şey ödemez.
-   * Zenweld servise parça bedelini ve listedeki bütün ücretlerin
-     hakedişini öder: işçilik, kurulum ve yol.
-   * Müşteri onayı gerekmez; servis işi doğrudan tamamlar.
-   * Müşteriye "tamamlandı" e-postası gider: "İş garanti kapsamında
-     yapıldı; sizden ücret alınmaz."
-   * Müşteri garantili işin maliyet listesini görmez.
-10. **Garantili makine, arıza nedeni kapsam dışı** (ör. aşınma, darbe,
-    nem) **ya da garantiyi bozuyor** (ör. yetkisiz müdahale).
-    * İş "Garantili" seçilemez; garanti dışı olur, müşteri öder; liste
-      önce müşteriye onaya gider.
-    * Engel iki yönlü: listede kapsam dışı nedenli parça varken "Garantili"
-      seçilemez; "Garantili" seçiliyken kapsam dışı nedenle parça eklenemez
-      (önce iş garanti dışına çevrilir).
-11. **Garanti kararı verilmemiş iş.**
-    * Maliyet listesi varsa iş tamamlanamaz; önce garantili mi garanti dışı
-      mı seçilmeli.
-    * Maliyet listesi boşsa (ör. ücretsiz bilgi verme) iş kararsız da
-      tamamlanabilir; tutarı 0 olur.
-12. **Garanti dışı iş, müşteri site üyesi.**
-    * Servis ücret listesini onaya gönderir; müşteriye "ücret onayınızı
-      bekliyor" e-postası gider.
-    * Müşteri Hesabım › Servis Taleplerim'den (ya da durum sorgulamadan)
-      onaylar; iş "İşlemde" olur.
-    * Servis işi bitirir; müşteriye onayladığı tutarla "tamamlandı"
-      e-postası gider.
-13. **Garanti dışı iş, müşteri üye değil.**
-    * Müşteri listeyi sitede talep no ve telefonunun son 4 hanesiyle görür.
-    * Reddederse iş "İnceleniyor"a döner.
-    * Servis listeyi değiştirip yeniden gönderebilir; müşteri onaylarsa iş
-      sürer.
-14. **Ücret onayı kuralları.**
-    * Onay yalnızca garanti dışı işte istenir; liste boşsa onaya
-      gönderilemez.
-    * Onay beklerken liste, iş kaydı ve durum değiştirilemez. Servis bu
-      sırada yalnızca müşteri adına karar işleyebilir ya da talebi iptal
-      edebilir.
-    * Müşteri yalnızca son gönderilen listeye karar verir; eski liste için
-      "geçerli değil" yazar.
-15. **Müşteri kararını telefonla ya da yüz yüze söylüyor.** Servis müşteri
-    adına "onayladı" ya da "reddetti" işler; nasıl bildirildiği (telefonla /
-    yüz yüze) seçilmek zorunda ve kayda yazılır.
-16. **Müşteri onayladıktan sonra servis listeye kalem ekliyor ya da
-    siliyor.** İş tamamlanamaz; değişen liste yeniden müşteriye onaya
-    gönderilmeli.
-17. **Müşteri ücreti reddetti, servis onarmadan iade ediyor.**
-    * "Onarmadan kapat" yalnızca müşteri reddettikten sonra kullanılır;
-      talep "İptal" olur.
-    * Müşteri kapanış nedenini sitede görür; ayrı e-posta gitmez.
-    * Bu işteki parçalar parça raporunda sayılmaz; analizde "onarılmadan
-      kapandı" ayrı sayılır.
-    * Müşteriden inceleme ya da arıza tespiti ücreti alınmaz.
-18. **Talep başka bir nedenle iptal ediliyor** (ör. müşteri makineyi başka
-    yerde tamir ettirdi).
-    * Servis iptal ederken neden yazmak zorunda; ücret onayı beklerken de
-      iptal edebilir (ör. müşteriye ulaşılamıyor). Yönetici de iptal
-      edebilir.
-    * Talep "İptal" olur; analizde "onarılmadan kapandı"dan ayrı sayılır.
-19. **Müşteri talebini iptal etmek istiyor.** Sitede iptal edemez; servisi
-    ya da Zenweld'i arar, servis ya da yönetici iptal eder.
-20. **Atanan yetkili servis işi reddediyor ya da yanıt vermiyor.**
-    * Ret nedeni yazmak zorunlu. Talep sıradaki en yakın servise geçer;
-      reddeden servise aynı talep bir daha kendiliğinden atanmaz (yönetici
-      elle atayabilir).
-    * 24 saat yanıt yoksa yönetim panelinde ve servis panelinde uyarı çıkar;
-      talep kendiliğinden başka servise geçmez.
-    * Hiç servis kalmazsa talep "Talep alındı"ya döner; yönetici elle atar.
-21. **Servis işi çözemiyor, merkez servise devrediyor.** Devir için talebi
-    önce üstlenmiş olmak ve nedenini yazmak gerekir. Merkez servis talebi
-    yeniden üstlenir; merkez servis kendine devredemez.
-22. **Müşteri makineyi servise kendisi getiriyor (siteden talep açmadan).**
-    Servis "elden gelen makine" kaydını kendisi açar; talep doğrudan
-    servisin üstlendiği iş olur (atama ve üstlenme adımı yok). Makinenin
-    açık talebi varsa kayıt açılmaz (2. madde).
-23. **Yol ücreti.**
-    * Yalnızca servis müşterinin adresine gittiyse eklenir (siteden açılan
-      talepte de). Makine servise getirildiyse yol ücreti yok.
-    * Servis tek yön mesafeyi yazar (0–2000 km, en çok bir ondalık); sistem
-      gidiş-dönüş hesaplar. Km ücreti müşteri ve servis için aynıdır.
-    * Yol ücreti listede bir kez olur. Google Maps bağlanınca mesafe
-      kendiliğinden hesaplanacak.
-24. **Kurulum ücreti.** Kurulum işinde modele göre kurulum ücreti eklenir;
-    bir kez eklenir. Modelin kurulum fiyatı girilmemişse eklenemez
-    ("Zenweld'e bildirin").
-25. **İş kaydı.**
-    * Teknisyen servis noktasının aktif listesinden seçilir; sonradan pasif
-      olan teknisyenin adı eski kayıtta kalır.
-    * İşçilik süresi 0–100 saat.
-26. **Parça.**
-    * Yalnızca talepteki modelde kullanılan parça eklenir; adet 1–99;
-      değişim nedeni zorunlu.
-    * "Diğer" nedeninde açıklama zorunlu.
-    * Fiyat eklendiği andaki fiyattır; fiyat listesi sonradan değişse de
-      satır değişmez.
-27. **Durum sorgusunda yanlış deneme.** Üye olmayanın sorgusunda yanlış
-    deneme sınırı var (veritabanı modunda); sınır dolunca bir süre doğru
-    bilgiyle de sorgulanamaz.
+   * Müşteriye "talebiniz alındı" e-postası (servis bilgisi yok),
+     Zenweld'e bildirim gider. Talep hemen atanır (B.2).
+2. **Serviste (elden gelen makine).** Müşteri makineyi servise kendisi
+   getirir; kaydı servis kendi panelinden açar. Aynı alanlar istenir.
+   Talep doğrudan o servisin "Servis üstlendi" işi olarak başlar (atama ve
+   üstlenme yok). Bu yoldan garanti kaydı açılmaz; müşteriye ve servise
+   e-posta gitmez.
+3. **Makinenin açık talebi var** (aynı seri numarası; tamamlanmamış ve
+   iptal edilmemiş; yazılış önemsiz). Ne siteden ne serviste yeni talep
+   açılır; müşteriye talebini Talep Durumu'ndan ya da Hesabım › Servis
+   Taleplerim'den izleyebileceği söylenir; formdaki faturayla garanti
+   kaydı da açılmaz. Talep tamamlanınca ya da iptal edilince yeni talep
+   açılabilir (K-159).
+4. **Garanti kaydı yok; müşteri formda "Faturamı ekle"yi işaretliyor.**
+   * Talep ile birlikte garanti kaydı A'daki kurallarla açılır (sahibi,
+     e-postası, telefonu, ili ve adresi talepteki bilgiler; +1 yıl da
+     aynı kuralla kendiliğinden).
+   * Bayiye satılmış ya da satış kayıtlarında olmayan makinede fatura
+     istenir; kayıt Fatura Kontrol'de onay bekler ve listede öne alınır.
+   * Doğrudan satışta fatura istenmez, yalnızca posta kodu; kayıt hemen
+     onaylı.
+   * Garanti kaydı alınamazsa (fatura eksik, e-posta siparişle
+     uyuşmuyor) talep de gönderilmez.
+   * Makinenin garanti kaydı zaten varsa kutu görünmez.
+5. **Garanti kaydı yok, fatura da eklenmedi.** Makine garantisiz sayılır;
+   iş garanti dışı yürür.
+
+### B.2 Atama ve yanıt
+
+1. **Aday noktalar:** Bayiler'de aktif ve "Yetkili Servis" rozetli
+   kayıtlar, bir de aktif merkez servis hesabı varsa merkez servis.
+2. **Sıra:** önce aynı ilçe, sonra aynı il, sonra müşterinin il merkezine
+   kuş uçuşu en yakın; uzaklığı bilinmeyen nokta (konumu girilmemiş) kendi
+   grubunun sonunda; eşitlikte ada göre. Talebi reddetmiş nokta sıraya
+   bir daha girmez.
+3. **Uygun nokta var** → "Servise atandı"; servise "yeni talebiniz var"
+   e-postası (müşterinin kişisel bilgisi yok). **Yok** → "Talep alındı";
+   yönetici atar.
+4. **Servis üstlenir** → "Servis üstlendi"; müşterinin iletişim
+   bilgilerini o zaman görür.
+5. **Servis reddeder** (neden zorunlu) → sıradaki noktaya (B.2 › 2–3);
+   nokta kalmazsa "Talep alındı".
+6. **24 saat yanıt yok** → yönetim ve servis panelinde uyarı; talep
+   kendiliğinden başka servise geçmez.
+7. **Devir:** Yalnızca yetkili servis, talebi üstlendikten sonra
+   (Servis üstlendi, İnceleniyor ya da İşlemde) ve nedenini yazarak
+   merkez servise devreder → "Servise atandı" (merkez); merkez servis
+   yeniden üstlenir. Merkez servis kendine devredemez.
+
+### B.3 Durumlar ve kim ne yapabilir
+
+| Durum | Servis (talep kendisinin) | Yönetici |
+|---|---|---|
+| Talep alındı | — | Atar; durumu değiştirir |
+| Servise atandı | Üstlenir ya da reddeder (B.2) | Atar; durumu değiştirir |
+| Servis üstlendi, İnceleniyor, İşlemde | Durumu İnceleniyor / İşlemde / Tamamlandı yapar (tamamlama B.6'daki kurallarla); iş kaydı ve maliyet listesi (B.4–B.5); garanti dışı işte listeyi onaya gönderir; iptal eder (neden zorunlu); yetkili servisse merkeze devreder | Atar; durumu değiştirir; kuralları aşıp "Tamamlandı" yapabilir |
+| Ücret onayı bekleniyor | Yalnızca müşteri adına karar işler ya da iptal eder (neden zorunlu); liste, iş kaydı ve durum değişmez | Atar; durumu değiştirir |
+| Tamamlandı, İptal | — (kapalı) | Yeniden açabilir (B.7 › 4) |
+
+Yönetici kuralları:
+
+* Herhangi bir noktaya atayabilir (daha önce reddetmiş olsa da).
+* "Ücret onayı bekleniyor"a getiremez (onu yalnızca servis yapar).
+* Servis noktası olmayan talebi servisin iş durumlarına (Servise atandı,
+  Servis üstlendi, İnceleniyor, İşlemde) getiremez; önce atar.
+* "Servise atandı"ya geri alınca 24 saatlik süre yeniden başlar; "Talep
+  alındı" atamayı kaldırır.
+* İptalde not isteğe bağlı. Her işlem talebin değişiklik kaydına ve
+  işlem kaydına yazılır.
+
+### B.4 Garanti kararı
+
+1. **Servisin gördüğü garanti durumu:** "Garantili" (geçerli kayıt, eski
+   kayıt dahil), "Garanti: fatura kontrolde" (kontrol bekliyor ya da yeni
+   fatura bekleniyor), "Garanti süresi dolmuş", "Garanti geçersiz (fatura
+   reddedildi)", "Garanti kaydı yok".
+2. **"Garantili" seçilebilir mi:** yalnızca durum "Garantili" **ve**
+   listede kapsam dışı ya da garantiyi bozan nedenli parça yoksa.
+   Durum başka ise iş garanti dışıdır, müşteri öder.
+3. **Parça değişim nedenleri ve garantiye etkisi** (K-148; örnek liste):
+   * **Kapsamda:** üretim ya da malzeme hatası; başka bir parçanın
+     arızasından etkilendi; önleyici değişim; diğer (açıklama zorunlu).
+   * **Kapsam dışı:** normal aşınma; aşırı yüklenme ya da ısınma; şebeke
+     kaynaklı; hatalı kullanım ya da yanlış bağlantı; darbe, düşme ya da
+     taşıma; su, nem ya da paslanma; toz ve kir birikmesi.
+   * **Garantiyi bozar:** yetkisiz müdahale.
+4. **Engel iki yönlü:** listede kapsam dışı ya da garantiyi bozan nedenli
+   parça varken "Garantili" seçilemez; "Garantili" seçiliyken böyle bir
+   nedenle parça eklenemez (önce iş garanti dışına çevrilir).
+5. **Garantili iş:** müşteri hiçbir şey ödemez; Zenweld servise parça
+   bedelini ve ücret satırlarının hakedişini öder (işçilik, kurulum,
+   yol); müşteri onayı gerekmez; müşteri maliyet listesini görmez.
+6. **Garanti dışı iş:** müşteri parça ve ücret satırlarının müşteri
+   fiyatını öder; Zenweld hakediş ödemez; liste önce müşterinin onayına
+   gider (B.6).
+
+### B.5 İş kaydı ve maliyet listesi
+
+Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
+"İşlemde" iken değişir ("Ücret onayı bekleniyor"da değişmez).
+
+1. **İş kaydı:** teknisyen (noktanın aktif listesinden; sonradan pasif
+   olanın adı eski kayıtta kalır), tespit (en fazla 1.000 karakter),
+   işçilik süresi (0–100 saat), garanti kararı (B.4).
+2. **Parça:** yalnızca talepteki modelde kullanılan parça; adet 1–99;
+   değişim nedeni zorunlu ("Diğer"de açıklama zorunlu). Fiyat eklendiği
+   andaki fiyattır.
+3. **İşçilik:** Fiyat Listeleri'ndeki aktif bir işlem, adet 1–99; birden
+   çok satır olabilir.
+4. **Kurulum:** modelin kurulum fiyatı girilmişse bir kez eklenir; yoksa
+   eklenemez ("Zenweld'e bildirin").
+5. **Yol:** servis müşterinin adresine gittiyse (servis karar verir;
+   makine getirildiyse eklenmez). Tek yön mesafe 0'dan büyük, en fazla
+   2.000 km, en çok bir ondalık; sistem gidiş-dönüş hesaplar; km ücreti
+   müşteri ve servis için aynı; listede bir kez. Google Maps bağlanınca
+   mesafe kendiliğinden hesaplanacak.
+6. Ücret satırlarının fiyatı eklendiği andaki fiyat listesinden
+   kopyalanır; fiyat listesi sonradan değişse de satır değişmez.
+
+### B.6 Ücret onayı ve tamamlama
+
+1. **Onaya gönderme:** yalnızca garanti dışı seçili işte ve liste boş
+   değilken → "Ücret onayı bekleniyor"; müşteriye "ücret onayınızı
+   bekliyor" e-postası (liste ve toplam, müşteri tutarlarıyla).
+2. **Müşterinin kararı:** üye Hesabım › Servis Taleplerim'den, üye olmayan
+   Talep Durumu'ndan (talep no ve talepteki telefonlardan birinin son 4
+   hanesi) verir. Yalnızca son gönderilen listeye karar verilir; eski
+   liste için "geçerli değil" yazar.
+   * **Onay** → "İşlemde".
+   * **Ret** → "İnceleniyor"; servis listeyi değiştirip yeniden gönderir
+     ya da onarmadan kapatır (B.7 › 2).
+3. **Servis müşteri adına** "onayladı" ya da "reddetti" işler; nasıl
+   bildirildiği (telefonla / yüz yüze) seçilmek zorunda ve kayda yazılır.
+   Müşteriye ayrıca e-posta gitmez.
+4. **Tamamlama ("Tamamlandı")** servis için şu sırayla denetlenir:
+   * Liste boş değilse garanti kararı verilmiş olmalı.
+   * Garantili ya da karar yok (liste boş) → tamamlanır (karar yoksa tutar
+     0).
+   * Garanti dışı → son gönderilen liste **onaylanmış** ve onaydan sonra
+     **değişmemiş** olmalı; değiştiyse yeniden onaya gönderilir.
+   * Garanti dışı seçili ama liste boş → onaya gönderilemez, tamamlanamaz;
+     ücretsiz işte garanti kararı boş bırakılmalı.
+5. **Tamamlanınca** müşteriye "tamamlandı" e-postası: garantili işte "İş
+   garanti kapsamında yapıldı; sizden ücret alınmaz.", garanti dışında
+   onaylanan tutar. Yönetici tamamlasa da gider.
+
+### B.7 İptal ve kapanış
+
+1. **Servis iptal eder:** talep onunsa ve üstlenilmişse (Servis üstlendi,
+   İnceleniyor, İşlemde ya da Ücret onayı bekleniyor); neden zorunlu.
+   Üstlenmeden iptal edemez, reddeder (B.2 › 5). Talep "İptal"; müşteri
+   yalnızca durumu görür (neden ve e-posta yok).
+2. **Onarmadan kapat:** yalnızca müşteri son listeyi reddettikten sonra
+   ve iş sürerken → "İptal"; nedeni kendiliğinden yazılır ("Müşteri
+   ücreti reddetti; makine onarılmadan iade edildi."), müşteri sitede
+   görür, ayrı e-posta yok. Müşteriden inceleme ya da tespit ücreti
+   alınmaz; bu işin parçaları parça raporunda sayılmaz; analizde
+   "onarılmadan kapandı" ayrı sayılır.
+3. **Müşteri iptal etmek istiyor:** sitede iptal edemez; servisi ya da
+   Zenweld'i arar, servis ya da yönetici iptal eder.
+4. **Yönetici kapalı talebi yeniden açar** (bir noktaya atayarak ya da
+   açık bir duruma alarak): makinenin başka açık talebi varsa yapamaz;
+   mesajda diğer talebin numarası yazar. Tamamlandı ile İptal arasında
+   geçiş serbesttir (K-159).
+
+### B.8 Müşterinin gördüğü
+
+1. **Durumlar** (yalnızca durum değişimleri ve tarihleri; atama geçmişi ve
+   iç not yok).
+2. **Servisin adı, adresi ve telefonu:** servis üstlendikten sonra
+   (Servis üstlendi, İnceleniyor, Ücret onayı bekleniyor, İşlemde,
+   Tamamlandı); "İptal"de görünmez.
+3. **Garanti dışı işte** onaya gönderilen liste ve tutarlar; garantili
+   işin listesi görünmez.
+4. **Onarmadan kapanan işin nedeni** (B.7 › 2).
+5. **Durum sorgusunda yanlış deneme:** üye olmayanın sorgusunda sınır var
+   (veritabanı modunda); sınır dolunca bir süre doğru bilgiyle de
+   sorgulanamaz.
+6. **E-postalar:** talep alındı, ücret onayınızı bekliyor, tamamlandı.
+   Başka durum değişikliğinde e-posta gitmez.
 
 ---
 
@@ -282,25 +382,14 @@ serisi +1 yıl garanti eklendi." yazar.
    ve 12 saatlik oturum süresi var (veritabanı modunda).
 4. **Kim neyi görür.** Yetkili servis yalnızca kendisine atanan talepleri
    görür. Merkez servis bütün talepleri görür ama yalnızca kendisine
-   atananlarda işlem yapar ve müşteri bilgisini görür.
+   atananlarda işlem yapar ve müşteri bilgisini görür. Servise garanti
+   kaydının yalnızca durumu ve faturası gider (sahibinin bilgileri ve
+   satıcı VKN gitmez). Fatura Kontrol'ü yalnızca merkez servis görür.
 5. **Yetkili servis pasif yapılıyor.** Bayi kaydı pasif yapılırsa ya da
    "Yetkili Servis" rozeti kaldırılırsa ona yeni talep atanmaz. Üzerindeki
    açık talepler kendiliğinden başka servise geçmez; yönetici elle atar.
-6. **Yönetici müdahalesi.**
-   * Talebi herhangi bir noktaya atayabilir (o nokta daha önce reddetmiş
-     olsa da).
-   * Durumu değiştirebilir; "Ücret onayı bekleniyor"a getiremez (onu
-     yalnızca servis yapar).
-   * Servis noktası olmayan talebi servisin iş durumlarına (atandı,
-     üstlendi, inceleniyor, işlemde) getiremez; önce atar.
-   * "Servise atandı"ya geri alınca 24 saatlik süre yeniden başlar; "Talep
-     alındı" atamayı kaldırır.
-   * Tamamlanmış ya da iptal edilmiş talebi, makinenin başka açık talebi
-     varken yeniden açamaz (bir noktaya atayarak ya da açık bir duruma
-     alarak); mesajda diğer talebin numarası yazar. Tamamlandı ile İptal
-     arasında geçiş serbesttir (K-159).
-   * Onay kuralını aşıp "Tamamlandı" yapabilir.
-   * Her işlem talebin değişiklik kaydına ve işlem kaydına yazılır.
+6. **Merkez servis hesabı yok ya da askıda.** Merkez servis atama
+   sırasına girmez (B.2 › 1).
 
 ---
 
@@ -319,7 +408,8 @@ Soruların kendisi ve sahibinin cevabı:
    henüz yok; ödeme ve teslimat kararı bekleniyor.
 5. **İş "Garantili" kaydedildikten sonra garanti biterse ya da fatura
    reddedilirse.** Bugün karar kendiliğinden değişmez; iş garantili olarak
-   tamamlanabilir.
+   tamamlanabilir. Servis iş kaydını yeniden kaydederken "Garantili"
+   seçemez.
 6. **Fatura Kontrol kararı e-postası.** Bugün reddetme ya da yeni fatura
    isteme kararında müşteriye e-posta gitmiyor; müşteri sorgulayınca
    görüyor.
