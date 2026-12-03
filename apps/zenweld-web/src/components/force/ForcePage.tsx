@@ -46,14 +46,15 @@ import { useReveal } from "./force-motion";
  *  5. Her Force'ta standart: ortak ozellikler.
  *  6. Kapanis: Destek ve Garanti, Force bayileri haritasi.
  *  7. Teknik ozellikler: ziyaretcinin sectigi makineler yan yana.
- * Kaydirinca yalnizca yumusak belirme vardir (force-motion.tsx).
+ * Sade ve hafif (K-114): isik, parlama, yansima ve arkada silik yazi yoktur;
+ * zeminler duz. Kaydirinca yalnizca yumusak belirme vardir (force-motion.tsx).
  * Yazilar ve teknik degerler Force katalogundan (packages/i18n › forcePage);
  * fiyat, stok ve sepet urun kayitlarindan.
  */
 export function ForcePage() {
   const products = useForceProducts();
   return (
-    <div className="bg-[#0a0b0d]">
+    <div className="bg-zw-ink">
       <Hero />
       <MethodBand />
       <Lineup />
@@ -85,37 +86,29 @@ const HERO_LINEUP: { key: ForceMachineKey; width: string; z: number; delay: numb
 function Hero() {
   const f = useT().forcePage;
   return (
-    <section className="relative isolate flex flex-col overflow-hidden text-white md:min-h-[calc(100svh-72px)]">
-      <div aria-hidden="true" className="zw-force-hero-bg absolute inset-0 -z-10" />
-
+    // Yatay ekranda ilk ekrani doldurur; dik tablette icerik kadar (altta bos alan kalmasin).
+    <section className="relative flex flex-col overflow-hidden text-white md:landscape:min-h-[calc(100svh-72px)]">
       <div className="zw-container relative pt-8">
-        <p className="zw-force-in flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.32em] text-zw-red-200 md:text-xs">
-          <span className="h-px w-10 bg-zw-red-500" />
-          {f.eyebrow}
-        </p>
+        <p className="zw-force-in text-[11px] font-bold uppercase tracking-[0.24em] text-zw-red-200 md:text-xs">{f.eyebrow}</p>
       </div>
 
       <h1 className="relative mt-3 select-none text-center font-display font-bold leading-[0.78] md:mt-0">
         <span className="sr-only">{f.title}</span>
-        <span aria-hidden="true" className="zw-force-word block">
+        <span aria-hidden="true" className="zw-force-word block text-white">
           FORCE
         </span>
       </h1>
 
       {/* Katmanlar: arkada FORCE yazisi, onun altindan yukselen kaynak ustasi, onde dort
           makine. Usta yazinin alt kenarina, makineler ustanin govdesine biner. */}
-      <div aria-hidden="true" className="zw-force-welder pointer-events-none relative z-10 mx-auto -mt-[5vw] w-[74%] max-w-[580px] md:-mt-[3.4vw] md:w-[35%]">
-        <div className="zw-force-welder-in relative">
+      <div aria-hidden="true" className="pointer-events-none relative z-10 mx-auto -mt-[5vw] w-[74%] max-w-[580px] md:-mt-[3.4vw] md:w-[35%]">
+        <div className="zw-force-welder-in">
           <ProductImage src={WELDER} alt="" label="Zenweld kaynak ustası" priority className="w-full" />
-          {/* Torc ucundaki ark */}
-          <span className="zw-force-torch absolute left-[85.5%] top-[85%]" />
         </div>
       </div>
 
       {/* Dort makine aralikli durur ve ustanin govdesinin alt kismina biner. */}
       <div className="relative z-20 mx-auto -mt-[13vw] flex w-full max-w-[1100px] items-end justify-center px-2 md:-mt-[4.4vw] md:max-w-[920px] 2xl:max-w-[1080px]">
-        {/* Makinelerin bastigi isikli zemin cizgisi */}
-        <div aria-hidden="true" className="zw-force-floor absolute inset-x-[-30%] bottom-[3%] h-px" />
         {HERO_LINEUP.map(({ key, width, z, delay, lift }) => {
           const machine = FORCE_SHOWCASE.find((m) => m.key === key)!;
           return (
@@ -130,7 +123,7 @@ function Hero() {
 
       <div className="zw-container relative z-20 mt-auto flex flex-col gap-6 pb-10 pt-8 md:flex-row md:items-end md:justify-between md:pb-9 md:pt-5">
         <div className="zw-force-in [animation-delay:500ms]">
-          <p className="font-display text-[40px] font-bold uppercase leading-[0.92] md:text-[54px]">
+          <p className="font-display text-[40px] font-bold uppercase leading-[1.04] md:text-[54px]">
             <span className="block">{f.heroLineA}</span>
             <span className="block text-zw-red-500">{f.heroLineB}</span>
           </p>
@@ -184,8 +177,8 @@ function Lineup() {
   const f = useT().forcePage;
   const ref = useReveal<HTMLElement>();
   return (
-    <section id="makineler" ref={ref} className="zw-fx bg-[#0e1012] py-16 text-white md:py-24">
-      <SectionHead eyebrow={f.eyebrow} title={f.lineupTitle} text={f.lineupText} dark />
+    <section id="makineler" ref={ref} className="zw-fx py-16 text-white md:py-24">
+      <SectionHead title={f.lineupTitle} text={f.lineupText} dark />
       <div className="zw-container mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-5 lg:grid-cols-4">
         {FORCE_SHOWCASE.map((m, i) => {
           const copy = f.machines[m.key];
@@ -195,24 +188,15 @@ function Lineup() {
               href={`#force-${m.key}`}
               data-fx="up"
               style={{ "--d": `${150 + i * 110}ms` } as React.CSSProperties}
-              className="zw-force-card group relative flex flex-col overflow-hidden rounded-[6px] border border-white/10 p-4 transition duration-500 hover:-translate-y-1.5 hover:border-zw-red-600/60 md:p-6"
+              className="group flex flex-col rounded-[4px] border border-white/10 bg-zw-grey-900 p-4 transition-colors hover:border-white/40 md:p-6"
             >
-              <div className="relative flex aspect-square items-center justify-center">
-                <div aria-hidden="true" className="zw-force-card-glow absolute inset-[12%] rounded-full" />
-                <ProductImage
-                  src={m.image}
-                  alt={m.name}
-                  label={m.name}
-                  className="relative w-[88%] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.06]"
-                />
+              <div className="flex aspect-square items-center justify-center">
+                <ProductImage src={m.image} alt={m.name} label={m.name} className="w-[88%]" />
               </div>
               <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-zw-red-400">{copy.method}</div>
               <div className="mt-1 font-display text-2xl font-bold leading-none md:text-[32px]">{m.name}</div>
               <p className="mt-2 hidden text-sm text-white/55 sm:block">{copy.slogan}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white/70 transition-colors group-hover:text-white">
-                <span className="h-px w-6 bg-zw-red-600 transition-all duration-500 group-hover:w-10" />
-                <ArrowDown size={14} />
-              </span>
+              <ArrowDown aria-hidden="true" size={16} className="mt-4 text-white/60 transition-colors group-hover:text-white" />
             </a>
           );
         })}
@@ -246,29 +230,12 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
   const reverse = index % 2 === 1;
 
   return (
-    <section
-      id={`force-${machine.key}`}
-      className={`relative isolate overflow-hidden py-16 text-white md:py-28 ${
-        reverse ? "zw-steel" : "bg-[#0a0b0d]"
-      }`}
-    >
-      <div
-        aria-hidden="true"
-        className={`zw-force-ghost pointer-events-none absolute top-1/2 -z-10 select-none font-display font-bold leading-none ${
-          reverse ? "left-[-4%]" : "right-[-4%]"
-        }`}
-      >
-        {machine.ghost}
-      </div>
-
+    <section id={`force-${machine.key}`} className={`py-16 text-white md:py-28 ${reverse ? "bg-zw-ink" : "bg-zw-grey-900"}`}>
       {/* Masaustunde: gorsel ve altinda ozellik simgeleri bir yanda, yazilar obur yanda. */}
       <div ref={reveal} className="zw-fx zw-container grid gap-10 lg:grid-cols-2 lg:gap-x-16">
-        {/* Gorsel: kirmizi isik ve yansima */}
-        <div className={`relative lg:row-start-1 ${reverse ? "lg:col-start-2" : "lg:col-start-1"}`} data-fx="up">
-          <div aria-hidden="true" className="zw-force-halo absolute inset-[6%] rounded-full" />
-          <div className="relative mx-auto max-w-[520px]">
-            <ProductImage src={machine.image} alt={machine.name} label={machine.name} className="zw-force-reflect w-full" />
-          </div>
+        {/* Gorsel: zemini kaldirilmis fotograf, duz zeminde */}
+        <div className={`lg:row-start-1 ${reverse ? "lg:col-start-2" : "lg:col-start-1"}`} data-fx="up">
+          <ProductImage src={machine.image} alt={machine.name} label={machine.name} className="mx-auto w-full max-w-[520px]" />
         </div>
 
         <div className={`lg:row-span-2 lg:row-start-1 lg:self-center ${reverse ? "lg:col-start-1" : "lg:col-start-2"}`}>
@@ -282,7 +249,7 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
             {copy.slogan}
           </p>
           <div data-fx="up" style={{ "--d": "300ms" } as React.CSSProperties} className="mt-6 max-w-xl">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/60">{f.highlightsTitle}</h3>
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-white/60">{f.highlightsTitle}</h3>
             <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
               {copy.highlights.map((h) => (
                 <li key={h} className="flex gap-2 text-[15px] leading-snug text-white/75">
@@ -301,7 +268,7 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
                   <span className="whitespace-nowrap font-display text-3xl font-bold leading-none sm:text-4xl md:text-5xl">
                     {s.value}
                   </span>
-                  {s.unit && <span className="ml-1 font-display text-xl font-bold text-zw-red-500 md:text-2xl">{s.unit}</span>}
+                  {s.unit && <span className="ml-1 font-display text-xl font-bold text-white/60 md:text-2xl">{s.unit}</span>}
                   <span className="mt-2 block text-[11px] uppercase tracking-[0.14em] text-white/60 md:text-xs">{s.label}</span>
                 </dd>
               </div>
@@ -339,7 +306,7 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
             const Icon = FEATURE_ICONS[key];
             return (
               <li key={key} className="flex items-center gap-2.5 rounded-[4px] border border-white/10 bg-white/[0.03] px-3 py-2.5">
-                <Icon size={18} strokeWidth={1.75} className="shrink-0 text-zw-red-500" />
+                <Icon size={18} strokeWidth={1.75} className="shrink-0 text-white/60" />
                 <span className="text-xs leading-snug text-white/70">{f.featureLabels[key]}</span>
               </li>
             );
@@ -383,10 +350,10 @@ function Dna() {
   const f = useT().forcePage;
   const ref = useReveal<HTMLElement>();
   return (
-    <section ref={ref} className="zw-fx zw-force-dna relative overflow-hidden bg-white py-16 md:py-24">
+    <section ref={ref} className="zw-fx bg-white py-16 md:py-24">
       <SectionHead eyebrow={f.dnaEyebrow} title={f.dnaTitle} />
       <div className="zw-container mt-10 md:mt-14">
-        <div className="grid gap-px overflow-hidden rounded-[6px] border border-zw-grey-200 bg-zw-grey-200 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-px overflow-hidden rounded-[4px] border border-zw-grey-200 bg-zw-grey-200 sm:grid-cols-2 lg:grid-cols-3">
           {f.dna.map((item, i) => {
             const Icon = DNA_ICONS[i % DNA_ICONS.length];
             return (
@@ -394,14 +361,11 @@ function Dna() {
                 key={item.title}
                 data-fx="up"
                 style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
-                className="group relative bg-white p-7 transition-colors duration-500 hover:bg-zw-ink md:p-9"
+                className="bg-white p-7 md:p-9"
               >
-                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-zw-red-600 transition-transform duration-500 group-hover:scale-x-100" />
                 <Icon size={30} strokeWidth={1.5} className="text-zw-red-600" />
-                <h3 className="mt-8 font-display text-2xl font-bold uppercase leading-tight text-zw-ink transition-colors group-hover:text-white">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-zw-grey-600 transition-colors group-hover:text-white/65">{item.text}</p>
+                <h3 className="mt-8 font-display text-2xl font-bold uppercase leading-tight text-zw-ink">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-zw-grey-600">{item.text}</p>
               </div>
             );
           })}
@@ -420,7 +384,7 @@ function Compare({ products }: { products: Record<ForceMachineKey, Product | und
   const ref = useReveal<HTMLElement>();
   return (
     <section id="karsilastirma" ref={ref} className="zw-fx bg-zw-grey-50 py-16 md:py-24">
-      <SectionHead eyebrow={f.tableEyebrow} title={f.tableTitle} text={f.tableText} />
+      <SectionHead title={f.tableTitle} text={f.tableText} />
       <div data-fx="up" style={{ "--d": "250ms" } as React.CSSProperties} className="mx-auto mt-10 max-w-[1680px] px-4 sm:px-6">
         <ForceSpecTable products={products} />
       </div>
@@ -436,14 +400,14 @@ function FinalCta() {
   const f = useT().forcePage;
   const ref = useReveal<HTMLElement>();
   return (
-    <section ref={ref} className="zw-fx zw-force-cta relative isolate overflow-hidden py-20 text-white md:py-28">
-      <div className="zw-container relative flex flex-col items-center text-center">
+    <section ref={ref} className="zw-fx py-20 text-white md:py-28">
+      <div className="zw-container flex flex-col items-center text-center">
         <div data-fx="up" className="flex w-full max-w-3xl items-end justify-center">
           {FORCE_SHOWCASE.map((m) => (
             <ProductImage key={m.key} src={m.image} alt="" label="" className="-mx-[2%] w-1/4" />
           ))}
         </div>
-        <h2 data-fx="up" style={{ "--d": "150ms" } as React.CSSProperties} className="mt-8 font-display text-5xl font-bold uppercase leading-[0.92] md:text-7xl">
+        <h2 data-fx="up" style={{ "--d": "150ms" } as React.CSSProperties} className="mt-8 font-display text-5xl font-bold uppercase leading-[1.04] md:text-7xl">
           {f.ctaTitle}
         </h2>
         <div data-fx="up" style={{ "--d": "250ms" } as React.CSSProperties} className="mt-7">
@@ -462,20 +426,18 @@ function FinalCta() {
 
 /* ------------------------------------------------------------------ */
 
-function SectionHead({ eyebrow, title, text, dark = false }: { eyebrow: string; title: string; text?: string; dark?: boolean }) {
+function SectionHead({ eyebrow, title, text, dark = false }: { eyebrow?: string; title: string; text?: string; dark?: boolean }) {
   return (
     <div className="zw-container">
-      <p
-        data-fx="up"
-        className={`flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] md:text-xs ${dark ? "text-zw-red-400" : "text-zw-red-600"}`}
-      >
-        <span className="h-px w-10 bg-zw-red-600" />
-        {eyebrow}
-      </p>
+      {eyebrow && (
+        <p data-fx="up" className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-zw-red-600">
+          {eyebrow}
+        </p>
+      )}
       <h2
         data-fx="up"
         style={{ "--d": "100ms" } as React.CSSProperties}
-        className={`mt-4 max-w-4xl font-display text-[44px] font-bold uppercase leading-[0.92] md:text-7xl ${dark ? "text-white" : "text-zw-ink"}`}
+        className={`max-w-4xl font-display text-[44px] font-bold uppercase leading-[1.04] md:text-7xl ${dark ? "text-white" : "text-zw-ink"}`}
       >
         {title}
       </h2>

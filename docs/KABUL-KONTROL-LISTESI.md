@@ -268,6 +268,11 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       sayfası) vardır. Açılışın altındaki yöntemler bandı (MIG … Jeneratör ile
       Çalışabilme) sabittir, kaymaz. Hareket azaltma tercihinde her şey
       sabit ve görünür.
+- [ ] `/force` sade: zeminler düz; makinelerin arkasında ışık, parlama ya
+      da yansıma, bölümlerin arkasında silik yazı (MIG, TIG …) yok, FORCE
+      yazısı düz renkli. "Her Force'ta standart" kutuları üzerine gelince
+      değişmez. 820 × 1180'de açılışta makinelerle "Kompakt gövde." arasında
+      boş alan yok (`tests/e2e/force.spec.ts`).
 - [ ] `/force` Teknik Özellikler (sayfanın en altı): yalnızca dört makine,
       açılışta dördü seçili; çarpı kolonu çıkarır, Seçimi temizle hepsini
       kaldırır (tablo yerine yönlendiren yazı). 11 satır ve değerler Force

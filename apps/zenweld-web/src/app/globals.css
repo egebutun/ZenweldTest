@@ -336,89 +336,21 @@
 /* ==================================================================== */
 /* FORCE SAYFASI (components/force; /force)                              */
 /*                                                                      */
-/* Koyu endustriyel zemin, dev FORCE yazisi, zemini kaldirilmis makine  */
-/* fotograflari. Acilis bir kez belirir, sonra her sey yerinde durur;    */
+/* Sade ve hafif (KARARLAR K-114): duz koyu zemin, dev FORCE yazisi,    */
+/* zemini kaldirilmis fotograflar; isik, parlama, yansima ve silik      */
+/* yazi yok. Acilis bir kez belirir, sonra her sey yerinde durur;        */
 /* kaydirinca bolumlerin [data-fx] ogeleri yumusakca belirir             */
 /* (force-motion.tsx). Hareket azaltma tercihinde icerik hemen gorunur. */
 /* ==================================================================== */
 
-.zw-force-hero-bg {
-  background:
-    radial-gradient(ellipse 70% 55% at 50% 92%, rgb(190 30 38 / 0.42), transparent 70%),
-    radial-gradient(ellipse 120% 70% at 50% 0%, rgb(255 255 255 / 0.06), transparent 60%),
-    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 8px),
-    linear-gradient(180deg, #15181c 0%, #0b0c0e 58%, #060708 100%);
-}
-/* Makinelerin bastigi isikli zemin cizgisi (sabit). */
-.zw-force-floor {
-  background: linear-gradient(90deg, transparent 0%, rgb(255 90 70 / 0.7) 30%, #fff 50%, rgb(255 90 70 / 0.7) 70%, transparent 100%);
-  box-shadow: 0 0 40px 6px rgb(255 60 50 / 0.45);
-}
 .zw-force-word {
   font-size: clamp(110px, 38vw, 400px);
   letter-spacing: -0.015em;
-  background: linear-gradient(180deg, #ffffff 0%, #d4d7db 38%, rgb(255 255 255 / 0.08) 88%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 @media (min-width: 768px) {
   .zw-force-word { font-size: clamp(110px, 15.5vw, 290px); }
 }
-/* Kaynak ustasinin arkasindaki kirmizi isik. */
-.zw-force-welder::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -10% 0;
-  z-index: -1;
-  background: radial-gradient(closest-side, rgb(200 30 40 / 0.4), transparent);
-}
-/* Torc ucundaki ark: beyaz-mavi cekirdek, turuncu hale (sabit isik). */
-.zw-force-torch {
-  width: 9%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 9999px;
-  background: radial-gradient(closest-side, #fff 0%, rgb(170 210 255 / 0.95) 18%, rgb(255 150 60 / 0.55) 45%, transparent 75%);
-  mix-blend-mode: screen;
-}
 
-.zw-force-card { background: linear-gradient(160deg, #1a1d21 0%, #111316 100%); }
-.zw-force-card-glow {
-  background: radial-gradient(closest-side, rgb(200 30 40 / 0.35), transparent);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s;
-  opacity: 0.6;
-}
-.zw-force-card:hover .zw-force-card-glow { transform: scale(1.25); opacity: 1; }
-
-/* Makine bolumleri: arkada yontemin adi (MIG, TIG ...) ince cizgiyle, makinenin arkasinda kirmizi isik. */
-.zw-force-ghost {
-  font-size: clamp(170px, 30vw, 470px);
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.07);
-  transform: translateY(-50%);
-}
-.zw-force-halo {
-  background: radial-gradient(closest-side, rgb(200 30 40 / 0.5), rgb(200 30 40 / 0.12) 55%, transparent);
-}
-.zw-force-reflect { -webkit-box-reflect: below -4% linear-gradient(transparent 74%, rgb(255 255 255 / 0.13)); }
-
-.zw-force-dna {
-  background-image:
-    linear-gradient(rgb(20 22 25 / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(20 22 25 / 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-.zw-force-cta {
-  background:
-    radial-gradient(ellipse 60% 70% at 50% 30%, rgb(190 30 38 / 0.38), transparent 70%),
-    linear-gradient(180deg, #0b0c0e 0%, #15181c 100%);
-}
-
-@keyframes zw-force-rise {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: none; }
-}
 @keyframes zw-fx-up {
   from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: none; }
@@ -426,9 +358,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .zw-force-word { animation: zw-fade-in 1s ease-out both; }
-  .zw-force-rise { animation: zw-force-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
+  .zw-force-rise { animation: zw-fx-up 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
   .zw-force-in { animation: zw-rise-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .zw-force-welder-in { animation: zw-force-rise 1s cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
+  .zw-force-welder-in { animation: zw-fx-up 1s cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
 
   .zw-fx [data-fx] { opacity: 0; }
   .zw-fx[data-shown="true"] [data-fx="up"] { animation: zw-fx-up 800ms ease-out var(--d, 0ms) both; }

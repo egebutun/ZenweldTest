@@ -89,6 +89,43 @@ test("/force: başlık, dört makine bölümü ürün sayfalarına bağlanır", 
   expect(problems).toEqual([]);
 });
 
+test("/force sade (K-114): ışık, parlama, yansıma ve arkada silik yazı yok; ortak özellikler üzerine gelince değişmez; dik tablette açılışta boşluk yok", async ({ page, problems }) => {
+  await page.goto("/force");
+  // Sayfadaki hicbir ogede gecisli (isik) zemin, gecisli yazi, ince cizgili silik yazi, yansima ya da karisim yok.
+  const effects = await page.locator("main").evaluate((main) =>
+    [...main.querySelectorAll("*")]
+      .filter((el) => {
+        const s = getComputedStyle(el) as CSSStyleDeclaration & { webkitBoxReflect?: string };
+        return (
+          /gradient/.test(s.backgroundImage) ||
+          s.backgroundClip === "text" ||
+          parseFloat(s.webkitTextStrokeWidth) > 0 ||
+          (s.webkitBoxReflect ?? "none") !== "none" ||
+          s.mixBlendMode !== "normal"
+        );
+      })
+      .map((el) => el.className.toString()),
+  );
+  expect(effects).toEqual([]);
+  // Ortak ozellik kutulari tiklanmaz: uzerine gelince zemini degismez.
+  const dna = page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: "Güçlü. Dayanıklı. Kolay." }) });
+  const cell = dna.getByRole("heading", { level: 3, name: "Kolay servis" }).locator("..");
+  await cell.scrollIntoViewIfNeeded();
+  const before = await cell.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await cell.hover();
+  await page.waitForTimeout(600);
+  expect(await cell.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(before);
+
+  // Dik tablette acilis icerigi kadar: makinelerle alttaki yazi arasinda bos alan kalmaz.
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto("/force");
+  const hero = page.locator("section").first();
+  const machinesBottom = Math.max(...(await hero.locator(".zw-force-unit").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom))));
+  const copyTop = (await hero.getByText("Kompakt gövde.").boundingBox())!.y;
+  expect(copyTop - machinesBottom).toBeLessThan(120);
+  expect(problems).toEqual([]);
+});
+
 test("/force teknik özellikler: dört makine, katalogdaki değerler; makineler işaretlenir; fiyat, Sepete Ekle ve kalp; stokta olmayan eklenmez", async ({ page, problems }) => {
   await page.goto("/force");
   const cut = (await readDb(page)).products.find((p) => p.slug === "forcecut-45")!;

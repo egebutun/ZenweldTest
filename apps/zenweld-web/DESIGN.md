@@ -235,7 +235,7 @@ The public site reads as a well-lit machine showroom: a white catalogue floor wh
 
 Type does most of the branding. Headlines are Barlow Condensed set bold and uppercase, tight and stacked like stencilled lettering on a machine housing; body copy is Inter at a calm 16px. Density is moderate: product grids run four across on desktop with generous 48–80px section padding, while forms are single wide columns with small uppercase labels. Corners are almost square (4px), surfaces are flat at rest and separated by hairline borders, and depth appears mainly on hover or for floating layers.
 
-The home and Force pages carry a heavier "industrial" layer that the rest of the site does not: brushed-steel gradients, oversized outlined series words (FORCE, LAZER, MIG), red radial glows behind products, ember particles and a laser sweep in the hero. Flash-discount product cards wear a still red frame. Nothing on the home page moves by itself except the hero, which has a pause control and stops when off screen; the trust strip is a still grid and the product and review strips are user-driven rows. Inner pages (catalogue, cart, forms, account, support) are plain white and grey with red accents. The technical-service panel (`/teknik-servis`) deliberately has its own palette (owner decision K-131) and the admin panel is a separate surface; neither is described here.
+The home page carries a heavier "industrial" layer that the rest of the site does not: brushed-steel gradients, oversized outlined series words (FORCE, LAZER, MIG), red radial glows behind products, ember particles and a laser sweep in the hero. The Force page (`/force`) is the quiet showcase (owner decision K-114): flat Forge Ink and Gunmetal bands, a solid white FORCE wordmark, background-removed machine photos with no glow, reflection or outlined words behind them, and one red. Flash-discount product cards wear a still red frame. Nothing on the home page moves by itself except the hero, which has a pause control and stops when off screen; the trust strip is a still grid and the product and review strips are user-driven rows. Inner pages (catalogue, cart, forms, account, support) are plain white and grey with red accents. The technical-service panel (`/teknik-servis`) deliberately has its own palette (owner decision K-131) and the admin panel is a separate surface; neither is described here.
 
 **Key Characteristics:**
 - One brand hue: Crown Red (#b82429) on white and on near-black steel; no secondary brand colour.
@@ -271,7 +271,7 @@ A single saturated brand red against a cool, slightly blue-leaning steel grey sc
 - **Mist** (`mist`, `--color-zw-grey-50`): page-title bands (PageHero), product image wells, order-summary panel, filter count box, outline-button hover.
 - **Paper White** (`paper-white`): page background (set on `body`), card bodies, header.
 
-**Dark steel surfaces.** The home hero, Force strip, Hot Sale strip and the Force page do not use the grey tokens for their backgrounds. They use the `.zw-steel` brushed gradient (`#22262b` to `#141619` to `#0e1012` at 160deg, with a faint 115deg 1px line texture), the `.zw-blueprint` grid and a family of hard-coded near-blacks (`#0a0b0d`, `#0e1012`, `#15181c`, `#1a1d21`) defined in `globals.css` and in component classes. They read as one "workshop dark" but are not tokens.
+**Dark steel surfaces.** The home hero, Force strip and Hot Sale strip do not use the grey tokens for their backgrounds (the Force page does: flat `zw-ink` and `zw-grey-900` bands, fixed 2026-12-03). They use the `.zw-steel` brushed gradient (`#22262b` to `#141619` to `#0e1012` at 160deg, with a faint 115deg 1px line texture), the `.zw-blueprint` grid and a family of hard-coded near-blacks (`#0a0b0d`, `#0e1012`, `#15181c`, `#1a1d21`) defined in `globals.css` and in component classes. They read as one "workshop dark" but are not tokens.
 
 ### State (Tailwind defaults, not brand tokens)
 - **Success** (`success-solid`, `success-ink`, `success-line`, `success-wash`): Tailwind `emerald-600/700/200/50`. Green badges, success alerts, "Sepete eklendi" confirmation button, free-shipping and coupon lines in the cart.
@@ -285,7 +285,7 @@ These are Tailwind's stock OKLCH values, recorded as the canonical source. The t
 
 **Observed drift (colour):**
 - `--color-zw-success` and `--color-zw-warning` (`packages/ui/src/theme.css:27-28`) have 0 uses; state colour is Tailwind `emerald-*` ×35 and `amber-*` ×17 instead (e.g. `packages/ui/src/components/Badge.tsx:8`, `packages/ui/src/components/Misc.tsx:72`). `--color-zw-red-100` is also unused.
-- 55 hard-coded hex values in public TSX: 32 in the welder illustration (`components/common/WelderAnimation.tsx`), the rest in `ProductImage.tsx`, `DealerMap.tsx`, `ForcePage.tsx`, `Logo.tsx`. Six arbitrary colour utilities, e.g. `bg-[#0a0b0d]` (`components/force/ForcePage.tsx:56`), `bg-[#0c0f13]` (`components/layout/WelcomeOverlay.tsx:93`), WhatsApp `hover:border-[#25D366]` (`app/(site)/satis-temsilcilerimiz/page.tsx:128`).
+- 55 hard-coded hex values in public TSX: 32 in the welder illustration (`components/common/WelderAnimation.tsx`), the rest in `ProductImage.tsx`, `DealerMap.tsx`, `ForcePage.tsx`, `Logo.tsx`. Arbitrary colour utilities, e.g. `bg-[#0c0f13]` (`components/layout/WelcomeOverlay.tsx:93`), WhatsApp `hover:border-[#25D366]` (`app/(site)/satis-temsilcilerimiz/page.tsx:128`).
 - `globals.css` holds 22 hex literals and 39 lines with `rgb()` literals. The brand red is restated as `rgb(184 36 41 / …)` (`globals.css:92`, `:264`) and two near-reds that match no token appear: `rgb(190 30 38)` (`globals.css:353`, `:420`) and `rgb(200 30 40)` (`globals.css:380`, `:394`, `:408`).
 
 ## Typography
@@ -298,7 +298,7 @@ These are Tailwind's stock OKLCH values, recorded as the canonical source. The t
 Both families come from `@fontsource` (imported in `src/app/(site)/layout.tsx`); `src/app/fonts.css` adds small Turkish-glyph subsets (Ğ ğ İ Ş ş and ₺) and size-adjusted fallbacks so text does not shift when the web fonts arrive. The theme applies Barlow Condensed to every `h1`–`h4` and `.font-display`, with −0.01em tracking.
 
 ### Hierarchy
-- **Display** (700, 68px desktop / 60px tablet / 40px mobile, line-height 0.95, uppercase): the home hero headline only. Oversized outlined series words (`.zw-big-word`, `clamp(110px, 22vw, 340px)`) and the Force wordmark (`clamp(110px, 38vw, 400px)`, silver gradient fill) are decorative layers, not text roles.
+- **Display** (700, 68px desktop / 60px tablet / 40px mobile, line-height 0.95, uppercase): the home hero headline only. Oversized outlined series words (`.zw-big-word`, `clamp(110px, 22vw, 340px)`) and the Force wordmark (`clamp(110px, 38vw, 400px)`, solid white) are decorative layers, not text roles.
 - **Headline** (700, 3rem desktop / 2.25rem mobile, line-height 1, uppercase): page titles in the grey PageHero band (Servis Talebi, category names) and full-page headers.
 - **Headline Section** (700, 2.25rem desktop / 1.875rem mobile, line-height 1.25, uppercase): SectionHeading titles ("Ne Arıyorsunuz?", "Müşterilerimiz Ne Diyor?"); home band headings drop to line-height 0.95 at 3rem.
 - **Title** (600–700, 1.125rem to 1.5rem, line-height 1.25): product names on cards and in the mega menu, card and modal titles, order-summary heading. Product and event names keep their catalogue case; generic titles are uppercase.
@@ -315,10 +315,10 @@ Both families come from `@fontsource` (imported in `src/app/(site)/layout.tsx`);
 
 **Observed drift (type):**
 - 41 arbitrary font sizes across 17 distinct values: `text-[11px]` ×19 (`packages/ui/src/components/Badge.tsx:25`), `text-[13px]` ×6 (`packages/ui/src/components/Tabs.tsx:32`), `text-[15px]` ×4 (`components/layout/MegaMenu.tsx:115`), `text-[10px]` ×4, `text-[17px]` ×1 (`components/layout/Header.tsx:98`), `text-[22px]` ×2 (`components/home/CategoryShowcase.tsx:95`), plus one-off display sizes 26, 32, 34, 40, 42, 44, 52, 54, 68px and `2.75rem`.
-- Wide letter-spacing for small uppercase lines uses 9 different arbitrary values from 0.06em to 0.32em: `tracking-[0.22em]` ×6, `[0.2em]` ×4, `[0.18em]` ×3 (`packages/ui/src/components/Misc.tsx:28`), `[0.32em]` (`components/force/ForcePage.tsx:92`).
+- Wide letter-spacing for small uppercase lines uses 9 different arbitrary values from 0.06em to 0.32em: `tracking-[0.22em]` ×6, `[0.2em]` ×4, `[0.18em]` ×3 (`packages/ui/src/components/Misc.tsx:28`).
 - Fixed on 2026-12-03: the theme's shared rules (`body`, the `h1`–`h4` display rule, `.font-display`, `.zw-container`, `.zw-section`, `.zw-focus`, `.sv-tint`) now sit in `@layer base` and `@layer components` in `packages/ui/src/theme.css`, so Tailwind utilities on the same element win. `tracking-*`, `font-sans` and `normal-case` on headings now render (the FORCE nav link is tracked, the hero's `tracking-tight` is −1.7px, the video card title is Inter), and `zw-container max-w-*` narrows the legal pages (896px) and the service request pages (768px and 672px). Default display tracking stays −0.01em where no utility is set. Small sentence-case headings that must read as labels carry `font-sans` (footer column titles, product highlights, online retailers, order page card titles).
 - Display line-heights use 6 arbitrary values (`leading-[0.95]` ×6, `[0.92]` ×4, `[1.05]`, `[1.02]`, `[0.9]`, `[0.78]` at `components/force/ForcePage.tsx:98`) beside `leading-none` and `leading-tight`.
-- Eyebrow or kicker lines above headings (small red uppercase text with a short rule): the `eyebrow` prop of SectionHeading (`packages/ui/src/components/Misc.tsx:27`, 6 uses) and about 15 hand-built ones (`components/home/CategoryShowcase.tsx:153`, `app/(site)/hakkimizda/page.tsx:26`, `components/force/ForcePage.tsx:92`). They are present in the build but recorded here as drift, not as a pattern to extend. The same goes for the "01 / 02 / 03" sequence numbers on Hakkımızda cards (`app/(site)/hakkimizda/page.tsx:148`) and hero slide tabs.
+- Eyebrow or kicker lines above headings (small red uppercase text with a short rule): the `eyebrow` prop of SectionHeading (`packages/ui/src/components/Misc.tsx:27`, 6 uses) and about 15 hand-built ones (`components/home/CategoryShowcase.tsx:153`, `app/(site)/hakkimizda/page.tsx:26`). The Force page keeps two, without the rule (the hero line and "Her Force'ta standart"). They are present in the build but recorded here as drift, not as a pattern to extend. The same goes for the "01 / 02 / 03" sequence numbers on Hakkımızda cards (`app/(site)/hakkimizda/page.tsx:148`) and hero slide tabs.
 
 ## Layout
 
@@ -337,7 +337,7 @@ Breakpoints are Tailwind's defaults (640, 768, 1024, 1280, 1536px); `sm` and `lg
 
 ## Elevation & Depth
 
-Depth is mostly tonal and structural. Light surfaces are flat white or Mist with 1px Hairline borders; the dark steel bands provide contrast by value, not by shadow. Shadows appear in two situations: as a hover response on cards (product, event, catalogue and category cards lift or gain `shadow-lg`) and under floating layers (account dropdown and mega menu `shadow-xl`, modals, search and chat panel `shadow-2xl`, cookie banner with an upward shadow). Red radial glows behind products on dark bands (`.zw-hero-glow`, `.zw-force-halo`) act as light sources rather than elevation.
+Depth is mostly tonal and structural. Light surfaces are flat white or Mist with 1px Hairline borders; the dark steel bands provide contrast by value, not by shadow. Shadows appear in two situations: as a hover response on cards (product, event, catalogue and category cards lift or gain `shadow-lg`) and under floating layers (account dropdown and mega menu `shadow-xl`, modals, search and chat panel `shadow-2xl`, cookie banner with an upward shadow). Red radial glows behind products on the home hero (`.zw-hero-glow`) act as light sources rather than elevation; the Force page has none.
 
 ### Shadow Vocabulary
 - **Card hover** (`box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)`, Tailwind `shadow-lg`): product, event and catalogue cards on hover; also the red play buttons.
@@ -360,7 +360,7 @@ The flash-discount frame is the one decorative silhouette: a still 2px Crown Red
 **The Four-Pixel Control Rule.** (inferred) Buttons, inputs, selects, product cards and dropdown panels use a 4px radius (145 uses of `rounded-[4px]`; every Button, Field, Modal and ProductCard). Larger promotional tiles are the main exception (see drift).
 
 **Observed drift (shape):**
-- Four radii in use side by side: `rounded-[4px]` ×145, `rounded-[6px]` ×29 (home category and showcase tiles, Force cards, review cards, welcome overlay, support chat; e.g. `components/home/CategoryShowcase.tsx:81`), `rounded-[3px]` ×28 (e.g. `packages/ui/src/components/Badge.tsx:25`), `rounded-full` ×50; one-offs `rounded-t-[8px]` (`components/product/CategoryListing.tsx:191`) and `rounded-[50%]` (`components/home/HomeHero.tsx:311`).
+- Four radii in use side by side: `rounded-[4px]` ×145, `rounded-[6px]` ×29 (home category and showcase tiles, review cards, welcome overlay, support chat; e.g. `components/home/CategoryShowcase.tsx:81`), `rounded-[3px]` ×28 (e.g. `packages/ui/src/components/Badge.tsx:25`), `rounded-full` ×50; one-offs `rounded-t-[8px]` (`components/product/CategoryListing.tsx:191`) and `rounded-[50%]` (`components/home/HomeHero.tsx:311`).
 - The `--radius-zw: 4px` token (`packages/ui/src/theme.css:47`) has 0 uses; every radius is a hard-coded arbitrary value.
 - The flash frame ring uses a 6px radius in CSS (`packages/ui/src/theme.css:255`) around a 4px card.
 
@@ -383,7 +383,7 @@ Square-shouldered, uppercase and solid; they read like labelled switches on a ma
 Small uppercase tags (3px corners, 2px × 8px padding, semibold, wide tracking) in six tones: red (white on Crown Red), grey (Iron on Sheet Metal), green and amber (Tailwind tints with a matching border), dark (white on ink) and outline. The flash-discount badge is a bolder red tag with a flame icon and a small shadow.
 
 ### Cards / Containers
-- **Corner Style:** 4px for product, event, catalogue and summary cards; 6px for home category tiles and Force cards (see Shapes drift).
+- **Corner Style:** 4px for product, event, catalogue, summary and Force cards; 6px for home category tiles (see Shapes drift).
 - **Background:** white cards with a Mist image well; category tiles in Sheet Metal that turn white on hover; dark category cards in Forge Ink.
 - **Shadow Strategy:** none at rest; `shadow-lg` or a tile lift on hover (see Elevation & Depth).
 - **Border:** 1px Hairline.
@@ -429,6 +429,6 @@ The home hero is a full-bleed slideshow (up to five slides) over a darkened work
 ### Don't:
 - **Don't** introduce a second brand hue; outside the red and grey scales only emerald and amber appear, and only for success and warning.
 - **Don't** add new arbitrary radii, font sizes, letter-spacings or one-off shadows; the drift lists above record the existing ones for later cleanup.
-- **Don't** add sparks, blinking lines, counters, sequence numbers or "scroll" prompts to the Force page; it stays plain with a soft fade on scroll (owner decisions K-114, K-115).
+- **Don't** add sparks, blinking lines, counters, sequence numbers, "scroll" prompts, glows, reflections, gradient text or outlined background words to the Force page; it stays plain with a soft fade on scroll (owner decisions K-114, K-115).
 - **Don't** crop news images or give one news card a headline treatment; news cards are uniform (K-43).
 - **Don't** apply the public site's look to the technical-service panel, which keeps its own palette (K-131).

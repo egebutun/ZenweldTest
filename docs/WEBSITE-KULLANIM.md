@@ -592,11 +592,13 @@ Her seviyede üstte konum satırı (ör. Ekipmanlar › Kaynak Makineleri ›
 
 Force serisinin tanıtım sayfası (KARARLAR K-114). Üst menüdeki **FORCE** ve
 anasayfa tanıtım alanındaki **Force Serisini İncele** buraya gelir. Koyu
-zeminlidir. Açılış, sayfa açılınca bir kez yumuşakça belirir; sonra her şey
-yerinde durur. Aşağı inildikçe bölümler yalnızca hafifçe yukarı kayarak
+zeminlidir. Açılış, sayfa açılınca bir kez yumuşakça belirir; sonra her
+şey yerinde durur. Aşağı inildikçe bölümler yalnızca hafifçe yukarı kayarak
 belirir; kaydırmaya bağlı kayma, kıvılcım, sayaç ve sıra numarası yoktur.
-Hareket azaltma tercihi olan ziyaretçide hareket olmaz, her şey hemen
-görünür.
+Makinelerin arkasında ışık, parlama ya da yansıma, bölümlerin arkasında
+silik yazı yoktur; üzerine gelinince yalnızca tıklanan kartların çerçevesi
+belirginleşir. Hareket azaltma tercihi olan ziyaretçide hareket olmaz, her
+şey hemen görünür.
 
 Makinelerin türü, sloganı, öne çıkan özellikleri, özellik simgeleri ve
 teknik değerleri sahibinin Force kataloğundan (FORCE SERİSİ) alınmıştır ve
@@ -606,11 +608,10 @@ yalnızca Force sayfasında görünür; ürün sayfalarındaki teknik özellikle
 bağlantısı ürün kaydından gelir.
 
 1. **Açılış:** "Zenweld Force Serisi"; arkada dev **FORCE** yazısı, onun
-   altında kaynak ustası (Force fuar davetiyesindeki karikatür; torcunun
-   ucunda sabit ark ışığı), önde aralıklı dört makine (ForceArc 200,
-   ForceMIG 200, ForceTIG 200, ForceCut 45; zemini kaldırılmış
-   fotoğraflar; birbirinin üstüne binmez) ve makinelerin bastığı sabit
-   ışıklı zemin çizgisi. Altında "Kompakt gövde. Tam güç." ve "MIG, TIG,
+   altında kaynak ustası (Force fuar davetiyesindeki karikatür), önde
+   aralıklı dört makine (ForceArc 200, ForceMIG 200, ForceTIG 200,
+   ForceCut 45; zemini kaldırılmış fotoğraflar; birbirinin üstüne binmez).
+   Altında "Kompakt gövde. Tam güç." ve "MIG, TIG,
    MMA ve plazma kesimde profesyonel çözüm. Full dijital kontrol, düşük
    ağırlıklı ve kompakt dizayn." **Makineleri Keşfet** dört makinenin
    kartlarına, **Teknik Özellikler** en alttaki tabloya iner. Sayfa
@@ -637,8 +638,7 @@ bağlantısı ürün kaydından gelir.
      yapışmama özelliği (ForceTIG 200, ForceArc 200).
    - Fiyat (ürün kartındaki kuralla, KDV dahil ve hariç), adet kutusu ve
      **Sepete Ekle** (ürün kartındaki kurallar), favori kalbi, **Ürünü İncele** (ürün sayfası) ve **Teknik Özellikler**
-     (tabloya iner). Arkada yöntemin adı (MIG, TIG, ARC, CUT) silik
-     yazılıdır. Ürün yayında değilse bölümde fiyat, sepet ve ürün
+     (tabloya iner). Ürün yayında değilse bölümde fiyat, sepet ve ürün
      bağlantısı görünmez.
 5. **Her Force'ta standart:** Altı ortak özellik (full dijital kontrol,
    kompakt ve hafif, jeneratörle çalışır, koruma modülü, test edilmiş gövde,

@@ -878,7 +878,6 @@ export const tr = {
       { title: "Test edilmiş gövde", text: "Elektromanyetik uyumluluk ve koruma sınıfı testleri; IP21S koruma, H sınıfı izolasyon." },
       { title: "Kolay servis", text: "Servis hizmetini kolaylaştıran çok kartlı iç yapı." },
     ],
-    tableEyebrow: "Force serisi",
     tableTitle: "Teknik Özellikler",
     tableText: "İncelemek istediğiniz makineleri işaretleyin; tablo yalnızca seçtiklerinizi gösterir.",
     tablePick: "Makineleri seçin",
