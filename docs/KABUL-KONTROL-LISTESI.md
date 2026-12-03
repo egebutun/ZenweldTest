@@ -536,6 +536,16 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Arama Türkçe karakter farkını gözetmez ("kaynak" / "KAYNAK").
 - [ ] Panelde ürüne yazılan anahtar kelimeyle ürün aramada bulunur.
 - [ ] Aramadaki fiyat ürünün kendi KDV oranıyla hesaplanır.
+- [ ] Arama sayfasında (`/arama?q=mig`) sonuç sayısının altında Ürünler,
+      Kategoriler, Yazılar ve Sayfalar sayılarıyla yazar; önce ürünler
+      gelir; telefonda Kategoriler'e basınca kategori sonuçlarına atlanır.
+      Kutu boşken (`/arama`) dört bölüm ve sık aranan konular bağlantı
+      olarak görünür (`tests/e2e/arama.spec.ts`).
+- [ ] Telefonda (360 ve 390 px) kategori sayfasında ürün kartı yatay
+      satırdır: solda fotoğraf, yanında kod, ad ve fiyat, altta adet ve
+      Sepete Ekle (stoksuzda STOKTA YOK), sağ üstte kalp; ilk ekranda en az
+      iki ürün görünür. 640 px ve üstünde kart eskisi gibidir
+      (`tests/e2e/genislik.spec.ts`).
 - [ ] Seçenekli ürün kombinasyon koduyla bulunur (ör. `ZW30100000012` →
       Ultimate 405 THP). Seçenekli ürünün kartında kod yazmaz.
 - [ ] Ürün Seçici açılır, üç soruyu sorar ve sonuç ekranına gelir.

@@ -157,6 +157,40 @@ test("sepet: dolu sepet 320 ve 360 px'te kesilmez; tutar, adet ve silme düğmel
   }
 });
 
+test("ürün listesi telefonda: kartlar satır halinde, bir ekranda en az iki ürün; adet, Sepete Ekle ve kalp kartta", async ({ page }) => {
+  const path = "/ekipmanlar/kaynak-makineleri/mig-gazalti-kaynak-makineleri";
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(path);
+    const cards = page.locator("main div.group").filter({ has: page.getByRole("button", { name: "Favori" }) });
+    await expect(cards.first()).toBeVisible();
+    const [first, second] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
+    // Iki kart, 72 px'lik ust menunun altindaki tek ekrana sigar.
+    expect(second!.y + second!.height - first!.y, `${width} px`).toBeLessThanOrEqual(800 - 72);
+    // Fotograf solda ve kucuk, ad yaninda (satir kart).
+    const photo = await cards.nth(0).locator("a[aria-hidden]").boundingBox();
+    const title = await cards.nth(0).getByRole("heading").boundingBox();
+    expect(photo!.width).toBeLessThan(first!.width / 2);
+    expect(title!.x).toBeGreaterThan(photo!.x + photo!.width);
+    // K-126: her kartta adet kutusu ve Sepete Ekle (ya da STOKTA YOK); kalp kartta.
+    for (let i = 0; i < (await cards.count()); i++) {
+      const card = cards.nth(i);
+      await expect(card.getByRole("button", { name: "Favori" })).toHaveCount(1);
+      const add = card.getByRole("button", { name: "Sepete Ekle" });
+      if (await add.count()) await expect(card.getByRole("spinbutton", { name: "Adet" })).toHaveCount(1);
+      else await expect(card).toContainText("STOKTA YOK");
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  // Genis ekranda normal kart: fotograf ustte, kart genisliginde.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(path);
+  const card = page.locator("main div.group").filter({ has: page.getByRole("button", { name: "Favori" }) }).first();
+  const photo = await card.locator("a[aria-hidden]").boundingBox();
+  const box = await card.boundingBox();
+  expect(photo!.width).toBeGreaterThan(box!.width * 0.9);
+});
+
 test.describe("teknik servis paneli", () => {
   test.use({ storageState: SESSION.service });
 

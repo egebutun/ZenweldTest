@@ -956,6 +956,10 @@ export const tr = {
     categories: "Kategoriler",
     pages: "Sayfalar",
     articles: "Yazılar",
+    groupsLabel: "Sonuç türleri",
+    kindBlog: "Blog",
+    kindNews: "Haber",
+    kindEvent: "Etkinlik",
     hint: "Arama yazım hatalarını tolere eder — \"kanak makinesi\" yazsanız da bulur.",
   },
   cart: {

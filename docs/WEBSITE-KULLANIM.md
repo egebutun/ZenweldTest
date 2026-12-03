@@ -670,6 +670,13 @@ bağlantısı ürün kaydından gelir.
 Katalogda, anasayfa şeritlerinde, aramada, Ürün Seçici'de, favorilerde ve
 "İlgili Ürünler"de aynı kart kullanılır.
 
+- **Telefonda listeler** (640 px altı; kategori, arama, Favorilerim, Ürün
+  Seçici, İlgili Ürünler): kart yatay bir satırdır; solda küçük fotoğraf,
+  yanında kod, rozet, ad ve fiyat, altta adet kutusu ve Sepete Ekle. Bir
+  ekranda en az iki ürün görünür. Öne çıkan özellikler bu satırda
+  gösterilmez (ürün sayfasında durur). Anasayfa şeritlerindeki kart
+  değişmez.
+
 - **Favori kalbi:** Ürünü favorilere ekler ya da çıkarır. Giriş gerekmez; bkz.
   [Favorilerim](#favorilerim).
 - **Görsel:** Ürünün ilk görseli; yoksa markalı yer tutucu.
@@ -692,8 +699,9 @@ Katalogda, anasayfa şeritlerinde, aramada, Ürün Seçici'de, favorilerde ve
   - Altında "KDV Dahil · <tutar> KDV Hariç" yazar.
 - **Adet ve Sepete Ekle** (KARARLAR K-126):
   - Her kartta adet kutusu (– / +, 1–99; elle de yazılır) ve **Sepete Ekle**
-    düğmesi vardır. Geniş kartta yan yana, dar kartta (telefon, video
-    yanındaki kart, Force tablosu) alt alta durur.
+    düğmesi vardır. Geniş kartta ve telefondaki satır kartta yan yana, dar
+    kartta (anasayfa şeridi, video yanındaki kart, Force tablosu) alt alta
+    durur.
   - **Seçeneksiz ürün:** Sepete Ekle, kutudaki adedi doğrudan sepete ekler.
   - **Seçenekli ürün:** Sepete Ekle, **hızlı seçim penceresini** açar
     (başlık "Seçenek Seçin"): ürünün fotoğrafı, adı, ürün kodu, seçenek
@@ -1007,12 +1015,19 @@ listelenir.
 
 - **Kutu:** Arama kutusu ve **Ara** düğmesi.
 - **Sonuç sayısı:** "\"<sorgu>\" için <N> sonuç" (en fazla 60).
-- **Ürünler:** Kart olarak; sayfa başına 24 (`&sayfa=2`, sayfa numaralarıyla).
-- **Diğer sonuçlar:** Liste olarak (görsel ya da simge, başlık, alt başlık).
+- **Sonuç türleri:** Sonuç sayısının altında her türün adı ve sonuç sayısı
+  bağlantı olarak durur (Ürünler, Kategoriler, Yazılar, Sayfalar; sonucu
+  olmayan tür yazmaz, tek tür varsa satır yoktur). Bağlantı o gruba atlar.
+- **Sıra:** Önce **Ürünler** (kart olarak; sayfa başına 24, `&sayfa=2`, sayfa
+  numaralarıyla), sonra **Kategoriler**, **Yazılar** (her birinin üstünde
+  Blog, Haber ya da Etkinlik yazar) ve **Sayfalar** (başlık, alt başlık;
+  yazılarda görsel). Her grubun başlığında sonuç sayısı yazar.
 - **Sonuç yoksa:** "Sonuç bulunamadı", varsa "Bunu mu demek istediniz?"
-  önerileri, dört bölümün (Ekipmanlar, Güvenlik, Aksesuarlar, Dolgu
-  Metalleri) bağlantıları ve sık aranan konular (MIG, TIG, Plazma kesim,
-  Kaynak makinesi) bağlantı olarak çıkar.
+  önerileri (basınca o kelime aranır), dört bölümün (Ekipmanlar, Güvenlik,
+  Aksesuarlar, Dolgu Metalleri) bağlantıları ve sık aranan konular (MIG, TIG,
+  Plazma kesim, Kaynak makinesi) bağlantı olarak çıkar.
+- **Kutu boşken:** Aynı bölüm bağlantıları ve sık aranan konular görünür.
+- **İpucu:** Yazım hatası ipucu yalnızca kutu boşken ya da sonuç yokken yazar.
 
 **Neler aranır:**
 

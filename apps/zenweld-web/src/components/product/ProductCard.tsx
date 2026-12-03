@@ -27,10 +27,18 @@ export function ProductCard({
   compact = false,
   /** Listenin ilk karti: fotograf oncelikli yuklenir (ilk ekranda). */
   priority = false,
+  /**
+   * Listelerde (kategori, arama, favoriler, Urun Secici, ilgili urunler)
+   * telefonda yatay satir kart: solda kucuk fotograf, sagda kod, ad ve
+   * fiyat, altta adet kutusu ve Sepete Ekle. Bir ekranda birden cok urun
+   * gorunur ve urunler alt alta karsilastirilir. 640 px ve ustunde normal kart.
+   */
+  rowOnPhone = false,
 }: {
   product: Product;
   compact?: boolean;
   priority?: boolean;
+  rowOnPhone?: boolean;
 }) {
   const t = useT();
   const favourites = useFavourites();
@@ -45,9 +53,24 @@ export function ProductCard({
   // Kampanya tarihleri "now" ile degerlendirilir.
   const discount = discountPercent(product, now);
   const flash = discount >= FLASH_DISCOUNT_THRESHOLD;
+  const hasOptions = Boolean(product.options?.variants.length);
+
+  // Indirimli bir urun ayni zamanda yeni olabilir; ikisi de gosterilir.
+  const badge = flash ? (
+    <span className="inline-flex items-center gap-1 rounded-[3px] bg-zw-red-600 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow">
+      <Flame size={12} />
+      {t.product.flashDeal} %{discount}
+    </span>
+  ) : discount > 0 ? (
+    <Badge tone="red">%{discount} {t.product.discount}</Badge>
+  ) : null;
 
   const card = (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white transition-shadow hover:shadow-lg">
+    <div
+      className={`group relative flex h-full flex-col overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white transition-shadow hover:shadow-lg ${
+        rowOnPhone ? "max-sm:grid max-sm:grid-cols-[7rem_minmax(0,1fr)] max-sm:content-start max-sm:gap-x-3 max-sm:p-3" : ""
+      }`}
+    >
       <button
         onClick={() => favourites.toggle(product.id)}
         aria-label="Favori"
@@ -65,53 +88,53 @@ export function ProductCard({
 
       {/* Fotograf ve ad ayni sayfaya gider: klavyede ve ekran okuyucuda
           kartin tek baglantisi addir (fotograf Tab duragi degil). */}
-      <Link href={`/urun/${product.slug}`} className="block" tabIndex={-1} aria-hidden>
+      <Link href={`/urun/${product.slug}`} className={`block ${rowOnPhone ? "max-sm:self-start" : ""}`} tabIndex={-1} aria-hidden>
         <div
-          className={`relative overflow-hidden bg-zw-grey-50 ${compact ? "aspect-[4/3]" : "aspect-square"}`}
+          className={`relative overflow-hidden bg-zw-grey-50 ${compact ? "aspect-[4/3]" : "aspect-square"} ${rowOnPhone ? "max-sm:rounded-[3px]" : ""}`}
         >
           <ProductImage
             src={product.images[0]?.url}
             alt={product.images[0]?.alt || product.name}
             label={product.name}
             priority={priority}
-            className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 ${compact ? "p-2" : "p-3"}`}
+            className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 ${compact ? "p-2" : "p-3"} ${rowOnPhone ? "max-sm:p-1.5" : ""}`}
           />
-          {/* Indirimli bir urun ayni zamanda yeni olabilir; ikisi de gosterilir.
-              Onceden indirim varken "Yeni" etiketi gizleniyordu. */}
-          <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
-            {flash ? (
-              <span className="inline-flex items-center gap-1 rounded-[3px] bg-zw-red-600 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow">
-                <Flame size={12} />
-                {t.product.flashDeal} %{discount}
-              </span>
-            ) : (
-              discount > 0 && <Badge tone="red">%{discount} {t.product.discount}</Badge>
-            )}
-          </div>
+          {badge && (
+            // Satir kartta (telefon) rozet fotografin uzerinde degil, kodun yaninda durur.
+            <div className={`absolute left-2 top-2 flex flex-col items-start gap-1 ${rowOnPhone ? "max-sm:hidden" : ""}`}>{badge}</div>
+          )}
           {!inStock && (
-            <span className="absolute inset-x-0 bottom-0 bg-zw-ink/85 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-white">
+            <span
+              className={`absolute inset-x-0 bottom-0 bg-zw-ink/85 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-white ${rowOnPhone ? "max-sm:py-1 max-sm:text-[11px]" : ""}`}
+            >
               {t.product.outOfStock}
             </span>
           )}
         </div>
       </Link>
 
-      <div className={`flex flex-1 flex-col ${compact ? "p-3" : "p-4"}`}>
-        {/* Secenekli urunde kod secilen kombinasyona gore degisir; kartta yazmaz,
-            urun sayfasinda gorunur. Bos satir kart basliklarini hizali tutar. */}
-        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-zw-grey-500">
-          {product.options?.variants.length ? "\u00a0" : product.sku}
+      <div className={`flex flex-1 flex-col ${compact ? "px-3 pt-3" : "px-4 pt-4"} ${rowOnPhone ? "max-sm:p-0" : ""}`}>
+        {/* Kod ve ad, kalbin altina girmesin diye satir kartta sagdan bosluklu. */}
+        <div className={rowOnPhone ? "max-sm:pr-8" : ""}>
+          {/* Secenekli urunde kod secilen kombinasyona gore degisir; kartta yazmaz,
+              urun sayfasinda gorunur. Bos satir kart basliklarini hizali tutar
+              (satir kartta bos satir yoktur). */}
+          <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-wide text-zw-grey-500">
+            {hasOptions ? <span className={rowOnPhone ? "max-sm:hidden" : ""}>{"\u00a0"}</span> : <span>{product.sku}</span>}
+            {rowOnPhone && badge && <span className="sm:hidden">{badge}</span>}
+          </div>
+          <Link href={`/urun/${product.slug}`}>
+            <h3
+              className={`font-display font-semibold leading-tight text-zw-ink transition-colors group-hover:text-zw-red-600 ${compact ? "text-base" : "text-lg"}`}
+            >
+              {product.name}
+            </h3>
+          </Link>
         </div>
-        <Link href={`/urun/${product.slug}`}>
-          <h3
-            className={`font-display font-semibold leading-tight text-zw-ink transition-colors group-hover:text-zw-red-600 ${compact ? "text-base" : "text-lg"}`}
-          >
-            {product.name}
-          </h3>
-        </Link>
-        {/* Satista one cikan ilk 3 ozellik (yonetim panelinden duzenlenir) */}
+        {/* Satista one cikan ilk 3 ozellik (yonetim panelinden duzenlenir).
+            Satir kartta yer yok: ozellikler urun sayfasinda. */}
         {highlights.length > 0 ? (
-          <ul className="mt-2 space-y-1">
+          <ul className={`mt-2 space-y-1 ${rowOnPhone ? "max-sm:hidden" : ""}`}>
             {highlights.map((h, i) => (
               <li key={i} className="flex gap-2 text-xs leading-snug text-zw-grey-600">
                 <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-zw-red-600" />
@@ -120,21 +143,24 @@ export function ProductCard({
             ))}
           </ul>
         ) : (
-          <p className="mt-1.5 line-clamp-2 text-sm text-zw-grey-500">
+          <p className={`mt-1.5 line-clamp-2 text-sm text-zw-grey-500 ${rowOnPhone ? "max-sm:hidden" : ""}`}>
             {product.shortDescription}
           </p>
         )}
 
-        <div className={compact ? "mt-auto pt-3" : "mt-auto pt-4"}>
-          <ProductPrice product={product} compact={compact} />
-          <CardCartButton product={product} inStock={inStock} />
+        <div className={`mt-auto ${compact ? "pt-3" : "pt-4"} ${rowOnPhone ? "max-sm:pt-2" : ""}`}>
+          <ProductPrice product={product} compact={compact} rowOnPhone={rowOnPhone} />
         </div>
+      </div>
+
+      {/* Satir kartta adet kutusu ve Sepete Ekle iki kolonun altinda, tam genislikte. */}
+      <div className={`${compact ? "px-3 pb-3" : "px-4 pb-4"} ${rowOnPhone ? "max-sm:col-span-2 max-sm:p-0" : ""}`}>
+        <CardCartButton product={product} inStock={inStock} />
       </div>
     </div>
   );
 
-  // Esigi asan urunler alevli cercevenin icine alinir. Alev dilleri
-  // kartin arkasinda, farkli gecikmelerle yukselir.
+  // Esigi asan urunler kirmizi cercevenin icine alinir.
   if (!flash) return card;
 
   return <FlashFrame>{card}</FlashFrame>;
@@ -150,10 +176,13 @@ export function ProductPrice({
   compact = false,
   /** Koyu zeminde (Force sayfasi): beyaz fiyat, acik gri satirlar. */
   dark = false,
+  /** Telefondaki satir kartta kucuk boy (ProductCard › rowOnPhone). */
+  rowOnPhone = false,
 }: {
   product: Product;
   compact?: boolean;
   dark?: boolean;
+  rowOnPhone?: boolean;
 }) {
   const t = useT();
   const now = useNow();
@@ -168,23 +197,27 @@ export function ProductPrice({
           <span
             className={`inline-block rounded-[4px] bg-zw-red-600 px-2.5 py-1 font-bold text-white ${
               compact ? "text-xl" : "text-2xl"
-            }`}
+            } ${rowOnPhone ? "max-sm:px-2 max-sm:py-0.5 max-sm:text-xl" : ""}`}
           >
             {formatPrice(priceWithVat(sale, product.vatRate))}
           </span>
           <span
-            className={`line-through ${dark ? "text-white/50" : "text-zw-grey-500"} ${compact ? "text-sm" : "text-base"}`}
+            className={`line-through ${dark ? "text-white/50" : "text-zw-grey-500"} ${compact ? "text-sm" : "text-base"} ${rowOnPhone ? "max-sm:text-sm" : ""}`}
           >
             {formatPrice(priceWithVat(product.priceExVat, product.vatRate))}
           </span>
         </div>
       ) : (
-        <div className={`font-bold ${dark ? "text-white" : "text-zw-ink"} ${compact ? "text-xl" : "text-2xl"}`}>
+        <div className={`font-bold ${dark ? "text-white" : "text-zw-ink"} ${compact ? "text-xl" : "text-2xl"} ${rowOnPhone ? "max-sm:text-xl" : ""}`}>
           {formatPrice(priceWithVat(sale, product.vatRate))}
         </div>
       )}
       <div className={`mt-1 text-xs ${dark ? "text-white/55" : "text-zw-grey-500"}`}>
-        {t.product.priceIncVat} · {formatPrice(sale)} {t.product.priceExVat}
+        {/* Dar kartta satir "KDV Dahil ·" ile tutarin arasindan kirilir, tutar ikiye bolunmez. */}
+        <span className="whitespace-nowrap">{t.product.priceIncVat} ·</span>{" "}
+        <span className="whitespace-nowrap">
+          {formatPrice(sale)} {t.product.priceExVat}
+        </span>
       </div>
     </>
   );
