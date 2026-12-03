@@ -81,6 +81,29 @@ test("geç kayıt: fatura 30 günden eskiyse garanti fatura tarihinden başlar, 
   expect([saved.startsAt, saved.extended]).toEqual([invoiceDate, false]);
 });
 
+test("telefonda kayıt tamamlanınca onay mesajı ekranda ve odaktadır, ekran okuyucuya duyurulur", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/garanti/kayit");
+  const main = page.locator("main");
+  await field(main, "Seri Numarası").fill("ZW-2026-900004");
+  await fillOwner(page);
+  await fillInvoice(page, dayKey(3));
+  await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
+
+  const result = main.locator("[data-garanti-sonuc]");
+  await expect(result).toBeVisible();
+  const title = main.getByRole("heading", { name: "Garanti kaydınız oluşturuldu." });
+  await expect(title).toBeFocused();
+  await expect(main.locator('[role="status"]', { hasText: "Garanti kaydınız oluşturuldu." })).toHaveCount(1);
+  // Onay mesaji ilk ekranda: baslik ve metin gorunen alanin icinde, altbilgiye dusmez.
+  const inView = async (box: ReturnType<typeof main.locator>) => {
+    const b = (await box.boundingBox())!;
+    return b.y >= 0 && b.y + b.height <= 740;
+  };
+  expect(await inView(title)).toBe(true);
+  expect(await inView(result)).toBe(true);
+});
+
 test("Zenweld'in doğrudan sattığı makine: fatura istenmez, kayıt onaylı; başkasının siparişindeki makine kaydedilmez; kayıtlarda olmayan seri numarasında model elle seçilir", async ({ page }) => {
   await page.goto("/garanti/kayit");
   const main = page.locator("main");

@@ -1871,7 +1871,9 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 - "Garanti kaydınız oluşturuldu." ve "Garantiniz <başlangıç> tarihinde
   başladı, <bitiş> tarihinde bitecek." yazar; faturalı kayıtta ayrıca
   "Faturanız Zenweld tarafından kontrol edilecek." Altında **Garanti
-  Sorgula** ve (üyeyse) **Garantilerim** düğmeleri vardır.
+  Sorgula** ve (üyeyse) **Garantilerim** düğmeleri vardır. Form
+  kısaldığı için onay yazısı ekrana kaydırılır, odak onun başlığına
+  alınır ve ekran okuyucuya duyurulur (telefonda altbilgide kalmaz).
 - Kayıt panelde Garantiler'e düşer; `info@zenweld.com`'a "Yeni garanti kaydı"
   e-postası gider (dayanak, fatura no ve tarihi, garanti başlangıcı ve
   bitişi dahil; dosya e-postaya eklenmez, panelde açılır).

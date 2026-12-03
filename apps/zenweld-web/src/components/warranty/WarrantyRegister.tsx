@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import {
@@ -93,6 +93,14 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
   const [invoice, setInvoice] = useState<(WarrantyInvoiceFile & { dataUrl: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const bot = useBotTrap();
+  // Kayit tamamlaninca form kisalir; onay mesaji gorunur ve odakli olsun (telefonda altbilgiye dusmesin).
+  const successBox = useRef<HTMLDivElement>(null);
+  const successTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!outcome) return;
+    successBox.current?.scrollIntoView({ block: "start" });
+    successTitle.current?.focus({ preventScroll: true });
+  }, [outcome]);
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -142,11 +150,11 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
 
   if (outcome) {
     return (
-      <div className="py-12 text-center">
+      <div ref={successBox} className="scroll-mt-20 py-12 text-center" role="status">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
           <Check size={32} />
         </div>
-        <h2 className="mt-6 font-display text-3xl font-bold uppercase">{t.warranty.success}</h2>
+        <h2 ref={successTitle} tabIndex={-1} className="mt-6 font-display text-3xl font-bold uppercase">{t.warranty.success}</h2>
         <p className="mt-3 text-zw-grey-700" data-garanti-sonuc>
           {t.warranty.successTerms
             .replace("{start}", formatDate(outcome.startsAt ?? today))

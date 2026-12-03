@@ -768,6 +768,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 
 ## 12. Garanti
 
+- [ ] Garanti kaydı tamamlanınca (telefonda da) "Garanti kaydınız
+      oluşturuldu." yazısı ekrana kaydırılır ve odaktadır; altbilgide kalmaz
+      (`tests/e2e/garanti-kaydi.spec.ts`).
 - [ ] Garanti kaydında "12 ay ücretsiz garanti uzatması" kutusu boş gelir.
 - [ ] Garanti kaydında ilk alan Seri Numarası'dır. Satış kayıtlarındaki bir
       seri numarası yazılınca "Makineniz kayıtlarımızda: <model>." yazar,
