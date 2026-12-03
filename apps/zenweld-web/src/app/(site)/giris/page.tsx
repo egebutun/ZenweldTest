@@ -101,13 +101,21 @@ function LoginInner() {
             </p>
           </form>
 
-          {/* Yetkili servisler ve merkez servis kendi panelinden girer (KARARLAR K-131). */}
-          <p className="mt-8 border-t border-zw-grey-200 pt-5 text-center text-sm text-zw-grey-600">
-            {t.servicePanel.siteLoginQuestion}{" "}
-            <Link href="/teknik-servis/giris" className="font-semibold text-zw-ink underline underline-offset-4 hover:text-zw-red-600">
-              {t.servicePanel.siteLoginLink}
-            </Link>
-          </p>
+          {/* Yetkili servisler ve merkez servis kendi panelinden (K-131), bayiler ve satis temsilcileri B2B'den (K-165) girer. */}
+          <div className="mt-8 space-y-2 border-t border-zw-grey-200 pt-5 text-center text-sm text-zw-grey-600">
+            <p>
+              {t.servicePanel.siteLoginQuestion}{" "}
+              <Link href="/teknik-servis/giris" className="font-semibold text-zw-ink underline underline-offset-4 hover:text-zw-red-600">
+                {t.servicePanel.siteLoginLink}
+              </Link>
+            </p>
+            <p>
+              {t.b2b.siteLoginQuestion}{" "}
+              <Link href="/b2b" className="font-semibold text-zw-ink underline underline-offset-4 hover:text-zw-red-600">
+                {t.b2b.siteLoginLink}
+              </Link>
+            </p>
+          </div>
         </div>
 
       </div>

@@ -125,6 +125,9 @@ const nextConfig = {
       // Teknik servis paneli de arama motorlarina her zaman kapali (KARARLAR K-131).
       { source: "/teknik-servis", headers: noindex },
       { source: "/teknik-servis/:path*", headers: noindex },
+      // B2B girisi de arama motorlarina her zaman kapali (KARARLAR K-165).
+      { source: "/b2b", headers: noindex },
+      { source: "/b2b/:path*", headers: noindex },
     ];
   },
   /**

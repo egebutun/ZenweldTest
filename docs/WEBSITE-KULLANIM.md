@@ -1238,6 +1238,12 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
   **Teknik Servis Girişi**" yazar; bağlantı teknik servis panelinin kendi
   giriş sayfasını (`/teknik-servis/giris`) açar (KARARLAR K-131;
   [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Servis hesabı bu formdan giremez.
+- **B2B bağlantısı:** Onun altında "Bayi ya da satış temsilcisi misiniz?
+  **B2B Girişi**" yazar; bağlantı `/b2b`'yi açar (KARARLAR K-165). Bugün
+  `/b2b` bembeyaz bir sayfadır: sitenin üst menüsü, alt bilgisi ve çerez
+  kutusu yok; ortada yalnızca "zenweld.com'a geri dön" düğmesi
+  (anasayfaya gider). Arama motorlarına kapalıdır. Asıl B2B modülü en
+  sonda kurulacak.
 - **Hata mesajları** (KARARLAR K-94):
   - "E-posta ya da şifre hatalı.": hesap yoksa da şifre yanlışsa da aynı
     mesaj; bir e-postanın üye olup olmadığı belli olmaz.
@@ -2283,6 +2289,7 @@ yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kal
 | `/yasal/<metin>` | Yasal metinler ([21. bölüm](#21-yasal-metinler)) |
 | `/yonetim` | Yönetim paneli ([ADMIN-KULLANIM.md](ADMIN-KULLANIM.md)) |
 | `/teknik-servis`, `/teknik-servis/giris`, `/teknik-servis/sifremi-unuttum`, `/teknik-servis/sifre-sifirla`, `/teknik-servis/hesap` | Teknik servis paneli: yetkili servisler ve merkez servis içindir; sitenin üst menüsünü ve alt bilgisini içermez, arama motorlarına kapalıdır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 7) |
+| `/b2b` | B2B girişi (K-165): bugün yalnızca "zenweld.com'a geri dön" düğmesi olan beyaz sayfa; sitenin üst menüsünü ve alt bilgisini içermez, arama motorlarına kapalıdır |
 | `/sitemap.xml`, `/robots.txt` | Arama motorları için |
 
 ---

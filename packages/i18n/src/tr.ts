@@ -1180,6 +1180,14 @@ export const tr = {
     },
   },
   /** Yonetim paneli: sunucunun dondurdugu hatalar (veritabani modu; Asama 5, KARARLAR K-99). */
+  /** B2B girisi (/b2b; KARARLAR K-165): asil B2B modulu en sonda kurulacak. */
+  b2b: {
+    title: "Zenweld B2B",
+    /** Ana sitenin giris sayfasindaki baglanti */
+    siteLoginQuestion: "Bayi ya da satış temsilcisi misiniz?",
+    siteLoginLink: "B2B Girişi",
+    backToSite: "zenweld.com'a geri dön",
+  },
   /** Teknik servis paneli (/teknik-servis; KARARLAR K-131) */
   servicePanel: {
     name: "Teknik Servis",

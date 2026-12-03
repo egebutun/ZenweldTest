@@ -613,6 +613,12 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       hesapla ve yanlış şifreyle de aynı mesaj).
 - [ ] Panelde askıya alınan üye giriş yapamaz; açık oturumu kapanır.
 - [ ] `/giris?next=https://baska-site` girişten sonra dış siteye gitmez.
+- [ ] `/giris`'te Teknik Servis Girişi'nin altında "Bayi ya da satış
+      temsilcisi misiniz? **B2B Girişi**"; bağlantı `/b2b`'yi açar:
+      bembeyaz sayfa, üst menü, alt bilgi ve çerez kutusu yok, yalnızca
+      "zenweld.com'a geri dön" düğmesi (anasayfaya gider); sayfa ve
+      `X-Robots-Tag` başlığı noindex (K-165; `tests/e2e/b2b.spec.ts`,
+      `tests/e2e/tarama.spec.ts`).
 - [ ] Hesabım menüsü: Genel Bakış, Profil, Tekliflerim, Siparişlerim,
       Favorilerim, Garantilerim, Servis Taleplerim, Mesajlarım, Adreslerim
       (bireysel ve kurumsal üyede aynı).

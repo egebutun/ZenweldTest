@@ -10,7 +10,8 @@ import { SESSION, expect, test } from "./yardimci";
  * yok (CLAUDE.md, KARARLAR K-01); her form etiketi bir alana bagli.
  */
 
-const OUTSIDE_SITEMAP = ["/giris", "/kayit", "/sifremi-unuttum", "/sifre-sifirla", "/arama?q=kaynak", "/sepet", "/servis-talebi/durum"];
+/** /b2b: B2B girisi (KARARLAR K-165), yalnizca siteye donus dugmesi. */
+const OUTSIDE_SITEMAP = ["/giris", "/kayit", "/sifremi-unuttum", "/sifre-sifirla", "/arama?q=kaynak", "/sepet", "/servis-talebi/durum", "/b2b"];
 /** Teknik servis paneli (KARARLAR K-131): giris sayfalari herkese acik, digerleri servis oturumuyla. */
 const SERVICE_PUBLIC = ["/teknik-servis/giris", "/teknik-servis/sifremi-unuttum", "/teknik-servis/sifre-sifirla"];
 const SERVICE = ["/teknik-servis", "/teknik-servis/hesap", "/teknik-servis/talepler", "/teknik-servis/talepler/yeni"];
@@ -116,8 +117,8 @@ test.describe("ziyaretçi", () => {
     const xml = await (await request.get("/sitemap.xml")).text();
     const sitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
     const paths = [...new Set(["/", ...sitemap, ...OUTSIDE_SITEMAP, ...ACCOUNT, "/yonetim/giris", ...SERVICE_PUBLIC])];
-    // Teknik servis paneli site haritasinda yer almaz.
-    expect(sitemap.filter((path) => path.startsWith("/teknik-servis"))).toEqual([]);
+    // Teknik servis paneli ve B2B girisi site haritasinda yer almaz.
+    expect(sitemap.filter((path) => path.startsWith("/teknik-servis") || path.startsWith("/b2b"))).toEqual([]);
     expect(paths.length).toBeGreaterThan(100);
     for (const path of paths) {
       const html = await (await request.get(path)).text();
@@ -140,8 +141,8 @@ test.describe("ziyaretçi", () => {
       expect(headers["permissions-policy"], path).toBeTruthy();
     }
     expect((await request.get("/yonetim/giris")).headers()["x-robots-tag"]).toContain("noindex");
-    // Teknik servis paneli de arama motorlarina her zaman kapali.
-    for (const path of ["/teknik-servis", "/teknik-servis/giris"]) {
+    // Teknik servis paneli ve B2B girisi de arama motorlarina her zaman kapali (K-131, K-165).
+    for (const path of ["/teknik-servis", "/teknik-servis/giris", "/b2b"]) {
       expect((await request.get(path)).headers()["x-robots-tag"], path).toContain("noindex");
     }
 

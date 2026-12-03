@@ -979,7 +979,8 @@ içeriğe rağmen geride kalır.
 - [x] Giriş, sepet, hesap, panel ve demo adresi arama motorlarına kapalı
       (noindex). Teknik servis paneli (`/teknik-servis`; KARARLAR K-131, 30
       Kasım 2026) de her zaman kapalıdır: sayfa etiketi ve `X-Robots-Tag`
-      başlığı; site haritasında yer almaz.
+      başlığı; site haritasında yer almaz. B2B girişi (`/b2b`; KARARLAR
+      K-165, 3 Aralık 2026) de aynı şekilde her zaman kapalıdır.
 - [x] Temiz adresler; kategori adresi menüyü izliyor, ürün adresi kısa
       (`/urun/ultimate-405-thp`).
 - [x] Panelde linki değişen kaydın eski adresi sunucuda 301 ile yeni
