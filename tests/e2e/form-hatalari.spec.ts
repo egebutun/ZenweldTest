@@ -65,7 +65,7 @@ test("iletişim: bütün hatalar birden, özet duyurulur, odak ilk alanda, düze
   expect(problems).toEqual([]);
 });
 
-test("servis talebi: seri numarası, neden, il ve onay alanın altında; odak seri numarasında", async ({ page, problems }) => {
+test("servis talebi: seri numarası, neden, il ve onay alanın altında; odak seri numarasında; makine türü seri numarasından sonra", async ({ page, problems }) => {
   await page.goto("/servis-talebi");
   const form = page.locator("main form");
   await form.getByRole("button", { name: tr.service.submit }).click();
@@ -74,7 +74,8 @@ test("servis talebi: seri numarası, neden, il ve onay alanın altında; odak se
   const serial = field(form, tr.service.serial);
   await expectError(serial, tr.service.serialRequired);
   await expectFocusedInView(page, serial);
-  await expectError(field(form, tr.service.machine), tr.form.choose);
+  // Makine turu ve model seri numarasinin sonucuna bagli: once sorulmaz.
+  await expect(field(form, tr.service.machine)).toHaveCount(0);
   await expectError(field(form, tr.service.city), tr.form.choose);
   await expectError(field(form, tr.service.complaint), tr.form.required);
   await expect(form.getByRole("group", { name: tr.service.reason })).toHaveAccessibleDescription(tr.service.reasonRequired);
@@ -82,6 +83,10 @@ test("servis talebi: seri numarası, neden, il ve onay alanın altında; odak se
 
   await serial.fill("ZW-2026-123456");
   await expectFixed(serial, tr.service.serialHint);
+  // Kayitlarda olmayan makine: makine turu ve model sorulur; gonderimde isaretlenir.
+  await expect(form.locator("[data-servis-seri]")).toHaveAttribute("data-servis-seri", "none");
+  await form.getByRole("button", { name: tr.service.submit }).click();
+  await expectError(field(form, tr.service.machine), tr.form.choose);
   await form.getByLabel(tr.service.reasons.onarim, { exact: true }).check();
   await expect(form.getByRole("group", { name: tr.service.reason })).toHaveAccessibleDescription("");
   // Ozet, alanlarin hepsi duzelene kadar kalir.
@@ -152,7 +157,7 @@ test("üye ol: şifre tekrarı ve Kullanım Koşulları kendi alanının altınd
   expect(problems).toEqual([]);
 });
 
-test("garanti kaydı: boş gönderimde alanlar işaretlenir; odak seri numarasında", async ({ page, problems }) => {
+test("garanti kaydı: boş gönderimde alanlar işaretlenir; odak seri numarasında; fatura ve model seri numarasından sonra", async ({ page, problems }) => {
   await page.goto("/garanti/kayit");
   const form = page.locator("main form");
   await form.getByRole("button", { name: tr.warranty.submit }).click();
@@ -160,6 +165,12 @@ test("garanti kaydı: boş gönderimde alanlar işaretlenir; odak seri numarası
   const serial = field(form, tr.warranty.serialNumber);
   await expectError(serial, tr.form.required);
   await expectFocusedInView(page, serial);
+  // Fatura ve model seri numarasinin sonucuna bagli: once sorulmaz.
+  await expect(field(form, tr.warranty.invoiceNo)).toHaveCount(0);
+  await expect(field(form, tr.warranty.category)).toHaveCount(0);
+  await serial.fill("YOK-123456");
+  await expect(form.locator("[data-seri-sonuc]")).toHaveAttribute("data-seri-sonuc", "yok");
+  await form.getByRole("button", { name: tr.warranty.submit }).click();
   await expectError(field(form, tr.warranty.category), tr.form.choose);
   await expectError(field(form, tr.warranty.invoiceNo), tr.warranty.invoiceNoRequired);
   await expectError(field(form, tr.warranty.invoiceFile), tr.warranty.invoiceFileRequired);

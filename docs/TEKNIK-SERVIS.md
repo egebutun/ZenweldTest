@@ -579,10 +579,15 @@ Sonraki aşamalarda eklenecekler:
   Teknik Servis Girişi").
 - Servis talebi formu: seri numarası, garanti durumu, garanti kaydı yoksa
   fatura (var:
-  [WEBSITE-KULLANIM.md › Servis talebi](WEBSITE-KULLANIM.md)).
+  [WEBSITE-KULLANIM.md › Servis talebi](WEBSITE-KULLANIM.md)). Form üç
+  başlıklı bölümdür (Makine, Talep, Firma / Şahıs Bilgileri); makine türü
+  ve model seri numarasının sonucundan sonra sorulur.
 - Garanti kaydı: seri numarasından model, bayiden alınan makinede fatura,
   30 gün kuralı (var:
-  [WEBSITE-KULLANIM.md › 17](WEBSITE-KULLANIM.md#17-garanti)).
+  [WEBSITE-KULLANIM.md › 17](WEBSITE-KULLANIM.md#17-garanti)). Formun
+  üstünde 24 ay + 12 ay = 36 ay teklifi; fatura, model ve uzatma seri
+  numarasının sonucundan sonra sorulur. Üç formda "Seri numarası nerede?"
+  yardımı ve aynı örnek biçim.
 - Hesabım › Garantilerim: **Faturayı aç**, geç kayıtta garanti
   başlangıcı, fatura kontrol durumu ve Zenweld'in notu (var).
 - Garanti sorgulama: fatura kontrol durumu; ret ve yeni fatura isteminde

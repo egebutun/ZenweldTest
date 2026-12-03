@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Wrench } from "lucide-react";
+import { Check } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import {
   DEFAULT_EMAIL_ADDRESS,
@@ -34,6 +34,8 @@ import { useT } from "@/lib/i18n-client";
 import { notifyZenweld } from "@/lib/notify";
 import { useMemberPrefill } from "@/lib/member-prefill";
 import { readInvoiceFile } from "@/lib/stored-file";
+import { useSettled } from "@/lib/use-settled";
+import { FormSection, SerialHelp } from "@/components/warranty/SerialField";
 import { formatDate, localDateKey, optimizeImageFile } from "@zenweld/utils";
 
 /** Makine turu bu gruplardaki kategorilerden secilir (Kaynak, Lazer). */
@@ -59,6 +61,8 @@ const EMPTY = {
 /**
  * SERVIS TALEBI (Destek ve Garanti > Destek)
  *
+ * Form uc baslikli bolumdur: Makine (seri numarasi; sonucu gelince garanti
+ * durumu, gerekirse makine turu ve model), Talep (neden, sikayet), Iletisim.
  * Seri numarasi ilk sorulur; talep en yakin servis noktasina kendiliginden
  * atanir ve panelde Servis Kayitlari'na duser; musteriye "talebiniz alindi"
  * e-postasi gider (servis bilgisi yok). Il 81 illik listeden secilir; KVKK
@@ -66,6 +70,9 @@ const EMPTY = {
  * K-134, K-143). Durum sorgusu: /servis-talebi/durum. Formdaki baglantilar (garanti kosullari, gizlilik
  * sozlesmesi) yeni sekmede acilir; boylece doldurulan form kaybolmaz.
  */
+/** Seri numarasinin sonucu: satis kaydi (model), dogrudan satis, garanti durumu. */
+type SerialLookup = { productId?: string; productName?: string; categorySlug?: string; direct: boolean; state: ServiceWarrantyState; expiresAt?: string };
+
 const memberValues = (user: User) => ({
   companyName: user.companyName || `${user.firstName} ${user.lastName}`.trim(),
   email: user.email,
@@ -93,27 +100,43 @@ export default function ServiceRequestPage() {
 
   // Seri numarasi (K-134): satis kayitlarinda varsa model oradan gelir; garanti durumu gosterilir.
   // Garanti kaydi yoksa musteri faturasini ekleyebilir; garanti kaydi da acilir (K-143).
-  const [lookup, setLookup] = useState<{ productId?: string; productName?: string; categorySlug?: string; direct: boolean; state: ServiceWarrantyState; expiresAt?: string } | null>(null);
+  // Seri numarasi yazma durunca aranir; bagli bolumler her tusta acilip kapanmaz.
+  // Sunucuya ulasilamazsa sonuc "bilinmiyor" olur: makine turu ve model sorulur.
   const serial = normalizeSerial(form.serialNumber);
+  const settledSerial = useSettled(serial);
+  const [found, setFound] = useState<{ serial: string; lookup: SerialLookup | null } | null>(null);
   useEffect(() => {
-    if (!serial) return setLookup(null);
+    if (!settledSerial) return;
     if (!server) {
-      const sold = db.machineSerials.find((m) => normalizeSerial(m.serialNumber) === serial);
+      const sold = db.machineSerials.find((m) => normalizeSerial(m.serialNumber) === settledSerial);
       const product = sold?.productId ? db.products.find((p) => p.id === sold.productId && p.active) : undefined;
-      const { state, warranty } = serialWarranty(serial, db.warranties, localDateKey());
-      return setLookup({ productId: product?.id, productName: product?.name, categorySlug: product?.categorySlug, direct: sold?.buyerKind === "customer", state, expiresAt: warranty?.expiresAt });
-    }
-    const timer = setTimeout(() => {
-      void accountRequest<{ serial: { productId?: string; productName?: string; categorySlug?: string; direct: boolean } | null; warranty: { state: ServiceWarrantyState; expiresAt?: string } }>(
-        "/api/formlar",
-        `seri?no=${encodeURIComponent(serial)}`,
-      ).then((answer) => {
-        if (answer.ok) setLookup({ ...(answer.serial ?? { direct: false }), state: answer.warranty.state, expiresAt: answer.warranty.expiresAt });
+      const { state, warranty } = serialWarranty(settledSerial, db.warranties, localDateKey());
+      return setFound({
+        serial: settledSerial,
+        lookup: { productId: product?.id, productName: product?.name, categorySlug: product?.categorySlug, direct: sold?.buyerKind === "customer", state, expiresAt: warranty?.expiresAt },
       });
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [serial, server, db]);
+    }
+    let live = true;
+    void accountRequest<{ serial: { productId?: string; productName?: string; categorySlug?: string; direct: boolean } | null; warranty: { state: ServiceWarrantyState; expiresAt?: string } }>(
+      "/api/formlar",
+      `seri?no=${encodeURIComponent(settledSerial)}`,
+    ).then((answer) => {
+      if (!live) return;
+      setFound({
+        serial: settledSerial,
+        lookup: answer.ok ? { ...(answer.serial ?? { direct: false }), state: answer.warranty.state, expiresAt: answer.warranty.expiresAt } : null,
+      });
+    });
+    return () => {
+      live = false;
+    };
+  }, [settledSerial, server, db]);
+  // Sonuc yazilan seri numarasi icin geldi mi; gelmediyse bagli alanlar kapali.
+  const answered = Boolean(serial) && found?.serial === serial;
+  const pending = Boolean(serial) && !answered;
+  const lookup = answered ? found!.lookup : null;
   const fromSale = Boolean(lookup?.productId);
+  const askMachine = answered && !fromSale;
   const [addWarranty, setAddWarranty] = useState(false);
   const [invoice, setInvoice] = useState({ postalCode: "", invoiceNo: "", invoiceDate: "", sellerTaxNumber: "" });
   const [invoiceFile, setInvoiceFile] = useState<{ dataUrl: string; name: string; size: number } | null>(null);
@@ -143,9 +166,9 @@ export default function ServiceRequestPage() {
     invoiceDate: needsInvoice && (!invoice.invoiceDate ? t.warranty.invoiceDateInvalid : invoice.invoiceDate > today && t.warranty.invoiceDateFuture),
     sellerTaxNumber: needsInvoice && !isValidSellerTaxNumber(invoice.sellerTaxNumber) && t.warranty.invalidSellerTaxNumber,
     invoiceFile: needsInvoice && !invoiceFile && t.warranty.invoiceFileRequired,
-    categorySlug: !fromSale && !filled("categorySlug") && t.form.choose,
+    categorySlug: askMachine && !filled("categorySlug") && t.form.choose,
     // Model listesi kategori secilince acilir; o zamana kadar yalnizca kategori isaretlenir.
-    productId: !fromSale && filled("categorySlug") && !filled("productId") && t.form.choose,
+    productId: askMachine && filled("categorySlug") && !filled("productId") && t.form.choose,
     reasons: reasons.length === 0 && t.service.reasonRequired,
     complaint: !filled("complaint") && t.form.required,
     companyName: !filled("companyName") && t.form.required,
@@ -183,6 +206,8 @@ export default function ServiceRequestPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!v.check()) return;
+    // Seri numarasinin sonucu gelmeden model ve garanti durumu bilinmez.
+    if (pending) return v.fail(t.warranty.serialChecking);
     const machine = fromSale ? { categorySlug: lookup!.categorySlug!, productId: lookup!.productId! } : { categorySlug: form.categorySlug, productId: form.productId };
     const warrantyForm = withWarranty ? { ...invoice, ...(needsInvoice && invoiceFile ? { invoiceFile: { dataUrl: invoiceFile.dataUrl, name: invoiceFile.name } } : {}) } : undefined;
 
@@ -335,9 +360,16 @@ export default function ServiceRequestPage() {
 
         <form onSubmit={(e) => void submit(e)} className="mt-8 space-y-8" noValidate>
           <FormErrorSummary form={v} text={t.form.summary} />
-          <section className="space-y-3">
+
+          <FormSection first title={t.service.sectionMachine} intro={t.service.sectionMachineIntro}>
             <FormRow label={t.service.serial} required hint={t.service.serialHint} error={v.errors.serialNumber}>
-              <Input value={form.serialNumber} onChange={(e) => set("serialNumber", e.target.value)} />
+              <Input
+                autoCapitalize="characters"
+                spellCheck={false}
+                placeholder={t.warranty.serialPlaceholder}
+                value={form.serialNumber}
+                onChange={(e) => set("serialNumber", e.target.value)}
+              />
             </FormRow>
             {lookup && (
               <div className="space-y-2 rounded-[4px] border border-zw-grey-200 p-3 text-sm" data-servis-seri={lookup.state}>
@@ -380,76 +412,75 @@ export default function ServiceRequestPage() {
                 )}
               </div>
             )}
-          </section>
-          {!fromSale && (
-          <section className="grid gap-4 sm:grid-cols-2">
-            <FormRow label={t.service.machine} required error={v.errors.categorySlug}>
-              <Select
-                value={form.categorySlug}
-                onChange={(e) => setForm((f) => ({ ...f, categorySlug: e.target.value, productId: "" }))}
-              >
-                <option value="">{t.service.machinePlaceholder}</option>
-                {groups.map(({ group, categories }) => (
-                  <optgroup key={group.slug} label={group.name}>
-                    {categories.map((c) => (
-                      <option key={c.slug} value={c.slug}>
-                        {c.name}
+            <SerialHelp />
+            {askMachine && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormRow label={t.service.machine} required error={v.errors.categorySlug}>
+                  <Select
+                    value={form.categorySlug}
+                    onChange={(e) => setForm((f) => ({ ...f, categorySlug: e.target.value, productId: "" }))}
+                  >
+                    <option value="">{t.service.machinePlaceholder}</option>
+                    {groups.map(({ group, categories }) => (
+                      <optgroup key={group.slug} label={group.name}>
+                        {categories.map((c) => (
+                          <option key={c.slug} value={c.slug}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </Select>
+                </FormRow>
+                <FormRow label={t.service.model} required error={v.errors.productId}>
+                  <Select
+                    value={form.productId}
+                    disabled={!form.categorySlug}
+                    onChange={(e) => set("productId", e.target.value)}
+                  >
+                    <option value="">{form.categorySlug ? t.service.modelPlaceholder : t.service.modelFirst}</option>
+                    {models.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
                       </option>
                     ))}
-                  </optgroup>
+                  </Select>
+                </FormRow>
+              </div>
+            )}
+          </FormSection>
+
+          <FormSection title={t.service.sectionRequest} intro={t.service.sectionRequestIntro}>
+            <FormRow label={t.service.reason} required group error={v.errors.reasons}>
+              <div className="mt-1 grid gap-2 sm:grid-cols-2">
+                {REASONS.map((r) => (
+                  <Checkbox
+                    key={r}
+                    label={t.service.reasons[r]}
+                    checked={reasons.includes(r)}
+                    onChange={(e) =>
+                      setReasons((list) => (e.target.checked ? [...list, r] : list.filter((x) => x !== r)))
+                    }
+                  />
                 ))}
-              </Select>
+              </div>
             </FormRow>
-            <FormRow label={t.service.model} required error={v.errors.productId}>
-              <Select
-                value={form.productId}
-                disabled={!form.categorySlug}
-                onChange={(e) => set("productId", e.target.value)}
-              >
-                <option value="">{form.categorySlug ? t.service.modelPlaceholder : t.service.modelFirst}</option>
-                {models.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </Select>
+
+            <FormRow
+              label={t.service.complaint}
+              required
+              error={v.errors.complaint}
+              hint={`${form.complaint.length}/${COMPLAINT_MAX}`}
+            >
+              <Textarea
+                maxLength={COMPLAINT_MAX}
+                value={form.complaint}
+                onChange={(e) => set("complaint", e.target.value.slice(0, COMPLAINT_MAX))}
+              />
             </FormRow>
-          </section>
-          )}
+          </FormSection>
 
-          <FormRow label={t.service.reason} required group error={v.errors.reasons}>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {REASONS.map((r) => (
-                <Checkbox
-                  key={r}
-                  label={t.service.reasons[r]}
-                  checked={reasons.includes(r)}
-                  onChange={(e) =>
-                    setReasons((list) => (e.target.checked ? [...list, r] : list.filter((x) => x !== r)))
-                  }
-                />
-              ))}
-            </div>
-          </FormRow>
-
-          <FormRow
-            label={t.service.complaint}
-            required
-            error={v.errors.complaint}
-            hint={`${form.complaint.length}/${COMPLAINT_MAX}`}
-          >
-            <Textarea
-              maxLength={COMPLAINT_MAX}
-              value={form.complaint}
-              onChange={(e) => set("complaint", e.target.value.slice(0, COMPLAINT_MAX))}
-            />
-          </FormRow>
-
-          <section>
-            <h3 className="mb-4 flex items-center gap-2 font-display text-xl font-bold uppercase">
-              <Wrench size={18} className="text-zw-red-600" />
-              {t.service.customer}
-            </h3>
+          <FormSection title={t.service.customer} intro={t.service.sectionContactIntro}>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <FormRow label={t.service.companyName} required error={v.errors.companyName}>
@@ -492,32 +523,33 @@ export default function ServiceRequestPage() {
                 <Input type="tel" autoComplete="tel" value={form.contactGsm} onChange={(e) => set("contactGsm", e.target.value)} />
               </FormRow>
             </div>
-          </section>
+          </FormSection>
 
-          <p data-paylasim className="text-sm text-zw-grey-700">
-            {t.service.sharingNotice}
-          </p>
-          <Checkbox
-            className="-mt-5"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-            error={v.errors.consent}
-            label={
-              <>
-                {t.service.consentBefore}
-                <Link
-                  href="/yasal/gizlilik"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-zw-ink underline underline-offset-2 hover:text-zw-red-600"
-                >
-                  {t.service.consentLink}
-                </Link>
-                {t.service.consentAfter}
-              </>
-            }
-          />
-          <KvkkNotice className="-mt-5 ml-6" />
+          <div className="space-y-3 border-t border-zw-grey-200 pt-8">
+            <p data-paylasim className="text-sm text-zw-grey-700">
+              {t.service.sharingNotice}
+            </p>
+            <Checkbox
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              error={v.errors.consent}
+              label={
+                <>
+                  {t.service.consentBefore}
+                  <Link
+                    href="/yasal/gizlilik"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-zw-ink underline underline-offset-2 hover:text-zw-red-600"
+                  >
+                    {t.service.consentLink}
+                  </Link>
+                  {t.service.consentAfter}
+                </>
+              }
+            />
+            <KvkkNotice className="ml-6.5" />
+          </div>
 
           {bot.field}
 

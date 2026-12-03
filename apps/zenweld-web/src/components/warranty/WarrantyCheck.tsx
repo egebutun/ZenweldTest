@@ -17,6 +17,7 @@ import { accountRequest } from "@/lib/account-api";
 import { useT } from "@/lib/i18n-client";
 import { readInvoiceFile } from "@/lib/stored-file";
 import { CHECK_TONE } from "./check-tone";
+import { SerialHelp } from "./SerialField";
 import { formatDate, localDateKey, optimizeImageFile } from "@zenweld/utils";
 
 /**
@@ -57,7 +58,6 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
   return (
     <div className="max-w-xl">
       <form
-       
         noValidate
         onSubmit={async (e) => {
           e.preventDefault();
@@ -82,11 +82,14 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
         >
           <Input
             required
+            autoCapitalize="characters"
+            spellCheck={false}
             value={serial}
             onChange={(e) => setSerial(e.target.value)}
-            placeholder="ZW250-2026-000000"
+            placeholder={t.warranty.serialPlaceholder}
           />
         </FormRow>
+        <SerialHelp />
         <Button type="submit" size="lg">
           {t.warranty.check}
         </Button>

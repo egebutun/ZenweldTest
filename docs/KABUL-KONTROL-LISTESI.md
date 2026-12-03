@@ -812,6 +812,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       talep kaydedilirken garanti kaydı da açılır (Kontrol bekliyor) ve
       Fatura Kontrol'de "Servis talebi var" yazısıyla en üstte durur
       (K-143).
+- [ ] Servis Talebi formu Makine, Talep, Firma / Şahıs Bilgileri
+      başlıklarıyla üç bölümdür; makine türü ve model seri numarası
+      yazılmadan sorulmaz, satış kaydında olmayan seri numarasında açılır.
 - [ ] Servis Talebi sayfasının üstünde "Açtığınız talebin durumunu öğrenmek
       için: **Talep Durumu**" bağlantısı vardır. Talep Durumu'nda talep no ve
       telefonun son 4 hanesi tutmazsa "Talep numarası ve telefon
@@ -841,7 +844,19 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Garanti kaydı tamamlanınca (telefonda da) "Garanti kaydınız
       oluşturuldu." yazısı ekrana kaydırılır ve odaktadır; altbilgide kalmaz
       (`tests/e2e/garanti-kaydi.spec.ts`).
-- [ ] Garanti sorgulamada seri numarası ipucu örnek bir numara göstermez.
+- [ ] Garanti sorgulamada seri numarası ipucu gerçek bir kayda ait örnek
+      numara göstermez; alanda yalnızca "ZW250-2026-000000" biçim örneği
+      silik yazar.
+- [ ] Garanti kaydı formunun üstünde 24 ay + 12 ay = 36 ay teklifi ve 30
+      gün koşulu yazar; seçim ekranında Garanti Kaydı kartı "24 ay
+      garantiye 12 ay eklensin" der.
+- [ ] Garanti kaydında seri numarası yazılmadan fatura, model ve uzatma
+      sorulmaz; bayiden alınan makinede (demo `ZW-2026-900003`) bölümler
+      Makine, Fatura, Garanti Uzatması, Kişi Bilgileri sırasıyla açılır;
+      doğrudan satışta (`ZW-2026-900008`) Fatura yoktur.
+- [ ] Garanti kaydı, garanti sorgulama ve servis talebinde "Seri numarası
+      nerede?" açılınca etiketin yeri, aynı örnek biçim ve İletişim
+      bağlantısı görünür.
 - [ ] Garanti kaydında "12 ay ücretsiz garanti uzatması" kutusu boş gelir.
 - [ ] Garanti kaydında ilk alan Seri Numarası'dır. Satış kayıtlarındaki bir
       seri numarası yazılınca "Makineniz kayıtlarımızda: <model>." yazar,

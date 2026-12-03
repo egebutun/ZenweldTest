@@ -49,6 +49,23 @@ async function fillRequest(page: Page, values: { city: string; district: string;
 
 const codeOn = async (page: Page) => (await page.locator("main").innerText()).match(/SRV-\d{4}-\d+/)![0];
 
+test("form üç başlıklı bölüm: Makine, Talep, Firma / Şahıs Bilgileri; makine türü ve model seri numarasının sonucundan sonra sorulur", async ({ page, problems }) => {
+  await page.goto("/servis-talebi");
+  const form = page.locator("main form");
+  await expect(form.locator("h3")).toHaveText([tr.service.sectionMachine, tr.service.sectionRequest, tr.service.customer]);
+  await expect(input(page, tr.service.machine)).toHaveCount(0);
+  // Satis kaydindaki makine: model oradan gelir, makine turu sorulmaz.
+  await input(page, tr.service.serial).fill("ZW-2026-900001");
+  await expect(form.locator("[data-servis-seri]")).toContainText("Ultimate 250 MTC");
+  await expect(input(page, tr.service.machine)).toHaveCount(0);
+  // Kayitlarda olmayan makine: makine turu ve model sorulur.
+  await input(page, tr.service.serial).fill(`ZW-YOK-${stamp}`);
+  await expect(input(page, tr.service.machine)).toBeVisible();
+  await expect(input(page, tr.service.model)).toBeDisabled();
+  await expect(form.getByRole("checkbox", { name: new RegExp(tr.service.consentLink) })).not.toBeChecked();
+  expect(problems).toEqual([]);
+});
+
 test.describe("üye", () => {
   test.use({ storageState: SESSION.member });
 

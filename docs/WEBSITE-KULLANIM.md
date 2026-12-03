@@ -1811,11 +1811,22 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
 [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)). Kurallar:
 [IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi).
 
-- **Üstte:** "“Garanti Koşulları” için lütfen buraya tıklayınız!" (yeni
-  sekme) ve "Açtığınız talebin durumunu öğrenmek için: **Talep Durumu**"
-  (durum sorgusu).
-- **Seri Numarası:** Zorunlu, ilk alan ("Makinenin arka etiketinde yazar.
-  Yazınca model kendiliğinden gelir."). Yazınca altında bir kutu çıkar:
+- **Üstte:** "Garanti kapsamındaki işler için **Garanti Koşulları**
+  geçerlidir." (yeni sekme) ve "Açtığınız talebin durumunu öğrenmek için:
+  **Talep Durumu**" (durum sorgusu).
+- Form üç başlıklı bölümdür: **Makine** ("Seri numarasıyla makinenizi ve
+  garanti durumunu buluruz."), **Talep** ("Ne yapılmasını istediğinizi
+  seçin ve sorunu kısaca anlatın.") ve **Firma / Şahıs Bilgileri**
+  ("Talebinizi üstlenen servis bu bilgilerle size ulaşır."). Onay ve
+  gönder düğmesi en sondadır.
+- **Seri Numarası:** Zorunlu, ilk alan ("Yazınca makineniz bulunur, model
+  kendiliğinden gelir."; örnek biçim "ZW250-2026-000000" alanın içinde
+  silik yazar). Altında **Seri numarası nerede?** açılır yardımı:
+  "Makinenin arka etiketinde yazar.", "Etiketteki gibi, tireleriyle
+  birlikte yazın. Büyük ya da küçük harf fark etmez. Örnek biçim:
+  ZW250-2026-000000" ve "Etiket okunmuyorsa **İletişim** sayfasından bize
+  yazın." (yeni sekme). Ziyaretçi yazmayı bırakınca seri numarası aranır
+  ve altında bir kutu çıkar:
   - Satış kayıtlarında varsa "Makineniz kayıtlarımızda: <model>." ve makine
     türü ile model alanları gizlenir.
   - **Garanti durumu:** Garantili (bitiş tarihiyle), Garanti: fatura
@@ -1831,7 +1842,9 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
     makine sitemizden başka bir e-posta adresiyle satın alınmış. Garanti
     kaydını siparişte kullandığınız e-posta adresiyle yapın." yazar ve
     talep de gönderilmez (K-152).
-- **Makine bilgileri** (seri numarası satış kayıtlarında değilse):
+- **Makine bilgileri** (seri numarasının sonucu geldikten sonra ve
+  yalnızca satış kayıtlarında değilse; seri numarası yazılmadan
+  sorulmaz):
   - **Makine Türü:** Zorunlu. Kaynak Makineleri ve Lazer Makineleri
     gruplarının kategorileri, grup başlıklarıyla listelenir.
   - **Model:** Zorunlu. Seçilen kategorinin yayındaki ürünleri, ada göre;
@@ -1839,7 +1852,7 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
 - **Servis Talep Nedeni:** Zorunlu, birden fazla seçilebilir: Kurulum,
   Bakım, Onarım, Kullanım/Bakım Eğitimi.
 - **Müşteri Şikayeti:** Zorunlu, en fazla 400 karakter (sayaç görünür).
-- **"Servis Talebi Bulunan Firma / Şahıs Bilgileri"** (hepsi zorunlu): Firma /
+- **"Firma / Şahıs Bilgileri"** (hepsi zorunlu): Firma /
   Şahıs Adı, Adres, İl, İlçe, E-posta, Telefon, Yetkili Kişi, Yetkili Kişi GSM.
   - **İl:** 81 illik açılır liste, alfabetik ("İl seçin"). Üyede hesaptaki
     il listede varsa seçili gelir.
@@ -1853,7 +1866,10 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
   hataları): "Makinenin seri numarasını yazın.", boş alanda "Bu alanı
   doldurun.", boş listede (makine türü, model, il) "Listeden bir seçim
   yapın.", "İli listeden seçin.", "En az bir servis talep nedeni seçin.",
-  "Devam etmek için gizlilik sözleşmesini onaylayın."; fatura eklenmişse
+  "Devam etmek için gizlilik sözleşmesini onaylayın."; seri numarası
+  yazılır yazılmaz gönderilirse (sonucu henüz gelmeden) özette "Seri
+  numaranız kontrol ediliyor. Birkaç saniye sonra yeniden gönderin.";
+  fatura eklenmişse
   garanti kaydının fatura alanlarındaki hataları (ör. "Faturanızın
   fotoğrafını ya da PDF'ini ekleyin."). Kayıt sırasında anlaşılan sorunlar
   (siparişteki e-postayla uyuşmama, açık talep) özette yazar. Garanti
@@ -1930,7 +1946,8 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 | `/garanti/kosullar` | Garanti Koşulları metni ([21. bölüm](#21-yasal-metinler)) |
 
 - Seçim ekranında "Ne yapmak istiyorsunuz?" başlığı ve iki kart vardır:
-  **Garanti Kaydı** ("Makinenizi online kaydederek garantinizi uzatın") ve
+  **Garanti Kaydı** ("Makinenizi online kaydedin; 24 ay garantiye 12 ay
+  eklensin"; menüde de bu açıklama) ve
   **Garanti Sorgula** ("Ürününüzün garanti kapsamını ve detaylarını
   görüntüleyin").
 - Seçim yapılınca o seçeneğin adresine gidilir ve form kartların hemen altında
@@ -1938,9 +1955,20 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 
 **Garanti Kaydı formu** (sırayla):
 
-- **Seri Numarası:** Zorunlu, ilk alan; ipucu "Makinenin arka etiketinde
-  yazar. Yazınca model kendiliğinden gelir." Yazılınca satış kayıtlarında
-  aranır ve altında sonucu yazar:
+- **Teklif** (formun üstünde): "Online kayıtla 36 ay garanti"; 24 ay
+  (Zenweld garantisi), +12 ay (Online kayıtla ücretsiz uzatma), 36 ay
+  (Toplam garanti) ve "Uzatma, makineyi fatura tarihinden sonraki 30 gün
+  içinde kaydedip istediğinizde eklenir." (KARARLAR K-133, K-139).
+- Form başlıklı bölümlerdir: **Makine** ("Önce seri numarasını yazın;
+  fatura ve model gerekiyorsa ardından sorulur."), gerekirse **Fatura**,
+  **Garanti Uzatması** ve **Kişi Bilgileri**. Seri numarası yazılmadan
+  yalnızca Makine ve Kişi Bilgileri görünür; fatura, model ve uzatma
+  seri numarasının sonucu gelince açılır.
+- **Seri Numarası:** Zorunlu, ilk alan; ipucu "Yazınca makineniz bulunur,
+  model kendiliğinden gelir.", alanın içinde örnek biçim
+  "ZW250-2026-000000" ve altında **Seri numarası nerede?** yardımı
+  (servis talebindekiyle aynı). Ziyaretçi yazmayı bırakınca satış
+  kayıtlarında aranır ve altında sonucu yazar:
   - Makine kayıtlarda: "Makineniz kayıtlarımızda: <model>." Kategori ve
     model sorulmaz.
   - Zenweld'den doğrudan satılan makine: ayrıca "Bu makineyi Zenweld'den
@@ -1952,20 +1980,23 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 - **Ürün Kategorisi** ve **Model** (yalnızca model kayıtlardan gelmezse):
   Zorunlu. Ekipmanlar bölümünün kategorileri, grup başlıklarıyla; modelde
   kategorinin yayındaki ürünleri.
-- **Kişi bilgileri:** Zorunlu: Ad Soyad, E-posta, Telefon, Şehir, Posta
-  Kodu (5 hane, yalnızca rakam), Adres. Üye girişliyse ad, e-posta,
-  telefon ve şehir dolu gelir.
-- **Fatura** (doğrudan satış dışında): "Makineyi bayiden aldıysanız
-  faturanız gerekir; Zenweld faturanızı kontrol eder."
+- **Fatura** (seri numarasının sonucu geldikten sonra, doğrudan satış
+  dışında): "Makineyi bayiden aldıysanız faturanız gerekir; Zenweld
+  faturanızı kontrol eder."
   - Fatura No, Fatura Tarihi (bugünden sonrası seçilemez), Satıcı VKN
     (10 ya da 11 hane; "Ürünü satın aldığınız firmanın vergi kimlik
     numarası (faturada yazar)") ve **Fatura (fotoğraf ya da PDF)**: en
     fazla 10 MB (demo modunda 2 MB). Seçilen dosyanın adı altında yazar.
-- Fatura tarihi 30 günden eskiyse uyarı çıkar: "Faturanız <N> gün önce
-  kesilmiş. Kayıt fatura tarihinden sonraki 30 gün içinde yapılmadığı için
-  garanti fatura tarihinden başlar ve uzatma yapılamaz." Uzatma kutusu
-  kapanır.
-- **"12 ay ücretsiz garanti uzatması istiyorum"** kutusu.
+- **Garanti Uzatması** (seri numarasının sonucu geldikten sonra):
+  **"12 ay ücretsiz garanti uzatması istiyorum"** kutusu boş gelir
+  (K-48); altında "İşaretlerseniz garantiniz 24 yerine 36 ay sürer."
+  Fatura tarihi 30 günden eskiyse üstünde uyarı çıkar: "Faturanız <N> gün
+  önce kesilmiş. Kayıt fatura tarihinden sonraki 30 gün içinde
+  yapılmadığı için garanti fatura tarihinden başlar ve uzatma
+  yapılamaz." Uzatma kutusu kapanır.
+- **Kişi Bilgileri:** Zorunlu: Ad Soyad, E-posta, Telefon, Şehir, Posta
+  Kodu (5 hane, yalnızca rakam), Adres. Üye girişliyse ad, e-posta,
+  telefon ve şehir dolu gelir.
 - KVKK notu ve bot tuzağı vardır.
 
 **Kurallar** (ayrıntı: [IS-KURALLARI.md › 10](IS-KURALLARI.md#10-garanti)):
@@ -1991,7 +2022,9 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
   fotoğraf (JPG, PNG, WebP) ya da PDF olmalı.", "Fatura dosyası en fazla
   10 MB olabilir."; boş zorunlu alanda "Bu alanı doldurun.", boş listede
   "Listeden bir seçim yapın.", e-posta biçimi yanlışsa "Geçerli bir
-  e-posta adresi girin.". Kayıt sırasında anlaşılan sorunlar (aynı seri
+  e-posta adresi girin.". Seri numarası yazılır yazılmaz gönderilirse
+  (sonucu henüz gelmeden) özette "Seri numaranız kontrol ediliyor.
+  Birkaç saniye sonra yeniden gönderin." Kayıt sırasında anlaşılan sorunlar (aynı seri
   numarası, siparişteki e-postayla uyuşmama) özette yazar.
 
 **Gönderince:**
@@ -2013,7 +2046,9 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 **Garanti Sorgulama:**
 
 - **Arama:** Seri Numarası girilir (ipucu: "Makinenin üzerindeki etikette
-  yazan seri numarasını girin."; örnek numara gösterilmez).
+  yazan seri numarasını girin."; alanın içinde örnek biçim
+  "ZW250-2026-000000", gerçek bir kayda ait örnek numara gösterilmez;
+  altında **Seri numarası nerede?** yardımı).
   Büyük/küçük harf ve baştaki/sondaki boşluklar önemsizdir.
 - **Bulunamazsa:** "Bu seri numarası ile kayıtlı bir garanti bulunamadı." ve
   **Garanti Kaydı →** (kayıt formuna geçer).
