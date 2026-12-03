@@ -322,16 +322,14 @@ ZenweldTest/
   sayfalarda geçemediklerini yazar. Lighthouse'u `npx` ile indirir;
   tarayıcı `CHROME_PATH` (yoksa Playwright'in Chromium'u). Ölçülen sayfalar
   iki betikte ortak: `scripts/olcum-sayfalari.mjs`.
-- **Marka varlıkları:** logo `apps/zenweld-web/public/images/brand/`; kare
-  marka işareti `assets/brand-mark.svg`; favicon ve uygulama ikonları
+- **Marka varlıkları:** logo `apps/zenweld-web/public/images/brand/`;
+  favicon ve uygulama ikonları
   `apps/zenweld-web/src/app/` (`favicon.ico`, `icon.png`, `apple-icon.png`)
   ve `public/icons/` (`icon-192.png`, `icon-512.png`); manifest
   `src/app/manifest.ts`; Android tarayıcı çubuğu rengi `viewport.themeColor`
   (`src/app/(site)/layout.tsx`, `src/app/yonetim/layout.tsx`). Marka rengi `#B82429`
-  (`packages/ui/src/theme.css` › `--color-zw-red-600`). İkonları yeniden
-  üretmek için `assets/brand-mark.svg`'yi değiştirip
-  `node scripts/generate-icons.mjs` (favicon 16/32/48 px, `icon.png`,
-  `apple-icon.png`).
+  (`packages/ui/src/theme.css` › `--color-zw-red-600`). İkonlar hazır
+  dosyalardır; değişecekse yeni dosyalar aynı adlarla konur.
 
 ## Teknoloji
 

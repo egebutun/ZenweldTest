@@ -20,36 +20,33 @@ için kalan her şey ve kimi beklediği). Ayrıntılar konu konu aşağıdadır.
 Sahibiyle konuşulup sırası belirlenen işler; biten buradan silinir. Testler
 ve gönderim toplu yapılır (KARARLAR K-162).
 
-1. **`assets/brand-mark.svg`:** site bu dosyayı yüklemez; yalnızca sekme
-   ve uygulama simgelerini üreten `scripts/generate-icons.mjs` kullanır.
-   Sahibinin kararı bekleniyor: kalsın (öneri) ya da betik ve README'deki
-   satırlarla birlikte silinsin.
-2. **Garanti +1 yıl yalnızca Force bayisinin faturasıyla** (yeni karar
-   K-166): faturadaki satıcı VKN, panelde Force Bayi işaretli bir bayinin
-   VKN'siyse garantiye kendiliğinden +12 ay eklenir; müşterinin "12 ay
-   ücretsiz garanti uzatması istiyorum" kutusu kalkar. Faturalı her
-   girişte aynı kural (Garanti Kaydı, faturalı Servis Talebi, servisin
-   elden kaydı, Fatura Kontrol'de yeni fatura). Kod, örnek veri, belgeler
-   (K-38, K-133, K-139, K-114, K-143 → K-166; IS-KURALLARI 10, TEKNIK-SERVIS,
+1. **Garanti +1 yıl yalnızca Force serisine, Force bayisinin faturasıyla**
+   (yeni karar K-166; sürüyor): müşterinin "12 ay ücretsiz garanti
+   uzatması istiyorum" kutusu kalkar. +1 yıl için iki koşul birden:
+   (a) makine **Force serisi** ve faturadaki satıcı VKN panelde Force Bayi
+   işaretli bir bayinin VKN'si ya da makine **sitemizden** alınmış;
+   (b) kayıt fatura (sitede satış) tarihinden sonraki **30 gün içinde**
+   (30 gün kuralı aynen kalır). Faturalı her girişte aynı kural (Garanti
+   Kaydı, faturalı Servis Talebi, servisin elden kaydı, Fatura Kontrol'de
+   düzeltme ve yeni fatura). Paneldeki +12 ay düğmesi (K-40) kalır;
+   anasayfa güven şeridi olduğu gibi kalır (sahibinin cevapları). Açık
+   soru: SAP'ta alıcısı son kullanıcı olan doğrudan satışta da +1 yıl
+   olsun mu (öneri: evet). Kod, örnek veri, belgeler (K-38, K-133, K-139,
+   K-114, K-143 → K-166; IS-KURALLARI 10, TEKNIK-SERVIS,
    teknik-servis-durumlar, WEBSITE/ADMIN-KULLANIM, VERITABANI, KABUL) ve
-   testler. Plan sahibine sunuldu; beş soru cevap bekliyor: (1) her makine
-   mi, yalnızca Force serisi mi; (2) 30 günden geç kayıtta +1 yıl verilmesin
-   mi (öneri: verilmesin); (3) sitemizden alınan makinede +1 yıl yok, doğru
-   mu; (4) paneldeki +12 ay düğmesi kalsın mı (öneri: kalsın); (5) anasayfa
-   güven şeridindeki "+12 ay · Online kayıtla ücretsiz garanti uzatma"
-   yerine ne yazsın (öneri: "+1 yıl · Force bayiden alımda ek garanti").
-3. **Toplu tam test turu ve gönderim** (K-162): 1 ve 2 bitince; bütün
+   testler.
+2. **Toplu tam test turu ve gönderim** (K-162): 1 bitince; bütün
    tarayıcı testleri (demo ve veritabanı modu), `test:db`, `build`;
    GitHub'a gönderim ve Vercel yayınının kontrolü.
-4. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
+3. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
    kaydeder; Profil'de izin kutusu; Panel › Bülten Aboneleri ve CSV;
    İYS notu ([Bülten ve İYS](#bülten-ve-i̇ys)). Sahibine sorulan iki soru
    cevap bekliyor: (1) tek liste: üyelerin `newsletter` izni abone
    listesine taşınsın mı (öneri: evet); (2) paneldeki yeri: Müşteriler ve
    Servis › Bülten Aboneleri.
-5. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
+4. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
    simge geçici; sahibi tam beğenmedi.
-6. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
+5. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
    sahibiyle teyit edilecek): Bayilik başvurusunda "E-posta gönder" kutusu
    önerisi; yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
    Hesabım › Değerlendirmelerim; panelde E-posta menüsünün yeri; Force
