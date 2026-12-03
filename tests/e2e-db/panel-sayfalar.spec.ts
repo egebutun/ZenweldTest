@@ -128,7 +128,8 @@ test("belgeler: dosya depoya yüklenir; eklenen belge sitede görünür ve açı
   await expect(site.getByText(DOC.title)).toBeVisible();
   // Belge kendi adresinde yeni sekmede acilir; dosya depodan gelir.
   const [opened] = await Promise.all([site.waitForEvent("popup"), site.locator("li", { hasText: DOC.title }).getByRole("button", { name: "Görüntüle" }).click()]);
-  expect(new URL(opened.url()).pathname).toBe(doc.file_key);
+  // Yeni sekmenin adresi yuklemeyle gelir; once beklenir (hemen okununca bos olabiliyor).
+  await opened.waitForURL((url) => url.pathname === doc.file_key);
   await opened.close();
   const served = await request.get(doc.file_key);
   expect([served.status(), served.headers()["content-type"], served.headers()["content-disposition"]]).toEqual([
