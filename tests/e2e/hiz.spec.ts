@@ -102,3 +102,29 @@ test("anasayfa: sonsuz animasyon yalnızca ekrandaki tanıtım alanında; aşağ
   await expect.poll(async () => (await endless(page)).length).toBe(0);
   expect(problems).toEqual([]);
 });
+
+test("bayi haritası: kodu ve parçaları bölüm ekrana yaklaşınca yüklenir, yeri baştan ayrılır, sayfa kaymaz (SEO.md › 18, madde 2)", async ({ page, problems }) => {
+  const mapRequests: string[] = [];
+  page.on("request", (r) => {
+    if (/leaflet/i.test(r.url()) || /tile\.openstreetmap/.test(r.url())) mapRequests.push(r.url());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const section = page.locator("section").filter({ has: page.getByRole("heading", { name: /Size En Yakın Zenweld Bayi/ }) });
+  // Bolum uzakta: harita kodu istenmedi, ama yeri ayrilmis.
+  await expect(section.locator(".leaflet-container")).toHaveCount(0);
+  expect(mapRequests).toEqual([]);
+  const box = (await section.locator("div.h-\\[380px\\]").first().boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(380);
+  const before = await section.evaluate((el) => el.getBoundingClientRect().height);
+  // Bolume yaklasinca harita yuklenir; bolumun yuksekligi degismez.
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator(".leaflet-container")).toBeAttached();
+  await expect(section.locator(".leaflet-marker-icon").first()).toBeAttached();
+  expect(await section.evaluate((el) => el.getBoundingClientRect().height)).toBe(before);
+  // Bayi sayfasinda harita ilk ekranda: hemen yuklenir.
+  await page.goto("/yetkili-bayi-ve-servis-agi");
+  await expect(page.locator("main .leaflet-marker-icon").first()).toBeAttached();
+  expect(problems).toEqual([]);
+});

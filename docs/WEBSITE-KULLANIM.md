@@ -958,6 +958,15 @@ Yalnızca ürün sayfalarında, sağ altta bir düğme olarak durur.
 **Stoktaki Bayileri Gör** penceresi. Yalnızca panelde aktif olan bayiler
 listelenir.
 
+**Harita ne zaman yüklenir:** harita kodu (Leaflet) ve harita parçaları
+sayfa açılırken inmez; harita bölümü ekrana yaklaşınca (yaklaşık 400 px
+kala) yüklenir. Anasayfada bölüm sayfanın aşağısında olduğu için telefonda
+~45 KB ve 13 istek daha az iner; bayi sayfasında harita ilk ekranda
+olduğundan hemen yüklenir. Haritanın yeri baştan ayrılır (gri alan), harita
+gelince sayfa kaymaz; bayi sayfasındaki liste harita yüklenmeden çalışır.
+Force sayfasındaki Force Bayileri haritası Leaflet değil, sitenin kendi
+Türkiye çizimidir; ayrıca yüklenen kod yoktur.
+
 **Filtreler:**
 
 - **Şehir Seçin:** Bayilerin bulunduğu şehirler alfabetik sırayla; varsayılan

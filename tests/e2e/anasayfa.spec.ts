@@ -325,6 +325,8 @@ test("bayi haritası yakınlaşırken sayfadan çıkılınca hata vermez", async
   type Olcum = { zoomingWhenRemoved?: boolean; leafletStepRan?: boolean };
   for (let i = 0; i < 3; i++) {
     await page.goto("/");
+    // Harita kodu bolum ekrana yaklasinca yuklenir (SEO.md > 18, madde 2).
+    await page.locator("section").filter({ has: page.getByRole("heading", { name: /Size En Yakın Zenweld Bayi/ }) }).scrollIntoViewIfNeeded();
     // Isaretler cizildi (isaretin kutusu 0x0, gorunen kisim icindeki cizim).
     await expect(page.locator(".leaflet-marker-icon")).not.toHaveCount(0);
     const pane = page.locator(".leaflet-map-pane").first();

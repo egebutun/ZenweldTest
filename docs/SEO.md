@@ -1049,9 +1049,12 @@ tasarımını yaptıktan sonra.
       sayfasında kayma 0,085 → 0,030; sayfa başına 30–42 KB daha fazla;
       anasayfada açılış ~0,3 sn yavaşladı, azaltma yolları tur 2'de (B5
       madde 10, 30 Kasım 2026).
+- [x] Bayi haritası (Leaflet) ekrana yaklaşınca yükleniyor: anasayfada
+      telefonda JavaScript 370 → 325 KB, istek 51 → 38; bayi sayfasında
+      kayma 0,150 → 0,033 (B5 madde 2, 3 Aralık 2026).
 - [ ] Anasayfa ve Force sayfasında LCP 2,5 sn, kilitlenme 0,2 sn altına:
-      tanıtım alanı, bayi haritası ve Force sayfasının yeni tasarımından
-      sonra (B5 madde 1, 2, 5, 7, 8); başlıca nedenler görseller,
+      tanıtım alanı ve Force sayfasının yeni tasarımından ve gerçek
+      fotoğraflardan sonra (B5 madde 1, 5, 7, 8); başlıca nedenler görseller,
       sonradan yüklenen bölümler ve her sayfada inen ~300 KB JavaScript.
       **Kod**
 - [x] Renk kontrastı: yetersiz kalan gri ve kırmızı yazılar uygun
@@ -1428,7 +1431,7 @@ süresi, sıkıştırma ve önbellek ayarları dahil).
   tipleri, anasayfada sonsuz dönen animasyonun yalnızca ekrandaki tanıtım
   alanında olması), `tests/e2e/anasayfa.spec.ts` (anasayfanın sayfa
   kayması; şeritlerin kendiliğinden kaymaması, Önceki / Sonraki, klavye;
-  tanıtım alanının Durdur düğmesi),
+  tanıtım alanının Durdur düğmesi; bayi haritasının ekrana yaklaşınca yüklenmesi),
   `tests/e2e/tarama.spec.ts` (görsellerin tarayıcı önbelleği).
 
 ### Ölçüm turları
@@ -1436,7 +1439,7 @@ süresi, sıkıştırma ve önbellek ayarları dahil).
 | Tur | Ne zaman, ne yapılır | Durum |
 |---|---|---|
 | 1 | Başlangıç: bugünkü durum, bütün sayfa türleri ve Lighthouse | Yapıldı, 25 Kasım 2026 (aşağıda) |
-| 2 | Tanıtım alanı, bayi haritası ve Force sayfasının yeni tasarımından sonra: 1, 2, 5 ve 8 yeni tasarıma göre yapılır, 10'un anasayfadaki bedeli ve 17 yeniden denenir, bütün sayfalar ve Lighthouse yeniden | Bekliyor (sahibinin tasarımı) |
+| 2 | Tanıtım alanı ve Force sayfasının yeni tasarımından sonra: 1, 5 ve 8 yeni tasarıma göre yapılır (2 yapıldı, 3 Aralık 2026), 10'un anasayfadaki bedeli ve 17 yeniden denenir, bütün sayfalar ve Lighthouse yeniden | Bekliyor (sahibinin tasarımı) |
 | 3 | Görsel optimizasyonundan ve gerçek fotoğraflar geldikten sonra ([YAPILACAKLAR.md](YAPILACAKLAR.md#görsel-optimizasyonu--önerilen-zorunlu-değil), [Gerçek fotoğraflar](YAPILACAKLAR.md#gerçek-fotoğraflar--tam-liste)) | Bekliyor |
 | 4 | Deneme sunucusu ve veritabanı kurulunca, canlıdan önce: veritabanı modunda, sunucunun gerçek ayarlarıyla (sıkıştırma, önbellek, HTTP/2); ilk bayt, dış adresler, SEO ve en iyi uygulamalar puanı (14) | Bekliyor |
 | 5 | Canlıya çıktıktan sonra: Search Console › Önemli Web Verileri (gerçek ziyaretçilerin ölçümü) ayda bir | Bekliyor |
@@ -1538,7 +1541,7 @@ Kalın: 90 altı.
 | # | Konu | Durum |
 |---|---|---|
 | 1 | Tanıtım alanının görselleri | Bekliyor: yeni tasarımdan sonra (tur 2) |
-| 2 | Bayi haritası ekrana yaklaşınca yüklensin | Bekliyor: yeni tasarımdan sonra (tur 2) |
+| 2 | Bayi haritası ekrana yaklaşınca yüklensin | **Yapıldı**, 3 Aralık 2026 (tasarım incelemesi) |
 | 3 | Sitenin kendi görsellerine tarayıcı önbelleği | **Yapıldı**, 25 Kasım 2026 |
 | 4 | Her işten sonra ölç ve kaydet | Sürüyor: betikler 25 Kasım 2026; turlar 2–5 bekliyor |
 | 5 | Görsellerin telefona uygun boyutta gelmesi | Bekliyor: yeni tasarımdan ve gerçek fotoğraflardan sonra |
@@ -1560,7 +1563,9 @@ Kalın: 90 altı.
 
 ### Maddeler: ayrıntı
 
-1. **Tanıtım alanı.** Bekliyor (yeni tasarımdan sonra, tur 2).
+1. **Tanıtım alanı.** Bekliyor (yeni tasarımdan sonra, tur 2; 3 Aralık
+   2026'da bakıldı: görsel zaten öncelikli ve ekran dışındakiler tembel
+   yükleniyor, kalan iş fotoğrafın boyutu ve yenilenmesi, madde 5).
    Anasayfanın en büyük içeriği tanıtım alanındaki atölye fotoğrafı
    (122 KB; telefonda 3,2 sn). Yapılacak: ilk sayfanın görseli "önce bunu
    indir" diye işaretlenir; diğer sayfaların görselleri (Jasic 167 KB,
@@ -1568,10 +1573,40 @@ Kalın: 90 altı.
    Yeni tasarımda az ve hafif animasyon önerilir (madde 7). Atölye
    fotoğrafı Zenweld'in değil, gerçeğiyle değişecek (sahibi, 25 Kasım
    2026; YAPILACAKLAR › Anasayfa).
-2. **Bayi haritası.** Bekliyor (yeni tasarımdan sonra, tur 2). Harita
-   (Leaflet, 41 KB kod ve harita parçaları) anasayfada ve Force
-   sayfasında sayfanın çok altında olduğu halde hemen yükleniyor.
-   Yapılacak: ekrana yaklaşınca yüklenir.
+2. **Bayi haritası.** Yapıldı (3 Aralık 2026, sahibinin onayladığı tasarım
+   incelemesi). Harita (Leaflet, ~45 KB kod ve harita parçaları)
+   anasayfada sayfanın çok altında olduğu halde hemen yükleniyordu.
+   - **Yapılan:** harita bölümü ekrana yaklaşınca (400 px kala,
+     `IntersectionObserver`) yüklenir; yaklaşana dek yalnızca yüksekliği
+     ayrılmış gri alan durur (`DealerFinder.tsx`; yer tutucu oynamaz, çünkü
+     ekran dışında sonsuz animasyon olmaz, madde 7). Aynı bileşen anasayfada,
+     bayi sayfasında ve ürün sayfasındaki pencerede kullanılır; bayi sayfasında
+     ve pencerede harita ilk ekranda olduğundan hemen yüklenir, bayi
+     sayfasındaki liste haritadan bağımsız çalışır. Force sayfasındaki Force
+     Bayileri haritası Leaflet kullanmıyor (sitenin kendi SVG çizimi), orada
+     yapılacak iş yoktu.
+   - **Ek bulgu ve düzeltme:** kod inerken gösterilen iskeletin kutusu
+     yükseklik taşımıyordu (2 px); harita gelince altındaki bütün sayfa
+     340 px aşağı kayıyordu. Yer artık baştan ayrılı: bayi sayfasında
+     telefonda kayma 0,150 → 0,033.
+   - **Sonuç** (telefon, demo modu, öncesi işten hemen önceki kodla, sonrası
+     aynı betikle; 3 kez ortanca):
+
+     | Sayfa | JavaScript | Toplam | İstek | Kilitlenme (TBT) | Kayma (CLS) | En büyük içerik |
+     |---|---|---|---|---|---|---|
+     | Anasayfa | 370 → 325 KB | 987 → 939 KB | 51 → 38 | 541 → 404–498 ms | 0,017 → 0,017 | 3,19 → 3,15–3,20 sn |
+     | Force | 329 → 329 KB | 1043 → 1043 KB | 33 → 33 | 412 → 350 ms (oynaklık) | 0,010 → 0,010 | 3,88 → 3,83 sn |
+     | Bayi ve servis ağı | 348 → 348 KB | 528 → 528 KB | 41 → 41 | 464 → 398–571 ms | 0,150 → 0,033 | 0,94 → 0,92 sn |
+
+     Anasayfada en büyük içerik (tanıtım fotoğrafı) değişmedi: harita ona
+     yetişmiyordu, yarışı asıl kazandıran görsel boyutudur (madde 5).
+     Kilitlenme ölçümden ölçüme çok oynuyor; anlamlı kazanç indirilen
+     JavaScript ve istek sayısındadır. Dış adresler (harita parçaları) bu
+     ortamda engelli, sayfa ağırlığındaki payı deneme sunucusunda ölçülecek
+     (tur 4).
+   - **Testler:** `tests/e2e/hiz.spec.ts` (harita kodu bölüme inilmeden
+     istenmez, yer ayrılı, yaklaşınca yüklenir, yükseklik değişmez),
+     `bayi.spec.ts`, `anasayfa.spec.ts`. Davranış: WEBSITE-KULLANIM › 7.
 3. **Sitenin kendi dosyalarına önbellek.** Yapıldı (25 Kasım 2026).
    `/images` ve `/icons` tarayıcıda 7 gün saklanır; süresi dolunca bir gün
    daha eskisi gösterilirken yenisi alınır (`apps/zenweld-web/next.config.mjs`;
@@ -1582,7 +1617,10 @@ Kalın: 90 altı.
    (25 Kasım 2026, yukarıda "Nasıl ölçülür"). Her işten sonra iki modda
    ölçülür; sonuçlar bu bölüme yazılır. Turlar 2–5 bekliyor.
 5. **Görsellerin telefona uygun boyutta gelmesi** (sahibinin onayıyla,
-   K-102). Bekliyor. Her görselin küçük ve büyük sürümü; tarayıcı
+   K-102). Bekliyor (3 Aralık 2026 tasarım incelemesinde yeniden bakıldı;
+   gerçek fotoğraflar gelmeden yapılmaz, bilerek bekletiliyor. Görsel
+   bileşeni `loading`, `decoding` ve ilk görselde `fetchpriority` zaten
+   veriyor). Her görselin küçük ve büyük sürümü; tarayıcı
    ekranına uygun olanı seçer; görselin ölçüsü de bilinir (geç gelen
    görsel sayfayı kaydırmaz, madde 6). Önce tanıtım alanı (yeni
    tasarımdan sonra), sonra gerçek fotoğraflarla diğerleri. Ayrıntı:
@@ -1669,7 +1707,9 @@ Kalın: 90 altı.
      hafif animasyon önerilir; ardından ekranın altındaki bölümlerin
      (video şeridi, yorumlar, bayi haritası) kodunun ekrana yaklaşınca
      çalışması denenir. Kilitlenme (TBT) tur 2'de yeniden ölçülür.
-8. **Force sayfası.** Bekliyor (yeni tasarımdan sonra, tur 2). En büyük
+8. **Force sayfası.** Bekliyor (yeni tasarımdan sonra, tur 2; 3 Aralık 2026
+   incelemesinde dokunulmadı: büyük görselin boyutu madde 5'e bağlı, Force'ta
+   Leaflet yok, ölçüm 3,88 → 3,83 sn). En büyük
    içerik kaynak ustası fotoğrafı; telefonda 3,9 sn, sayfa 1022 KB.
    Yapılacak: büyük görselin boyutu ve önceliği. Force sayfasının
    tasarımı ve görselleri de değişebilir.

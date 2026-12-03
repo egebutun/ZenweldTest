@@ -579,9 +579,9 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
 
 **Ölçüm turları (kalan):**
 
-- **Tur 2, tanıtım alanı, bayi haritası ve Force sayfasının yeni
-  tasarımından sonra** (sahibi tasarımı hızdan önce yapacak; değişecek
-  tasarıma göre yapılırsa iş iki kez yapılır): 1, 2, 5 ve 8 yapılır,
+- **Tur 2, tanıtım alanı ve Force sayfasının yeni tasarımından sonra**
+  (sahibi tasarımı hızdan önce yapacak; değişecek tasarıma göre
+  yapılırsa iş iki kez yapılır): 1, 5 ve 8 yapılır,
   10'un anasayfadaki bedeli ve 17 yeniden denenir, 12 yeniden ölçülür;
   bütün sayfalar ve Lighthouse yeniden.
 - **Tur 3, görsel optimizasyonundan ve gerçek fotoğraflar geldikten
@@ -601,8 +601,6 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
   sayfa açıldıktan sonra iner (ilk geçişten önce hazır). Anasayfanın en
   büyük içeriği bugün tanıtımın atölye fotoğrafı (telefonda 3,2 sn).
   [Kod]
-- **2 · Bayi haritası:** ekrana yaklaşınca yüklenir (anasayfa ve Force
-  sayfası; Leaflet 41 KB kod ve harita parçaları). [Kod]
 - **5 · Görsellerin telefona uygun boyutta gelmesi** (sahibinin onayıyla,
   K-102): her görselin küçük ve büyük sürümü; tarayıcı ekranına uygun
   olanı seçer, görselin ölçüsü bilinir (geç gelen görsel sayfayı
@@ -613,7 +611,7 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
   kıvılcımları (telefonda, 4 kat yavaş işlemcide sayfa dururken 5 sn'de
   1,2–1,9 sn). Tanıtım alanının yeni tasarımında az ve hafif
   animasyon; ardından ekranın altındaki bölümlerin (video şeridi,
-  yorumlar, bayi haritası) kodunun ekrana yaklaşınca çalışması denenir.
+  yorumlar) kodunun ekrana yaklaşınca çalışması denenir.
   [Kod]
 - **8 · Force sayfası** (telefonda 3,9 sn): büyük görselin boyutu ve
   önceliği; sayfanın tasarımı ve görselleri de değişebilir. [Kod]
@@ -1499,9 +1497,9 @@ adı ve etkinlik düzeltmeleri; K-123) ve B4 (uzun listelerin sayfalanması;
 K-124) yapıldı.
 
 1. **B5 · Hız:** sürüyor. Yapılanlar ve sonuçları, bütün ölçümler:
-   [SEO.md](SEO.md) › 18; sıradakiler: [Ölçüm](#ölçüm-hız). Tanıtım alanı,
-   bayi haritası ve Force sayfasına bağlı maddeler sahibi bunların
-   tasarımını yaptıktan sonra; görseller ve sunucu gelince yeniden
+   [SEO.md](SEO.md) › 18; sıradakiler: [Ölçüm](#ölçüm-hız). Tanıtım alanı
+   ve Force sayfasına bağlı maddeler sahibi bunların tasarımını
+   yaptıktan sonra (bayi haritası yapıldı, 3 Aralık 2026); görseller ve sunucu gelince yeniden
    ölçülür.
 2. **B6 · Analiz kodu ve çerez onayı:** Google Analytics 4;
    [Çerezler ve yasal metinler](#çerezler-ve-yasal-metinler). Search
@@ -1769,8 +1767,8 @@ yapılacak; bugünkü görünüm geçicidir. Tasarım yapılırken:
    metinleri değişirse testler de güncellenmeli.
 3. Renk karşıtlığı bu aşamada ele alınacak; yetersiz kalan renkler:
    [Ölçüm](#ölçüm-hız) › 20.
-4. **Hız:** tanıtım alanı, bayi haritası ve Force sayfasının yeni
-   tasarımı hızdan önce yapılır; ardından hız maddeleri 1, 2, 5, 7, 8
+4. **Hız:** tanıtım alanı ve Force sayfasının yeni
+   tasarımı hızdan önce yapılır; ardından hız maddeleri 1, 5, 7, 8
    yeni tasarıma göre yapılır ve yeniden ölçülür ([Ölçüm](#ölçüm-hız) ›
    Tur 2).
 5. Tasarım öncesi kodun yedeği GitHub'da `yedek/2026-10-22-tasarim-oncesi`

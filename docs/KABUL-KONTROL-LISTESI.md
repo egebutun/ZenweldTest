@@ -992,6 +992,10 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       temsilci görünmez.
 - [ ] Yetkili Bayi ve Servis Ağı haritası açılır; bayi türü rozetleri ve yol
       tarifi bağlantısı çalışır.
+- [ ] Anasayfada bayi bölümüne inilmeden harita kodu ve harita parçaları
+      istenmez (ağ sekmesinde "leaflet" yok); bölüme yaklaşınca harita
+      yüklenir, bölümün yüksekliği değişmez. Bayi sayfasında harita hemen
+      yüklenir, sayfa kaymaz (kayma 0,1 altı).
 - [ ] Anasayfadaki bayi haritası açılırken (yakınlaşırken) başka sayfaya
       geçilince tarayıcı konsolunda hata çıkmaz
       (`tests/e2e/anasayfa.spec.ts`).

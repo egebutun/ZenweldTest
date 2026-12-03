@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Building2, Clock, LocateFixed, MapPin, Wrench } from "lucide-react";
 import type { Dealer } from "@zenweld/data";
@@ -10,10 +10,52 @@ import { useT } from "@/lib/i18n-client";
 import { CITY_CENTERS, haversineKm } from "@/lib/geo";
 import { DealerActions } from "./DealerActions";
 
-const DealerMap = dynamic(() => import("./DealerMap").then((m) => m.DealerMap), {
+const DealerMapLoaded = dynamic(() => import("./DealerMap").then((m) => m.DealerMap), {
   ssr: false,
   loading: () => <Skeleton className="h-full w-full" />,
 });
+
+type DealerMapProps = React.ComponentProps<typeof DealerMapLoaded>;
+
+/**
+ * Harita kodu (Leaflet) ve harita parcalari yalnizca bolum ekrana
+ * yaklasinca (yaklasik 400 px kala) yuklenir (SEO.md > 18, madde 2).
+ * Yer bastan className ile ayrilir; harita gelince sayfa kaymaz. IntersectionObserver
+ * yoksa harita hemen yuklenir. Bir kez yuklenince kalir.
+ */
+function DealerMap(props: DealerMapProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Dis kutu yuksekligi ayirir; bekleyen yer tutucu ve kod inerken
+  // gosterilen iskelet ayni yuksekliktedir (sayfa kaymaz). Bekleyen yer
+  // tutucu oynamaz: ekran disinda sonsuz animasyon olmaz (madde 7).
+  return (
+    <div ref={ref} className={props.className}>
+      {near ? <DealerMapLoaded {...props} className="h-full w-full" /> : <div className="h-full w-full rounded-[4px] bg-zw-grey-200" />}
+    </div>
+  );
+}
 
 interface DealerWithDistance extends Dealer {
   distanceKm?: number;
