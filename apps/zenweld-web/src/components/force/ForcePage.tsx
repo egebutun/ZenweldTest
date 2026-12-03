@@ -55,7 +55,7 @@ export function ForcePage() {
   return (
     <div className="bg-[#0a0b0d]">
       <Hero />
-      <Ticker />
+      <MethodBand />
       <Lineup />
       {FORCE_SHOWCASE.map((machine, i) => (
         <Chapter key={machine.key} index={i} machine={machine} product={products[machine.key]} />
@@ -157,27 +157,21 @@ function Hero() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. Kayan serit                                                      */
+/* 2. Yontemler bandi (sabit; K-114: sayfada yalnizca yumusak belirme)   */
 /* ------------------------------------------------------------------ */
 
-function Ticker() {
+function MethodBand() {
   const words = useT().forcePage.ticker;
-  const row = (copy: number) => (
-    <ul aria-hidden={copy === 1} className="flex shrink-0 items-center">
-      {words.map((w) => (
-        <li key={`${copy}-${w}`} className="flex items-center gap-8 whitespace-nowrap px-8 font-display text-2xl font-bold uppercase tracking-wide md:text-[32px]">
-          {w}
-          <span aria-hidden="true" className="h-2.5 w-2.5 rotate-45 bg-white/80" />
-        </li>
-      ))}
-    </ul>
-  );
   return (
-    <div className="zw-force-ticker relative overflow-hidden bg-zw-red-600 py-4 text-white">
-      <div className="zw-force-marquee flex w-max">
-        {row(0)}
-        {row(1)}
-      </div>
+    <div className="bg-zw-red-600 py-4 text-white md:py-5">
+      {/* Ayrac yok: dar ekranda satira bolununce satir basinda yetim isaret kalmasin. */}
+      <ul className="zw-container flex flex-wrap items-center justify-center gap-x-7 gap-y-1.5 font-display text-xl font-bold uppercase tracking-wide md:gap-x-10 md:text-2xl">
+        {words.map((w) => (
+          <li key={w} className="whitespace-nowrap">
+            {w}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

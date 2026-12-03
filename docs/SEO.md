@@ -1037,6 +1037,13 @@ tasarımını yaptıktan sonra.
 - [x] Ekranda olmayan kayan şeritler durur; veritabanı modunda ürün
       sayfasının kilitlenmesi 0,18 sn (sınırın altında; B5 madde 7, 27
       Kasım 2026). Anasayfada kalan kısım tanıtım alanının yeni tasarımıyla.
+- [x] Anasayfada kendiliğinden kayan şerit kalmadı: ürün ve yorum
+      şeritleri elle kaydırılır (Önceki / Sonraki), güven şeridi ve flaş
+      indirim çerçevesi sabit, tanıtım alanında Durdur düğmesi; tanıtımın
+      sürekli hareketleri yalnızca ekrandayken. Telefonda, 4 kat yavaş
+      işlemcide, sayfa dururken 5 sn'deki iş: tanıtım alanının altında
+      ~5,0 → ~0,3 sn, en üstte 4,9 → 1,2–1,9 sn; çalışan animasyon 97 → 14
+      (aşağıda 0); sayfadaki öğe 3.905 → 2.439 (B5 madde 7, 3 Aralık 2026).
 - [x] Gövde yazı tipi Inter uygulanıyor (adı yanlıştı); Türkçe harfler
       küçük dosyalardan, yedek yazı tipi Inter'in ölçüsüne ayarlı: haber
       sayfasında kayma 0,085 → 0,030; sayfa başına 30–42 KB daha fazla;
@@ -1408,9 +1415,19 @@ süresi, sıkıştırma ve önbellek ayarları dahil).
 - **İki mod:** demo modunda sayfa açılırken örnek veri tarayıcıda
   hazırlanır ve işlemciyi yorar; canlının çalışacağı veritabanı modunda
   bu yoktur. Kilitlenme iki modda ayrı ölçülür (madde 7).
+- **Sayfa dururken işlemcinin yükü** (madde 7): telefon ekranı, işlemci 4
+  kat yavaş, sayfa açıldıktan sonra 5 sn hiçbir şeye dokunulmadan ana iş
+  parçacığının çalıştığı süre, saniyedeki kare sayısı ve çalışan
+  animasyon sayısı; sayfanın en üstünde, Kampanyalı Ürünler'de, Jasic
+  şeridinde ve yorumlarda; bir de hareket azaltma tercihiyle. Ölçüm
+  Chrome'un performans sayaçlarıyla (CDP `Performance.getMetrics`), işten
+  önce ve sonra aynı betikle.
 - **Tarayıcı testleri** (yapılanlar geri gelmesin diye):
   `tests/e2e/hiz.spec.ts` (önceden yükleme, ilk görselin önceliği, yazı
-  tipleri), `tests/e2e/anasayfa.spec.ts` (anasayfanın sayfa kayması),
+  tipleri, anasayfada sonsuz dönen animasyonun yalnızca ekrandaki tanıtım
+  alanında olması), `tests/e2e/anasayfa.spec.ts` (anasayfanın sayfa
+  kayması; şeritlerin kendiliğinden kaymaması, Önceki / Sonraki, klavye;
+  tanıtım alanının Durdur düğmesi),
   `tests/e2e/tarama.spec.ts` (görsellerin tarayıcı önbelleği).
 
 ### Ölçüm turları
@@ -1525,7 +1542,7 @@ Kalın: 90 altı.
 | 4 | Her işten sonra ölç ve kaydet | Sürüyor: betikler 25 Kasım 2026; turlar 2–5 bekliyor |
 | 5 | Görsellerin telefona uygun boyutta gelmesi | Bekliyor: yeni tasarımdan ve gerçek fotoğraflardan sonra |
 | 6 | Sayfa kayması | **Yapıldı**: anasayfa 25 Kasım, haber sayfası 27 ve 30 Kasım 2026; görsel ölçüleri 5 ile |
-| 7 | Kilitlenme süresi | **Kısmen**, 27 Kasım 2026; anasayfada kalan kısım yeni tasarımla |
+| 7 | Kilitlenme süresi | **Kısmen**, 27 Kasım ve 3 Aralık 2026 (şeritler, alevler, güven şeridi, ekran dışındaki animasyonlar); anasayfada kalan kısım (tanıtımın kıvılcımları, ilk canlanma) yeni tasarımla |
 | 8 | Force sayfasının büyük görseli | Bekliyor: yeni tasarımdan sonra (tur 2) |
 | 9 | Önceden yüklenen sayfalar | **Yapıldı**, 27 Kasım 2026 |
 | 10 | Yazı tipleri | **Yapıldı**, 30 Kasım 2026; anasayfadaki bedelinin azaltılması tur 2'de |
@@ -1575,7 +1592,9 @@ Kalın: 90 altı.
      çıkıyor, şerit 270 px'ten 248 px'e iniyordu. Kartlar artık yerinde
      durup yalnızca kayıyor (`packages/ui/src/components/ReviewMarquee.tsx`):
      telefonda 0,30 → 0,001, masaüstünde 0,28 → 0,017. Görünüş aynı.
-     Test: `tests/e2e/anasayfa.spec.ts` (kayma 0,1 altında).
+     Test: `tests/e2e/anasayfa.spec.ts` (kayma 0,1 altında). 3 Aralık
+     2026'dan beri yorum şeridi hiç kendiliğinden kaymıyor (madde 7;
+     bileşen `ReviewRow.tsx`); kayma testi yerinde.
    - **Haber sayfası, yapıldı:** başlık yazı tipi (Barlow Condensed) geç
      gelince başlık önce daha geniş yedek yazı tipiyle çiziliyor, yazı
      tipi gelince daralıyor ve altındaki metin yukarı kayıyordu. Telefonda
@@ -1595,14 +1614,60 @@ Kalın: 90 altı.
    - **Yapıldı (27 Kasım 2026):** ürün ve yorum şeritleri ekranda değilken
      durur; ürün şeridi genişliğini her karede değil yalnızca boyut
      değişince ölçer (`ProductMarquee.tsx`, `ReviewMarquee.tsx`).
-   - **Anasayfada kalan (0,47 sn, bekliyor):** sayfanın ilk canlanması
-     (React'in iki ~280 ms'lik işi, HTML'in işlenmesi ~280 ms) ve tanıtım
-     alanındaki sürekli animasyonlar (kıvılcımlar, yakınlaşan fotoğraf,
-     ilerleme çizgisi). Animasyonlar sayfa dururken bile ana iş
-     parçacığını meşgul ediyor (10 sn'de ~1,2 sn stil hesabı). Tanıtım
-     alanının yeni tasarımında (1) az ve hafif animasyon önerilir;
-     ardından ekranın altındaki bölümlerin (video şeridi, yorumlar, bayi
-     haritası) kodunun ekrana yaklaşınca çalışması denenir.
+   - **Bulgu (tasarım incelemesi, 2 Aralık 2026):** anasayfa telefonda,
+     sayfa dururken bile işlemciyi dolduruyordu: 4 kat yavaş işlemcide 5
+     sn'nin ~5 sn'si iş, saniyede 23–48 kare; hareket azaltma tercihinde
+     0,28 sn ve 60 kare. Nedeni sürekli animasyonlar: 60 alev dili ve akan
+     çerçeve (flaş indirim kartları), her karede kaydırılan üç ürün şeridi,
+     yorum şeridi, güven şeridi ve tanıtım alanının görünmeyen sayfalarında
+     da dönen kıvılcımlar. Şeritler her ürünü iki (azsa dört) kez
+     basıyordu: sayfada 3.905 öğe, klavyeyle şeritlerde 306 durak.
+     Hareketli içeriğin durdurulamaması erişilebilirlikte de hataydı
+     (WCAG 2.2.2).
+   - **Yapıldı (3 Aralık 2026, sahibinin onayladığı tasarım incelemesi,
+     madde 9):**
+     - Ürün şeritleri (Force, Jasic, Kampanyalı Ürünler) ve yorum şeridi
+       artık kendiliğinden kaymaz: elle kaydırılır, altında Önceki /
+       Sonraki ve konumu gösteren ince çizgi; her ürün bir kez basılır;
+       kartlar ekrana sığıyorsa sabit sıra (`packages/ui` ›
+       `ScrollRow.tsx`; `ProductRow.tsx`, `ReviewRow.tsx`). Kayma kayıtlı
+       bir karar değildi (WEBSITE-KULLANIM'da anlatılan davranıştı).
+     - Güven şeridi kaymaz; sekiz yazı birlikte görünür (yazılar ve yeri
+       K-47'deki gibi).
+     - Flaş indirim kartında alevler kaldırıldı; hareketsiz kırmızı
+       çerçeve ve "Flaş İndirim %X" rozeti kaldı (sahibi alevler için ayrıca
+       karar vermemişti; tasarım incelemesinin önerisi, geri alınabilir).
+     - Force sayfasındaki kayan şerit sabit banda döndü (K-114: sayfada
+       yalnızca yumuşak belirme).
+     - Tanıtım alanı: Durdur / Oynat düğmesi; kıvılcım, süzülen ürün,
+       ışık ve fotoğrafın yakınlaşması yalnızca görünen sayfada, tanıtım
+       alanı ekrandayken ve durdurulmamışken çalışır. Görünüşü aynı;
+       hafifletilmesi yeni tasarımla (1).
+     - **Sonuç** (telefon ekranı, 4 kat yavaş işlemci, sayfa dururken 5
+       sn; öncesi işten hemen önceki kodla, sonrası aynı betikle; demo
+       modu):
+
+       | Nerede | İş (sn / 5 sn) | Saniyede kare | Çalışan animasyon |
+       |---|---|---|---|
+       | En üst (tanıtım alanı) | 4,90 → 1,2–1,9 | 41 → 58–60 | 97 → 14 |
+       | Kampanyalı Ürünler | 5,00 → 0,33 | 25 → 60 | 96 → 0 |
+       | Jasic şeridi | 5,03 → 0,31 | 28 → 60 | 96 → 0 |
+       | Yorumlar | 4,94 → 0,36 | 43 → 60 | 96 → 0 |
+       | Hareket azaltma tercihiyle | 0,32–0,36 → 0,16–0,45 | 60 → 60 | 0 → 0 |
+
+       Sayfadaki öğe sayısı 3.905 → 2.439. Klavyeyle şeritlerdeki durak
+       306 → 106 (yeni Önceki / Sonraki dahil), bütün sayfada 466 → 270.
+       Tanıtım alanının altında sayfa dururken iş artık hareket azaltma
+       tercihindeki kadar. Testler: `tests/e2e/hiz.spec.ts`,
+       `tests/e2e/anasayfa.spec.ts`. Davranış: WEBSITE-KULLANIM › 3.
+   - **Anasayfada kalan (bekliyor):** sayfanın ilk canlanması (React'in
+     iki ~280 ms'lik işi, HTML'in işlenmesi ~280 ms; veritabanı modunda
+     0,47 sn, 27 Kasım) ve tanıtım alanının en üstteyken dönen
+     kıvılcımları (4 kat yavaş işlemcide 5 sn'de 1,2–1,9 sn; ziyaretçi
+     Durdur ile kapatabilir). Tanıtım alanının yeni tasarımında (1) az ve
+     hafif animasyon önerilir; ardından ekranın altındaki bölümlerin
+     (video şeridi, yorumlar, bayi haritası) kodunun ekrana yaklaşınca
+     çalışması denenir. Kilitlenme (TBT) tur 2'de yeniden ölçülür.
 8. **Force sayfası.** Bekliyor (yeni tasarımdan sonra, tur 2). En büyük
    içerik kaynak ustası fotoğrafı; telefonda 3,9 sn, sayfa 1022 KB.
    Yapılacak: büyük görselin boyutu ve önceliği. Force sayfasının

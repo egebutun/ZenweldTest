@@ -65,6 +65,13 @@ test("/force: başlık, dört makine bölümü ürün sayfalarına bağlanır", 
   expect((await rects()).map((r) => r.left)).toEqual(units.map((r) => r.left));
   // Kaydirin yazisi ve numaralar yok
   await expect(page.getByText("Kaydırın")).toHaveCount(0);
+  // Yontemler bandi sabittir (K-114: sayfada yalnizca yumusak belirme); sayfada sonsuz donen animasyon yok.
+  const band = page.locator("ul", { has: page.getByText("Jeneratör ile Çalışabilme", { exact: true }) });
+  await expect(band.locator(":scope > li")).toHaveCount(8);
+  await expect(band.getByText("Sinerjik Program")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity).length))
+    .toBe(0);
   await expect(page.locator("#makineler")).not.toContainText("01");
 
   for (const [name, slogan, highlight, href] of MACHINES) {

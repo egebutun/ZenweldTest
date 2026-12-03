@@ -609,11 +609,12 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
   kaydırmaz; 6'nın kalanı). Önce tanıtım alanı, sonra gerçek
   fotoğraflarla diğerleri. [Kod]
 - **7 · Anasayfada kalan kilitlenme** (veritabanı modunda 0,47 sn):
-  tanıtım alanının yeni tasarımında az ve hafif animasyon (bugün
-  kıvılcımlar, yakınlaşan fotoğraf ve ilerleme çizgisi sayfa dururken
-  bile işlemciyi meşgul ediyor); ardından ekranın altındaki bölümlerin
-  (video şeridi, yorumlar, bayi haritası) kodunun ekrana yaklaşınca
-  çalışması denenir. [Kod]
+  sayfanın ilk canlanması ve tanıtım alanının en üstteyken dönen
+  kıvılcımları (telefonda, 4 kat yavaş işlemcide sayfa dururken 5 sn'de
+  1,2–1,9 sn). Tanıtım alanının yeni tasarımında az ve hafif
+  animasyon; ardından ekranın altındaki bölümlerin (video şeridi,
+  yorumlar, bayi haritası) kodunun ekrana yaklaşınca çalışması denenir.
+  [Kod]
 - **8 · Force sayfası** (telefonda 3,9 sn): büyük görselin boyutu ve
   önceliği; sayfanın tasarımı ve görselleri de değişebilir. [Kod]
 - **10 · Yazı tipinin anasayfadaki bedeli** (sahibinin kararıyla yeni

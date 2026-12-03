@@ -1,6 +1,6 @@
 import { JsonLd } from "@/components/common/JsonLd";
 import { faqJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
-import { ReviewMarquee } from "@/components/home/ReviewMarquee";
+import { HomeReviews } from "@/components/home/HomeReviews";
 import { PageData } from "@/components/common/PageData";
 import { defaultSettings } from "@zenweld/data";
 import { getHomePageData, getServerCatalog } from "@/lib/server/catalog";
@@ -50,7 +50,7 @@ export default async function HomePage() {
       <DealerStrip />
       <HomeVideos />
       <WhyZenweld />
-      <ReviewMarquee />
+      <HomeReviews />
       <CtaCards />
       <FaqAndBlog />
     </PageData>

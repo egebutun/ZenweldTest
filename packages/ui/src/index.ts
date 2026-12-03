@@ -9,9 +9,10 @@ export { Tabs } from "./components/Tabs";
 export { ZenweldLogo } from "./components/Logo";
 export { Skeleton, SectionHeading, EmptyState, Alert } from "./components/Misc";
 export { StarRating } from "./components/StarRating";
-export { ReviewMarquee } from "./components/ReviewMarquee";
+export { ReviewRow } from "./components/ReviewRow";
+export { ScrollRow } from "./components/ScrollRow";
 export { FlashFrame } from "./components/FlashFrame";
-export type { MarqueeReview } from "./components/ReviewMarquee";
+export type { RowReview } from "./components/ReviewRow";
 export { ProductReviews } from "./components/ProductReviews";
 export type { ReviewItem, ReviewsTexts, ReviewMediaInput } from "./components/ProductReviews";
 export {

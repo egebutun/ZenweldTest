@@ -229,7 +229,12 @@ export const tr = {
       label: "Tanıtım",
       previous: "Önceki",
       next: "Sonraki",
+      pause: "Tanıtımı durdur",
+      play: "Tanıtımı oynat",
     },
+    /** Anasayfadaki urun seritlerinin dugmeleri (Force, Jasic, Kampanyali Urunler). */
+    rowPrevious: "Önceki ürünler",
+    rowNext: "Sonraki ürünler",
     /** Neden Zenweld? izgarasinin son kutusu (Hakkımızda'ya gider). */
     whyAboutTile: "Zenweld'i Tanıyın",
     /**
@@ -324,6 +329,8 @@ export const tr = {
     errorSave: "Değerlendirmeniz kaydedilemedi; dosyalar çok büyük olabilir. Daha küçük görsel ya da video ile tekrar deneyin.",
     homeTitle: "Müşterilerimiz Ne Diyor?",
     homeSubtitle: "Zenweld kullanan ustaların değerlendirmeleri.",
+    homePrevious: "Önceki yorumlar",
+    homeNext: "Sonraki yorumlar",
   },
   dealerApply: {
     title: "Bayimiz Olun",

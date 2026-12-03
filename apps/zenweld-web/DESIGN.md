@@ -235,7 +235,7 @@ The public site reads as a well-lit machine showroom: a white catalogue floor wh
 
 Type does most of the branding. Headlines are Barlow Condensed set bold and uppercase, tight and stacked like stencilled lettering on a machine housing; body copy is Inter at a calm 16px. Density is moderate: product grids run four across on desktop with generous 48–80px section padding, while forms are single wide columns with small uppercase labels. Corners are almost square (4px), surfaces are flat at rest and separated by hairline borders, and depth appears mainly on hover or for floating layers.
 
-The home and Force pages carry a heavier "industrial" layer that the rest of the site does not: brushed-steel gradients, oversized outlined series words (FORCE, LAZER, MIG), red radial glows behind products, a scrolling trust marquee, ember particles and a laser sweep in the hero. Flash-discount product cards wear an animated red flame frame. Inner pages (catalogue, cart, forms, account, support) are plain white and grey with red accents. The technical-service panel (`/teknik-servis`) deliberately has its own palette (owner decision K-131) and the admin panel is a separate surface; neither is described here.
+The home and Force pages carry a heavier "industrial" layer that the rest of the site does not: brushed-steel gradients, oversized outlined series words (FORCE, LAZER, MIG), red radial glows behind products, ember particles and a laser sweep in the hero. Flash-discount product cards wear a still red frame. Nothing on the home page moves by itself except the hero, which has a pause control and stops when off screen; the trust strip is a still grid and the product and review strips are user-driven rows. Inner pages (catalogue, cart, forms, account, support) are plain white and grey with red accents. The technical-service panel (`/teknik-servis`) deliberately has its own palette (owner decision K-131) and the admin panel is a separate surface; neither is described here.
 
 **Key Characteristics:**
 - One brand hue: Crown Red (#b82429) on white and on near-black steel; no secondary brand colour.
@@ -244,7 +244,7 @@ The home and Force pages carry a heavier "industrial" layer that the rest of the
 - Flat surfaces with 1px hairline borders; shadows reserved for hover lift and floating layers.
 - Alternating light catalogue sections and dark brushed-steel bands on the home page.
 - Uppercase, widely tracked micro-type for buttons, labels and badges.
-- Signature: the flash-discount flame frame around product cards at 25% off and above.
+- Signature: the still red flash-discount frame around product cards at 25% off and above.
 
 ## Colors
 
@@ -259,7 +259,7 @@ A single saturated brand red against a cool, slightly blue-leaning steel grey sc
 
 ### Neutral
 - **Forge Ink** (`forge-ink`, `--color-zw-ink`): body text colour, headline colour, the dark button and the "Sepete Ekle" card button, dark category cards, the hero and trust-strip base tone.
-- **Gunmetal** (`gunmetal`, `--color-zw-grey-900`): the trust-strip band behind the scrolling figures.
+- **Gunmetal** (`gunmetal`, `--color-zw-grey-900`): the trust-strip band behind the figures.
 - **Graphite** (`graphite`, `--color-zw-grey-800`): dark button hover.
 - **Iron** (`iron`, `--color-zw-grey-700`): top-nav link text, checkbox labels, grey badge text.
 - **Steel** (`steel`, `--color-zw-grey-600`): secondary paragraph text, subtitles, form labels.
@@ -326,7 +326,7 @@ The page is a single centred column, `.zw-container`: full width up to 1440px, w
 
 - **Header:** sticky, white, 72px tall plus a 1px hairline rule, z-index 100. Logo left, nav after it (from 1024px), search, dealer, cart and account icons pushed right. Below 1024px the nav collapses into a left drawer (88% wide, max 384px) behind a black 50% scrim.
 - **Mega menu:** a full-width white panel under the header with a three-pane grid (groups 230px, categories 260px, products), over a frosted grey backdrop (`blur(14px)`) that dims the page.
-- **Grids:** product listings run four columns on desktop with a 260px-ish filter rail on the left; category tiles 2 columns on mobile and 4 on desktop with 12–16px gaps; product strips on the home page scroll horizontally. Product detail is a two-column split (gallery left, buy box right) that stacks on mobile.
+- **Grids:** product listings run four columns on desktop with a 260px-ish filter rail on the left; category tiles 2 columns on mobile and 4 on desktop with 12–16px gaps; product and review strips on the home page are user-driven rows (`ScrollRow`): cards snap to the container edge, five product cards fit from 1280px, four from 1024px, three from 768px, one plus the next card's edge on phones (the row bleeds to the screen edge there); below the row a 2px progress line and 44px previous/next buttons, shown only when the cards do not fit. Product detail is a two-column split (gallery left, buy box right) that stacks on mobile.
 - **Forms:** one wide column inside the container, paired fields two-up from `sm`, labels above fields, 24px or more between rows.
 - **Cart and checkout:** line items left, a grey order-summary panel right (about 360px), stacking on mobile.
 - **Footer:** six link columns on desktop (two on mobile), then a logo, address and newsletter row, then a Sheet Metal copyright band.
@@ -354,7 +354,7 @@ Depth is mostly tonal and structural. Light surfaces are flat white or Mist with
 
 Nearly square. Controls, product cards, inputs, dropdowns, the discount price box and modals use a 4px radius; small tags and icon buttons step down to 3px; circles and pills are used for icon buttons on images, the cart counter, carousel arrows, category-tile arrow buttons, tab counts and the hover state of top-nav links. Borders are 1px (2px for selected option chips and the active pager page). Product photography is shown uncropped (`object-contain`) inside Mist or white wells, so the machines' own silhouettes provide the shape language. Category and showcase cards gain a 3px red bar that wipes in along the bottom edge on hover.
 
-The flash-discount frame is the one decorative silhouette: a 2px gradient ring (Oxide to Bright to Crown Red to Deep) with blurred flame tongues set half behind the card edge.
+The flash-discount frame is the one decorative silhouette: a still 2px Crown Red ring around the card.
 
 ### Named Rules
 **The Four-Pixel Control Rule.** (inferred) Buttons, inputs, selects, product cards and dropdown panels use a 4px radius (145 uses of `rounded-[4px]`; every Button, Field, Modal and ProductCard). Larger promotional tiles are the main exception (see drift).
@@ -404,12 +404,12 @@ Small uppercase tags (3px corners, 2px × 8px padding, semibold, wide tracking) 
 - **Tabs:** text tabs on a hairline rail; the active tab gets a 2px Crown Red underline and ink text, the others Brushed Steel.
 
 ### Flash-Discount Frame (signature)
-Product cards at 25% off or more are wrapped in `FlashFrame`: a 2px ring whose red gradient slowly flows (5s loop), with ten blurred flame tongues on the bottom and side edges that rise and fade (2.4s, staggered). Only red-scale colours are used. With reduced motion the ring stops and the flames freeze as a soft red glow.
+Product cards at 25% off or more are wrapped in `FlashFrame`: a still 2px Crown Red ring (radius 6px around the 4px card) beside the "Flaş İndirim %X" badge. The earlier flowing gradient and rising flame tongues were removed in December 2026 (speed and calm; the owner may bring them back).
 
 ### Dark Bands and Hero (signature)
-The home hero is a full-bleed slideshow (up to five slides) over a darkened workshop photo or brushed steel, with a 68px uppercase headline, red-check feature chips, a red primary and a white-outline secondary button, and numbered slide tabs with a red progress line. Below it, a Gunmetal trust strip scrolls large Barlow figures ("12 taksit", "₺5.000") separated by small red diamonds (48s loop, pauses on hover). The Force strip and Hot Sale strip reuse the brushed-steel background with a giant outlined series word behind white product cards.
+The home hero is a full-bleed slideshow (up to five slides) over a darkened workshop photo or brushed steel, with a 68px uppercase headline, red-check feature chips, a red primary and a white-outline secondary button, and numbered slide tabs with a red progress line. Below it, a Gunmetal trust strip shows the eight large Barlow figures ("12 taksit", "₺5.000") with their labels in a still grid (two columns on phones, four from 1024px) separated by hairlines. The hero control strip holds a pause/play button beside the arrows. The Force strip and Hot Sale strip reuse the brushed-steel background with a giant outlined series word behind white product cards.
 
-**Motion and reduced motion.** Every keyframe animation in `globals.css` and `theme.css` sits behind a `prefers-reduced-motion` guard: the hero no longer auto-rotates, the marquees stop and become scrollable, the mega menu opens in 1ms, Force scroll fades are skipped, and the flash flames freeze. Three components also check the media query in script (`ReviewMarquee`, `ProductMarquee`, `force-motion`). Tailwind hover transitions are not guarded: 11 image zooms (`group-hover:scale-105/110/125`), 5 hover lifts (`hover:-translate-y-1`) and the Skeleton pulse run regardless; there are no `motion-safe:` or `motion-reduce:` variants in the public tree.
+**Motion and reduced motion.** Every keyframe animation in `globals.css` and `theme.css` sits behind a `prefers-reduced-motion` guard: the hero no longer auto-rotates (its pause button is hidden with `motion-reduce:hidden`), the mega menu opens in 1ms and Force scroll fades are skipped. The hero's endless loops (embers, float, glow) and the photo zoom run only on the visible slide while the hero is on screen and not paused. Two components also check the media query in script (`ScrollRow` jumps instead of smooth-scrolling; `force-motion`). Tailwind hover transitions are not guarded: 11 image zooms (`group-hover:scale-105/110/125`), 5 hover lifts (`hover:-translate-y-1`) and the Skeleton pulse run regardless; the hero's pause button is the only `motion-reduce:` variant in the public tree.
 
 **Focus (fixed 2026-12-03):** the site no longer depends on opting into `.zw-focus`; the global two-tone ring covers raw `<button>` and `<Link>` elements too (drawer, card favourite, stepper buttons). Dialogs (Modal, search, mobile drawer, welcome) share `useDialogFocus`.
 

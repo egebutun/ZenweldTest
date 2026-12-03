@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/common/Link";
-import { ArrowRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { visibleHeroSlides, type HeroSlide } from "@zenweld/data";
 import { getHomeHero, useDatabase, useNow } from "@zenweld/store";
 import { ProductImage } from "@zenweld/ui";
@@ -35,7 +35,10 @@ export function HomeHeroSection() {
  *
  * Sayfalar kendiliginden doner: alttaki sekmede ilerleme cizgisi dolunca
  * sonraki sayfa gelir (CSS animasyonu; fare uzerindeyken ya da klavyeyle
- * icerideyken durur). Hareket azaltma tercihinde kendiliginden donmez.
+ * icerideyken durur). Alttaki Durdur / Oynat dugmesi donmeyi ve surekli
+ * hareketleri (kivilcim, suzulen urun, isik) durdurur. Tanitim alani
+ * ekranda degilken hepsi kendiliginden durur. Hareket azaltma tercihinde
+ * kendiliginden donmez, hareket olmaz; Durdur dugmesi de gorunmez.
  * Telefonda parmakla saga-sola kaydirilir. Butun sayfalarin metni sayfanin
  * HTML'inde vardir (arama motorlari icin); gorunmeyenler gizlenir.
  *
@@ -57,7 +60,20 @@ export function HomeHero({
   const s = t.home.slides;
   const [chosen, setChosen] = useState(startAt);
   const [paused, setPaused] = useState(false);
+  /** Ziyaretci Durdur'a basti: sayfa donmez, surekli hareketler durur. */
+  const [stopped, setStopped] = useState(false);
+  /** Tanitim alani ekranda mi (degilse hicbir sey calismaz). */
+  const [onScreen, setOnScreen] = useState(true);
   const touchX = useRef<number | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [slides.length]);
 
   // Arama motorlari icin sayfanin ana basligi; gorunen sayfa yoksa yalnizca o kalir.
   const heading = <h1 className="sr-only">{t.home.heroTitle}</h1>;
@@ -66,9 +82,12 @@ export function HomeHero({
   const active = Math.min(chosen, slides.length - 1);
   const go = (i: number) => setChosen((i + slides.length) % slides.length);
   const many = slides.length > 1;
+  const still = stopped || !onScreen;
 
   return (
     <section
+      ref={sectionRef}
+      data-still={still}
       aria-roledescription="carousel"
       aria-label={s.label}
       className="zw-hero relative isolate overflow-hidden bg-zw-ink text-white"
@@ -105,12 +124,13 @@ export function HomeHero({
         ))}
       </div>
 
-      {/* Alt serit: sayfa sekmeleri (ilerleme cizgisiyle) ve oklar; tek sayfada yok */}
-      {many && (
-        <div className="absolute inset-x-0 bottom-0 z-10 border-t border-white/10 bg-gradient-to-t from-black/50 to-transparent">
-          <div className="zw-container flex items-stretch gap-2 sm:gap-6">
-            <div className="flex flex-1 gap-2 sm:gap-6">
-              {slides.map((slide, i) => (
+      {/* Alt serit: sayfa sekmeleri (ilerleme cizgisiyle), Durdur / Oynat ve oklar.
+          Tek sayfada yalnizca Durdur / Oynat (kivilcimlar icin). */}
+      <div className="absolute inset-x-0 bottom-0 z-10 border-t border-white/10 bg-gradient-to-t from-black/50 to-transparent">
+        <div className="zw-container flex items-stretch gap-2 sm:gap-6">
+          <div className="flex flex-1 gap-2 sm:gap-6">
+            {many &&
+              slides.map((slide, i) => (
                 <button
                   key={slide.id}
                   type="button"
@@ -126,7 +146,7 @@ export function HomeHero({
                         className="zw-hero-progress absolute inset-0 origin-left bg-zw-red-600"
                         style={{
                           animationDuration: `${intervalSeconds * 1000}ms`,
-                          animationPlayState: paused || !autoplay ? "paused" : "running",
+                          animationPlayState: paused || still || !autoplay ? "paused" : "running",
                         }}
                         onAnimationEnd={() => go(active + 1)}
                       />
@@ -146,29 +166,49 @@ export function HomeHero({
                   </span>
                 </button>
               ))}
-            </div>
-            <div className="flex items-center gap-2 py-2.5">
-              <ArrowButton label={s.previous} onClick={() => go(active - 1)}>
-                <ChevronLeft size={18} />
-              </ArrowButton>
-              <ArrowButton label={s.next} onClick={() => go(active + 1)}>
-                <ChevronRight size={18} />
-              </ArrowButton>
-            </div>
+          </div>
+          <div className="flex items-center gap-2 py-2.5">
+            <ArrowButton
+              label={stopped ? s.play : s.pause}
+              onClick={() => setStopped((v) => !v)}
+              className="motion-reduce:hidden"
+            >
+              {stopped ? <Play size={16} /> : <Pause size={16} />}
+            </ArrowButton>
+            {many && (
+              <>
+                <ArrowButton label={s.previous} onClick={() => go(active - 1)}>
+                  <ChevronLeft size={18} />
+                </ArrowButton>
+                <ArrowButton label={s.next} onClick={() => go(active + 1)}>
+                  <ChevronRight size={18} />
+                </ArrowButton>
+              </>
+            )}
           </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }
 
-function ArrowButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+function ArrowButton({
+  label,
+  onClick,
+  children,
+  className = "",
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:border-white hover:bg-white hover:text-zw-ink zw-focus"
+      className={`${className} flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:border-white hover:bg-white hover:text-zw-ink zw-focus`}
     >
       {children}
     </button>

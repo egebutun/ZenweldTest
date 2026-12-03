@@ -226,6 +226,14 @@
 .zw-hero-slide[data-active="true"] .zw-laser-line {
   animation: zw-laser-sweep 2.6s cubic-bezier(0.45, 0, 0.55, 1) 300ms both;
 }
+/* Surekli donenler (kivilcim, suzulen urun, nefes alan isik) ve
+   fotografin yavas yakinlasmasi yalnizca gorunen sayfada, tanitim alani
+   ekrandayken ve ziyaretci durdurmamisken calisir (HomeHero: data-still).
+   Duran animasyon islemciyi yormaz. */
+.zw-hero[data-still="true"] :is(.zw-ember, .zw-float, .zw-hero-glow, .zw-hero-photo),
+.zw-hero-slide:not([data-active="true"]) :is(.zw-ember, .zw-float, .zw-hero-glow) {
+  animation-play-state: paused;
+}
 
 .zw-ember {
   width: 3px;
@@ -297,18 +305,6 @@
   -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.12);
 }
 
-/* --- Guven seridi --- */
-@keyframes zw-trust-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-.zw-trust-track {
-  animation: zw-trust-scroll 48s linear infinite;
-}
-.zw-trust:hover .zw-trust-track {
-  animation-play-state: paused;
-}
-
 /* --- Urun secici bandi: egik celik cizgiler --- */
 .zw-finder::before {
   content: "";
@@ -331,12 +327,10 @@
   .zw-hero-slide[data-active="true"] .zw-laser-line,
   .zw-float,
   .zw-ember,
-  .zw-hero-glow,
-  .zw-trust-track {
+  .zw-hero-glow {
     animation: none;
   }
   .zw-hero-progress { transform: scaleX(0); }
-  .zw-trust { overflow-x: auto; }
 }
 
 /* ==================================================================== */
@@ -425,7 +419,6 @@
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: none; }
 }
-@keyframes zw-force-marquee { to { transform: translateX(-50%); } }
 @keyframes zw-fx-up {
   from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: none; }
@@ -436,13 +429,8 @@
   .zw-force-rise { animation: zw-force-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
   .zw-force-in { animation: zw-rise-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   .zw-force-welder-in { animation: zw-force-rise 1s cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
-  .zw-force-marquee { animation: zw-force-marquee 32s linear infinite; }
-  .zw-force-ticker:hover .zw-force-marquee { animation-play-state: paused; }
 
   .zw-fx [data-fx] { opacity: 0; }
   .zw-fx[data-shown="true"] [data-fx="up"] { animation: zw-fx-up 800ms ease-out var(--d, 0ms) both; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .zw-force-ticker { overflow-x: auto; }
-}

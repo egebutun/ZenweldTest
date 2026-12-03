@@ -6,31 +6,26 @@ import { useT } from "@/lib/i18n-client";
  * GUVEN SERIDI (tanitim alaninin hemen alti)
  *
  * Yazilar sabittir (packages/i18n › home.trust.items); hicbir veriye ya da
- * panel ayarina bagli degildir (KARARLAR K-47). Serit yavasca kayar; fare
- * uzerindeyken durur; hareket azaltma tercihinde kaymaz.
+ * panel ayarina bagli degildir (KARARLAR K-47). Serit kaymaz: sekiz bilgi
+ * birlikte gorunur (telefonda iki, 1024 px'ten dort sutun), ziyaretci
+ * beklemeden okur.
  */
 export function TrustStrip() {
   const t = useT();
   const s = t.home.trust;
 
-  // Kesintisiz kayma icin liste iki kez yazilir; ikinci kopya ekran okuyucuya okunmaz.
-  const row = (copy: number) => (
-    <ul aria-hidden={copy === 1} className="flex shrink-0 items-center">
-      {s.items.map((item) => (
-        <li key={`${copy}-${item.label}`} className="flex items-center gap-3 whitespace-nowrap px-6 py-4 sm:px-8">
-          <span className="font-display text-[26px] font-bold leading-none text-white">{item.value}</span>
-          <span className="max-w-[170px] whitespace-normal text-xs leading-tight text-white/60">{item.label}</span>
-          <span aria-hidden="true" className="ml-6 h-2 w-2 rotate-45 bg-zw-red-600 sm:ml-8" />
-        </li>
-      ))}
-    </ul>
-  );
-
   return (
-    <section aria-label={s.label} className="zw-trust overflow-hidden border-b border-white/5 bg-zw-grey-900">
-      <div className="zw-trust-track flex w-max">
-        {row(0)}
-        {row(1)}
+    <section aria-label={s.label} className="border-b border-white/5 bg-zw-grey-900">
+      <div className="zw-container">
+        {/* Hucreler arasindaki ince cizgiler: zemin gap-px'ten gorunur. */}
+        <ul className="grid grid-cols-2 gap-px bg-white/10 lg:grid-cols-4">
+          {s.items.map((item) => (
+            <li key={item.label} className="flex flex-col justify-center bg-zw-grey-900 px-3 py-3.5 sm:px-6 sm:py-4 lg:py-5 [&:nth-child(2n+1)]:pl-0 lg:[&:nth-child(2n+1)]:pl-6 lg:[&:nth-child(4n+1)]:pl-0">
+              <span className="font-display text-[22px] font-bold leading-[1.05] text-white sm:text-[26px]">{item.value}</span>
+              <span className="mt-1.5 text-xs leading-snug text-white/60">{item.label}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

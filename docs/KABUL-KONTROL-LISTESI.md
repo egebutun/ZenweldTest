@@ -248,7 +248,9 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       Force kataloğundaki tür ve slogan ("MIG kaynağında profesyonel
       çözüm!"), Öne Çıkan Özellikleri listesi, görselin altında özellik
       simgeleri, rakamlar, fiyat, Sepete Ekle, kalp ve Ürünü İncele (ürün
-      sayfası) vardır. Hareket azaltma tercihinde her şey sabit ve görünür.
+      sayfası) vardır. Açılışın altındaki yöntemler bandı (MIG … Jeneratör ile
+      Çalışabilme) sabittir, kaymaz. Hareket azaltma tercihinde her şey
+      sabit ve görünür.
 - [ ] `/force` Teknik Özellikler (sayfanın en altı): yalnızca dört makine,
       açılışta dördü seçili; çarpı kolonu çıkarır, Seçimi temizle hepsini
       kaldırır (tablo yerine yönlendiren yazı). 11 satır ve değerler Force
@@ -336,6 +338,11 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       Serisi → Jasic Lazer); fare üzerindeyken durur; sekmeler ve oklar
       sayfayı değiştirir; telefonda parmakla kaydırılır. Telefonda sayfanın
       sekme adı başlığın üstünde yazar.
+- [ ] Tanıtım alanındaki **Durdur** dönmeyi ve kıvılcımları durdurur
+      (telefonda ve klavyeyle de); düğme **Oynat** olur, basınca sürer.
+      Sayfa aşağı kaydırılınca tanıtım alanında hiçbir şey çalışmaz.
+      Hareket azaltma tercihinde Durdur görünmez, hiçbir şey hareket
+      etmez (`tests/e2e/anasayfa.spec.ts`).
 - [ ] Güven şeridi sabit yazıdır (29+ bayi ve servis noktası, 25 şehir,
       +12 ay, 12 taksit, ₺5.000, 14 gün iade hakkı, Havale & Kredi Kartı &
       Vadeli & Çek, 2 ofis); panelde bayiler, mağaza ayarları ya da şirket
@@ -348,6 +355,17 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       gider.
 - [ ] Force Serisi şeridinde Model Serisi Force olan, Jasic şeridinde
       markası Jasic olan yayındaki ürünler vardır.
+- [ ] Ürün şeritleri (Force, Jasic, Kampanyalı Ürünler) ve yorum şeridi
+      kendiliğinden kaymaz; her ürün ve yorum bir kez görünür. Altındaki
+      Önceki / Sonraki bir ekran ilerletir, kart sol kenara oturur; başta
+      Önceki, sonda Sonraki soluktur. Telefonda parmakla kaydırılır. Kartlar
+      ekrana sığıyorsa (geniş ekranda Jasic'in 4 ürünü) düğme ve çizgi
+      yoktur. Klavyeyle Tab'a basarak ekranın dışındaki karta gelinince
+      kart görünür olur ve kaymaz (`tests/e2e/anasayfa.spec.ts`).
+- [ ] Anasayfada sürekli dönen tek şey ekrandaki tanıtım alanının
+      kıvılcımlarıdır; güven şeridi, şeritler ve flaş indirim çerçevesi
+      hareketsizdir; aşağı inilince çalışan animasyon kalmaz
+      (`tests/e2e/hiz.spec.ts`).
 - [ ] Kampanyası geçerli ürünler Kampanyalı Ürünler (Hot Sale) bölümünde en
       yüksek indirim önce görünür; kampanya bitince kendiliğinden çıkar.
 - [ ] Anasayfa yorum şeridinde panelde "Anasayfada göster" denmiş en fazla 10
@@ -428,8 +446,8 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Kampanyalı üründe normal fiyat üstü çizili, kampanya fiyatı vurgulu
       (Ultimate 250 MTC: normal 1.199.999 ₺, kampanya %12 → **1.055.999 ₺**,
       KDV hariç 879.999 ₺).
-- [ ] %25 ve üzeri kampanyada "Flaş İndirim" yazar (ForceArc 200 MMA: %25 →
-      899.999 ₺).
+- [ ] %25 ve üzeri kampanyada "Flaş İndirim" yazar ve kartın çevresinde
+      hareketsiz kırmızı çerçeve olur (ForceArc 200 MMA: %25 → 899.999 ₺).
 
 **Seçenekler** (Ultimate 250 MTC; torç uzunlukları temsili):
 

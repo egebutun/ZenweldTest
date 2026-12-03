@@ -2,17 +2,17 @@
 
 import { useMemo } from "react";
 import { featuredReviews, findProductById, useDatabase } from "@zenweld/store";
-import { ReviewMarquee as ReviewMarqueeUI } from "@zenweld/ui";
+import { ReviewRow } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
 
 /**
- * ANASAYFADAKI KAYAN YORUM SERIDI
+ * ANASAYFADAKI YORUM SERIDI
  *
- * Yonetim panelinde "anasayfada goster" isaretlenmis en fazla 10 yorumu
- * yavasca yana kaydirir. Gorsel kisim @zenweld/ui icindeki paylasilan
- * bilesende; burada yalnizca veri baglanir.
+ * Yonetim panelinde "anasayfada goster" isaretlenmis en fazla 10 yorum,
+ * elle kaydirilan bir sirada (kendiliginden kaymaz). Gorsel kisim
+ * @zenweld/ui icindeki paylasilan bilesende; burada yalnizca veri baglanir.
  */
-export function ReviewMarquee() {
+export function HomeReviews() {
   const t = useT();
   const db = useDatabase();
   const items = useMemo(
@@ -29,10 +29,12 @@ export function ReviewMarquee() {
   );
 
   return (
-    <ReviewMarqueeUI
+    <ReviewRow
       items={items}
       title={t.reviews.homeTitle}
       subtitle={t.reviews.homeSubtitle}
+      previousLabel={t.reviews.homePrevious}
+      nextLabel={t.reviews.homeNext}
       tone="grey"
     />
   );

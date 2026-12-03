@@ -323,12 +323,19 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
      üzerindeyken ya da klavyeyle içindeyken durur. Telefonda parmakla
      sağa-sola kaydırılır. Tek sayfa varsa sekmeler ve oklar yoktur;
      görünen sayfa yoksa tanıtım alanı görünmez.
+   - Okların yanındaki **Durdur** düğmesi sayfaların dönmesini ve
+     sürekli hareketleri (kıvılcımlar, süzülen ürün, ürünün arkasındaki
+     ışık) durdurur; düğme **Oynat** olur, basınca kaldığı yerden
+     sürer. Tek sayfada da Durdur düğmesi vardır. Tanıtım alanı ekranda
+     değilken (sayfa aşağı kaydırılınca) hepsi kendiliğinden durur;
+     kıvılcımlar yalnızca görünen sayfada döner.
    - Telefonda sekmelerde yazı yoktur (yalnızca çizgi); sayfanın sekme adı
      (ör. "Force Serisi") başlığın üstünde yazar. Telefonda etiketler
      gösterilmez.
    - Sayfanın ana başlığı (arama motorları için) "Zenweld Kaynak Makineleri
      ve Plazma Kesme Sistemleri"dir; ekranda görünmez.
-2. **Güven şeridi:** Yana kayan sabit yazılar; hiçbir veriye ya da panel
+2. **Güven şeridi:** Sabit yazılar; kaymaz, sekiz bilgi birlikte görünür.
+   Hiçbir veriye ya da panel
    ayarına bağlı değildir, değişmesi için kodda düzenlenir
    (`packages/i18n/src/tr.ts` › `home.trust.items`): "29+" yetkili bayi ve
    servis noktası, "25" şehirde satış ve servis, "+12 ay" online kayıtla
@@ -428,11 +435,19 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
     "Tümünü Gör" `/sss`) ve en yeni 3 blog yazısı (kapak, kategori, başlık,
     tarih; "Tümünü Gör" `/blog`).
 
-**Kayan şeritler:** Güven şeridi, Hot Sale, Force Serisi, Jasic Lazer ve
-yorumlar yana doğru yavaşça kayar. Fareyle üzerine gelince durur; ürün
-şeritleri elle de kaydırılabilir. Şeritte ürün azsa (ör. 4) şerit dolsun
-diye ürünler tekrar edilir. İşletim sisteminde "hareketi azalt" seçiliyse
-şeritler kaymaz, tanıtım alanı kendiliğinden dönmez.
+**Ürün ve yorum şeritleri:** Force Serisi, Jasic Lazer, Hot Sale ve
+yorumlar kendiliğinden kaymaz. Ziyaretçi parmakla (ya da izleme
+yüzeyiyle) yana kaydırır veya şeridin altındaki **Önceki** / **Sonraki**
+düğmeleriyle bir ekran ilerler; kartlar her duruşta sol kenara oturur.
+Altındaki ince çizgi şeridin ne kadarının görüldüğünü ve nerede olunduğunu
+gösterir. Her ürün ve yorum şeritte bir kez yer alır (tekrar edilmez).
+Kartlar ekrana sığıyorsa (ör. geniş ekranda 4 ürün) şerit sabit bir
+sıradır; düğme ve çizgi görünmez. Telefonda yandaki kartın ucu görünür.
+Klavyeyle karttaki düğme ve
+bağlantılara gelindiğinde kart görünür alana gelir ve yerinde durur.
+İşletim sisteminde "hareketi azalt" seçiliyse tanıtım alanı kendiliğinden
+dönmez, hiçbir şey hareket etmez (Durdur düğmesi de görünmez); düğmeler
+şeridi yumuşak kaydırma yerine doğrudan ilerletir.
 
 ---
 
@@ -541,9 +556,9 @@ bağlantısı ürün kaydından gelir.
    ağırlıklı ve kompakt dizayn." **Makineleri Keşfet** dört makinenin
    kartlarına, **Teknik Özellikler** en alttaki tabloya iner. Sayfa
    kaydırılınca makineler ve usta yerinden oynamaz.
-2. **Kayan şerit:** MIG, TIG Pulse, MMA, Plazma Kesim, Sinerjik Program,
-   IGBT Teknolojisi, Full Dijital Kontrol, Jeneratör ile Çalışabilme (fare
-   üzerindeyken durur).
+2. **Yöntemler bandı** (sabit, kaymaz): MIG, TIG Pulse, MMA, Plazma Kesim,
+   Sinerjik Program, IGBT Teknolojisi, Full Dijital Kontrol, Jeneratör ile
+   Çalışabilme.
 3. **Dört yöntem. Tek seri.:** Dört makinenin kartı (tür, ad, slogan); karta
    tıklayınca o makinenin bölümüne iner.
 4. **Makine bölümleri** (ForceMIG 200, ForceTIG 200, ForceArc 200, ForceCut
@@ -631,7 +646,8 @@ Katalogda, anasayfa şeritlerinde, aramada, Ürün Seçici'de, favorilerde ve
 - **Görsel:** Ürünün ilk görseli; yoksa markalı yer tutucu.
 - **Rozetler:**
   - Kampanya **%25 ve üzerindeyse** "Flaş İndirim %X" yazar ve kartın etrafında
-    alev efekti olur. Bu eşik koddaki tek bir sayıdır, değiştirilebilir.
+    kırmızı çerçeve olur (hareketsiz). Bu eşik koddaki tek bir sayıdır,
+    değiştirilebilir.
   - Daha düşük kampanyada "%X indirim" yazar.
   - Ürünün hiçbir seçeneği Zenweld deposunda yoksa görselin altında
     **STOKTA YOK** yazar ([IS-KURALLARI.md › Zenweld depo

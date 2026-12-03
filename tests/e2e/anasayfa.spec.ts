@@ -4,8 +4,9 @@ import { changeDb, expect, readDb, test } from "./yardimci";
 /**
  * ANASAYFA (demo modu; docs/WEBSITE-KULLANIM.md › 3, KARARLAR K-47)
  *
- * Tanitim alaninin uc sayfasi, sabit guven seridi, kategori kartlari, Force /
- * Jasic seritleri ve bolum sirasi. Veritabani modundaki hali:
+ * Tanitim alaninin uc sayfasi ve Durdur dugmesi, sabit guven seridi, kategori
+ * kartlari, elle kaydirilan Force / Jasic / Kampanyali Urunler ve yorum
+ * seritleri (kendiliginden kaymaz; WCAG 2.2.2) ve bolum sirasi. Veritabani modundaki hali:
  * tests/e2e-db/anasayfa.spec.ts.
  */
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -44,6 +45,52 @@ test("tanıtım alanı: üç sayfa; sekme ve oklar değiştirir; fare dışarıd
   // Fare tanitim alanindan cikinca 7 saniye sonra sonraki sayfa gelir.
   await page.mouse.move(700, 890);
   await expect(slides.nth(1)).toHaveAttribute("aria-hidden", "false", { timeout: 10_000 });
+  expect(problems).toEqual([]);
+});
+
+test("tanıtım alanı: Durdur düğmesi dönmeyi ve sürekli hareketleri durdurur, Oynat sürdürür; ekrandan çıkınca kendiliğinden durur", async ({ page, problems }) => {
+  await page.goto("/");
+  const hero = page.locator('section[aria-roledescription="carousel"]');
+  const progress = hero.locator(".zw-hero-progress");
+  /** Ilerleme cizgisinin animasyonunda gecen sure (ms). */
+  const elapsed = () => progress.evaluate((el) => Number(el.getAnimations()[0]?.currentTime ?? 0));
+  /** Kivilcimlarin calisan animasyonu. */
+  const runningEmbers = () =>
+    hero.evaluate((el) => [...el.querySelectorAll(".zw-ember")].flatMap((e) => e.getAnimations()).filter((a) => a.playState === "running").length);
+  await expect.poll(runningEmbers).toBeGreaterThan(0);
+
+  await hero.getByRole("button", { name: "Tanıtımı durdur" }).click();
+  await expect(hero.getByRole("button", { name: "Tanıtımı oynat" })).toBeVisible();
+  await page.mouse.move(700, 890);
+  await expect(hero).toHaveAttribute("data-still", "true");
+  expect(await runningEmbers()).toBe(0);
+  const at = await elapsed();
+  await page.waitForTimeout(1200);
+  expect(await elapsed()).toBe(at);
+
+  await hero.getByRole("button", { name: "Tanıtımı oynat" }).click();
+  await page.mouse.move(700, 890);
+  await expect(hero).toHaveAttribute("data-still", "false");
+  await expect.poll(elapsed).toBeGreaterThan(at);
+
+  // Asagi inilince (tanitim alani ekranda degil) hicbir sey calismaz.
+  await page.getByRole("heading", { level: 2, name: "Kampanyalı Ürünler" }).scrollIntoViewIfNeeded();
+  await expect(hero).toHaveAttribute("data-still", "true");
+  expect(await runningEmbers()).toBe(0);
+  expect(problems).toEqual([]);
+});
+
+test("hareket azaltma tercihinde tanıtım alanı dönmez, Durdur düğmesi görünmez; şeritler yine elle kaydırılır", async ({ page, problems }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const hero = page.locator('section[aria-roledescription="carousel"]');
+  await expect(hero.getByRole("button", { name: "Sonraki" })).toBeVisible();
+  await expect(hero.getByRole("button", { name: "Tanıtımı durdur" })).toBeHidden();
+  // Yukleme iskeleti (kisa) bitince calisan animasyon kalmaz.
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
+  const row = page.getByRole("list", { name: "Force Serisi" });
+  await page.getByRole("button", { name: "Sonraki ürünler" }).first().click();
+  await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   expect(problems).toEqual([]);
 });
 
@@ -126,6 +173,77 @@ test("bölüm sırası, kategori kartları, Force ve Jasic şeritleri", async ({
   for (const p of force) await expect(section(page, "Force Serisi")).toContainText(p.name);
   for (const p of jasic) await expect(section(page, "Jasic Lazer Ürünleri")).toContainText(p.name);
 
+  expect(problems).toEqual([]);
+});
+
+/** Seridin gorunur alanina giren kartlar (soldan saga, ilk kartin adi). */
+const firstVisibleCard = (row: import("@playwright/test").Locator) =>
+  row.evaluate((ul) => {
+    const box = ul.getBoundingClientRect();
+    const li = [...ul.children].find((c) => c.getBoundingClientRect().left >= box.left - 2);
+    return li?.querySelector("a[href^='/urun/']")?.getAttribute("href") ?? "";
+  });
+
+test("ürün şeritleri: her ürün bir kez; kendiliğinden kaymaz; Önceki / Sonraki bir ekran kaydırır; sığan şeritte düğme yok", async ({ page, problems }) => {
+  await page.goto("/");
+  const db = await readDb(page);
+  const force = db.products.filter((p) => p.active && p.filterValues?.["model-serisi"]?.includes("force"));
+  const jasic = db.products.filter((p) => p.active && p.brand === "Jasic");
+
+  // Force: her urun bir kez (eskiden kesintisiz donus icin iki kez basiliyordu).
+  const forceSection = section(page, "Force Serisi");
+  const row = forceSection.getByRole("list", { name: "Force Serisi" });
+  await expect(row.locator(":scope > li")).toHaveCount(force.length);
+  for (const p of force) await expect(row.locator(`a[href="/urun/${p.slug}"]`).first()).toBeAttached();
+
+  // Kendiliginden kaymaz.
+  await row.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  expect(await row.evaluate((el) => el.scrollLeft)).toBe(0);
+
+  // Genis ekranda 5 kart sigar; 10 urunde Onceki / Sonraki gorunur.
+  const prev = forceSection.getByRole("button", { name: "Önceki ürünler" });
+  const next = forceSection.getByRole("button", { name: "Sonraki ürünler" });
+  await expect(prev).toHaveAttribute("aria-disabled", "true");
+  await expect(next).toHaveAttribute("aria-disabled", "false");
+  const first = await firstVisibleCard(row);
+  await next.click();
+  await expect.poll(() => firstVisibleCard(row)).not.toBe(first);
+  // Kart sol kenara oturur: ilk gorunen kartin solu seridin solunda.
+  await expect
+    .poll(() => row.evaluate((ul) => Math.abs([...ul.children].find((c) => c.getBoundingClientRect().left >= ul.getBoundingClientRect().left - 2)!.getBoundingClientRect().left - ul.getBoundingClientRect().left - 4)))
+    .toBeLessThan(2);
+  await expect(prev).toHaveAttribute("aria-disabled", "false");
+  // 10 urun, ekranda 5: ikinci ekran son ekrandir.
+  if (force.length <= 10) await expect(next).toHaveAttribute("aria-disabled", "true");
+  await prev.click();
+  await expect.poll(() => firstVisibleCard(row)).toBe(first);
+
+  // Jasic: 4 urun ekrana sigar; sabit sira, dugme yok.
+  const jasicSection = section(page, "Jasic Lazer Ürünleri");
+  await expect(jasicSection.getByRole("list", { name: "Jasic Lazer Ürünleri" }).locator(":scope > li")).toHaveCount(jasic.length);
+  expect(jasic.length).toBeLessThanOrEqual(5);
+  await expect(jasicSection.getByRole("button", { name: "Sonraki ürünler" })).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+test("ürün şeridinde klavye: Tab ile gelinen kart görünür alana gelir ve yerinde durur", async ({ page, problems }) => {
+  await page.goto("/");
+  const row = page.getByRole("list", { name: "Force Serisi" });
+  await row.scrollIntoViewIfNeeded();
+  // Ilk kartin ilk dugmesinden baslanir; altinci karta (ekranin disinda) Tab ile gidilir.
+  await row.locator(":scope > li").first().locator("button, a").first().focus();
+  const sixth = row.locator(":scope > li").nth(5);
+  for (let i = 0; i < 80; i++) {
+    if (await sixth.evaluate((el) => el.contains(document.activeElement))) break;
+    await page.keyboard.press("Tab");
+  }
+  expect(await sixth.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  const focused = page.locator(":focus");
+  await expect(focused).toBeInViewport();
+  const x = await focused.evaluate((el) => el.getBoundingClientRect().left);
+  await page.waitForTimeout(1200);
+  expect(await focused.evaluate((el) => el.getBoundingClientRect().left)).toBe(x);
   expect(problems).toEqual([]);
 });
 
@@ -225,7 +343,7 @@ test("videolar: bayi bulucunun altında; açılışta oynatıcı yüklenmez, Oyn
   expect(problems).toEqual([]);
 });
 
-test("sayfa kayması 0,1 altında: yorum şeridi kayan halkaya geçerken kartlar yerinden çıkmaz (SEO.md › 18, madde 6)", async ({ page, problems }) => {
+test("yorum şeridi kendiliğinden kaymaz, Sonraki yorumlar ilerletir; sayfa kayması 0,1 altında (SEO.md › 18, madde 6 ve 7)", async ({ page, problems }) => {
   await page.addInitScript(() => {
     (window as unknown as { __cls: number }).__cls = 0;
     new PerformanceObserver((list) => {
@@ -235,10 +353,20 @@ test("sayfa kayması 0,1 altında: yorum şeridi kayan halkaya geçerken kartlar
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto("/");
-  const strip = page.locator("section", { has: page.getByRole("heading", { name: "Müşterilerimiz Ne Diyor?" }) }).locator("figure").first();
-  // Halka donuyor: kartlar kaydirmayla yer degistiriyor.
-  await expect.poll(() => strip.evaluate((el) => (el as HTMLElement).style.transform)).toMatch(/translateX/);
+  const reviews = section(page, "Müşterilerimiz Ne Diyor?");
+  const row = reviews.getByRole("list", { name: "Müşterilerimiz Ne Diyor?" });
+  // Seritler veri gelince cizilir; asagi ondan sonra inilir (yoksa ustte acilan bolumler kayma sayilir).
+  await expect(page.getByRole("heading", { level: 2, name: "Kampanyalı Ürünler" })).toBeVisible();
   await page.waitForTimeout(500);
+  await row.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1200);
+  expect(await row.evaluate((el) => el.scrollLeft)).toBe(0);
+  expect(await row.locator("figure").first().evaluate((el) => (el as HTMLElement).style.transform)).toBe("");
+  // Her yorum bir kez.
+  const ids = await row.locator("figure").count();
+  expect(ids).toBe(await row.locator(":scope > li").count());
+  await reviews.getByRole("button", { name: "Sonraki yorumlar" }).click();
+  await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
   expect(problems).toEqual([]);
 });

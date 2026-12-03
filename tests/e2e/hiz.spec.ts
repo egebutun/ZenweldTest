@@ -6,6 +6,10 @@ import { expect, test } from "./yardimci";
  * Önceden yükleme (9): sayfa açılınca ekrandaki bağlantıların sayfaları
  * indirilmez; ziyaretçi bağlantının üzerine gelince (masaüstü) ya da
  * dokununca (telefon) indirilir. Ölçüm: scripts/sayfa-olcumu.mjs.
+ *
+ * Kilitlenme (7): anasayfada sonsuz dönen animasyon yalnızca ekrandaki
+ * tanıtım alanının görünen sayfasındadır; şeritler, flaş indirim çerçevesi
+ * ve güven şeridi hareket etmez. Aşağı inilince çalışan animasyon kalmaz.
  */
 const prefetches = (page: import("@playwright/test").Page) => {
   const list: string[] = [];
@@ -66,5 +70,35 @@ test("yazı tipleri: gövde Inter ile çizilir; Türkçe harfler küçük dosyad
   expect(await page.evaluate(() => [...document.fonts].some((f) => f.family === "Inter Variable" && f.status === "loaded"))).toBe(true);
   expect(fonts.some((f) => f.startsWith("inter-turkce"))).toBe(true);
   expect(fonts.filter((f) => f.includes("latin-ext"))).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
+/** Calisan ve sonsuz donen animasyonlar: hangi ogede oldugu ile. */
+const endless = (page: import("@playwright/test").Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity)
+      .map((a) => {
+        const el = (a.effect as KeyframeEffect).target as Element;
+        return { cls: el.className.toString(), inHero: !!el.closest(".zw-hero-slide[data-active='true']") };
+      }),
+  );
+
+test("anasayfa: sonsuz animasyon yalnızca ekrandaki tanıtım alanında; aşağıda hiç yok, flaş indirim çerçevesi sabit (SEO.md › 18, madde 7)", async ({ page, problems }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 2, name: "Kampanyalı Ürünler" })).toBeVisible();
+  // Yukleme iskeletinin kisa nabzi bitince yalnizca gorunen tanitim sayfasinin kivilcimlari doner.
+  await expect.poll(async () => {
+    const list = await endless(page);
+    return list.length > 0 && list.every((a) => a.inHero);
+  }).toBe(true);
+  // Eskiden 60 alev dili ve akan cerceve; simdi yalnizca sabit cerceve.
+  await expect(page.locator(".zw-flash").first()).toBeAttached();
+  await expect(page.locator(".zw-flame")).toHaveCount(0);
+  expect(await page.locator(".zw-flash").evaluateAll((els) => els.flatMap((e) => e.getAnimations({ subtree: true })).length)).toBe(0);
+
+  await page.getByRole("heading", { level: 2, name: "Kampanyalı Ürünler" }).scrollIntoViewIfNeeded();
+  await expect.poll(async () => (await endless(page)).length).toBe(0);
   expect(problems).toEqual([]);
 });

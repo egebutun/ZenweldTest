@@ -8,7 +8,7 @@ import { Accordion, ProductImage } from "@zenweld/ui";
 import { discountPercent, HOME_FAQ_COUNT, isDiscountActive } from "@zenweld/data";
 import { DealerFinder } from "@/components/dealers/DealerFinder";
 import Link from "@/components/common/Link";
-import { ProductMarquee } from "@/components/product/ProductMarquee";
+import { ProductRow } from "@/components/product/ProductRow";
 import { SectionTitle } from "@/components/home/CategoryShowcase";
 import { useT } from "@/lib/i18n-client";
 import { formatDate } from "@zenweld/utils";
@@ -62,7 +62,7 @@ export function HotSale() {
           subtitle={t.home.hotSaleSubtitle}
           action={<ViewAll href="/ekipmanlar" label={t.common.viewAll} />}
         />
-        <ProductMarquee products={items} />
+        <ProductRow products={items} label={t.home.hotSaleTitle} />
       </div>
     </section>
   );
@@ -70,8 +70,8 @@ export function HotSale() {
 
 /**
  * SERI SERITLERI: Force Serisi (Model Serisi "Force") ve Jasic lazer
- * urunleri (markasi Jasic). Kampanyali urunler gibi yana kayar; seriye
- * yeni urun eklenince kendiliginden girer.
+ * urunleri (markasi Jasic). Kampanyali urunler gibi elle kaydirilan bir
+ * sirada; seriye yeni urun eklenince kendiliginden girer.
  */
 export function SeriesStrips() {
   const t = useT();
@@ -139,7 +139,7 @@ function SeriesStrip({
           dark={dark}
           action={<ViewAll href={href} label={t.common.viewAll} dark={dark} />}
         />
-        <ProductMarquee products={products} />
+        <ProductRow products={products} label={title} dark={dark} />
       </div>
     </section>
   );
