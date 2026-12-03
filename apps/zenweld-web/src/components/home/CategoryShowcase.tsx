@@ -80,7 +80,7 @@ export function CategoryShowcase() {
                 href={c.href}
                 className="zw-cat-card group relative flex h-full flex-col overflow-hidden rounded-[6px] bg-zw-grey-100 p-4 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_44px_-16px_rgb(20_22_25/0.35)] sm:p-5 zw-focus"
               >
-                <div className="text-right text-xs font-semibold text-zw-grey-500">
+                <div className="text-right text-xs font-semibold text-zw-grey-600">
                   {t.home.categoryCount.replace("{count}", String(c.count))}
                 </div>
                 <div className="relative mx-auto my-3 flex aspect-[4/3] w-full items-center justify-center sm:my-4">

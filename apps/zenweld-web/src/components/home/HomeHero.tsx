@@ -153,7 +153,7 @@ export function HomeHero({
                     )}
                   </span>
                   <span className="hidden min-w-0 items-baseline gap-2 sm:flex">
-                    <span aria-hidden="true" className={`font-display text-sm font-bold ${i === active ? "text-zw-red-500" : "text-white/40"}`}>
+                    <span aria-hidden="true" className={`font-display text-sm font-bold ${i === active ? "text-zw-red-400" : "text-white/60"}`}>
                       0{i + 1}
                     </span>
                     <span
@@ -231,7 +231,8 @@ function Slide({ slide, first }: { slide: HeroSlide; first: boolean }) {
               className="h-full w-full object-cover object-[70%_center]"
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-zw-ink via-zw-ink/80 to-zw-ink/10" />
+          {/* Telefonda yazi fotografin uzerine tasar: sag kenar daha koyu kalir (yazi karsitligi). */}
+          <div className="absolute inset-0 bg-gradient-to-r from-zw-ink via-zw-ink/80 to-zw-ink/50 sm:to-zw-ink/10" />
           <div className="absolute inset-0 bg-gradient-to-t from-zw-ink/90 via-transparent to-zw-ink/30" />
           <Embers />
         </>
@@ -274,7 +275,7 @@ function SlideContent({ slide, narrow }: { slide: HeroSlide; narrow: boolean }) 
     <div className="zw-container relative flex h-full flex-col justify-start pb-24 pt-10 sm:pt-14 lg:justify-center lg:pb-20 lg:pt-0">
       <div className={narrow ? "max-w-xl lg:max-w-[46%]" : "max-w-2xl"}>
         {/* Ust baslik (sekme adi) yalnizca telefonda: genis ekranda ayni ad alttaki sekmede yazar. */}
-        <div className="zw-hero-in mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-zw-red-500 sm:hidden">
+        <div className="zw-hero-in mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-zw-red-400 sm:hidden">
           <span className="h-[2px] w-8 bg-zw-red-600" />
           {slide.tab}
         </div>

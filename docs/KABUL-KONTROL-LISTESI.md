@@ -331,8 +331,9 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       Y300 QCW'de Sepete Ekle hızlı seçim penceresini açar, Tepe Güç
       seçilir); kartın adı ve fotoğrafı ürün sayfasını açar;
       kaydırınca video ve kart birlikte kayar; videonun altında ayrıca
-      ürün satırı yoktur. Örnek veride 5 video Y300 QCW'nin kartıyla
-      görünür, Y300 QCW'nin ürün sayfasında video yoktur
+      ürün satırı yoktur. Yandaki soluk çiftin ürün kartı ortaya gelene
+      kadar tıklanmaz, Tab ile ona gidilmez. Örnek veride 5 video Y300
+      QCW'nin kartıyla görünür, Y300 QCW'nin ürün sayfasında video yoktur
       (`tests/e2e/anasayfa.spec.ts`).
 - [ ] Tanıtım alanı 7 saniyede bir sonraki sayfaya geçer (Zenweld → Force
       Serisi → Jasic Lazer); fare üzerindeyken durur; sekmeler ve oklar

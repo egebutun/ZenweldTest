@@ -219,7 +219,7 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
                     </button>
                   )}
                 </div>
-                {paired && product && <VideoProductCard product={product} />}
+                {paired && product && <VideoProductCard product={product} inactive={!center} />}
               </div>
             );
           })}
@@ -277,13 +277,18 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
  * (urun kartlarindaki CardCartButton; K-126). Boyu videoyla ayni;
  * fotograf kalan yere sigar.
  */
-function VideoProductCard({ product }: { product: Product }) {
+/** inactive: yandaki soluk kart; ortaya gelene kadar tiklanmaz, ekran okuyucuya kapali. */
+function VideoProductCard({ product, inactive = false }: { product: Product; inactive?: boolean }) {
   const db = useDatabase();
   const favourites = useFavourites();
   const inStock = isProductInStock(product, undefined, db);
   const highlights = productHighlights(product);
   return (
-    <div className="relative flex h-full w-[var(--w)] shrink-0 flex-col border-l border-zw-grey-200 bg-white">
+    <div
+      inert={inactive}
+      aria-hidden={inactive || undefined}
+      className="relative flex h-full w-[var(--w)] shrink-0 flex-col border-l border-zw-grey-200 bg-white"
+    >
       <button
         type="button"
         onClick={() => favourites.toggle(product.id)}

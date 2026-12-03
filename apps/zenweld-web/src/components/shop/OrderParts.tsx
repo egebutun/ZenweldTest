@@ -75,13 +75,13 @@ export function OrderTimeline({ order }: { order: Order }) {
               className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold ${
                 done
                   ? "border-zw-red-600 bg-zw-red-600 text-white"
-                  : "border-zw-grey-300 bg-white text-zw-grey-400"
+                  : "border-zw-grey-300 bg-white text-zw-grey-500"
               }`}
             >
               {done ? <Check size={15} /> : i + 1}
             </span>
             <div className="sm:mt-2">
-              <div className={`text-sm font-semibold ${done ? "text-zw-ink" : "text-zw-grey-400"}`}>
+              <div className={`text-sm font-semibold ${done ? "text-zw-ink" : "text-zw-grey-500"}`}>
                 {t.orders.status[status]}
               </div>
               {at && <div className="text-xs text-zw-grey-500">{formatDateTime(at)}</div>}

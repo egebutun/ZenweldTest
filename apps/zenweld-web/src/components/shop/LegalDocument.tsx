@@ -132,7 +132,7 @@ export function LegalDocument({
   const page = findLegalPage(DOC_ID[kind], db);
   // Satici: Magaza Ayarlari > Sirket ve Iletisim (merkez ofis; KARARLAR K-105).
   const seller = getCompany(db);
-  const blank = <span className="italic text-zw-grey-400">[{t.filledAtCheckout}]</span>;
+  const blank = <span className="italic text-zw-grey-500">[{t.filledAtCheckout}]</span>;
 
   return (
     <article className="space-y-6 text-sm leading-relaxed text-zw-grey-700">

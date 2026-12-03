@@ -95,7 +95,7 @@ export function OnlineRetailers({
       )}
 
       {updatedAt && (
-        <p className="mt-3 text-xs text-zw-grey-400">
+        <p className="mt-3 text-xs text-zw-grey-500">
           {t.product.stockUpdated.replace("{date}", formatDate(updatedAt))}
         </p>
       )}

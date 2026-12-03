@@ -196,7 +196,10 @@ export function WhyZenweld() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-[4px] bg-zw-red-600/15 text-zw-red-500 ring-1 ring-zw-red-600/40 transition-colors group-hover:bg-zw-red-600 group-hover:text-white">
                   <Icon size={24} />
                 </span>
-                <span className="font-display text-4xl font-bold text-white/10">{String(i + 1).padStart(2, "0")}</span>
+                {/* Sus numarasi: yalnizca gorunum icin; ekran okuyucuya kapali. */}
+                <span aria-hidden="true" inert className="font-display text-4xl font-bold text-white/10">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
               </div>
               <h3 className="mt-6 font-display text-2xl font-bold uppercase">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-white/60">

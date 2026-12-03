@@ -46,7 +46,7 @@ export function Pager({
       )}
       {numbers.map((n, i) =>
         n === null ? (
-          <span key={`bos-${i}`} className="px-1 text-zw-grey-400">
+          <span key={`bos-${i}`} className="px-1 text-zw-grey-500">
             …
           </span>
         ) : n === page ? (

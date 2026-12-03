@@ -61,7 +61,7 @@ export function ReviewRow({
               <figcaption className="mt-auto pt-3 text-xs font-semibold uppercase tracking-wide text-zw-grey-500">
                 {r.authorName}
                 {r.productName && (
-                  <span className="block normal-case tracking-normal text-zw-grey-400">
+                  <span className="block normal-case tracking-normal text-zw-grey-500">
                     {r.productName}
                   </span>
                 )}

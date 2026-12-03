@@ -387,7 +387,9 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
      satırı yoktur.
    - Geniş ekranda ortada bir çift (video + ürün kartı), iki yanda
      komşu çiftlerin ucu; tablet ve telefonda da ortadaki çift tam görünür.
-     Ortadaki çift renkli, yanlardakiler soluk.
+     Ortadaki çift renkli, yanlardakiler soluk. Soluk çiftin ürün kartı
+     ortaya gelene kadar kullanılmaz (tıklanmaz, klavyeyle ve ekran
+     okuyucuyla atlanır); yandaki videoya tıklamak çifti ortaya getirir.
    - Ürünü olmayan videolar (Genel sekmesi) tek başına durur: geniş
      ekranda 5, tablette 3, telefonda 1 kart (yanlarda komşuların ucu);
      ortadaki kart daha uzun ve renkli, yanlardakiler kısa ve soluk.

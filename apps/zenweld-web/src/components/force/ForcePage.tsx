@@ -89,7 +89,7 @@ function Hero() {
       <div aria-hidden="true" className="zw-force-hero-bg absolute inset-0 -z-10" />
 
       <div className="zw-container relative pt-8">
-        <p className="zw-force-in flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.32em] text-zw-red-500 md:text-xs">
+        <p className="zw-force-in flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.32em] text-zw-red-200 md:text-xs">
           <span className="h-px w-10 bg-zw-red-500" />
           {f.eyebrow}
         </p>
@@ -206,7 +206,7 @@ function Lineup() {
                   className="relative w-[88%] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.06]"
                 />
               </div>
-              <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-zw-red-500">{copy.method}</div>
+              <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-zw-red-400">{copy.method}</div>
               <div className="mt-1 font-display text-2xl font-bold leading-none md:text-[32px]">{m.name}</div>
               <p className="mt-2 hidden text-sm text-white/55 sm:block">{copy.slogan}</p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white/70 transition-colors group-hover:text-white">
@@ -282,7 +282,7 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
             {copy.slogan}
           </p>
           <div data-fx="up" style={{ "--d": "300ms" } as React.CSSProperties} className="mt-6 max-w-xl">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/45">{f.highlightsTitle}</h3>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/60">{f.highlightsTitle}</h3>
             <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
               {copy.highlights.map((h) => (
                 <li key={h} className="flex gap-2 text-[15px] leading-snug text-white/75">
@@ -302,7 +302,7 @@ function Chapter({ index, machine, product }: { index: number; machine: ForceMac
                     {s.value}
                   </span>
                   {s.unit && <span className="ml-1 font-display text-xl font-bold text-zw-red-500 md:text-2xl">{s.unit}</span>}
-                  <span className="mt-2 block text-[11px] uppercase tracking-[0.14em] text-white/45 md:text-xs">{s.label}</span>
+                  <span className="mt-2 block text-[11px] uppercase tracking-[0.14em] text-white/60 md:text-xs">{s.label}</span>
                 </dd>
               </div>
             ))}
@@ -465,7 +465,10 @@ function FinalCta() {
 function SectionHead({ eyebrow, title, text, dark = false }: { eyebrow: string; title: string; text?: string; dark?: boolean }) {
   return (
     <div className="zw-container">
-      <p data-fx="up" className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-zw-red-600 md:text-xs">
+      <p
+        data-fx="up"
+        className={`flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] md:text-xs ${dark ? "text-zw-red-400" : "text-zw-red-600"}`}
+      >
         <span className="h-px w-10 bg-zw-red-600" />
         {eyebrow}
       </p>

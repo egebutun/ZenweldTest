@@ -194,7 +194,7 @@ export default function QuotePage() {
                     ? "border-zw-red-600 text-zw-ink"
                     : step > i + 1
                       ? "border-zw-grey-800 text-zw-grey-600"
-                      : "border-zw-grey-200 text-zw-grey-400"
+                      : "border-zw-grey-200 text-zw-grey-500"
                 }`}
               >
                 {i + 1}. {title}
@@ -276,7 +276,7 @@ export default function QuotePage() {
               <h2 className="pt-4 font-display text-xl font-bold uppercase">
                 {t.quote.yourList}
                 {quoteList.items.length > 0 && (
-                  <span className="ml-2 text-zw-grey-400">({quoteList.items.length})</span>
+                  <span className="ml-2 text-zw-grey-500">({quoteList.items.length})</span>
                 )}
               </h2>
 
@@ -307,7 +307,7 @@ export default function QuotePage() {
                         aria-label={t.quote.quantity}
                         value={item.quantity}
                         onChange={(e) => quoteList.setQuantity(item.key, Number(e.target.value))}
-                        className="w-16 rounded-[3px] border border-zw-grey-300 px-2 py-1"
+                        className="w-16 rounded-[3px] border border-zw-grey-500 px-2 py-1"
                       />
                       <button
                         onClick={() => quoteList.remove(item.key)}

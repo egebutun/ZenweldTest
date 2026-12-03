@@ -1054,9 +1054,9 @@ tasarımını yaptıktan sonra.
       sonra (B5 madde 1, 2, 5, 7, 8); başlıca nedenler görseller,
       sonradan yüklenen bölümler ve her sayfada inen ~300 KB JavaScript.
       **Kod**
-- [ ] Renk kontrastı: yetersiz kalan gri ve kırmızı yazılar, sahibinin
-      kararıyla tasarımla birlikte (B5 madde 20). **Sahibi** (tasarım),
-      sonra **Kod**
+- [x] Renk kontrastı: yetersiz kalan gri ve kırmızı yazılar uygun
+      renklere alındı; denenen 40 sayfada (1440 ve 390 px) yetersiz yazı
+      275 → 0 (B5 madde 20, 3 Aralık 2026; tasarım incelemesi).
 - [ ] B5'in kalan diğer maddeleri: dış kaynaklar (13), sepet (15),
       çizimi bekleten CSS'in yeniden denenmesi (17), kodu çalıştırma süresi
       (19); durumları [18. bölüm](#18-hız-çalışması-b5). **Kod**
@@ -1378,7 +1378,8 @@ numaraları değişmez; koddaki ve testlerdeki notlar bu numaralara bağlıdır
 - Gövde yazı tipi Inter (madde 10, 30 Kasım 2026). Inter'in anasayfadaki
   bedelinin azaltılması tanıtım alanının yeni tasarımıyla birlikte (tur 2;
   30 Kasım 2026).
-- Renk kontrastı tasarımla birlikte ele alınır (madde 20, 30 Kasım 2026).
+- Renk kontrastı tasarımla birlikte ele alınır (madde 20, 30 Kasım 2026);
+  tasarım incelemesinde yapıldı (3 Aralık 2026).
 
 ### Hedef
 
@@ -1846,14 +1847,51 @@ Kalın: 90 altı.
         açılışta da çalışıyordu); düzeltildi.
       - Ayrıntı: [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) › 1 ›
         Klavyeyle kullanım, › 2 › Üst menü.
-    - **Renk kontrastı (bekliyor; sahibinin kararıyla tasarımla birlikte,
-      30 Kasım 2026):** yetersiz kalan renkler (sınır 4,5):
-      - küçük gri yazılar: `zw-grey-500` açık gri zeminde 4,4;
-        `zw-grey-400` beyazda 2,8;
-      - koyu zemindeki küçük kırmızı üst başlıklar: `zw-red-500` 3,6;
-        Force sayfasında `zw-red-600` 3,0;
-      - koyu zemindeki silik büyük süs yazıları: 1,3;
-      - anasayfa video şeridinde soluk gösterilen yan kartlar.
+    - **Renk kontrastı (yapıldı, 3 Aralık 2026; tasarım incelemesi;
+      sahibi 30 Kasım 2026'da tasarımla birlikte ele alınmasını
+      istemişti):** marka kırmızısı ve koyu renk değişmedi; her yerde
+      zemine uygun mevcut renk kullanıldı (sınır 4,5; 24 px ve üstü ya da
+      18,66 px kalın yazıda 3).
+      - Beyaz zeminde küçük gri yazılar (blog ve haber tarihi, ürün
+        sayfasındaki stok tarihi, yorumlardaki ürün adı, menüdeki ürün
+        sayıları, kısayol işareti, teklif formunun sıradaki adımları,
+        siparişin henüz gelmemiş adımları, seçenekte olmayan değer):
+        `zw-grey-400` (2,8) → `zw-grey-500` (4,9).
+      - Açık gri zeminde (anasayfa kategori kartlarındaki ürün sayısı,
+        bayi bulucunun açıklamaları): `zw-grey-500` (4,4) →
+        `zw-grey-600` (6,2).
+      - Koyu zeminde küçük kırmızı üst başlıklar (Force, anasayfa
+        tanıtım alanı): `zw-red-500`/`zw-red-600` (3,0–3,6) →
+        `zw-red-400` (5,0 ve üstü); Force tanıtımının üst başlığı daha
+        açık çelik zeminde durduğu için `zw-red-200` (9,2). Açık
+        zemindeki Force bölüm başlıkları `zw-red-600`'da kaldı.
+      - Force'taki silik beyaz küçük etiketler `text-white/45` (4,4) →
+        `text-white/60`; Hakkımızda'daki kırmızı kutunun etiketi
+        `text-white/75` (4,1) → `text-white/90`; anasayfa tanıtım
+        sekmelerindeki sıra numaraları `text-white/40` (3,8) →
+        `text-white/60`; telefonda tanıtım fotoğrafının sağ kenarı daha
+        koyu (maddeler fotoğrafın açık yerine düşüyordu: 3,8 → 4,5 üstü).
+      - Alanların ipucu yazısı (placeholder) sitede `zw-grey-500`; alt
+        bilgideki bülten kutusu, arama sayfası ve arama penceresi dahil
+        (3,5 / 2,8 → 4,9). Bu kutuların ve teklif formundaki adet
+        kutusunun kenarlığı `zw-grey-500`; Force bayi haritasındaki
+        şehir seçiminin kenarlığı koyu zeminde 3:1'in üstünde. Panel
+        alanları değişmedi.
+      - Süs olan büyük silik numaralar (anasayfa, 01–05) ekran
+        okuyucuya kapalı; anasayfa video şeridinde yandaki soluk çiftin
+        ürün kartı ortaya gelene kadar kullanılmaz (tıklanmaz, ekran
+        okuyucu ve klavye atlar).
+      - Ölçüm: axe-core (`color-contrast`) ve aynı sayfada çizilen
+        zeminin üstünde ayrıca hesap (degrade ve fotoğraf üzerindeki
+        yazılar, ipucu yazıları); anasayfa, kategori, iki ürün, sepet,
+        ödeme, blog, yazı, haberler, haber, etkinlikler, etkinlik,
+        Force, Hakkımızda, Teklif Al, Destek, SSS, yasal sayfa, garanti,
+        servis talebi, iletişim, bayilik, videolar, giriş, üyelik, arama,
+        bayi ağı, bulunamayan sayfa ve Hesabım'ın 10 sayfası; 1440 ve
+        390 px. Yetersiz yazı 275 → 0; yetersiz yazısı olan sayfa
+        80/80 → 0/80. Harita parçaları (dış servis) denenmedi.
+      - Kalan: simgeler (büyüteç, ok gibi) `zw-grey-400`'te kaldı
+        (simge, yazı değil); panel ekranları bu işe dahil değildi.
     - Kalan genel erişilebilirlik işi (dokunma alanları):
       [YAPILACAKLAR.md](YAPILACAKLAR.md#erişilebilirlik--önerilen-zorunlu-değil).
 

@@ -328,6 +328,10 @@ test("videolar: bayi bulucunun altında; açılışta oynatıcı yüklenmez, Oyn
   await card.getByRole("button", { name: "Favori" }).click();
   await expect(card.getByRole("button", { name: "Favori" }).locator("svg")).toHaveClass(/fill-zw-red-600/);
   await card.getByRole("button", { name: "Favori" }).click();
+  // Yandaki soluk ciftlerin urun karti ortaya gelene kadar kullanilmaz (inert).
+  const sideCards = videos.locator("div.z-10:not([inert]) > div[inert]");
+  expect(await sideCards.count()).toBeGreaterThan(0);
+  await expect(sideCards.first().getByRole("button", { name: "Sepete Ekle" })).toHaveCount(0);
   await page.getByRole("button", { name: "Sonraki video" }).click();
   await expect(videos.getByRole("button", { name: "2. videoyu oynat" })).toBeVisible();
   await page.getByRole("button", { name: "Önceki video" }).click();

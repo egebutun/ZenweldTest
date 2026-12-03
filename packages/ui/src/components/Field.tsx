@@ -53,8 +53,8 @@ function useControl({ id, "aria-invalid": ariaInvalid, "aria-describedby": descr
   const invalid = ariaInvalid === undefined ? Boolean(row?.invalid) : ariaInvalid === true || ariaInvalid === "true";
   const describedByAll = [describedBy, row?.describedBy].filter(Boolean).join(" ") || undefined;
   const look = site
-    ? `scroll-mt-8 text-base sm:text-sm ${invalid ? "border-zw-red-600" : "border-zw-grey-500"}`
-    : "border-zw-grey-300 text-sm";
+    ? `scroll-mt-8 text-base placeholder:text-zw-grey-500 sm:text-sm ${invalid ? "border-zw-red-600" : "border-zw-grey-500"}`
+    : "border-zw-grey-300 text-sm placeholder:text-zw-grey-400";
   return {
     id: id ?? row?.id,
     "aria-invalid": ariaInvalid ?? (invalid || undefined),
@@ -64,7 +64,7 @@ function useControl({ id, "aria-invalid": ariaInvalid, "aria-describedby": descr
 }
 
 const base =
-  "w-full rounded-[4px] border bg-white px-3 py-2.5 text-zw-ink placeholder:text-zw-grey-400 transition-colors focus:border-zw-red-600 focus:outline-none focus:ring-1 focus:ring-zw-red-600 disabled:bg-zw-grey-100";
+  "w-full rounded-[4px] border bg-white px-3 py-2.5 text-zw-ink transition-colors focus:border-zw-red-600 focus:outline-none focus:ring-1 focus:ring-zw-red-600 disabled:bg-zw-grey-100";
 
 const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zw-grey-600";
 

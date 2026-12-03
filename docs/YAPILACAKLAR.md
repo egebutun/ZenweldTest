@@ -643,15 +643,6 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
 - **18 · Eski tarayıcılar için ek kod:** Next.js güncellemelerinde yeniden
   bakılır.
 - **19 · Sayfanın kodunu çalıştırma süresi:** 7 ile birlikte izlenir.
-- **20 · Renk kontrastı — tasarımla birlikte** (sahibi, 30 Kasım 2026;
-  [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak)). Yetersiz kalan
-  renkler (sınır 4,5):
-  - küçük gri yazılar: `zw-grey-500` açık gri zeminde 4,4; `zw-grey-400`
-    beyazda 2,8;
-  - koyu zemindeki küçük kırmızı üst başlıklar: `zw-red-500` 3,6; Force
-    sayfasında `zw-red-600` 3,0;
-  - koyu zemindeki silik büyük süs yazıları: 1,3;
-  - anasayfa video şeridinde soluk gösterilen yan kartlar.
 
 ## Güvenlik başlıkları — canlıya çıkarken
 
@@ -1854,15 +1845,14 @@ Anasayfa](WEBSITE-KULLANIM.md#3-anasayfa)). Kalanlar:
 
 Türkiye'de özel e-ticaret siteleri için genel bir erişilebilirlik
 zorunluluğu bilinmiyor; AB'ye satış yapılırsa durum değişebilir (hukukçuyla
-teyit edilmeli). "İçeriğe atla" bağlantısı (1) ve görünür klavye odağı
-(2) yapıldı (3 Aralık 2026; kayıt: [SEO.md](SEO.md) › 18, madde 20).
+teyit edilmeli). "İçeriğe atla" bağlantısı (1), görünür klavye odağı
+(2) ve renk karşıtlığı (4) yapıldı (3 Aralık 2026; kayıt: [SEO.md](SEO.md)
+› 18, madde 20).
 Kalanlar:
 
 3. **Dokunma alanları:** Telefonda düğme ve bağlantılar en az 44 × 44 piksel
    olmalı; küçük simge düğmeler (sepetten çıkar, adet artır/azalt vb.)
    denetlenmeli.
-4. Renk karşıtlığı tasarım aşamasında ele alınacak; yetersiz kalan
-   renkler: [Ölçüm](#ölçüm-hız) › 20.
 
 ## Görsel optimizasyonu — önerilen, zorunlu değil
 

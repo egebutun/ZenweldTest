@@ -50,7 +50,7 @@ export function NewsList({ page = 1 }: { page?: number }) {
                   {item.title}
                 </h2>
                 <p className="mt-2 line-clamp-3 text-sm text-zw-grey-500">{item.summary}</p>
-                <div className="mt-3 text-xs text-zw-grey-400">{formatDate(item.publishedAt)}</div>
+                <div className="mt-3 text-xs text-zw-grey-500">{formatDate(item.publishedAt)}</div>
               </div>
             </Link>
           ))}

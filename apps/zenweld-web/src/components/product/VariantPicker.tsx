@@ -46,7 +46,7 @@ export function VariantPicker({
                       ? "border-zw-red-600 bg-zw-red-50 text-zw-ink"
                       : available
                         ? "border-zw-grey-200 text-zw-grey-700 hover:border-zw-grey-500"
-                        : "border-dashed border-zw-grey-200 text-zw-grey-400 hover:border-zw-grey-400"
+                        : "border-dashed border-zw-grey-200 text-zw-grey-500 hover:border-zw-grey-400"
                   }`}
                 >
                   {value.label}

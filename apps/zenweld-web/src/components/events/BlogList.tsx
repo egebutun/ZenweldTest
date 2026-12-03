@@ -44,7 +44,7 @@ export function BlogList({ page = 1 }: { page?: number }) {
                   {post.title}
                 </h2>
                 <p className="mt-2 line-clamp-3 text-sm text-zw-grey-500">{post.excerpt}</p>
-                <div className="mt-3 text-xs text-zw-grey-400">
+                <div className="mt-3 text-xs text-zw-grey-500">
                   {post.author} · {formatDate(post.publishedAt)}
                 </div>
               </div>

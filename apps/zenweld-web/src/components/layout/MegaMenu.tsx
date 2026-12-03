@@ -201,7 +201,7 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                 }`}
               >
                 <span>{item.label}</span>
-                <span className="flex items-center gap-1 text-xs font-normal text-zw-grey-400">
+                <span className="flex items-center gap-1 text-xs font-normal text-zw-grey-500">
                   {item.productCount ?? 0}
                   {i === activeLink && <ChevronRight size={14} />}
                 </span>

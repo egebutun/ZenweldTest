@@ -283,7 +283,7 @@ function VisionMission({ vision, mission }: Pick<AboutContent, "vision" | "missi
             {/* Etiket bolumun basligidir (H2); gorunumu diger etiketlerle ayni. */}
             {box.eyebrow && (
               <h2>
-                <span className="font-sans text-xs font-bold uppercase tracking-[0.22em] text-white/75">{box.eyebrow}</span>
+                <span className="font-sans text-xs font-bold uppercase tracking-[0.22em] text-white/90">{box.eyebrow}</span>
               </h2>
             )}
             <p className="mt-5 text-lg font-medium leading-relaxed sm:text-xl">{box.text}</p>

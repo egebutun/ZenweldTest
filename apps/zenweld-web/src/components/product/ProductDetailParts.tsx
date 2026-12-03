@@ -187,7 +187,7 @@ export function PriceBlock({ product }: { product: Product }) {
       </div>
       <div className="mt-1 text-sm text-zw-grey-500">
         {formatPrice(sale)} <span>{t.product.priceExVat}</span>
-        <span className="mx-2 text-zw-grey-300">·</span>
+        <span aria-hidden="true" className="mx-2">·</span>
         KDV %{product.vatRate}
       </div>
       {endsAt && (

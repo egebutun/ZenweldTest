@@ -107,7 +107,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={t.search.placeholder}
-            className="h-10 w-full border-0 text-base outline-none placeholder:text-zw-grey-400"
+            className="h-10 w-full border-0 text-base outline-none placeholder:text-zw-grey-500"
           />
           <button
             onClick={onClose}

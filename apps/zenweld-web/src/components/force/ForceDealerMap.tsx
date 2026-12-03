@@ -140,7 +140,7 @@ export function ForceDealerMap() {
             <select
               value={city}
               onChange={(e) => pickCity(e.target.value)}
-              className="mt-2 block h-11 w-full rounded-[4px] border border-white/20 bg-[#15181c] px-3 text-sm font-normal normal-case tracking-normal text-white focus:border-white focus:outline-none"
+              className="mt-2 block h-11 w-full rounded-[4px] border border-white/40 bg-[#15181c] px-3 text-sm font-normal normal-case tracking-normal text-white focus:border-white focus:outline-none"
             >
               <option value="">{f.mapAllCities}</option>
               {groups.map((g) => (

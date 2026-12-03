@@ -128,7 +128,7 @@ export function QuoteProductPicker({
                   : "border-zw-grey-300 text-zw-grey-700 hover:border-zw-grey-500"
               }`}
             >
-              {c.name} <span className={active ? "text-white/60" : "text-zw-grey-400"}>{products.length}</span>
+              {c.name} <span className={active ? "text-white/60" : "text-zw-grey-500"}>{products.length}</span>
             </button>
           );
         })}

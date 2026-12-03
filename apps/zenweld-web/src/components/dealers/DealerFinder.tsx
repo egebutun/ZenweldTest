@@ -140,7 +140,7 @@ export function DealerFinder({
       />
     </div>
   ) : (
-    <p className="mt-4 rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-5 text-center text-sm text-zw-grey-500">
+    <p className="mt-4 rounded-[4px] border border-dashed border-zw-grey-300 px-4 py-5 text-center text-sm text-zw-grey-600">
       {t.dealers.selectHint}
     </p>
   );
@@ -302,7 +302,7 @@ export function DealerFinder({
         </>
       )}
 
-      <p className="mt-3 text-xs text-zw-grey-500">{t.dealers.mapHint}</p>
+      <p className="mt-3 text-xs text-zw-grey-600">{t.dealers.mapHint}</p>
     </div>
   );
 }
