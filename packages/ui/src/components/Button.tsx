@@ -32,6 +32,26 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   rightIcon?: ReactNode;
 }
 
+/**
+ * Dugme gorunumunun siniflari. Dugme gibi gorunmesi gereken bir baglanti
+ * (<a>) icin kullanilir; baglantinin icine <button> konmaz.
+ */
+export function buttonClasses({
+  variant = "primary",
+  size = "md",
+  fullWidth,
+  className = "",
+}: { variant?: Variant; size?: Size; fullWidth?: boolean; className?: string } = {}): string {
+  return [
+    "inline-flex items-center justify-center gap-2 rounded-[4px] font-semibold uppercase tracking-wide",
+    "transition-colors duration-150 zw-focus disabled:opacity-50 disabled:cursor-not-allowed",
+    variants[variant],
+    sizes[size],
+    fullWidth ? "w-full" : "",
+    className,
+  ].join(" ");
+}
+
 export function Button({
   variant = "primary",
   size = "md",
@@ -44,14 +64,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={[
-        "inline-flex items-center justify-center gap-2 rounded-[4px] font-semibold uppercase tracking-wide",
-        "transition-colors duration-150 zw-focus disabled:opacity-50 disabled:cursor-not-allowed",
-        variants[variant],
-        sizes[size],
-        fullWidth ? "w-full" : "",
-        className,
-      ].join(" ")}
+      className={buttonClasses({ variant, size, fullWidth, className })}
       {...rest}
     >
       {leftIcon}

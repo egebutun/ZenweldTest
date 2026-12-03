@@ -1102,7 +1102,7 @@ export const tr = {
   },
   cookies: {
     title: "Tanımlama Bilgileri",
-    text: "Tanımlama bilgilerini; sitemizin doğru şekilde çalışmasını sağlamak, içerikleri ve reklamları kişiselleştirmek, sosyal medya özellikleri sunmak ve site trafiğimizi analiz etmek için kullanıyoruz. Aynı zamanda site kullanımınızla ilgili bilgileri; sosyal medya, reklamcılık ve analiz ortaklarımızla paylaşıyoruz.",
+    text: "Sitenin çalışması için gerekli olanları kullanırız; analiz ve reklam amaçlı olanları yalnızca onayınızla kullanırız.",
     policyLink: "Çerez Politikası",
     acceptAll: "Tümünü Kabul Et",
     rejectAll: "Tümünü Reddet",

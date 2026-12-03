@@ -202,24 +202,34 @@ gösterilmez.
 ### Karşılama penceresi
 
 - **Ne zaman çıkar:** Site ilk açıldığında, yaklaşık yarım saniye sonra.
-  Hesabım sayfalarında ve panelde çıkmaz.
+  Ziyaretçi çerez bandında henüz seçim yapmadıysa pencere bekler ve seçim
+  yapıldıktan yaklaşık yarım saniye sonra açılır; çerez bandıyla aynı anda
+  görünmez. Hesabım sayfalarında ve panelde çıkmaz.
 - **İçerik:** Kaynakçı animasyonu, logo, "Zenweld'e Hoş Geldiniz" başlığı,
-  kısa tanıtım metni ve iki düğme: **Keşfetmeye Başla** (`/ekipmanlar`),
+  kısa tanıtım metni ve iki bağlantı: **Keşfetmeye Başla** (`/ekipmanlar`),
   **Bayi Bul** (bayi haritası).
 - **Kapatma:** Kapat düğmesi, Esc tuşu ya da pencere dışına tıklama.
+- **Klavye:** Pencere açılınca klavye odağı pencereye geçer; Tab pencerenin
+  içinde döner, arkadaki sayfaya geçmez. Pencere kapanınca odak önceki
+  yerine döner.
 - **Tekrar görünme:** Kapatıldıktan sonra o tarayıcı sekmesi açık kaldıkça
   tekrar çıkmaz; sekme kapanıp yeniden açılırsa yine gösterilir.
 
 ### Çerez bandı
 
-- **Ne zaman çıkar:** İlk ziyarette sayfanın altında görünür.
-- **Metin:** Tanımlama bilgilerinin kullanımını anlatır. Bağlantı:
-  **Çerez Politikası** (yeni sekme).
+- **Ne zaman çıkar:** İlk ziyarette sayfanın altında görünür. Karşılama
+  penceresi bu sırada açılmaz (yukarıda). Klavyeyle gezen ziyaretçi ilk
+  Tab'da banda gelir.
+- **Metin:** Tek cümle: "Sitenin çalışması için gerekli olanları
+  kullanırız; analiz ve reklam amaçlı olanları yalnızca onayınızla
+  kullanırız." Bağlantı: **Çerez Politikası** (yeni sekme).
 - **Düğmeler:**
-  - **Tümünü Kabul Et**
-  - **Tümünü Reddet**
+  - **Tümünü Reddet** ve **Tümünü Kabul Et**: aynı görünüşte ve aynı
+    boyda; telefonda yan yana.
   - **Tanımlama Bilgisi Ayarları:** Şimdilik yalnızca "Çerez tercihleri
-    yakında buradan ayarlanabilecek." yazan bir pencere açar.
+    yakında buradan ayarlanabilecek." yazan bir pencere açar. Pencere
+    bandın üstünde açılır; Kapat ya da Esc yalnızca bu pencereyi kapatır,
+    bant yerinde kalır ve odak düğmeye döner.
 - **Seçimin saklanması:** Seçim ziyaretçinin tarayıcısına kaydedilir ve aynı
   tarayıcıda bir daha sorulmaz. Başka cihazda, gizli sekmede ya da tarayıcı
   verisi silinince yeniden sorulur.

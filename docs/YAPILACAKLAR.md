@@ -1134,9 +1134,10 @@ karar bekliyor ([3](#3-şirketten-öğrenilecekler-kişiye-göre) › Pazarlama)
 2. Google Analytics, Meta Pixel gibi kodlar eklendiğinde **yalnızca ziyaretçi
    "Tümünü Kabul Et" dediyse** yüklenmeli (`getCookieConsent()`,
    `components/layout/CookieBanner.tsx`).
-3. Çerez bandındaki açıklama metni, sitede gerçekten kullanılan çerezlere göre
-   güncellenmeli (şu an "reklam ve sosyal medya ortaklarıyla paylaşıyoruz" yazıyor;
-   böyle bir paylaşım henüz yok).
+3. Çerez bandındaki tek cümlelik metin bugünkü duruma göre yazıldı (gerekli
+   olanlar kullanılır; analiz ve reklam amaçlı olanlar yalnızca onayla).
+   Analiz ya da reklam kodu eklenince ve hukukçunun metni gelince yeniden
+   gözden geçirilmeli.
 4. 11 yasal metnin tamamı taslak; hukuk danışmanının metinleri panelden
    (İçerik › Yasal Metinler) girilmeli.
 

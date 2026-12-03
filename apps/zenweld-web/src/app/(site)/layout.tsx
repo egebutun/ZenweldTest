@@ -47,6 +47,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <html lang="tr">
       <body className="min-h-screen bg-white antialiased">
         <Providers data={data}>
+          {/* Cerez bandi belgede en basta: klavyeyle ilk ulasilan odur. Ekranda
+              sayfanin altinda durur. Karsilama penceresi secim yapilinca acilir. */}
+          <CookieBanner />
           <WelcomeGate />
           <StaticPageSeoTitle />
           <Header />
@@ -55,7 +58,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               (clip, hidden'dan farkli olarak yapiskan basligi bozmaz.) */}
           <main className="min-h-[60vh] overflow-x-clip">{children}</main>
           <Footer />
-          <CookieBanner />
         </Providers>
       </body>
     </html>

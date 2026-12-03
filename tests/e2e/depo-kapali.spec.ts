@@ -30,9 +30,10 @@ test("depo kapalıyken sayfalar açılır; sepete ekleme bellekte çalışır", 
   }
 
   await page.goto("/urun/forcemig-200");
-  // Karsilama penceresi ve cerez bandi hatirlanamadigi icin her acilista cikar.
-  await page.getByRole("dialog").getByRole("button", { name: "Kapat" }).click();
+  // Cerez bandi ve karsilama penceresi hatirlanamadigi icin her acilista
+  // cikar: once bant, secim yapilinca karsilama penceresi.
   await page.getByRole("button", { name: "Tümünü Kabul Et" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Kapat" }).click();
   await page.getByRole("button", { name: /Sepete Ekle/i }).first().click();
   await expect(page.getByRole("link", { name: /Sepete Git/i }).first()).toBeVisible();
   expect(problems).toEqual([]);

@@ -277,6 +277,13 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] İlk ziyarette çerez bandı çıkar (Tümünü Kabul Et / Tümünü Reddet /
       Tanımlama Bilgisi Ayarları); seçim yapılınca aynı tarayıcıda bir daha
       sorulmaz.
+- [ ] İlk ziyarette karşılama penceresi çerez bandıyla aynı anda görünmez:
+      seçim yapılınca açılır. Telefonda (390 px) bant ekranın küçük bir
+      kısmını kaplar; Tümünü Reddet ve Tümünü Kabul Et yan yana, aynı
+      boydadır (`tests/e2e/cerez.spec.ts`).
+- [ ] Tanımlama Bilgisi Ayarları penceresi bandın üstünde açılır; Esc
+      yalnızca bu pencereyi kapatır, odak düğmeye döner. Karşılama
+      penceresinde Tab pencerenin içinde döner.
 - [ ] Anasayfa sırası: tanıtım alanı → güven şeridi → Ne arıyorsunuz?
       (kategori kartları) → Force Serisi → Jasic Lazer Ürünleri →
       Kampanyalı Ürünler → Ürün Seçici bandı → bayi haritası → videolar
