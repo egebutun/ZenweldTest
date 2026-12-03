@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { ChevronRight } from "lucide-react";
 import { ProductImage, focusables } from "@zenweld/ui";
 import Link from "@/components/common/Link";
@@ -14,7 +14,7 @@ import type { TopMenu } from "@/lib/menu";
  * Acilinca panel basliklarin altindan asagi dogru acilir, icerik hafif
  * gecikmeyle belirir; menu degisince panelin yuksekligi yumusakca degisir
  * ve icerik yeniden belirir. Kapanirken yukari toplanir. Arkadaki sayfa
- * buzlu cam gibi bulaniklasir (MegaBackdrop). Efektler globals.css ›
+ * soluklasir (MegaBackdrop; bulaniklik yok). Efektler globals.css ›
  * zw-mega; hareket azaltma tercihinde aninda acilir.
  *
  * closing: kapanma efekti suruyor; bitince onClosed cagrilir.
@@ -68,7 +68,7 @@ export function MegaPanel({
   );
 }
 
-/** Menu acikken sayfanin uzerindeki buzlu cam; tiklayinca menu kapanir. */
+/** Menu acikken sayfanin uzerindeki soluk ortu; tiklayinca menu kapanir. */
 export function MegaBackdrop({ closing, onClose }: { closing: boolean; onClose: () => void }) {
   return (
     <div
@@ -90,23 +90,55 @@ export function MegaBackdrop({ closing, onClose }: { closing: boolean; onClose: 
  *
  * Alt basligi olmayan menulerde (tek, basliksiz kolon) sol bolme gosterilmez.
  *
+ * 1280 px'ten dar ekranda (1024 px tablet ve dizustu) ilk iki bolme daralir,
+ * urunler 2 sutundur ve ozellik maddeleri gizlenir: urun adlari kelime
+ * kelime alt alta kirilmaz (H16).
+ *
+ * Fareyle grup ve kategori, uzerinde kisa bir an durunca secilir (SWITCH_DELAY):
+ * urunlere dogru capraz inen fare yoldaki kategoriyi degistirmez. Klavye ve
+ * tiklama beklemez. Kategori sayisi 0 ise yazilmaz.
+ *
+ * Bolumde hic urun yoksa (bugun Guvenlik, Aksesuarlar, Dolgu Metalleri; K-102)
+ * urun bolmesi ve sayilar yoktur: gruplar, secili grubun kategorileri
+ * aciklamalariyla ve altta durumu dogru anlatan not: urunler yakinda;
+ * Bayiden Sorun ve Ekipmanlara Goz At (bos kategori sayfasiyla ayni yollar).
+ *
  * Klavye: Tab bir gruba gelince grubu secer; sonraki Tab o grubun
  * kategorilerine ve urunlerine, grubun son ogesinden sonraki Tab bir sonraki
  * gruba gider. Shift+Tab ilk kategoriden gruba doner.
  */
+const SWITCH_DELAY = 120;
+
 function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void }) {
   const t = useT();
   const [activeColumn, setActiveColumn] = useState(0);
   const [activeLink, setActiveLink] = useState(0);
   const column = menu.columns[activeColumn];
   const link = column?.links[activeLink];
-  const hasProducts = Boolean(link?.products);
   const hasGroups = menu.columns.some((col) => col.label);
+  // Urun menusu ama bolumde hic urun yok: urun bolmesi yerine not.
+  const productMenu = menu.columns.some((col) => col.links.some((l) => l.productCount !== undefined));
+  const sectionEmpty = productMenu && menu.columns.every((col) => col.links.every((l) => !l.productCount));
+  const hasProducts = Boolean(link?.products) && !sectionEmpty;
 
   // Grup degisince kategori secimi basa doner.
   const selectColumn = (i: number) => {
     setActiveColumn(i);
     setActiveLink(0);
+  };
+
+  // Fareyle secim kisa bir an bekler; fare ayrilirsa iptal.
+  const dwell = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(dwell.current), []);
+  const cancelDwell = () => clearTimeout(dwell.current);
+  const onDwell = (select: () => void) => (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(dwell.current);
+    dwell.current = setTimeout(select, SWITCH_DELAY);
+  };
+  const now = (select: () => void) => () => {
+    cancelDwell();
+    select();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -133,13 +165,14 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
   return (
     <div className="zw-mega-content" onKeyDown={onKeyDown}>
       <div
-        className={`zw-container grid gap-8 py-8 ${
+        className={`zw-container grid gap-6 py-8 xl:gap-8 ${
           hasProducts
-            ? "grid-cols-[230px_260px_1fr]"
+            ? "grid-cols-[200px_220px_minmax(0,1fr)] xl:grid-cols-[230px_260px_minmax(0,1fr)]"
             : hasGroups
-              ? "grid-cols-[260px_1fr]"
+              ? "grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)]"
               : "grid-cols-1"
         }`}
+        {...(sectionEmpty ? { "data-menu-bos": "" } : {})}
       >
         {/* 1. bolme — gruplar */}
         {hasGroups && (
@@ -175,8 +208,9 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                   href={col.href}
                   data-mega-group=""
                   onClick={onNavigate}
-                  onMouseEnter={() => selectColumn(i)}
-                  onFocus={() => selectColumn(i)}
+                  onPointerEnter={onDwell(() => selectColumn(i))}
+                  onPointerLeave={cancelDwell}
+                  onFocus={now(() => selectColumn(i))}
                   className={className}
                 >
                   {content}
@@ -186,8 +220,10 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                   key={col.label}
                   type="button"
                   data-mega-group=""
-                  onMouseEnter={() => selectColumn(i)}
-                  onFocus={() => selectColumn(i)}
+                  onPointerEnter={onDwell(() => selectColumn(i))}
+                  onPointerLeave={cancelDwell}
+                  onFocus={now(() => selectColumn(i))}
+                  onClick={now(() => selectColumn(i))}
                   className={className}
                 >
                   {content}
@@ -198,15 +234,19 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
         )}
 
         {/* 2. bolme — kategoriler (alt alta) */}
-        <div data-mega-detail="" className={hasProducts ? "border-r border-zw-grey-200 pr-4" : "grid grid-cols-3 gap-x-10 gap-y-7 pr-4"}>
+        <div
+          data-mega-detail=""
+          className={hasProducts ? "border-r border-zw-grey-200 pr-4" : "grid grid-cols-2 content-start gap-x-8 gap-y-6 pr-4 xl:grid-cols-3 xl:gap-x-10 xl:gap-y-7"}
+        >
           {column?.links.map((item, i) =>
             hasProducts ? (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
-                onMouseEnter={() => setActiveLink(i)}
-                onFocus={() => setActiveLink(i)}
+                onPointerEnter={onDwell(() => setActiveLink(i))}
+                onPointerLeave={cancelDwell}
+                onFocus={now(() => setActiveLink(i))}
                 className={`flex items-center justify-between gap-2 rounded-[4px] px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
                   i === activeLink
                     ? "bg-zw-grey-100 text-zw-ink"
@@ -215,7 +255,8 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
               >
                 <span>{item.label}</span>
                 <span className="flex items-center gap-1 text-xs font-normal text-zw-grey-500">
-                  {item.productCount ?? 0}
+                  {/* Bos kategoride "0" yazmaz. */}
+                  {item.productCount ? item.productCount : null}
                   {i === activeLink && <ChevronRight size={14} />}
                 </span>
               </Link>
@@ -236,6 +277,18 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
             <p className="px-3 py-2 text-sm text-zw-grey-500">{t.nav.menuEmptyGroup}</p>
           )}
         </div>
+
+        {/* Bolumde urun yok: dogru anlatan not ve yollar (bos kategori sayfasindaki gibi). */}
+        {sectionEmpty && (
+          <div data-mega-detail="" className="col-span-full">
+            <SoonNote
+              title={t.nav.menuEmptySection}
+              text={t.nav.menuEmptySectionText}
+              browse
+              onNavigate={onNavigate}
+            />
+          </div>
+        )}
 
         {/* 3. bolme — secili kategorinin urunleri */}
         {hasProducts && link && (
@@ -263,7 +316,7 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
 
             {link.products && link.products.length > 0 ? (
               /* 3 sutun x 2 satir; ozellikler fotografin altinda madde madde */
-              <div className="grid grid-cols-3 gap-x-6 gap-y-5">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 xl:grid-cols-3 xl:gap-x-6 xl:gap-y-5">
                 {link.products.map((product) => (
                   <Link
                     key={product.id}
@@ -285,7 +338,7 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                       </div>
                     </div>
                     {product.highlights.length > 0 && (
-                      <ul className="mt-2.5 space-y-1">
+                      <ul className="mt-2.5 hidden space-y-1 xl:block">
                         {product.highlights.map((h, i) => (
                           <li key={i} className="flex gap-2 text-xs leading-snug text-zw-grey-600">
                             <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-zw-red-600" />
@@ -298,9 +351,49 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                 ))}
               </div>
             ) : (
-              <p className="py-8 text-sm text-zw-grey-500">{t.nav.menuEmptyCategory}</p>
+              <SoonNote title={t.nextSteps.categoryEmptyTitle} onNavigate={onNavigate} />
             )}
           </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Bos bolum ya da kategori icin not: ne oldugunu soyler ve yol gosterir
+ * (Bayiden Sorun; bolum bossa Ekipmanlara Goz At da). Metinler bos
+ * kategori sayfasiyla ayni (tr › nextSteps).
+ */
+function SoonNote({
+  title,
+  text,
+  browse = false,
+  onNavigate,
+}: {
+  title: string;
+  text?: string;
+  browse?: boolean;
+  onNavigate: () => void;
+}) {
+  const t = useT();
+  const link = "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-zw-ink underline-offset-4 hover:text-zw-red-700 hover:underline";
+  return (
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 px-5 py-4" data-menu-yakinda>
+      <div className="min-w-0 flex-1 basis-72">
+        <p className="text-sm font-semibold text-zw-ink">{title}</p>
+        {text && <p className="mt-1 text-sm leading-snug text-zw-grey-600">{text}</p>}
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-x-6">
+        <Link href="/yetkili-bayi-ve-servis-agi" onClick={onNavigate} className={link}>
+          {t.nextSteps.categoryAskDealer}
+          <ChevronRight size={15} aria-hidden />
+        </Link>
+        {browse && (
+          <Link href="/ekipmanlar" onClick={onNavigate} className={link}>
+            {t.nextSteps.categoryBrowse}
+            <ChevronRight size={15} aria-hidden />
+          </Link>
         )}
       </div>
     </div>

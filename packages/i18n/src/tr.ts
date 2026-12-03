@@ -86,7 +86,12 @@ export const tr = {
     accountOf: "Hesabım ({name})",
     seeAllCount: "Tümünü Gör ({count})",
     menuEmptyGroup: "Bu grupta henüz kategori yok.",
-    menuEmptyCategory: "Bu kategoriye henüz ürün eklenmedi.",
+    /** Urunu olmayan bolumun menusundeki not (K-102); yollar bos kategori sayfasiyla ayni. */
+    menuEmptySection: "Bu bölümün ürünleri yakında eklenecek.",
+    menuEmptySectionText:
+      "Ürünlerimizi sitemize adım adım ekliyoruz. Şimdilik yetkili bayilerimizden sorabilir ya da ekipmanlara göz atabilirsiniz.",
+    /** Telefon menusunde bulunulan bolumun basligi (ekran okuyucu icin). */
+    currentSection: "bulunduğunuz bölüm",
     findDealer: "Yetkili Bayi ve Servis Ağı",
     account: "Hesabım",
     login: "Giriş Yap",
@@ -997,7 +1002,11 @@ export const tr = {
     kindBlog: "Blog",
     kindNews: "Haber",
     kindEvent: "Etkinlik",
-    hint: "Arama yazım hatalarını tolere eder — \"kanak makinesi\" yazsanız da bulur.",
+    hint: "Arama yazım hatalarını tolere eder: \"kanak makinesi\" yazsanız da bulur.",
+    /** Arama penceresi: tam ya da bastan uyan ad en ustte (H26). */
+    bestMatch: "En iyi eşleşme",
+    /** Arama penceresi bos ya da sonucsuzken kisayollar (H27). */
+    quickLinks: "Hızlı erişim",
   },
   cart: {
     title: "Sepetim",

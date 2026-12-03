@@ -4,6 +4,7 @@ import MiniSearch, { type SearchResult as MiniSearchResult } from "minisearch";
 import { salePriceExVat, type ZenweldDatabase } from "@zenweld/data";
 import { listBlogPosts, listEvents, listNews, listProducts } from "@zenweld/store";
 import { priceWithVat } from "@zenweld/utils";
+import { tr } from "@zenweld/i18n";
 import { trNormalize, trTokenize } from "./tr-normalize";
 import { expandQuery } from "./synonyms";
 import { categoryHref } from "@/lib/catalog";
@@ -42,22 +43,33 @@ export interface SearchDoc {
 
 export interface SearchHit extends SearchDoc {
   score: number;
+  /**
+   * Basligin sorguyla iliskisi: "exact" ad aynen yazildi (ya da tam urun
+   * kodu), "prefix" ad yazilanla basliyor. Boyle sonuclar en ustte durur.
+   */
+  match?: "exact" | "prefix";
 }
 
-const STATIC_PAGES: { id: string; text: string; href: string }[] = [
-  { id: "page-teklif", text: "Teklif Al kurumsal vadeli çek ödeme", href: "/teklif-al" },
-  { id: "page-bayi", text: "Nereden Alabilirim bayi bul harita satış noktası", href: "/yetkili-bayi-ve-servis-agi" },
-  { id: "page-garanti-sorgula", text: "Garanti Sorgula seri numarası", href: "/garanti/sorgulama" },
-  { id: "page-garanti-kayit", text: "Garanti Kaydı uzatma kayıt", href: "/garanti/kayit" },
-  { id: "page-msds", text: "MSDS malzeme güvenlik bilgi formu", href: "/msds" },
-  { id: "page-sertifika", text: "Parti Sertifikaları uygunluk belgesi", href: "/parti-sertifikalari" },
-  { id: "page-secici", text: "Ürün Seçici hangi makine bana uygun", href: "/urun-secici" },
-  { id: "page-iletisim", text: "İletişim destek yardım servis telefon adres", href: "/iletisim" },
-  { id: "page-sss", text: "Sık Sorulan Sorular SSS", href: "/sss" },
-  { id: "page-hakkimizda", text: "Hakkımızda kurumsal şirket", href: "/hakkimizda" },
-  { id: "page-blog", text: "Blog yazılar rehber ipuçları", href: "/blog" },
-  { id: "page-etkinlikler", text: "Etkinlikler etkinlik takvimi fuar fuarlar", href: "/etkinlikler" },
-  { id: "page-haberler", text: "Haberler duyurular basın", href: "/haberler" },
+/**
+ * Sabit sayfalar: menudeki adi ve kisa aciklamasi (tr) ile; anahtar
+ * kelimeler yalnizca bulunmak icin aranir, gorunmez.
+ */
+const STATIC_PAGES: { id: string; title: string; description: string; keywords: string; href: string }[] = [
+  { id: "page-teklif", title: tr.quote.title, description: "Kurumsal alımda vadeli ödeme ve çek ile ödeme seçenekleri", keywords: "kurumsal vadeli çek ödeme", href: "/teklif-al" },
+  { id: "page-bayi", title: tr.nav.findDealer, description: tr.support.dealerCardText, keywords: "nereden alabilirim bayi bul harita satış noktası servis", href: "/yetkili-bayi-ve-servis-agi" },
+  { id: "page-garanti-sorgula", title: tr.nav.warrantyCheck, description: tr.explore.checkWarrantyDesc, keywords: "garanti sorgula seri numarası", href: "/garanti/sorgulama" },
+  { id: "page-garanti-kayit", title: tr.nav.warrantyRegister, description: tr.explore.registerWarrantyDesc, keywords: "uzatma kayıt", href: "/garanti/kayit" },
+  { id: "page-garanti-kosullar", title: tr.nav.warrantyTerms, description: tr.nav.warrantyTermsDesc, keywords: "garanti süresi kapsam şartlar", href: "/garanti/kosullar" },
+  { id: "page-servis", title: tr.service.title, description: tr.service.menuText, keywords: "servis tamir arıza bakım onarım", href: "/servis-talebi" },
+  { id: "page-msds", title: tr.explore.msds, description: tr.explore.msdsDesc, keywords: "malzeme güvenlik bilgi formu", href: "/msds" },
+  { id: "page-sertifika", title: tr.explore.batchCertificates, description: tr.explore.batchCertificatesDesc, keywords: "uygunluk belgesi", href: "/parti-sertifikalari" },
+  { id: "page-secici", title: tr.explore.productSelector, description: tr.explore.productSelectorDesc, keywords: "hangi makine bana uygun", href: "/urun-secici" },
+  { id: "page-iletisim", title: tr.support.contactTitle, description: tr.support.contactCardText, keywords: "destek yardım telefon adres", href: "/iletisim" },
+  { id: "page-sss", title: tr.support.faqTitle, description: tr.support.faqCardText, keywords: "sss", href: "/sss" },
+  { id: "page-hakkimizda", title: tr.explore.about, description: tr.explore.aboutDesc, keywords: "kurumsal şirket", href: "/hakkimizda" },
+  { id: "page-blog", title: tr.explore.blog, description: tr.explore.blogDesc, keywords: "yazılar rehber ipuçları", href: "/blog" },
+  { id: "page-etkinlikler", title: tr.explore.events, description: tr.explore.eventsDesc, keywords: "etkinlik takvimi fuar fuarlar", href: "/etkinlikler" },
+  { id: "page-haberler", title: tr.explore.news, description: tr.explore.newsDesc, keywords: "duyurular basın", href: "/haberler" },
 ];
 
 export function buildDocuments(db: ZenweldDatabase): SearchDoc[] {
@@ -145,9 +157,9 @@ export function buildDocuments(db: ZenweldDatabase): SearchDoc[] {
     docs.push({
       id: p.id,
       type: "page",
-      title: p.text.split(" ").slice(0, 3).join(" "),
-      subtitle: p.text,
-      body: p.text,
+      title: p.title,
+      subtitle: p.description,
+      body: `${p.title} ${p.description} ${p.keywords}`,
       sku: "",
       href: p.href,
     });
@@ -203,7 +215,21 @@ export function search(
     ? results.filter((r) => options.types!.includes(r.type))
     : results;
 
-  return filtered.slice(0, options.limit ?? 50).map((r) => ({
+  // Adi aynen yazilan (ya da tam urun kodu) en ustte, adi yazilanla baslayan
+  // hemen altinda; gerisi puan sirasinda (H26). Ör. "garanti kaydi" Garanti
+  // Kaydi sayfasini, "forcearc 200" ForceArc 200 MMA'yi ilk siraya getirir.
+  const matchOf = (r: SearchDoc): SearchHit["match"] => {
+    const title = trNormalize(r.title);
+    if (title === normalized || r.sku.split(" ").some((code) => trNormalize(code) === normalized)) return "exact";
+    if (title.startsWith(`${normalized} `) || (normalized.length >= 3 && title.startsWith(normalized))) return "prefix";
+    return undefined;
+  };
+  const RANK = { exact: 0, prefix: 1 } as const;
+  const ranked = filtered
+    .map((r) => ({ r, match: matchOf(r) }))
+    .sort((a, b) => (a.match ? RANK[a.match] : 2) - (b.match ? RANK[b.match] : 2) || b.r.score - a.r.score);
+
+  return ranked.slice(0, options.limit ?? 50).map(({ r, match }) => ({
     id: r.id,
     type: r.type,
     title: r.title,
@@ -214,6 +240,7 @@ export function search(
     image: r.image,
     price: r.price,
     score: r.score,
+    ...(match ? { match } : {}),
   }));
 }
 

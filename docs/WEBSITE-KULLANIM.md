@@ -196,11 +196,20 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 | **Destek ve Garanti** | Başlığa tıklayınca [Destek ve Garanti sayfası](#destek-ve-garanti-destek) (`/destek`) açılır. Üzerine gelince ya da yanındaki ok düğmesiyle (klavye) menü açılır: solda başlık, kısa açıklama ve **Tümünü Gör** (`/destek`); sağda iki kolonda, sembolleriyle ve kısa açıklamalarıyla: 1. kolon İletişim, Yetkili Bayi ve Servis Bul, Servis Talebi, Sık Sorulan Sorular; 2. kolon Garanti Kaydı, Garanti Sorgulama, Garanti Koşulları, İade ve Değişim (`/yasal/iade`). |
 | **Keşfet** (en sonda) | Başlık bir sayfa açmaz; üzerine gelince, tıklayınca ya da Enter ile menü açılır. Solda "Keşfet" ve "Zenweld'i tanıyın; haberler, etkinlikler, rehberler ve belgeler tek yerde."; sağda üç başlıklı kolonda, sembolleriyle ve kısa açıklamalarıyla: **Kurumsal** (Hakkımızda, Satış Temsilcilerimiz, Bayimiz Olun), **Güncel** (Haberler, Etkinlikler, Blog, Videolar), **Diğer** (Ürün Seçici, Ultimate Kaynak Rehberi, MSDS, Parti Sertifikaları). "Tümünü Gör" yoktur. |
 | **Ara** kutusu | Arama penceresini açar. Klavyede **⌘K / Ctrl+K** ile de açılır. |
-| Konum simgesi | Yetkili Bayi ve Servis Ağı sayfasına gider. |
+| Konum simgesi | Yetkili Bayi ve Servis Ağı sayfasına gider. 375 px'ten dar telefonda ve 1024–1279 px arasında yoktur (logo ile Ara kutusu arasında yer kalsın diye; bayi bulucu Destek ve Garanti menüsünde de var). |
 | Sepet simgesi | Sepete gider; sepetteki toplam adet rozetle yazar (99'dan fazlaysa "99+"). |
 | Hesap simgesi | Girişliyse: ad soyad, e-posta, **Hesabım**, **Siparişlerim**, **Çıkış Yap** (çıkınca anasayfa). Girişsizse: **Giriş Yap**, **Üye Ol**. Simgeye tekrar basınca ya da **Esc** ile kapanır. Ekran okuyucu düğmeyi "Hesabım" (girişliyse "Hesabım (Ad)") diye okur. |
 
 Sayfa değişince açık menüler kapanır.
+
+**Bulunulan bölüm:** Ziyaretçinin bulunduğu sayfanın başlığı koyu yazılır ve
+altında ince bir çizgi durur (FORCE'ta kırmızı, diğerlerinde koyu). Bölüm,
+grup ve kategori sayfaları ile ürün sayfası ürünün bölümünü (ör. Ekipmanlar),
+garanti, servis, iletişim, SSS, bayi bulucu ve İade ve Değişim Destek ve
+Garanti'yi, Keşfet'teki sayfalar (blog yazıları, haberler, etkinlikler dahil)
+Keşfet'i işaretler. Anasayfada ve menüde olmayan sayfalarda (sepet, Teklif
+Al, arama) işaret yoktur. Ekran okuyucu işaretli başlığı "geçerli" diye
+okur.
 
 **Menüler dokunmatik ekranda** (tablet, 1024 px ve geniş, parmakla):
 Üzerine gelme olmadığı için bölüm başlığına ve Destek ve Garanti'ye ilk
@@ -210,10 +219,17 @@ grupların üstündeki **Tümünü Gör**, Destek ve Garanti'de soldaki **Tümü
 Gör**). Keşfet'e dokunmak menüyü açar ve kapatır. Fareyle tıklama eskisi
 gibi doğrudan sayfaya gider.
 
-**Menü açıkken** (bütün üst menüler) sayfanın geri kalanı bulanık ve
-soluk görünür. Fare menüden ve başlıklardan çıkınca, bulanık alana
-tıklanınca ya da **Esc** tuşuna basılınca menü kapanır. Bir başlıktan
-diğerine geçince menü kapanmadan içeriği değişir.
+**Fareyle menü:** Fare başlığın üzerinde kısa bir an (yaklaşık 0,1 sn)
+durunca menü açılır; başlıkların üzerinden geçip giden fare menü açmaz.
+Açık menüde başka bir başlığa geçip orada durunca menü kapanmadan içeriği
+değişir; başlıktan panele çapraz inerken yoldaki başlığın üzerinden geçmek
+menüyü değiştirmez. Fare menüden ve başlıklardan çıkınca menü yaklaşık
+çeyrek saniye bekler, sonra kapanır (fare geri gelirse kapanmaz). Panel
+kısa sürede (0,2 sn) açılır.
+
+**Menü açıkken** (bütün üst menüler) sayfanın geri kalanı soluk görünür
+(bulanık değildir). Soluk alana tıklanınca ya da **Esc** tuşuna basılınca
+menü kapanır.
 
 **Menüler klavyeyle:** Bölümlerde ve Destek ve Garanti'de başlığın
 yanındaki ok düğmesi, Keşfet'te başlığın kendisi menüyü açar (Enter ya da
@@ -230,12 +246,27 @@ kapanır.
 - Solda bölümün grupları vardır; grup adına tıklayınca grup sayfası açılır.
   Grupların üstündeki **Tümünü Gör** bölüm sayfasını açar (başlıkla aynı
   sayfa; tablette menüden bölüme gitmenin yolu).
-- Grubun kategorileri, her birinin ürün sayısıyla listelenir.
+- Grubun kategorileri, her birinin ürün sayısıyla listelenir (ürünü
+  olmayan kategoride sayı yazmaz, "0" görünmez).
 - Kategorinin üzerine gelince o kategorinin ilk 6 ürünü (görsel, ad ve ürün
   kartındaki gibi en fazla 3 öne çıkan özellik) ve **Tümünü Gör** görünür. Kategoride 6'dan fazla
   ürün varsa düğme "Tümünü Gör (N)" olur.
-- Boş grupta "Bu grupta henüz kategori yok.", boş kategoride "Bu kategoriye
-  henüz ürün eklenmedi." yazar.
+- Grup ve kategori, fare üzerinde kısa bir an durunca seçilir (ürünlere
+  doğru çapraz inen fare yoldaki kategoriyi değiştirmez); klavyeyle ve
+  tıklayınca beklemeden seçilir.
+- 1280 px'ten dar ekranda (ör. 1024 px) gruplar ve kategoriler daha dar
+  durur, ürünler iki sütundur ve öne çıkan özellikler gösterilmez; ürün
+  adları kelime kelime alt alta kırılmaz.
+- **Ürünü olmayan bölüm** (bugün Güvenlik, Aksesuarlar, Dolgu Metalleri;
+  KARARLAR K-102, bölümler menüde kalır): ürün bölmesi ve sayılar yoktur.
+  Solda gruplar, yanında seçili grubun kategorileri açıklamalarıyla
+  (kategori sayfasına gider); altta "Bu bölümün ürünleri yakında
+  eklenecek." notu, kısa açıklama ve **Bayiden Sorun**
+  (`/yetkili-bayi-ve-servis-agi`) ile **Ekipmanlara Göz At**
+  (`/ekipmanlar`) bağlantıları (boş kategori sayfasındaki yollarla aynı).
+- Ürünü olan bölümde boş bir kategori seçilirse ürünlerin yerinde "Bu
+  kategorideki ürünler yakında eklenecek." ve **Bayiden Sorun** yazar. Boş
+  grupta "Bu grupta henüz kategori yok." yazar.
 - Gruplar ve kategoriler panelde verilen sırayla dizilir. Menüdeki ürünler
   kayıt sırasıyla gelir; Sıra numarası menüde kullanılmaz.
 
@@ -243,6 +274,9 @@ kapanır.
 menüler aynı sırada açılıp kapanır; en üstteki FORCE açılmaz, doğrudan
 `/force`'a gider. Bölümlerde ve Destek ve Garanti'de
 (`/destek`) "Tümünü Gör", bölümlerde tıklanabilir grup başlıkları vardır.
+Menü, bulunulan bölüm açık olarak açılır; bölümün başlığı ve sayfanın
+menüdeki bağlantısı (ürün sayfasında ürünün kategorisi) koyu ve solunda
+çizgiyle işaretlidir.
 Keşfet'te Kurumsal, Güncel, Diğer başlıkları görünür; Destek ve Garanti'nin
 iki listesi başlıksız alt alta durur. Semboller ve açıklamalar telefonda
 gösterilmez. Menü bir penceredir ([Klavyeyle kullanım](#1-ortak-davranışlar)):
@@ -1103,18 +1137,33 @@ Türkiye çizimidir; ayrıca yüklenen kod yoktur.
 **Arama penceresi** (üst menüdeki "Ara" ya da ⌘K / Ctrl+K):
 
 - **Anlık sonuçlar:** Yazdıkça en fazla 24 sonuç çıkar.
-- **Sonuç grupları:**
+- **En iyi eşleşme:** Adı aynen yazılan (ya da tam ürün kodu girilen) veya
+  adı yazılanla başlayan ilk sonuç en üstte "En iyi eşleşme" başlığıyla
+  durur (ör. "garanti kaydı" → Garanti Kaydı, "ForceArc 200" → ForceArc
+  200 MMA). Ok tuşları ondan başlar; Enter onu açar.
+- **Sonuç grupları:** Gruplar en iyi sonuçlarının sırasıyla dizilir (ör.
+  "garanti" yazınca Sayfalar, açıklamasında garanti geçen ürünlerden önce
+  gelir):
   - **Ürünler:** Kampanyalı, KDV dahil fiyatla.
   - **Kategoriler.**
   - **Yazılar:** Blog, haber, etkinlik.
-  - **Sayfalar.**
+  - **Sayfalar:** Menüdeki adı ve kısa açıklamasıyla (ör. "Garanti Kaydı ·
+    Makinenizi online kaydedin; 24 ay garantiye 12 ay eklensin").
 - **Klavye:** Açılınca imleç arama kutusundadır. Ok tuşları ve Enter ile
   seçilir; Esc kapatır ve odak Ara düğmesine döner. Pencere davranışı:
   [Klavyeyle kullanım](#1-ortak-davranışlar).
-- **2 harften kısa sorguda ipucu:** "Arama yazım hatalarını tolere eder —
-  "kanak makinesi" yazsanız da bulur."
-- **Sonuç yoksa:** "Sonuç bulunamadı" ve "Bunu mu demek istediniz?" önerileri.
-- **Tümünü Gör (N):** `/arama?q=...` sayfasına gider.
+- **Kutu boşken (2 harften kısa sorgu):** İpucu ("Arama yazım hatalarını
+  tolere eder: "kanak makinesi" yazsanız da bulur."), **Sık aranan
+  konular** (MIG, TIG, Plazma kesim, Kaynak makinesi; basınca aranır),
+  **Bölümlere göz atın** (dört bölüm) ve **Hızlı erişim** (Garanti Kaydı,
+  Servis Talebi, Yetkili Bayi ve Servis Bul). Bölüm ve kısayollar arama
+  sayfasındakilerle aynı yollardır.
+- **Sonuç yoksa:** "Sonuç bulunamadı", varsa "Bunu mu demek istediniz?"
+  önerileri; altında kutu boşkenki gibi sık aranan konular, bölümler ve
+  kısayollar.
+- **Tümünü Gör (N):** `/arama?q=...` sayfasına gider; sonuçlar kaysa da
+  pencerenin altında durur.
+- **Telefonda** (640 px'ten dar) pencere ekranın tamamını kaplar.
 
 **Arama sayfası** (`/arama`):
 
@@ -1141,12 +1190,17 @@ Türkiye çizimidir; ayrıca yüklenen kod yoktur.
   SEO anahtar kelimeleri.
 - **Kategoriler:** Ad, açıklama ve anahtar kelimeleri.
 - **İçerik:** Yayındaki etkinlikler, haberler ve blog yazıları.
-- **Sabit sayfalar** (anahtar kelimeleriyle): Teklif Al, bayi bulucu, garanti
-  sorgulama ve kaydı, MSDS, Parti Sertifikaları, Ürün Seçici,
-  İletişim, SSS, Hakkımızda, Blog, Etkinlikler, Haberler.
+- **Sabit sayfalar** (menüdeki adı, kısa açıklaması ve anahtar
+  kelimeleriyle): Teklif Al, Yetkili Bayi ve Servis Ağı, Garanti Sorgulama,
+  Garanti Kaydı, Garanti Koşulları, Servis Talebi, MSDS, Parti
+  Sertifikaları, Ürün Seçici, İletişim, Sık Sorulan Sorular, Hakkımızda,
+  Blog, Etkinlikler, Haberler.
 
 **Arama kuralları:**
 
+- **Sıra:** Adı aynen yazılan (ya da tam ürün kodu) en üstte, adı
+  yazılanla başlayan (3 harf ve üstü) hemen altında; gerisi puan sırasında.
+  Arama sayfasında da her grubun içinde bu sıra geçerlidir.
 - **Alan ağırlıkları:** Başlık ×4, ürün kodu ×3 (seçenekli üründe
   kombinasyon kodları da; ör. `ZW30100000012` Ultimate 405 THP'yi bulur), alt
   başlık (kategori) ×2, gövde ×1.

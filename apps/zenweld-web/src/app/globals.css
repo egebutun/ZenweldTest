@@ -37,29 +37,29 @@
   to   { opacity: 0; }
 }
 
+/* Kisa acilis (H10): panel 200 ms'de iner, icerik hemen ardindan belirir;
+   arkadaki sayfa yalnizca soluklasir (bulaniklik yok). */
 .zw-mega {
-  transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: height 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .zw-mega[data-state="open"] {
-  animation: zw-mega-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: zw-mega-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .zw-mega[data-state="closing"] {
-  animation: zw-mega-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: zw-mega-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 .zw-mega-content {
-  animation: zw-mega-content-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+  animation: zw-mega-content-in 180ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
 .zw-mega-backdrop {
-  background: rgb(110 116 124 / 0.28);
-  -webkit-backdrop-filter: blur(14px) saturate(0.85);
-  backdrop-filter: blur(14px) saturate(0.85);
+  background: rgb(20 22 25 / 0.32); /* zw-ink, %32 */
 }
 .zw-mega-backdrop[data-state="open"] {
-  animation: zw-fade-in 380ms ease-out both;
+  animation: zw-fade-in 180ms ease-out both;
 }
 .zw-mega-backdrop[data-state="closing"] {
-  animation: zw-fade-out 220ms ease-in both;
+  animation: zw-fade-out 160ms ease-in both;
 }
 
 /* Hareket azaltma tercihinde aninda acilir (kapanma bitisi yine bildirilir). */

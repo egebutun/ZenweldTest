@@ -308,8 +308,28 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Keşfet menüsü: başlığa tıklamak sayfa açmaz; solda başlık ve
       açıklama, "Tümünü Gör" yok; sağda Kurumsal (3), Güncel (3), Diğer (4)
       başlıklı kolonlarda sembollü bağlantılar.
-- [ ] Bir menü açıkken arkadaki sayfa bulanık görünür; bulanık alana
-      tıklayınca ya da **Esc** ile menü kapanır.
+- [ ] Bir menü açıkken arkadaki sayfa soluk görünür, bulanık değildir;
+      soluk alana tıklayınca ya da **Esc** ile menü kapanır.
+- [ ] Fareyle: başlıkların üzerinden hızla geçen fare menü açmaz; başlıkta
+      kısa bir an duran fare açar. Ekipmanlar açıkken panele çapraz inerken
+      Güvenlik'in üzerinden geçmek menüyü değiştirmez. Fare üst bardan ve
+      panelden çıkınca menü kısa bir an sonra kapanır
+      (`tests/e2e/gezinme.spec.ts`).
+- [ ] Bulunulan bölüm üst menüde koyu ve altı çizili: `/ekipmanlar/...` ve
+      ürün sayfasında Ekipmanlar, `/garanti/kayit`'ta Destek ve Garanti,
+      `/hakkimizda`'da Keşfet, `/force`'ta FORCE; anasayfada hiçbiri.
+      Telefon menüsü `/garanti/kayit`'ta Destek ve Garanti açık gelir,
+      Garanti Kaydı işaretlidir (`tests/e2e/gezinme.spec.ts`).
+- [ ] Güvenlik menüsünde (ürünü yok) sayı, "0" ve ürün bölmesi yoktur;
+      kategoriler açıklamalarıyla, altta "Bu bölümün ürünleri yakında
+      eklenecek.", **Bayiden Sorun** ve **Ekipmanlara Göz At** vardır.
+      Ekipmanlar menüsünde sayılar ve ürünler yerindedir
+      (`tests/e2e/gezinme.spec.ts`).
+- [ ] 1024 px'te Ekipmanlar menüsünde ürünler iki sütundur, adlar kelime
+      kelime kırılmaz; Tab ile gelinen ok düğmesi başlığın altında, üst
+      barın alt çizgisine değmeden görünür (`tests/e2e/gezinme.spec.ts`).
+- [ ] 320 ve 360 px telefonda logo ile Ara kutusu arasında boşluk vardır
+      (en az 16 px); üst bar düğmeleri 44 px (`tests/e2e/gezinme.spec.ts`).
 - [ ] `/destek`: sekiz kart menüdeki sırayla (İletişim ilk) sayfalara
       gider; sayfada adres ve telefon kutusu yoktur. İletişim sayfasındaki
       e-posta, iki ofisin adresi ve telefonları Mağaza Ayarları › Şirket ve
@@ -596,6 +616,14 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Arama Türkçe karakter farkını gözetmez ("kaynak" / "KAYNAK").
 - [ ] Panelde ürüne yazılan anahtar kelimeyle ürün aramada bulunur.
 - [ ] Aramadaki fiyat ürünün kendi KDV oranıyla hesaplanır.
+- [ ] Arama penceresinde "garanti kaydı" yazınca en üstte "En iyi eşleşme"
+      Garanti Kaydı, "ForceArc 200" yazınca ForceArc 200 MMA durur; Enter
+      onu açar. "garanti" yazınca Sayfalar grubu Ürünler'den önce gelir;
+      sayfalar menüdeki adıyla ve açıklamasıyla görünür. Kutu boşken ve
+      sonuç yokken sık aranan konular (basınca aranır), dört bölüm ve
+      Garanti Kaydı, Servis Talebi, Yetkili Bayi ve Servis Bul bağlantıları
+      vardır. Telefonda pencere ekranın tamamıdır; Tümünü Gör pencerenin
+      altında kalır (`tests/e2e/gezinme.spec.ts`).
 - [ ] Arama sayfasında (`/arama?q=mig`) sonuç sayısının altında Ürünler,
       Kategoriler, Yazılar ve Sayfalar sayılarıyla yazar; önce ürünler
       gelir; telefonda Kategoriler'e basınca kategori sonuçlarına atlanır.

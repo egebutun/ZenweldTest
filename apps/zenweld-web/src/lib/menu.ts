@@ -137,6 +137,49 @@ export function useMainMenu(): TopMenu[] {
   }, [db, t]);
 }
 
+/** Bulunulan sayfanin ust menudeki yeri: baslik (menu) ve menudeki baglanti. */
+export interface CurrentPlace {
+  menuId: string;
+  /** Menudeki en yakin baglanti (telefon menusunde isaretlenir). */
+  href: string;
+  /** Sayfa bu baglantinin kendisi mi (altindaki bir sayfa degil). */
+  exact: boolean;
+}
+
+const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
+
+/**
+ * Sayfanin hangi ust menu basliginin altinda oldugu (H12): basliklarin,
+ * gruplarin ve menudeki baglantilarin adresleri arasinda sayfa adresine en
+ * uzun uyan secilir (ör. /ekipmanlar/kaynak-makineleri/mig → Ekipmanlar,
+ * /garanti/kayit → Destek ve Garanti, /blog/yazi → Kesfet). Urun sayfasi
+ * urunun kategorisinin bolumundedir. Anasayfada ve menude olmayan sayfada
+ * (sepet, Teklif Al, arama) hicbir baslik isaretlenmez.
+ */
+export function useCurrentPlace(menus: TopMenu[], pathname: string): CurrentPlace | null {
+  const db = useDatabase();
+  return useMemo(() => {
+    if (pathname === "/") return null;
+    const product = pathname.startsWith("/urun/")
+      ? db.products.find((p) => `/urun/${p.slug}` === pathname)
+      : undefined;
+    if (product) {
+      const category = db.categories.find((c) => c.slug === product.categorySlug);
+      return category ? { menuId: category.section, href: categoryHref(category), exact: false } : null;
+    }
+    let best: CurrentPlace | null = null;
+    for (const menu of menus) {
+      const hrefs = [menu.href, ...menu.columns.flatMap((col) => [col.href, ...col.links.map((l) => l.href)])];
+      for (const href of hrefs) {
+        if (href && under(pathname, href) && (!best || href.length > best.href.length)) {
+          best = { menuId: menu.id, href, exact: href === pathname };
+        }
+      }
+    }
+    return best;
+  }, [db, menus, pathname]);
+}
+
 /**
  * Kesfet menusunun kolonlari (Kurumsal, Guncel, Diger). Ust menu ve alt
  * bilgi ayni listeleri kullanir; bir baglanti eklendiginde iki yerde de

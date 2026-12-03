@@ -22,7 +22,7 @@ import { ZenweldLogo, focusables } from "@zenweld/ui";
 import { useAuth } from "@zenweld/auth";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
-import { useMainMenu } from "@/lib/menu";
+import { useCurrentPlace, useMainMenu } from "@/lib/menu";
 import { useCart } from "@/lib/cart";
 import { MegaBackdrop, MegaPanel } from "./MegaMenu";
 import { MobileDrawer } from "./MobileDrawer";
@@ -36,16 +36,32 @@ const ACCOUNT_MENU_ID = "zw-account-menu";
 const triggerOf = (id: string) =>
   document.querySelector<HTMLElement>(`[data-menu="${id}"] button, button[data-menu="${id}"]`);
 
+/**
+ * Fareyle menu acma niyeti (H10): fare bir basligin uzerinde kisa bir an
+ * durunca menu acilir ya da degisir; ustunden gecip giden fare menu acmaz,
+ * acik menuyu de degistirmez (basliktan panele inerken yandaki basliga
+ * degmek menuyu degistirmez). Fare ust bardan ve panelden cikinca menu
+ * biraz bekleyip kapanir; geri gelirse kapanmaz. Dokunus ve klavye
+ * beklemeden calisir.
+ */
+const OPEN_DELAY = 120;
+const CLOSE_DELAY = 250;
+
 const SearchOverlay = dynamic(
   () => import("@/components/search/SearchOverlay").then((m) => m.SearchOverlay),
   { ssr: false },
 );
+
+/** Bulunulan bolumun basliginin altindaki 2 px cizgi (yazi renginde). */
+const UNDERLINE =
+  "after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-current xl:after:inset-x-3";
 
 export function Header() {
   const t = useT();
   const pathname = usePathname();
   const router = useRouter();
   const menus = useMainMenu();
+  const place = useCurrentPlace(menus, pathname);
   const { user, logout } = useAuth();
   const cart = useCart();
 
@@ -53,8 +69,33 @@ export function Header() {
   // Panelde gosterilen menu: kapanma efekti bitene kadar son acilan menu kalir.
   const [shownMenu, setShownMenu] = useState<string | null>(null);
   const showMenu = (id: string | null) => {
+    clearIntent();
     setOpenMenu(id);
     if (id) setShownMenu(id);
+  };
+
+  // Bekleyen fare niyeti: "open" bir basligin menusunu (FORCE'ta null:
+  // kapatmayi), "close" ust bardan cikinca kapatmayi bekler.
+  const intent = useRef<{ timer?: ReturnType<typeof setTimeout>; kind?: "open" | "close"; target?: string | null }>({});
+  function clearIntent() {
+    clearTimeout(intent.current.timer);
+    intent.current = {};
+  }
+  const later = (kind: "open" | "close", target: string | null, delay: number) => {
+    clearTimeout(intent.current.timer);
+    intent.current = { kind, target, timer: setTimeout(() => showMenu(target), delay) };
+  };
+  useEffect(() => () => clearTimeout(intent.current.timer), []);
+  const isMouse = (e: ReactPointerEvent) => e.pointerType === "mouse";
+  /** Fare basliga girdi: acik menu buysa bekleyen kapanma iptal; degilse kisa bir an sonra acilir. */
+  const onTitleEnter = (id: string | null) => (e: ReactPointerEvent) => {
+    if (!isMouse(e)) return;
+    if (openMenu === id) clearIntent();
+    else if (id !== null || openMenu) later("open", id, OPEN_DELAY);
+  };
+  /** Fare basliktan, menusu acilmadan cikti: bekleyen acma iptal. */
+  const onTitleLeave = (id: string | null) => (e: ReactPointerEvent) => {
+    if (isMouse(e) && intent.current.kind === "open" && intent.current.target === id) clearIntent();
   };
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -71,6 +112,8 @@ export function Header() {
   useEffect(() => {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
+    clearTimeout(intent.current.timer);
+    intent.current = {};
     setOpenMenu(null);
     setDrawerOpen(false);
     setAccountOpen(false);
@@ -86,6 +129,8 @@ export function Header() {
       // Esc menuyu kapatir; odak menunun icindeyse acan dugmeye doner.
       const active = document.activeElement;
       if (openMenu) {
+        clearTimeout(intent.current.timer);
+        intent.current = {};
         setOpenMenu(null);
         if (panelRef.current?.contains(active)) triggerOf(openMenu)?.focus();
       }
@@ -147,6 +192,10 @@ export function Header() {
     showMenu(wasOpen ? null : id);
   };
 
+  /** Basligin bulunulan sayfayla iliskisi: kendi sayfasi "page", altindaki sayfa "true". */
+  const currentOf = (menu: { id: string; href?: string }): "page" | "true" | false =>
+    place?.menuId === menu.id ? (menu.href === pathname ? "page" : "true") : false;
+
   const onPanelKey = (e: ReactKeyboardEvent<HTMLElement>) => {
     if (e.key !== "Tab" || e.defaultPrevented || !openMenu || !panelRef.current || !rowRef.current) return;
     const items = focusables(panelRef.current);
@@ -169,7 +218,14 @@ export function Header() {
     <>
       <header
         className="sticky top-0 z-[100] border-b border-zw-grey-200 bg-white"
-        onMouseLeave={() => setOpenMenu(null)}
+        onPointerEnter={(e) => {
+          if (isMouse(e) && intent.current.kind === "close") clearIntent();
+        }}
+        onPointerLeave={(e) => {
+          if (!isMouse(e)) return;
+          if (openMenu) later("close", null, CLOSE_DELAY);
+          else clearIntent();
+        }}
       >
         {/* Dar telefonda (≤ 375px) tek satira sigsin diye bosluklar daralir. */}
         {/* Dokunmatik telefonda simgeler 44 px: aralar kapanir, Menu ve hesap
@@ -185,8 +241,9 @@ export function Header() {
             <Menu size={22} />
           </button>
 
+          {/* 360 px'ten dar telefonda logo biraz kuculur: Ara kutusuyla arasinda bosluk kalsin. */}
           <Link href="/" className="shrink-0 pointer-coarse:flex pointer-coarse:h-11 pointer-coarse:items-center">
-            <ZenweldLogo className="h-7 w-auto sm:h-8" />
+            <ZenweldLogo className="h-6 w-auto min-[360px]:h-7 sm:h-8" />
           </Link>
 
           {/* Dar masaustunde (1024-1535px) yer acmak icin ok isareti gizlenir;
@@ -199,17 +256,23 @@ export function Header() {
                   <Link
                     key={menu.id}
                     href={menu.href}
-                    onMouseEnter={() => showMenu(null)}
-                    className="whitespace-nowrap rounded-full px-2 py-2 font-display text-[17px] font-bold tracking-[0.08em] text-zw-red-600 transition-colors hover:text-zw-red-700 xl:px-3 zw-focus"
+                    onPointerEnter={onTitleEnter(null)}
+                    onPointerLeave={onTitleLeave(null)}
+                    aria-current={currentOf(menu) || undefined}
+                    className={`relative whitespace-nowrap rounded-full px-2 py-2 font-display text-[17px] font-bold tracking-[0.08em] text-zw-red-600 transition-colors hover:text-zw-red-700 xl:px-3 zw-focus ${
+                      currentOf(menu) ? UNDERLINE : ""
+                    }`}
                   >
                     {menu.label}
                   </Link>
                 );
               }
               const open = openMenu === menu.id;
-              const className = `flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm xl:px-3 font-semibold transition-colors zw-focus ${
-                open ? "bg-zw-grey-100 text-zw-ink" : "text-zw-grey-700 hover:text-zw-ink"
-              }`;
+              const current = currentOf(menu);
+              // Bulunulan bolum (H12): murekkep yazi ve altinda 2 px cizgi.
+              const className = `relative flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm xl:px-3 font-semibold transition-colors zw-focus ${
+                open ? "bg-zw-grey-100 text-zw-ink" : current ? "text-zw-ink" : "text-zw-grey-700 hover:text-zw-ink"
+              } ${current ? UNDERLINE : ""}`;
               const chevron = (
                 <ChevronDown size={16} aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`} />
               );
@@ -222,7 +285,9 @@ export function Header() {
                     data-menu={menu.id}
                     aria-expanded={open}
                     aria-controls={PANEL_ID}
-                    onMouseEnter={() => showMenu(menu.id)}
+                    aria-current={current || undefined}
+                    onPointerEnter={onTitleEnter(menu.id)}
+                    onPointerLeave={onTitleLeave(menu.id)}
                     onPointerDown={onTitlePointerDown(menu.id)}
                     onClick={(e) => toggleMenu(menu.id, e)}
                     onKeyDown={onTriggerKey(menu.id)}
@@ -242,11 +307,13 @@ export function Header() {
                   key={menu.id}
                   data-menu={menu.id}
                   className="relative flex items-center"
-                  onMouseEnter={() => showMenu(menu.id)}
+                  onPointerEnter={onTitleEnter(menu.id)}
+                  onPointerLeave={onTitleLeave(menu.id)}
                   onPointerDown={onTitlePointerDown(menu.id)}
                 >
                   <Link
                     href={menu.href}
+                    aria-current={current || undefined}
                     onClick={(e) => {
                       const t = takeTap(menu.id, e);
                       if (t && !t.wasOpen) {
@@ -255,7 +322,7 @@ export function Header() {
                         showMenu(menu.id);
                         return;
                       }
-                      setOpenMenu(null);
+                      showMenu(null);
                     }}
                     className={`${className} 2xl:pr-1`}
                   >
@@ -268,7 +335,7 @@ export function Header() {
                     aria-label={t.nav.menuOf.replace("{label}", menu.label)}
                     onClick={(e) => toggleMenu(menu.id, e)}
                     onKeyDown={onTriggerKey(menu.id)}
-                    className="flex h-5 w-7 items-center justify-center rounded-[3px] text-zw-grey-700 hover:text-zw-ink max-2xl:pointer-events-none max-2xl:absolute max-2xl:left-1/2 max-2xl:top-[calc(100%-2px)] max-2xl:h-4 max-2xl:-translate-x-1/2 max-2xl:opacity-0 max-2xl:focus-visible:pointer-events-auto max-2xl:focus-visible:opacity-100 2xl:-ml-1 2xl:h-9 2xl:w-6"
+                    className="flex h-5 w-7 items-center justify-center rounded-[3px] text-zw-grey-700 hover:text-zw-ink max-2xl:pointer-events-none max-2xl:absolute max-2xl:left-1/2 max-2xl:top-[calc(100%-6px)] max-2xl:h-4 max-2xl:-translate-x-1/2 max-2xl:bg-white max-2xl:opacity-0 max-2xl:focus-visible:pointer-events-auto max-2xl:focus-visible:opacity-100 2xl:-ml-1 2xl:h-9 2xl:w-6"
                   >
                     {chevron}
                   </button>
@@ -290,12 +357,12 @@ export function Header() {
               </kbd>
             </button>
 
-            {/* 1024-1279px arasinda sepet simgesine, 360px'ten dar telefonda
-                diger simgelere yer acmak icin gizlenir; bayi bulma Destek
-                menusunde de var. */}
+            {/* 1024-1279px arasinda sepet simgesine, 375px'ten dar telefonda
+                logo ile Ara kutusu arasinda bosluk kalsin diye gizlenir; bayi
+                bulma Destek ve Garanti menusunde de var. */}
             <Link
               href="/yetkili-bayi-ve-servis-agi"
-              className="rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:p-3 max-[359px]:hidden lg:hidden xl:block"
+              className="rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 pointer-coarse:p-3 max-[374px]:hidden lg:hidden xl:block"
               aria-label={t.nav.findDealer}
               title={t.nav.findDealer}
             >
@@ -397,14 +464,14 @@ export function Header() {
             menu={menus.find((m) => m.id === shownMenu)!}
             closing={openMenu === null}
             onClosed={() => setShownMenu(null)}
-            onNavigate={() => setOpenMenu(null)}
+            onNavigate={() => showMenu(null)}
           />
         )}
       </header>
 
-      {shownMenu && <MegaBackdrop closing={openMenu === null} onClose={() => setOpenMenu(null)} />}
+      {shownMenu && <MegaBackdrop closing={openMenu === null} onClose={() => showMenu(null)} />}
 
-      {drawerOpen && <MobileDrawer menus={menus} onClose={() => setDrawerOpen(false)} />}
+      {drawerOpen && <MobileDrawer menus={menus} place={place} onClose={() => setDrawerOpen(false)} />}
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
     </>
   );
