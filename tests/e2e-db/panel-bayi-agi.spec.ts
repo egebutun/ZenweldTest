@@ -51,10 +51,19 @@ test("bayi: eklenir ve Bayi Bul'da hemen görünür; adı değişir (kendi kayd�
   await field(dialog, "Şehir").fill("Konya");
   await field(dialog, "İlçe").fill("Selçuklu");
   await dialog.getByRole("checkbox", { name: /Force Bayi/ }).check();
+  // Force yetkilisi (K-164): bayinin kaydinda, force_contacts kolonunda
+  await dialog.getByRole("button", { name: "Yetkili Ekle" }).click();
+  const person = dialog.locator("[data-yetkili]");
+  await person.getByLabel(/Ad Soyad/).fill("Deneme Yetkili");
+  await person.getByLabel(/^Telefon/).fill("0332 100 00 99");
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toHaveCount(0);
-  const [{ id, force_dealer }] = await sql<{ id: string; force_dealer: boolean }>("SELECT id, force_dealer FROM dealers WHERE name = $1", [DEALER.name]);
+  const [{ id, force_dealer, force_contacts }] = await sql<{ id: string; force_dealer: boolean; force_contacts: unknown }>(
+    "SELECT id, force_dealer, force_contacts FROM dealers WHERE name = $1",
+    [DEALER.name],
+  );
   expect(force_dealer).toBe(true);
+  expect(force_contacts).toEqual([{ id: expect.any(String), name: "Deneme Yetkili", title: "", phone: "0332 100 00 99" }]);
 
   const finder = await page.context().newPage();
   await finder.goto("/yetkili-bayi-ve-servis-agi");
@@ -62,6 +71,8 @@ test("bayi: eklenir ve Bayi Bul'da hemen görünür; adı değişir (kendi kayd�
   // Force Bayi isaretli: Force sayfasindaki haritada da hemen gorunur (KARARLAR K-115)
   await finder.goto("/force");
   await expect(finder.locator(`#force-bayileri [data-force-dealer="${id}"]`)).toHaveCount(1);
+  await finder.locator(`#force-bayileri [data-force-dealer="${id}"]`).click();
+  await expect(finder.locator("#force-bayileri [data-yetkili]")).toContainText("Deneme Yetkili");
   await finder.goto("/yetkili-bayi-ve-servis-agi");
 
   await page.locator("tr", { hasText: DEALER.name }).getByRole("button", { name: "Düzenle" }).click();

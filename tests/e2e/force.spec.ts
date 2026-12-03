@@ -251,9 +251,9 @@ test("/force kapanış: Destek ve Garanti düğmesi, Yetkili Bayi Bul yok; harit
   // Il noktasina dokununca il secilir, listede o ilin bayileri kalir
   await map.getByRole("button", { name: "Ankara: 2 Force bayisi" }).click();
   await expect(map.locator("select")).toHaveValue("Ankara");
-  await expect(map.locator("ul > li")).toHaveCount(2);
+  await expect(map.locator("[data-force-dealer]")).toHaveCount(2);
   // Listedeki bayiye dokununca adres, Ara ve Yol Tarifi
-  await map.locator("ul").getByRole("button", { name: /Ostim Kaynak Ekipmanları/ }).click();
+  await map.locator("[data-force-dealer]", { hasText: "Ostim Kaynak Ekipmanları" }).click();
   await expect(map).toContainText("Ostim OSB, Örnek Sok. No:7, Yenimahalle / Ankara");
   await expect(map.getByRole("link", { name: "Ara", exact: true })).toHaveAttribute("href", "tel:+903120000004");
   await expect(map.getByRole("link", { name: /Yol Tarifi/ })).toHaveAttribute("href", /google\.com\/maps\/dir/);
@@ -279,10 +279,10 @@ test("/force kapanış: Destek ve Garanti düğmesi, Yetkili Bayi Bul yok; harit
   // Il secimi listeyi daraltir; Tum iller hepsini gosterir
   // Izmir'de Ege Kaynak Sanayi Force bayisi, Bornova Hirdavat degil
   await map.locator("select").selectOption("İzmir");
-  await expect(map.locator("ul > li")).toHaveCount(1);
-  await expect(map.locator("ul")).toContainText("Ege Kaynak Sanayi");
+  await expect(map.locator("[data-force-dealer]")).toHaveCount(1);
+  await expect(map.locator("[data-force-dealer]")).toContainText("Ege Kaynak Sanayi");
   await map.locator("select").selectOption("");
-  await expect(map.locator("ul > li")).toHaveCount(19);
+  await expect(map.locator("[data-force-dealer]")).toHaveCount(19);
   expect(problems).toEqual([]);
 });
 
@@ -353,7 +353,7 @@ test.describe("panel", () => {
     await page.goto("/force");
     const map = page.locator("#force-bayileri");
     await map.scrollIntoViewIfNeeded();
-    await map.locator("ul").getByRole("button", { name: /Siteler Teknik Hırdavat/ }).click();
+    await map.locator("[data-force-dealer]", { hasText: "Siteler Teknik Hırdavat" }).click();
     const cards = map.locator("[data-force-yetkilileri] [data-yetkili]");
     await expect(cards).toHaveCount(2);
     await expect(cards.first()).toContainText("CE");

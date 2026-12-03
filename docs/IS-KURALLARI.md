@@ -63,6 +63,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 31. [Servis fiyat listeleri](#31-servis-fiyat-listeleri)
 32. [İş kaydı, tutarlar ve ücret onayı](#32-iş-kaydı-ve-tutarlar)
 33. [Panel ana sayfası: özetler](#33-panel-ana-sayfası-özetler)
+34. [Force yetkilileri](#34-force-yetkilileri)
 
 ---
 
@@ -2992,3 +2993,32 @@ Kod: `apps/zenweld-web/src/lib/admin-stats.ts` (dönem, Ana site),
 `tests/unit/panel-ozeti.test.ts`, `tests/unit/servis-analizi.test.ts`,
 `tests/db/panel-ana-sayfa.test.ts`, `tests/e2e/panel-ana-sayfa.spec.ts`,
 `tests/e2e-db/panel-ana-sayfa.spec.ts`.
+
+---
+
+## 34. Force yetkilileri
+
+**Kısaca:** Force bayisinin kartında, paneldeki sırayla en fazla 5 Force
+yetkilisi görünür; ad soyad ve telefon zorunludur (KARARLAR K-164).
+
+- Bir bayide **en fazla 5** Force yetkilisi olabilir.
+- Her yetkilide **ad soyad** ve **telefon** zorunlu; telefon en az **10
+  rakam** içermeli (boşluk, artı ve parantez sayılmaz). Görevi, WhatsApp,
+  e-posta ve fotoğraf isteğe bağlı; e-posta yazılırsa geçerli olmalı.
+  - **Örnek:** "0312 100 00 99" geçer; "0532 000" (7 rakam) geçmez.
+- Hata, sorunlu ilk yetkilinin sırasıyla verilir: "2. Force yetkilisi: ad
+  soyad ve telefon zorunludur."
+- Sırayı panel belirler; sitede aynı sırayla gösterilir.
+- Sitede yalnızca bayi **Force Bayi** işaretliyse görünür; işaret
+  kalkınca liste silinmez, yalnızca görünmez.
+- Fotoğraf yoksa ad soyadın baş harfleri gösterilir ("Ayşe Demir" → AD).
+- Veritabanı modunda sunucu aynı kuralları denetler; başındaki ve
+  sonundaki boşluklar atılır, boş alanlar kaydedilmez, kimliği olmayan ya
+  da aynı kimlikli yetkiliye yeni kimlik verilir. Dosya deposu ayarlı
+  değilken yüklenmiş fotoğraf kaydedilmez
+  ([23](#23-yüklenen-dosyalar)).
+
+Kod: `packages/data/src/network-rules.ts` › `forceContactsError`
+(panel ve sunucu ortak), `packages/db/src/admin-network.ts`. Testler:
+`tests/unit/force-yetkilileri.test.ts`, `tests/db/panel-bayi-agi.test.ts`,
+`tests/e2e/force.spec.ts`, `tests/e2e-db/force.spec.ts`.

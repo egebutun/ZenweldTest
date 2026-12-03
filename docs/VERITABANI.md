@@ -520,6 +520,7 @@ Bayiler sitenin üyesi değildir; sitede bayi girişi yoktur (K-03).
 | `badges` | text[] | zorunlu; `yetkili-satici` (Yetkili Bayi), `yetkili-servis` (Yetkili Servis); en az biri | |
 | `retailer_id` | text | benzersiz; → `retailers` (boşalır) | Bayinin online mağazası; bir mağaza en fazla bir bayiye bağlı |
 | `force_dealer` | boolean | zorunlu; varsayılan `false` | Force Bayi: Force sayfasındaki haritada görünür; bayi haritalarında "F" harfli işaretle ve listede "Force Bayi" rozetiyle (K-115, K-163) |
+| `force_contacts` | jsonb | zorunlu; varsayılan `[]`; en fazla 5 | Force yetkilileri, paneldeki sırayla (K-164): her biri `{ id, name, title, phone, whatsapp?, email?, photoUrl? }`. Ad soyad ve telefon zorunlu. Yalnızca `force_dealer` işaretliyken sitede görünür; işaret kalkınca liste silinmez. Koddaki adı `forceContacts` (`ForceContact`) |
 | `active` | boolean | zorunlu | |
 | `created_at`, `updated_at` | timestamptz | zorunlu (yeni) | |
 

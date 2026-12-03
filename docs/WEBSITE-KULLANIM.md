@@ -533,8 +533,9 @@ bağlantısı ürün kaydından gelir.
    - İlin noktasına dokununca o il seçilir (ilin tek bayisi varsa
      bilgileri hemen açılır); yeniden dokununca seçim kalkar. Listedeki
      bayiye dokununca bayinin adı, adresi, çalışma saatleri ve **Ara** /
-     **WhatsApp** (varsa) / **Yol Tarifi** görünür; yeniden dokununca
-     kapanır.
+     **WhatsApp** (varsa) / **Yol Tarifi** görünür, altında bayinin
+     **Force yetkilileri** (aşağıda, 7. bölümdeki kartla aynı); yeniden
+     dokununca kapanır.
    - Force bayisi yoksa harita bölümü hiç görünmez. Force bayileri bayi
      haritalarında da kendi işaretiyle ve listede rozetle görünür
      ([7. Bayi ve servis bulucu](#7-bayi-ve-servis-bulucu); K-163).
@@ -839,6 +840,13 @@ penceresi. Yalnızca panelde aktif olan bayiler listelenir.
   - **Ara:** Telefon araması.
   - **WhatsApp:** Numara girilmişse.
   - **Yol Tarifi:** Google Haritalar'da bayinin koordinatına yol tarifi açar.
+- **Force yetkilileri** (yalnızca Force bayisinde, yetkilisi varsa;
+  KARARLAR K-164): düğmelerin altında "Force yetkilisi" (birden çoksa
+  "Force yetkilileri") başlığıyla, paneldeki sırayla. Her kişide fotoğraf
+  (yoksa ad soyadın baş harfleri), ad soyad, görevi ve bağlantı olarak
+  telefon, **WhatsApp** (varsa) ve e-posta (varsa). Aynı kart anasayfa
+  haritasında, ürün sayfasının Stoktaki Bayileri Gör'ünde ve Force
+  sayfasında (Bayi Bul ve Force Bayileri haritası) da görünür.
 - **Seçim:** Karta tıklayınca harita o noktaya yakınlaşır.
 - **Boşsa:** "Sonuç bulunamadı."
 

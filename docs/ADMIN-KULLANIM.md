@@ -1743,7 +1743,8 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
 - **Şehir süzgeci:** "Tüm şehirler (N)" ve kayıtlı şehirler (A–Z).
 - **Tablo:** Bayi (ad ve adres), Şehir / İlçe, Telefon, Rozetler (Yetkili
   Bayi / Yetkili Servis; bağlı mağaza varsa "Online mağaza"; Force Bayi
-  işaretliyse kırmızı "Force"), **Düzenle**, Sil.
+  işaretliyse kırmızı "Force" ve yetkilisi varsa yanında "N yetkili"),
+  **Düzenle**, Sil.
 - Pasif bayi soluk görünür; sitede görünmez.
 - **Sil:** "<ad> silinsin mi?" Bayinin stok satırları, stok yükleme geçmişi
   ve kod eşleştirmeleri de silinir. Bayiye satılmış makinelerin seri
@@ -1787,7 +1788,23 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
   (anasayfa, Yetkili Bayi ve Servis Ağı, Stoktaki Bayileri Gör, Bayi Bul)
   "F" harfli işaretle ve listede **Force Bayi** rozetiyle görünür
   (K-163). Yeni kayıtta işaretsiz gelir; örnek veride 29 bayinin 19'u
-  işaretlidir.
+  işaretlidir. Açıklaması: "Force sayfasındaki Türkiye haritasında
+  görünür; bayi haritalarında “F” harfli işaretle ve listede Force Bayi
+  rozetiyle gösterilir."
+- **Force yetkilileri** (yalnızca Force Bayi işaretliyken; KARARLAR
+  K-164): "Sitede bu bayinin kartında, bu sırayla görünür (Force sayfası,
+  anasayfa ve Bayi ve Servis Ağı haritaları). En fazla 5 kişi."
+  - Her yetkili: **Ad Soyad** (zorunlu), **Görevi** (ör. "Force Satış
+    Sorumlusu"), **Telefon** (zorunlu), **WhatsApp**, **E-posta**,
+    **Fotoğraf (isteğe bağlı)** ("Yoksa ad soyadın baş harfleri
+    gösterilir"; yuvarlak). Fotoğraf yükleme diğer görsellerle aynı
+    ([23](IS-KURALLARI.md#23-yüklenen-dosyalar)).
+  - Sağ üstte **yukarı taşı** / **aşağı taşı** / **sil** düğmeleri; altta
+    **Yetkili Ekle** (5 kişide kapanır).
+  - Force Bayi işareti kaldırılınca yetkililer silinmez, sitede görünmez;
+    işaret yeniden konunca geri gelir.
+  - Örnek veride her Force bayisinde fotoğrafsız örnek yetkili var
+    (Ostim'de 2, Kocaeli'nde 3).
 - **Aktif.**
 - Hatalar:
   - "Bayi adı ve şehir zorunludur."
@@ -1796,6 +1813,10 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
     bayiye bağlanabilir."
   - "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11 haneli)
     olmalıdır."
+  - Force yetkilileri: "N. Force yetkilisi: ad soyad ve telefon
+    zorunludur.", "N. Force yetkilisi: telefon numarası eksik görünüyor
+    (ör. +90 532 000 00 00).", "N. Force yetkilisi: e-posta adresi geçersiz
+    görünüyor.", "Bir bayide en fazla 5 Force yetkilisi olabilir."
 
 ---
 

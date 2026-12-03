@@ -56,6 +56,25 @@ test("/force: haritadaki iller ve listedeki bayiler veritabanındaki aktif Force
   expect(problems).toEqual([]);
 });
 
+test("Force yetkilileri: haritadaki bayi kartında veritabanındaki sırayla (dealers.force_contacts)", async ({ page, problems }) => {
+  // KARARLAR K-164: ornek veride Ostim'de 2, Kocaeli'nde 3 yetkili.
+  const [dealer] = await sql<{ name: string; contacts: { name: string; phone: string }[] }>(
+    "SELECT name, force_contacts AS contacts FROM dealers WHERE active AND force_dealer AND jsonb_array_length(force_contacts) > 1 ORDER BY id LIMIT 1",
+  );
+  expect(dealer).toBeTruthy();
+  await page.goto("/force");
+  const map = page.locator("#force-bayileri");
+  await map.scrollIntoViewIfNeeded();
+  await map.locator("[data-force-dealer]", { hasText: dealer.name }).click();
+  const people = map.locator("[data-force-yetkilileri] [data-yetkili]");
+  await expect(people).toHaveCount(dealer.contacts.length);
+  for (const [i, c] of dealer.contacts.entries()) {
+    await expect(people.nth(i)).toContainText(c.name);
+    await expect(people.nth(i)).toContainText(c.phone);
+  }
+  expect(problems).toEqual([]);
+});
+
 test("bayi haritası: Force bayileri F işaretiyle, diğerleri normal iğneyle; listede Force Bayi rozeti (veritabanındaki işaret)", async ({ page, problems }) => {
   // KARARLAR K-163: Force Bayi isareti bayi haritalarinda da gorunur.
   const rows = await sql<{ force: boolean }>("SELECT force_dealer AS force FROM dealers WHERE active");

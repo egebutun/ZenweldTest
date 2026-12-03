@@ -264,6 +264,19 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       haritadan çıkar; Yetkili Bayi ve Servis Ağı'nda rozetsiz ve normal
       işaretle görünür (iki modda; `tests/e2e/force.spec.ts`,
       `tests/e2e-db/force.spec.ts`, `tests/e2e-db/panel-bayi-agi.spec.ts`).
+- [ ] Force yetkilileri (K-164): Force sayfasındaki haritada Ostim Kaynak
+      Ekipmanları'nın kartında "Force yetkilileri" başlığıyla 2 kişi, sırayla
+      Ayşe Demir (AD, Force Satış Sorumlusu; telefon, WhatsApp ve e-posta
+      bağlantı) ve Hakan Çelik (yalnızca telefon). Aynı kart Yetkili Bayi ve
+      Servis Ağı'nda, anasayfa haritasında ve Bayi Bul'da da görünür; Force
+      bayisi olmayan kartta yetkili yok.
+- [ ] Panel › Bayiler: Force Bayi işaretli bayide **Force yetkilileri**;
+      Yetkili Ekle, yukarı/aşağı taşı, sil; boş ad ya da telefonla, eksik
+      telefonla, geçersiz e-postayla kaydedilmez (hata sırayı söyler); en
+      fazla 5 kişi. Kaydedince listede "N yetkili" ve sitedeki kartlarda
+      yeni sırayla görünür; Force Bayi işareti kalkınca sitede görünmez
+      (iki modda; `tests/e2e/force.spec.ts`, `tests/e2e-db/force.spec.ts`,
+      `tests/db/panel-bayi-agi.test.ts`).
 - [ ] Anasayfa tanıtım alanında **Force Serisini İncele** `/force`'u açar.
 - [ ] Bölüm menüsünde grup başlığı grup sayfasına, kategori kategori
       sayfasına gider; bölüm adına tıklanınca bölüm sayfası açılır.
