@@ -1470,7 +1470,11 @@ Adres: `/hesabim/...`.
   Kurumsal).
 - **Menü:** Genel Bakış, Profil, Tekliflerim, Siparişlerim, Favorilerim,
   Garantilerim, Servis Taleplerim, Mesajlarım, Adreslerim. Alt sayfalarda da (ör. sipariş
-  detayı) ilgili menü seçili kalır.
+  detayı) ilgili menü seçili kalır. Çıkış Yap menünün sonundadır.
+  Geniş ekranda (1024 px ve üstü) menü soldaki listedir; daha dar
+  ekranda sayfa başlığının altında tek satır, yana kayan sekmelerdir
+  (aynı bağlantılar, aynı sıra; seçili bölüm görünür kalır), böylece
+  telefonda sayfanın içeriği ilk ekranda başlar.
 - Bu sayfalar arama motorlarına kapalıdır.
 
 ### Genel Bakış

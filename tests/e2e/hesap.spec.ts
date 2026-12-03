@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, field, test } from "./yardimci";
+import { SESSION, expect, field, test } from "./yardimci";
 
 /**
  * HESABIM › PROFIL: SIFRE DEGISTIRME VE HESABI SILME
@@ -68,4 +68,40 @@ test("üye şifresini değiştirir ve hesabını siler", async ({ page, problems
   await login(page, email, "yenisifre2");
   await expect(main).toContainText("E-posta ya da şifre hatalı.");
   expect(problems).toEqual([]);
+});
+
+/**
+ * HESABIM MENUSU TELEFONDA
+ * Menu 1024 px altinda basligin altinda tek satir, yana kayan sekmelerdir:
+ * butun baglantilar ayni sirada, sayfa yana tasmaz, icerik ilk ekranda baslar.
+ */
+test.describe("hesap menüsü", () => {
+  test.use({ storageState: SESSION.member });
+  const SIRA = ["Genel Bakış", "Profil", "Tekliflerim", "Siparişlerim", "Favorilerim", "Garantilerim", "Servis Taleplerim", "Mesajlarım", "Adreslerim", "Çıkış Yap"];
+
+  test("telefonda tek satır; seçili bölüm görünür, içerik ilk ekranda", async ({ page, problems }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/hesabim/siparislerim");
+    const nav = page.getByRole("navigation", { name: "Hesabım" });
+    await expect(nav.getByRole("link")).toHaveText(SIRA);
+    const box = (await nav.boundingBox())!;
+    expect(box.height).toBeLessThan(70);
+    const current = nav.locator('[aria-current="page"]');
+    await expect(current).toHaveText("Siparişlerim");
+    await expect(current).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await nav.getByRole("link", { name: "Profil" }).click();
+    await expect(page).toHaveURL(/\/hesabim\/profil/);
+    expect(problems).toEqual([]);
+  });
+
+  test("masaüstünde menü soldaki dikey listedir", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/hesabim");
+    const nav = page.getByRole("navigation", { name: "Hesabım" });
+    await expect(nav.getByRole("link")).toHaveText(SIRA);
+    const first = (await nav.getByRole("link").first().boundingBox())!;
+    const last = (await nav.getByRole("link").last().boundingBox())!;
+    expect(last.y).toBeGreaterThan(first.y + 200);
+  });
 });

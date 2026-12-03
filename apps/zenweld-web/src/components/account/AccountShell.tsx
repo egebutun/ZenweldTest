@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   FileText,
@@ -21,6 +22,17 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const t = useT();
   const { user, ready } = useAuth();
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // Telefonda menü tek satırda yana kayar; seçili bölüm görünür kalsın.
+  // (Yalnızca satırı kaydırır, sayfayı değil.)
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && current && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+    }
+  }, [pathname, user]);
 
   if (!ready) {
     return <div className="zw-container py-20 text-center text-zw-grey-500">{t.common.loading}</div>;
@@ -57,7 +69,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="zw-container py-10">
-      <div className="mb-8">
+      <div className="mb-5 lg:mb-8">
         <h1 className="font-display text-4xl font-bold uppercase">{t.account.title}</h1>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zw-grey-600">
           {t.account.welcome.replace("{name}", `${user.firstName} ${user.lastName}`)}
@@ -65,9 +77,15 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         </p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <aside>
-          <nav className="space-y-1">
+      <div className="grid gap-6 lg:grid-cols-[240px_1fr] lg:gap-8">
+        <aside className="min-w-0">
+          {/* lg altında: başlığın altında tek satır, yana kayan bölüm sekmeleri
+              (bütün bağlantılar ve sıra aynı). lg ve üstünde: soldaki liste. */}
+          <nav
+            ref={navRef}
+            aria-label={t.account.title}
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:-mx-8 md:px-8 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0"
+          >
             {items.map(({ href, label, Icon }) => {
               // Alt sayfalarda da (siparis detayi gibi) sekme secili kalir;
               // Genel Bakis yalnizca /hesabim'da secilidir.
@@ -76,10 +94,11 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={href}
                   href={href}
-                  className={`flex items-center gap-2.5 rounded-[4px] px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[4px] border px-3.5 text-sm font-semibold transition-colors lg:min-h-0 lg:border-transparent lg:px-3 lg:py-2.5 ${
                     active
-                      ? "bg-zw-ink text-white"
-                      : "text-zw-grey-700 hover:bg-zw-grey-100"
+                      ? "border-zw-ink bg-zw-ink text-white"
+                      : "border-zw-grey-300 text-zw-grey-700 hover:bg-zw-grey-100 lg:border-transparent"
                   }`}
                 >
                   <Icon size={17} />
@@ -89,7 +108,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             })}
             <Link
               href="/cikis"
-              className="mt-3 block rounded-[4px] border border-zw-grey-300 px-3 py-2.5 text-center text-sm font-semibold text-zw-grey-700 hover:border-zw-ink"
+              className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] border border-zw-grey-300 px-3.5 text-sm font-semibold text-zw-grey-700 hover:border-zw-ink lg:mt-3 lg:block lg:min-h-0 lg:py-2.5 lg:text-center"
             >
               {t.nav.logout}
             </Link>

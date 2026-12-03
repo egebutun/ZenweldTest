@@ -657,6 +657,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 
 ## 9. Üyelik ve Hesabım
 
+- [ ] Telefonda (390 px) Hesabım menüsü başlığın altında tek satır, yana
+      kayan sekmelerdir; sayfa yana taşmaz, sipariş ya da sipariş onayı
+      içeriği ilk ekranda görünür. 1024 px ve üstünde menü soldaki listedir.
 - [ ] Üye Ol'da "Kullanım Koşulları" kutusu zorunludur ve boş gelir; kampanya
       e-postası kutusu isteğe bağlı ve boş gelir.
 - [ ] Kayıt olan üye **hemen** giriş yapmış olur ve Hesabım'a gider; panel
