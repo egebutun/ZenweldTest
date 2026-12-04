@@ -88,10 +88,11 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 
 ## Sıradaki parçalar (riskten aza)
 
-0. **Ölçüm ve otomatik tarama:** testler, derleme, sayfa başına
-   JavaScript boyutu ve Lighthouse puanları (öncesi kaydı); `npm audit`,
-   kullanılmayan kod ve paket, tekrar eden kod, döngüsel bağımlılık
-   (araçlar repoya eklenmeden çalıştırılır).
+0. **Otomatik tarama:** testlerin bugünkü sonucu ve süresi (öncesi
+   kaydı); `npm audit`, eskimiş paketler, kullanılmayan kod ve paket,
+   tekrar eden kod, döngüsel bağımlılık (araçlar repoya eklenmeden
+   çalıştırılır). Sayfa hızı ölçümü (Lighthouse) bu işte yapılmaz;
+   tasarım bitince yapılır (sahibinin kararı).
 1. **Ödeme ve sipariş:** POS, 3D, sipariş, stok, kupon, SAP'a aktarım.
 2. **Giriş, oturum ve yetki;** 30 API yolunun hepsi.
 3. **Veritabanı katmanı** (`packages/db`).
