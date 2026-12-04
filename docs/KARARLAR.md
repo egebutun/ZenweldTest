@@ -2016,8 +2016,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Tip kontrolü, kod denetimi, testler ve derleme her gönderimde GitHub'da
   kendiliğinden çalışmaz; geliştirici elle çalıştırır (CLAUDE.md ›
   Doğrulama).
-- İleride kurulabilir ([YAPILACAKLAR.md](YAPILACAKLAR.md) › Kod
-  incelemesi bulguları 3).
+- İleride kurulabilir; sahibinin kararını bekliyor
+  ([KOD-INCELEME.md](KOD-INCELEME.md) › Sahibinin kararını bekleyenler).
 
 ### K-89 · `next dev`'in yazdığı AGENTS.md depoya girmez
 - Next.js 16'nın geliştirme sunucusu (`npm run dev:web`) her çalıştığında

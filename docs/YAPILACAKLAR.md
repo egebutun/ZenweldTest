@@ -21,15 +21,18 @@ Sahibiyle konuşulup sırası belirlenen işler; biten buradan silinir. Her iş
 bitince test edilir, commit edilir, gönderilir ve Vercel kontrol edilir
 (CLAUDE.md › Doğrulama ve Yayın; toplu düzen K-162 bitti).
 
-1. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
+1. **Kod incelemesi ve iyileştirme:** bütün kodun baştan incelenmesi,
+   bulguların düzeltilmesi; plan, kurallar ve bulgular
+   [KOD-INCELEME.md](KOD-INCELEME.md)'de (biten madde oradan silinir).
+2. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
    kaydeder; Profil'de izin kutusu; Panel › Bülten Aboneleri ve CSV;
    İYS notu ([Bülten ve İYS](#bülten-ve-i̇ys)). Sahibine sorulan iki soru
    cevap bekliyor: (1) tek liste: üyelerin `newsletter` izni abone
    listesine taşınsın mı (öneri: evet); (2) paneldeki yeri: Müşteriler ve
    Servis › Bülten Aboneleri.
-2. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
+3. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
    simge geçici; sahibi tam beğenmedi.
-3. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
+4. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
    sahibiyle teyit edilecek): Bayilik başvurusunda "E-posta gönder" kutusu
    önerisi; yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
    Hesabım › Değerlendirmelerim; panelde E-posta menüsünün yeri; Force
@@ -791,17 +794,11 @@ formda botlar için görünmez bir tuzak alanı var
 
 ## Kod incelemesi bulguları
 
-Ayrıntılı inceleme sohbette yapıldı; düzeltme zamanı ayrıca
-kararlaştırılacak. Form uçlarındaki istek sınırı ve bot koruması:
+Bütün kodun incelenmesi, bulgular ve ilerleme:
+[KOD-INCELEME.md](KOD-INCELEME.md). Önceki incelemenin üç bulgusu
+(görsellerde ölçü yok, Lorem ipsum metinleri, CI yok) oraya taşındı. Form
+uçlarındaki istek sınırı ve bot koruması:
 [Formlar — güvenlik](#formlar--güvenlik).
-
-1. Görsellerde `width`/`height` yok (sayfa kayması — CLS)
-2. 10 dosyada hâlâ Lorem ipsum yer tutucu metin var: anasayfa, ürün
-   sayfası, blog yazısı sayfası, Teklif Al formu, Adreslerim ve örnek
-   veriler (içerik, ürün, sipariş, üye, öne çıkanlar)
-3. Otomatik kontrol (CI) yok; iş kuralları testleri (`npm test`) ve
-   tarayıcı testleri (`npm run test:e2e`) var, elle çalıştırılıyor
-   (KARARLAR K-67)
 
 ## Online satış — canlıya çıkmadan önce
 
@@ -1920,7 +1917,7 @@ teyit edilmeli). Yapılacaklar:
    yükleniyor (`ProductImage`, `<img loading="lazy">`). Next.js'in görsel
    bileşeni ekran boyuna uygun küçük sürüm ve WebP/AVIF üretir; sayfa daha
    hızlı açılır, görselin ölçüsü önceden bilindiği için sayfa kayması olmaz
-   ("Kod incelemesi bulguları" 1).
+   ([KOD-INCELEME.md](KOD-INCELEME.md) › Bulgular › Önceki incelemeden 1).
    - Demo modunda panelden yüklenen görseller kaydın içinde (`data:`)
      durduğu için bu yoldan geçemez; veritabanı modunda dosya deposundaki
      görseller (`/dosya/…`) geçebilir.

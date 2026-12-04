@@ -26,6 +26,7 @@ kampanya fiyatının hesabı yalnızca IS-KURALLARI'nda yazar).
 | Ne kaldı, kimi bekliyor; şirketten ne öğrenilecek? | [YAPILACAKLAR.md](YAPILACAKLAR.md) |
 | Teknik servis modülü: ne kurulacak, hangi kararlar verildi, hangi aşamadayız, ne kaldı? | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) |
 | Teknik serviste hangi durumda ne olur (garanti kaydı, servis talebi, servis paneli)? | [teknik-servis-durumlar.md](teknik-servis-durumlar.md) |
+| Kod incelemesi: plan, bulgular, ne kaldı? | [KOD-INCELEME.md](KOD-INCELEME.md) |
 | Kurulum, komutlar, demo hesaplar, iki modun farkları | [README.md](../README.md) (proje kökünde) |
 | Claude oturumlarının çalışma kuralları | [CLAUDE.md](../CLAUDE.md) (proje kökünde) |
 
