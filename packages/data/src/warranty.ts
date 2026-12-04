@@ -178,15 +178,28 @@ export type WarrantyProblem =
   | "invoiceFileRequired"
   | "orderEmailMismatch";
 
-type CatalogProduct = Pick<Product, "id" | "name" | "categorySlug" | "active" | "warrantyMonths" | "filterValues">;
+type CatalogProduct = Pick<Product, "id" | "name" | "categorySlug" | "active" | "discontinued" | "warrantyMonths" | "filterValues">;
+
+/**
+ * Garanti kaydinda, servis talebinde ve servis panelindeki elden kayitta
+ * secilebilen makine (KARARLAR K-169): yayindaki urun ya da yayinda
+ * olmayan ama "Satistan kalkti" isaretli eski model. Hic yayinlanmamis
+ * taslak secilemez.
+ */
+export function isServiceableProduct(product: Pick<Product, "active" | "discontinued">): boolean {
+  return product.active || product.discontinued === true;
+}
 
 /** Kayda yazilacak alanlar (kimlik, kayit ani ve fatura dosyasi haric). */
 export type WarrantyPlan = Omit<WarrantyRecord, "id" | "registeredAt" | "invoiceFile">;
 
-/** Satis kaydindan bulunan urun (yayinda olmali); yoksa formda secilen model (kategorisiyle). */
+/**
+ * Satis kaydindan bulunan urun (yayinda ya da satistan kalkmis olmali);
+ * yoksa formda secilen model (kategorisiyle).
+ */
 export function warrantyProduct<P extends CatalogProduct>(form: Pick<WarrantyForm, "categorySlug" | "productId">, basis: WarrantyBasis, products: readonly P[]): P | undefined {
-  const fromSale = basis.productId ? products.find((p) => p.id === basis.productId && p.active) : undefined;
-  return fromSale ?? products.find((p) => p.id === form.productId && p.categorySlug === form.categorySlug && p.active);
+  const fromSale = basis.productId ? products.find((p) => p.id === basis.productId && isServiceableProduct(p)) : undefined;
+  return fromSale ?? products.find((p) => p.id === form.productId && p.categorySlug === form.categorySlug && isServiceableProduct(p));
 }
 
 /** Fatura alanlari (garanti kaydinda ve Fatura Kontrol'un istedigi yeni faturada ayni kural). */

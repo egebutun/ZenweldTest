@@ -31,6 +31,7 @@ import {
   type ServiceRequest,
   type ServiceSessionAccount,
   type WorkInput,
+  isServiceableProduct,
 } from "@zenweld/data";
 import {
   addServiceChargeLine,
@@ -532,9 +533,10 @@ export function ServiceWalkInForm() {
 
   // Seri numarasi satis kayitlarindaysa (demo modu) model oradan gelir; sunucu da ayni kurali uygular.
   const sold = db.machineSerials.find((m) => normalizeSerial(m.serialNumber) === normalizeSerial(form.serialNumber));
-  const soldProduct = sold?.productId ? db.products.find((p) => p.id === sold.productId && p.active) : undefined;
+  const soldProduct = sold?.productId ? db.products.find((p) => p.id === sold.productId && isServiceableProduct(p)) : undefined;
   const machines = db.categories.filter((c) => c.section === "ekipmanlar");
-  const models = db.products.filter((p) => p.active && p.categorySlug === form.categorySlug);
+  // Yayindaki ve satistan kalkmis makineler; taslak yok (KARARLAR K-169).
+  const models = db.products.filter((p) => isServiceableProduct(p) && p.categorySlug === form.categorySlug);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

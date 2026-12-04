@@ -1737,8 +1737,9 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
 - **Makine bilgileri** (seri numarası satış kayıtlarında değilse):
   - **Makine Türü:** Zorunlu. Kaynak Makineleri ve Lazer Makineleri
     gruplarının kategorileri, grup başlıklarıyla listelenir.
-  - **Model:** Zorunlu. Seçilen kategorinin yayındaki ürünleri, ada göre;
-    önce makine türü seçilmelidir.
+  - **Model:** Zorunlu. Seçilen kategorinin yayındaki ürünleri ve satıştan
+    kalkmış eski makineleri (KARARLAR K-169), ada göre; önce makine türü
+    seçilmelidir.
 - **Servis Talep Nedeni:** Zorunlu, birden fazla seçilebilir: Kurulum,
   Bakım, Onarım, Kullanım/Bakım Eğitimi.
 - **Müşteri Şikayeti:** Zorunlu, en fazla 400 karakter (sayaç görünür).
@@ -1849,7 +1850,8 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
     kontrol edilecek."
 - **Ürün Kategorisi** ve **Model** (yalnızca model kayıtlardan gelmezse):
   Zorunlu. Ekipmanlar bölümünün kategorileri, grup başlıklarıyla; modelde
-  kategorinin yayındaki ürünleri.
+  kategorinin yayındaki ürünleri ve satıştan kalkmış eski makineleri
+  (KARARLAR K-169).
 - **Kişi bilgileri:** Zorunlu: Ad Soyad, E-posta, Telefon, Şehir, Posta
   Kodu (5 hane, yalnızca rakam), Adres. Üye girişliyse ad, e-posta,
   telefon ve şehir dolu gelir.

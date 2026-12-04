@@ -18,9 +18,10 @@ import {
   type ServiceReason,
   type ServiceWarrantyState,
   type User,
+  isServiceableProduct,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { addEmailMessage, createServiceRequest, getEmailSettings, listProducts, registerWarranty, useDatabase } from "@zenweld/store";
+import { addEmailMessage, createServiceRequest, getEmailSettings, registerWarranty, useDatabase } from "@zenweld/store";
 import { Alert, Button, Checkbox, FormRow, Input, Select, Textarea } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { PageHero } from "@/components/common/PageShell";
@@ -98,7 +99,7 @@ export default function ServiceRequestPage() {
     if (!serial) return setLookup(null);
     if (!server) {
       const sold = db.machineSerials.find((m) => normalizeSerial(m.serialNumber) === serial);
-      const product = sold?.productId ? db.products.find((p) => p.id === sold.productId && p.active) : undefined;
+      const product = sold?.productId ? db.products.find((p) => p.id === sold.productId && isServiceableProduct(p)) : undefined;
       const { state, warranty } = serialWarranty(serial, db.warranties, localDateKey());
       return setLookup({ productId: product?.id, productName: product?.name, categorySlug: product?.categorySlug, direct: sold?.buyerKind === "customer", state, expiresAt: warranty?.expiresAt });
     }
@@ -141,8 +142,9 @@ export default function ServiceRequestPage() {
 
   const models = useMemo(
     () =>
-      listProducts(db)
-        .filter((p) => p.categorySlug === form.categorySlug)
+      // Yayindaki ve satistan kalkmis makineler; taslak yok (KARARLAR K-169).
+      db.products
+        .filter((p) => isServiceableProduct(p) && p.categorySlug === form.categorySlug)
         .sort((a, b) => a.name.localeCompare(b.name, "tr")),
     [db, form.categorySlug],
   );

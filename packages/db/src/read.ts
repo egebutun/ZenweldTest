@@ -268,6 +268,7 @@ async function readProducts(
       createdAt: iso(p.createdAt),
       updatedAt: iso(p.updatedAt),
       active: p.active,
+      discontinued: p.discontinued || undefined,
       seo: opt(p.seo),
       previousSlugs: list(productRedirects.filter((r) => !r.variantId).map((r) => slugOf(r.oldPath, "/urun/"))),
     };

@@ -260,6 +260,13 @@
       "when": 1796256046020,
       "tag": "0036_force-yetkilileri",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796412935675,
+      "tag": "0037_satistan-kalkti",
+      "breakpoints": true
     }
   ]
 }

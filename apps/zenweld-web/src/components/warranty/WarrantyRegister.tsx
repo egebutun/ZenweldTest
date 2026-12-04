@@ -15,8 +15,9 @@ import {
   type User,
   type WarrantyInvoiceFile,
   type WarrantyProblem,
+  isServiceableProduct,
 } from "@zenweld/data";
-import { listProducts, registerWarranty, useDatabase } from "@zenweld/store";
+import { registerWarranty, useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
 import { formatDate, optimizeImageFile } from "@zenweld/utils";
 import Link from "@/components/common/Link";
@@ -108,7 +109,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
     if (server || serial.length < 3) return null;
     const found = db.machineSerials.find((m) => m.serialNumber === serial);
     const basis = warrantyBasis(found);
-    const product = basis.productId ? db.products.find((p) => p.id === basis.productId && p.active) : undefined;
+    const product = basis.productId ? db.products.find((p) => p.id === basis.productId && isServiceableProduct(p)) : undefined;
     return { ...basis, productId: product?.id, categorySlug: product?.categorySlug, productName: product?.name };
   }, [server, serial, db.machineSerials, db.products]);
   // Veritabani modu: sunucuya sorulur (alici bilgisi gelmez).
@@ -143,8 +144,9 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
       group: g,
       categories: db.categories.filter((c) => c.group === g.slug).sort((a, b) => a.order - b.order),
     }));
-  const models = listProducts(db)
-    .filter((p) => p.categorySlug === form.categorySlug)
+  // Yayindaki ve satistan kalkmis makineler; taslak yok (KARARLAR K-169).
+  const models = db.products
+    .filter((p) => isServiceableProduct(p) && p.categorySlug === form.categorySlug)
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
 
   if (outcome) {

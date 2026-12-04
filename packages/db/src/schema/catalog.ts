@@ -178,6 +178,8 @@ export const products = pgTable(
     manualUrl: text("manual_url"),
     warrantyMonths: integer("warranty_months").notNull(),
     active: boolean("active").notNull().default(true),
+    /** Satistan kalkti: yayinda degilken garanti ve servis formlarinda secilir (K-169) */
+    discontinued: boolean("discontinued").notNull().default(false),
     seo: jsonb("seo").$type<SeoFields>(),
     ...timestamps(),
   },

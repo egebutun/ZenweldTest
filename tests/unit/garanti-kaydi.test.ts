@@ -11,6 +11,7 @@ import {
   invoiceFileKey,
   isForceSeries,
   isInvoiceKey,
+  isServiceableProduct,
   isUploadKey,
   planWarranty,
   siteOrderEmail,
@@ -27,6 +28,7 @@ const FORCE = { "model-serisi": ["force"] };
 const products = [
   { id: "p-mig", name: "MIG 250", categorySlug: "mig", active: true, warrantyMonths: 24 },
   { id: "p-eski", name: "Eski Model", categorySlug: "mig", active: false, warrantyMonths: 24 },
+  { id: "p-kalkan", name: "Satıştan Kalkan", categorySlug: "mig", active: false, discontinued: true, warrantyMonths: 24 },
   { id: "p-force", name: "ForceMIG 200", categorySlug: "mig", active: true, warrantyMonths: 24, filterValues: FORCE },
 ];
 /** Panelde Force Bayi isaretli bayinin VKN'si (formdaki varsayilan satici VKN degil). */
@@ -79,6 +81,23 @@ describe("garanti başlangıcı: 30 gün kuralı", () => {
     expect(warrantyTerms({ registeredDay: "2026-11-20", months: 24, forceBonus: false })).toMatchObject({ startsAt: "2026-11-20", late: false });
     // 15.03 00:30 Turkiye = 14.03 21:30 UTC.
     expect(turkeyDateKey(new Date("2026-03-15T00:30:00+03:00"))).toBe("2026-03-15");
+  });
+});
+
+describe("satıştan kalkan makine (K-169)", () => {
+  it("yayındaki ve satıştan kalkmış makine seçilir; hiç yayınlanmamış taslak seçilmez", () => {
+    expect(isServiceableProduct({ active: true })).toBe(true);
+    expect(isServiceableProduct({ active: false, discontinued: true })).toBe(true);
+    expect(isServiceableProduct({ active: false })).toBe(false);
+    expect(isServiceableProduct({ active: false, discontinued: false })).toBe(false);
+  });
+
+  it("garanti kaydı: formda satıştan kalkan model seçilebilir, taslak seçilemez; satış kaydındaki model de", () => {
+    const kept = planWarranty(form({ productId: "p-kalkan" }), ctx);
+    expect(kept.ok && kept.record.productId).toBe("p-kalkan");
+    expect(planWarranty(form({ productId: "p-eski" }), ctx)).toMatchObject({ ok: false });
+    const fromSale = planWarranty(form({ productId: "" }), { serial: { buyerKind: "dealer", productId: "p-kalkan", soldAt: "2026-11-01" }, ...ctx });
+    expect(fromSale.ok && fromSale.record.productId).toBe("p-kalkan");
   });
 });
 

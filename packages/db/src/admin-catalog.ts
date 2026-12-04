@@ -759,6 +759,7 @@ const PRODUCT_FIELDS = [
   "manualUrl",
   "warrantyMonths",
   "active",
+  "discontinued",
   "seo",
 ] as const satisfies readonly (keyof Product)[];
 
@@ -901,7 +902,8 @@ export async function adminSaveProduct(
     vatRate === null ||
     warrantyMonths === null ||
     order === null ||
-    typeof input.active !== "boolean"
+    typeof input.active !== "boolean" ||
+    (input.discontinued !== undefined && typeof input.discontinued !== "boolean")
   ) {
     return invalid();
   }
@@ -961,6 +963,7 @@ export async function adminSaveProduct(
     createdAt: before?.createdAt ?? iso(at),
     updatedAt: iso(at),
     active: input.active,
+    discontinued: input.discontinued === true || undefined,
     seo,
   };
   const codeProblem = productCodeError(draft, catalog.products);
@@ -1015,6 +1018,7 @@ export async function adminSaveProduct(
     manualUrl: draft.manualUrl ?? null,
     warrantyMonths,
     active: draft.active,
+    discontinued: draft.discontinued === true,
     seo: seo ?? null,
     updatedAt: at,
   };

@@ -1,4 +1,13 @@
-import { createSeedDatabase, normalizeCode, productSapCodes, publicPos, type Dealer, type ProductReview, type StockRow } from "@zenweld/data";
+import {
+  createSeedDatabase,
+  isServiceableProduct,
+  normalizeCode,
+  productSapCodes,
+  publicPos,
+  type Dealer,
+  type ProductReview,
+  type StockRow,
+} from "@zenweld/data";
 import {
   readCatalog,
   readDealers,
@@ -57,16 +66,18 @@ export async function getDatabaseCatalog(): Promise<CatalogData | null> {
  * liste: boylece hicbir sayfa bunlari tarayicidaki eski kopyadan okumaz,
  * gereken sayfa kendi verisini ekler. Demo modunda null.
  *
- * Ziyaretcinin tarayicisina yalnizca sitede gorunen gider: yayinda olmayan
- * urunler, onlarin depo stogu ve POS'un magaza numarasi, adi ve
- * komisyonlari gitmez (sunucu bunlari tam katalogdan, getDatabaseCatalog
- * ile okur).
+ * Ziyaretcinin tarayicisina yalnizca sitede gorunen gider: hic
+ * yayinlanmamis taslak urunler, yayinda olmayan urunlerin depo stogu ve
+ * POS'un magaza numarasi, adi ve komisyonlari gitmez (sunucu bunlari tam
+ * katalogdan, getDatabaseCatalog ile okur). Satistan kalkmis eski
+ * makineler gider: garanti kaydi ve servis talebi formlarinda secilir
+ * (KARARLAR K-169); vitrinde, sepette ve aramada yalnizca yayindakiler.
  */
 export async function getLayoutData(): Promise<ServerData | null> {
   const catalog = await getDatabaseCatalog();
   if (!catalog) return null;
-  const products = catalog.products.filter((p) => p.active);
-  const codes = new Set(products.flatMap((p) => productSapCodes(p)));
+  const products = catalog.products.filter(isServiceableProduct);
+  const codes = new Set(products.filter((p) => p.active).flatMap((p) => productSapCodes(p)));
   return {
     ...catalog,
     products,

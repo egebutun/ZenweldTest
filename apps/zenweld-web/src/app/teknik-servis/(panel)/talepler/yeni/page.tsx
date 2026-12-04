@@ -1,5 +1,6 @@
 import { PageData } from "@/components/common/PageData";
 import { ServiceWalkInForm } from "@/components/service/ServiceDesk";
+import { isServiceableProduct } from "@zenweld/data";
 import { getDatabaseCatalog } from "@/lib/server/catalog";
 import { usesDatabase } from "@/lib/server/db";
 
@@ -8,7 +9,8 @@ export default async function ServiceWalkInPage() {
   if (!usesDatabase()) return <ServiceWalkInForm />;
   const catalog = await getDatabaseCatalog();
   return (
-    <PageData data={{ products: catalog?.products ?? [], categories: catalog?.categories ?? [] }}>
+    // Yalnizca secilebilen makineler: yayindakiler ve satistan kalkmislar (K-169).
+    <PageData data={{ products: catalog?.products.filter(isServiceableProduct) ?? [], categories: catalog?.categories ?? [] }}>
       <ServiceWalkInForm />
     </PageData>
   );

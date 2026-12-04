@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "discontinued" boolean DEFAULT false NOT NULL;

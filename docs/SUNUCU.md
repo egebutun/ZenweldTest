@@ -331,6 +331,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0034_ucret-onayi.sql` | Ücret onayı (5.2; K-153): yeni durum `price-pending` (`service_requests`, `service_request_events`), yeni olaylar (`price-sent`, `price-approved`, `price-rejected`, `closed-unrepaired`), onaya gönderilen listeler `service_request_approvals` |
 | `0035_hakkimizda-yeni-yapi.sql` | Hakkımızda yeni yapıya geçer (K-160): bütün içerik tek `content` kolonunda (sabit bölümler); eski kolonlar kaldırılır. Eski kayıt yeni şekle çevrilemediği için silinir; ardından `npm run db:yukle` yeni içeriği ekler (o zamana kadar sitede Hakkımızda bölümleri gizli) |
 | `0036_force-yetkilileri.sql` | `dealers.force_contacts` (Force yetkilileri; K-164). Var olan bayilerde boş gelir; yetkililer panelden girilir. `npm run db:yukle <canli\|deneme> guncelle` örnek bayilerle birlikte örnek (gerçek olmayan) yetkilileri de yazar |
+| `0037_satistan-kalkti.sql` | `products.discontinued` ("Satıştan kalktı"; K-169). Var olan ürünlerde hayır gelir; eski makineler panelden işaretlenir |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 

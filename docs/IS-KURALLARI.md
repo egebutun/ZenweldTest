@@ -633,8 +633,8 @@ aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
     kaydedilir.
 - Talep nedeni en az bir tanedir: Kurulum, Bakım, Onarım, Kullanım/Bakım
   Eğitimi.
-- Bütün alanlar zorunludur; model, seçilen kategorideki yayındaki bir ürün
-  olmalıdır; açıklama en fazla 400 karakter; gizlilik sözleşmesi onayı
+- Bütün alanlar zorunludur; model, seçilen kategorideki yayındaki ya da
+  "Satıştan kalktı" işaretli bir ürün olmalıdır (KARARLAR K-169); açıklama en fazla 400 karakter; gizlilik sözleşmesi onayı
   zorunludur.
 - İl 81 illik listeden seçilir. Sunucu yazılan ili büyük/küçük harf ve
   Türkçe harf farkı gözetmeden listede arar ve listedeki yazımıyla saklar
@@ -839,10 +839,13 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
 **Seri numarası ve model** (makine seri numaraları:
 [29](#29-makine-seri-numaraları)):
 
-- Seri numarası satış kayıtlarında var ve ürünü sitede yayındaysa model
-  oradan gelir; formda kategori ve model sorulmaz.
-- Satış kayıtlarında yoksa (ya da ürünü sitede yoksa) kategori ve model
-  formda seçilir; yalnızca yayındaki ürünler.
+- Seri numarası satış kayıtlarında var ve ürünü sitede yayındaysa ya da
+  "Satıştan kalktı" işaretliyse model oradan gelir; formda kategori ve
+  model sorulmaz.
+- Satış kayıtlarında yoksa (ya da ürünü sitede yoksa ya da taslaksa)
+  kategori ve model formda seçilir: yayındaki ürünler ve yayında olmayan
+  ama "Satıştan kalktı" işaretli eski makineler; hiç yayınlanmamış taslak
+  çıkmaz (KARARLAR K-169).
 
 **Dayanak ve fatura:**
 

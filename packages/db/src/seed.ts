@@ -145,6 +145,7 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
       manualUrl: p.manualUrl,
       warrantyMonths: p.warrantyMonths,
       active: p.active,
+      discontinued: p.discontinued ?? false,
       seo: p.seo,
       createdAt: required(p.createdAt),
       updatedAt: required(p.updatedAt),

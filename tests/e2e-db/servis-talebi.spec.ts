@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { turkeyDateKey } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
+import { closeDatabase, expect, refreshSite, registerMember, sql, test } from "./yardimci";
 
 /**
  * SERVIS TALEBI AKISI VERITABANINDA (teknik servis modulu 3. asama;
@@ -263,5 +263,36 @@ test("müşteri: durum sorgusu talep no ve son 4 haneyle; servis bilgisi; iç no
   const unknown = from("bozuk");
   for (let i = 0; i < 10; i++) expect((await request.get(`/api/formlar/servis-durum?kod=SRV-2026-98${String(i).padStart(2, "0")}&tel=0000`, unknown)).status()).toBe(404);
   expect((await request.get(`/api/formlar/servis-durum?kod=SRV-2026-9999&tel=0000`, unknown)).status()).toBe(404);
+  expect(problems).toEqual([]);
+});
+
+test("Satıştan kalktı (K-169): yayında olmayan ama işaretli makine servis talebinde seçilir; taslak seçilmez", async ({ page, request, problems }) => {
+  const products = await sql<{ id: string; name: string; slug: string }>(
+    `SELECT p.id, p.name, c.slug FROM products p
+      JOIN categories c ON c.id = p.category_id JOIN category_groups g ON g.id = c.group_id
+      WHERE p.active AND g.section = 'ekipmanlar'
+        AND c.id IN (SELECT category_id FROM products WHERE active GROUP BY category_id HAVING count(*) >= 2)
+      ORDER BY c.slug, p.name LIMIT 2`,
+  );
+  const [kept, draft] = products;
+  try {
+    await sql("UPDATE products SET active = false, discontinued = true WHERE id = $1", [kept.id]);
+    await sql("UPDATE products SET active = false WHERE id = $1", [draft.id]);
+    await refreshSite(request);
+    await page.goto("/servis-talebi");
+    const form = page.locator("main form");
+    await field(form, tr.service.serial).fill("YOK-169169");
+    await field(form, tr.service.machine).selectOption(kept.slug);
+    const models = await field(form, tr.service.model).locator("option").allTextContents();
+    expect(models).toContain(kept.name);
+    expect(models).not.toContain(draft.name);
+    // Taslagin adi sayfa verisinde de yok.
+    const html = await (await request.get("/servis-talebi")).text();
+    expect(html).toContain(`\\"name\\":\\"${kept.name}\\"`);
+    expect(html).not.toContain(`\\"name\\":\\"${draft.name}\\"`);
+  } finally {
+    await sql("UPDATE products SET active = true, discontinued = false WHERE id = ANY($1)", [[kept.id, draft.id]]);
+    await refreshSite(request);
+  }
   expect(problems).toEqual([]);
 });

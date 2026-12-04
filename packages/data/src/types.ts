@@ -237,6 +237,12 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
   active: boolean;
+  /**
+   * Satistan kalkti (KARARLAR K-169): yayinda olmayan eski model; garanti
+   * kaydi, servis talebi ve servis panelindeki elden kayitta yine
+   * secilebilir. Hic yayinlanmamis taslakta bos.
+   */
+  discontinued?: boolean;
   /** Arama motoru bilgileri; bos alanlarda otomatik deger kullanilir */
   seo?: SeoFields;
   /** Urunun eski adresleri (slug): link degisince eski adres yenisine yonlenir */

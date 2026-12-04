@@ -144,7 +144,16 @@ export function BasicsTab({ creating, ...props }: ProductTabProps & { creating: 
           checked={draft.active}
           onChange={(e) => set("active", e.target.checked)}
         />
+        <Checkbox
+          label="Satıştan kalktı"
+          checked={draft.discontinued ?? false}
+          onChange={(e) => set("discontinued", e.target.checked)}
+        />
       </div>
+      <p className="-mt-3 text-xs text-zw-grey-500">
+        Yayında olmayan ürün &quot;Satıştan kalktı&quot; işaretliyse garanti kaydında, servis talebinde ve servis panelindeki
+        elden kayıtta yine seçilebilir. Hiç satılmamış taslak işaretlenmez.
+      </p>
 
       <FormRow label="Kullanım Kılavuzu (PDF bağlantısı)">
         <Input

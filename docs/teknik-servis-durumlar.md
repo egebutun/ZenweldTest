@@ -39,9 +39,10 @@ bayisi* = Panel › Bayiler'de Force Bayi işaretli bayi (pasif olsa da).
        olmalı (büyük/küçük harf önemsiz); değilse kayıt alınmaz.
      * Sipariş numarası yoksa ya da sipariş sitede bulunamıyorsa e-posta
        karşılaştırılmaz.
-4. **Model:** SAP kaydındaki ürün sitede yayındaysa oradan gelir; formda
-   sorulmaz. Değilse (kayıt yok, ürün eşleşmiyor ya da yayından kalkmış)
-   müşteri yayındaki ürünlerden seçer.
+4. **Model:** SAP kaydındaki ürün sitede yayındaysa ya da "Satıştan
+   kalktı" işaretliyse oradan gelir; formda sorulmaz. Değilse (kayıt yok,
+   ürün eşleşmiyor ya da taslak) müşteri yayındaki ve satıştan kalkmış
+   ürünlerden seçer (K-169).
 5. **Fatura** (yalnızca fatura istenen kayıtta): fatura no (en fazla 40
    karakter), fatura tarihi (bugünden sonra olamaz), satıcı VKN (10 hane;
    şahıs firmasında 11) ve fatura dosyası (JPG, PNG, WebP ya da PDF; en
@@ -99,7 +100,8 @@ bayisi* = Panel › Bayiler'de Force Bayi işaretli bayi (pasif olsa da).
    zorunlu; Fatura Kontrol'de "Seri numarası satış kayıtlarında yok"
    uyarısı çıkar. +1 yıl 5./6. maddedeki gibi satıcı VKN'ye göre.
 8. **Seri numarası satış kayıtlarında var, modeli sitede yok ya da
-   yayından kalkmış.** Model müşteri seçer; doğrudan satışta fatura
+   yayında değil ve "Satıştan kalktı" işaretli de değil.** Model müşteri
+   seçer; doğrudan satışta fatura
    istenmez, bayiye satışta istenir; Fatura Kontrol'de "SAP'taki kalem
    sitedeki bir ürünle eşleşmiyor" uyarısı çıkar.
 9. **Aynı seri numarasıyla ikinci kayıt.** Kabul edilmez.
@@ -186,8 +188,8 @@ eski kayıt girmez).
      neden
      (Kurulum, Bakım, Onarım, Kullanım/Bakım Eğitimi), şikayet (en fazla
      400 karakter) ve gizlilik onayı.
-   * Model SAP satış kaydında yayındaki bir ürünse oradan gelir; yoksa
-     müşteri seçer.
+   * Model SAP satış kaydında yayındaki ya da satıştan kalkmış bir
+     ürünse oradan gelir; yoksa müşteri seçer (K-169).
    * Müşteriye "talebiniz alındı" e-postası (servis bilgisi yok),
      Zenweld'e bildirim gider. Talep hemen atanır (B.2).
 2. **Serviste (elden gelen makine).** Müşteri makineyi servise kendisi

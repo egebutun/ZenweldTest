@@ -15,7 +15,7 @@ import {
   warrantySerialBasis,
   type FormFailure,
 } from "@zenweld/db";
-import { serialWarranty, serviceCreatedMail, turkeyDateKey, type WarrantyRecord } from "@zenweld/data";
+import { isServiceableProduct, serialWarranty, serviceCreatedMail, turkeyDateKey, type WarrantyRecord } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { quoteNotice, reviewNotice, serviceNotice, warrantyNotice } from "@/lib/form-text";
 import { getDatabaseCatalog } from "@/lib/server/catalog";
@@ -79,9 +79,9 @@ export async function GET(request: NextRequest, context: Context) {
     const warranty = { state, expiresAt: found?.expiresAt };
     const basis = await warrantySerialBasis(db, no);
     if (!basis) return json({ ok: true, serial: null, warranty });
-    // Urun yayinda degilse model formda secilir.
+    // Urun yayinda degilse ve satistan kalkmis da degilse (taslak) model formda secilir (K-169).
     const catalog = await getDatabaseCatalog();
-    const product = catalog?.products.find((p) => p.id === basis.productId && p.active);
+    const product = catalog?.products.find((p) => p.id === basis.productId && isServiceableProduct(p));
     return json({
       ok: true,
       serial: {

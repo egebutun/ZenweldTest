@@ -445,6 +445,20 @@ const storedP1 = (fields: Record<string, unknown> = {}) =>
   });
 
 describe("ürünler", () => {
+  it("\"Satıştan kalktı\" işareti kaydedilir, okunur ve işlem kaydına yazılır; evet/hayır dışı değer reddedilir (K-169)", async () => {
+    await withCatalog(async (db, client) => {
+      expect(await adminSaveProduct(db, admin, storedP1({ discontinued: "evet" }), T1)).toMatchObject({ status: 400 });
+      expect(await adminSaveProduct(db, admin, storedP1({ active: false, discontinued: true }), T1)).toMatchObject({ ok: true });
+      expect((await readCatalogPanel(db)).products.find((p) => p.id === "p1")).toMatchObject({ active: false, discontinued: true });
+      expect((await client.query("SELECT discontinued FROM products WHERE id = 'p1'")).rows).toEqual([{ discontinued: true }]);
+      const [row] = await audit(client);
+      expect(row.changes).toMatchObject({ active: [true, false], discontinued: [null, true] });
+      // Isaret kaldirilinca kayitta "hayir" olur, okumada alan gelmez.
+      expect(await adminSaveProduct(db, admin, storedP1({ ...ref("p1", T1), active: false, discontinued: false }), T1)).toMatchObject({ ok: true });
+      expect((await readCatalogPanel(db)).products.find((p) => p.id === "p1")?.discontinued).toBeUndefined();
+    });
+  });
+
   it("yeni ürün kategorinin sonuna eklenir; kod ve link tekil; yüklenmiş görsel, olmayan kategori ve hatalı kampanya reddedilir", async () => {
     await withCatalog(async (db, client) => {
       await client.query("UPDATE products SET position = 1 WHERE id = 'p1'");

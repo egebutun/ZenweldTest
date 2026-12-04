@@ -800,6 +800,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 
 ## 12. Garanti
 
+- [ ] Panelde ürün formunda **Satıştan kalktı** kutusu vardır. Yayında
+      olmayan ve işaretli makine Garanti Kaydı, Servis Talebi ve servis
+      panelindeki elden kayıtta Model listesinde çıkar; yayında olmayan
+      işaretsiz (taslak) ürün çıkmaz. İşaretli ürün vitrinde, sepette ve
+      aramada görünmez (K-169). İki modda da denenir.
 - [ ] Garanti kaydında "12 ay ücretsiz garanti uzatması" kutusu yoktur;
       müşteri +1 yıl seçemez (K-166). Force serisi makinede (demo:
       `ZW-2026-900003`, ForceArc 200) +1 yılın koşullarını anlatan not

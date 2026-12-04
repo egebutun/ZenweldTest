@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { SESSION, expect, field, readDb, test } from "./yardimci";
+import { SESSION, changeDb, expect, field, readDb, test } from "./yardimci";
 import { turkeyDateKey } from "@zenweld/data";
 
 /**
@@ -139,6 +139,37 @@ test("Zenweld'in doğrudan sattığı makine: fatura istenmez, kayıt onaylı; b
 
 test.describe("panel", () => {
   test.use({ storageState: SESSION.admin });
+
+  test("Satıştan kalktı (K-169): panelde işaretlenen, yayında olmayan makine garanti kaydında seçilir; taslak seçilmez", async ({ page, problems }) => {
+    await page.goto("/garanti/kayit");
+    const before = await readDb(page);
+    // Ekipmanlar'da en az iki yayindaki makinesi olan kategori.
+    const machines = new Set(before.categories.filter((c) => c.section === "ekipmanlar").map((c) => c.slug));
+    const active = before.products.filter((p) => p.active && machines.has(p.categorySlug));
+    const category = [...machines].find((slug) => active.filter((p) => p.categorySlug === slug).length >= 2)!;
+    const [kept, draft] = active.filter((p) => p.categorySlug === category);
+
+    await page.goto(`/yonetim/urunler/${kept.id}`);
+    await expect(page.getByLabel("Yayında (aktif)")).toBeChecked();
+    await page.getByLabel("Yayında (aktif)").uncheck();
+    await page.getByLabel("Satıştan kalktı").check();
+    await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
+    await expect.poll(async () => (await readDb(page)).products.find((p) => p.id === kept.id)).toMatchObject({ active: false, discontinued: true });
+    // Taslak: yayinda degil, isaretsiz.
+    await changeDb(page, (db) => {
+      db.products.find((p) => p.id === draft.id)!.active = false;
+    });
+
+    await page.goto("/garanti/kayit");
+    const main = page.locator("main");
+    await field(main, "Seri Numarası").fill("YOK-169169");
+    await expect(main.locator("[data-seri-sonuc]")).toHaveAttribute("data-seri-sonuc", "yok");
+    await field(main, "Ürün Kategorisi").selectOption(category);
+    const models = await field(main, "Model").locator("option").allTextContents();
+    expect(models).toContain(kept.name);
+    expect(models).not.toContain(draft.name);
+    expect(problems).toEqual([]);
+  });
 
   test("Garantiler: eski kayıtlar 'Eski kayıt'; kontrol durumu ve fatura sütunu", async ({ page }) => {
     await page.goto("/yonetim/garantiler?ara=ZW250-2026-004821");

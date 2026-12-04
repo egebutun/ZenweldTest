@@ -1022,6 +1022,11 @@ Adres: `/yonetim/urunler`. Açıklama: "<N> ürün listeleniyor".
 - **Yayında (aktif)**. Teklif Al listesine
   Ekipmanlar'daki yayındaki ürünlerin hepsi kendiliğinden girer; ayrı bir
   işaret yoktur (KARARLAR K-79).
+- **Satıştan kalktı.** Altında: "Yayında olmayan ürün "Satıştan kalktı"
+  işaretliyse garanti kaydında, servis talebinde ve servis panelindeki
+  elden kayıtta yine seçilebilir. Hiç satılmamış taslak işaretlenmez."
+  Yayından kaldırılan eski makine için işaretlenir; vitrinde, sepette ve
+  aramada yine görünmez (KARARLAR K-169).
 - **Kullanım Kılavuzu (PDF bağlantısı).**
 
 #### Açıklamalar

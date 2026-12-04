@@ -45,6 +45,7 @@ import {
   type ServiceRequest,
   type WarrantyRecord,
   type ZenweldDatabase,
+  isServiceableProduct,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { nextRecordCode } from "./codes";
@@ -207,10 +208,10 @@ export async function serviceRequestFields(
     .select({ productId: s.machineSerials.productId })
     .from(s.machineSerials)
     .where(sql`upper(${s.machineSerials.serialNumber}) = ${serialNumber}`);
-  const fromSale = sold?.productId ? catalog.products.find((p) => p.id === sold.productId && p.active) : undefined;
+  const fromSale = sold?.productId ? catalog.products.find((p) => p.id === sold.productId && isServiceableProduct(p)) : undefined;
   const categorySlug = fromSale?.categorySlug ?? text(input.categorySlug);
   const category = catalog.categories.find((c) => c.slug === categorySlug);
-  const product = fromSale ?? catalog.products.find((p) => p.id === input.productId && p.active && p.categorySlug === categorySlug);
+  const product = fromSale ?? catalog.products.find((p) => p.id === input.productId && isServiceableProduct(p) && p.categorySlug === categorySlug);
   if (!category || !product || Object.values(fields).some((v) => !v)) return fail(400, tr.service.required);
   // Il 81 illik listeden (KARARLAR K-117); listedeki yazimiyla saklanir.
   const city = provinceName(fields.city);

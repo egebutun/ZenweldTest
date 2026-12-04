@@ -173,6 +173,18 @@ describe("Servis talebi", () => {
     });
   });
 
+  it("satıştan kalkan makine için talep açılır; hiç yayınlanmamış taslak için açılmaz (K-169)", async () => {
+    await withCatalog(async (db, client) => {
+      const at = new Date();
+      await client.query("UPDATE products SET active = false, discontinued = true WHERE id = 'p1'");
+      const kept = await createServiceRequest(db, null, request, at, await readCatalog(db));
+      expect(kept.ok && kept.request.productName).toBe("Ürün p1");
+      await client.query("UPDATE products SET discontinued = false WHERE id = 'p1'");
+      const draft = await createServiceRequest(db, null, { ...request, serialNumber: "zw-2026-501" }, at, await readCatalog(db));
+      expect(draft.ok ? "kaydedildi" : draft.error).toBe("Lütfen zorunlu alanları doldurun.");
+    });
+  });
+
   it("seri numarası satış kaydındaysa model oradan gelir; en yakın servise atanır ve servisin e-postası döner", async () => {
     await withCatalog(async (db, client, catalog) => {
       await servicePoint(client);

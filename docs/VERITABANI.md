@@ -377,6 +377,7 @@ silinmez.
 | `manual_url` | text | | Kullanım kılavuzu (PDF) |
 | `warranty_months` | int | zorunlu | Garanti süresi (ay) |
 | `active` | boolean | zorunlu | Yayında |
+| `discontinued` | boolean | zorunlu (varsayılan hayır) | Satıştan kalktı: yayında değilken garanti kaydı, servis talebi ve servis panelindeki elden kayıtta seçilir (KARARLAR K-169; tarayıcıdaki kayıtta `discontinued`) |
 | `seo` | jsonb | | |
 | `created_at`, `updated_at` | timestamptz | zorunlu | |
 
