@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-167; yeni karar K-168'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-168; yeni karar K-169'dan başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -39,7 +39,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122
-13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162
+13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168
 
 ---
 
@@ -2120,3 +2120,16 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kategori kartları, garanti +1 yıl) içindi. Yeniden CLAUDE.md ›
   Doğrulama ve Yayın geçerli: her iş bitince test, commit, gönderim ve
   Vercel kontrolü (sahibinin açıklaması).
+
+### K-168 · Kod değiştiren her iş göndermeden önce code-reviewer ile taranır
+- Bu repoda hangi sohbetten ve hangi daldan yapılırsa yapılsın, kodu
+  (testler ve betikler dahil) değiştiren her iş commit ve gönderimden önce
+  `code-reviewer` becerisiyle (`.claude/skills/code-reviewer`) taranır.
+- Değişikliğin farkı incelenir; her bulgu kodla doğrulanır, düzeltilir ve
+  testler yeniden çalıştırılır. Sonuç (bulgu yoksa "bulgu yok" da)
+  sahibine yazılır.
+- Yalnızca belgeler (`.md`) değiştiyse tarama gerekmez.
+- Kural CLAUDE.md › Teknik kurallar › Kod incelemesi'ndedir.
+- **Neden:** Sahibinin kararı: düzeltmeler de yeni hata getirebilir;
+  taranmadan gönderilen bir düzeltmede (ziyaretçi IP'si) bir eksik gözden
+  kaçmıştı.

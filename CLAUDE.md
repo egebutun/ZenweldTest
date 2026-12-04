@@ -137,6 +137,13 @@ ilgili belge **aynı commit'te** güncellenir:
   Davranış değiştiyse kontrol listesindeki ilgili maddeler denenir.
   Bir özellik iki modda da (demo ve veritabanı) denenir; yalnızca birinde
   görünen ekran, sekme ya da düğme sahibine söylenir (KARARLAR K-110).
+- **Kod incelemesi (sahibinin kuralı; KARARLAR K-168; atlanmaz):** Bu
+  repoda hangi sohbetten ve hangi daldan yapılırsa yapılsın, kodu
+  (testler ve betikler dahil) değiştiren her iş gönderilmeden önce
+  `code-reviewer` becerisiyle (`.claude/skills/code-reviewer`) taranır:
+  değişikliğin farkı incelenir, her bulgu kodla doğrulanır, düzeltilir ve
+  testler yeniden çalıştırılır. Sonuç, bulgu yoksa "bulgu yok" da,
+  sahibine yazılır. Yalnızca belgeler (`.md`) değiştiyse tarama gerekmez.
 - **Yayın:** Gönderimden (push) sonra Vercel yayınının başarılı olduğu
   kontrol edilir (GitHub'da commit'in yanındaki Vercel durumu). Başarısızsa
   iş bitmiş sayılmaz; neden bulunup düzeltilir. Yalnızca belgeler (`.md`)
