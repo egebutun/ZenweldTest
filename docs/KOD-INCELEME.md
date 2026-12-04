@@ -105,7 +105,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 7. **Yönetim paneli ekranları:** tarandı; bulgular aşağıda (7.1–7.16).
 8. **Site sayfaları ve bileşenleri:** tarandı; bulgular aşağıda
    (8.1–8.12).
-9. **Demo modu** (`packages/store`).
+9. **Demo modu** (`packages/store`): tarandı; bulgular aşağıda (9.1–9.7).
 10. **Küçük paketler:** `ui`, `utils`, `i18n`, `auth`.
 11. **Testler ve betikler** (`tests/unit`, `tests/db`, `tests/e2e`,
     `tests/e2e-db`, `scripts`).
@@ -174,6 +174,8 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    - Seçenekler: (a) açık talebi olan bayi silinemesin, kaç talep olduğu
      söylensin (önerim; önce talepler başka noktaya atanır); (b) açık
      talepler "Talep alındı"ya dönsün ve olay kaydına yazılsın.
+   - Demo modunda ayrıca talep silinmiş noktaya bağlı kalıyor (9.3);
+     karardan bağımsız olarak demo veritabanı moduyla aynı yapılır.
 10. **Doğrudan satışta modeli müşteri seçiyor, kayıt kontrolsüz "Onaylı"
    (K-133, K-166; 4. parça, Orta):** SAP kaydında alıcı son kullanıcı ama
    kalem sitedeki bir ürünle eşleşmiyorsa formda model seçtiriliyor.
@@ -1685,8 +1687,7 @@ kazanç)**
 5. **Veritabanı modunda tarayıcı deposunun kayıt kodu her sayfada iniyor**
    (95 KB, gzip 32 KB; sipariş, servis talebi, servis fiyatı kodu):
    `@zenweld/store` okuma ve yazmayı tek kapıdan veriyor (ör.
-   `lib/cart.tsx:28`). Düzeltme: okuma yardımcıları ayrı girişten; demo
-   yazma işlemleri gerekince yüklensin. 9. parçada ayrıca bakılıyor.
+   `lib/cart.tsx:28`). Nedeni ve düzeltmesi: 9.7.
 6. **Karşılama penceresi ve animasyonu her sayfanın temel paketinde**
    (`WelcomeGate.tsx:4`); pencere gösterilecekse yüklensin.
 7. **Mega menü ve menü simgeleri başlıkta baştan yükleniyor**
@@ -1793,3 +1794,147 @@ görseli önce indir diye işaretlenir: Yapılacak" diyor, kodda yapılmış
 "kataloğun tamamı ~110 KB" diyor, ölçülen fark ~165 KB; WEBSITE-KULLANIM
 › Kategori sayfası sıralamanın sayfa değişince sıfırlandığını yazmıyor
 (8.5).
+
+### 9. Demo modu (`packages/store`)
+
+Bu parçada kritik ya da yüksek önemli bulgu yok; bulguların hepsi demo
+modunda (herkese açık önizleme), biri veritabanı modunun paketiyle ilgili.
+Yardımcının 6 kanıt testi burada da çalıştırıldı, hepsi geçti. Genel durum
+iyi: okuma fonksiyonları ve kayıtlar paylaşılan veriyi yerinde
+değiştirmiyor (dondurulmuş veriyle denendi); veritabanı modunda tarayıcı
+deposuna yazılmıyor, eski demo kaydı siliniyor, örnek veri pakete girmiyor;
+CSV dışa aktarımında formül etkisizleştirme doğru.
+
+9.1 **Eski ve yeni yayının açık iki sekmesi birbirinin verisini durmadan
+   siliyor.** Orta · demo modu.
+   - Yer: `packages/store/src/database.ts:76-93` (sürüm tutmazsa örnek
+     veriyi yazar), `:115-121` (başka sekmedeki değişiklik olayı).
+   - Sorun: `DB_VERSION` artan bir yayından sonra eski sekme açık kalır,
+     yeni sekme açılır. Yeni sekme kendi örnek verisini yazar; eski sekme
+     bunu duyup okur, sürüm tutmadığı için kendi eski örnek verisini yazar;
+     yeni sekme aynısını yapar. Döngü iki sekme açık kaldıkça sürer (denendi:
+     50 turda durmadı, depodaki sürüm 117, 118, 117, 118… gidip geldi). Her
+     turda 1,2 MB baştan üretilip yazılır; iki sekmede panelde yapılan her
+     değişiklik bir tur içinde silinir.
+   - Düzeltme: başka sekmeden gelen olayda depodaki sürüm bu yayınınkinden
+     farklıysa depoya yazılmasın ("Site güncellendi, sayfayı yenileyin"
+     uyarısı); örnek veri depoya yalnızca ilk yüklemede yazılsın. Test:
+     `tests/unit`'te sahte depoyla `database.ts` denemesi (sürüm farkı,
+     bozuk kayıt, olay). VERITABANI › 18.
+9.2 **Örnek bayi ve satıcı stoğu, ziyaretçinin ilk gelişinden 3 gün sonra
+   sitede görünmüyor.** Orta · demo modu.
+   - Yer: `packages/store/src/database.ts:82` (sürüm tutarsa kayıt aynen
+     kullanılır), `:65` (depo kapalıysa örnek veri yayın anına göre
+     kurulur); `packages/data/src/seed/stock.seed.ts:56-57` (yükleme
+     zamanları kurulum anına göre); `settings.seed.ts:156` (`staleDays: 3`,
+     K-28).
+   - Sorun: siteyi bir kez açan ziyaretçi 3 günden sonra yeniden gelirse
+     (arada `DB_VERSION` artmadıysa) hiçbir üründe "Stoktaki Bayiler" ve
+     online satıcı görmez; panelde bütün kaynaklar "güncellenmedi · sitede
+     gizli" olur (denendi: kurulumda 40 üründe 861 bayi eşleşmesi, 4 gün
+     sonra 0). Çerezleri engelleyen ziyaretçide son yayın 3 günden eskiyse
+     ilk ziyarette de boş. İlk kez gelen görmediği için fark edilmiyor.
+   - Düzeltme: kural (K-28) aynı kalır; örnek verinin kurulum anı saklanır,
+     yüklemede panelde dokunulmamış örnek stok satırlarının tarihi bugüne
+     kaydırılır; depo kapalıyken yayın anı yerine bugün kullanılır. Test:
+     tarihi ilerletilmiş örnek veriyle stok görünür. VERITABANI › 18,
+     STOK.md.
+9.3 **Demo modunda bayi silinince servis talepleri silinmiş noktaya bağlı
+   kalıyor.** Düşük · demo modu (K-110 farkı).
+   - Yer: `packages/store/src/repo/dealers.ts:37-48`; veritabanında bağ
+     boşalıyor (`packages/db/src/schema/support.ts:41`).
+   - Sorun: talep hiçbir servisin göremediği noktada kalır; yönetici durumu
+     "İşlemde" yapabilir (veritabanı modunda "Önce talebi bir servis
+     noktasına atayın." der; denendi). Bayilik başvurusundaki bayi bağı da
+     demo modunda boşalmıyor.
+   - Düzeltme: `deleteDealer` talepteki ve başvurudaki bağı boşaltsın.
+     Kararınızı bekleyen 9. maddeyle birlikte ele alınır. Test:
+     `tests/unit/teknik-servis.test.ts`.
+9.4 **Demo modunda ürün silinince şeması, kurulum fiyatı, yedek parça ve
+   video bağı kalıyor.** Düşük · demo modu (K-110 farkı).
+   - Yer: `packages/store/src/repo/products.ts:131-150`; veritabanında
+     zincirle siliniyor ya da boşalıyor (`schema/service.ts:171, 183, 240`,
+     `schema/content.ts:90`).
+   - Sorun: kayıtlar ekranlarda görünmüyor ama panelden silinemiyor,
+     depoda yer tutuyor, Excel dışa aktarımına girebiliyor.
+   - Düzeltme: `deleteProduct` bu dört bağı da temizlesin. Test:
+     `tests/unit/yedek-parca.test.ts` ya da `patlak-sema.test.ts`.
+9.5 **Depo doluyken "oldu" diyen dört işlem daha** (1.7'deki `placeOrder`
+   bulgusunun devamı). Düşük · demo modu (denendi).
+   - Yer: `repo/returns.ts:39-58` (iade talebi numara veriyor, kayıt yok),
+     `users.ts:69-79` (adres), `commerce.ts:130-144` ("Ödeme alındı"),
+     `coupons.ts:67-86` (kupon).
+   - Sorun: deposu dolu tarayıcıda üye iade talebi açar ya da adres ekler;
+     site talep numarası verir, kayıt yoktur. Panelde kırmızı uyarı var,
+     Hesabım'da yok.
+   - Düzeltme: bu işlemler kaydın yazılıp yazılmadığına baksın (`mutate`'in
+     sonucu); yazılamadıysa hata dönsün. Test: aynı sahte depoyla birim
+     testi.
+9.6 **Demo modunda iade talebinde aynı satır iki kez gelirse sipariş
+   adedinden fazlası kabul ediliyor.** Düşük · demo modu (bugünkü ekran her
+   satırı bir kez gönderiyor; denendi: 1 adetlik siparişe 2 adet iade).
+   - Yer: `packages/store/src/repo/returns.ts:49-51`; veritabanı modu
+     reddediyor (`packages/db/src/orders.ts:465`).
+   - Düzeltme: denetim `packages/data/src/returns.ts`'e tek fonksiyon olarak
+     alınsın, iki mod onu çağırsın. Test: `tests/unit/iade.test.ts`.
+9.7 **Veritabanı modunda demo yazma kodu her sayfanın paketinde** (8.
+   parça Hız › 5'in nedeni). Düşük · veritabanı modu (hız; veri sızıntısı
+   yok).
+   - Yer: 95 KB (gzip 32 KB) parça, anasayfa ve İletişim dahil her sayfada;
+     içinde `database.ts`, `files.ts`, servis, sipariş, iade, kupon, üye ve
+     belge kayıt kodu.
+   - Neden: mod tarayıcıda çalışırken seçiliyor (`const server = api !==
+     null`: `lib/cart.tsx:133`, `lib/member-orders.ts:34`,
+     `lib/admin-files.ts:49`, `lib/admin-panel.ts:45-46`); derleyici demo
+     yolunu atamıyor. `@zenweld/store` tek kapıdan (`export *`) her şeyi
+     veriyor.
+   - Düzeltme: bu yerlerde mod derleme sabitinden okunsun
+     (`NEXT_PUBLIC_DATA_SOURCE`, `ServiceDesk.tsx:74`'teki gibi); gerekirse
+     paket okuma ve demo yazma olarak iki girişe bölünsün. Sonra paket
+     yeniden ölçülür, SEO.md › 18'e yazılır.
+
+**Demo ile veritabanı modu farkları (K-110; 9. parça; ekranda görünmeyenler
+dahil):** bayi silme (9.3), ürün silme (9.4), tekrarlı iade satırı (9.6);
+garanti kaydında kayıtlı seri no ile eksik form: demo önce "kayıtlı" der,
+veritabanı önce form hatasını (`warranties.ts:41`, `db/src/forms.ts:466-476`);
+garanti kaydında e-posta demo modunda büyük harfle de saklanıyor
+(`warranties.ts:49-55`; veritabanı küçük harfe çeviriyor, arama ikisinde de
+harf duyarsız); kargo, üye silme ve rol, değişmeyen stok satırı: demo
+denetimi daha gevşek ama ekran ikisinde de engellediği için kullanıcı fark
+görmüyor (`commerce.ts:147-152`, `users.ts:40-56`, `stock.ts:366-409`).
+
+**Hız (9. parça; yalnızca demo):** her kayıtta bütün veri kopyalanıp (≈6 ms)
+metne çevriliyor (≈4 ms) ve 1,2 MB depoya yazılıyor; bütün listelerin
+kimliği değiştiği için veriyi kullanan her bileşen baştan hesaplıyor
+(`database.ts:161-179`). Her sayfa yüklemesinde örnek veri yalnızca ilk
+çizim için bir kez daha üretiliyor (≈25 ms; `:104-108`). Başka sekmedeki her
+kayıtta 1,2 MB yeniden okunuyor. Örnek verinin %43'ü bayi stoğu (521 bin
+karakter). Demo modunda yorum videosu ve fatura sınırı 2 MB (K-128): metne
+çevrilince ≈2,7 milyon karakter; örnek veriyle birlikte tarayıcının ~5 MB
+sınırına yaklaşıyor (muhtemel: ikinci dosya sığmaz; tarayıcıda denenmedi).
+
+**Sadeleştirme ve kod kalitesi (9. parça)**
+
+- `returns.ts:33-38` ve `packages/db/src/orders.ts:432-436` yorumları
+  "bireysel üye" diyor; kural bireysel ve kurumsal (K-65).
+- `reviews.ts:35-36`: sahipsiz kalmış yorum bloğu.
+- Kayıt nesnesi hem taslağa konuyor hem döndürülüyor (`stock.ts:302-321`,
+  `warranties.ts:49-59`); çağıran değiştirirse bellekteki veri habersiz
+  değişir. Diğer yerlerdeki gibi kopya konsun.
+- Kullanılmayan dışa aktarımlar (0.3 ve 0.4'tekilere ek): `MAX_DOCUMENT_BYTES`,
+  `NewReturnRequest`, `SourcedStockRow`, `findCouponByCode`.
+- `warehouse.ts:13`: alan yoksa önbellek hiç tutmuyor.
+- `database.ts:50-54` yorumu "veri yalnızca bellekte tutulur" diyor; depo
+  var ama yazılamıyorsa değişiklik hiç uygulanmıyor (bilinçli; yorum
+  ayırmıyor).
+
+**Test boşlukları (9. parça):** `database.ts`'in tarayıcı yolu hiç
+denenmiyor (sürüm farkı, bozuk kayıt, depo dolu, başka sekme olayı); depo
+doluyken işlemlerin sonucu; silme temizlikleri; tekrarlı iade satırı;
+ilerletilmiş tarihle stok görünürlüğü.
+
+**Belge–kod uyuşmazlıkları (9. parça):** VERITABANI.md'de "ürün silinince
+silinir/boşalır" (184-185, 1249, 1256, 1368) yalnızca veritabanı modu için
+doğru; § 2'deki farklar listesinde yok (9.3, 9.4). VERITABANI › 18 ve
+README › Demo: örnek stoğun 3 gün sonra gizlendiği ve depo kapalıyken yayın
+anının kullanıldığı yazmıyor (9.2).
