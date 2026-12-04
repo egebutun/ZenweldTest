@@ -102,8 +102,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 5. **Formlar, dosyalar, e-posta, zamanlanmış işler:** tarandı; bulgular
    aşağıda (5.1–5.13).
 6. **Teknik servis modülü:** tarandı; bulgular aşağıda (6.1–6.8).
-7. **Yönetim paneli ekranları;** bayi ve satıcı stoğu, kupon formu, POS
-   ayarları dahil (1. parçadan kalan).
+7. **Yönetim paneli ekranları:** tarandı; bulgular aşağıda (7.1–7.16).
 8. **Site sayfaları ve bileşenleri;** sepet ve kart ödeme bileşeni dahil
    (1. parçadan kalan).
 9. **Demo modu** (`packages/store`).
@@ -190,13 +189,24 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    1–3 gün uzun çıkıyor. Düzeltilince K-40'taki 29 Şubat + 12 ay da 1 Mart
    yerine 28 Şubat olur.
    - Önerim: ayın son gününe sabitlensin (K-40 buna göre değişir).
-12. **Arayüz metinleri kuralı (CLAUDE.md › Metinler; 4. parça):**
-   `packages/data`'da yaklaşık 450 Türkçe hata ve uyarı metni var
-   (`SERVICE_FLOW_ERRORS`, `validateCoupon`, `SPARE_PART_ERRORS` …);
-   CLAUDE.md "arayüz metinleri `tr.ts`'tedir" diyor.
-   - Seçenekler: (a) metinler `tr.ts`'ye taşınsın; (b) CLAUDE.md'ye
-     "kural mesajları kuralın yanında durur" yazılsın (önerim: b; metin
-     kuralın yanında daha kolay bakılıyor, iki mod aynı metni kullanıyor).
+12. **Arayüz metinleri kuralı (CLAUDE.md › Metinler; 4. ve 7. parça):**
+   CLAUDE.md "arayüz metinleri `tr.ts`'tedir" diyor; ama `packages/data`'da
+   yaklaşık 450 Türkçe hata ve uyarı metni (`SERVICE_FLOW_ERRORS`,
+   `validateCoupon` …), panel bileşenlerinde de en az 1.487 satır metin
+   doğrudan bileşenin içinde (en çok `ServiceDashboard.tsx` 71,
+   `SiteDashboard.tsx` 62, `HeroClient.tsx` 54, `OptionsTab.tsx` 51).
+   - Seçenekler: (a) hepsi `tr.ts`'ye taşınsın (büyük iş, çok dosya);
+     (b) CLAUDE.md'ye gerçek düzen yazılsın: "site metinleri ve ortak
+     mesajlar `tr.ts`'te; kural mesajları kuralın yanında; panelin kendi
+     metinleri ekranında" (önerim: b); (c) yalnızca kural mesajları
+     kuralın yanında kalsın, panel metinleri taşınsın.
+16. **Panelde sitenin henüz canlıda olmadığını ima eden metinler (K-02;
+   7. parça):** "demo" sözcüğü geçmiyor ama: `tr.panel.auditLogNotRecorded`
+   ("site veritabanına bağlandığında"), `tr.panel.uploadDisabled` ve
+   `documentUploadDisabled` ("kurulunca açılacak"), `VideosClient.tsx`
+   ("yalnızca canlı sunucuda (veritabanı modu) yüklenir").
+   - Önerim: K-02'nin amacına uygun, durumu söylemeyen metin ("Bu
+     özellik bu kurulumda kapalı" gibi) ya da olduğu gibi kalsın.
 13. **Hesabı olmayan ya da askıdaki yetkili servise talep atanıyor (K-134;
    6. parça, Yüksek):** atama yalnızca bayinin "Yetkili Servis" rozetine
    bakıyor. Örnek veride rozetli 29 bayiden yalnızca 2'sinin servis
@@ -1293,6 +1303,191 @@ hakedişi Zenweld'in onayı olmadan kesinleşiyor; "diğer" ve "önleyici
 değişim" nedenleri kapsamda sayıldığı için servis kendi hakedişini tek
 başına belirleyebiliyor. K-148 nedenler listesi kesinleşirken birlikte
 düşünülmeli.
+
+### 7. Yönetim paneli ekranları
+
+Bu parçanın yüksek önemli bulgusu 1.1'in aynısı (POS komisyonu ve mağaza
+numarası; ayrıca üyenin sipariş yanıtında `posName` de gidiyor, 1.1'in
+düzeltmesine eklenir). Genel durum iyi: yönetici içeriği sitede HTML olarak
+çizilmiyor; `javascript:` bağlantıları React engelliyor; kalıcı silmelerin
+hepsinde onay var; liste sayfalama ve süzgeçleri adreste; Excel okuyucu
+yalnızca gerekince indiriliyor. Kararınızı bekleyen 16. madde ve 12'nin
+genişlemesi bu parçadan.
+
+7.1 **Kategori formundaki "Yeni Seçenek Tanımı" penceresinin düğmeleri
+   kategori formunu da gönderiyor.** Orta · iki mod.
+   - Yer: `components/admin/CategoryOptions.tsx:100` (pencere formun
+     içinde), `OptionEditor.tsx:68,71` ve `packages/ui/src/components/Modal.tsx:55`
+     (türü belirtilmemiş düğmeler), `packages/ui/src/components/Button.tsx:46`.
+   - Sorun: pencerede Kaydet, Vazgeç ya da X'e basmak kategoriyi o anki
+     haliyle istenmeden kaydeder; yeni kategoride kategori oluşturulur,
+     ad boşsa hata çıkıp pencere kapanır.
+   - Düzeltme: `Button` ve pencerenin kapat düğmesinde varsayılan tür
+     "button" olsun. Test: `tests/e2e-db/panel-katalog.spec.ts`.
+7.2 **Oturum bitince panelde menüden geçilen ekranlar boş açılıyor.** Orta
+   · veritabanı modu.
+   - Yer: 39 yerde `if (!(await hasPanelSession())) return null;` (ör.
+     `siparisler/page.tsx:23`); `yonetim/(panel)/layout.tsx:21-25`
+     (giriş yönlendirmesi yalnızca tam yüklemede).
+   - Sorun: 8 saat dolunca ya da hesap askıya alınınca menüden başka
+     ekrana geçen yönetici bomboş sayfa görür; mesaj ya da yönlendirme yok.
+     ADMIN-KULLANIM › 1 "giriş ekranına yönlendirilir" diyor.
+   - Düzeltme: sayfalar boş yerine giriş ekranına yönlendirsin; panel
+     istekleri 401 alınca da. Test: `tests/e2e-db/panel.spec.ts`.
+7.3 **Garanti bitiş tarihi her tuşta kaydediliyor.** Orta · iki mod
+   (muhtemel: klavyeyle yazınca kesinleşir).
+   - Yer: `garantiler/WarrantiesClient.tsx:177-180`.
+   - Sorun: günü "15" yazmak için "1"e basılınca ayın 1'i kaydedilir,
+     kutu istek bitene kadar kapanır, "5" kaybolur; müşterinin garantisi
+     yanlış günle kalır. Yıl yazarken ilk rakamda hata çıkar.
+   - Düzeltme: tarih ekranda tutulsun, alandan çıkınca ya da Enter ile
+     kaydedilsin. ADMIN-KULLANIM › 17.
+7.4 **Stok satırında bir alan kaydedilirken yazılan diğer alan geri
+   dönüyor.** Orta · veritabanı modu (muhtemel: yavaş ağda denenince).
+   - Yer: `components/admin/stock/StockSourceDetail.tsx:281-287`.
+   - Sorun: Adet değiştirilip Tab ile Fiyat'a geçilir; ilk kaydın yanıtı
+     gelince Fiyat kutusu eski değere döner, yazılmaya devam edilen yanlış
+     değer kaydedilir.
+   - Düzeltme: eşitlemede yalnızca odakta olmayan ve değiştirilmemiş
+     kutular güncellensin.
+7.5 **Görsel yüklenirken yazılan diğer alanlar siliniyor.** Orta · iki mod.
+   - Yer: `videolar/VideosClient.tsx:394`,
+     `satis-temsilcileri/SalesRepsClient.tsx:241`,
+     `bayiler/DealersClient.tsx:413`, `hakkimizda/AboutClient.tsx:99, 404`.
+   - Sorun: görsel küçültülüp yüklenirken yazılan başlık, telefon ya da
+     işaretlenen kutu, görsel gelince geri alınır; Videolar'da video
+     yüklemesinin bilgisi de silinebilir.
+   - Düzeltme: güncelleme o anki taslağa uygulansın (`setEditing((d) =>
+     …)`); görsel yüklenirken Kaydet kapalı olsun.
+7.6 **Mesajlar'daki "Sayfa" bağlantısı ziyaretçinin gönderdiği adrese
+   gidiyor.** Orta · veritabanı modu.
+   - Yer: `app/api/destek/route.ts:50` (`pageUrl: values.productUrl`,
+     denetimsiz), `mesajlar/MessagesClient.tsx:184-189`.
+   - Sorun: ziyaretçi adres olarak sahte bir giriş sayfası gönderir;
+     yönetici ürün sayfasını açtığını sanarak dış siteye gider (oltalama).
+   - Düzeltme: yalnızca "/" ile başlayan site içi yol kabul edilsin. Test:
+     `tests/e2e-db/destek.spec.ts`.
+7.7 **Sayı alanları denetlenmiyor: boş kutu 0 oluyor, sunucu hangi alan
+   olduğunu söylemiyor, demo her değeri kaydediyor.** Orta · iki mod
+   (K-110).
+   - Yer: `components/admin/product/BasicsTab.tsx:59,121,128`,
+     `ProductForm.tsx`, `bayiler/DealersClient.tsx:237,245`;
+     `packages/db/src/admin-catalog.ts:879-906`, `admin-network.ts:165-181`;
+     demo `packages/store/src/repo/products.ts`, `dealers.ts:25-34`.
+   - Sorun: bayinin enlem kutusuna Google Maps'ten "41.0082, 28.9784"
+     yapıştırılınca (ipucu bunu öneriyor) değer 0 olur, bayi haritada
+     okyanusta çıkar; enlem 95 girilince veritabanı modu yalnızca "İstek
+     geçersiz" der, demo kaydeder; ürün fiyatı boşaltılınca 0 ₺
+     kaydedilir; KDV 150 ya da garanti 12,5 demo modunda kaydedilir.
+   - Düzeltme: fiyat, KDV, garanti ve koordinat denetimi alan adıyla
+     ortak kurala (`packages/data`) alınsın (4.12 ile birlikte); boş kutu 0
+     sayılmasın; koordinat yapıştırılınca ikiye ayrılsın.
+7.8 **Üyeler ekranında rol seçimi onay sorulmadan kaydediliyor.** Orta ·
+   iki mod.
+   - Yer: `uyeler/MembersClient.tsx`.
+   - Sorun: tek tıkla bir üyeye "Yönetici" rolü verilebiliyor.
+   - Düzeltme: rol değişikliğinde (özellikle yöneticiye) onay sorulsun.
+7.9 **Stok fiyatı elle "1.250" yazılınca 1,25 ₺ kaydediliyor** (dosyada
+   aynı metin 1.250). Düşük · iki mod (denendi).
+   - Yer: `components/admin/stock/StockSourceDetail.tsx:305-308`.
+   - Düzeltme: elle girişte de dosyadaki okuyucu (`parseNumber`)
+     kullanılsın; okunamayan değerde uyarı.
+7.10 **Stok dosyasında tarih biçimli hücre ve "1E3" hata vermeden sayı
+   okunuyor.** Düşük · iki mod (denendi).
+   - Yer: `packages/data/src/stock.ts:139-158`.
+   - Düzeltme: tarih değeri ve rakam dışı harf içeren metin "okunamadı"
+     sayılsın; adede üst sınır.
+7.11 **Stok şablonu ürün düzeyindeki adedi her seçeneğe ayrı yazıyor.**
+   Düşük · iki mod (denendi: 5 adet → şablon aynen geri yüklenince 10).
+   - Yer: `packages/data/src/stock.ts:471`.
+   - Düzeltme: ürün düzeyindeki satır şablonda tek satır (ürün koduyla)
+     olsun.
+7.12 **Boş bırakılan öne çıkan özellik, teknik özellik ve kutu içeriği
+   satırları kaydediliyor.** Düşük · iki mod.
+   - Yer: `components/admin/product/DescriptionTab.tsx`, `ListTabs.tsx`,
+     `ProductForm.tsx`, `packages/db/src/admin-catalog.ts:768-776`.
+   - Sorun: ürün sayfasında boş onay işaretli satır çıkar.
+   - Düzeltme: kayıtta boş satırlar atılsın (form ve sunucu).
+7.13 **Etkinlik web sitesi ve kullanım kılavuzu adresi denetlenmiyor.**
+   Düşük · iki mod.
+   - Yer: `EventForm.tsx:165`, `product/BasicsTab.tsx:151`,
+     `packages/db/src/admin-content.ts:458`, `admin-catalog.ts:959`.
+   - Sorun: "www.fuar.com" yazılırsa sitede bağlantı 404 açar.
+   - Düzeltme: sosyal medya adreslerindeki `https://` (ya da "/") kuralı.
+7.14 **İşlem Kaydı'nda "Görünüm" ve "Stok ayarı" kayıtları Mağaza
+   Ayarları'na bağlanıyor.** Düşük · veritabanı modu.
+   - Yer: `lib/admin-log-labels.ts:61-63, 90`.
+   - Düzeltme: `rich_text` → `/yonetim/gorunum`, `stock` → `/yonetim/stok`.
+7.15 **Sipariş detayında iç not kaydedilince yazılmış takip numarası ve
+   iptal nedeni siliniyor.** Düşük · iki mod.
+   - Yer: `siparisler/[id]/OrderDetailClient.tsx:49` (`key={order.updatedAt}`).
+   - Düzeltme: `key` sipariş durumuna bağlansın.
+7.16 **Seçenekli üründe "Fiyat farkı" kutusuna eksi ile başlanamıyor.**
+   Düşük · iki mod (muhtemel).
+   - Yer: `components/admin/product/OptionsTab.tsx:470-475`.
+   - Düzeltme: metin ekranda tutulsun, kayıtta sayıya çevrilsin.
+
+**Yalnızca bir modda olanlar (K-110; 7. parça):** Videolar › "Kendi
+videomuz (dosya yükle)" ve "yeniden hazırla" yalnızca veritabanı modunda
+(ADMIN-KULLANIM girişindeki "yalnızca veritabanı modunda olanlar"
+listesinde yok); stok dosyası uygulanırken "önizlemeden sonra stok
+değişti" denetimi yalnızca sunucuda; ürün ve bayi sayı alanlarının
+denetimi yalnızca sunucuda (7.7); stok geçerlilik süresi demo modunda
+sonucu denetlenmeden "Kaydedildi" diyor (`lib/admin-stock.ts`); sipariş
+işlemleri demo modunda her zaman "başarılı" dönüyor (`lib/admin-sales.ts`).
+Belgede yazılı olanlar: Seri Numaraları yalnızca demo (K-132); SAP
+Aktarımı, posta kutusu satırı ve İşlem Kaydı tablosu yalnızca veritabanı.
+
+**Sadeleştirme ve kod kalitesi (7. parça)**
+
+- İngilizce sözcük: `ImagesTab.tsx` "markalı Zenweld placeholder".
+- Hata metninden sekme tahmini (metin değişirse bozulur): `CouponForm.tsx:97`,
+  `ProductForm.tsx`, `CategoryForms.tsx`, `content-form.tsx` (`errorTab`),
+  `HeroClient.tsx`; sunucu yanıtına alan ya da sekme kodu eklensin.
+- Kupon durum etiketleri iki yerde (`CouponsClient.tsx`,
+  `EditCouponClient.tsx`); bölüm listesi üç yerde (`ProductsClient.tsx`,
+  `BasicsTab.tsx`, `lib/catalog`).
+- İşlem sürerken kapanmayan liste düğmeleri (çift tıklamada ikinci istek
+  hata alır): `NewsListClient.tsx`, `EventsListClient.tsx`, `VideosClient.tsx`.
+- Yeni üründe varsayılan kategori bölümle uyuşmayabiliyor (`ProductForm.tsx`).
+- `AppearanceClient.tsx` eşitlemesi `updatedAt`'li karşılaştırma yüzünden
+  başka sekmedeki değişikliği forma yansıtmıyor.
+- `StockUpload.tsx` `colLetter` 26'dan sonraki sütunda yanlış harf.
+- `DocumentsClient.tsx` "Sayfayı aç" `siteUrl()` kullanmıyor.
+
+**Hız (7. parça):** içerik ekranları tek kayıt için bütün içeriği okuyup
+tarayıcıya gönderiyor (`readContentPanel`, `readPagesPanel`; Videolar
+yalnızca videolar için hepsini okuyor); ürün, kategori ve seçenek
+ekranları her açılışta ve kayıttan sonra kataloğun tamamını gönderiyor;
+Ürünler listesi sayfasız ve aramada her tuşta bütün satırlar yeniden
+hesaplanıyor (`ProductsClient.tsx`); Haberler, Etkinlikler, Blog, Bayiler,
+SSS, Belgeler listeleri sayfasız.
+
+**Erişilebilirlik (7. parça)**
+
+- Yalnızca fareyle açılan satırlar (`<tr onClick>`):
+  `DealerApplicationsClient.tsx:69`, `ServiceRequestsClient.tsx:96`,
+  `MessagesClient.tsx:84`, `ReturnRequestsClient.tsx:70`,
+  `EmailParts.tsx:192`, `stock/StockByProduct.tsx:67`.
+- "Dosya Yükle" klavyeyle ulaşılamıyor (gizli dosya kutusu):
+  `ImageField.tsx:65`, `ImagesTab.tsx:80`, `content-form.tsx:303, 383`,
+  `SchematicEditor.tsx:140`.
+- Adı olmayan simge düğmeleri: `ImagesTab.tsx`, `ListTabs.tsx`,
+  `content-form.tsx` (`GalleryField`).
+- Hata ekran okuyucuya okunmuyor (`packages/ui/src/components/Misc.tsx:77`
+  `Alert`'te `role="alert"` yok); uzun formda hata en üstte, Kaydet altta.
+- Pencere (`Modal`) odağı içine almıyor ve tutmuyor.
+
+**Test boşlukları (7. parça):** oturum bitince menüyle geçiş; kategori
+formundaki yeni seçenek penceresi; garanti tarihinin klavyeyle yazılması;
+stok satırında art arda iki alan; `/api/destek` adres denetimi; stok
+dosyasında tarih hücresi, "1E3", şablon; görsel yüklenirken başka alan
+yazma.
+
+**Belge–kod uyuşmazlıkları (7. parça):** ADMIN-KULLANIM › 8 "Yeni Seçenek
+Tanımı" (7.1); › 1 Oturum (7.2); › 17 "değişince hemen kaydedilir" (7.3);
+giriş paragrafındaki "yalnızca veritabanı modunda olanlar" listesi
+(Videolar eksik).
 
 ### Önceki incelemeden (ilgili parçada yeniden doğrulanacak)
 
