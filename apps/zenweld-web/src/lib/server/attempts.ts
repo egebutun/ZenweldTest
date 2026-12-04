@@ -59,12 +59,16 @@ function failed(counter: Counter, key: string, now: number): void {
   }
 }
 
-/** Adres bilinmiyorsa "?" (butun bilinmeyenler tek sayacta). */
-export function statusQueryBlocked(ip: string, code: unknown, now = Date.now()): boolean {
-  return blocked(byIp, ip, now) || blocked(byCode, codeKey(code), now);
+/**
+ * Adres bilinmiyorsa (sunucu ayari eksik ya da yanlis) yalnizca talep
+ * numarasi sayilir: bilinmeyenler tek sayacta toplanip birinin yanlislari
+ * herkesin sorgusunu kapatmasin.
+ */
+export function statusQueryBlocked(ip: string | undefined, code: unknown, now = Date.now()): boolean {
+  return blocked(byIp, ip ?? "", now) || blocked(byCode, codeKey(code), now);
 }
 
-export function statusQueryFailed(ip: string, code: unknown, now = Date.now()): void {
-  failed(byIp, ip, now);
+export function statusQueryFailed(ip: string | undefined, code: unknown, now = Date.now()): void {
+  failed(byIp, ip ?? "", now);
   failed(byCode, codeKey(code), now);
 }

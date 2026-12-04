@@ -258,5 +258,10 @@ test("müşteri: durum sorgusu talep no ve son 4 haneyle; servis bilgisi; iç no
   expect([blocked.status(), (await blocked.json()).error]).toEqual([429, tr.service.statusTooMany]);
   // Ayni adresten baska talebin sorgusu acik (adres sayaci dolmadi).
   expect((await request.get(`/api/formlar/servis-durum?kod=SRV-2026-9999&tel=0000`, from("198.51.100.200"))).status()).toBe(404);
+  // Adresi okunamayan istekler (gecersiz deger) tek sayacta toplanmaz:
+  // baska taleplere 10 yanlistan sonra da sorgu acik.
+  const unknown = from("bozuk");
+  for (let i = 0; i < 10; i++) expect((await request.get(`/api/formlar/servis-durum?kod=SRV-2026-98${String(i).padStart(2, "0")}&tel=0000`, unknown)).status()).toBe(404);
+  expect((await request.get(`/api/formlar/servis-durum?kod=SRV-2026-9999&tel=0000`, unknown)).status()).toBe(404);
   expect(problems).toEqual([]);
 });

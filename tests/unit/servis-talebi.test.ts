@@ -489,6 +489,13 @@ describe("durum sorgusu yanlış deneme sınırı: aynı adres ve aynı talep", 
     expect(statusQueryBlocked("10.1.1.1", "SRV-2026-0031", start + 15 * 60_000 + 1)).toBe(false);
   });
 
+  it("adres bilinmiyorsa yalnızca talep sayılır: bilinmeyenler tek sayaçta toplanıp herkesi kilitlemez", () => {
+    for (let i = 0; i < 12; i++) statusQueryFailed(undefined, `SRV-2026-${3000 + i}`, start);
+    expect(statusQueryBlocked(undefined, "SRV-2026-4000", start)).toBe(false);
+    for (let i = 0; i < 9; i++) statusQueryFailed(undefined, "SRV-2026-3000", start);
+    expect(statusQueryBlocked(undefined, "SRV-2026-3000", start)).toBe(true);
+  });
+
   it("talep numarası yoksa yalnızca adres sayılır", () => {
     for (let i = 0; i < 10; i++) statusQueryFailed(`10.2.0.${i}`, undefined, start);
     expect(statusQueryBlocked("10.2.1.1", undefined, start)).toBe(false);

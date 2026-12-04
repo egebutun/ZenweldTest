@@ -899,7 +899,8 @@ KARARLAR K-81; `src/forms.ts`.
     numarasına 15 dakikada 10 yanlış denemeden sonra 15 dakika 429 (talep
     numarası sayacı adres değiştirilerek 4 hanenin denenmesini önler; o
     talep doğru bilgiyle de sorgulanamaz). Adres: [3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları)
-    › Ziyaretçinin adresi. Sayaçlar sunucunun belleğindedir
+    › Ziyaretçinin adresi; adres bilinmiyorsa yalnızca talep numarası
+    sayılır (bilinmeyenler tek sayaçta toplanıp herkesi kilitlemez). Sayaçlar sunucunun belleğindedir
     (`lib/server/attempts.ts`; her biri en çok 20.000 kayıt, dolunca en
     eskisi atılır): sunucu yeniden başlayınca sıfırlanır, birden çok
     sunucuda her biri ayrı sayar.
