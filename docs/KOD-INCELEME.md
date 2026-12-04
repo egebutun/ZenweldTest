@@ -95,7 +95,8 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 0. **Otomatik tarama:** yapıldı; sonuçlar aşağıda (0.1–0.6). Sayfa hızı
    ölçümü bu işte yapılmaz; tasarım bitince yapılır (sahibinin kararı).
 1. **Ödeme ve sipariş:** tarandı; bulgular aşağıda (1.1–1.10).
-2. **Giriş, oturum ve yetki;** 30 API yolunun hepsi.
+2. **Giriş, oturum ve yetki; API yolları:** tarandı; bulgular aşağıda
+   (2.1–2.7).
 3. **Veritabanı katmanı** (`packages/db`); geçiş betikleri ile şemanın
    karşılaştırılması dahil.
 4. **İş kuralları** (`packages/data`).
@@ -133,6 +134,31 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    999.999 ₺ → müşteri 1.199.999 ₺ öder, %20 ile 1.199.998,80 ₺ olurdu.
    Faturada ve SAP'ta hangi tutarın esas alınacağı muhasebeyle
    netleşmeli. Muhasebeye sorulacaklar listesine eklensin mi?
+5. **Üyelikte e-posta doğrulaması yok (K-34; 2. parça, Yüksek):** kayıt
+   olan hemen girer, e-posta doğrulanmaz. Garantilerim ve fatura dosyası
+   e-posta eşleşmesiyle açıldığı için biri başkasının e-postasıyla kayıt
+   olup o kişinin garanti kaydını (ad, telefon, adres, VKN, fatura no) ve
+   fatura dosyasını görebiliyor (denendi). Kişiye özel kupon da aynı
+   yoldan kullanılabiliyor (madde 2).
+   - Önerim: site yine hemen kullanılır (K-34 korunur); kayıtta
+     doğrulama bağlantısı gider; doğrulanana kadar e-postaya bağlı
+     bilgiler (garantiler, fatura, kişiye özel kupon) kapalı kalır.
+   - Bununla birlikte kayıttaki "Bu e-posta zaten kayıtlı" mesajı da
+     "kayıt alındı, e-postanızı kontrol edin" olabilir (e-postanın kayıtlı
+     olduğu anlaşılmasın, K-95'in amacı).
+6. **Hesap kilidi dışarıdan tetiklenebiliyor (K-94; 2. parça, Orta):**
+   kilit yalnızca hesaba göre. Yöneticinin e-postasını bilen biri 15
+   dakikada 10 yanlış denemeyle hesabı kilitler, bunu sürdürürse yönetici
+   panele hiç giremez (doğru şifre de reddedilir). Üye ve servis hesapları
+   için de aynı. Ayrıca kilit yanıtı yalnızca var olan hesapta çıktığı için
+   e-postanın kayıtlı olduğu anlaşılıyor.
+   - Önerim: kilit hesap + ziyaretçi adresi (IP) birlikte sayılsın; IP
+     başına ayrı sınır olsun; olmayan hesapta da aynı yanıt dönsün.
+7. **Servis durum sorgusu: talep no + son 4 hane (K-134; 2. parça):** talep
+   numaraları sıralı, 4 hane 10.000 olasılık; koruma yalnızca IP sayacı
+   (2.2 ile aşılabiliyor). 2.2 düzeltilince talep başına sayaç da eklenir.
+   Ek öneri: ücret onayı gibi para sonucu olan işlem son 4 haneyle değil,
+   müşteriye e-postayla giden tek kullanımlık bağlantıyla yapılsın mı?
 
 ## Bulgular
 
@@ -395,6 +421,126 @@ ve satıcı stoğu (`packages/store/src/repo/stock.ts`,
 `components/admin/stock/*`), `CouponForm.tsx`, `PaymentPosSettings.tsx`
 → 7. parça; `CardPayment.tsx`, sepet sayfası → 8. parça; geçiş betikleri
 ile şemanın karşılaştırılması → 3. parça.
+
+### 2. Giriş, oturum, yetki ve API yolları
+
+Genel durum iyi: her panel ve servis sayfası verisini okumadan oturumu
+kendisi denetliyor (37 panel sayfası tek tek bakıldı); şifreler argon2id;
+oturum ve sıfırlama anahtarları rastgele ve veritabanında özetli; çerezler
+HttpOnly/Lax/Secure; girişten sonra yönlendirme site içiyle sınırlı;
+toplu atama yok; şifre özeti tarayıcıya gitmiyor; sunucunun istemcinin
+verdiği adrese istek attığı uç yok. Kararınızı bekleyen 5, 6 ve 7. maddeler
+bu parçadan.
+
+2.1 **Ziyaretçinin adresi (IP), ziyaretçinin kendi yazabildiği başlıktan
+   okunuyor.** Yüksek · veritabanı modu.
+   - Yer: `apps/zenweld-web/src/lib/server/session-cookie.ts:60-63`
+     (`clientInfo`: `X-Forwarded-For`'un ilk değeri); `lib/server/attempts.ts`;
+     `app/api/formlar/[tur]/route.ts` (servis-durum, servis-onay). Next.js
+     ziyaretçinin gönderdiği başlığı korur.
+   - Sorun: servis durum sorgusundaki deneme sınırı her istekte başka
+     adres yazılarak aşılır: talep no + son 4 hane en çok 10.000 denemede
+     bulunur, talebin ayrıntısı okunur, müşteri adına ücret onaylanır ya da
+     reddedilir. İşlem kaydına ve oturumlara sahte IP yazılabilir. Başlık
+     hiç yoksa bütün ziyaretçiler tek sayaçta toplanır (biri 10 yanlış
+     yapınca herkesin sorgusu kapanır). Sayaç 5.000 kayıttan sonra her
+     yanlışta bütün listeyi tarar.
+   - Düzeltme: güvenilen vekil sayısı ayardan okunup IP listenin
+     sonundan alınsın; sayaç talep numarasına göre de tutulsun
+     (veritabanında); sayaç listesine üst sınır. SUNUCU.md'ye "web sunucusu
+     X-Forwarded-For'u ziyaretçinin değerini silerek yazar" şartı. Test:
+     `clientInfo` ve talep başına sayaç.
+2.2 **Kimin üye olduğu birkaç yoldan anlaşılabiliyor.** Orta · veritabanı
+   modu. (Kararla ilgili kısmı: madde 5 ve 6.)
+   - Yer: `packages/auth/src/server/accounts.ts:73-80` (hesap yoksa şifre
+     özeti hiç hesaplanmıyor: yanıt ~2 ms, varsa ~27 ms; denendi),
+     `packages/auth/src/server/service.ts:117-124` (servis hesabında aynı);
+     `app/api/uyelik/[islem]/route.ts:110-127` ve
+     `app/api/teknik-servis/oturum/[islem]/route.ts:77-93` (sıfırlama
+     e-postası yanıttan önce bekleniyor: hesap varsa yanıt gecikiyor).
+   - Düzeltme: hesap yoksa da sabit bir sahte özetle denetim yapılsın;
+     sıfırlama e-postası yanıttan sonra gönderilsin (`after()`).
+2.3 **`yonetici:olustur` kilitli yöneticinin kilidini açmıyor; başarısız
+   panel girişleri kayda yazılmıyor.** Orta · veritabanı modu.
+   - Yer: `packages/auth/scripts/create-admin.ts:109-112` (şifreyi
+     değiştirir ama yanlış deneme sayacını ve kilidi sıfırlamaz);
+     `app/api/yonetim/oturum/[islem]/route.ts:57-69` (yalnızca başarılı
+     giriş ve çıkış işlem kaydında).
+   - Sorun: kilitlenen yöneticiyi kurtarmanın tek yolu bu komut (yönetici
+     şifre sıfırlaması yok, K-105) ve kilidi açmıyor.
+   - Düzeltme: komut kilit kolonlarını da sıfırlasın; başarısız panel
+     girişleri işlem kaydına yazılsın. Test eklenir.
+2.4 **Şifre değiştirme ve hesap silmede "mevcut şifre" denemesi
+   sınırsız.** Düşük · veritabanı modu.
+   - Yer: `accounts.ts:175-213` (`changePassword`, `deleteAccount`),
+     `service.ts:171-193`.
+   - Sorun: açık kalmış bir oturumu ele geçiren, şifreyi sınırsız deneyip
+     değiştirebilir ya da hesabı silebilir; girişteki 10 deneme sınırı
+     burada yok.
+   - Düzeltme: bu üç yerde de giriş sayacı kullanılsın.
+2.5 **Şifre sıfırlama e-postasına başkası serbest metin koyabiliyor.**
+   Düşük · veritabanı modu.
+   - Yer: `accounts.ts:107` (ad 200 karaktere kadar serbest),
+     `app/api/uyelik/[islem]/route.ts:115` (ad e-postanın başına yazılır).
+   - Sorun: biri kurbanın e-postasıyla kayıt olup ada "Hesabınız askıya
+     alındı, şu adrese girin…" yazar, sonra şifre sıfırlama ister; kurbana
+     Zenweld'in adresinden bu metinle başlayan e-posta gider.
+   - Düzeltme: e-postada ad kullanılmasın ya da harf ve boşluk dışı
+     ayıklanıp kısaltılsın (asıl çözüm madde 5).
+2.6 **Üç form ucunda "başka siteden gelen istek" denetimi yok.** Düşük ·
+   iki mod.
+   - Yer: `app/api/bayilik/route.ts`, `app/api/destek/route.ts`,
+     `app/api/bildirim/route.ts` (`sameOrigin` çağrılmıyor; diğer
+     uçlarda var).
+   - Sorun: başka bir site, ziyaretçilerinin tarayıcısından bu uçlara form
+     göndertebilir (kayıt ve info@ e-postası).
+   - Düzeltme: üçüne de denetim; yabancı köken → 403. Test eklenir.
+2.7 **Beklenmeyen istek gövdesinde 500 hatası.** Düşük · veritabanı modu
+   (yalnızca merkez servis ve yönetici çağırabilir).
+   - Yer: `app/api/teknik-servis/fatura-kontrol/route.ts:26-31` (gövde
+     nesne değilse çöker); `app/api/yonetim/video-yukle/route.ts:43`
+     (bozuk dosya adında `decodeURIComponent` hatası).
+   - Düzeltme: gövde nesne değilse ve ad çözülemezse 400.
+
+**Sadeleştirme ve kod kalitesi (2. parça)**
+
+- Gövde okuma kalıbı `((await request.json().catch(() => null)) ?? {}) as
+  Record<string, unknown>` 7 uçta tekrar ediyor ve nesne olup olmadığına
+  bakmıyor; `lib/server/mail.ts:72`'deki `readJsonObject` ortak yere
+  alınıp hepsinde kullanılsın (2.7'yi de kapatır).
+- "Köken + yönetici oturumu" denetimi `runPanelAction` dışında üç kez elle
+  yazılmış (`yonetim/dosya`, `yonetim/video-yukle`, `yonetim/eposta`);
+  tek ortak fonksiyon olsun.
+- Servis oturumu denetimi ve Türkçe hata metinleri rotanın içinde
+  (`teknik-servis/talep/[islem]/route.ts:49,52`,
+  `teknik-servis/fatura-kontrol/route.ts:22-30`); metinler `tr.ts`'ye,
+  denetim ortak fonksiyona.
+- Üye ve servis hesabının giriş/kilit/sıfırlama kodu iki kopya
+  (`accounts.ts` ↔ `service.ts`, `password-reset.ts` ↔ `service.ts:200-266`);
+  özet fonksiyonu üç kopya (`session.ts:38`, `password-reset.ts:26`,
+  `service.ts:50`). Tek uygulama olsun; 2.2–2.4 tek yerde düzelir.
+- Çerez yazma/silme dört fonksiyon (`session-cookie.ts:34-57`) → çerez adı
+  parametreli iki fonksiyon. Tarayıcıdaki istek fonksiyonu üç kopya
+  (`auth-context.tsx:124`, `service-context.tsx:65`, `lib/account-api.ts:7`).
+- Eski yorumlar: `packages/auth/src/hash.ts:1-8` ("canlıdan önce
+  Supabase/Auth0"; argon2 zaten var).
+- Eski demo şifre özeti (`zw1$`) veritabanı modunda da kabul ediliyor
+  (`packages/auth/src/server/password.ts:24-27`); canlıya üye yüklenmediği
+  için (K-91) kullanılmayan yol, kapatılsın.
+
+**Test boşlukları (2. parça):** sonradan aynı e-postayla açılan hesabın
+garantiyi görmesi (`garanti-kaydi.spec.ts:101` yorumu "başka üye açamaz"
+diyor ama denemiyor); `clientInfo` ve deneme sayacı; olmayan hesapta aynı
+yanıt; şifre değiştirme ve hesap silmede deneme sınırı; servis hesabının
+`/api/yonetim/*`, üyenin `/api/teknik-servis/*` çağırması; üç form ucunda
+yabancı köken; `/api/yenile`, `/api/posta/oku`, `/api/sap/stok` için
+anahtarsız istek; `yonetici:olustur` komutu.
+
+**Belge–kod uyuşmazlıkları (2. parça):** SUNUCU › 10 "işlem kaydına
+yöneticinin IP'si yazılır" (IP sahte olabilir; web sunucusu şartı
+yazmıyor); `attempts.ts:8-9` "SUNUCU › 9" diyor, öyle bir bölüm yok
+(konu YAPILACAKLAR › Formlar — güvenlik'te); SUNUCU › 7 "panel girişi ve
+çıkışı kayda yazılır" (yalnızca başarılı giriş).
 
 ### Önceki incelemeden (ilgili parçada yeniden doğrulanacak)
 
