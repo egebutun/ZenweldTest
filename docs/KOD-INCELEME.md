@@ -98,7 +98,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 2. **Giriş, oturum ve yetki; API yolları:** tarandı; bulgular aşağıda
    (2.1–2.7).
 3. **Veritabanı katmanı:** tarandı; bulgular aşağıda (3.1–3.11).
-4. **İş kuralları** (`packages/data`).
+4. **İş kuralları:** tarandı; bulgular aşağıda (4.1–4.12).
 5. **Formlar,** dosya yükleme, e-posta, posta okuma, cron işleri.
 6. **Teknik servis modülü.**
 7. **Yönetim paneli ekranları;** bayi ve satıcı stoğu, kupon formu, POS
@@ -174,6 +174,28 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    - Seçenekler: (a) açık talebi olan bayi silinemesin, kaç talep olduğu
      söylensin (önerim; önce talepler başka noktaya atanır); (b) açık
      talepler "Talep alındı"ya dönsün ve olay kaydına yazılsın.
+10. **Doğrudan satışta modeli müşteri seçiyor, kayıt kontrolsüz "Onaylı"
+   (K-133, K-166; 4. parça, Orta):** SAP kaydında alıcı son kullanıcı ama
+   kalem sitedeki bir ürünle eşleşmiyorsa formda model seçtiriliyor.
+   Müşteri Force serisi bir model seçerse kayıt faturasız "Onaylı" olur ve
+   +1 yıl alır; Fatura Kontrol'e de düşmez (denendi; örnek veride böyle
+   seri yok).
+   - Önerim: model satış kaydından gelmediyse kayıt "Bekliyor" olsun, +1
+     yıl hesaplanmasın ve Fatura Kontrol'de "SAP'ta model eşleşmedi" diye
+     görünsün.
+11. **Ay sonunda ay ekleme taşıyor (K-40; 4. parça, Düşük):** 31.08.2026 + 6
+   ay → 03.03.2027 (28.02.2027 olmalı). Garanti süresi 12'nin katı değilse
+   (panel her tam sayıyı kabul ediyor) ayın 29–31'inde başlayan garanti
+   1–3 gün uzun çıkıyor. Düzeltilince K-40'taki 29 Şubat + 12 ay da 1 Mart
+   yerine 28 Şubat olur.
+   - Önerim: ayın son gününe sabitlensin (K-40 buna göre değişir).
+12. **Arayüz metinleri kuralı (CLAUDE.md › Metinler; 4. parça):**
+   `packages/data`'da yaklaşık 450 Türkçe hata ve uyarı metni var
+   (`SERVICE_FLOW_ERRORS`, `validateCoupon`, `SPARE_PART_ERRORS` …);
+   CLAUDE.md "arayüz metinleri `tr.ts`'tedir" diyor.
+   - Seçenekler: (a) metinler `tr.ts`'ye taşınsın; (b) CLAUDE.md'ye
+     "kural mesajları kuralın yanında durur" yazılsın (önerim: b; metin
+     kuralın yanında daha kolay bakılıyor, iki mod aynı metni kullanıyor).
 
 ## Bulgular
 
@@ -750,6 +772,184 @@ Message-ID'si yok; `types.ts` "VKN sitede gösterilmez" ↔ 3.8; SUNUCU.md
 bağlantı havuzunu anlatmıyor; `readSettings` (`read.ts:434-468`) ayar
 satırları yoksa bazı alanlar varsayılanları eziyor (yalnızca `db:migrate`
 sonrası `db:yukle`'den önce; bu sıra belgede zorunlu yazmıyor).
+
+### 4. İş kuralları
+
+Genel durum iyi: KDV, vade farkı ve yüzdelik kupon yuvarlaması
+milyonlarca değerde tam sayı hesabıyla karşılaştırıldı, fark yok;
+IS-KURALLARI'ndaki örnekler gerçek fonksiyonlarla yeniden hesaplandı ve
+tuttu (› 1, 2, 3, 4, 5, 7, 10, 21, 31, 32); sepet ve fiyat hesapları
+hızlı. Kararınızı bekleyen 10, 11 ve 12. maddeler bu parçadan.
+
+4.1 **Vergi numarasında (VKN) sağlama denetimi yok; tek hane yanlış
+   yazılınca Force +1 yıl sessizce düşüyor.** Orta · iki mod (denendi).
+   - Yer: `packages/data/src/forms.ts:28` (`isValidSellerTaxNumber`:
+     yalnızca 10–11 rakam), `packages/data/src/payment.ts:43`
+     (`isValidTaxNumber`), `network-rules.ts:20` (bayi formu).
+   - Sorun: Force bayisinin VKN'sinin son hanesi yanlış yazılınca kayıt
+     hatasız alınır ama +1 yıl verilmez (müşteri fark etmez);
+     `00000000000` satıcı VKN'si, `0000000000` kurumsal fatura VKN'si
+     olarak kabul ediliyor ve siparişle SAP'a gidiyor.
+   - Düzeltme: `packages/data`'ya VKN sağlama denetimi (11 hanede T.C.
+     kimlik denetimi zaten var); garanti, ödeme ve bayi formunda
+     kullanılsın. Örnek verideki 29 bayi VKN'sinin yalnızca 3'ü sağlamadan
+     geçiyor; örnek veri de düzeltilir (`DB_VERSION` artar). Test:
+     `garanti-kaydi.test.ts`, `sepet-ve-odeme.test.ts`.
+4.2 **Seçeneksiz üründe koddan "-3M" gibi uzunluk eki atılıyor.** Orta
+   (tetikleyici dar; sonuç ürünün satılamaması) · iki mod (denendi).
+   - Yer: `packages/data/src/warehouse.ts:36` (`productSapCodes`),
+     `packages/data/src/serials.ts:208` (`productOfSapCode`).
+   - Sorun: kodu `TORC-MB25-3M` olan seçeneksiz bir aksesuarın SAP kodu
+     `TORC-MB25` sanılıyor; SAP'ta 12 adet olsa da "stokta yok" görünür,
+     sepete eklenmez; seri numarası ürünle eşleşmez. IS-KURALLARI › 20
+     "seçeneksiz ürünün kodu SAP kodudur" diyor. Örnek veride böyle kod
+     yok.
+   - Düzeltme: seçeneksiz üründe kod olduğu gibi kullanılsın (iki yer).
+     Test: `depo-stogu.test.ts`, `seri-numaralari.test.ts`.
+4.3 **Aynı fatura numarası uyarısı Türkçe büyük harf yüzünden kaçıyor.**
+   Düşük · iki mod (denendi).
+   - Yer: `packages/data/src/invoice-check.ts:79`
+     (`toLocaleUpperCase("tr-TR")`).
+   - Sorun: `gib2026000000123` ile `GIB2026000000123` (e-Fatura numaraları
+     "GIB" ile başlar) aynı sayılmıyor ("i" → "İ").
+   - Düzeltme: `toUpperCase()`. Test: `fatura-kontrol.test.ts`.
+4.4 **Kampanya fiyatı bazı yüzdelerde 1 ₺ düşük yuvarlanıyor.** Düşük ·
+   iki mod (denendi).
+   - Yer: `packages/data/src/discount.ts:93`
+     (`Math.round(priceExVat * (1 - percent / 100))`).
+   - Sorun: 1.075 ₺, %6 → 1.010 (doğrusu 1.010,5 → 1.011); %6 ve %30 gibi
+     oranlarda yarım liralı sonuçların bir kısmı 1 ₺ düşük.
+   - Düzeltme: `Math.round((priceExVat * (100 - percent)) / 100)`. Test:
+     `fiyat-ve-kampanya.test.ts`'e 1.075 / %6.
+4.5 **Yeni faturanın tarihi kayıt gününden sonraysa garanti faturadan
+   önce başlıyor.** Düşük · iki mod.
+   - Yer: `packages/data/src/invoice-check.ts:191`,
+     `packages/data/src/warranty.ts:139-140`.
+   - Sorun: kayıt 01.11, Zenweld yeni fatura ister, müşteri 20.11 tarihli
+     fatura yükler: garanti 01.11'de başlar, 19 gün erken biter.
+   - Düzeltme: başlangıç kayıt günü ile fatura tarihinin büyüğü. Test:
+     `fatura-kontrol.test.ts`. IS-KURALLARI › 10 "Yeni fatura".
+4.6 **"Bugün" iki ayrı fonksiyonla hesaplanıyor; panelin tarih-saat
+   alanları tarayıcının saat diliminde.** Düşük · iki mod.
+   - Yer: `packages/utils/src/format.ts:89` (`localDateKey`: tarayıcının
+     saati), `:56-67` (`toDateTimeLocal`/`fromDateTimeLocal`); kural
+     tarafı `warranty.ts` › `turkeyDateKey`.
+   - Sorun: ekranlar (`ServiceDesk.tsx:286`, `WarrantyCheck.tsx:52-53`,
+     `garantilerim/page.tsx:77`, `servis-talebi/page.tsx:102`,
+     `RequestParts.tsx:42`) tarayıcının gününü, kayıt Türkiye gününü
+     kullanıyor: Türkiye dışında ya da gece yarısı civarında aynı garanti
+     ekranda "geçerli", kayıtta "dolmuş" olabilir. Yurt dışındaki bir
+     yönetici kampanya saatini girince saat kayıyor.
+   - Düzeltme: `turkeyDateKey` `packages/utils`'e alınıp ekranlar onu
+     kullansın; tarih-saat alanları sabit +03:00 ile çevrilsin;
+     `content-form.tsx:164` `toLocalInput` kopyası silinsin.
+4.7 **Tarihler metin olarak sıralanıyor.** Düşük · demo modu.
+   - Yer: `packages/data/src/invoice-check.ts:158,160`,
+     `packages/data/src/messages.ts:58`.
+   - Sorun: örnek veride "+03:00", yeni kayıtlarda "Z" biçimi var; metin
+     sıralaması yanlış sıra veriyor. `packages/utils/src/time.ts` bunun
+     için yazılmış ama burada kullanılmıyor.
+   - Düzeltme: tarih değerine göre sıralansın.
+4.8 **Stok miktarı okumada "0.500" → 500.** Düşük · veritabanı modu
+   (muhtemel: SAP'ın miktarı hangi biçimde gönderdiğine bağlı).
+   - Yer: `packages/data/src/stock.ts:139-158` (`parseNumber`),
+     `warehouse.ts` › `readSapStock`.
+   - Sorun: belge "kg ile satılan kalemler en fazla 3 ondalık" diyor;
+     SQL'den gelen "0.500" 500 okunur ("stokta mı" sonucu değişmez,
+     paneldeki adet yanlış olur).
+   - Düzeltme: SAP okumasında sayı tipi zorunlu olsun ya da biçim SAP
+     ekibiyle sabitlenip ayrı okuyucu kullanılsın. Test:
+     `depo-stogu.test.ts`.
+4.9 **Link üretici şapkalı ve birleşik yazılmış harfleri bozuyor.** Düşük
+   · iki mod (denendi).
+   - Yer: `packages/utils/src/images.ts:1-14` (`slugify`).
+   - Sorun: "Hakkâri Kâğıt" → `hakk-ri-k-git`; Mac'ten kopyalanan
+     "şema çelik" → `s-ema-c-elik`.
+   - Düzeltme: harfler önce ayrıştırılıp işaretleri atılsın (`ı → i`
+     önce); fonksiyon `format.ts`'e taşınsın. Birim testi eklenir.
+4.10 **Örnek veride kurala aykırı 5 servis kaydı.** Düşük · demo ve deneme
+   veritabanı.
+   - Yer: `packages/data/src/seed/sample-activity.seed.ts:523`.
+   - Sorun: SRV-2026-0009, 0011, 0018, 0019, 0022 "Garantili" tamamlanmış
+     ama makinelerin garanti kaydı yok (K-153); panel özetinde 10.710 ₺
+     Zenweld'in ödediği tutara giriyor.
+   - Düzeltme: "Garanti dışı" yapılsın ya da garanti kaydı eklensin
+     (`DB_VERSION` artar); "örnek veri kurallara uyar" birim testi
+     eklensin.
+4.11 **Okunamayan tarihli kampanya ve kupon "geçerli" sayılıyor.** Düşük
+   · demo modu (sunucu tarihi ayrıca denetliyor).
+   - Yer: `packages/data/src/discount.ts:39-49, 68`; `coupon.ts`
+     `validateCoupon`, `couponStatus`.
+   - Düzeltme: tarih okunamıyorsa hata.
+4.12 **Ürünün garanti ayı, fiyat ve KDV sınırları yalnızca sunucuda.**
+   Düşük · demo modu (K-110).
+   - Yer: `packages/db/src/admin-catalog.ts:879-881`; `packages/data`'da
+     ortak kural yok, demo panelinde eksi ya da kesirli garanti ayı
+     kabul ediliyor.
+   - Düzeltme: kural `packages/data`'ya alınıp iki modda kullanılsın.
+
+**Belge–kod uyuşmazlıkları (4. parça):** IS-KURALLARI › 9 "seri numarası
+ve talep numarasında büyük/küçük harf ve boşluk önemsiz" ↔
+`forms.ts:25` ve `service-flow.ts:299` yalnızca baştaki ve sondaki boşluğu
+atıyor ("ZW 12" ≠ "ZW12"; "İ" ile yazılan seri eşleşmiyor); › 10 "Fatura
+No en fazla 40 karakter" ↔ `warranty.ts:212` uzununu reddetmiyor, sessizce
+kesiyor; › 5 tahmini komisyon kuralı `packages/data`'da değil, ekranda
+(`OrderDetailClient.tsx:368`); › 10 "Kod" listesi `warrantyExpiryDate`'i
+(eski kural) hâlâ anıyor.
+
+**Sadeleştirme ve kod kalitesi (4. parça)**
+
+- Ölü kural: `packages/data/src/forms.ts:45` `warrantyExpiryDate` ve
+  `packages/store/src/repo/warranties.ts:73` `warrantyExpiry` yalnızca bir
+  testte kullanılıyor (`havale-ve-garanti.test.ts:40-75`); gerçek kural
+  `warrantyTerms`. Test gerçek kurala çevrilir, eskisi silinir.
+- Kopyalar: `TURKEY_OFFSET_MS` üç dosyada (`orders.ts:11`, `forms.ts:30`,
+  `warranty.ts:89`); gün doğrulaması iki kez (`isValidDateKey`,
+  `hero-rules.ts:53` `isDay`); e-posta deseni 12 yerde (`isEmailAddress`
+  tek kaynak olsun); kuruş yuvarlaması dört kez; sütun başlığı
+  sadeleştirme üç çeşit (`stock.ts:164`, `spare-parts-import.ts:28`,
+  `serials.ts` `fold`).
+- Uygulamada yeniden yazılanlar: `apps/zenweld-web/src/lib/seo.ts:153`
+  KDV'yi elle hesaplıyor (`priceWithVat` var); `QuantityStepper.tsx:26`
+  `clampQuantity` kopyası; `lib/service-stats.ts:87` `minutesBetween`
+  kopyası; havale son ödeme anı iki yerde (`packages/db/src/orders.ts:281`,
+  `odeme/page.tsx:319`) → `transferDueAt`; "Tamamlandı" denetimi iki yerde
+  (`packages/db/src/service-flow.ts:157`, `packages/store/src/repo/service.ts:116`).
+- Tipler: `service-flow.ts:194` `as never`; `service-work.ts:161,165`
+  `as ServiceOperation`/`as InstallationPrice` (denetim atlanırsa çöker);
+  `Order.payment` havale ve kart alanlarını birlikte kabul ediyor;
+  `ServiceRequest` hem merkez hem bayi noktası taşıyabiliyor.
+- Kampanyasız fiyat kuruşlu kalabiliyor, kampanyalı tam liraya
+  yuvarlanıyor (`admin-catalog.ts:779`).
+- `laborMinutesOf("1e2")` → 6000 ve şema numarasında `"0x10"` → 16 kabul
+  ediliyor; yalnızca rakam denetimi yeterli.
+
+**Hız (4. parça)**
+
+- Yedek parça Excel'i (belgedeki üst sınır 5.000 parça):
+  `readSparePartTable` 9,7–22 sn, `applySparePartImport` 8,5 sn (ölçüldü);
+  ekran donuyor, sunucuda aynı iş işlem içinde. Neden her satırda bütün
+  listeyi aramak (`spare-parts-import.ts:71, 148, 163`). Başta bir kez
+  sözlük (Map) kurulsun. `schematics.ts` › `readSchematicTable` aynı
+  kalıpta; `applySchematicImport` her satırda sıralıyor.
+- `InvoiceCheckBoard.tsx:77` her çizimde 5 süzgeç için ayrı sıralama
+  yapıyor (yalnızca sayı için).
+
+**Test boşlukları (4. parça):** `slugify`; `isValidTcKimlikNo`,
+`isValidTaxNumber`, `isValidSellerTaxNumber`, `isValidPostalCode`;
+`addMonthsToDate` ay sonu; kampanyada yarım liralı sonuç; `parseNumber`
+"0.500" ve "12.500"; fatura numarasında i/I; doğrudan satış + eşleşmeyen
+ürün; yeni fatura tarihi kayıttan sonra; seçeneksiz üründe uzunluk ekli
+kod; örnek verinin kurallara uyduğu; panel kurallarından
+`optionDefinitionError`, `categoryFiltersError`, `retailerDraftError`,
+`salesRepDraftError`, `eventDraftError`, `validLocation`, `clampQuantity`,
+`orderItemsFromLines`. `tests/unit/iade.test.ts:125` ve
+`kayit-numarasi.test.ts:31` yılı `new Date().getFullYear()` ile alıyor
+(31 Aralık gecesi kırılır; testlerdeki UTC maddesine eklenir).
+
+**Sahibinden beklenen (4. parça):** K-148 garanti kapsamı nedenleri hâlâ
+örnek sınıflandırma (`spare-parts.ts:64-77`; "diğer" nedeni kapsamda
+sayılıyor); sahibinin listesi gelince düzeltilir.
 
 ### Önceki incelemeden (ilgili parçada yeniden doğrulanacak)
 
