@@ -114,7 +114,8 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 10. **Küçük paketler** (`ui`, `utils`, `i18n`, `auth`): tarandı; bulgular
     aşağıda (10.1–10.4).
 11. **Testler ve betikler:** tarandı; bulgular aşağıda (11.1–11.12).
-12. **Yapılandırma, paketler ve güvenlik başlıkları.**
+12. **Yapılandırma, paketler ve güvenlik başlıkları:** tarandı; bulgular
+    aşağıda (12.1–12.10).
 
 ## Sahibinin kararını bekleyenler
 
@@ -288,6 +289,19 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    - Önerim: "Showroom" → "Mağaza / Teşhir Salonu", "Full Dijital" →
      "Tam Dijital", "Makinası" → "Makinesi"; katalogla aynı kalsın
      derseniz olduğu gibi.
+21. **Kartla ödemede "temsili" sağlayıcı canlı alan adında da açık (K-97,
+   K-108; 12. parça):** `ODEME_SAGLAYICI` boş bırakılırsa canlı alan adında
+   da kartla sipariş para çekilmeden "ödendi" sayılıyor
+   (`lib/server/payment.ts:17`); bunu engelleyen bir denetim yok.
+   - Önerim: site arama motorlarına açık alan adındayken (`zenweld.com`)
+     sağlayıcı "temsili" ise kartla ödeme kapansın, yalnızca havale
+     kalsın; ya da olduğu gibi kalsın (canlıya geçişte elle ayarlanır).
+22. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı? (12. parça):**
+   dosyayı Next her derlemede kendisi yazıyor; depodaki hali test
+   derlemesinin klasörünü (`.next-db`) gösteriyor, her derlemeden sonra
+   elle geri alınıyor. Next'in önerisi dosyanın GitHub'da olmaması
+   (`.gitignore`'a eklenir).
+   - Önerim: depodan silinsin (dosya silineceği için soruyorum).
 
 ## Bulgular
 
@@ -703,6 +717,10 @@ bekleyen 8 ve 9. maddeler bu parçadan.
      sn) ve işlemde boşta bekleme (ör. 60 sn) sınırları; değerler ortam
      değişkeninden; hata dinleyicisi. Betikler (`db:yukle`, `db:migrate`)
      uzun sürebileceği için sınırsız kalır. SUNUCU.md'ye yazılır.
+   - 12. parçadan ek: istek kontrolü (`proxy.ts` › `readMovedPaths`,
+     `lib/server/moved.ts:35-45`) de bu yüzden her ürün, blog ve kategori
+     isteğini bekletebilir; ona ayrıca 1-2 sn'lik süre sınırı konsun
+     (süre dolunca yönlendirmesiz devam).
 3.5 **Stok yüklemesini geri alma, o arada silinmiş ürünü içeriyorsa
    hata (500) veriyor.** Düşük · veritabanı modu (denendi).
    - Yer: `packages/db/src/admin-stock.ts:490-507`
@@ -2210,3 +2228,126 @@ yazdırmıyor; yanıt beklenen biçimde değilse hata yanlışlıkla "Siteye
 ulaşılamadı" diye bildiriliyor (`scripts/site-yenile.mjs:44-47` ve
 ötekiler). `test:e2e:db` derlemede `prepare-images` adımını atlıyor (bugün
 görseller depoda hazır olduğu için fark yok).
+
+### 12. Yapılandırma, paketler ve güvenlik başlıkları
+
+Bu parçada kritik ya da yüksek önemli bulgu yok; bulguların çoğu canlı
+sunucuya (K-92) geçişte ortaya çıkacak türden. Genel durum iyi: açık
+yönlendirme yok (82 yönlendirmenin hepsi sabit iç adres); gizli anahtar,
+`.env` ya da veritabanı adresi ne depoda ne tarayıcı paketinde var;
+paket kilidi bütün; panel, servis paneli ve API yanıtlarının önbellek
+ve arama motoru başlıkları doğru. Kararınızı bekleyen 21. ve 22. madde bu
+parçadan.
+
+12.1 **Oturum çerezleri kendi sunucumuzda `Secure` işaretini almayabilir.**
+   Orta · veritabanı modu (canlı; Next'in kaynak koduna göre, canlı
+   sunucuda denenecek).
+   - Yer: `lib/server/session-cookie.ts:29` (`request.nextUrl.hostname`
+     localhost değilse `Secure`).
+   - Sorun: `next start` altında bu adres ziyaretçinin yazdığı alan
+     adından değil sunucunun kendi adından kuruluyor (`localhost`); nginx
+     arkasında üye, panel ve servis oturum çerezleri `Secure` olmadan
+     yazılır. SUNUCU.md "gerçek alan adında Secure" diyor.
+   - Düzeltme: karar sitenin adresinden (`https://` ile başlıyorsa) ya da
+     `Host` başlığından verilsin.
+12.2 **`DATA_SOURCE` yanlış yazılırsa site sessizce demo moduna düşüyor.**
+   Orta · veritabanı modu.
+   - Yer: `next.config.mjs:84`, `lib/server/db.ts:30`,
+     `packages/store/src/database.ts:25` (birebir `=== "database"`).
+   - Sorun: `Database`, sonda boşluk ya da `db` yazılırsa hata çıkmaz;
+     canlı alan adında site çalışır görünür ama siparişler ve formlar
+     ziyaretçinin tarayıcısında kalır. Derleme ile çalıştırma farklı
+     değerle yapılırsa tarayıcı demo, sunucu veritabanı modunda çalışır.
+   - Düzeltme: boş ya da `database` dışındaki değerde derleme hata versin;
+     sunucu, derlemedeki değerle çalışırken okunan değer uyuşmazsa hata
+     versin. SUNUCU.md › 2.
+12.3 **Güvenlik politikasında `worker-src` yok: büyük Excel dosyası panelde
+   okunamayabilir.** Orta · iki mod (muhtemel: ~10 bin satırlık `.xlsx`
+   yüklenince kesinleşir).
+   - Yer: `next.config.mjs:31-44`; `lib/stock-file.ts:68` (stok ve yedek
+     parça listeleri).
+   - Sorun: Excel okuyucu büyük dosyayı ayrı bir iş parçacığında açıyor;
+     politika buna izin vermediği için yükleme askıda kalır ya da "Excel
+     dosyası okunamadı" çıkar (dosya bozuk değildir).
+   - Düzeltme: `worker-src 'self' blob:`; SUNUCU.md › 3'teki listeye
+     eklenir. Büyük dosyalı bir tarayıcı testi.
+12.4 **Site bütün ağ arayüzlerini dinliyor; nginx'in eklemesi gereken iki
+   başlık belgede yok.** Orta · veritabanı modu (canlı).
+   - Yer: `apps/zenweld-web/package.json:9` (`next start -p 3000`, `-H` yok).
+   - Sorun: 3000 portu dışarıdan erişilebilirse biri nginx'i atlayıp IP
+     adresini yine sahte yazabilir (2.1'in düzeltmesi nginx'e güveniyor);
+     HTTPS ve nginx sınırları atlanır. nginx'te `Host` başlığı
+     iletilmezse bütün form ve giriş istekleri "başka site" diye
+     reddedilir.
+   - Düzeltme: canlıda site yalnızca `127.0.0.1`'i dinlesin; SUNUCU.md › 3'e
+     nginx satırları (`Host`, `X-Forwarded-Proto`, `X-Forwarded-For`),
+     YAPILACAKLAR › canlı sunucu maddesine "3000 portu dışarı kapalı".
+12.5 **Kullanılmayan görsel küçültme ucu (`/_next/image`) açık.** Düşük.
+   - Kodda `next/image` hiç yok; uç herkese açık, sunucuya görsel küçültme
+     işi yaptırılabilir ve önbelleği doldurulabilir. Düzeltme:
+     `images: { unoptimized: true }`.
+12.6 **`X-Powered-By: Next.js` başlığı gidiyor.** Düşük. `poweredByHeader:
+   false`.
+12.7 **Node sürümü sınırı gerçeği yansıtmıyor.** Düşük.
+   - `package.json:33` `>=20.9` diyor; `next.config.mjs` 20.10, betikler
+     20.12, e-posta okuyucu ve test araçları 20.19 / 22.12 istiyor. Node
+     20.9–20.18 ile kurulum uyarısız geçip derleme kırılır. Düzeltme:
+     `>=22.12`; SUNUCU.md › 3 ve README.
+12.8 **Canlıda derleme ve komutlar geliştirme paketlerini istiyor; belgede
+   yazmıyor.** Düşük.
+   - `npm ci --omit=dev` ya da `NODE_ENV=production` ile kurulumda
+     derleme (`eslint`, `typescript`, `tailwindcss`) ve `db:migrate`,
+     `db:yukle`, `yonetici:olustur` (`tsx`) kırılır. Düzeltme: SUNUCU.md › 3
+     ve README'ye "sunucuda `npm ci` geliştirme paketleriyle".
+12.9 **`NEXT_PUBLIC_SITE_URL` derlemede de tanımlı olmalı; belgede yazmıyor.**
+   Düşük.
+   - Derlemede değişken yoksa `robots.txt` site haritasını bildirmiyor ve
+     bazı sayfalar bir sonraki derlemeye kadar aramaya kapalı kalıyor.
+     Düzeltme: SUNUCU.md › 2 ve `.env.example`'a "derlemede de okunur".
+12.10 **`.gitignore` eksikleri ve geliştirme veritabanının portu.** Düşük.
+   - `.env.production`, `.env.development`, `.claude/settings.local.json`
+     yok sayılmıyor; `docker-compose.yml` veritabanını bütün ağ
+     arayüzlerine açıyor (`127.0.0.1:5432:5432` yeterli).
+
+**Güvenlik başlıkları (12. parça):** site, panel, servis paneli, API ve
+dosyalarda aynı temel başlıklar var (güvenlik politikası, çerçeve yasağı,
+HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`); panel ve servis
+paneli arama motorlarına kapalı; kişisel veri taşıyan API yanıtları
+önbelleğe alınmıyor. Eksik: `Cross-Origin-Opener-Policy`,
+`Cross-Origin-Resource-Policy`, ihlal raporu (`report-to`), `worker-src`
+(12.3). `script-src 'unsafe-inline'`, `img-src https:` ve HSTS'te
+`includeSubDomains` yokluğu YAPILACAKLAR › Güvenlik başlıkları'nda bekliyor.
+nginx'in kendi hata sayfaları (Node kapalıyken 502) bu başlıkları taşımaz;
+HSTS nginx'te de verilmeli.
+
+**Ortam değişkenleri (12. parça):** kodda okunup belgede olmayan yalnızca
+araçlar (`CHROME_PATH`, `CI`); belgede olup kodda olmayan yok; tarayıcıya
+giden dört `NEXT_PUBLIC_*` değişkeninde gizli bilgi yok. Eksik ya da bozuk
+değerde: `DATA_SOURCE` sessizce demo (12.2); `CRON_SECRET` ve
+`REVALIDATE_SECRET` için uzunluk denetimi yok ("1" kabul ediliyor);
+`VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT` geçersizse sessizce varsayılan;
+`DOSYA_KLASORU` ve `SAP_*_DOSYASI` göreli yolları site kökten başlatılırsa
+belgede yazandan farklı klasöre çözülüyor.
+
+**Paketler (12. parça):** `packages/auth` (`drizzle-orm`, `react`),
+`packages/store` ve `packages/ui` (`react`, `lucide-react`) kullandıkları
+paketi kendi `package.json`'larında bildirmiyor (kökteki kuruluma
+güveniyor); yalnızca `packages/db` `"type": "module"`; `packageManager`
+alanı yok. Sürüm çakışması yalnızca geliştirme araçlarında.
+
+**TypeScript ve lint (12. parça):** `strict` açık; sunucu paketlerinde de
+tarayıcı tipleri (`dom`) açık, sunucu kodunda `window` kullanımı tip
+hatası vermiyor; `next/link` yasağı yalnızca `.tsx` dosyalarında;
+`react/no-danger` kapalı (bugünkü 3 kullanım güvenli); unutulmuş `await`
+denetimi (`no-floating-promises`) yok; uyarılar derlemeyi durdurmuyor;
+`playwright-report/`, `test-results/` lint dışında değil (CI kurulurken).
+Tarayıcı bileşenlerinin sunucu kodunu içe almasını engelleyen
+`server-only` yok (bugün yalnızca `import type` var).
+
+**Canlıya hazırlık (12. parça; YAPILACAKLAR › Canlıya giden yol'da
+olmayanlar):** nginx'te `Host` ve `X-Forwarded-Proto` başlıkları; site
+yalnızca 127.0.0.1'i dinlesin ya da 3000 portu kapalı olsun; `npm ci`
+geliştirme paketleriyle; `NEXT_PUBLIC_SITE_URL` ve `DATA_SOURCE`
+derlemeden önce tanımlı; HSTS nginx hata sayfalarında da; nginx önbelleği
+açılırsa çerezli ve `private` yanıtlar önbelleğe alınmasın; büyük
+yüklemeler için zaman aşımı ayarları; Node en az 22.12.
