@@ -103,8 +103,8 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    aşağıda (5.1–5.13).
 6. **Teknik servis modülü:** tarandı; bulgular aşağıda (6.1–6.8).
 7. **Yönetim paneli ekranları:** tarandı; bulgular aşağıda (7.1–7.16).
-8. **Site sayfaları ve bileşenleri;** sepet ve kart ödeme bileşeni dahil
-   (1. parçadan kalan).
+8. **Site sayfaları ve bileşenleri:** tarandı; bulgular aşağıda
+   (8.1–8.12).
 9. **Demo modu** (`packages/store`).
 10. **Küçük paketler:** `ui`, `utils`, `i18n`, `auth`.
 11. **Testler ve betikler** (`tests/unit`, `tests/db`, `tests/e2e`,
@@ -189,24 +189,21 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    1–3 gün uzun çıkıyor. Düzeltilince K-40'taki 29 Şubat + 12 ay da 1 Mart
    yerine 28 Şubat olur.
    - Önerim: ayın son gününe sabitlensin (K-40 buna göre değişir).
-12. **Arayüz metinleri kuralı (CLAUDE.md › Metinler; 4. ve 7. parça):**
+12. **Arayüz metinleri kuralı (CLAUDE.md › Metinler; 4., 7. ve 8. parça):**
    CLAUDE.md "arayüz metinleri `tr.ts`'tedir" diyor; ama `packages/data`'da
    yaklaşık 450 Türkçe hata ve uyarı metni (`SERVICE_FLOW_ERRORS`,
    `validateCoupon` …), panel bileşenlerinde de en az 1.487 satır metin
    doğrudan bileşenin içinde (en çok `ServiceDashboard.tsx` 71,
    `SiteDashboard.tsx` 62, `HeroClient.tsx` 54, `OptionsTab.tsx` 51).
+   Sitede de yaklaşık 131 satır, 40 dosyada (en çok `lib/page-meta.ts` 27
+   SEO başlığı, `InvoiceCheckBoard.tsx` 18, `lib/search/search-client.ts`
+   13, `LegalDocument.tsx` 9; tek tek: `not-found.tsx`, `Header.tsx`
+   "Menü", `Modal.tsx` "Kapat", `CampaignBadge.tsx` "süresiz").
    - Seçenekler: (a) hepsi `tr.ts`'ye taşınsın (büyük iş, çok dosya);
      (b) CLAUDE.md'ye gerçek düzen yazılsın: "site metinleri ve ortak
      mesajlar `tr.ts`'te; kural mesajları kuralın yanında; panelin kendi
      metinleri ekranında" (önerim: b); (c) yalnızca kural mesajları
      kuralın yanında kalsın, panel metinleri taşınsın.
-16. **Panelde sitenin henüz canlıda olmadığını ima eden metinler (K-02;
-   7. parça):** "demo" sözcüğü geçmiyor ama: `tr.panel.auditLogNotRecorded`
-   ("site veritabanına bağlandığında"), `tr.panel.uploadDisabled` ve
-   `documentUploadDisabled` ("kurulunca açılacak"), `VideosClient.tsx`
-   ("yalnızca canlı sunucuda (veritabanı modu) yüklenir").
-   - Önerim: K-02'nin amacına uygun, durumu söylemeyen metin ("Bu
-     özellik bu kurulumda kapalı" gibi) ya da olduğu gibi kalsın.
 13. **Hesabı olmayan ya da askıdaki yetkili servise talep atanıyor (K-134;
    6. parça, Yüksek):** atama yalnızca bayinin "Yetkili Servis" rozetine
    bakıyor. Örnek veride rozetli 29 bayiden yalnızca 2'sinin servis
@@ -233,6 +230,36 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    - Önerim: atamada liste ve geçmiş kalsın ama garanti dışı işte yeni
      servis listeyi yeniden onaya göndermeden tamamlayamasın; teknisyen
      alanı boşalsın.
+16. **Panelde ve sitede sitenin henüz canlıda olmadığını ima eden metinler
+   (K-02; 7. ve 8. parça):** "demo" sözcüğü geçmiyor ama: panelde
+   `tr.panel.auditLogNotRecorded` ("site veritabanına bağlandığında"),
+   `tr.panel.uploadDisabled` ve `documentUploadDisabled` ("kurulunca
+   açılacak"), `VideosClient.tsx` ("yalnızca canlı sunucuda (veritabanı
+   modu) yüklenir"); sitede Garanti Sorgulama'daki ipucu "Örnek sorgulama
+   için: ZW250-2026-004821" (`components/warranty/WarrantyCheck.tsx:75`;
+   canlıda da görünür, `tr.ts` dışında).
+   - Önerim: K-02'nin amacına uygun, durumu söylemeyen metin ("Bu
+     özellik bu kurulumda kapalı" gibi); sitedeki ipucu "Seri numarası
+     makinenin etiketinde yazar" gibi bir metinle değişsin.
+17. **Karşılama penceresi her oturumun ilk sayfasında açılıyor
+   (WEBSITE-KULLANIM › Karşılama penceresi; 8. parça):** Hesabım dışında
+   her sayfada; Google'dan gelinen ürün sayfası, ödeme, giriş ve şifre
+   sıfırlama dahil (`components/layout/WelcomeGate.tsx:9`). Ödemeye ya da
+   girişe gelen müşteri önce pencereyi kapatmak zorunda; Google telefonda
+   arama sonucundan açılan sayfayı kaplayan pencereyi olumsuz sayabilir.
+   Hız ölçümleri pencere kapalıyken yapılıyor; ilk ziyaretçinin gördüğü
+   ölçülmüyor.
+   - Seçenekler: (a) yalnızca anasayfada çıksın (önerim); (b) ödeme,
+     sepet, giriş, üyelik, şifre, garanti ve servis formu sayfalarında
+     çıkmasın; (c) olduğu gibi kalsın.
+18. **Ürünsüz bölüm, grup ve kategoriler aramaya açık (K-78; 8. parça):**
+   site haritasındaki 147 adresin 55'i ürünsüz (Aksesuarlar 35, Dolgu
+   Metalleri 12, Güvenlik 8; 50 kategorinin 42'si boş). Sayfada yalnızca
+   "Bu kategoriye henüz ürün eklenmedi." yazıyor; site `zenweld.com`'a
+   geçince Google bunları boş sayfa sayar.
+   - Seçenekler: (a) ürünü olmayan kategori, grup ve bölüm `noindex`
+     olsun ve haritaya girmesin; ürün eklenince kendiliğinden açılır
+     (önerim); (b) ayrıca menüden de gizlensin; (c) olduğu gibi kalsın.
 
 ## Bulgular
 
@@ -1489,11 +1516,280 @@ Tanımı" (7.1); › 1 Oturum (7.2); › 17 "değişince hemen kaydedilir" (7.3)
 giriş paragrafındaki "yalnızca veritabanı modunda olanlar" listesi
 (Videolar eksik).
 
-### Önceki incelemeden (ilgili parçada yeniden doğrulanacak)
+### 8. Site sayfaları ve bileşenleri
 
-1. **Görsellerde `width`/`height` yok** (sayfa kayması, CLS). Hız işi
-   olarak da yazılı: YAPILACAKLAR › Hız › Görsel optimizasyonu ve SEO.md.
-2. **10 dosyada "Lorem ipsum" yer tutucu metin:** anasayfa
-   (`HomeSections.tsx`), ürün sayfası, blog yazısı, Teklif Al, Adreslerim
-   ve örnek veriler (`content`, `products`, `orders`, `users`,
-   `highlights`).
+Bu parçada kritik ya da yüksek önemli bulgu yok. En büyük kazanç hızda:
+veritabanı modunda her sayfanın HTML'ine kataloğun tamamı gömülüyor (aşağıda
+Hız › 1); bu iş 1.1'deki POS bilgisi sızıntısını da kapatır. Önceki
+incelemenin iki maddesi (görsel boyutları, Lorem ipsum) burada doğrulandı
+ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
+12. ve 16. madde genişledi.
+
+8.1 **Fiyat panelde değişince açık sekmedeki müşteri siparişi
+   tamamlayamıyor.** Orta · veritabanı modu.
+   - Yer: `app/(site)/odeme/page.tsx:262-299`, `app/(site)/layout.tsx:47-51`,
+     `packages/db/src/orders.ts:284-287`.
+   - Sorun: müşteri siteyi açtıktan sonra panelde fiyat, kargo ücreti ya
+     da taksit oranı değişir; "Öde"ye basınca sunucu "Fiyatlar güncellendi;
+     ödenecek tutar artık X…" der. Ama tarayıcıdaki katalog yenilenmiyor
+     (sitede `router.refresh()` hiç yok, sayfa geçişinde layout verisi
+     yeniden istenmiyor); sepet eski tutarı göstermeye devam eder, her
+     deneme aynı hatayı alır. Müşteri sayfayı elle yenilemedikçe çıkış
+     yok. Stok bitince de aynı.
+   - Düzeltme: bu hatada `router.refresh()` çağrılsın, yeni toplam
+     gösterilsin. Test: `tests/e2e-db` "fiyat değişti → yeniden dene
+     başarılı". WEBSITE-KULLANIM › Ödeme.
+8.2 **Sunucunun hazırladığı sayfa kampanyayı son derlemenin anına göre
+   hesaplıyor.** Orta · veritabanı modu.
+   - Yer: `packages/store/src/hooks.ts` `useNow` (sunucuda `BUILD_TIME`),
+     `packages/store/src/database.ts:34-37`, `next.config.mjs:83`;
+     kullananlar `ProductCard.tsx`, `ProductDetailParts.tsx`,
+     `HomeSections.tsx`, `EventList.tsx`.
+   - Sorun: sayfalar 30 saniyede bir yeniden hazırlanıyor ama "şimdi" son
+     yayının anı. Yayından sonra başlayan kampanyada HTML indirimsiz fiyat
+     gösterir, Hot Sale bölümü yoktur; tarayıcıda kod çalışınca fiyat
+     değişir, bölüm sonradan girer (sayfa kayar). Biten kampanyada HTML
+     geçersiz indirimli fiyatı gösterir. Aynı sayfanın yapısal verisi
+     (JSON-LD) gerçek saati kullandığı için Google'a giden iki fiyat
+     çelişir. Son yayından bu yana süre uzadıkça sıklaşır.
+   - Düzeltme: layout sunucuda sayfanın hazırlandığı anı da versin;
+     `useNow` sunucuda ve ilk çizimde bunu kullansın. Test: `tests/e2e-db`
+     derlemeden sonra başlatılan kampanyanın HTML'deki fiyatı.
+8.3 **Ürün sayfasında Açıklama, Kutu İçeriği, Garanti ve SSS sekmeleri
+   HTML'de yok.** Orta · iki mod (SEO).
+   - Yer: `app/(site)/urun/[slug]/ProductPageClient.tsx:167-232`;
+     `packages/ui/src/components/Tabs.tsx`.
+   - Sorun: yalnızca seçili sekme çiziliyor (açılışta Teknik Özellikler).
+     Ürünün uzun açıklaması sayfada görünür metin olarak bulunmuyor
+     (denendi: `evomig-205-p` sayfasında açıklama yalnızca yapısal veride);
+     Google tıklamadığı için hiç görmüyor.
+   - Düzeltme: bütün sekmeler çizilsin, seçili olmayanlar gizlensin;
+     `Tabs`'a `role="tablist"`, `role="tab"`, `aria-selected`. Test:
+     ürün HTML'i açıklamayı içerir. SEO.md › 16, WEBSITE-KULLANIM › Ürün
+     sayfası.
+8.4 **Yer tutucu metin (Lorem ipsum) Google'a giden yapısal veriye de
+   giriyor.** Orta · iki mod.
+   - Yer: `lib/seo.ts:221-236` (`productDescription`), `lib/seo.ts:517`
+     (`faqJsonLd`, anasayfanın ilk 6 sorusu).
+   - Sorun: 40 ürünün 31'inin açıklaması "… Lorem ipsum …"; bu metin
+     ürünün yapısal verisine (Product `description`) ve Açıklama sekmesine
+     gidiyor. SSS'nin 5. ve 6. sorusunun cevabı da Lorem ipsum ve
+     anasayfanın SSS yapısal verisine giriyor (denendi). Site
+     `zenweld.com`'da açılınca Google bu metni okur.
+   - Lorem ipsum'un geçtiği bütün yerler: `HomeSections.tsx:203-204`
+     (Neden Zenweld?'in 5 kutusu), `ProductPageClient.tsx:202-204` (Garanti
+     sekmesi), `teklif-al/page.tsx:370` (alan ipucu),
+     `hesabim/adreslerim/page.tsx:51` (boş adres durumu); örnek veride
+     `products.seed.ts` (31 ürün açıklaması), `content.seed.ts` (6 blog
+     yazısının özeti ve gövdesi, SSS 5 ve 6, örnek teklif mesajları),
+     `orders.seed.ts` ve `users.seed.ts` (örnek adreslerde "Lorem Mah.");
+     `blog/[slug]/layout.tsx:38` ve `highlights.ts` yalnızca yorumda ya
+     da süzgeçte.
+   - Düzeltme: gerçek metin gelene kadar yapısal veri yer tutucuyu atsın
+     (`packages/data/src/highlights.ts`'teki `LOREM` kalıbı); arayüzdeki
+     yer tutucular gerçek metinle değişsin ya da kaldırılsın (metinler
+     sahibinden). Test: yapısal veride yer tutucu yok (birim testi).
+8.5 **Kategoride seçilen sıralama 2. sayfaya taşınmıyor.** Düşük · iki mod
+   (bugün hiçbir kategoride 24'ten fazla ürün yok; katalog büyüyünce
+   görünür).
+   - Yer: `components/product/CategoryListing.tsx:51,89-93`,
+     `components/common/Pager.tsx:33`.
+   - Sorun: "Fiyat: artan" seçilip 2. sayfaya geçilince liste "Önerilen"
+     sıranın 2. sayfasını gösterir; bazı ürünler iki kez görünür, bazıları
+     hiç görünmez.
+   - Düzeltme: sıralama da filtreler gibi adrese yazılsın. Test:
+     `tests/e2e/sayfalama.spec.ts`. WEBSITE-KULLANIM › Kategori sayfası.
+8.6 **Ödemede 1,5 saniyelik bekleme iptal edilmiyor.** Düşük · iki mod.
+   - Yer: `app/(site)/odeme/page.tsx:276` (veritabanı), `:336` (demo).
+   - Sorun: "Öde"ye basıp hemen "Sepete dön"e ya da Geri'ye basan
+     müşterinin siparişi yine verilir, sepeti boşalır, sipariş sayfasına
+     çekilir. Demo modunda sipariş kaydı hata verirse düğme "İşleniyor"da
+     kalır.
+   - Düzeltme: bekleme sayfadan çıkınca iptal edilsin; demo yolunda hata
+     yakalansın. Gerçek POS bağlanınca bu taklit zaten kalkar (K-97).
+8.7 **Alt bilgideki yıl 1 Ocak'ta sayfa hatası verecek.** Düşük · demo
+   modunda yeniden derlenene kadar her sayfa; veritabanı modunda sayfa
+   yeniden hazırlanana kadar.
+   - Yer: `components/layout/Footer.tsx:138` (`new Date().getFullYear()`
+     tarayıcı bileşeninde).
+   - Sorun: 2026'da hazırlanmış HTML 2027'de açılınca metin tutmaz; React
+     hata verip sayfayı tarayıcıda baştan çizer (yavaşlama, konsol hatası).
+     Dört hafta sonra demo adresinde her sayfada görülür.
+   - Düzeltme: yıl sunucuda üretilsin ya da `useNow` kullanılsın.
+8.8 **Aramada sabit sayfaların başlığı anahtar kelime kırpıntısı.** Düşük ·
+   iki mod.
+   - Yer: `lib/search/search-client.ts:47-60, 148`.
+   - Sorun: başlık, anahtar kelime dizisinin ilk üç sözcüğü: "Teklif Al
+     kurumsal", "İletişim destek yardım", "Ürün Seçici hangi".
+   - Düzeltme: sabit sayfalara ayrı başlık (`lib/page-meta.ts`'teki ad).
+8.9 **Bozuk teklif listesi kaydı bütün siteyi hata sayfasına düşürüyor.**
+   Düşük · iki mod.
+   - Yer: `lib/quote-list.tsx:83-90` (`JSON.parse(raw) as QuoteLineItem[]`).
+   - Sorun: tarayıcı deposundaki değer dizi değilse (`null`, nesne) site
+     layout'undaki sağlayıcı hata verir; o tarayıcıda her sayfa genel hata
+     sayfasına düşer, "Tekrar dene" düzeltmez. Başka sekmedeki değişiklik
+     alınmıyor, adede üst sınır yok.
+   - Düzeltme: sepetteki gibi denetimli okuma (`parseStored`), sekme
+     eşitlemesi ve adet sınırı (`lib/cart.tsx:106-124`).
+8.10 **Giriş ve üyelikten sonra müşteri geldiği yere dönmüyor.** Düşük · iki
+   mod.
+   - Yer: `odeme/page.tsx:122` ("Üye Ol" `/kayit`, `next` yok),
+     `kayit/page.tsx:104` (hep `/hesabim`), `AccountShell.tsx:36`.
+   - Sorun: ödemeden üye olan müşteri sepetine kendisi dönmek zorunda;
+     oturumu kapanmışken sipariş sayfasını açan müşteri girişten sonra
+     siparişi değil Genel Bakış'ı görür.
+   - Düzeltme: `/kayit?next=/odeme` (girişteki site içi adres denetimiyle);
+     Hesabım girişi bulunduğu sayfayı `next` olarak versin.
+8.11 **Bazı formlarda çift gönderim engeli yok.** Düşük · veritabanı modu.
+   - Yer: `kayit/page.tsx:57-105`, `hesabim/adreslerim/page.tsx:121-126`,
+     `components/shop/CouponField.tsx:60-65`.
+   - Sorun: adres formunda çift tıklama iki adres ekler; kayıtta ikinci
+     istek, ilki başarılı olduğu halde "e-posta kayıtlı" hatası gösterir.
+   - Düzeltme: istek sürerken düğme kapalı (iletişim formundaki gibi).
+8.12 **Çerezler reddedilse de Google Haritalar yükleniyor.** Düşük · iki mod
+   (muhtemel: deneme sunucusunda `/iletisim` açılıp çerez listesine
+   bakılarak kesinleşir).
+   - Yer: `app/(site)/iletisim/page.tsx:167-173`, `CookieBanner.tsx`.
+   - Sorun: "Tümünü Reddet" diyen ziyaretçinin İletişim sayfasında iki
+     Google Haritalar çerçevesi yükleniyor; Google kendi çerezini
+     yazabilir. YouTube'da tıklamadan yüklememe kuralı var (K-125).
+   - Düzeltme: harita yerine kapak ve "Haritayı göster" düğmesi (YouTube
+     gibi) ya da yalnızca "Yol tarifi" bağlantısı. WEBSITE-KULLANIM ›
+     İletişim, çerez politikası.
+
+**Hız (8. parça; ölçümler bugünkü derlemelerden, ilk dört madde en büyük
+kazanç)**
+
+1. **Veritabanı modunda her sayfanın HTML'ine katalog ve içerik
+   gömülüyor:** `/sss` 36 → 200 KB (gzip 8 → 33 KB), `/hakkimizda` 59 →
+   232 KB, anasayfa 434 → 617 KB (gzip 31 → 59 KB); sayfa başına yaklaşık
+   +165 KB. En ağır alanlar ürünlerin seçenekleri, açıklaması ve teknik
+   özellikleri, `settings.shop`. Yer: `lib/server/catalog.ts:62-73`,
+   `app/(site)/layout.tsx:50`. Düzeltme: layout'a ince katalog (menü, kart
+   ve sepetin kullandığı alanlar); tam ürün yalnızca ürün sayfasına;
+   arama dizini arama açılınca. 1.1'i de kapatır.
+2. **Metin sözlüğü her sayfada iki kez iniyor:** iki parça (49 KB, gzip
+   17 KB) `tr`'nin tamamını içeriyor; ikincisi genel hata sayfasının
+   (`app/global-error.tsx:3`). Düzeltme: genel hata sayfası dört metnini
+   küçük ayrı bir modülden alsın; sayfa başına ~17 KB gzip.
+3. **Anasayfa çok büyük: 3.700 öğe, 434 KB HTML.** Üç ürün şeridi listeyi
+   iki kez (az ürün varsa 8'e tamamlayıp iki kez) basıyor
+   (`ProductMarquee.tsx:99-100`). Düzeltme: ikinci kopya sayfa
+   canlandıktan ve şerit ekrana yaklaştıktan sonra eklensin. SEO.md › 18
+   madde 7'deki "React'in iki ~280 ms'lik işi" ile doğrudan ilgili.
+4. **Her ürün kartı sepetin bütün değerine bağlı:** sepete her eklemede ve
+   dakikada bir (`useNow`) sayfadaki bütün kartlar (anasayfada 48+) ve
+   başlık yeniden çiziliyor (`ProductCard.tsx:196`). Düzeltme: sepet
+   bağlamı değişmeyen işlemler ve değişen durum olarak ikiye bölünsün;
+   kart `memo` olsun.
+5. **Veritabanı modunda tarayıcı deposunun kayıt kodu her sayfada iniyor**
+   (95 KB, gzip 32 KB; sipariş, servis talebi, servis fiyatı kodu):
+   `@zenweld/store` okuma ve yazmayı tek kapıdan veriyor (ör.
+   `lib/cart.tsx:28`). Düzeltme: okuma yardımcıları ayrı girişten; demo
+   yazma işlemleri gerekince yüklensin. 9. parçada ayrıca bakılıyor.
+6. **Karşılama penceresi ve animasyonu her sayfanın temel paketinde**
+   (`WelcomeGate.tsx:4`); pencere gösterilecekse yüklensin.
+7. **Mega menü ve menü simgeleri başlıkta baştan yükleniyor**
+   (`Header.tsx:21`, `MenuIcons.tsx` 370 satır); arama penceresi gibi ilk
+   açılışta yüklensin.
+8. **Gereksiz tarayıcı bileşenleri:** `HomeSections.tsx` içinde
+   `FinderBand`, `WhyZenweld`, `CtaCards`; `TrustStrip`, `Breadcrumbs`,
+   `PageShell`, `CatalogAbout`; `Footer`'ın bülten formu dışı. `useT()`
+   gerçek bir hook değil; bunlar sunucu bileşeni olabilir.
+9. **`/force` açılışında 5 görsel birden yüksek öncelikli**
+   (`ForcePage.tsx:151,166`); yalnızca usta öncelikli olmalı (SEO.md › 18
+   madde 8'e ek).
+10. **Yorumlardaki videolar sayfa açılırken iniyor**
+    (`packages/ui/src/components/ProductReviews.tsx:240,299`);
+    `preload="none"`.
+11. **Görsellerde `width`/`height` yok:** 7 `<img>`'nin hiçbirinde
+    (`ProductImage` dahil); sayfa kayması (SEO.md › 18'de anasayfa 0,30).
+    Görsel optimizasyonu YAPILACAKLAR › Hız'da da var.
+12. Ödeme sayfası sözleşme metninin bağlamını her tuşta yeniden kuruyor
+    (`odeme/page.tsx:232`); yalnızca pencere açıkken.
+13. Yalnızca demo: örnek veri parçası 248 KB (gzip 76 KB); canlıyı
+    etkilemez.
+
+**SEO (teknik; 8. parça)**
+
+- Ürün sekmeleri (8.3) ve Lorem ipsum (8.4) yukarıda.
+- Mega menü ve telefon menüsündeki grup ve kategori bağlantıları HTML'de
+  yok (`Header.tsx:250`, menü açılınca çiziliyor); iç bağlantı yalnızca
+  bölüm sayfası üzerinden.
+- Kapağı ve YouTube kimliği olmayan video site haritasına site kökünü
+  kapak olarak yazıyor (`app/sitemap.ts:36-39`); böyle video haritaya
+  alınmasın.
+- `NEXT_PUBLIC_SITE_URL` şemasız yazılırsa (`zenweld.com`) adres
+  `https://`'siz kalıyor (`lib/seo.ts:41`); `https://` eklensin.
+- Bulunamayan üründe yalnızca başlık dönüyor (`urun/[slug]/page.tsx:48`);
+  `noindex` eklensin (grup ve kategoride var).
+- Ürünsüz kategoriler: kararınızı bekleyen 18. madde.
+
+**Erişilebilirlik (8. parça)**
+
+- Ürün şeritlerinin ikinci kopyası ekran okuyucudan gizli değil; Tab her
+  kartı iki kez geziyor; şerit klavye odağında durmuyor
+  (`ProductMarquee.tsx:103-118`).
+- Pencereler: `Modal`'da `aria-labelledby` yok, odak kapanınca geri
+  dönmüyor (7. parçadaki maddeye ek); `MobileDrawer.tsx`, telefon filtre
+  penceresi (`CategoryListing.tsx:185-209`) ve `SearchOverlay.tsx`'te
+  `role="dialog"` ve Esc yok.
+- Etiketsiz alanlar: arama kutuları (`SearchOverlay.tsx:100-107`,
+  `arama/page.tsx:58-63`), bülten e-postası (`Footer.tsx:98-105`).
+- 18 yerde bağlantının içinde düğme (`<a><button>`; sepet, ödeme, Teklif
+  Al, Hesabım sayfaları, karşılama penceresi); `Button` bağlantı olarak
+  çizilebilsin.
+- Sekmelerde `tablist`/`tab`/`aria-selected` yok (`Tabs.tsx`); hata
+  mesajları duyurulmuyor (`Alert`, 7. parçada da yazılı).
+- Kart üstündeki favori düğmesinin adı sabit "Favori", `aria-pressed` yok
+  (`ProductCard.tsx:52-55`); hesap menüsü ve menülü başlık düğmelerinde
+  `aria-expanded` yok, hesap menüsü Esc ile kapanmıyor (`Header.tsx`).
+
+**Yalnızca bir modda olanlar (K-110; 8. parça):** ürün yapısal verisinde
+yıldızlar yalnızca veritabanı modunda; linki değişen kaydın 301'i
+veritabanı modunda sunucuda, demo modunda tarayıcıda; sınır dışı sayfa
+(`/sayfa/99`) veritabanı modunda 404, demo modunda "Bu sayfada kayıt yok";
+yorum videosu sınırı 10 MB / 2 MB; okuma hatasında favoriler, adresler ve
+teklif, garanti, servis, mesaj listeleri veritabanı modunda boş görünüyor
+(`lib/favourites.tsx:88`, `lib/addresses.ts:39`, `lib/member-records.ts:46-51`;
+1.8'deki "sipariş yok" ile aynı türden); panelden eklenen ürün, grup ve
+kategori demo modunda yalnızca o tarayıcıda.
+
+**Karara dokunanlar (8. parça):** K-50: alt bilgideki bülten formu
+"Bültenimize kaydoldunuz" diyor ama adres bir yere gitmiyor; Bülten
+adımında (YAPILACAKLAR › 1) düzelecek. K-125: YouTube kapakları ve harita
+parçaları sayfa açılırken dış adrese gidiyor; SEO.md › 18 madde 13'te
+bekliyor.
+
+**Sadeleştirme ve kod kalitesi (8. parça)**
+
+- `FilterState.maxPrice` hiç ayarlanmıyor; ölü kod
+  (`ProductFilters.tsx:12,17,118`).
+- `lib/catalog.ts:55-87`: fonksiyonların varsayılanı örnek veri; çağıran
+  unutursa veritabanı modunda sessizce örnek veriyle çalışır.
+- `lib/quote-list.tsx` ile `lib/cart.tsx` aynı işi iki ayrı biçimde
+  yapıyor; ortak yardımcı.
+- `lib/payment.ts`: dosya başlığı "DEMO" diyor, sunucu da kullanıyor.
+- `hesabim/siparislerim/[code]/page.tsx:166,173`: `key={l}`; aynı iki
+  adres satırında çakışır.
+- `ProductReviewsSection.tsx:80-93`: `forEach(async …)` içinde görsel
+  küçültme hatası yakalanmıyor; bozuk görselde mesaj çıkmıyor.
+- `hesabim/adreslerim/page.tsx:46-55`: son adres silinemezse hata
+  görünmüyor.
+- `tr.ts` dışındaki site metinleri: kararınızı bekleyen 12. madde.
+  İngilizce: "online" (`tr.ts`'te 7 yer), arama düğmesinde Windows'ta da
+  "⌘K".
+
+**Test boşlukları (8. parça):** fiyat değişince ödemenin toparlanması;
+derlemeden sonra başlayan kampanyanın HTML'i; ürün HTML'inde açıklama;
+sıralama ile sayfalama; karşılama penceresi açıkken ödeme ve giriş; bozuk
+teklif listesi kaydıyla açılış; yapısal veride yer tutucu; pencerelerde
+klavye odağı.
+
+**Belge–kod uyuşmazlıkları (8. parça):** SEO.md › 18 madde 1 "ilk sayfanın
+görseli önce indir diye işaretlenir: Yapılacak" diyor, kodda yapılmış
+(`HomeHero.tsx:190`); SEO.md › 18 "Dokunulmayanlar"da demo örnek verisi
+~47 KB yazıyor, bugün gzip 76 KB; `lib/server/catalog.ts:33` yorumu
+"kataloğun tamamı ~110 KB" diyor, ölçülen fark ~165 KB; WEBSITE-KULLANIM
+› Kategori sayfası sıralamanın sayfa değişince sıfırlandığını yazmıyor
+(8.5).
