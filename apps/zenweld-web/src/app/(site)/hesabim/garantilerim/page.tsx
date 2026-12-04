@@ -47,7 +47,7 @@ export default function MyWarrantiesPage() {
         return (
           <div key={w.id} data-garanti={w.serialNumber} className="rounded-[4px] border border-zw-grey-200 p-5">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-display text-lg font-bold">{product?.name ?? w.productId}</span>
+              <span className="font-display text-lg font-bold">{w.productName ?? product?.name ?? w.productId}</span>
               {w.extended && <Badge tone="green">{t.warranty.extended}</Badge>}
               {/* Fatura Kontrol durumu (KARARLAR K-142); eski kayitta yok. */}
               {w.check && (

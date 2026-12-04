@@ -55,14 +55,17 @@ export function canRequestReturn(order: Order, requests: ReturnRequest[], now: D
 
 /* ------------------------------ Hesabim › Siparislerim ------------------------------ */
 
-/** Musterinin gordugu siparis: ic not yok. */
+/** Musterinin gordugu siparis: ic not, POS ve komisyon yok (IS-KURALLARI › 5). */
 export type MemberOrder = Omit<Order, "adminNote">;
 /** Musterinin gordugu iade talebi: ic not yok. */
 export type MemberReturnRequest = Omit<ReturnRequest, "adminNote">;
 
 export function memberOrder(o: Order): MemberOrder {
-  const view: Order = { ...o };
+  const view: Order = { ...o, payment: { ...o.payment } };
   delete view.adminNote;
+  delete view.payment.posId;
+  delete view.payment.posName;
+  delete view.payment.commissionPercent;
   return view;
 }
 

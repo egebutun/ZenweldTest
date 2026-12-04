@@ -18,6 +18,9 @@ import { accountRequest } from "./account-api";
  * Zenweld'e giden bildirim gelmez, yalnizca panelden yazilan yanit
  * (K-130). Demo modunda tarayicidaki veriden.
  */
+/** Uyenin garantisi; veritabani modunda sunucu urunun adini da verir (yayindan kalkmis urun dahil). */
+export type MemberWarranty = WarrantyRecord & { productName?: string };
+
 export function useMemberRecords() {
   const { user, api } = useAuth();
   const db = useDatabase();
@@ -25,7 +28,7 @@ export function useMemberRecords() {
   const userId = user?.id ?? null;
   const [remote, setRemote] = useState<{
     quotes: MemberQuote[];
-    warranties: WarrantyRecord[];
+    warranties: MemberWarranty[];
     serviceRequests: MemberServiceRequest[];
     messages: MemberSupportMessage[];
   } | null>(null);
@@ -38,7 +41,7 @@ export function useMemberRecords() {
     let active = true;
     void Promise.all([
       accountRequest<{ quotes: MemberQuote[] }>("/api/formlar", "teklifler"),
-      accountRequest<{ warranties: WarrantyRecord[] }>("/api/formlar", "garantiler"),
+      accountRequest<{ warranties: MemberWarranty[] }>("/api/formlar", "garantiler"),
       accountRequest<{ serviceRequests: MemberServiceRequest[] }>("/api/formlar", "servis-talepleri"),
       accountRequest<{ messages: MemberSupportMessage[] }>("/api/formlar", "mesajlar"),
     ]).then(([quotes, warranties, services, messages]) => {
@@ -55,9 +58,10 @@ export function useMemberRecords() {
     };
   }, [server, userId]);
 
+  const localWarranties: MemberWarranty[] = !server && user ? warrantiesForEmail(user.email, db) : [];
   return {
     quotes: server ? (remote?.quotes ?? []) : user ? quotesForUser(user.id, db) : [],
-    warranties: server ? (remote?.warranties ?? []) : user ? warrantiesForEmail(user.email, db) : [],
+    warranties: server ? (remote?.warranties ?? []) : localWarranties,
     serviceRequests: server ? (remote?.serviceRequests ?? []) : user ? serviceRequestsForUser(user.id, db) : [],
     messages: server ? (remote?.messages ?? []) : user ? supportMessagesForUser(user.id, db) : [],
     ready: !server || !userId || remote !== null,

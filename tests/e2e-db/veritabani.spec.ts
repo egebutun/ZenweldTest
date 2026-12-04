@@ -223,6 +223,42 @@ test("ağır ve sayfaya özel veri yalnızca gereken sayfaya gider", async ({ re
   }
 });
 
+test("ziyaretçiye yalnızca sitede görünen gider: POS'un mağaza numarası ve komisyonu, yayında olmayan ürün, bayi vergi no, yorumun üye kimliği gitmez", async ({ request }) => {
+  const [pos] = await sql<{ merchant_no: string; pos_name: string }>("SELECT merchant_no, pos_name FROM payment_pos WHERE active LIMIT 1");
+  const [dealer] = await sql<{ tax_number: string }>("SELECT tax_number FROM dealers WHERE active AND tax_number IS NOT NULL LIMIT 1");
+  const [warranty] = await sql<{ serial_number: string; product_id: string; name: string; slug: string; sku: string }>(
+    `SELECT w.serial_number, w.product_id, p.name, p.slug, p.sku FROM warranties w JOIN products p ON p.id = w.product_id
+      WHERE p.active ORDER BY w.serial_number LIMIT 1`,
+  );
+  const [review] = await sql<{ id: string; product_id: string; slug: string }>(
+    "SELECT r.id, r.product_id, p.slug FROM reviews r JOIN products p ON p.id = r.product_id WHERE r.approved AND p.active AND p.id <> $1 LIMIT 1",
+    [warranty.product_id],
+  );
+
+  // Kayit verisi: POS adi ve magaza numarasi, bayinin vergi numarasi.
+  const home = await (await request.get("/")).text();
+  for (const hidden of [pos.merchant_no, pos.pos_name, dealer.tax_number]) expect(home).not.toContain(hidden);
+  expect(home).not.toMatch(/\\"commissions\\":\[\{/);
+  const dealers = await (await request.get("/yetkili-bayi-ve-servis-agi")).text();
+  expect(dealers).not.toContain(dealer.tax_number);
+
+  try {
+    // Yayindan kaldirilan urun sayfa verisine girmez; garanti sorgulamasi ve
+    // uyenin garantileri urunun adini yine sunucudan alir.
+    await sql("UPDATE products SET active = false WHERE id = $1", [warranty.product_id]);
+    await sql("UPDATE reviews SET user_id = 'u-bireysel' WHERE id = $1", [review.id]);
+    await refreshSite(request);
+    expect(await (await request.get("/sss")).text()).not.toContain(warranty.sku);
+    const lookup = await (await request.get(`/api/formlar/garanti?seri=${encodeURIComponent(warranty.serial_number)}`)).json();
+    expect([lookup.warranty.productId, lookup.warranty.productName]).toEqual([warranty.product_id, warranty.name]);
+    expect(await (await request.get(`/urun/${review.slug}`)).text()).not.toContain("u-bireysel");
+  } finally {
+    await sql("UPDATE products SET active = true WHERE id = $1", [warranty.product_id]);
+    await sql("UPDATE reviews SET user_id = NULL WHERE id = $1", [review.id]);
+    await refreshSite(request);
+  }
+});
+
 test("örnek veri tarayıcıya gönderilmez; tarayıcı deposuna veri yazılmaz (Aşama 5.6)", async ({ page }) => {
   // Sitenin ve panelin yukledigi JavaScript dosyalari toplanir.
   const scripts = new Set<string>();
@@ -286,5 +322,12 @@ test("üye ürünü veritabanındaki fiyatla kartla satın alır", async ({ page
 
   await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}/, { timeout: 15_000 });
   await expect(main).toContainText("Hazırlanıyor");
+  // Uyenin siparis listesinde cekilen POS ve komisyon yok (IS-KURALLARI › 5).
+  const code = page.url().match(/SIP-\d{4}-\d{5}/)![0];
+  const [saved] = await sql<{ pos_id: string | null }>("SELECT pos_id FROM orders WHERE code = $1", [code]);
+  expect(saved.pos_id).toBeTruthy();
+  const list = await (await page.request.get("/api/siparis/liste")).text();
+  expect(list).toContain(code);
+  for (const hidden of ["commissionPercent", "posId", "posName"]) expect(list).not.toContain(hidden);
   expect(problems).toEqual([]);
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSeedDatabase, memberOrder, memberQuote, memberReturnRequest, type ReturnRequest } from "@zenweld/data";
+import { createSeedDatabase, memberOrder, memberQuote, memberReturnRequest, publicPos, type ReturnRequest } from "@zenweld/data";
 import { ordersForUser, quotesForUser, returnRequestsForOrder } from "@zenweld/store";
 
 /**
@@ -41,9 +41,23 @@ describe("Hesabım'a giden bilgi", () => {
 
   it("sipariş ve iade talebi: iç not yok", () => {
     expect(memberOrder(order)).not.toHaveProperty("adminNote");
+    // Kartla sipariste POS ve komisyon da gitmez (IS-KURALLARI › 5); paneldeki kayit degismez.
+    const card = db.orders.find((o) => o.userId && o.payment.method === "card" && o.payment.commissionPercent !== undefined)!;
+    const view = memberOrder(card);
+    for (const key of ["posId", "posName", "commissionPercent"]) expect(view.payment).not.toHaveProperty(key);
+    expect(view.payment).toMatchObject({ method: "card", installments: card.payment.installments, cardLast4: card.payment.cardLast4 });
+    expect(card.payment.posId).toBeTruthy();
     expect(memberOrder(order)).toMatchObject({ code: order.code, total: order.total, history: order.history });
     expect(memberReturnRequest(request)).not.toHaveProperty("adminNote");
     expect(memberReturnRequest(request)).toMatchObject({ code: request.code, status: "new" });
+  });
+
+  it("siteye giden POS: mağaza numarası, POS adı ve komisyonlar yok; taksitler aynı", () => {
+    for (const pos of db.settings.shop.pos) {
+      const view = publicPos(pos);
+      expect([view.merchantNo, view.posName, view.commissions]).toEqual(["", "", []]);
+      expect({ ...view, merchantNo: pos.merchantNo, posName: pos.posName, commissions: pos.commissions }).toEqual(pos);
+    }
   });
 
   it("demo modu: üyenin teklif, sipariş ve iade listeleri de iç not ve temsilci olmadan gelir", () => {

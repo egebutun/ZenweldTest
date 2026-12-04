@@ -33,10 +33,11 @@ import { formatDate, localDateKey, optimizeImageFile } from "@zenweld/utils";
  * yazarak yukler (uyelik gerekmez).
  */
 
+/** Veritabani modunda sunucu urunun adini da verir (yayindan kalkmis urun dahil). */
 type WarrantyResult = Pick<
   WarrantyRecord,
   "serialNumber" | "productId" | "ownerName" | "registeredAt" | "expiresAt" | "extended" | "check" | "checkNote"
->;
+> & { productName?: string };
 export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
   const t = useT();
   const db = useDatabase();
@@ -123,7 +124,7 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
           <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-zw-grey-500">{t.warranty.product}</dt>
-              <dd className="font-semibold">{product?.name ?? result.productId}</dd>
+              <dd className="font-semibold">{result.productName ?? product?.name ?? result.productId}</dd>
             </div>
             <div>
               <dt className="text-zw-grey-500">{t.warranty.serialNumber}</dt>

@@ -68,7 +68,8 @@ export async function GET(request: NextRequest, context: Context) {
   if (!usesDatabase()) return notFound();
   const db = database();
   if (tur === "garanti") {
-    return json({ ok: true, warranty: await findWarranty(db, request.nextUrl.searchParams.get("seri")) });
+    const warranty = await findWarranty(db, request.nextUrl.searchParams.get("seri"));
+    return json({ ok: true, warranty: warranty && (await withProductNames([warranty]))[0] });
   }
   if (tur === "seri") {
     const no = request.nextUrl.searchParams.get("no");
@@ -112,7 +113,17 @@ export async function GET(request: NextRequest, context: Context) {
   if (tur === "mesajlar") return json({ ok: true, messages: await memberSupportMessages(db, member.id) });
   return tur === "teklifler"
     ? json({ ok: true, quotes: await memberQuotes(db, member.id) })
-    : json({ ok: true, warranties: await memberWarranties(db, member.email) });
+    : json({ ok: true, warranties: await withProductNames(await memberWarranties(db, member.email)) });
+}
+
+/**
+ * Garanti kaydinin urun adi (garanti sorgulama, Hesabim › Garantilerim):
+ * tarayiciya giden katalogda yalnizca yayindaki urunler var; yayindan
+ * kalkmis makinenin adi da gorunsun diye ad sunucuda tam katalogdan eklenir.
+ */
+async function withProductNames<T extends { productId: string }>(records: T[]): Promise<(T & { productName?: string })[]> {
+  const products = (await getDatabaseCatalog())?.products ?? [];
+  return records.map((r) => ({ ...r, productName: products.find((p) => p.id === r.productId)?.name }));
 }
 
 // Yeni fatura (Fatura Kontrol'un istedigi) garanti kaydinin turundedir (e-posta kaydi, bot tuzagi).

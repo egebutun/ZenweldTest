@@ -1,4 +1,4 @@
-import { createSeedDatabase, type StockRow } from "@zenweld/data";
+import { createSeedDatabase, normalizeCode, productSapCodes, publicPos, type Dealer, type ProductReview, type StockRow } from "@zenweld/data";
 import {
   readCatalog,
   readDealers,
@@ -56,12 +56,22 @@ export async function getDatabaseCatalog(): Promise<CatalogData | null> {
  * sayfaya ozel kayit turleri (bayiler, saticilar, stoklar, yorumlar) bos
  * liste: boylece hicbir sayfa bunlari tarayicidaki eski kopyadan okumaz,
  * gereken sayfa kendi verisini ekler. Demo modunda null.
+ *
+ * Ziyaretcinin tarayicisina yalnizca sitede gorunen gider: yayinda olmayan
+ * urunler, onlarin depo stogu ve POS'un magaza numarasi, adi ve
+ * komisyonlari gitmez (sunucu bunlari tam katalogdan, getDatabaseCatalog
+ * ile okur).
  */
 export async function getLayoutData(): Promise<ServerData | null> {
   const catalog = await getDatabaseCatalog();
   if (!catalog) return null;
+  const products = catalog.products.filter((p) => p.active);
+  const codes = new Set(products.flatMap((p) => productSapCodes(p)));
   return {
     ...catalog,
+    products,
+    warehouseStock: catalog.warehouseStock.filter((row) => codes.has(normalizeCode(row.sapItemCode))),
+    settings: { ...catalog.settings, shop: { ...catalog.settings.shop, pos: catalog.settings.shop.pos.map(publicPos) } },
     dealers: [],
     retailers: [],
     dealerStock: [],
@@ -106,18 +116,32 @@ export async function getServerCatalog(): Promise<CatalogData> {
  * doner (sayfa tarayicidaki veriyle calisir). Pasif bayi ve saticilar
  * siteye gitmez.
  */
+/** Bayinin vergi numarasi sitede gosterilmez; tarayiciya da gonderilmez. */
+function withoutTaxNumber(dealer: Dealer): Dealer {
+  const copy = { ...dealer };
+  delete copy.taxNumber;
+  return copy;
+}
+
+/** Yorumu yazan uyenin kimligi tarayiciya gonderilmez. */
+function withoutUser(review: ProductReview): ProductReview {
+  const copy = { ...review };
+  delete copy.userId;
+  return copy;
+}
+
 const cachedDealers = cached("bayiler", DEALERS_TAG, async (db) =>
-  (await readDealers(db)).filter((d) => d.active),
+  (await readDealers(db)).filter((d) => d.active).map(withoutTaxNumber),
 );
 const cachedRetailers = cached("saticilar", DEALERS_TAG, async (db) =>
   (await readRetailers(db)).filter((r) => r.active),
 );
 const cachedProductStock = cached("urun-stogu", STOCK_TAG, readProductStock);
-const cachedProductReviews = cached("urun-yorumlari", REVIEWS_TAG, (db, productId: string) =>
-  readPublishedReviews(db, { productId }),
+const cachedProductReviews = cached("urun-yorumlari", REVIEWS_TAG, async (db, productId: string) =>
+  (await readPublishedReviews(db, { productId })).map(withoutUser),
 );
-const cachedFeaturedReviews = cached("one-cikan-yorumlar", REVIEWS_TAG, (db) =>
-  readPublishedReviews(db, { featured: true }),
+const cachedFeaturedReviews = cached("one-cikan-yorumlar", REVIEWS_TAG, async (db) =>
+  (await readPublishedReviews(db, { featured: true })).map(withoutUser),
 );
 
 /** Saticinin fiyati sitede gosterilmez; tarayiciya da gonderilmez. */

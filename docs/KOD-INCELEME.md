@@ -396,22 +396,6 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 
 ### 1. Ödeme ve sipariş
 
-1.1 **POS'un mağaza numarası ve komisyonları her ziyaretçinin
-   tarayıcısına gidiyor.** Orta · veritabanı modu.
-   - Yer: `packages/db/src/read.ts:446-458` (`readSettings`
-     `merchantNo`, `posName`, `commissions` ile döner) →
-     `apps/zenweld-web/src/lib/server/catalog.ts` (`getLayoutData`) →
-     `app/(site)/layout.tsx` → `providers.tsx` (tarayıcı bileşenine
-     veri); `packages/data/src/returns.ts:63-67` (`memberOrder` yalnızca
-     iç notu siler).
-   - Sorun: panelde gerçek mağaza no ve komisyon oranları girilince
-     giriş yapmamış her ziyaretçi sayfa kaynağında görür. Üyenin sipariş
-     listesi de siparişin komisyonunu ve POS kimliğini döndürür. K-23 ve
-     IS-KURALLARI › 5 ("komisyon müşteriye gösterilmez") ile çelişir.
-   - Düzeltme: siteye giden ayarlarda POS'ta yalnızca `id, name, program,
-     active, isDefault, installments` kalsın; `memberOrder`
-     `commissionPercent` ve `posId`'yi de silsin. Test: sayfa verisinde ve
-     üyenin sipariş yanıtında bu alanların olmadığı denenir.
 1.2 **Aynı sipariş isteği iki kez gelirse iki sipariş oluşur.** Orta
    (gerçek POS bağlanınca çift tahsilat; o zaman Yüksek) · veritabanı
    modu.
@@ -542,12 +526,11 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 - `orders.ts:112-117`: her siparişte bütün katalog okunuyor (bugün
   katalog küçük).
 
-**Test boşlukları (1. parça):** 1.1, 1.2, 1.4, 1.5, 1.9 ve 1.7 için test
+**Test boşlukları (1. parça):** 1.2, 1.4, 1.5, 1.9 ve 1.7 için test
 yok; aynı anda gelen iki siparişin farklı numara aldığını deneyen
 veritabanı testi yok.
 
-**Belge–kod uyuşmazlıkları (1. parça):** IS-KURALLARI › 5 ve K-23 ↔ 1.1;
-IS-KURALLARI › 7 ve SUNUCU › 11 ↔ 1.3; K-65 ↔ yukarıdaki eski yorumlar;
+**Belge–kod uyuşmazlıkları (1. parça):** IS-KURALLARI › 7 ve SUNUCU › 11 ↔ 1.3; K-65 ↔ yukarıdaki eski yorumlar;
 SUNUCU › 2 (`CRON_SECRET` beş uçta) ↔ `bearer.ts:4` yorumu.
 
 **Bu parçada ayrıntılı okunamayanlar** (sonraki parçalara eklendi): bayi
@@ -681,17 +664,6 @@ bekleyen 8 ve 9. maddeler bu parçadan.
    - Düzeltme: alt tablo satırları yalnızca üst kaydı bu yüklemede
      eklendiyse yazılsın. Test: `tests/db/yukleme.test.ts`'e üç durum.
      SUNUCU.md › Veri yükleme düzeltilir.
-3.2 **Yayında olmayan ürünler veritabanı modunda her ziyaretçinin
-   tarayıcısına gidiyor.** Orta · veritabanı modu.
-   - Yer: `apps/zenweld-web/src/lib/server/catalog.ts:60-72`
-     (`getLayoutData` kataloğu süzmeden veriyor); bayi, satıcı ve
-     içerik süzülüyor, ürün süzülmüyor.
-   - Sorun: panelde hazırlanıp yayına alınmamış ürünün adı, kodu,
-     fiyatı, kampanyası ve açıklaması her sayfanın kaynağından okunur.
-   - Düzeltme: siteye giden veride yalnızca yayındaki ürünler; panel tam
-     katalogla kalır. Sepette, favoride ve sipariş geçmişinde yayından
-     kalkan ürünün davranışı denenir. Test: pasif ürünün kodu sayfa
-     HTML'inde yok.
 3.3 **Panel ana sayfası süresi dolan havaleleri işlem (transaction)
    dışında iptal ediyor.** Orta · veritabanı modu.
    - Yer: `apps/zenweld-web/src/app/yonetim/(panel)/page.tsx:28`
@@ -749,13 +721,6 @@ bekleyen 8 ve 9. maddeler bu parçadan.
    - Düzeltme: e-posta başına hata yakalansın, hatalı e-posta kayda
      yazılıp atlansın; metinlerden NUL temizlensin; kutu başına kilit;
      eklemede çakışma yok sayılsın. Test: `tests/db/eposta.test.ts`.
-3.8 **Bayilerin vergi numarası ve yorumların üye kimliği herkese açık
-   sayfa verisinde.** Düşük · veritabanı modu.
-   - Yer: `packages/db/src/read.ts:297` (`taxNumber`),
-     `apps/zenweld-web/src/lib/server/catalog.ts:109-111`;
-     `packages/data/src/types.ts` "Sitede gösterilmez" diyor.
-   - Düzeltme: siteye giden bayi verisinden `taxNumber`, yorumlardan
-     `userId` çıkarılsın.
 3.9 **Kayıt numarası (sipariş, teklif, servis, iade) her kayıtta bütün
    tabloyu tarıyor.** Düşük · veritabanı modu (50.000 satırda ölçüldü).
    - Yer: `packages/db/src/codes.ts:11-26`.
@@ -852,7 +817,7 @@ talep, stok kilidi); veritabanı kapalıyken uçların davranışı.
 SUNUCU "paneldeki değişikliklere dokunmaz" ↔ alt tablolar (3.1);
 VERITABANI.md › 15 benzersiz alanlar listesinde yedek parça kodu, işçilik
 işlemi adı, YouTube video kimliği, kargo firması adı, gelen e-postanın
-Message-ID'si yok; `types.ts` "VKN sitede gösterilmez" ↔ 3.8; SUNUCU.md
+Message-ID'si yok; SUNUCU.md
 bağlantı havuzunu anlatmıyor; `readSettings` (`read.ts:434-468`) ayar
 satırları yoksa bazı alanlar varsayılanları eziyor (yalnızca `db:migrate`
 sonrası `db:yukle`'den önce; bu sıra belgede zorunlu yazmıyor).
@@ -1337,9 +1302,8 @@ düşünülmeli.
 
 ### 7. Yönetim paneli ekranları
 
-Bu parçanın yüksek önemli bulgusu 1.1'in aynısı (POS komisyonu ve mağaza
-numarası; ayrıca üyenin sipariş yanıtında `posName` de gidiyor, 1.1'in
-düzeltmesine eklenir). Genel durum iyi: yönetici içeriği sitede HTML olarak
+Bu parçanın yüksek önemli bulgusu (POS komisyonu ve mağaza numarasının
+tarayıcıya gitmesi) 1. parçadakiyle aynıydı; düzeltildi. Genel durum iyi: yönetici içeriği sitede HTML olarak
 çizilmiyor; `javascript:` bağlantıları React engelliyor; kalıcı silmelerin
 hepsinde onay var; liste sayfalama ve süzgeçleri adreste; Excel okuyucu
 yalnızca gerekince indiriliyor. Kararınızı bekleyen 16. madde ve 12'nin
@@ -1524,7 +1488,7 @@ giriş paragrafındaki "yalnızca veritabanı modunda olanlar" listesi
 
 Bu parçada kritik ya da yüksek önemli bulgu yok. En büyük kazanç hızda:
 veritabanı modunda her sayfanın HTML'ine kataloğun tamamı gömülüyor (aşağıda
-Hız › 1); bu iş 1.1'deki POS bilgisi sızıntısını da kapatır. Önceki
+Hız › 1). Önceki
 incelemenin iki maddesi (görsel boyutları, Lorem ipsum) burada doğrulandı
 ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
 12. ve 16. madde genişledi.
@@ -1671,7 +1635,7 @@ kazanç)**
    özellikleri, `settings.shop`. Yer: `lib/server/catalog.ts:62-73`,
    `app/(site)/layout.tsx:50`. Düzeltme: layout'a ince katalog (menü, kart
    ve sepetin kullandığı alanlar); tam ürün yalnızca ürün sayfasına;
-   arama dizini arama açılınca. 1.1'i de kapatır.
+   arama dizini arama açılınca.
 2. **Metin sözlüğü her sayfada iki kez iniyor:** iki parça (49 KB, gzip
    17 KB) `tr`'nin tamamını içeriyor; ikincisi genel hata sayfasının
    (`app/global-error.tsx:3`). Düzeltme: genel hata sayfası dört metnini

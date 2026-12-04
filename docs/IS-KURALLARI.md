@@ -1359,7 +1359,7 @@ hesap 15 dakika kilitlenir. Site oturumu 30 gün, panel oturumu 8 saat.
   ve yorum için üyelik gerekmez.
 - **Hesabım'a giden bilgi:** Panelde yazılan iç bilgiler üyeye gitmez:
   teklifin iç notu ve atanan temsilcisi, siparişin ve iade talebinin iç
-  notu, servis talebinin iç notu, atama ayrıntısı ve servislerin notları
+  notu, siparişin çekildiği POS ve komisyon oranı, servis talebinin iç notu, atama ayrıntısı ve servislerin notları
   (servis noktası yalnızca servis üstlendikten sonra; K-134), mesajın iç notu
   (K-130). Veritabanı modunda sunucu bunları yanıta hiç koymaz; demo
   modunda Hesabım sayfaları da aynı şekli okur. Sipariş geçmişindeki durum

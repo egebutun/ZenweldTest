@@ -101,6 +101,14 @@ export function cardInstallments(
 }
 
 /** Bankanin bu taksit sayisinda Zenweld'den kestigi komisyon (%); girilmemisse undefined. */
+/**
+ * Siteye (ziyaretcinin tarayicisina) giden POS: bankanin magaza numarasi,
+ * POS'un adi ve firma komisyonlari gitmez (IS-KURALLARI › 5: komisyon
+ * musteriye gosterilmez). Taksit secenekleri ve vade farki kalir; komisyon
+ * siparis verilirken sunucuda hesaplanir.
+ */
+export const publicPos = (pos: PaymentPos): PaymentPos => ({ ...pos, merchantNo: "", posName: "", commissions: [] });
+
 export const posCommission = (pos: PaymentPos, count: number) =>
   pos.commissions.find((c) => c.count === count)?.ratePercent;
 
