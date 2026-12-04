@@ -827,8 +827,8 @@ değişir):
 - Servisin notları (ret, iptal, devir) en fazla 500 karakter; müşteri
   notları görmez, yalnızca durum geçmişini görür.
 - Durum sorgusu talepteki iki telefondan (Telefon, Yetkili Kişi GSM)
-  birinin son 4 hanesiyle olur; 15 dakikada 10 yanlış denemeden sonra 15
-  dakika kapanır.
+  birinin son 4 hanesiyle olur; aynı adresten ya da aynı talebe 15
+  dakikada 10 yanlış denemeden sonra 15 dakika kapanır.
 - "Yeni talebiniz var" e-postası noktanın bütün aktif servis
   hesaplarının adresine gider.
 - Panelde ekranın adresi değişmedi (`/yonetim/servis-talepleri`); adı

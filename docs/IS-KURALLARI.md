@@ -756,8 +756,10 @@ yok).
   numarası (büyük/küçük harf ve boşluk önemsiz) ve talepteki telefonlardan
   birinin (Telefon ya da Yetkili Kişi GSM) son 4 hanesi. Eşleşmezse tek
   mesaj: "Talep numarası ve telefon eşleşmedi." Veritabanı modunda aynı
-  adresten 15 dakikada 10 yanlış denemeden sonra sorgu 15 dakika kapanır
-  ("Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.").
+  adresten ya da aynı talep numarasına 15 dakikada 10 yanlış denemeden
+  sonra sorgu 15 dakika kapanır ("Çok fazla deneme yapıldı. 15 dakika
+  sonra tekrar deneyin."); talep numarasına göre kapandıysa o talep doğru
+  bilgiyle ve başka adresten de sorgulanamaz.
 
 **Fatura Kontrol sırası:** Açık (tamamlanmamış, iptal edilmemiş) servis
 talebi olan makinenin bekleyen fatura kontrolü listede **en üstte** durur

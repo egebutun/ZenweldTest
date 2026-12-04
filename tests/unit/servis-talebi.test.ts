@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { statusQueryBlocked, statusQueryFailed } from "@/lib/server/attempts";
+import { forwardedClientIp, proxyCount } from "@/lib/server/client-ip";
 import {
   CENTER_POINT,
   adminServiceActionError,
@@ -464,5 +466,55 @@ describe("müşterinin gördüğü (Hesabım › Servis Taleplerim, durum sorgus
     const member = new Set(db.serviceRequests.filter((r) => r.userId === "u-bireysel").map((r) => r.status));
     expect(member.has("assigned") && member.has("done")).toBe(true);
     expect(db.serviceRequests.some((r) => r.events?.some((e) => e.action === "rejected"))).toBe(true);
+  });
+});
+
+/* IS-KURALLARI › Servis talebi › Durum sorgusu: yanlis deneme siniri (veritabani modu) */
+describe("durum sorgusu yanlış deneme sınırı: aynı adres ve aynı talep", () => {
+  const start = Date.parse("2026-12-04T09:00:00Z");
+
+  it("aynı adresten 10 yanlıştan sonra 15 dakika kapanır; süre dolunca açılır", () => {
+    for (let i = 0; i < 9; i++) statusQueryFailed("10.0.0.1", `SRV-2026-${1000 + i}`, start);
+    expect(statusQueryBlocked("10.0.0.1", "SRV-2026-2000", start)).toBe(false);
+    statusQueryFailed("10.0.0.1", "SRV-2026-1009", start);
+    expect(statusQueryBlocked("10.0.0.1", "SRV-2026-2000", start + 60_000)).toBe(true);
+    expect(statusQueryBlocked("10.0.0.2", "SRV-2026-2000", start + 60_000)).toBe(false);
+    expect(statusQueryBlocked("10.0.0.1", "SRV-2026-2000", start + 15 * 60_000 + 1)).toBe(false);
+  });
+
+  it("aynı talebe 10 yanlıştan sonra adres değişse de o talebin sorgusu 15 dakika kapanır (büyük/küçük harf önemsiz)", () => {
+    for (let i = 0; i < 10; i++) statusQueryFailed(`10.1.0.${i}`, i % 2 ? "srv-2026-0031 " : "SRV-2026-0031", start);
+    expect(statusQueryBlocked("10.1.1.1", "srv-2026-0031", start + 60_000)).toBe(true);
+    expect(statusQueryBlocked("10.1.1.1", "SRV-2026-0032", start + 60_000)).toBe(false);
+    expect(statusQueryBlocked("10.1.1.1", "SRV-2026-0031", start + 15 * 60_000 + 1)).toBe(false);
+  });
+
+  it("talep numarası yoksa yalnızca adres sayılır", () => {
+    for (let i = 0; i < 10; i++) statusQueryFailed(`10.2.0.${i}`, undefined, start);
+    expect(statusQueryBlocked("10.2.1.1", undefined, start)).toBe(false);
+    expect(statusQueryBlocked("10.2.1.1", "", start)).toBe(false);
+  });
+});
+
+/* SUNUCU › Ziyaretcinin adresi: X-Forwarded-For'un sondan VEKIL_SUNUCU_SAYISI'nci degeri */
+describe("ziyaretçinin adresi (IP)", () => {
+  it("öndeki sunucunun eklediği son değer okunur; ziyaretçinin yazdığı soldaki değer okunmaz", () => {
+    expect(forwardedClientIp("203.0.113.7", 1)).toBe("203.0.113.7");
+    expect(forwardedClientIp("1.2.3.4, 203.0.113.7", 1)).toBe("203.0.113.7");
+    expect(forwardedClientIp("1.2.3.4, 203.0.113.7, 10.0.0.5", 2)).toBe("203.0.113.7");
+    expect(forwardedClientIp("2001:db8::1", 1)).toBe("2001:db8::1");
+  });
+
+  it("değer eksik ya da geçersizse ve öndeki sunucu sayısı 0 ise adres bilinmez", () => {
+    expect(forwardedClientIp(null, 1)).toBeUndefined();
+    expect(forwardedClientIp("", 1)).toBeUndefined();
+    expect(forwardedClientIp("203.0.113.7", 2)).toBeUndefined();
+    expect(forwardedClientIp("1.2.3.4, sahte", 1)).toBeUndefined();
+    expect(forwardedClientIp("203.0.113.7", 0)).toBeUndefined();
+  });
+
+  it("VEKIL_SUNUCU_SAYISI: yazılmazsa ya da geçersizse 1; 0-5 arası tam sayı kabul edilir", () => {
+    expect([proxyCount(undefined), proxyCount(""), proxyCount("abc"), proxyCount("-1"), proxyCount("1.5"), proxyCount("9")]).toEqual([1, 1, 1, 1, 1, 1]);
+    expect([proxyCount("0"), proxyCount("2"), proxyCount(" 3 ")]).toEqual([0, 2, 3]);
   });
 });

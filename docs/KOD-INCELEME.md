@@ -159,8 +159,8 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    - Önerim: kilit hesap + ziyaretçi adresi (IP) birlikte sayılsın; IP
      başına ayrı sınır olsun; olmayan hesapta da aynı yanıt dönsün.
 7. **Servis durum sorgusu: talep no + son 4 hane (K-134; 2. parça):** talep
-   numaraları sıralı, 4 hane 10.000 olasılık; koruma yalnızca IP sayacı
-   (2.2 ile aşılabiliyor). 2.2 düzeltilince talep başına sayaç da eklenir.
+   numaraları sıralı, 4 hane 10.000 olasılık; koruma adres (IP) ve talep
+   başına yanlış deneme sayacı (2.1 düzeltmesiyle eklendi).
    Ek öneri: ücret onayı gibi para sonucu olan işlem son 4 haneyle değil,
    müşteriye e-postayla giden tek kullanımlık bağlantıyla yapılsın mı?
 8. **`db:yukle guncelle` ödeme ve ayar tablolarının üzerine yazıyor
@@ -532,24 +532,6 @@ toplu atama yok; şifre özeti tarayıcıya gitmiyor; sunucunun istemcinin
 verdiği adrese istek attığı uç yok. Kararınızı bekleyen 5, 6 ve 7. maddeler
 bu parçadan.
 
-2.1 **Ziyaretçinin adresi (IP), ziyaretçinin kendi yazabildiği başlıktan
-   okunuyor.** Yüksek · veritabanı modu.
-   - Yer: `apps/zenweld-web/src/lib/server/session-cookie.ts:60-63`
-     (`clientInfo`: `X-Forwarded-For`'un ilk değeri); `lib/server/attempts.ts`;
-     `app/api/formlar/[tur]/route.ts` (servis-durum, servis-onay). Next.js
-     ziyaretçinin gönderdiği başlığı korur.
-   - Sorun: servis durum sorgusundaki deneme sınırı her istekte başka
-     adres yazılarak aşılır: talep no + son 4 hane en çok 10.000 denemede
-     bulunur, talebin ayrıntısı okunur, müşteri adına ücret onaylanır ya da
-     reddedilir. İşlem kaydına ve oturumlara sahte IP yazılabilir. Başlık
-     hiç yoksa bütün ziyaretçiler tek sayaçta toplanır (biri 10 yanlış
-     yapınca herkesin sorgusu kapanır). Sayaç 5.000 kayıttan sonra her
-     yanlışta bütün listeyi tarar.
-   - Düzeltme: güvenilen vekil sayısı ayardan okunup IP listenin
-     sonundan alınsın; sayaç talep numarasına göre de tutulsun
-     (veritabanında); sayaç listesine üst sınır. SUNUCU.md'ye "web sunucusu
-     X-Forwarded-For'u ziyaretçinin değerini silerek yazar" şartı. Test:
-     `clientInfo` ve talep başına sayaç.
 2.2 **Kimin üye olduğu birkaç yoldan anlaşılabiliyor.** Orta · veritabanı
    modu. (Kararla ilgili kısmı: madde 5 ve 6.)
    - Yer: `packages/auth/src/server/accounts.ts:73-80` (hesap yoksa şifre

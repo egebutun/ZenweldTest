@@ -1805,8 +1805,9 @@ motorlarına kapalıdır, site haritasında yoktur.
   aynı). Ücret onayı bekliyorsa müşteri burada da onaylar ya da reddeder
   (sorgudaki talep no ve son 4 haneyle).
 - Eşleşmezse "Talep numarası ve telefon eşleşmedi." Veritabanı modunda aynı
-  adresten 15 dakikada 10 yanlış denemeden sonra "Çok fazla deneme
-  yapıldı. 15 dakika sonra tekrar deneyin."
+  adresten ya da aynı talep numarasına 15 dakikada 10 yanlış denemeden
+  sonra "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin." (talep
+  numarasına göre kapandıysa o talep başka adresten de sorgulanamaz).
 - Demo modunda sorgu yalnızca o tarayıcıdaki talepleri bulur.
 
 ---

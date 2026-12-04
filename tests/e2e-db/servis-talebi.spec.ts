@@ -247,11 +247,16 @@ test("müşteri: durum sorgusu talep no ve son 4 haneyle; servis bilgisi; iç no
   const text = await answer.text();
   for (const secret of ["adminNote", "events", "Ana kart değişecek", email, "Aranacak"]) expect(text).not.toContain(secret);
 
-  // Yanlis denemeler: 10'dan sonra 15 dakika kapanir (dogru bilgiyle de).
+  // Yanlis denemeler: ayni talebe 10'dan sonra 15 dakika kapanir (dogru
+  // bilgiyle de); her istekte baska adres yazmak sayaci asmaz. Adres
+  // X-Forwarded-For'un sondan degeridir (onde sunucu yok, Next yazilani korur).
+  const from = (ip: string) => ({ headers: { "x-forwarded-for": `1.2.3.4, ${ip}` } });
   let status = 0;
-  for (let i = 0; i < 12 && status !== 429; i++) status = (await request.get(`/api/formlar/servis-durum?kod=${code}&tel=9999`)).status();
+  for (let i = 0; i < 12 && status !== 429; i++) status = (await request.get(`/api/formlar/servis-durum?kod=${code}&tel=9999`, from(`198.51.100.${i + 1}`))).status();
   expect(status).toBe(429);
-  const blocked = await request.get(`/api/formlar/servis-durum?kod=${code}&tel=${GSM.slice(-4)}`);
+  const blocked = await request.get(`/api/formlar/servis-durum?kod=${code}&tel=${GSM.slice(-4)}`, from("198.51.100.200"));
   expect([blocked.status(), (await blocked.json()).error]).toEqual([429, tr.service.statusTooMany]);
+  // Ayni adresten baska talebin sorgusu acik (adres sayaci dolmadi).
+  expect((await request.get(`/api/formlar/servis-durum?kod=SRV-2026-9999&tel=0000`, from("198.51.100.200"))).status()).toBe(404);
   expect(problems).toEqual([]);
 });

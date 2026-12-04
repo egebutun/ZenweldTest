@@ -93,6 +93,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `DATA_SOURCE` | Yönetici | Sitenin veri kaynağı (KARARLAR K-88). Boşsa demo modu (veri tarayıcıda). `database` ise veritabanı modu: site, üyelik, siparişler, formlar ve panel veritabanından okur ve yazar ([6](#6-okuma-ve-önbellek)). Derlemede de okunur: değiştirince yeniden derlenir, derleme sırasında veritabanına erişilebilmelidir. Ayar tarayıcı paketine de yazılır (`NEXT_PUBLIC_DATA_SOURCE`, elle tanımlanmaz) |
 | `REVALIDATE_SECRET` | Yönetici (gizli) | Siteyi beklemeden yenileme anahtarı. Tanımlıysa `/api/yenile` ucu açılır; `npm run site:yenile` aynı anahtarla siteyi o anda yeniler. Boşsa uç kapalıdır. Panel ve SAP stok okuma işi siteyi kendi içinden yeniler, bu anahtara ihtiyaç duymaz |
 | `CRON_SECRET` | Yönetici (gizli) | Zamanlanmış işlerin anahtarı. Tanımlıysa SAP stok okuma (`/api/sap/stok`), SAP sipariş aktarımı (`/api/sap/siparis`), SAP seri numarası okuma (`/api/sap/seri`) ve posta kutusu okuma (`/api/posta/oku`) uçları açılır; zamanlayıcı, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku` bu anahtarla çağırır. Boşsa uçlar kapalıdır |
+| `VEKIL_SUNUCU_SAYISI` | BT | Sitenin önündeki sunucu sayısı; ziyaretçinin adresi (IP) `X-Forwarded-For` başlığının sondan bu sayıdaki değeridir ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi). Boşsa 1 (canlıda nginx, demoda Vercel); iki katmanda (ör. Cloudflare + nginx) 2; 0 ise adres okunmaz |
 | `ODEME_SAGLAYICI` | Yönetici | Kartla ödemenin sağlayıcısı (K-108). Boşsa `temsili` (para çekilmez, sipariş ödenmiş sayılır; K-97). Ödeme kuruluşu bağlanınca onun adı yazılır (ör. `iyzico`); bilinmeyen ad yazılırsa sipariş alınmaz ve sunucu hata verir. Kuruluşun anahtarları ayrı değişkenlerde, yalnızca sunucuda durur |
 | `FFMPEG_PATH`, `FFPROBE_PATH` | BT (isteğe bağlı) | Kendi videolarımızı hazırlayan aracın yolu (K-125); tanımlı değilse `ffmpeg` ve `ffprobe` komutları. Sunucuda ffmpeg yoksa panelde kendi videomuz yüklenemez |
 | `DOSYA_KLASORU` | Yönetici | Panelde yüklenen görsel, belge ve videoların, yorum fotoğraflarının ve garanti faturalarının yazıldığı klasör (dosya deposu, K-108). Göreli yol sitenin klasörüne (`apps/zenweld-web`) göredir; sunucunun yedeğine eklenmeli. Boşsa veritabanı modunda panelde dosya yüklenmez, adres girilir; faturalı garanti kaydı alınmaz |
@@ -154,6 +155,21 @@ her Node.js sunucusunda `npm run build` ve
   tek Node.js işlemiyle (`npm run start --workspace apps/zenweld-web`)
   çalıştırılır; birden çok işlemde
   çalışırsa panel değişikliği diğer işlemlerde en geç 30 saniyede görünür.
+
+**Ziyaretçinin adresi (IP):** Durum sorgusunun yanlış deneme sınırı,
+oturumlar ve işlem kaydı ziyaretçinin adresini kullanır
+(`lib/server/client-ip.ts`). Adres, `X-Forwarded-For` başlığının
+**sondan** `VEKIL_SUNUCU_SAYISI`'ncı değeridir (boşsa 1): başlığın
+solundaki değerleri ziyaretçi kendisi yazabilir, sondaki değeri sitenin
+önündeki sunucu ekler. Değer eksik ya da geçersizse adres bilinmez.
+
+- **Şart (BT):** sitenin önündeki web sunucusu ziyaretçinin adresini
+  başlığın sonuna eklemelidir; nginx'te
+  `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` (ya da
+  yalnızca `$remote_addr`). Site doğrudan, önünde sunucu olmadan
+  çalıştırılırsa başlık ziyaretçinin yazdığıdır: canlıda site yalnızca web
+  sunucusunun arkasından erişilebilir olmalı.
+- Demoda (Vercel) başlığı Vercel yazar; ayar gerekmez.
 
 **Zamanlanmış işler:** Dört iş var; dördü de sitenin ucudur (POST,
 `Authorization: Bearer <CRON_SECRET>`). Canlı sunucunun zamanlayıcısına
@@ -879,10 +895,14 @@ KARARLAR K-81; `src/forms.ts`.
     talebi durumu (`findServiceRequestStatus`; K-134): talep numarası ve
     talepteki telefonlardan birinin son 4 hanesi. Müşterinin gördüğü alanlar
     döner (iç not, değişiklik kaydı, iletişim bilgileri yok; servis bilgisi
-    servis üstlenince). Eşleşmezse 404; aynı adresten 15 dakikada 10 yanlış
-    denemeden sonra 15 dakika 429. Sayaç sunucunun belleğindedir
-    (`lib/server/attempts.ts`): sunucu yeniden başlayınca sıfırlanır,
-    birden çok sunucuda her biri ayrı sayar.
+    servis üstlenince). Eşleşmezse 404; aynı adresten ya da aynı talep
+    numarasına 15 dakikada 10 yanlış denemeden sonra 15 dakika 429 (talep
+    numarası sayacı adres değiştirilerek 4 hanenin denenmesini önler; o
+    talep doğru bilgiyle de sorgulanamaz). Adres: [3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları)
+    › Ziyaretçinin adresi. Sayaçlar sunucunun belleğindedir
+    (`lib/server/attempts.ts`; her biri en çok 20.000 kayıt, dolunca en
+    eskisi atılır): sunucu yeniden başlayınca sıfırlanır, birden çok
+    sunucuda her biri ayrı sayar.
   - `POST /api/formlar/yorum`: `reviews` (`createReview`); onaysız.
     Fotoğraf ve videolar tarayıcıdan `data:` adresi olarak gelir; sunucu
     türünü (içerikten), boyutunu ve toplamını denetler, dosya deposuna
@@ -1485,7 +1505,8 @@ K-132).
   `POST /api/formlar/servis-onay` (`decideServiceApprovalAsCustomer`;
   `{code, approvalId, decision, last4?}`): üye kendi talebinde (oturum),
   diğerinde talep no ve telefonun son 4 hanesi; eşleşmezse 404 ve durum
-  sorgusunun yanlış deneme sayacı artar (15 dakikada 10, 429). Talep
+  sorgusunun yanlış deneme sayaçları (adres ve talep numarası) artar (15
+  dakikada 10, 429). Talep
   kilitlenir; liste `service_request_approvals`'a, durum ve olay talebe,
   işlem kaydına `service_request_approvals` (müşteride kişi "Müşteri")
   yazılır. Müşteriye son liste yalnızca müşteri tutarlarıyla döner

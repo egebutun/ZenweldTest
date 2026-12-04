@@ -96,10 +96,11 @@ export async function GET(request: NextRequest, context: Context) {
   if (tur === "servis-durum") {
     // Uye olmayan musterinin durum sorgusu (K-134): talep no + telefonun son 4 hanesi; yanlis deneme sinirli.
     const ip = clientInfo(request).ip ?? "?";
-    if (statusQueryBlocked(ip)) return json({ ok: false, error: tr.service.statusTooMany }, 429);
-    const found = await findServiceRequestStatus(db, request.nextUrl.searchParams.get("kod"), request.nextUrl.searchParams.get("tel"));
+    const code = request.nextUrl.searchParams.get("kod");
+    if (statusQueryBlocked(ip, code)) return json({ ok: false, error: tr.service.statusTooMany }, 429);
+    const found = await findServiceRequestStatus(db, code, request.nextUrl.searchParams.get("tel"));
     if (!found) {
-      statusQueryFailed(ip);
+      statusQueryFailed(ip, code);
       return json({ ok: false, error: tr.service.statusNotFound }, 404);
     }
     return json({ ok: true, request: found });
@@ -205,12 +206,12 @@ async function serviceApproval(request: NextRequest) {
   if (!usesDatabase()) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
   const ip = clientInfo(request).ip ?? "?";
-  if (statusQueryBlocked(ip)) return json({ ok: false, error: tr.service.statusTooMany }, 429);
   const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  if (statusQueryBlocked(ip, body.code)) return json({ ok: false, error: tr.service.statusTooMany }, 429);
   const member = await siteMember(request);
   const result = await database().transaction((tx) => decideServiceApprovalAsCustomer(tx, member?.id ?? null, body, new Date(), ip));
   if (!result.ok) {
-    if (result.status === 404) statusQueryFailed(ip);
+    if (result.status === 404) statusQueryFailed(ip, body.code);
     return failure(result);
   }
   return json({ ok: true, request: result.request });

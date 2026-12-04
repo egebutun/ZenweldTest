@@ -2,31 +2,69 @@
  * SERVIS TALEBI DURUM SORGUSU: YANLIS DENEME SINIRI (KARARLAR K-134)
  *
  * Uye olmayan musteri talebini talep no ve telefonunun son 4 hanesiyle
- * sorgular. Ayni adresten 15 dakikada 10 yanlis denemeden sonra sorgu 15
- * dakika kapanir (talep numarasi ve 4 hane tahmin edilmesin). Sayac bu
- * sunucunun belleginde tutulur; birden cok sunucu calisirsa her biri ayri
- * sayar (canlidan once web sunucusunun istek siniri da acilacak:
- * docs/SUNUCU.md › 9).
+ * sorgular (ucret onayi da ayni bilgiyle). 15 dakikada 10 yanlis denemeden
+ * sonra sorgu 15 dakika kapanir; sayac iki turludur:
+ *
+ * - ayni adresten (IP) yapilan yanlis denemeler,
+ * - ayni talep numarasina yapilan yanlis denemeler (adres degistirilerek
+ *   4 hane tahmin edilmesin; o talebin sorgusu dogru bilgiyle de kapanir).
+ *
+ * Sayaclar bu sunucunun belleginde tutulur; birden cok sunucu calisirsa her
+ * biri ayri sayar (canlidan once web sunucusunun istek siniri da acilacak:
+ * docs/SUNUCU.md › 9). Bellek buyumesin diye her sayacta en cok
+ * MAX_ENTRIES kayit durur; dolarsa en eski kayit atilir.
  */
 
 const WINDOW_MS = 15 * 60_000;
 const LIMIT = 10;
-const failures = new Map<string, { count: number; since: number }>();
+const MAX_ENTRIES = 20_000;
+/** Suresi dolanlar en cok dakikada bir temizlenir (her yanlista butun liste taranmasin). */
+const SWEEP_MS = 60_000;
 
-export function statusQueryBlocked(ip: string, now = Date.now()): boolean {
-  const entry = failures.get(ip);
+type Counter = { entries: Map<string, { count: number; since: number }>; sweptAt: number };
+const byIp: Counter = { entries: new Map(), sweptAt: 0 };
+const byCode: Counter = { entries: new Map(), sweptAt: 0 };
+
+/** Talep numarasi sayacin anahtari: buyuk harf, bosluksuz (sorgudaki gibi). */
+const codeKey = (code: unknown) => (typeof code === "string" ? code.trim().toUpperCase().slice(0, 40) : "");
+
+function blocked(counter: Counter, key: string, now: number): boolean {
+  if (!key) return false;
+  const entry = counter.entries.get(key);
   if (!entry) return false;
   if (now - entry.since > WINDOW_MS) {
-    failures.delete(ip);
+    counter.entries.delete(key);
     return false;
   }
   return entry.count >= LIMIT;
 }
 
-export function statusQueryFailed(ip: string, now = Date.now()): void {
-  const entry = failures.get(ip);
-  if (!entry || now - entry.since > WINDOW_MS) failures.set(ip, { count: 1, since: now });
-  else entry.count += 1;
-  // Bellek buyumesin: suresi dolanlar temizlenir.
-  if (failures.size > 5_000) for (const [key, value] of failures) if (now - value.since > WINDOW_MS) failures.delete(key);
+function failed(counter: Counter, key: string, now: number): void {
+  if (!key) return;
+  const entry = counter.entries.get(key);
+  if (entry && now - entry.since <= WINDOW_MS) {
+    entry.count += 1;
+    return;
+  }
+  counter.entries.delete(key);
+  counter.entries.set(key, { count: 1, since: now });
+  if (now - counter.sweptAt > SWEEP_MS) {
+    counter.sweptAt = now;
+    for (const [k, value] of counter.entries) if (now - value.since > WINDOW_MS) counter.entries.delete(k);
+  }
+  // Ekleme sirasi = baslangic sirasi: en eskiler bastadir.
+  for (const k of counter.entries.keys()) {
+    if (counter.entries.size <= MAX_ENTRIES) break;
+    counter.entries.delete(k);
+  }
+}
+
+/** Adres bilinmiyorsa "?" (butun bilinmeyenler tek sayacta). */
+export function statusQueryBlocked(ip: string, code: unknown, now = Date.now()): boolean {
+  return blocked(byIp, ip, now) || blocked(byCode, codeKey(code), now);
+}
+
+export function statusQueryFailed(ip: string, code: unknown, now = Date.now()): void {
+  failed(byIp, ip, now);
+  failed(byCode, codeKey(code), now);
 }

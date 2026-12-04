@@ -191,7 +191,10 @@ kişiye verilir; o kişi doğrudan sunucuya girer
       sunucu, bulut)? Sunucu Türkiye'de mi? (Müşteri verisinin yurt
       dışında tutulması KVKK açısından hukukçuya da sorulmalı.) [Karar]
 - [ ] Sunucuyu kim kuracak ve yönetecek? Kurulum: Node.js 22, önünde HTTPS
-      sağlayan web sunucusu (ör. nginx). [Sunucu]
+      sağlayan web sunucusu (ör. nginx). Web sunucusu ziyaretçinin
+      adresini `X-Forwarded-For`'a ekler; site yalnızca onun arkasından
+      erişilebilir ([SUNUCU.md](SUNUCU.md) › 3 › Ziyaretçinin adresi).
+      [Sunucu]
 - [ ] `zenweld.com` alan adı ve DNS kayıtları kimin yönetiminde? DNS'e
       kayıt ekleyebilecek kişi kim? (E-posta doğrulaması ve sitenin
       adrese bağlanması için.) [Sunucu]

@@ -776,8 +776,10 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       için: **Talep Durumu**" bağlantısı vardır. Talep Durumu'nda talep no ve
       telefonun son 4 hanesi tutmazsa "Talep numarası ve telefon
       eşleşmedi." yazar; tutarsa talebin kartı (durum, geçmiş) çıkar.
-      Veritabanı modunda 10 yanlış denemeden sonra "Çok fazla deneme
-      yapıldı. 15 dakika sonra tekrar deneyin."
+      Veritabanı modunda aynı adresten ya da aynı talebe 10 yanlış
+      denemeden sonra "Çok fazla deneme yapıldı. 15 dakika sonra tekrar
+      deneyin."; talebe göre kapandıysa başka adresten de (adres
+      değiştirmek sınırı aşmaz).
 - [ ] Servis Talebi: İl 81 illik açılır listedir; demo bireysel üyede
       İstanbul seçili gelir. Onayın üstünde "Talebinizin yerine
       getirilebilmesi için adınız, telefonunuz, e-postanız ve adresiniz,

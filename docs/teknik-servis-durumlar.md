@@ -370,8 +370,9 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
    işin listesi görünmez.
 4. **Onarmadan kapanan işin nedeni** (B.7 › 2).
 5. **Durum sorgusunda yanlış deneme:** üye olmayanın sorgusunda sınır var
-   (veritabanı modunda); sınır dolunca bir süre doğru bilgiyle de
-   sorgulanamaz.
+   (veritabanı modunda): aynı adresten ya da aynı talebe 15 dakikada 10
+   yanlış. Sınır dolunca 15 dakika doğru bilgiyle de sorgulanamaz; talebe
+   göre dolduysa başka adresten de.
 6. **E-postalar:** talep alındı, ücret onayınızı bekliyor, tamamlandı.
    Başka durum değişikliğinde e-posta gitmez.
 

@@ -1,6 +1,6 @@
-import { isIP } from "node:net";
 import { NextResponse, type NextRequest } from "next/server";
 import type { AccountFailure, ClientInfo, NewSession, SessionScope } from "@zenweld/auth/server";
+import { forwardedClientIp } from "./client-ip";
 
 /**
  * OTURUM CEREZI VE ISTEK DENETIMI (site uyeligi /api/uyelik ve panel
@@ -56,10 +56,9 @@ export function clearServiceCookie(response: NextResponse, request: NextRequest)
   return response;
 }
 
-/** Ziyaretcinin adresi (sunucunun onundeki web sunucusu iletir) ve tarayicisi. */
+/** Ziyaretcinin adresi (sitenin onundeki sunucunun ekledigi; client-ip.ts) ve tarayicisi. */
 export function clientInfo(request: NextRequest): ClientInfo {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? request.headers.get("x-real-ip") ?? "";
-  return { ip: isIP(forwarded) ? forwarded : undefined, userAgent: request.headers.get("user-agent") ?? undefined };
+  return { ip: forwardedClientIp(request.headers.get("x-forwarded-for")), userAgent: request.headers.get("user-agent") ?? undefined };
 }
 
 /** Tarayici istegi baska bir siteden geliyorsa reddedilir. */
