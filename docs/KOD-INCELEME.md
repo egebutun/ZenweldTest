@@ -101,7 +101,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 4. **İş kuralları:** tarandı; bulgular aşağıda (4.1–4.12).
 5. **Formlar, dosyalar, e-posta, zamanlanmış işler:** tarandı; bulgular
    aşağıda (5.1–5.13).
-6. **Teknik servis modülü.**
+6. **Teknik servis modülü:** tarandı; bulgular aşağıda (6.1–6.8).
 7. **Yönetim paneli ekranları;** bayi ve satıcı stoğu, kupon formu, POS
    ayarları dahil (1. parçadan kalan).
 8. **Site sayfaları ve bileşenleri;** sepet ve kart ödeme bileşeni dahil
@@ -197,6 +197,32 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    - Seçenekler: (a) metinler `tr.ts`'ye taşınsın; (b) CLAUDE.md'ye
      "kural mesajları kuralın yanında durur" yazılsın (önerim: b; metin
      kuralın yanında daha kolay bakılıyor, iki mod aynı metni kullanıyor).
+13. **Hesabı olmayan ya da askıdaki yetkili servise talep atanıyor (K-134;
+   6. parça, Yüksek):** atama yalnızca bayinin "Yetkili Servis" rozetine
+   bakıyor. Örnek veride rozetli 29 bayiden yalnızca 2'sinin servis
+   hesabı var. Müşterinin ilçesindeki servisin hesabı yoksa talep ona
+   atanır, "yeni talebiniz var" e-postası kimseye gitmez, talebi
+   üstlenecek kimse olmaz; yönetici 24 saat uyarısını görüp elle atayana
+   kadar bekler (denendi).
+   - Seçenekler: (a) aktif servis hesabı olmayan nokta aday sayılmasın,
+     talep hesabı olan en yakın noktaya (ya da merkeze) gitsin (önerim;
+     merkez için bu kural zaten var); (b) atansın ama yöneticiye hemen
+     uyarı çıksın.
+14. **Merkez, devralınan talebi reddedebiliyor (6. parça, Orta):** yetkili
+   servis talebi merkeze devredince merkez "Reddet"e basabiliyor; talep
+   çoğunlukla devreden servise geri atanıyor, döngü olabiliyor (denendi).
+   - Seçenekler: (a) merkez devralınan talebi reddedemesin, yalnızca
+     sürdürsün ya da iptal etsin (önerim); (b) devreden servis sıradan
+     çıkarılsın.
+   - Ayrıca (karardan bağımsız düzeltme): merkez hesabı yoksa ya da
+     askıdaysa devir yapılamasın.
+15. **Yönetici başka noktaya atayınca iş kaydı, liste ve onay taşınıyor (K-153;
+   6. parça, Düşük):** onaylanmış listeli iş başka noktaya atanırsa yeni
+   servis üstlenip hiçbir şey yapmadan "Tamamlandı" diyebiliyor; teknisyen
+   adı eski servisinki kalıyor (denendi).
+   - Önerim: atamada liste ve geçmiş kalsın ama garanti dışı işte yeni
+     servis listeyi yeniden onaya göndermeden tamamlayamasın; teknisyen
+     alanı boşalsın.
 
 ## Bulgular
 
@@ -1118,6 +1144,155 @@ hazırlama "bir video en fazla 2 saat" ↔ sınır komut başına (bir videoda
 5-6 komut); SUNUCU › E-posta "konu 200 karakter" (satır sonu temizlenmiyor);
 zamanlanmış işlerin `curl` satırlarında süre sınırı yok (yavaş okuma
 sürerken sonraki başlar).
+
+### 6. Teknik servis modülü
+
+Genel durum iyi: servisin bütün işlemlerinde nokta denetimi sunucuda;
+Fatura Kontrol kararı yalnızca merkezde; "Ücret onayı bekleniyor" kilidi
+sunucuda; aynı talepte eşzamanlı işlemler kilitli; müşteriye giden veride
+hakediş ve iç not yok; tamamlama kuralları (K-167 dahil) iki modda aynı
+fonksiyonla. Kararınızı bekleyen 13, 14 ve 15. maddeler bu parçadan.
+
+6.1 **Yönetici üstlenilmemiş talebi "İptal" ya da "Tamamlandı" yapınca
+   servis müşterinin iletişim bilgilerini görüyor.** Orta · iki mod
+   (denendi; K-134 "yalnızca üstlenince görür").
+   - Yer: `packages/data/src/service-flow.ts:234-235` (`seesContact`
+     yalnızca "Talep alındı" ve "Servise atandı"yı dışlıyor),
+     `packages/db/src/service-flow.ts:253`, `ServiceDesk.tsx:106, 288`.
+   - Sorun: talep "Servise atandı"dayken yönetici kapatırsa, hiç
+     üstlenmemiş servis "Bitenler"de firma, yetkili, GSM, telefon, e-posta
+     ve adresi görür; müşteri de o servisin adını ve telefonunu görür.
+     Yönetici durumu doğrudan "Servis üstlendi/İnceleniyor/İşlemde"
+     yaparsa da aynı.
+   - Düzeltme: görünürlük duruma değil üstlenmeye bağlansın (noktanın
+     "üstlendi" olayı ya da elden kaydı var mı). Test:
+     `tests/unit/servis-talebi.test.ts`, `tests/db/servis-akisi.test.ts`.
+6.2 **Fatura üstlenmeden açılabiliyor; fatura ucu talebin sahibini
+   denetlemiyor.** Orta · veritabanı modu.
+   - Yer: `app/api/garanti/fatura/[id]/route.ts:29-34` (herhangi bir
+     servis oturumu yetiyor), `ServiceDesk.tsx:333-337` (düğme üstlenmeye
+     bağlı değil), `packages/db/src/service-flow.ts:255`.
+   - Sorun: servis, "Servise atandı" talepte müşterinin faturasını (ad,
+     adres, vergi bilgisi) üstlenmeden açabiliyor (K-134); uç her servis
+     hesabına her faturayı veriyor (kimlikler tahmin edilemez olsa da).
+   - Düzeltme: üstlenilmemiş talepte fatura bağlantısı gönderilmesin; uç
+     servis oturumunda yalnızca merkezi ya da o seri numarasında bu
+     noktaya atanmış ve üstlenilmiş talebi kabul etsin. Test:
+     `tests/e2e-db/teknik-servis.spec.ts` (üstlenmeden ve başka noktanın
+     faturası 404).
+6.3 **Merkez hesabı yokken de talep merkeze devredilebiliyor.** Orta · iki
+   mod.
+   - Yer: `packages/data/src/service-flow.ts:148-151, 173-180`;
+     `ServiceDesk.tsx:387`.
+   - Sorun: merkez hesabı yoksa ya da askıdaysa devredilen talep
+     kimsenin göremediği "merkez"e gider, e-posta gitmez.
+   - Düzeltme: merkez noktası yoksa devir hata versin, düğme gizlensin.
+     (Merkezin devralınan talebi reddetmesi: karar 14.)
+6.4 **Yöneticinin "Ücret onayı bekleniyor"daki talebe müdahalesi onay
+   kaydını tutarsız bırakıyor.** Düşük · iki mod (denendi).
+   - Yer: `packages/data/src/service-flow.ts:187-222`,
+     `service-approval.ts:155-170`, `service.ts:366-378`.
+   - Sorun: yönetici bekleyen talebi başka duruma alırsa son liste
+     kararsız kalır; müşteri listeyi görür ama karar düğmesi yoktur.
+     Onaydan sonra listesi değişmiş garanti dışı işi yönetici
+     tamamlarsa e-postada eski "Onayladığınız tutar" yazar.
+   - Düzeltme: yönetici talebi bu durumdan çıkarınca bekleyen liste
+     "geri çekildi" işaretlensin; "tamamlandı" e-postası tutarı yalnızca
+     liste onaylı ve değişmemişse yazsın. Test: `tests/unit/ucret-onayi.test.ts`.
+6.5 **Servis talebi formundan açılan garanti kaydı için Zenweld'e
+   "garanti" bildirimi gitmiyor.** Düşük · iki mod.
+   - Yer: `app/api/formlar/[tur]/route.ts:153-167`,
+     `app/(site)/servis-talebi/page.tsx:183-214`.
+   - Sorun: durumlar A.2 › 13 "her garanti kaydında bildirim gider" diyor;
+     talepte faturayla açılan kayıtta gitmiyor.
+   - Düzeltme: talepte garanti kaydı açıldıysa garanti bildirimi de
+     gönderilsin. Test: `tests/e2e/servis-talebi.spec.ts`.
+6.6 **Pasif yapılan yetkili servisin açık işlerinde müşteri servis
+   bilgisini kaybediyor; panel "Atanmadı" gösteriyor.** Düşük · iki mod
+   (denendi).
+   - Yer: `packages/data/src/service.ts:389` (noktalar yalnızca aktif
+     bayilerden), `ServiceRequestsClient.tsx:60, 237`.
+   - Sorun: bayi pasif yapılınca servis hesabı işi sürdürmeye devam eder
+     ama müşterinin "Servisiniz" bilgisi kaybolur, panelde talep
+     "Atanmadı" görünür.
+   - Düzeltme: gösterimde nokta adı yayına bakmadan bayi kaydından
+     okunsun (atama adayları ayrı liste kalsın).
+6.7 **Birden çok merkez servis hesabında merkezin adresi sırasız
+   seçiliyor.** Düşük · veritabanı modu (muhtemel).
+   - Yer: `packages/db/src/service-flow.ts:55` (sıralama yok) →
+     `packages/data/src/service.ts:196` ("ilk aktif merkez hesabı").
+   - Düzeltme: sıralama eklensin ya da merkezin adresi tek kayıtta
+     tutulsun.
+6.8 **Demo modunda "yeni talebiniz var" e-postası yazışmalara
+   kaydedilmiyor.** Düşük · demo modu (K-110).
+   - Yer: `apps/zenweld-web/src/lib/service-mail-demo.ts` (yalnızca fiyat
+     ve tamamlandı e-postaları).
+   - Düzeltme: atama e-postası da "Gönderilmedi" olarak kaydedilsin.
+
+**`teknik-servis-durumlar.md`'de düzeltilecek ve eklenecek senaryolar**
+(düzeltmeler yapılınca son davranışa göre yazılır):
+
+- B.2 › 1: aday nokta olmak için servis hesabı koşulu (karar 13); C.2:
+  hesap askıdayken o bayiye yeni talep atanması.
+- B.2 › 7: merkezin devralınan talebi reddetmesi (karar 14), merkez yokken
+  devir (6.3).
+- B.2 › 4, B.8 › 2: yönetici üstlenilmemiş talebi kapatınca ya da
+  doğrudan "üstlendi/İnceleniyor/İşlemde" yapınca kim neyi görür (6.1).
+- B.3: yönetici "Ücret onayı bekleniyor"a müdahale edince bekleyen liste
+  (6.4); atamada iş kaydı, liste ve onay geçmişinin taşınması (karar 15);
+  "Servise atandı"ya alınınca ya da aynı noktaya yeniden atanınca servise
+  e-postanın yeniden gitmesi; yeniden açılan işte listenin yeniden
+  değişebilmesi ve "Tamamlandı → İptal → Tamamlandı"da her seferinde
+  "tamamlandı" e-postası.
+- B.4 › 5, B.8 › 3: iş önce garanti dışı gönderilip sonra "Garantili"ye
+  çevrilirse müşteri eski listeyi görmeye devam eder.
+- B.6 › 5: yönetici, listesi değişmiş garanti dışı işi tamamlarsa
+  e-postadaki tutar (6.4).
+- B.7 › 2: "Onarmadan kapat" sunucuda garanti kararına bakmıyor (son
+  liste reddedilmiş + iş sürüyor yeter; düğme yalnızca "Garanti dışı"da);
+  devirden sonra merkez de kapatabilir; yönetici talebi başka kapalı
+  duruma alıp geri getirirse müşterinin gördüğü neden kaybolur.
+- B.1 › 2 (elden kayıt): gizlilik onayı istenmez; veritabanı modunda
+  sunucu SAP'taki modeli yazar; sonraki e-postalar elden kayıt
+  müşterisine de gider.
+- A.2 › 13: talep formundan açılan garanti kaydında bildirim (6.5).
+- A.3 › 1, C.4: faturayı yalnızca kendi ve üstlenilmiş talebinde görür
+  (6.2); servis ve merkez değişiklik kaydını tam görür (önceki
+  servislerin ret nedenleri, yöneticinin adı ve notu dahil).
+- C.5: bayi pasif ile rozetin kaldırılması ayrı yazılsın (6.6).
+- Giriş paragrafı: demoda atama e-postasının kaydı (6.8).
+
+**Sadeleştirme ve kod kalitesi (6. parça):** `ServiceDesk.tsx:491,494`
+`channel as "phone"` (boş seçim sunucuya gidiyor; istemcide denetlensin);
+`ServiceDesk.tsx:76` `accountPoint` = `packages/db/src/service-flow.ts:118`
+(`packages/data`'ya alınsın); `upper(code)` ile iki ayrı arama (tek
+yardımcı); `app/api/teknik-servis/talep/[islem]/route.ts:59` "yeni"
+işleminde IP işlem kaydına verilmiyor.
+
+**Hız (6. parça):** `packages/db/src/spare-parts.ts` `addServicePart`
+tek parça için bütün yedek parça listesini okuyor; her servis işleminde
+bütün bayiler ve hesaplar okunuyor, ad için ikinci kez okunuyor; durum
+sorgusu yanlış denemede de bütün alt tabloları okuyor.
+
+**Test boşlukları (6. parça):** hesapsız ya da askıdaki noktaya atama;
+yönetici üstlenilmemiş talebi kapatınca görünürlük; merkezin devralınan
+talebi reddi ve merkez yokken devir; yöneticinin ücret onayına
+müdahalesi ve onaylı işin yeniden atanması; fatura ucunda servis yetki
+sınırı; talep formundan açılan garanti kaydının bildirimi; pasif bayinin
+açık talepleri; durum sorgusu sayacı (`attempts.ts`).
+
+**Belge–kod uyuşmazlıkları (6. parça):** TEKNIK-SERVIS.md:535, 1175
+(faturayı açma koşulu kodda yok, 6.2); TEKNIK-SERVIS › 9 açık konularda
+"askıdaki hesaba yeni talep" ve "merkez reddi" yok; IS-KURALLARI:590-592
+ve WEBSITE-KULLANIM:1531 "üstlenince görür" yönetici kapatmasında doğru
+değil (6.1); ADMIN-KULLANIM › Servis Kayıtları pasif bayideki talebin
+"Atanmadı" görünmesini yazmıyor.
+
+**Sahibinden beklenen (6. parça):** K-149: garantili işte servisin
+hakedişi Zenweld'in onayı olmadan kesinleşiyor; "diğer" ve "önleyici
+değişim" nedenleri kapsamda sayıldığı için servis kendi hakedişini tek
+başına belirleyebiliyor. K-148 nedenler listesi kesinleşirken birlikte
+düşünülmeli.
 
 ### Önceki incelemeden (ilgili parçada yeniden doğrulanacak)
 
