@@ -113,8 +113,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 9. **Demo modu** (`packages/store`): tarandı; bulgular aşağıda (9.1–9.7).
 10. **Küçük paketler** (`ui`, `utils`, `i18n`, `auth`): tarandı; bulgular
     aşağıda (10.1–10.4).
-11. **Testler ve betikler** (`tests/unit`, `tests/db`, `tests/e2e`,
-    `tests/e2e-db`, `scripts`).
+11. **Testler ve betikler:** tarandı; bulgular aşağıda (11.1–11.12).
 12. **Yapılandırma, paketler ve güvenlik başlıkları.**
 
 ## Sahibinin kararını bekleyenler
@@ -2037,3 +2036,177 @@ anahtar yok" ve "her yer tutucu dolduruluyor" denetimi yok.
 **Belge–kod uyuşmazlıkları (10. parça):** `tr.ts:4-6` "yönetim panelinin
 metinleri burada değil" diyor, dosyada `panel` ve `servicePanel` bölümleri
 var; `packages/utils/src/index.ts:4-5` sayfalamayı saymıyor.
+
+### 11. Testler ve betikler
+
+Bu parçada kritik bulgu yok; iki yüksek önemli bulgu var, ikisi de CI
+kurulmadan önce düzeltilmeli. Sahibinin sorusu: "testlerde de iyileştirme
+gerekir mi?" Evet: testler kuralların çoğunu iyi deniyor (sahte fonksiyon
+yok, gerçek kural çağrılıyor; 40 küsur bilerek bozma denemesinin çoğu
+yakalandı), ama para hesabındaki yuvarlamalar, sunucu uçlarının oturum
+denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
+çalışıyor. **CI ile birlikte yapılacaklar:** 11.1, 11.2, 11.5, 11.8, 11.12.
+
+11.1 **Temiz kopyada demo tarayıcı testleri hiç başlamıyor.** Yüksek (CI'ın
+   ilk çalıştırması bununla kırılır).
+   - Yer: `tests/e2e/giris.kurulum.ts:18-22` (`saveSession`),
+     `tests/e2e/yardimci.ts:31-35`.
+   - Sorun: oturum dosyaları `tests/e2e/.oturum/` klasörüne yazılıyor; klasör
+     GitHub'da yok (`.gitignore`), kod da oluşturmuyor. Yeni indirilen
+     depoda üç giriş testi "klasör yok" hatasıyla düşer, onlara bağlı 143
+     test hiç çalışmaz. Bu makinede klasör eskiden kaldığı için görünmüyor.
+   - Düzeltme: yazmadan önce klasör oluşturulsun.
+11.2 **`npm run test:db` uzaktaki bir veritabanını da silebilir.** Yüksek
+   (veri kaybı; tetiklenmesi yanlış yazılmış bir ortam değişkeni ister).
+   - Yer: `tests/db/ortak.ts:13-21`, `tests/db/kurulum.ts:8` →
+     `packages/db/src/migrate.ts:23` (`DROP SCHEMA public CASCADE`);
+     `scripts/e2e-db.mts:36`.
+   - Sorun: `test:db`'de "yalnızca bilgisayardaki veritabanı" denetimi yok
+     (`test:e2e:db`'de var). `TEST_DATABASE_URL` kabukta tanımlıysa
+     `.env.local` okunmuyor; `DATABASE_URL` boş kalınca "ikisi aynı olamaz"
+     denetimi hiçbir şeyi yakalamıyor; karşılaştırma düz metin
+     (`localhost` ile `127.0.0.1` farklı sayılıyor; denendi).
+   - Düzeltme: iki betik de ortak bir denetim kullansın: yalnızca
+     localhost, veritabanı adı `_test` ile bitmeli, karşılaştırma adres +
+     port + veritabanı adıyla.
+11.3 **Para hesabındaki yuvarlama ve sınır kurallarını hiçbir test
+   yakalamıyor.** Orta (bilerek bozma denemesiyle doğrulandı).
+   - Bozulduğunda testlerin yine geçtiği kurallar: kampanya fiyatının ve
+     kupon indiriminin tam liraya yuvarlanması (örnekler 849,15 ve 210,21;
+     yuvarlama ile aşağı kesme aynı sonucu veriyor), kuponun "en az 1 ₺"
+     kuralı, kupon payının yuvarlama farkının son satıra yazılması (örnek
+     üç eşit satır), KDV'nin kuruşa yuvarlanması, taksit alt sınırının tam
+     sınır değeri, T.C. kimlik no'nun 11. hane denetimi, vergi no denetimi
+     (hiç testi yok), servis tutarlarının kuruşa yuvarlanması, SAP yarım
+     okuma eşiğinin tam 10 kalem değeri; kampanya ve kuponun başlangıç ve
+     bitiş anı, havale süresinin tam bitiş anı.
+   - Yer: `tests/unit/fiyat-ve-kampanya.test.ts:69-71`,
+     `kupon.test.ts:140-146` ve ilgili kural dosyaları
+     (`packages/data/src/discount.ts`, `coupon.ts`, `checkout.ts`,
+     `payment.ts`, `service-work.ts`, `warehouse.ts`, `orders.ts:41`).
+   - Düzeltme: her kurala yuvarlamayı gerçekten gösteren bir örnek
+     (ör. `applyDiscount(990, 15)` → 842) ve tam sınır değerleri.
+11.4 **Sayfa taraması girişe yönlenen sayfayı "geçti" sayıyor; liste eksik;
+   veritabanı modunda panel taraması yok.** Orta.
+   - Yer: `tests/e2e/tarama.spec.ts:72-98` (`scan` son adresi denetlemiyor),
+     `:33-71` (panel listesi), `:18`; `tests/e2e-db/veritabani.spec.ts:37-55`.
+   - Sorun: oturum yüklenmezse sayfa giriş ekranına düşer, test yine geçer.
+     Taranmayan panel ekranları: Bayilik Başvuruları, E-posta, Fatura
+     Kontrol, Mesajlar, Tanıtım, Videolar; servis panelinde Fatura Kontrol.
+     Veritabanı modunda yalnızca site haritası ve 3 sayfa taranıyor;
+     `tests/e2e-db`'deki 43 dosyanın 23'ü JS hatası / güvenlik politikası
+     ihlali toplayıcısını kullanmıyor.
+   - Düzeltme: taramada varılan adres denetlensin; panel listesi
+     klasörlerden üretilsin; toplayıcı her testte kendiliğinden denetlensin;
+     veritabanı moduna panel, Hesabım ve servis paneli taraması eklensin.
+11.5 **Testlerin açtığı site `.env.local`'daki gerçek anahtarları
+   kullanıyor.** Orta (geliştirici bilgisayarında; CI'da `.env.local` yok).
+   - Yer: `scripts/e2e-db.mts:31, 54-56`, `playwright.db.config.ts:36-47`,
+     `playwright.config.ts:31-36`.
+   - Sorun: `.env.local`'da e-posta servisi anahtarı doluysa testlerdeki
+     onlarca form gerçek e-posta gönderir; posta kutusu ve ödeme ayarı da
+     aynı. README'deki gibi `DATA_SOURCE=database` yazılıysa demo testleri
+     geliştirme veritabanına bağlı siteyle çalışır.
+   - Düzeltme: iki test ayarında bu değişkenler boş verilsin (demoda
+     `DATA_SOURCE` ve `DATABASE_URL` de).
+11.6 **Sunucu uçlarının çoğunda "oturumsuz / başka siteden istek" denetimi
+   denenmiyor.** Orta (bir güvenlik gerilemesi fark edilmez).
+   - Hiç denenmeyenler: `/api/yonetim/` `ayarlar`, `bayi-agi`, `icerik`,
+     `katalog`, `stok`, `talepler`, `uyeler`, `video-yukle` (hiçbir testte
+     geçmiyor); `/api/teknik-servis/talep/*` (ücret ve onay dahil 10 işlem);
+     `/api/siparis/*` (oturumsuz).
+   - Düzeltme: `app/api` altındaki uçları kendisi sayan tek bir test: her
+     yazma isteği çerezsiz 401, başka siteden 403. Yeni uç kendiliğinden
+     kapsama girer.
+11.7 **Veritabanı modu tarayıcı testlerinde bir hata arkasındakileri de
+   düşürüyor; panel girişi 24 dosyada kopya.** Orta.
+   - Yer: `tests/e2e-db/panel.spec.ts:89-96, 102-117`; `panelLogin` 24
+     dosyada; 32 dosya sıralı (`serial`) çalışıyor.
+   - Sorun: kilit testi gerçek yönetici hesabına 10 yanlış şifre giriyor;
+     test zaman aşımına uğrarsa yönetici 15 dakika kilitli kalabilir ve
+     sonraki bütün panel dosyaları düşer. Sıralı modda ilk hata dosyanın
+     kalanını atlatıyor; her panel testi yeniden arayüzden giriş yapıyor
+     (65 giriş).
+   - Düzeltme: giriş ortak yardımcıya ve bir kez açılan oturuma alınsın;
+     kilit testleri kendi açtıkları ayrı bir yönetici hesabıyla çalışsın.
+11.8 **Veritabanı testleri ile veritabanı modu tarayıcı testleri aynı test
+   veritabanını kullanıyor.** Orta (bu oturumda yaşandı: ikisi aynı anda
+   çalışınca tarayıcı testleri örnek kayıtları bulamayıp başarısız oldu;
+   ayrı veritabanıyla geçti).
+   - Yer: `TEST_DATABASE_URL` iki işte de aynı; `test:e2e:db` başlarken
+     veritabanını sıfırlıyor.
+   - Düzeltme: iki iş ayrı veritabanı kullansın (ör. `TEST_E2E_DATABASE_URL`;
+     yoksa adın sonuna `_e2e`); CI'da da ayrı veritabanı. README güncellenir.
+11.9 **Geçici klasörler silinmiyor; bir betik yarıda kalınca dosya değişmiş
+   kalıyor.** Düşük.
+   - `/tmp`'de 220 klasör, 67 MB birikmiş: `tests/db/fatura-kontrol.test.ts:48`,
+     `formlar.test.ts:194, 235, 300, 473`, `seri-numaralari.test.ts:157, 180`,
+     `yukleme.test.ts:186, 228`, `tests/e2e-db/panel-videolar.spec.ts:70`;
+     `scripts/e2e-db.mts:74` derleme başarısız olunca posta klasörünü
+     silmiyor; `:71-73` `tsconfig.json` ve `next-env.d.ts` geri yazımı
+     yarıda kesilince yapılmıyor.
+11.10 **Örnek veri değişirse sessizce atlanan testler.** Düşük.
+   - `tests/e2e-db/panel-stok-dosya.spec.ts:46, 54`, `panel-stok.spec.ts:87`
+     (`test.skip`); bugün atlanmıyor. Atlamak yerine hata versin.
+11.11 **Bir test makinenin saat dilimine bağlı.** Düşük (denendi:
+   `TZ=Pacific/Kiritimati` ile düşüyor).
+   - `tests/unit/kayit-numarasi.test.ts:57` (`new Date(2099, 0, 1, 10, 0)`);
+     Türkiye saatiyle yazılsın.
+11.12 **Unutulan `test.only` CI'ı tek testle "geçti" yapar.** Düşük.
+   - `playwright.config.ts`, `playwright.db.config.ts`: `forbidOnly` yok;
+     demo ayarında işçi sayısı yok (makineye göre değişir).
+
+**Başarısız olamayan ya da yanlış şeyi deneyen testler (11. parça):**
+yuvarlama örnekleri (11.3); yönlenen sayfanın geçmesi (11.4); kartla
+satın alma testi tutarı hiç denetlemiyor (`tests/e2e/odeme.spec.ts:20-43`);
+`tests/e2e/tarama.spec.ts:162-170` 401 ya da 404 kabul ediyor, demo
+derlemesinde hep 404 döndüğü için 401 yolu orada denenmiyor (veritabanı
+modunda deneniyor).
+
+**Oynaklık (CI için; muhtemel):** sabit 500 ms bekleme ve sayfa kayması
+ölçümü (`tests/e2e/anasayfa.spec.ts:268`, `hakkimizda.spec.ts:65-79`);
+gerçek video dönüştürmesi, 150 sn bekleme (`panel-videolar.spec.ts:68-91`);
+`networkidle` 7 yerde. Tarih: birim testleri sahte saatle (yılbaşı, 29
+Şubat, ay sonları) ve `TZ=UTC` ile denendi, hepsi geçti.
+
+**Test boşlukları (öncelik sırasıyla):** para yuvarlamaları (11.3); uçların
+oturum denetimi ve video yükleme (11.6); ödeme ekranında taksit seçimi ve
+vade farkı hiçbir tarayıcı testinde yok, demo modunda havaleyle sipariş
+denenmiyor; demo modunda sipariş durumları (Kargoya Ver, İptal ve kuponun
+geri sayılması, Ödeme Alındı) hiç denenmiyor; veritabanı modunda panel,
+Hesabım ve servis paneli taraması (11.4); demo deposunun işlemlerinin
+çoğunun birim testi yok; yüklenen dosya anahtarındaki `..` denetimi
+kaldırılınca hiçbir test düşmüyor (`file-rules.ts:154`).
+
+**Tekrar ve bakım (11. parça):** `panelLogin` 24 dosyada, `field` 6,
+`newEmail` 4, `loginViaForm` 3 dosyada; dört SAP / posta betiği
+(`scripts/sap-stok.mjs`, `sap-seri.mjs`, `sap-siparis.mjs`, `posta-oku.mjs`)
+aynı iskeletin kopyası; testlerde örnek veriye bağlı sabitler
+(`/urun/forcemig-200` 6 yerde vb.); `scripts/e2e-db.mts`, `playwright*.ts`,
+`vitest*.mts` hiçbir TypeScript denetiminde değil. `DB_VERSION` artışı
+testleri bozmuyor.
+
+**Hız ve CI'da bölünme (11. parça):** birim testleri 6 sn, veritabanı
+testleri 40 sn; kalan süre iki derleme ve iki tarayıcı turu. CI'da dört iş
+aynı anda: (1) typecheck + lint + birim; (2) veritabanı testleri (kendi
+PostgreSQL 18'i); (3) demo derleme + tarayıcı testleri; (4) veritabanı
+modu tarayıcı testleri (kendi PostgreSQL 18'i). Site haritası taraması
+3-4 parçaya bölünebilir; derleme önbelleği ve tarayıcılar saklanmalı.
+`npm run build` ESLint'i yeniden çalıştırıyor (ayrı lint adımıyla iki kez).
+
+**CI'a hazırlık (11. parça):** CI'ın sağlaması gerekenler: Node 22,
+`npm ci`, `npx playwright install --with-deps chromium` (bu makinede tarayıcı
+hazır kurulu), `ffmpeg`, iki ayrı PostgreSQL 18 veritabanı (adres
+`localhost`; `e2e-db.mts:37` başka adı reddediyor), `TEST_DATABASE_URL`
+tanımlı ve `DATABASE_URL` tanımsız, `CI=true`, `NEXT_PUBLIC_SITE_URL` boş,
+e-posta ve posta kutusu anahtarları tanımsız, hata halinde test raporlarının
+saklanması.
+
+**Betikler (11. parça):** `db:reset`, `db:seed`, `db:yukle`,
+`yonetici:olustur` korumalı ve doğru (yalnızca localhost / terminal onayı /
+tek işlem / şifre ekrana basılmıyor); `test:db`'de koruma yok (11.2).
+`site:yenile`, `sap:*`, `posta:oku` başarısızlıkta 1 ile çıkıyor, anahtar
+yazdırmıyor; yanıt beklenen biçimde değilse hata yanlışlıkla "Siteye
+ulaşılamadı" diye bildiriliyor (`scripts/site-yenile.mjs:44-47` ve
+ötekiler). `test:e2e:db` derlemede `prepare-images` adımını atlıyor (bugün
+görseller depoda hazır olduğu için fark yok).
