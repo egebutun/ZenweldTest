@@ -99,7 +99,8 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    (2.1–2.7).
 3. **Veritabanı katmanı:** tarandı; bulgular aşağıda (3.1–3.11).
 4. **İş kuralları:** tarandı; bulgular aşağıda (4.1–4.12).
-5. **Formlar,** dosya yükleme, e-posta, posta okuma, cron işleri.
+5. **Formlar, dosyalar, e-posta, zamanlanmış işler:** tarandı; bulgular
+   aşağıda (5.1–5.13).
 6. **Teknik servis modülü.**
 7. **Yönetim paneli ekranları;** bayi ve satıcı stoğu, kupon formu, POS
    ayarları dahil (1. parçadan kalan).
@@ -950,6 +951,173 @@ kod; örnek verinin kurallara uyduğu; panel kurallarından
 **Sahibinden beklenen (4. parça):** K-148 garanti kapsamı nedenleri hâlâ
 örnek sınıflandırma (`spare-parts.ts:64-77`; "diğer" nedeni kapsamda
 sayılıyor); sahibinin listesi gelince düzeltilir.
+
+### 5. Formlar, dosyalar, e-posta, zamanlanmış işler
+
+Genel durum iyi: dosya deposunda yol kaçışı kapalı; SVG ve HTML yüklenemiyor;
+tür dosyanın içeriğinden bulunuyor; fatura ve video aslı herkese açık
+adresten sunulmuyor; video işlemede komut kabuksuz çalışıyor ve geçici
+dosyalar siliniyor; e-posta HTML'indeki bütün alanlar kaçışlı; form
+e-postaları kayıttan sonra gönderiliyor; zamanlanmış işlerin anahtarı
+sabit sürede karşılaştırılıyor.
+
+5.1 **Dışarıdan gelen tek bir e-posta siteyi dakikalarca
+   kilitleyebilir.** Yüksek · veritabanı modu (posta kutusu bağlanınca;
+   ölçüldü).
+   - Yer: `packages/data/src/email.ts:194-201` (`findRecordCodes`: her
+     numarada bütün listeyi tarıyor), `packages/db/src/emails.ts:208-213`
+     (her numara için ayrı sorgu), `packages/db/src/mailbox.ts:125-134`
+     (metin kırpılmıyor).
+   - Sorun: info@ adresine içinde on binlerce kayıt numarası
+     (`SRV-2026-1000001 …`) geçen bir e-posta atılırsa tarama 1,36 MB'ta 35
+     saniye sürüyor (süre karesel büyüyor); bu sırada site hiçbir isteğe
+     yanıt vermez. Ardından her numara için bir sorgu atılır. Saldırgan
+     bunu her okumada tekrarlayabilir.
+   - Düzeltme: en fazla 20 numara, tekilleştirme sözlükle; metnin ilk
+     ~20.000 karakteri ve konunun ilk 500 karakteri taransın; numaralar tek
+     sorguyla aransın. Test: `tests/unit/eposta.test.ts`,
+     `tests/db/eposta.test.ts`.
+5.2 **Posta okuma 200 e-postanın ham halini ekleriyle birlikte belleğe
+   alıyor.** Orta · veritabanı modu (muhtemel: büyük ekli e-postalarla
+   denenince kesinleşir).
+   - Yer: `packages/db/src/mailbox.ts:31, 66-72` (`BATCH = 200`,
+     `source: true` sonuçları dizide birikiyor), `:125-126` (ekler de
+     çözülüyor; panelde yalnızca ek adı gösteriliyor).
+   - Sorun: kısa sürede çok sayıda büyük ekli e-posta gelirse (25 MB × 200)
+     sunucunun belleği biter, site kapanır; okuma ilerlemediği için her
+     seferinde tekrar eder.
+   - Düzeltme: e-postalar tek tek işlensin; önce boyut ve yapı istensin,
+     büyük e-postada yalnızca başlık ve metin indirilsin, ek adları
+     yapıdan alınsın. Test: büyük `.eml` ile `tests/db/eposta.test.ts`.
+5.3 **Servis talebi formu, sitenin adresinden istenen kişiye serbest
+   metinli e-posta gönderiyor.** Orta · veritabanı modu.
+   - Yer: `app/api/formlar/[tur]/route.ts:158-166`,
+     `packages/data/src/service.ts:284-303` (`serviceCreatedMail`:
+     `Merhaba ${contactName}`, `Şikayet: ${complaint}`, `Konum: …`).
+   - Sorun: biri forma kurbanın e-postasını ve ad/şikayet alanına
+     bağlantılı oltalama metni yazar, her seferinde uydurma seri numarası
+     verir; kurbana Zenweld'in doğrulanmış adresinden "Servis talebiniz
+     alındı" e-postası gider. Aynı metin atanan servise ve info@'ya da
+     gider, her seferinde talep açılır. Alan adının itibarı ve e-posta
+     hesabı riske girer.
+   - Düzeltme: müşteriye giden onay e-postasında ziyaretçinin serbest
+     metni olmasın (talep no, katalogdaki makine adı, sabit listeden talep
+     konusu kalsın; ad, şikayet ve ilçe çıksın); aynı alıcıya saatte en
+     fazla N onay e-postası. Test: `tests/unit/servis-talebi.test.ts`,
+     `tests/db/formlar.test.ts`. IS-KURALLARI › 18.
+5.4 **E-posta servisine (Resend) yapılan çağrıda süre sınırı yok.** Orta
+   · iki mod (anahtar tanımlıysa).
+   - Yer: `apps/zenweld-web/src/lib/server/mail.ts:213-228`; yanıtı
+     bekleyenler `api/bayilik`, `api/destek`, `api/bildirim`,
+     `api/yonetim/eposta/[islem]`.
+   - Sorun: e-posta servisi yavaşlarsa iletişim, bayilik ve ürün sorusu
+     formu 5 dakikaya kadar "Gönderiliyor…"da kalır; ziyaretçi yeniden
+     gönderir, kayıt çoğalır. Paneldeki "E-posta gönder" de asılır.
+   - Düzeltme: çağrıya 10 saniyelik süre sınırı; kaydı olan üç formda
+     e-posta yanıttan sonra (`after()`) gönderilsin. `mail.ts` için birim
+     testi eklenir.
+5.5 **Yorum fotoğraflarındaki konum ve cihaz bilgisi (EXIF) silinmeden
+   saklanıyor.** Orta · veritabanı modu (muhtemel; KVKK).
+   - Yer: `packages/db/src/forms.ts:653-686` (görsel yeniden
+     işlenmiyor).
+   - Sorun: müşterinin telefonla çektiği fotoğrafta konum bilgisi varsa,
+     yorum onaylanınca ürün sayfasında herkesin indirebileceği dosyada
+     kalır. Çok büyük piksel boyutlu görseller de olduğu gibi saklanıyor.
+   - Düzeltme: yorum görseli sunucuda yeniden kodlansın (projede `sharp`
+     var): üst bilgi silinsin, boyut sınırlansın.
+5.6 **Boş gövdeli video yüklemesi hata (500) veriyor ve depoda 0 baytlık
+   dosya kalıyor.** Düşük · veritabanı modu (yalnızca yönetici).
+   - Yer: `app/api/yonetim/video-yukle/route.ts:58`
+     (`Math.min(size, 64) - 1`), `packages/db/src/file-storage.ts:126`.
+   - Düzeltme: boyut 0 ise dosya silinip 400 dönsün. Test:
+     `tests/e2e-db/panel-videolar.spec.ts`.
+5.7 **İletişim formunda kayıt yazıldıktan sonra "geçersiz" (400)
+   dönebiliyor.** Düşük · veritabanı modu.
+   - Yer: `app/api/bildirim/route.ts:39-57` (alanların bir kısmı kayıttan
+     sonra okunuyor).
+   - Sorun: biçimi bozuk bir alanla gelen istekte mesaj panele düşer ama
+     gönderen hata görür, yeniden gönderince kayıt çoğalır.
+   - Düzeltme: bütün alanlar kayıttan önce okunsun. Test:
+     `tests/db/formlar.test.ts`.
+5.8 **Bayilik ve ürün sorusu formunda sunucu denetimi tarayıcıdakinden
+   zayıf.** Düşük · iki mod.
+   - Yer: `app/api/bayilik/route.ts:42`, `app/api/destek/route.ts:30-36`;
+     tarayıcıda `bayilik-basvurusu/page.tsx:105-158`.
+   - Sorun: geçersiz e-posta kaydediliyor; şehir, yetkili, telefon
+     sunucuda zorunlu değil; alanlar 5.000 karaktere kadar; ürün
+     sorusundaki "üye mi" bilgisi tarayıcının beyanı.
+   - Düzeltme: sunucuda aynı zorunluluklar, e-posta denetimi, alan
+     uzunlukları öteki formlardaki gibi; "üye mi" oturumdan.
+5.9 **Form bildirimlerinin konusunda satır sonu temizlenmiyor.** Düşük ·
+   iki mod (muhtemel: e-posta servisinin davranışına bağlı).
+   - Yer: `lib/server/mail.ts:65, 220`, `lib/server/notify.ts:25, 32, 49`.
+   - Düzeltme: konudaki satır sonları ve boşluklar tek boşluğa
+     indirilsin (paneldeki e-postada zaten var, `email.ts:132`).
+5.10 **Üyenin garanti listesinde kararı veren kişinin adı dönüyor.**
+   Düşük · veritabanı modu.
+   - Yer: `packages/db/src/forms.ts:641-642`, `read.ts:1106`
+     (`checkedBy`, `checkedAt`).
+   - Düzeltme: üyeye giden garanti görünümü (mesajlardaki gibi, K-130);
+     karar veren ve zamanı çıkarılsın.
+5.11 **Panel e-postası gittikten sonra kayıt yazılamazsa 500 dönüyor;
+   yönetici yeniden gönderiyor.** Düşük · veritabanı modu.
+   - Yer: `app/api/yonetim/eposta/[islem]/route.ts:55-73`.
+   - Düzeltme: e-posta gittiyse sonraki hata uyarıyla birlikte "gönderildi"
+     olarak dönsün ve kayda yazılsın.
+5.12 **Yalnızca numarayla eşleşen gelen e-postada gönderen
+   denetlenmiyor.** Düşük · veritabanı modu (K-116).
+   - Yer: `packages/db/src/emails.ts:208-213`.
+   - Sorun: numaralar sıralı ve tahmin edilebilir; biri müşterinin adını
+     taklit ederek bir siparişin yazışmalarına "teslimat adresini şuna
+     çevirin" gibi bir e-posta düşürebilir.
+   - Düzeltme: gönderen kayıttaki e-posta değilse panelde "gönderen
+     kayıttaki adres değil" uyarısı.
+5.13 **Geri alınan kayıtta yüklenen fatura dosyası depoda sahipsiz
+   kalıyor.** Düşük · veritabanı modu (K-133).
+   - Yer: `packages/db/src/forms.ts:401-420, 481, 522`.
+   - Düzeltme: dosya işlem başarıyla bitince kalıcı sayılsın; işlem geri
+     alınırsa silinsin.
+
+**Belgede zaten yazılı, ama risk büyük (5. parça):** istek gövdesi
+sınırı (YAPILACAKLAR › Görseller 3 yalnızca yorumu ve videoyu anıyor):
+bütün form uçları gövdeyi sınırsız belleğe alıyor; web sunucusunda uç
+bazında sınır gerekir (formlar ~1 MB, yorum ve garanti ~45 MB, video 1 GB).
+`/api/yonetim/dosya:41-44`'te `Content-Length` yoksa denetim geçiyor. Bot
+tuzağına düşen her istek e-posta kaydına satır yazıyor (`mail.ts:185-191`).
+
+**Sadeleştirme ve kod kalitesi (5. parça)**
+
+- `lib/server/video-worker.ts:163`: istek bittikten sonra çağrılan
+  `refreshSite` büyük olasılıkla etkisiz (Next.js etiketleri isteğin
+  sonunda işliyor); video süreye bağlı yenilemeyle görünüyor.
+- `isEmail` üç yerde ayrı (`lib/server/mail.ts:104`,
+  `packages/db/src/forms.ts:87`, `packages/data/src/email.ts:74`); tek kural.
+- `packages/db/src/mailbox.ts:154-170`: gelen e-postanın zamanı okuma anı;
+  e-postanın kendi tarihi kullanılsın.
+- `bayilik-basvurusu/page.tsx:30-32` yorumu "açık rıza kutusu var" diyor;
+  formda yok (yalnızca KVKK bilgisi).
+- `api/yenile/route.ts:19`: gövde anahtar denetiminden önce okunuyor;
+  sıra değişsin.
+
+**Hız (5. parça):** `api/yonetim/icerik/[islem]/route.ts:111-116` Videolar
+ekranının her açılışında hiçbir şey değişmediği halde bütün içerik
+sayfalarını yeniden hazırlatıyor; `app/dosya/[...yol]/route.ts:34,54`
+her istekte dosyaya iki kez bakıyor; `emails.ts:192-204` eşleştirmede
+e-postaları gövdeleriyle çekiyor (yalnızca birkaç kolon yeter).
+
+**Test boşlukları (5. parça):** `lib/server/mail.ts` (süre aşımı, servis
+hatası, alan okuma, konu temizliği, HTML kaçışı); `bearer.ts` doğrudan;
+video işleme ve video yükleme (boş gövde, tür uyuşmazlığı, büyük dosyada
+geçici dosyanın silinmesi); `/dosya` ucunda parça istekleri (Range) ve
+indirme/açma ayrımı; posta kutusunda büyük e-posta ve çok numaralı metin;
+`/api/bildirim` kayıt sonrası 400.
+
+**Belge–kod uyuşmazlıkları (5. parça):** `video-worker.ts:161` "en geç 30
+saniye" ↔ `lib/server/db.ts:26-27` toplam 60 saniye; SUNUCU › Video
+hazırlama "bir video en fazla 2 saat" ↔ sınır komut başına (bir videoda
+5-6 komut); SUNUCU › E-posta "konu 200 karakter" (satır sonu temizlenmiyor);
+zamanlanmış işlerin `curl` satırlarında süre sınırı yok (yavaş okuma
+sürerken sonraki başlar).
 
 ### Önceki incelemeden (ilgili parçada yeniden doğrulanacak)
 
