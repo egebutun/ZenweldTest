@@ -93,14 +93,17 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    tekrar eden kod, döngüsel bağımlılık (araçlar repoya eklenmeden
    çalıştırılır). Sayfa hızı ölçümü (Lighthouse) bu işte yapılmaz;
    tasarım bitince yapılır (sahibinin kararı).
-1. **Ödeme ve sipariş:** POS, 3D, sipariş, stok, kupon, SAP'a aktarım.
+1. **Ödeme ve sipariş:** tarandı; bulgular aşağıda (1.1–1.10).
 2. **Giriş, oturum ve yetki;** 30 API yolunun hepsi.
-3. **Veritabanı katmanı** (`packages/db`).
+3. **Veritabanı katmanı** (`packages/db`); geçiş betikleri ile şemanın
+   karşılaştırılması dahil.
 4. **İş kuralları** (`packages/data`).
 5. **Formlar,** dosya yükleme, e-posta, posta okuma, cron işleri.
 6. **Teknik servis modülü.**
-7. **Yönetim paneli ekranları.**
-8. **Site sayfaları ve bileşenleri.**
+7. **Yönetim paneli ekranları;** bayi ve satıcı stoğu, kupon formu, POS
+   ayarları dahil (1. parçadan kalan).
+8. **Site sayfaları ve bileşenleri;** sepet ve kart ödeme bileşeni dahil
+   (1. parçadan kalan).
 9. **Demo modu** (`packages/store`).
 10. **Küçük paketler:** `ui`, `utils`, `i18n`, `auth`.
 11. **Testler ve betikler** (`tests/unit`, `tests/db`, `tests/e2e`,
@@ -109,7 +112,26 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 
 ## Sahibinin kararını bekleyenler
 
-Şu an yok.
+1. **Havale siparişleri kuponu tüketebilir (K-85):** kupon havale
+   siparişinde de verildiği anda kullanılmış sayılıyor. Toplam kullanım
+   sınırı olan ama kişi başı sınırı olmayan bir kuponu tek üye, ödemediği
+   havale siparişlerini art arda vererek tüketebilir; hak ancak ödeme
+   süresi dolunca geri gelir. Her sipariş ayrıca bildirim e-postası
+   gönderir. Üye başına açık havale siparişi sınırı (ör. 2) konsun mu?
+2. **Kişiye özel kupon ve e-posta doğrulaması (K-86):** kupon e-postaya
+   bağlı; üyelik kaydında e-posta doğrulanmıyor
+   (`packages/auth/src/server/accounts.ts:132`, hesap hemen etkin). O
+   e-postayı bilen biri onunla ilk kaydolursa kuponu kullanır. Kayıtta
+   e-posta doğrulaması 2. parçada ayrıca ele alınacak.
+3. **Stok adetle karşılaştırılmıyor (K-82, IS-KURALLARI › 20):** SAP'ta 1
+   adet varken 99 adetlik sipariş alınabiliyor; kartla ödenen sipariş
+   ödenmiş sayılıyor. Gerçek tahsilat başlayınca iade yükü doğar.
+   Siparişte adet, depo stoğuyla sınırlansın mı?
+4. **KDV dahil fiyat tam liraya yuvarlanıyor (IS-KURALLARI › 1):**
+   siparişteki KDV (KDV dahil − KDV hariç) tam %20 etmiyor; ör. KDV hariç
+   999.999 ₺ → müşteri 1.199.999 ₺ öder, %20 ile 1.199.998,80 ₺ olurdu.
+   Faturada ve SAP'ta hangi tutarın esas alınacağı muhasebeyle
+   netleşmeli. Muhasebeye sorulacaklar listesine eklensin mi?
 
 ## Bulgular
 
@@ -136,6 +158,170 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
      kırmızıysa iş bitmiş sayılmaz.
    - Kurulunca K-67 yeniden yazılır, CLAUDE.md › Doğrulama ve Yayın'a CI
      sonucunun kontrolü eklenir.
+
+### 1. Ödeme ve sipariş
+
+1.1 **POS'un mağaza numarası ve komisyonları her ziyaretçinin
+   tarayıcısına gidiyor.** Orta · veritabanı modu.
+   - Yer: `packages/db/src/read.ts:446-458` (`readSettings`
+     `merchantNo`, `posName`, `commissions` ile döner) →
+     `apps/zenweld-web/src/lib/server/catalog.ts` (`getLayoutData`) →
+     `app/(site)/layout.tsx` → `providers.tsx` (tarayıcı bileşenine
+     veri); `packages/data/src/returns.ts:63-67` (`memberOrder` yalnızca
+     iç notu siler).
+   - Sorun: panelde gerçek mağaza no ve komisyon oranları girilince
+     giriş yapmamış her ziyaretçi sayfa kaynağında görür. Üyenin sipariş
+     listesi de siparişin komisyonunu ve POS kimliğini döndürür. K-23 ve
+     IS-KURALLARI › 5 ("komisyon müşteriye gösterilmez") ile çelişir.
+   - Düzeltme: siteye giden ayarlarda POS'ta yalnızca `id, name, program,
+     active, isDefault, installments` kalsın; `memberOrder`
+     `commissionPercent` ve `posId`'yi de silsin. Test: sayfa verisinde ve
+     üyenin sipariş yanıtında bu alanların olmadığı denenir.
+1.2 **Aynı sipariş isteği iki kez gelirse iki sipariş oluşur.** Orta
+   (gerçek POS bağlanınca çift tahsilat; o zaman Yüksek) · veritabanı
+   modu.
+   - Yer: `packages/db/src/orders.ts:219` (`placeOrder`; tekrar
+     denetimi yok), `app/api/siparis/[islem]/route.ts`,
+     `app/(site)/odeme/page.tsx:274-296`.
+   - Sorun: sunucu siparişi kaydeder ama yanıt tarayıcıya ulaşmazsa
+     (bağlantı kopması) müşteri hata görür, yeniden basar; ikinci sipariş
+     de ödenmiş kaydedilir, SAP sırasına ikinci kez girer, kupon ikinci
+     kez sayılır. Çift tıklamayı yalnızca tarayıcı engelliyor.
+   - Düzeltme: ödeme sayfası açılışta bir istek kimliği üretip göndersin;
+     `orders` tablosuna benzersiz `request_id` (yeni geçiş betiği);
+     aynı üyenin aynı kimlikli siparişi varsa yeni kayıt açılmadan o
+     döner. Test: aynı istek iki kez → tek sipariş, tek ödeme kaydı, tek
+     kupon kullanımı.
+1.3 **SAP'a giden siparişte KDV dahil birim fiyat ve KDV yok.** Orta ·
+   veritabanı modu.
+   - Yer: `packages/db/src/sap-orders.ts:53-108` (`SapOrderPayload`);
+     kural `packages/utils/src/format.ts` › `priceWithVat` (tam liraya
+     yuvarlar).
+   - Sorun: satırda yalnızca KDV hariç fiyat ve oran gidiyor. SAP kendi
+     hesaplarsa müşterinin ödediğinden kuruşlarca farklı tutar çıkar
+     (örnek veride 112 ürün ve seçenekte fark var); SAP'taki sipariş
+     toplamı tahsilatla tutmaz. Belgeler (IS-KURALLARI › 7, SUNUCU › 11)
+     "siparişin bütün bilgisi gider" diyor.
+   - Düzeltme: satırlara KDV dahil birim fiyat, üst düzeye ara toplam ve
+     KDV eklensin (ve müşteri notu). Test: `tests/db/sap-siparis.test.ts`.
+1.4 **Kupon payı son satıra eksi yazılabiliyor.** Düşük · iki mod.
+   - Yer: `packages/data/src/coupon.ts:216-226` (`spread`).
+   - Sorun: her satırın payı yukarı yuvarlanınca toplam kuponu aşıyor,
+     fark son satıra eksi yazılıyor. 18 eşit satır + 1 ₺ kupon → son
+     satır −0,02 ₺ (denendi). Veritabanında `order_items_coupon_discount
+     >= 0` kısıtına takılır, müşteri hata alır; demo modunda eksi pay
+     kaydedilir.
+   - Düzeltme: her pay kalan tutarla sınırlansın; son uygun satıra kalan.
+     Test: `tests/unit/kupon.test.ts`.
+1.5 **Reddedilmiş iade talebi sonradan onaylanınca iade adedi sipariş
+   adedini aşabiliyor.** Düşük · iki mod.
+   - Yer: `packages/db/src/admin-sales.ts:342-366`
+     (`adminSaveReturnRequest`), `packages/store/src/repo/returns.ts:60-65`.
+   - Sorun: A talebi (2/2 adet) reddedilir, müşteri aynı 2 adet için B
+     talebini açar; yönetici A'yı yeniden "Onaylandı" yaparsa açık
+     taleplerde 4 adet olur. Durum değişirken adet kuralı denetlenmiyor.
+   - Düzeltme: "Reddedildi"den başka duruma geçişte diğer talepler
+     okunup adet denetlensin; aşarsa kaydedilmesin. Test:
+     `tests/db/panel-satis.test.ts`, `tests/unit/iade.test.ts`.
+1.6 **Kupon denetimi geçici hata verince geçerli kupon "geçersiz"
+   görünüyor.** Düşük · veritabanı modu.
+   - Yer: `apps/zenweld-web/src/lib/cart.tsx:235-267` (`askServer`).
+   - Sorun: ağ hatası ya da sunucu hatasında sonuç "geçersiz" sayılıp o
+     sepet için saklanıyor; müşteri kuponu kaldırmadan ya da sepeti
+     değiştirmeden sipariş veremiyor.
+   - Düzeltme: hata ayrı tutulsun ("Kupon şu an doğrulanamadı, tekrar
+     deneyin"), saklanmasın, yeniden sorulsun.
+1.7 **Demo modunda sipariş kaydedilemese de "sipariş alındı" deniyor.**
+   Düşük · demo modu.
+   - Yer: `packages/store/src/repo/commerce.ts:90-109` (`placeOrder`
+     `mutate` sonucunu yok sayıyor; `createQuote` denetliyor).
+   - Sorun: tarayıcı deposu doluysa sipariş kaydedilmez ama sepet
+     boşalır, bildirim gider, müşteri olmayan siparişin sayfasına gider.
+   - Düzeltme: kaydedilemezse `null` dönsün; sayfa "Sipariş
+     kaydedilemedi" göstersin, sepeti silmesin.
+1.8 **Üyenin sipariş listesi okunamazsa "sipariş yok" gösteriliyor.**
+   Düşük · veritabanı modu.
+   - Yer: `apps/zenweld-web/src/lib/member-orders.ts:49-51`.
+   - Sorun: sipariş verildikten hemen sonra liste isteği hata verirse
+     müşteri "Sipariş bulunamadı" görür, siparişi yeniden verebilir
+     (1.2 ile birleşir).
+   - Düzeltme: hata ayrı gösterilsin ("Siparişler şu an okunamadı",
+     yeniden dene).
+1.9 **SAP aktarımında hata fırlatan tek sipariş bütün sırayı durdurur.**
+   Düşük · veritabanı modu (bugünkü deneme aktarıcısı hata fırlatmıyor;
+   gerçek aktarıcı ağ hatasında fırlatabilir).
+   - Yer: `packages/db/src/sap-orders.ts:166-205`.
+   - Sorun: `exporter.send` hata fırlatırsa işlem geri alınır, deneme
+     sayısı artmaz; her çalışmada aynı sipariş başa gelir, arkasındakiler
+     hiç gitmez. Ağ çağrısı da açık işlem ve satır kilidi içinde.
+   - Düzeltme: `send` hatası yakalanıp "yeniden denenecek" sayılsın.
+     Test: hata fırlatan aktarıcıyla `tests/db/sap-siparis.test.ts`.
+1.10 **Süresi dolan havaleleri iptal eden sorgu kilitleri sırasız
+   alıyor.** Düşük · veritabanı modu (yalnızca süresi dolmuş havale
+   varken, aynı anda iki okumada).
+   - Yer: `packages/db/src/orders.ts:385-396` (`cancelExpiredTransfers`).
+   - Sorun: panel listesi, sipariş detayı ve üyenin listesi aynı anda
+     açılırsa PostgreSQL birini "deadlock" ile kesebilir; sayfa hata
+     verir.
+   - Düzeltme: sorguya sipariş kimliğine göre sıralama (ya da kilitli
+     satırı atlama) eklensin.
+
+**Sadeleştirme ve kod kalitesi (1. parça)**
+
+- `packages/db/src/orders.ts:99-108`: `fail`, `text`, `record`, `newId`
+  `panel.ts:30-37`'dekilerle aynı; ortak dosyadan alınsın.
+- Havale iptali üç yerde ayrı yazılmış (`orders.ts:400-413`,
+  `admin-sales.ts:186-189`, `admin-sales.ts:290-292`); tek fonksiyon olsun.
+- `app/(site)/odeme/page.tsx:198-208` sipariş satırlarını elle kuruyor;
+  `orderItemsFromLines` (`packages/data/src/cart.ts:105`) aynı işi yapıyor.
+- `orders.ts:231` `priced as PricedCartLine[]`: tip denetimli süzgeçle
+  zorlama kalksın.
+- `admin-stock.ts:181, 223, 262`: `owner` sütunu üç kez elle seçiliyor;
+  351'deki `ownerColumn` kullanılsın. `admin-stock.ts:99, 160`'taki tip
+  zorlamaları iki ayrı dalla kalksın.
+- `admin-stock.ts:167-262` (`adminSetStockLevel`, `adminDeleteStockLevel`)
+  kaynak kilidi almıyor; aynı anda dosya yüklemesiyle çakışırsa yeni
+  satırda hata (500) olabilir; kilit eklensin.
+- `read.ts:749` silinmiş üyede `userId` boş metin oluyor; boş bırakılsın
+  (`undefined`).
+- `yonetim/(panel)/siparisler/[id]/OrderDetailClient.tsx:79` kupon payını
+  kuruşsuz yazıyor (333,33 + 333,33 + 333,34 → "₺333 ₺333 ₺333");
+  `formatAmount` kullanılsın.
+- Eski yorumlar: `orders.ts:433-434` ve `store/src/repo/returns.ts:34-35`
+  "bireysel üye" diyor (K-65: kurumsal da); `lib/server/bearer.ts:4` iki
+  uç sayıyor (beş uç kullanıyor).
+
+**Hız (1. parça; sahibinin cevabını bekliyor: incelemede mi, tasarımdan
+sonra mı?)**
+
+- `orders.ts:149` → `read.ts:852-866`: her kupon denetiminde kuponun
+  bütün kullanımları okunuyor; iki sayım yeter.
+- `orders.ts:148-149`: kupon kodu aramasında `upper(code)` dizini
+  kullanılamıyor (`eq(coupons.code, code)`).
+- Kuponlar paneli bütün kuponları ve kullanımları sayfasız okuyor;
+  düzenleme ekranı bütün üyeleri telefon ve vergi numarasıyla tarayıcıya
+  gönderiyor (e-posta ve ad yeter) — `admin-sales.ts:118-135`.
+- `orders.ts:418-428`: Siparişlerim ve tek sipariş her açılışta üyenin
+  bütün siparişlerini okuyor; `return_requests.user_id` için dizin yok.
+- `admin-sales.ts:71, 95`: her panel sipariş açılışında kilitli iptal
+  sorgusu çalışıyor.
+- `orders.ts:112-117`: her siparişte bütün katalog okunuyor (bugün
+  katalog küçük).
+
+**Test boşlukları (1. parça):** 1.1, 1.2, 1.4, 1.5, 1.9 ve 1.7 için test
+yok; aynı anda gelen iki siparişin farklı numara aldığını deneyen
+veritabanı testi yok.
+
+**Belge–kod uyuşmazlıkları (1. parça):** IS-KURALLARI › 5 ve K-23 ↔ 1.1;
+IS-KURALLARI › 7 ve SUNUCU › 11 ↔ 1.3; K-65 ↔ yukarıdaki eski yorumlar;
+SUNUCU › 2 (`CRON_SECRET` beş uçta) ↔ `bearer.ts:4` yorumu.
+
+**Bu parçada ayrıntılı okunamayanlar** (sonraki parçalara eklendi): bayi
+ve satıcı stoğu (`packages/store/src/repo/stock.ts`,
+`packages/data/src/stock.ts`, `lib/stock-file.ts`, `lib/admin-stock.ts`,
+`components/admin/stock/*`), `CouponForm.tsx`, `PaymentPosSettings.tsx`
+→ 7. parça; `CardPayment.tsx`, sepet sayfası → 8. parça; geçiş betikleri
+ile şemanın karşılaştırılması → 3. parça.
 
 ### Önceki incelemeden (ilgili parçada yeniden doğrulanacak)
 
