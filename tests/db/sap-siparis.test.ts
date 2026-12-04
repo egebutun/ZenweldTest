@@ -69,6 +69,41 @@ async function queued(id: string, extra: { status?: string; exportStatus?: strin
   return p;
 }
 
+/**
+ * Odenmis havale siparisi, KDV dahil fiyati tam liraya yuvarlanmis iki satir
+ * (123,46 → 148; 41,25 → 50), %10 kupon (54; satirlara 44,07 + 9,93),
+ * kargo 250, musteri notu. Tutarlar sepet kurallariyla (cartTotals) hesaplandi.
+ */
+async function queuedRoundedTransfer(id: string) {
+  const p = `${prefix}${id}`;
+  await pool.query(
+    `INSERT INTO orders (id, code, status, customer_name, email, phone, shipping_address, invoice, subtotal, vat, shipping,
+                         coupon_code, coupon_discount, total, payment_method, paid_at, customer_note, terms_accepted_at, created_at, updated_at)
+     VALUES ($1, 'SIP-' || $1, 'preparing', 'Ad Soyad', 'a@ornek.com', '05550000000', $2, $3, 544, 82.07, 250,
+             'YUZDE10', 54, 740, 'transfer', $4, 'Kapıda arayın.', $4, $4, $4)`,
+    [p, address, { type: "individual", fullName: "Ad Soyad", tcKimlikNo: "10000000146", address }, T0],
+  );
+  await pool.query(
+    `INSERT INTO order_items (order_id, line, product_name, sku, quantity, unit_price_ex_vat, vat_rate, unit_price, coupon_discount)
+     VALUES ($1, 0, 'Kaynak Makinesi', 'ZW-K1', 3, 123.46, 20, 148, 44.07), ($1, 1, 'Torç', 'ZW-T1', 2, 41.25, 20, 50, 9.93)`,
+    [p],
+  );
+  await pool.query(
+    "INSERT INTO sap_order_exports (order_id, status, attempts, next_attempt_at, created_at, updated_at) VALUES ($1, 'pending', 0, $2, $2, $2)",
+    [p, T0],
+  );
+  return p;
+}
+
+/** Aktariciya giden tutarlar kendi icinde ve musterinin odedigi toplamla tutar. */
+function expectTotalsReconcile(payload: SapOrderPayload) {
+  const lines = payload.lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
+  expect(lines).toBeCloseTo(payload.subtotal, 2);
+  const shares = payload.lines.reduce((sum, l) => sum + l.couponDiscount, 0);
+  expect(shares).toBeCloseTo(payload.coupon?.discount ?? 0, 2);
+  expect(payload.subtotal - (payload.coupon?.discount ?? 0) + payload.shipping + payload.installmentFee).toBeCloseTo(payload.total, 2);
+}
+
 const row = async (orderId: string) =>
   (
     await pool.query(
@@ -100,7 +135,8 @@ describe("SAP sipariş aktarımı", () => {
     const at = minutes(T0, 1);
     const run = await exportSapOrders(db, sap, at);
     expect(run).toEqual({ sent: [`SIP-${id}`], retrying: [], failed: [], skipped: [] });
-    expect(sap.sent).toEqual([
+    // toStrictEqual: kuponu ve notu olmayan sipariste o alanlar hic yok.
+    expect(sap.sent).toStrictEqual([
       {
         orderCode: `SIP-${id}`,
         orderedAt: T0.toISOString(),
@@ -108,18 +144,59 @@ describe("SAP sipariş aktarımı", () => {
         customer: { userId: "", name: "Ad Soyad", email: "a@ornek.com", phone: "05550000000" },
         invoice: { type: "individual", fullName: "Ad Soyad", tcKimlikNo: "10000000146", address },
         shippingAddress: address,
-        lines: [{ sku: "ZW-P1", name: "Makine", variantLabel: "Uzunluk: 3 m", quantity: 2, unitPriceExVat: 1000, vatRate: 20, couponDiscount: 0 }],
+        lines: [
+          {
+            sku: "ZW-P1",
+            name: "Makine",
+            variantLabel: "Uzunluk: 3 m",
+            quantity: 2,
+            unitPriceExVat: 1000,
+            vatRate: 20,
+            unitPrice: 1200,
+            couponDiscount: 0,
+          },
+        ],
+        subtotal: 2400,
+        vat: 400,
         shipping: 250,
         installmentFee: 133,
         total: 2783,
         payment: { method: "card", installments: 3, posName: "Banka Bonus" },
       },
     ]);
+    expectTotalsReconcile(sap.sent[0]);
     expect(await row(id)).toMatchObject({ status: "sent", attempts: 1, sap_doc_no: "SAP-100", last_error: null, sent_at: at });
 
     // Gonderilen siparis bir daha gonderilmez.
     expect((await exportSapOrders(db, sap, minutes(T0, 60))).sent).toEqual([]);
     expect(sap.sent).toHaveLength(1);
+  });
+
+  it("KDV dahil birim fiyat, ara toplam, KDV ve not gider; tutarlar müşterinin ödediği toplamı verir (KDV yuvarlamalı, kuponlu havale)", async () => {
+    prefix = `sap9-${Date.now()}-`;
+    const id = await queuedRoundedTransfer("o1");
+    const sap = exporter(ok("SAP-200"));
+    expect((await exportSapOrders(db, sap, T0)).sent).toEqual([`SIP-${id}`]);
+    const [payload] = sap.sent;
+    expect(payload).toMatchObject({
+      lines: [
+        { sku: "ZW-K1", quantity: 3, unitPriceExVat: 123.46, vatRate: 20, unitPrice: 148, couponDiscount: 44.07 },
+        { sku: "ZW-T1", quantity: 2, unitPriceExVat: 41.25, vatRate: 20, unitPrice: 50, couponDiscount: 9.93 },
+      ],
+      subtotal: 544,
+      vat: 82.07,
+      coupon: { code: "YUZDE10", discount: 54 },
+      shipping: 250,
+      installmentFee: 0,
+      total: 740,
+      customerNote: "Kapıda arayın.",
+    });
+    // Havale: taksit ve POS yok.
+    expect(payload.payment).toStrictEqual({ method: "transfer" });
+    expectTotalsReconcile(payload);
+    // KDV haric fiyattan hesaplansaydi (148,15 ve 49,50) ara toplam 543,45 olurdu, odemeyle tutmazdi.
+    const fromExVat = payload.lines.reduce((sum, l) => sum + Math.round(l.unitPriceExVat * (1 + l.vatRate / 100) * 100) / 100 * l.quantity, 0);
+    expect(fromExVat).toBeCloseTo(543.45, 2);
   });
 
   it("zamanı gelmemiş sipariş beklemede kalır", async () => {

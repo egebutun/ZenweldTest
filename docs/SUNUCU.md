@@ -2122,8 +2122,12 @@ Kurallar (dosyanın biçimi, geçersiz okuma, ürün ve alıcı eşleşmesi):
 - **Aktarıcı:** Siparişi SAP'a yazan parça (`SapOrderExporter`). Siparişin
   bütün bilgisini alır (`SapOrderPayload`: sipariş no ve tarihleri, müşteri,
   fatura ve teslimat adresi, satırlar (kod, ad, seçenek, adet, KDV hariç
-  birim fiyat, KDV oranı, kupon payı), kargo, vade farkı, kupon, toplam,
-  ödeme) ve SAP'ın istediği biçime kendisi çevirir. Bugün tek aktarıcı
+  ve KDV dahil birim fiyat, KDV oranı, kupon payı), ara toplam, KDV,
+  kargo, vade farkı, kupon, toplam, ödeme, müşteri notu) ve SAP'ın
+  istediği biçime kendisi çevirir. Tutarlar siparişte kayıtlı olanlardır:
+  KDV dahil birim fiyat müşterinin ödediğidir (tam liraya yuvarlı; KDV
+  hariç fiyattan yeniden hesaplanırsa kuruşlarca farklı çıkabilir); ara
+  toplam − kupon + kargo + vade farkı = toplam. Bugün tek aktarıcı
   deneme dosyasıdır (`SAP_SIPARIS_DOSYASI`): her siparişi dosyaya bir satır
   JSON olarak ekler, belge numarası `DENEME-<sipariş no>`. SAP bilgileri
   gelince SAP'a yazan aktarıcı eklenir (`orderExporterFromEnv`); sıra,

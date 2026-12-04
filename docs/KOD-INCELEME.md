@@ -396,18 +396,6 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 
 ### 1. Ödeme ve sipariş
 
-1.3 **SAP'a giden siparişte KDV dahil birim fiyat ve KDV yok.** Orta ·
-   veritabanı modu.
-   - Yer: `packages/db/src/sap-orders.ts:53-108` (`SapOrderPayload`);
-     kural `packages/utils/src/format.ts` › `priceWithVat` (tam liraya
-     yuvarlar).
-   - Sorun: satırda yalnızca KDV hariç fiyat ve oran gidiyor. SAP kendi
-     hesaplarsa müşterinin ödediğinden kuruşlarca farklı tutar çıkar
-     (örnek veride 112 ürün ve seçenekte fark var); SAP'taki sipariş
-     toplamı tahsilatla tutmaz. Belgeler (IS-KURALLARI › 7, SUNUCU › 11)
-     "siparişin bütün bilgisi gider" diyor.
-   - Düzeltme: satırlara KDV dahil birim fiyat, üst düzeye ara toplam ve
-     KDV eklensin (ve müşteri notu). Test: `tests/db/sap-siparis.test.ts`.
 1.4 **Kupon payı son satıra eksi yazılabiliyor.** Düşük · iki mod.
    - Yer: `packages/data/src/coupon.ts:216-226` (`spread`).
    - Sorun: her satırın payı yukarı yuvarlanınca toplam kuponu aşıyor,
@@ -514,7 +502,7 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 yok; aynı anda gelen iki siparişin farklı numara aldığını deneyen
 veritabanı testi yok.
 
-**Belge–kod uyuşmazlıkları (1. parça):** IS-KURALLARI › 7 ve SUNUCU › 11 ↔ 1.3; K-65 ↔ yukarıdaki eski yorumlar;
+**Belge–kod uyuşmazlıkları (1. parça):** K-65 ↔ yukarıdaki eski yorumlar;
 SUNUCU › 2 (`CRON_SECRET` beş uçta) ↔ `bearer.ts:4` yorumu.
 
 **Bu parçada ayrıntılı okunamayanlar** (sonraki parçalara eklendi): bayi

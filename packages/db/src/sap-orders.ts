@@ -49,7 +49,11 @@ export async function queueSapOrder(db: AuditDb, orderId: string, at: Date): Pro
     .onConflictDoNothing();
 }
 
-/** Aktariciya giden siparis: SAP'a yazilacak butun bilgi. */
+/**
+ * Aktariciya giden siparis: SAP'a yazilacak butun bilgi. Tutarlar
+ * siparisin kayitli tutarlaridir, yeniden hesaplanmaz:
+ * subtotal - kupon + kargo + vade farki = total (musterinin odedigi).
+ */
 export interface SapOrderPayload {
   orderCode: string;
   orderedAt: string;
@@ -65,9 +69,19 @@ export interface SapOrderPayload {
     /** Birim fiyat (KDV haric) */
     unitPriceExVat: number;
     vatRate: number;
+    /**
+     * Birim fiyat (KDV dahil): musterinin odedigi, tam liraya yuvarlanmis
+     * (IS-KURALLARI › 1). KDV haric fiyattan yeniden hesaplanirsa
+     * kuruslarca farkli cikabilir.
+     */
+    unitPrice: number;
     /** Kupon indiriminin satira dusen payi (satirin tamami, KDV dahil) */
     couponDiscount: number;
   }[];
+  /** Urunler toplami (KDV dahil, kupon oncesi): satirlarin birim fiyat x adet toplami */
+  subtotal: number;
+  /** Urunlere odenen tutar (subtotal - kupon) icindeki KDV */
+  vat: number;
   /** Kargo ucreti (KDV dahil) */
   shipping: number;
   /** Vade farki */
@@ -76,6 +90,8 @@ export interface SapOrderPayload {
   /** Musterinin odedigi toplam */
   total: number;
   payment: { method: Order["payment"]["method"]; installments?: number; posName?: string };
+  /** Musterinin siparis notu */
+  customerNote?: string;
 }
 
 export function sapOrderPayload(order: Order): SapOrderPayload {
@@ -93,8 +109,11 @@ export function sapOrderPayload(order: Order): SapOrderPayload {
       quantity: i.quantity,
       unitPriceExVat: i.unitPriceExVat,
       vatRate: i.vatRate,
+      unitPrice: i.unitPrice,
       couponDiscount: i.couponDiscount ?? 0,
     })),
+    subtotal: order.subtotal,
+    vat: order.vat,
     shipping: order.shipping,
     installmentFee: order.installmentFee,
     ...(order.coupon && { coupon: { code: order.coupon.code, discount: order.coupon.discount } }),
@@ -104,6 +123,7 @@ export function sapOrderPayload(order: Order): SapOrderPayload {
       ...(order.payment.installments && { installments: order.payment.installments }),
       ...(order.payment.posName && { posName: order.payment.posName }),
     },
+    ...(order.customerNote && { customerNote: order.customerNote }),
   };
 }
 
