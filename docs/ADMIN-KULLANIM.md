@@ -2888,7 +2888,9 @@ vardır."
   boşsa "Henüz e-posta yok."
 - **Satıra tıklayınca:** e-postanın metni; gelen e-postanın ekleri
   ("Ekler (posta kutusunda): <dosya adları>"; dosyalar posta kutusunda
-  kalır); gönderilemediyse nedeni; "Panelden gönderen: <yönetici>";
+  kalır); gelen e-postanın metni 100.000 karakterden uzunsa kesilir ve
+  sonunda "[… e-postanın devamı çok uzun olduğu için alınmadı]" yazar;
+  gönderilemediyse nedeni; "Panelden gönderen: <yönetici>";
   formun sayfası; **Yanıtla**. Metni saklanmadan önce gönderilmiş
   e-postada: "Bu e-postanın metni saklanmamış (metinler saklanmaya
   başlamadan önce gönderildi)."

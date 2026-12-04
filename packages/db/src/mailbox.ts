@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImapFlow } from "imapflow";
 import { simpleParser, type AddressObject } from "mailparser";
+import { tr } from "@zenweld/i18n";
 import type { AuditDb } from "./audit";
 import { importIncomingEmail, readMailboxStates, saveMailboxState, senderAddresses, type IncomingEmail } from "./emails";
 
@@ -121,6 +122,16 @@ const address = (value: AddressObject | AddressObject[] | undefined) =>
     .map((v) => v.address?.toLowerCase())
     .filter((a): a is string => Boolean(a));
 
+/**
+ * Gelen e-postanin saklanan ve taranan metni en fazla bu kadar karakter;
+ * uzunsa kesilir ve sonuna not eklenir (disaridan gelen metin veritabanini
+ * ve paneli yormasin). Konu en fazla MAX_SUBJECT karakter.
+ */
+const MAX_TEXT = 100_000;
+const MAX_SUBJECT = 500;
+
+const clipText = (text: string) => (text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT)}\n\n${tr.panel.emailTextClipped}` : text);
+
 /** Ham e-postayi cozer: konu, gonderen, alicilar (Kime ve Bilgi), duz metin (yalniz HTML ise HTML'den), yanit basliklari, ek adlari. */
 export async function parseRawEmail(raw: Buffer): Promise<IncomingEmail> {
   const mail = await simpleParser(raw, { skipImageLinks: true });
@@ -131,8 +142,8 @@ export async function parseRawEmail(raw: Buffer): Promise<IncomingEmail> {
     references,
     from: address(mail.from)[0],
     to: [...address(mail.to), ...address(mail.cc)].slice(0, 20),
-    subject: (mail.subject ?? "").trim(),
-    text: (mail.text ?? "").replace(/\r\n/g, "\n").trim(),
+    subject: (mail.subject ?? "").trim().slice(0, MAX_SUBJECT),
+    text: clipText((mail.text ?? "").replace(/\r\n/g, "\n").trim()),
     // Imza logosu gibi metnin icindeki gorseller ek sayilmaz.
     attachments: mail.attachments.filter((a) => !a.related).map((a) => a.filename ?? "ek"),
   };

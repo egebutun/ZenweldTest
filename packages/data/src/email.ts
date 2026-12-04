@@ -190,14 +190,18 @@ export const RECORD_CODE_KINDS = {
 
 export type RecordCodePrefix = keyof typeof RECORD_CODE_KINDS;
 
-/** Metindeki kayit numaralari, gecis sirasiyla (buyuk harfle). */
-export function findRecordCodes(text: string): { code: string; prefix: RecordCodePrefix }[] {
-  const found: { code: string; prefix: RecordCodePrefix }[] = [];
+/** Bir e-postada bakilan en fazla farkli kayit numarasi (disaridan gelen metin siteyi yormasin). */
+export const MAX_RECORD_CODES = 20;
+
+/** Metindeki kayit numaralari, gecis sirasiyla (buyuk harfle, her biri bir kez, en fazla `max`). */
+export function findRecordCodes(text: string, max = MAX_RECORD_CODES): { code: string; prefix: RecordCodePrefix }[] {
+  const found = new Map<string, RecordCodePrefix>();
   for (const m of text.matchAll(/\b(SIP|IAD|TKL|SRV)-(\d{4})-(\d{4,})\b/gi)) {
-    const code = `${m[1].toUpperCase()}-${m[2]}-${m[3]}`;
-    if (!found.some((f) => f.code === code)) found.push({ code, prefix: m[1].toUpperCase() as RecordCodePrefix });
+    if (found.size >= max) break;
+    const prefix = m[1].toUpperCase() as RecordCodePrefix;
+    found.set(`${prefix}-${m[2]}-${m[3]}`, prefix);
   }
-  return found;
+  return [...found].map(([code, prefix]) => ({ code, prefix }));
 }
 
 /**

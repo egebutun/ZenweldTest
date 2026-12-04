@@ -1103,6 +1103,10 @@ KARARLAR K-108'deki gibi değiştirilebilir parça; K-116;
   düz metin (yalnızca HTML varsa HTML'den çevrilir), `In-Reply-To`,
   `References`, Message-ID, eklerin adları (metnin içindeki görseller,
   ör. imza logosu, ek sayılmaz). Ekler kaydedilmez; posta kutusunda kalır.
+  Metin en fazla 100.000 karakter saklanır; uzunsa kesilir ve sonuna
+  "[… e-postanın devamı çok uzun olduğu için alınmadı]" eklenir. Konu en
+  fazla 500 karakter (dışarıdan gelen e-posta veritabanını ve paneli
+  yormasın).
 - **Eşleştirme** (`importIncomingEmail`), sırayla:
   1. `In-Reply-To` / `References` sitenin gönderdiği bir e-postanın
      Message-ID'sini gösteriyorsa onun türü, kaydı ve `parent_id`'si;
@@ -1111,7 +1115,10 @@ KARARLAR K-108'deki gibi değiştirilebilir parça; K-116;
      küçük harfle) o e-postanın konusuyla aynıysa onun türü ve kaydı;
   3. konuda, yoksa metinde geçen kayıt numarası (`SIP-`, `IAD-`, `TKL-`,
      `SRV-`; IS-KURALLARI › Kayıt numaraları) var olan bir kaydınsa o
-     kaydın türü ve kaydı.
+     kaydın türü ve kaydı. Önce konudaki, sonra metindeki numaralar
+     sırayla; en fazla 20 farklı numaraya bakılır, kayıtlar tek sorguda
+     (kayıt türü başına) aranır. Böylece içinde binlerce numara geçen bir
+     e-posta siteyi yavaşlatamaz.
   Hiçbiri değilse e-posta alınmaz. Gönderen sitenin kendi adreslerinden
   biriyse (varsayılan gönderici ve alıcı, panelde yazılı göndericiler)
   alınmaz: sitenin info@'ya giden bildirimleri de aynı kutuya düşer. Aynı

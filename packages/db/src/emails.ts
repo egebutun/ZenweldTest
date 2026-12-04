@@ -6,6 +6,7 @@ import {
   emailSettingsVersion,
   emailTypeLabel,
   findRecordCodes,
+  MAX_RECORD_CODES,
   isEmailType,
   parseRecipients,
   parseSender,
@@ -157,10 +158,23 @@ interface Match {
 }
 
 /** Kayit numarasinin kaydi (siparis, iade, teklif, servis talebi); yoksa undefined. */
-async function recordByCode(db: ReadDb, code: string, prefix: keyof typeof RECORD_CODE_KINDS): Promise<string | undefined> {
-  const table = { SIP: s.orders, IAD: s.returnRequests, TKL: s.quotes, SRV: s.serviceRequests }[prefix];
-  const [row] = await db.select({ id: table.id }).from(table).where(eq(table.code, code));
-  return row?.id;
+/**
+ * Numaralardan var olan ilk kayit (numaralarin sirasiyla). Her kayit turu
+ * icin tek sorgu (en fazla dort).
+ */
+async function firstRecordByCode(
+  db: ReadDb,
+  codes: { code: string; prefix: keyof typeof RECORD_CODE_KINDS }[],
+): Promise<{ prefix: keyof typeof RECORD_CODE_KINDS; id: string } | undefined> {
+  const ids = new Map<string, string>();
+  for (const prefix of new Set(codes.map((c) => c.prefix))) {
+    const table = { SIP: s.orders, IAD: s.returnRequests, TKL: s.quotes, SRV: s.serviceRequests }[prefix];
+    const wanted = codes.filter((c) => c.prefix === prefix).map((c) => c.code);
+    const rows = await db.select({ id: table.id, code: table.code }).from(table).where(inArray(table.code, wanted));
+    for (const row of rows) ids.set(row.code, row.id);
+  }
+  const first = codes.find((c) => ids.has(c.code));
+  return first && { prefix: first.prefix, id: ids.get(first.code)! };
 }
 
 /**
@@ -205,12 +219,12 @@ async function matchIncoming(db: ReadDb, mail: IncomingEmail, at: Date): Promise
     if (row) return { type: row.type, entityType: opt(row.entityType), entityId: opt(row.entityId), parentId: row.id };
   }
 
-  for (const text of [mail.subject, mail.text]) {
-    for (const { code, prefix } of findRecordCodes(text)) {
-      const id = await recordByCode(db, code, prefix);
-      if (id) return { type: RECORD_CODE_KINDS[prefix].emailType, entityType: RECORD_CODE_KINDS[prefix].entityType, entityId: id };
-    }
-  }
+  // Once konudaki, sonra metindeki numaralar; toplam en fazla MAX_RECORD_CODES.
+  const codes = new Map<string, { code: string; prefix: keyof typeof RECORD_CODE_KINDS }>();
+  for (const text of [mail.subject, mail.text])
+    for (const found of findRecordCodes(text)) if (codes.size < MAX_RECORD_CODES) codes.set(found.code, found);
+  const record = codes.size ? await firstRecordByCode(db, [...codes.values()]) : undefined;
+  if (record) return { type: RECORD_CODE_KINDS[record.prefix].emailType, entityType: RECORD_CODE_KINDS[record.prefix].entityType, entityId: record.id };
   return undefined;
 }
 

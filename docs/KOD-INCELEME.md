@@ -1027,22 +1027,6 @@ dosyalar siliniyor; e-posta HTML'indeki bütün alanlar kaçışlı; form
 e-postaları kayıttan sonra gönderiliyor; zamanlanmış işlerin anahtarı
 sabit sürede karşılaştırılıyor.
 
-5.1 **Dışarıdan gelen tek bir e-posta siteyi dakikalarca
-   kilitleyebilir.** Yüksek · veritabanı modu (posta kutusu bağlanınca;
-   ölçüldü).
-   - Yer: `packages/data/src/email.ts:194-201` (`findRecordCodes`: her
-     numarada bütün listeyi tarıyor), `packages/db/src/emails.ts:208-213`
-     (her numara için ayrı sorgu), `packages/db/src/mailbox.ts:125-134`
-     (metin kırpılmıyor).
-   - Sorun: info@ adresine içinde on binlerce kayıt numarası
-     (`SRV-2026-1000001 …`) geçen bir e-posta atılırsa tarama 1,36 MB'ta 35
-     saniye sürüyor (süre karesel büyüyor); bu sırada site hiçbir isteğe
-     yanıt vermez. Ardından her numara için bir sorgu atılır. Saldırgan
-     bunu her okumada tekrarlayabilir.
-   - Düzeltme: en fazla 20 numara, tekilleştirme sözlükle; metnin ilk
-     ~20.000 karakteri ve konunun ilk 500 karakteri taransın; numaralar tek
-     sorguyla aransın. Test: `tests/unit/eposta.test.ts`,
-     `tests/db/eposta.test.ts`.
 5.2 **Posta okuma 200 e-postanın ham halini ekleriyle birlikte belleğe
    alıyor.** Orta · veritabanı modu (muhtemel: büyük ekli e-postalarla
    denenince kesinleşir).

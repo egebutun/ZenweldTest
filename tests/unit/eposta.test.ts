@@ -3,6 +3,7 @@ import {
   baseSubject,
   emailSettingsVersion,
   findRecordCodes,
+  MAX_RECORD_CODES,
   notificationText,
   parseOutgoingEmail,
   parseRecipients,
@@ -75,6 +76,19 @@ describe("Gelen e-postanın eşleşmesi", () => {
       { code: "SIP-2026-00045", prefix: "SIP" },
     ]);
     expect(findRecordCodes("TKL-26-1")).toEqual([]);
+  });
+
+  it("bir metinde en fazla 20 farklı numaraya bakılır; çok numaralı uzun metin siteyi yormaz", () => {
+    const many = Array.from({ length: 50_000 }, (_, i) => `SRV-2026-${100000 + i}`).join(" ");
+    const found = findRecordCodes(many);
+    expect(found).toHaveLength(MAX_RECORD_CODES);
+    expect(found[0]).toEqual({ code: "SRV-2026-100000", prefix: "SRV" });
+    expect(found[19].code).toBe("SRV-2026-100019");
+    // Ayni numaranin tekrari sayilmaz.
+    expect(findRecordCodes("SRV-2026-0001 ".repeat(1000) + "SIP-2026-0002")).toEqual([
+      { code: "SRV-2026-0001", prefix: "SRV" },
+      { code: "SIP-2026-0002", prefix: "SIP" },
+    ]);
   });
 });
 

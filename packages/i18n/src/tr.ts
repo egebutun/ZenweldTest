@@ -1286,6 +1286,7 @@ export const tr = {
     emailNotSent: "E-posta servisi bu sitede ayarlı olmadığı için e-posta gönderilmedi; kaydı Yazışmalar'da.",
     mailboxMissing: "Posta kutusu bağlı değil: sunucuda posta kutusunun bağlantı bilgileri tanımlı değil.",
     mailboxFailed: "Posta kutusu okunamadı:",
+    emailTextClipped: "[… e-postanın devamı çok uzun olduğu için alınmadı]",
     optionsMissing: "Seçilen seçeneklerden bazıları artık yok; sayfayı yenileyip yeniden seçin.",
     categoryMissing: "Seçilen kategori artık yok; sayfayı yenileyip yeniden seçin.",
     storeMissing: "Seçilen online mağaza artık yok; sayfayı yenileyip yeniden seçin.",

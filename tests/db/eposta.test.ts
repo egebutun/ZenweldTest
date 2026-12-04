@@ -20,6 +20,7 @@ import {
   type Actor,
   type IncomingEmail,
 } from "../../packages/db/src";
+import { parseRawEmail } from "../../packages/db/src/mailbox";
 import * as schema from "../../packages/db/src/schema";
 import { EMAIL_TYPES } from "../../packages/db/src/schema/system";
 import { closePool, inTransaction } from "./ortak";
@@ -213,6 +214,35 @@ describe("E-posta › Gelen e-postanın kayda bağlanması", () => {
         ["teklif", "q-9", String(out)],
       ]);
     });
+  });
+});
+
+describe("E-posta › Kayıt numarasıyla eşleşme sınırı", () => {
+  it("önce konudaki, sonra metindeki numaralar; en fazla 20 farklı numaraya bakılır (tek sorgu)", async () => {
+    await withDb(async (db) => {
+      const own = ["info@zenweld.com"];
+      const missing = (from: number, count: number) => Array.from({ length: count }, (_, i) => `SRV-2026-${5000 + from + i}`).join(" ");
+      // Konudaki olmayan numaradan sonra metindeki var olan numara bulunur.
+      expect(await importIncomingEmail(db, mail({ subject: "SRV-2026-0404", text: `${missing(0, 5)} SRV-2026-9901`, messageId: "<s-1@ornek.com>" }), own, T1)).toMatchObject({
+        status: "imported",
+        entity: { type: "service_requests", id: "sr-e1" },
+      });
+      // 20 farkli numaradan sonra gelen numaraya bakilmaz.
+      expect(await importIncomingEmail(db, mail({ subject: "Talep", text: `${missing(10, 20)} SRV-2026-9901`, messageId: "<s-2@ornek.com>" }), own, T1)).toEqual({ status: "unmatched" });
+      expect(await importIncomingEmail(db, mail({ subject: missing(40, 19), text: `${missing(60, 5)} SRV-2026-9901`, messageId: "<s-3@ornek.com>" }), own, T1)).toEqual({ status: "unmatched" });
+    });
+  });
+
+  it("çok uzun metin 100.000 karakterde kesilir ve not eklenir; konu en fazla 500 karakter", async () => {
+    const raw = Buffer.from(
+      ["From: a@ornek.com", "To: info@zenweld.com", `Subject: ${"K".repeat(600)}`, "Content-Type: text/plain; charset=utf-8", "", "x".repeat(150_000)].join("\r\n"),
+    );
+    const parsed = await parseRawEmail(raw);
+    expect(parsed.subject).toHaveLength(500);
+    expect(parsed.text.startsWith("x".repeat(100_000))).toBe(true);
+    expect(parsed.text.endsWith(tr.panel.emailTextClipped)).toBe(true);
+    expect(parsed.text.length).toBeLessThan(100_100);
+    expect((await parseRawEmail(Buffer.from("From: a@ornek.com\r\nSubject: Kısa\r\n\r\nMerhaba"))).text).toBe("Merhaba");
   });
 });
 
