@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, isNull, lt, max } from "drizzle-orm";
+import { and, eq, isNull, lt, max, sql } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import {
@@ -72,6 +72,10 @@ import * as s from "./schema";
  *   odenmis sayilir ve "Hazirlaniyor" olarak kaydedilir (K-97).
  * - Odeme suresi dolan havale siparisi, siparisler okunurken iptal edilir
  *   ve kupon hakki geri verilir.
+ * - Ayni istek iki kez gelirse (yanit tarayiciya ulasmadi, musteri yeniden
+ *   basti) ikinci siparis acilmaz: odeme sayfasi her istekle ayni istek
+ *   kimligini gonderir; uyenin o kimlikli siparisi varsa o doner (ikinci
+ *   tahsilat, SAP kaydi ve kupon kullanimi olmaz).
  *
  * Yazan fonksiyonlar bir islem (transaction) icinde cagrilir.
  */
@@ -107,6 +111,8 @@ const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 const newId = (prefix: string) => `${prefix}-${randomBytes(8).toString("hex")}`;
 const MAX_LINES = 100;
+/** Odeme sayfasinin istek kimligi (tarayicida uretilir); bicim disindaysa yok sayilir. */
+const REQUEST_ID = /^[A-Za-z0-9_-]{16,100}$/;
 
 /** Veritabanindan fiyat hesabinin verisi (onbelleksiz: siparis her zaman guncel veriyle). */
 export async function readPricingData(db: OrderDb): Promise<PricingData> {
@@ -215,6 +221,10 @@ function parseInvoice(input: unknown): OrderInvoice | string {
  * stok bittiyse, kupon artik uygulanamiyorsa, bilgi eksikse ya da kartla
  * tahsilat yapilamazsa siparis alinmaz. provider: kartla odemenin saglayicisi
  * (payment.ts; site ODEME_SAGLAYICI ayarina gore verir).
+ *
+ * Uyenin ayni istek kimlikli (input.requestId) siparisi varsa yenisi
+ * acilmaz, o doner (repeated: true; bildirim yeniden gitmez). Ayni anda
+ * gelen iki kopya sirayla islenir: ikincisi birincinin bitmesini bekler.
  */
 export async function placeOrder(
   db: OrderDb,
@@ -223,7 +233,14 @@ export async function placeOrder(
   at: Date,
   { catalog, shop }: PricingData,
   provider: PaymentProvider = TEMSILI_ODEME,
-): Promise<{ ok: true; order: Order } | OrderFailure> {
+): Promise<{ ok: true; order: Order; repeated?: true } | OrderFailure> {
+  const requestId = typeof input.requestId === "string" && REQUEST_ID.test(input.requestId) ? input.requestId : null;
+  if (requestId) {
+    // Kilit islem bitince kalkar; kopya, ilk istegin kaydini gorur.
+    await db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`order-request:${member.id}:${requestId}`}, 0))`);
+    const [existing] = await readOrders(db, and(eq(s.orders.userId, member.id), eq(s.orders.requestId, requestId)));
+    if (existing) return { ok: true, order: existing, repeated: true };
+  }
   const stored = parseCartLines(input.lines);
   if (!stored || stored.length === 0) return fail(400, tr.checkout.cartChanged);
   const priced = priceEach(stored, catalog, at);
@@ -327,6 +344,7 @@ export async function placeOrder(
     dueAt: payment.dueAt ? new Date(payment.dueAt) : null,
     customerNote: text(input.customerNote, 2000) || null,
     termsAcceptedAt: at,
+    requestId,
     createdAt: at,
     updatedAt: at,
   });

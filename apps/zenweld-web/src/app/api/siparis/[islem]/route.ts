@@ -18,7 +18,9 @@ import { clearSessionCookie, json, notFound, sameOrigin } from "@/lib/server/ses
  *   POST /api/siparis/kupon  {code, lines}: sepete yazilan kuponun sonucu
  *                            (ziyaretci de cagirir; uye varsa kisiye ozel
  *                            kupon ve kisi basi sinir de denetlenir)
- *   POST /api/siparis/ver    odeme sayfasi: siparisi kaydeder (yalnizca uye)
+ *   POST /api/siparis/ver    odeme sayfasi: siparisi kaydeder (yalnizca uye);
+ *                            ayni requestId ile yeniden gelirse ilk siparisin
+ *                            numarasi doner, ikinci siparis acilmaz
  *   GET  /api/siparis/liste  uyenin siparisleri ve iade talepleri
  *   POST /api/siparis/iade   {orderCode, items, reason, note}: iade talebi
  *
@@ -71,10 +73,13 @@ export async function POST(request: NextRequest, context: Context) {
     const result = await db.transaction((tx) => placeOrder(tx, member, body, new Date(), pricing, paymentProvider()));
     if (!result.ok) return orderFailure(result);
     const { order } = result;
-    after(() =>
-      sendNotification("siparis", orderNotice(order, tr), { sourcePath: sourcePath(request), entity: { type: "orders", id: order.id } }),
-    );
-    return json({ ok: true, code: result.order.code });
+    // Ayni istegin kopyasi: siparis zaten kayitli, bildirimi ilk istekte gitti.
+    if (!result.repeated) {
+      after(() =>
+        sendNotification("siparis", orderNotice(order, tr), { sourcePath: sourcePath(request), entity: { type: "orders", id: order.id } }),
+      );
+    }
+    return json({ ok: true, code: order.code });
   }
 
   const result = await db.transaction((tx) => createReturnRequest(tx, member, body, new Date()));

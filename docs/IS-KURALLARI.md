@@ -289,11 +289,23 @@ KARARLAR K-97):
   bittiyse stokta olmayan ürün mesajı ([20](#20-zenweld-depo-stoğu)).
 - Sayfadaki fiyatlar önbellekten gelir (en geç 30+30 sn eski olabilir,
   K-88); sunucu siparişte her zaman güncel fiyatı kullanır.
+- **Aynı sipariş iki kez alınmaz.** Sipariş kaydedilir ama yanıt
+  tarayıcıya ulaşmazsa (bağlantı koptu) müşteri "Sipariş oluşturulamadı"
+  görür. Yeniden "Öde"ye bastığında ya da sayfayı yenileyip bastığında
+  ikinci sipariş açılmaz; ilk siparişin sayfası açılır. Kart bir kez
+  çekilir, kupon bir kez sayılır, Zenweld'e bir bildirim gider. Ödeme
+  sayfası her siparişi bir istek kimliğiyle gönderir; kimlik sekmede
+  saklanır, sipariş alınınca silinir. Kimlik sepete bağlıdır: sepetteki
+  ürün, seçenek ya da adet değişirse yeni sipariş sayılır (adres, fatura
+  ya da ödeme yöntemi değişse de aynı sipariştir).
+  - **Örnek:** Müşteri "Öde"ye bastı, sipariş SIP-2026-00042 olarak
+    kaydedildi ama bağlantı koptu. Müşteri yeniden bastı: yeni sipariş
+    açılmaz, SIP-2026-00042'nin sayfası açılır.
 
 Kod: `packages/data/src/cart.ts` (`priceCartLines`),
 `packages/data/src/checkout.ts` › `cartTotals`,
-`apps/zenweld-web/src/lib/cart.tsx`; sunucu: `packages/db/src/orders.ts`
-(`placeOrder`).
+`apps/zenweld-web/src/lib/cart.tsx`, `apps/zenweld-web/src/lib/order-request.ts`
+(istek kimliği); sunucu: `packages/db/src/orders.ts` (`placeOrder`).
 
 ---
 

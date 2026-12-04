@@ -332,6 +332,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0035_hakkimizda-yeni-yapi.sql` | Hakkımızda yeni yapıya geçer (K-160): bütün içerik tek `content` kolonunda (sabit bölümler); eski kolonlar kaldırılır. Eski kayıt yeni şekle çevrilemediği için silinir; ardından `npm run db:yukle` yeni içeriği ekler (o zamana kadar sitede Hakkımızda bölümleri gizli) |
 | `0036_force-yetkilileri.sql` | `dealers.force_contacts` (Force yetkilileri; K-164). Var olan bayilerde boş gelir; yetkililer panelden girilir. `npm run db:yukle <canli\|deneme> guncelle` örnek bayilerle birlikte örnek (gerçek olmayan) yetkilileri de yazar |
 | `0037_satistan-kalkti.sql` | `products.discontinued` ("Satıştan kalktı"; K-169). Var olan ürünlerde hayır gelir; eski makineler panelden işaretlenir |
+| `0038_siparis-istek-kimligi.sql` | `orders.request_id` ve üye içinde benzersizliği: aynı sipariş isteği iki kez gelirse ikinci sipariş açılmaz. Var olan siparişlerde boş |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -716,6 +717,10 @@ KARARLAR K-97; `src/orders.ts`.
   - `POST /api/siparis/ver`: sipariş (`placeOrder`). Tarayıcı ürün, seçenek,
     adet, kupon kodu, adres, fatura, ödeme yöntemi, taksit sayısı, kartın
     ilk 6 ve son 4 hanesi ve gördüğü tutarı (`expectedTotal`) gönderir.
+    Her istekle ödeme sayfasının istek kimliği (`requestId`) de gider:
+    üyenin o kimlikli siparişi varsa yenisi açılmaz, onun numarası döner
+    (tahsilat, SAP sırası, kupon kullanımı ve Zenweld'e bildirim bir kez).
+    Aynı anda gelen iki kopya sırayla işlenir (`pg_advisory_xact_lock`).
   - `GET /api/siparis/liste`: üyenin siparişleri ve iade talepleri
     (`memberOrders`); önce süresi dolan havaleler iptal edilir
     (`cancelExpiredTransfers`). Siparişin ve iade talebinin iç notu

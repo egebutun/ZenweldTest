@@ -396,21 +396,6 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 
 ### 1. Ödeme ve sipariş
 
-1.2 **Aynı sipariş isteği iki kez gelirse iki sipariş oluşur.** Orta
-   (gerçek POS bağlanınca çift tahsilat; o zaman Yüksek) · veritabanı
-   modu.
-   - Yer: `packages/db/src/orders.ts:219` (`placeOrder`; tekrar
-     denetimi yok), `app/api/siparis/[islem]/route.ts`,
-     `app/(site)/odeme/page.tsx:274-296`.
-   - Sorun: sunucu siparişi kaydeder ama yanıt tarayıcıya ulaşmazsa
-     (bağlantı kopması) müşteri hata görür, yeniden basar; ikinci sipariş
-     de ödenmiş kaydedilir, SAP sırasına ikinci kez girer, kupon ikinci
-     kez sayılır. Çift tıklamayı yalnızca tarayıcı engelliyor.
-   - Düzeltme: ödeme sayfası açılışta bir istek kimliği üretip göndersin;
-     `orders` tablosuna benzersiz `request_id` (yeni geçiş betiği);
-     aynı üyenin aynı kimlikli siparişi varsa yeni kayıt açılmadan o
-     döner. Test: aynı istek iki kez → tek sipariş, tek ödeme kaydı, tek
-     kupon kullanımı.
 1.3 **SAP'a giden siparişte KDV dahil birim fiyat ve KDV yok.** Orta ·
    veritabanı modu.
    - Yer: `packages/db/src/sap-orders.ts:53-108` (`SapOrderPayload`);
@@ -462,8 +447,7 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
    Düşük · veritabanı modu.
    - Yer: `apps/zenweld-web/src/lib/member-orders.ts:49-51`.
    - Sorun: sipariş verildikten hemen sonra liste isteği hata verirse
-     müşteri "Sipariş bulunamadı" görür, siparişi yeniden verebilir
-     (1.2 ile birleşir).
+     müşteri "Sipariş bulunamadı" görür, siparişi yeniden verebilir.
    - Düzeltme: hata ayrı gösterilsin ("Siparişler şu an okunamadı",
      yeniden dene).
 1.9 **SAP aktarımında hata fırlatan tek sipariş bütün sırayı durdurur.**
@@ -526,7 +510,7 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 - `orders.ts:112-117`: her siparişte bütün katalog okunuyor (bugün
   katalog küçük).
 
-**Test boşlukları (1. parça):** 1.2, 1.4, 1.5, 1.9 ve 1.7 için test
+**Test boşlukları (1. parça):** 1.4, 1.5, 1.9 ve 1.7 için test
 yok; aynı anda gelen iki siparişin farklı numara aldığını deneyen
 veritabanı testi yok.
 

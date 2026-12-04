@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, jsonb, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
+import { check, index, integer, jsonb, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
 import type { OrderAddress, OrderInvoice } from "@zenweld/data";
 import { money, oneOf, percent, timestamps, tstz } from "./columns";
 import { products } from "./catalog";
@@ -105,10 +105,16 @@ export const orders = pgTable(
     customerNote: text("customer_note"),
     adminNote: text("admin_note"),
     termsAcceptedAt: tstz("terms_accepted_at").notNull(),
+    /**
+     * Odeme sayfasinin istek kimligi: ayni istek yeniden gelirse (yanit
+     * tarayiciya ulasmadi) ikinci siparis acilmaz, bu siparis doner
+     */
+    requestId: text("request_id"),
     ...timestamps(),
   },
   (t) => [
     index("orders_user").on(t.userId, t.createdAt.desc()),
+    uniqueIndex("orders_user_request").on(t.userId, t.requestId),
     index("orders_created").on(t.createdAt.desc()),
     index("orders_awaiting_payment").on(t.dueAt).where(sql`${t.status} = 'awaiting_payment'`),
     check(

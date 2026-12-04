@@ -267,6 +267,13 @@
       "when": 1796412935675,
       "tag": "0037_satistan-kalkti",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796414289855,
+      "tag": "0038_siparis-istek-kimligi",
+      "breakpoints": true
     }
   ]
 }

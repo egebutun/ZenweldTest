@@ -1,4 +1,5 @@
 import { sapItemCode } from "@zenweld/data";
+import { tr } from "@zenweld/i18n";
 import { formatPrice } from "@zenweld/utils";
 import { demoAccount } from "../e2e/yardimci";
 import { withLuhn } from "../unit/ornek";
@@ -297,7 +298,7 @@ test("örnek veri tarayıcıya gönderilmez; tarayıcı deposuna veri yazılmaz 
   }
 });
 
-test("üye ürünü veritabanındaki fiyatla kartla satın alır", async ({ page, problems }) => {
+test("üye ürünü veritabanındaki fiyatla kartla satın alır; yanıt ulaşmayınca yeniden basarsa ikinci sipariş açılmaz", async ({ page, problems }) => {
   const { product, offer } = await plainProductInStock();
   await memberLogin(page);
   await page.goto(`/urun/${product.slug}`);
@@ -318,10 +319,32 @@ test("üye ürünü veritabanındaki fiyatla kartla satın alır", async ({ page
   await page.fill("input[autocomplete=cc-exp]", `12/${String((new Date().getFullYear() + 2) % 100).padStart(2, "0")}`);
   await page.fill("input[autocomplete=cc-csc]", "123");
   await page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]').check();
+  // Ilk istek sunucuya ulasir, siparis kaydedilir ama yanit tarayiciya gelmez
+  // (baglanti koptu); musteri hatayi gorup yeniden basar.
+  const requestIds: string[] = [];
+  await page.route("**/api/siparis/ver", async (route) => {
+    requestIds.push((route.request().postDataJSON() as { requestId: string }).requestId);
+    if (requestIds.length > 1) return route.continue();
+    await route.fetch();
+    await route.abort("connectionreset");
+  });
+  await page.locator("button:has-text('Öde')").last().click();
+  await expect(main).toContainText(tr.checkout.failed, { timeout: 15_000 });
   await page.locator("button:has-text('Öde')").last().click();
 
   await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}/, { timeout: 15_000 });
   await expect(main).toContainText("Hazırlanıyor");
+  // Iki istek ayni kimlikle gitti; tek siparis, tek tahsilat, tek bildirim.
+  expect(requestIds).toHaveLength(2);
+  expect(requestIds[1]).toBe(requestIds[0]);
+  const same = await sql<{ id: string; code: string }>("SELECT id, code FROM orders WHERE request_id = $1", [requestIds[0]]);
+  expect(same).toHaveLength(1);
+  expect(page.url()).toContain(same[0].code);
+  expect(await sql("SELECT kind FROM payment_transactions WHERE order_id = $1", [same[0].id])).toEqual([{ kind: "sale" }]);
+  const notices = () => sql("SELECT id FROM email_log WHERE entity_type = 'orders' AND entity_id = $1", [same[0].id]);
+  await expect.poll(async () => (await notices()).length).toBe(1);
+  await page.waitForTimeout(500);
+  expect(await notices()).toHaveLength(1);
   // Uyenin siparis listesinde cekilen POS ve komisyon yok (IS-KURALLARI › 5).
   const code = page.url().match(/SIP-\d{4}-\d{5}/)![0];
   const [saved] = await sql<{ pos_id: string | null }>("SELECT pos_id FROM orders WHERE code = $1", [code]);

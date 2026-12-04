@@ -839,6 +839,7 @@ Siparişi yalnızca üye verir (K-21). Durum akışı ve tutar hesapları:
 | `due_at` | timestamptz | | Havalede son ödeme anı; geçerse sipariş iptal |
 | `customer_note`, `admin_note` | text | | Müşterinin notu; iç not (yalnızca panelde) |
 | `terms_accepted_at` | timestamptz | zorunlu | Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi onayı |
+| `request_id` | text | üye içinde benzersiz | Ödeme sayfasının istek kimliği: aynı istek yeniden gelirse (yanıt tarayıcıya ulaşmadı) ikinci sipariş açılmaz, bu sipariş döner (IS-KURALLARI › 4). Kimliksiz gelen istekte boş |
 | `created_at`, `updated_at` | timestamptz | zorunlu | |
 
 Koddaki `payment` nesnesi (`method`, `installments`, `cardBrand`,

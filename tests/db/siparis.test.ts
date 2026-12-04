@@ -197,6 +197,48 @@ describe("sipariş verme", () => {
     });
   });
 
+  it("aynı istek yeniden gelirse ikinci sipariş açılmaz: ilk sipariş döner; tahsilat, SAP sırası, kupon ve numara bir kez", async () => {
+    await withShop(async (db, client, data) => {
+      const at = new Date();
+      await coupon(client, "YUZ");
+      let pays = 0;
+      const counting: PaymentProvider = { ...TEMSILI_ODEME, pay: (request, when) => ((pays += 1), TEMSILI_ODEME.pay(request, when)) };
+      const requestId = "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6";
+      // 2.650 - 100 kupon = 2.550; 3 taksit, vade farki %5: 2.550 + 128 = 2.678 TL.
+      const input = order({ couponCode: "YUZ", payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2678, requestId });
+
+      const first = await placeOrder(db, memberA, input, at, data, counting);
+      expect(first).toMatchObject({ ok: true, order: { total: 2678, coupon: { code: "YUZ" } } });
+      expect(first.ok && first.repeated).toBeFalsy();
+      if (!first.ok) return;
+
+      // Yanit ulasmadi, musteri yeniden basti: ayni siparis doner.
+      const again = await placeOrder(db, memberA, input, at, data, counting);
+      expect(again).toEqual({ ok: true, order: first.order, repeated: true });
+      // Arada sepet ya da tutar degisse de (kopya gec geldi) yine ilk siparis doner.
+      const changed = await placeOrder(db, memberA, { ...input, lines: [{ productId: "p1", quantity: 1 }], expectedTotal: 1 }, at, data, counting);
+      expect(changed).toMatchObject({ ok: true, order: { id: first.order.id }, repeated: true });
+
+      const count = async (table: string) => (await client.query(`SELECT count(*)::int AS n FROM ${table}`)).rows[0].n;
+      expect(pays).toBe(1);
+      expect(await count("orders")).toBe(1);
+      expect(await count("payment_transactions")).toBe(1);
+      expect(await count("sap_order_exports")).toBe(1);
+      expect(await count("coupon_redemptions")).toBe(1);
+      expect((await client.query("SELECT last_number FROM record_counters")).rows[0].last_number).toBe(1);
+
+      // Kimlik uyeye gore: baska uyenin ayni kimlikli istegi kendi siparisini acar.
+      const other = await placeOrder(db, memberB, order({ requestId }), at, data, counting);
+      expect(other).toMatchObject({ ok: true, order: { userId: "u-b" } });
+      expect(other.ok && other.repeated).toBeFalsy();
+      // Kimliksiz ya da bicimi bozuk kimlikli istek her seferinde yeni siparis (eski sayfa).
+      for (const extra of [{}, {}, { requestId: "kisa" }]) {
+        expect(await placeOrder(db, memberA, order(extra), at, data)).toMatchObject({ ok: true });
+      }
+      expect(await count("orders")).toBe(5);
+    });
+  });
+
   it("fiyat değiştiyse, stok bittiyse, ürün satıştan kalktıysa ya da bilgi eksikse sipariş alınmaz", async () => {
     await withShop(async (db, client, data) => {
       const at = new Date();
@@ -367,6 +409,57 @@ describe("aynı anda gelen siparişler", () => {
       await a.query("DELETE FROM coupon_redemptions WHERE coupon_id = $1", [`${p}kupon`]);
       await a.query("DELETE FROM orders WHERE user_id = $1", [`${p}u-a`]);
       await a.query("DELETE FROM coupons WHERE id = $1", [`${p}kupon`]);
+      await a.query("DELETE FROM products WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM categories WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM category_groups WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM users WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM payment_pos WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM record_counters WHERE prefix = $1", [orderCodePrefix(at)]);
+      a.release();
+      b.release();
+      await pool.end();
+    }
+  });
+
+  it("aynı istek aynı anda iki kez gelirse tek sipariş: ikincisi birincinin bitmesini bekler ve onu döndürür", async () => {
+    const pool = new Pool({ connectionString: testDatabaseUrl(), max: 2 });
+    const [a, b] = [await pool.connect(), await pool.connect()];
+    const p = `ik${Date.now()}-`;
+    const at = new Date();
+    let pays = 0;
+    const counting: PaymentProvider = { ...TEMSILI_ODEME, pay: (request, when) => ((pays += 1), TEMSILI_ODEME.pay(request, when)) };
+    try {
+      await fixtures(a, p);
+      const data = await pricing(drizzle(a, { schema }), p);
+      const input = order({
+        lines: [{ productId: `${p}p1`, quantity: 2 }],
+        payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 },
+        expectedTotal: 2783,
+        requestId: `${p}istek-0123456789`,
+      });
+      const member = { ...memberA, id: `${p}u-a`, email: `${p}a@ornek.com` };
+
+      await a.query("BEGIN");
+      const first = await placeOrder(drizzle(a, { schema }), member, input, at, data, counting);
+      await b.query("BEGIN");
+      let done = false;
+      const second = placeOrder(drizzle(b, { schema }), member, input, at, data, counting).then((r) => ((done = true), r));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(done).toBe(false);
+      await a.query("COMMIT");
+      const result = await second;
+      await b.query("COMMIT");
+      expect(first).toMatchObject({ ok: true });
+      expect(result).toMatchObject({ ok: true, repeated: true, order: { id: first.ok ? first.order.id : "" } });
+      expect(pays).toBe(1);
+      expect((await a.query("SELECT count(*)::int AS n FROM orders WHERE user_id = $1", [member.id])).rows[0].n).toBe(1);
+    } finally {
+      await a.query("ROLLBACK").catch(() => {});
+      await b.query("ROLLBACK").catch(() => {});
+      const mine = "SELECT id FROM orders WHERE user_id = $1";
+      await a.query(`DELETE FROM payment_transactions WHERE order_id IN (${mine})`, [`${p}u-a`]);
+      await a.query(`DELETE FROM sap_order_exports WHERE order_id IN (${mine})`, [`${p}u-a`]);
+      await a.query("DELETE FROM orders WHERE user_id = $1", [`${p}u-a`]);
       await a.query("DELETE FROM products WHERE id LIKE $1", [`${p}%`]);
       await a.query("DELETE FROM categories WHERE id LIKE $1", [`${p}%`]);
       await a.query("DELETE FROM category_groups WHERE id LIKE $1", [`${p}%`]);

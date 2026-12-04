@@ -40,6 +40,7 @@ import { couponProblemText } from "@/lib/coupon";
 import { useT } from "@/lib/i18n-client";
 import { notifyZenweld } from "@/lib/notify";
 import { orderNotice } from "@/lib/order-text";
+import { clearOrderRequestId, orderRequestId } from "@/lib/order-request";
 import {
   cardBrand,
   cardProgram,
@@ -270,14 +271,17 @@ export default function CheckoutPage() {
    * adres ve fatura bilgisini, odeme yontemini ve kartin ilk 6 ve son 4
    * hanesini gonderir; tutari sunucu yeniden hesaplar. Musterinin gordugu
    * tutar (expectedTotal) tutmazsa siparis alinmaz ve yeni tutar soylenir.
+   * Istek kimligi (requestId): yanit ulasmazsa yeniden basilinca ayni
+   * siparis doner, ikincisi acilmaz (lib/order-request.ts).
    */
   const submitToServer = async () => {
     setProcessing(true);
     // Kartta 3D Secure onayi taklit edilir (gercek POS baglanana kadar; K-97).
     if (method === "card") await new Promise((resolve) => setTimeout(resolve, DEMO_3DS_MS));
     const digits = digitsOnly(card.number);
+    const lines = cart.lines.map((l) => ({ productId: l.product.id, variantId: l.variantId, quantity: l.quantity }));
     const answer = await accountRequest<{ code: string }>("/api/siparis", "ver", {
-      lines: cart.lines.map((l) => ({ productId: l.product.id, variantId: l.variantId, quantity: l.quantity })),
+      lines,
       couponCode: cart.coupon?.code,
       shippingAddress: shipping,
       invoice: draft.invoice,
@@ -288,12 +292,14 @@ export default function CheckoutPage() {
           : { method },
       customerNote: note.trim() || undefined,
       expectedTotal: quote.grandTotal,
+      requestId: orderRequestId(lines),
     });
     if (!answer.ok) {
       setProcessing(false);
       setError(answer.error === t.auth.errors.unreachable ? t.checkout.failed : answer.error);
       return;
     }
+    clearOrderRequestId();
     saveNewAddress();
     setPlaced(true);
     cart.clear();
