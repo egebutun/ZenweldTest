@@ -111,7 +111,8 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 8. **Site sayfaları ve bileşenleri:** tarandı; bulgular aşağıda
    (8.1–8.12).
 9. **Demo modu** (`packages/store`): tarandı; bulgular aşağıda (9.1–9.7).
-10. **Küçük paketler:** `ui`, `utils`, `i18n`, `auth`.
+10. **Küçük paketler** (`ui`, `utils`, `i18n`, `auth`): tarandı; bulgular
+    aşağıda (10.1–10.4).
 11. **Testler ve betikler** (`tests/unit`, `tests/db`, `tests/e2e`,
     `tests/e2e-db`, `scripts`).
 12. **Yapılandırma, paketler ve güvenlik başlıkları.**
@@ -196,6 +197,10 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    1–3 gün uzun çıkıyor. Düzeltilince K-40'taki 29 Şubat + 12 ay da 1 Mart
    yerine 28 Şubat olur.
    - Önerim: ayın son gününe sabitlensin (K-40 buna göre değişir).
+   - Ayrıca (karardan bağımsız düzeltme; 10. parça): girdi "YYYY-AA-GG"
+     değilse `addMonthsToDate` "NaN-NaN-NaN" döndürüyor ve bu metin
+     karşılaştırmada "geçerli" sayılıyor (`packages/utils/src/format.ts:94-98`);
+     bozuk girdide hata verilsin.
 12. **Arayüz metinleri kuralı (CLAUDE.md › Metinler; 4., 7. ve 8. parça):**
    CLAUDE.md "arayüz metinleri `tr.ts`'tedir" diyor; ama `packages/data`'da
    yaklaşık 450 Türkçe hata ve uyarı metni (`SERVICE_FLOW_ERRORS`,
@@ -244,7 +249,8 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    açılacak"), `VideosClient.tsx` ("yalnızca canlı sunucuda (veritabanı
    modu) yüklenir"); sitede Garanti Sorgulama'daki ipucu "Örnek sorgulama
    için: ZW250-2026-004821" (`components/warranty/WarrantyCheck.tsx:75`;
-   canlıda da görünür, `tr.ts` dışında).
+   canlıda da görünür, `tr.ts` dışında); panelde ayrıca "E-posta servisi
+   bu sitede ayarlı olmadığı için…" (`tr.ts:1283`).
    - Önerim: K-02'nin amacına uygun, durumu söylemeyen metin ("Bu
      özellik bu kurulumda kapalı" gibi); sitedeki ipucu "Seri numarası
      makinenin etiketinde yazar" gibi bir metinle değişsin.
@@ -267,6 +273,22 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    - Seçenekler: (a) ürünü olmayan kategori, grup ve bölüm `noindex`
      olsun ve haritaya girmesin; ürün eklenince kendiliğinden açılır
      (önerim); (b) ayrıca menüden de gizlensin; (c) olduğu gibi kalsın.
+19. **Çerez bandı bugün olmayan reklam ve analiz paylaşımını anlatıyor
+   (K-49; 10. parça):** metin "reklamları kişiselleştirmek … reklamcılık ve
+   analiz ortaklarımızla paylaşıyoruz" diyor (`tr.ts:1125`); sitede analiz
+   ya da reklam kodu yok. Ayarlar bölümü "Çerez tercihleri yakında buradan
+   ayarlanabilecek." diyor (`tr.ts:1150`).
+   - Seçenekler: (a) metin bugünkü duruma göre yazılsın (yalnızca sitenin
+     çalışması için gerekli çerezler; analiz kurulunca yeniden yazılır;
+     önerim); (b) analiz kurulacağı için olduğu gibi kalsın.
+20. **Metinlerde İngilizce ve katalog yazımı (CLAUDE.md › Dil, K-114; 10.
+   parça):** "Showroom / Mağazanız Var mı?" (`tr.ts:318`); Force
+   bölümünde "Full Dijital Kontrol" (7 yerde, `tr.ts:654-820`) ve "MIG / TIG / MMA Kaynak
+   Makinası", "Plazma Kesim Makinası" (`tr.ts:673, 706, 737, 768`; sitenin
+   geri kalanı "Makinesi"). Force metinleri kataloğdan alınmış (K-114).
+   - Önerim: "Showroom" → "Mağaza / Teşhir Salonu", "Full Dijital" →
+     "Tam Dijital", "Makinası" → "Makinesi"; katalogla aynı kalsın
+     derseniz olduğu gibi.
 
 ## Bulgular
 
@@ -1915,3 +1937,119 @@ silinir/boşalır" (184-185, 1249, 1256, 1368) yalnızca veritabanı modu için
 doğru; § 2'deki farklar listesinde yok (9.3, 9.4). VERITABANI › 18 ve
 README › Demo: örnek stoğun 3 gün sonra gizlendiği ve depo kapalıyken yayın
 anının kullanıldığı yazmıyor (9.2).
+
+### 10. Küçük paketler (`ui`, `utils`, `i18n`, `auth`)
+
+Bu parçada kritik ya da yüksek önemli bulgu yok. Yardımcının 7 bulgusundan
+3'ü raporda vardı (ay sonu taşması: karar 11, oraya "NaN" notu eklendi;
+panelin tarih-saat alanları: 4.6; "mevcut şifre" denemesi: 2.4). Genel durum
+iyi: şifre kuralı istemcide ve sunucuda aynı fonksiyonla; oturum anahtarı
+rastgele ve veritabanında özetli; Türkçe I/İ/ı/i aramada doğru; sayfalama
+sınırları doğru; `tr.ts`'teki 57 şablonun yer tutucuları kodla birebir
+eşleşiyor. Kararınızı bekleyen 19. ve 20. madde bu parçadan; 16 genişledi.
+
+10.1 **Ürün görselinin yer tutucusu adın 34. karakterinde kesilince sayfa
+   düşüyor ya da yer tutucu bozuluyor.** Orta · iki mod (denendi).
+   - Yer: `packages/ui/src/components/ProductImage.tsx:12-31` (`.slice(0, 34)`
+     HTML kaçışından sonra); ürün kartı, ürün sayfası, etkinlik, haber ve
+     panel listeleri kullanıyor.
+   - Sorun: adın 33–34. karakterine emoji denk gelirse
+     `encodeURIComponent` hata fırlatır, bileşen ve sayfa hata sayfasına
+     düşer ("Kaynak Eldiveni ve Kaynak Önlüğü 😀 seti"). 30–34. karakterde
+     `&` varsa `&amp;` ortadan kesilir; görsel yüklenemezse yer tutucu
+     yerine kırık görsel çıkar.
+   - Düzeltme: önce kısalt (harf harf), sonra kaçır (`@zenweld/utils`
+     `escapeHtml`; buradaki kopya kalkar). Test: birim testi.
+10.2 **Yorum formunda üyenin adı, sayfa doğrudan açılınca gelmiyor.** Düşük
+   · iki mod.
+   - Yer: `packages/ui/src/components/ProductReviews.tsx:95`
+     (`useState(defaultName)`), `ProductReviewsSection.tsx:41`.
+   - Sorun: giriş yapmış üye ürün sayfasını doğrudan açar ya da yeniler;
+     ilk çizimde üye bilgisi henüz yok, sonradan gelen ad alana girmez.
+     Site içinden gezinerek gelince çalışıyor.
+   - Düzeltme: form açılırken ad o anki üyeden doldurulsun.
+10.3 **Demo modunda profil kaydedilemese de "Profiliniz güncellendi."
+   deniyor.** Düşük · demo modu.
+   - Yer: `packages/auth/src/auth-context.tsx:307-315` (`saveUser` sonucuna
+     bakılmıyor; aynı dosyadaki şifre değiştirme ve hesap silme bakıyor).
+   - Düzeltme: kayıt yazılamazsa "depo dolu" hatası dönsün.
+10.4 **Metindeki yer tutucular `replace` ile dolduruluyor; değerdeki `$`
+   dizileri ve `{…}` metni bozuyor.** Düşük · iki mod (denendi).
+   - Yer: `tr.ts`'teki 57 şablonun kullanım yerleri; ör.
+     `app/(site)/arama/page.tsx:74-76`, `app/api/uyelik/[islem]/route.ts:115-121`.
+   - Sorun: aramaya `$' abc` yazılınca başlık bozuk çıkar; adı "Ali {link}"
+     olan üyenin sıfırlama e-postasında bağlantı selamlama satırına girer
+     (yalnızca kendini etkiler). Güvenlik sorunu değil (React kaçırıyor).
+   - Düzeltme: `@zenweld/utils`'e tek geçişte dolduran `fill(şablon,
+     değerler)`; kullanım yerleri ona geçer. Test: birim testi.
+
+**Hız (10. parça)**
+
+- **Biçimleyiciler her çağrıda yeniden kuruluyor**
+  (`packages/utils/src/format.ts:2, 17, 31, 42`): 20.000 çağrıda
+  `formatPrice` 643 ms → bir kez kurulunca 10 ms; `formatDateTime` 1.205 ms
+  → 22 ms (ölçüldü). Fiyat ve tarih her listede, her kartta yüzlerce kez
+  çağrılıyor. Düzeltme: dört biçimleyici modülde bir kez kurulsun.
+- `ProductImage.tsx:59`: yer tutucu SVG her görsel için her çizimde
+  üretiliyor; yalnızca görsel yüklenemezse gerekir.
+- `Modal.tsx:35`: Esc dinleyicisi her çizimde söküp takılıyor (çağıranlar
+  satır içi `onClose` veriyor).
+
+**Metinler (`tr.ts`; 10. parça)**
+
+- Kullanılmayan 13 anahtar (TypeScript'in başvuru sayımıyla):
+  `common.add`, `common.all`, `home.faqSubtitle`, `home.blogSubtitle`,
+  `product.requestQuote`, `product.faq`, `cart.link`, `checkout.bankName`,
+  `checkout.iban`, `orders.orderNo`, `orders.viewDetails`,
+  `service.approvalDone`, `reviews.sending` (yorum gönderilirken düğme
+  "Gönder" yazmaya devam ediyor; bu metin gösterilsin).
+- Yazım: "Firma Ünvanı" → "Firma Unvanı" (`tr.ts:373, 420, 955`; 313'te
+  doğru); "Anasayfaya Dön" (`:327`) ile "Ana sayfaya dön" (`:1296-1297`)
+  tutarsız → "Ana sayfa"; "Sizlere … maili üzerinden dönüş sağlıyor
+  olacağız" (`:330`) → "Size … adresinden dönüş yapacağız".
+- Kampanya rozetinde "'e kadar" eki saate göre yanlış ("00:30'e kadar",
+  `packages/ui/src/components/CampaignBadge.tsx:29`) → "Bitiş: {tarih}".
+- Yorum ortalaması "4.5" yazıyor (`ProductReviews.tsx:138`) → "4,5".
+- "En az 8 karakter" ve "15 dakika" metne gömülü (`tr.ts:428, 440, 1108`);
+  kuraldaki sayı değişirse metin eski kalır; `{min}` gibi doldurulsun.
+  `service.statusTooMany` ile `auth.errors.tooManyAttempts` aynı metin.
+- `tr.ts:1183`: panel metinlerinin açıklaması `b2b` bölümünün üstünde
+  kalmış.
+- İngilizce ve katalog yazımı: kararınızı bekleyen 20. madde; çerez metni:
+  19; "demo" ima eden metinler: 16.
+
+**Karara dokunanlar (10. parça):** K-94'ün "e-posta ele verilmesin" ilkesine
+uymayan kayıt mesajı ve hesap kilidi 2.2 ve kararınızı bekleyen 6. maddede
+yazılı. K-47: güven şeridi sabit metin ("₺5.000 üzeri ücretsiz kargo",
+"12 taksit"); panelde kargo sınırı ya da taksit değişirse şerit eski kalır
+(karar gereği; bilginize).
+
+**Sadeleştirme ve kod kalitesi (10. parça)**
+
+- Demo şifre özeti (`demoHash`) iki kopya: `packages/auth/src/hash.ts:9-21`
+  ve `packages/data/src/seed/users.seed.ts:13-25`; biri değişirse örnek
+  hesaplara girilemez. Tek yerden alınsın.
+- E-posta deseni 12 yerde ayrı yazılı (`auth/src/rules.ts:25`,
+  `data/src/coupon.ts:31`, `email.ts:73`, `settings-rules.ts:43`,
+  `network-rules.ts:40, 57`, `service-accounts.ts:64`, `db/src/forms.ts:87`,
+  `lib/server/mail.ts:104`, `CouponForm.tsx:405`, `teklif-al/page.tsx:108`,
+  `create-admin.ts:91`); tek yardımcıya alınsın.
+- `sha256` özeti üç dosyada ayrı (`session.ts:38`, `password-reset.ts:26`,
+  `service.ts:50`).
+- Dışa verilip kullanılmayanlar: `@zenweld/ui` `Label`,
+  `placeholderDataUri` ve 6 tip; `@zenweld/auth` `verifyPassword` ve 3 tip.
+- `ProductReviews.tsx:14-15` "paket store'a bağımlı kalmaz" diyor; aynı
+  paketteki `RichText.tsx:5` `@zenweld/store`'u kullanıyor.
+- `CampaignBadge.tsx:19`: `d.startsAt!` (tip bunu garanti etmiyor).
+
+**Test boşlukları (10. parça):** `formatPrice`, `formatAmount`,
+`formatDate`, `formatDateTime`, `toDateTimeLocal`, `fromDateTimeLocal`,
+`localDateKey`, `addMonthsToDate` (ay sonu, bozuk girdi), `escapeHtml`,
+`slugify`, `isValidEmail`, `demoHash` için birim testi yok; saat dilimine
+bağlı fonksiyonlar başka saat dilimiyle denenmiyor; `packages/ui` için hiç
+test yok (`placeholderDataUri`, `RichText`); `tr.ts` için "kullanılmayan
+anahtar yok" ve "her yer tutucu dolduruluyor" denetimi yok.
+
+**Belge–kod uyuşmazlıkları (10. parça):** `tr.ts:4-6` "yönetim panelinin
+metinleri burada değil" diyor, dosyada `panel` ve `servicePanel` bölümleri
+var; `packages/utils/src/index.ts:4-5` sayfalamayı saymıyor.
