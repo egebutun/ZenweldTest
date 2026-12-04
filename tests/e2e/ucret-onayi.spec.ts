@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { serialWarranty, type ServiceRequest } from "@zenweld/data";
+import { serialWarranty, turkeyDateKey, type ServiceRequest } from "@zenweld/data";
 import { SESSION, expect, field, readDb, serviceAccount, test } from "./yardimci";
 
 /**
@@ -25,7 +25,7 @@ async function signInCenter(page: Page) {
 /** Merkez servisin ustlendigi, garantisi olmayan talebi; uyenin ya da uye olmayanin. */
 async function paidRequest(page: Page, member: boolean): Promise<ServiceRequest> {
   const db = await readDb(page);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = turkeyDateKey(new Date());
   return db.serviceRequests.find(
     (r) =>
       r.serviceCenter &&

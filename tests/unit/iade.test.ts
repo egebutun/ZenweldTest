@@ -3,6 +3,7 @@ import {
   canRequestReturn,
   returnDeadline,
   returnableQuantities,
+  turkeyYear,
   type Order,
   type ReturnRequest,
   type User,
@@ -122,7 +123,7 @@ describe("İade talebi kaydı", () => {
     const created = createReturnRequest(input);
     expect(created).not.toBe(false);
     if (!created) return;
-    expect(created.code).toMatch(new RegExp(`^IAD-${new Date().getFullYear()}-\\d{4}$`));
+    expect(created.code).toMatch(new RegExp(`^IAD-${turkeyYear(new Date())}-\\d{4}$`));
     expect(created.status).toBe("new");
 
     // Acik talep varken ikincisi acilmaz; reddedilince acilir.

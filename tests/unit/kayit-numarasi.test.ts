@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { turkeyYear } from "@zenweld/data";
 import { createQuote, createServiceRequest, deleteQuote, mutate } from "@zenweld/store";
 
 /* docs/IS-KURALLARI.md › 17. Kayıt numaraları */
@@ -28,7 +29,7 @@ describe("Kayıt numaraları", () => {
   });
 
   it("biçim: TKL-<yıl>-<4 hane>, SRV-<yıl>-<4 hane>", () => {
-    const year = new Date().getFullYear();
+    const year = turkeyYear(new Date());
     expect(createQuote(quote)!.code).toMatch(new RegExp(`^TKL-${year}-\\d{4}$`));
     expect(newRequest().code).toMatch(new RegExp(`^SRV-${year}-\\d{4}$`));
   });

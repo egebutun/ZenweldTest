@@ -6,10 +6,11 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 
 ## Nasıl işler
 
-- **Önce tarama, sonra düzeltme:** bütün parçalar (aşağıda 0–12) taranır,
-  bulgular buraya yazılır ve sahibine gösterilir. Sonra düzeltmeler bütün
-  liste üzerinden önem sırasıyla yapılır; her düzeltme için ayrıca onay
-  istenmez.
+- **Tarama ve düzeltme:** bütün parçalar (aşağıda 0–12) taranır, bulgular
+  buraya yazılır ve sahibine gösterilir. Sahibinin isteğiyle düzeltmeler
+  tarama sürerken başladı: önem sırasıyla yapılır, kalan taramaların
+  baktığı dosyalara o tarama bitince dokunulur; her düzeltme için ayrıca
+  onay istenmez.
 - Bu dosya bu işin **yapılacaklar listesidir**. Bir madde düzeltilip test
   edilip gönderilince buradan **silinir**; ne yapıldığı commit mesajında
   yazar. "Sıradaki parçalar", "Sahibinin kararını bekleyenler" ve
@@ -267,15 +268,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 
 ### Sahibinin kararıyla; düzeltme aşamasında ilk yapılacaklar
 
-1. **Testlerde bugünün tarihi:** 10 test dosyası bugünü UTC'ye göre
-   hesaplıyor; site İstanbul saatini kullanıyor. Türkiye saatiyle gece
-   00:00–03:00 arasında çalışırsa tarih bir gün kayar, test yanlışlıkla
-   başarısız olur (GitHub'ın makineleri de UTC'dedir). `tests/e2e/garanti-kaydi.spec.ts`'teki
-   gibi İstanbul saatine geçirilir. Dosyalar: `tests/unit/` `fatura-kontrol`,
-   `havale-ve-garanti`; `tests/e2e/` `servis-talebi`, `fatura-kontrol`,
-   `ucret-onayi`, `is-kaydi`; `tests/e2e-db/` `servis-talebi`,
-   `fatura-kontrol`, `formlar`, `garanti-kaydi`. CI'dan önce yapılır.
-2. **GitHub'da otomatik kontrol (CI) kurulur** (K-67 değişir; sahibi "en
+1. **GitHub'da otomatik kontrol (CI) kurulur** (K-67 değişir; sahibi "en
    iyisi neyse" dedi):
    - GitHub Actions; repo herkese açık olduğu için ücretsiz, süre sınırı
      yok.
@@ -1897,9 +1890,7 @@ CSV dışa aktarımında formül etkisizleştirme doğru.
 dahil):** bayi silme (9.3), ürün silme (9.4), tekrarlı iade satırı (9.6);
 garanti kaydında kayıtlı seri no ile eksik form: demo önce "kayıtlı" der,
 veritabanı önce form hatasını (`warranties.ts:41`, `db/src/forms.ts:466-476`);
-garanti kaydında e-posta demo modunda büyük harfle de saklanıyor
-(`warranties.ts:49-55`; veritabanı küçük harfe çeviriyor, arama ikisinde de
-harf duyarsız); kargo, üye silme ve rol, değişmeyen stok satırı: demo
+kargo, üye silme ve rol, değişmeyen stok satırı: demo
 denetimi daha gevşek ama ekran ikisinde de engellediği için kullanıcı fark
 görmüyor (`commerce.ts:147-152`, `users.ts:40-56`, `stock.ts:366-409`).
 

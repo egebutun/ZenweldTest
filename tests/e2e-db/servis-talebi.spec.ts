@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { turkeyDateKey } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
 import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
@@ -75,7 +76,7 @@ test("üye: seri numarası satıştan modeli getirir; faturayla garanti kaydı a
   const invoice = form.locator("[data-servis-fatura]");
   await field(invoice, tr.service.postalCode).fill("06690");
   await field(invoice, tr.warranty.invoiceNo).fill(`A-${stamp}`);
-  await field(invoice, tr.warranty.invoiceDate).fill(new Date().toISOString().slice(0, 10));
+  await field(invoice, tr.warranty.invoiceDate).fill(turkeyDateKey(new Date()));
   await field(invoice, tr.warranty.sellerTaxNumber).fill("3900000001");
   await invoice.locator('input[type="file"]').setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: PDF });
 

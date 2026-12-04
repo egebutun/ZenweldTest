@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { turkeyDateKey } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { field } from "../e2e/yardimci";
 import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
@@ -139,7 +140,7 @@ test("servis talebi, garanti kaydı ve ürün yorumu sunucuda; garanti sorgulama
     serialNumber: serial.toLowerCase(),
     // Seri numarasi satis kayitlarinda yok: fatura zorunlu (KARARLAR K-133).
     invoiceNo: "A-1",
-    invoiceDate: new Date().toISOString().slice(0, 10),
+    invoiceDate: turkeyDateKey(new Date()),
     sellerTaxNumber: "1234567890",
     invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" },
   };

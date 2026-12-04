@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { turkeyDateKey } from "@zenweld/data";
 import { SESSION, expect, field, serviceAccount, test } from "./yardimci";
 
 /**
@@ -13,7 +14,7 @@ import { SESSION, expect, field, serviceAccount, test } from "./yardimci";
  */
 
 const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
-const dayKey = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+const dayKey = (daysAgo: number) => turkeyDateKey(new Date(Date.now() - daysAgo * 86_400_000));
 const EMAIL = "kontrol@ornek.com";
 
 /** Bayiden alinmis makine faturayla kaydedilir; satici VKN bayininki degil (uyari). */

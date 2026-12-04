@@ -5,7 +5,7 @@ import { mkdtempSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { quoteCodePrefix, serviceCodePrefix, uploadKeyOf } from "@zenweld/data";
+import { quoteCodePrefix, serviceCodePrefix, turkeyDateKey, uploadKeyOf } from "@zenweld/data";
 import { diskStorage } from "../../packages/db/src/file-storage";
 import {
   createQuote,
@@ -190,7 +190,7 @@ describe("Servis talebi", () => {
   it("garanti kaydı yoksa talepteki faturayla garanti kaydı açılır (Kontrol bekliyor); kaydı olan makinede açılmaz (K-143)", async () => {
     await withCatalog(async (db, client, catalog) => {
       const at = new Date();
-      const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: at.toISOString().slice(0, 10), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
+      const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: turkeyDateKey(at), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
       const files = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-talep-")));
       const first = await createServiceRequest(db, null, { ...request, warranty: invoice }, at, catalog, files);
       if (!first.ok) throw new Error(first.error);
@@ -231,7 +231,7 @@ describe("Servis talebi", () => {
       const at = new Date();
       const first = await createServiceRequest(db, null, request, at, catalog);
       if (!first.ok) throw new Error(first.error);
-      const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: at.toISOString().slice(0, 10), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
+      const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: turkeyDateKey(at), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
       const files = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-acik-")));
       // Seri numarasinin yazilisi farkli olsa da ayni makine.
       const again = await createServiceRequest(db, null, { ...request, serialNumber: "ZW-2026-500", warranty: invoice }, at, catalog, files);

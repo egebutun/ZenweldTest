@@ -1,4 +1,5 @@
 import type { Browser, Page } from "@playwright/test";
+import { turkeyDateKey } from "@zenweld/data";
 import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
 import { closeDatabase, expect, newVisitor, sql, test } from "./yardimci";
 
@@ -16,7 +17,7 @@ test.describe.configure({ mode: "serial" });
 const SERIAL = "ZW-2026-900005";
 const EMAIL = "kontrol@ornek.com";
 const PDF = `data:application/pdf;base64,${Buffer.from("%PDF-1.4\n%%EOF\n").toString("base64")}`;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => turkeyDateKey(new Date());
 
 test.afterAll(async () => {
   await sql("DELETE FROM warranties WHERE serial_number = $1", [SERIAL]);

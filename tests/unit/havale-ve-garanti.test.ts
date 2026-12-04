@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, forceDealerTaxNumbers, isForceSeries, isValidDateKey, toggledWarrantyExpiry, type Order, type ZenweldDatabase } from "@zenweld/data";
+import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, forceDealerTaxNumbers, isForceSeries, isValidDateKey, toggledWarrantyExpiry, turkeyDateKey, type Order, type ZenweldDatabase } from "@zenweld/data";
 import { isTransferExpired, registerWarranty, warrantiesForEmail, warrantyExpiry } from "@zenweld/store";
 
 /* docs/IS-KURALLARI.md › 6. Havale / EFT */
@@ -105,7 +105,7 @@ describe("Garanti kaydı (demo deposu)", () => {
     postalCode: "42000",
     address: "Adres",
     invoiceNo: "A-1",
-    invoiceDate: new Date().toISOString().slice(0, 10),
+    invoiceDate: turkeyDateKey(new Date()),
     sellerTaxNumber: "1234567890",
     extended: false,
   };

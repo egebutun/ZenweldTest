@@ -7,6 +7,7 @@ import {
   invoiceWarnings,
   isWarrantyValid,
   newInvoiceFields,
+  turkeyDateKey,
   type MachineSerial,
   type WarrantyRecord,
 } from "@zenweld/data";
@@ -196,7 +197,7 @@ describe("demo deposu", () => {
     postalCode: "42000",
     address: "Adres",
     invoiceNo: "A-1",
-    invoiceDate: new Date().toISOString().slice(0, 10),
+    invoiceDate: turkeyDateKey(new Date()),
     sellerTaxNumber: "1234567890",
     extended: false,
   };

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { PROVINCE_NAMES, SERVICE_FLOW_ERRORS, isOpenRequest, isUnanswered } from "@zenweld/data";
+import { PROVINCE_NAMES, SERVICE_FLOW_ERRORS, isOpenRequest, isUnanswered, turkeyDateKey } from "@zenweld/data";
 import { SESSION, changeDb, expect, field, readDb, serviceAccount, test } from "./yardimci";
 
 /**
@@ -19,7 +19,7 @@ import { SESSION, changeDb, expect, field, readDb, serviceAccount, test } from "
 
 const stamp = Date.now();
 const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => turkeyDateKey(new Date());
 const input = (page: Page, label: string) => field(page.locator("main form"), label);
 
 async function signInService(page: Page, role: "Merkez Servis" | "Yetkili Servis") {
