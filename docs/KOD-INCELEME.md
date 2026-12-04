@@ -97,8 +97,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 1. **Ödeme ve sipariş:** tarandı; bulgular aşağıda (1.1–1.10).
 2. **Giriş, oturum ve yetki; API yolları:** tarandı; bulgular aşağıda
    (2.1–2.7).
-3. **Veritabanı katmanı** (`packages/db`); geçiş betikleri ile şemanın
-   karşılaştırılması dahil.
+3. **Veritabanı katmanı:** tarandı; bulgular aşağıda (3.1–3.11).
 4. **İş kuralları** (`packages/data`).
 5. **Formlar,** dosya yükleme, e-posta, posta okuma, cron işleri.
 6. **Teknik servis modülü.**
@@ -159,6 +158,22 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    (2.2 ile aşılabiliyor). 2.2 düzeltilince talep başına sayaç da eklenir.
    Ek öneri: ücret onayı gibi para sonucu olan işlem son 4 haneyle değil,
    müşteriye e-postayla giden tek kullanımlık bağlantıyla yapılsın mı?
+8. **`db:yukle guncelle` ödeme ve ayar tablolarının üzerine yazıyor
+   (K-91; 3. parça):** `guncelle` bütün tabloları birlikte günceller
+   (yalnızca stok tabloları korunur, `packages/db/src/load.ts:77`).
+   Canlıda çalıştırılırsa panelden girilmiş gerçek POS kayıtları, banka
+   hesapları (IBAN), kargo firmaları, ayarlar, bayiler ve satıcılar koddaki
+   örnek veriye döner.
+   - Önerim: ödeme, banka, kargo ve ayar tabloları `guncelle`'de de
+     yalnızca eksikse eklensin; `guncelle` istenirse bir grup alsın (ör.
+     `guncelle icerik`).
+9. **Açık servis talebi olan bayi silinince (3. parça):** bugün talep
+   aynı durumda (ör. "İşlemde") ama servis noktasız kalıyor; hiçbir
+   yetkili servis göremiyor, merkez servis görüp işlem yapamıyor, olay
+   kaydına bir şey düşmüyor (denendi).
+   - Seçenekler: (a) açık talebi olan bayi silinemesin, kaç talep olduğu
+     söylensin (önerim; önce talepler başka noktaya atanır); (b) açık
+     talepler "Talep alındı"ya dönsün ve olay kaydına yazılsın.
 
 ## Bulgular
 
@@ -541,6 +556,200 @@ yöneticinin IP'si yazılır" (IP sahte olabilir; web sunucusu şartı
 yazmıyor); `attempts.ts:8-9` "SUNUCU › 9" diyor, öyle bir bölüm yok
 (konu YAPILACAKLAR › Formlar — güvenlik'te); SUNUCU › 7 "panel girişi ve
 çıkışı kayda yazılır" (yalnızca başarılı giriş).
+
+### 3. Veritabanı katmanı
+
+Genel durum iyi: şema geçiş betikleriyle birebir uyumlu; bekleyen geçişler
+tek işlemde çalışıyor; panel yazmalarının hepsi tek işlemde ve işlem
+kaydına yazılıyor; para `numeric`, zamanlar saat dilimli; durum
+kolonlarında denetim (CHECK) var; işlem kaydı silinemiyor. Kararınızı
+bekleyen 8 ve 9. maddeler bu parçadan.
+
+3.1 **`db:yukle` (varsayılan mod) panelde değiştirilmiş ürünün alt
+   satırlarını geri ekliyor ya da yüklemeyi tümden durduruyor.** Orta ·
+   veritabanı modu (denendi).
+   - Yer: `packages/db/src/load.ts:108, 144` (her tablo ayrı "yoksa
+     ekle"); tetikleyici `migrations/0001_kurallar.sql:95-108`.
+   - Sorun: panelde silinen kombinasyon ve filtre işareti geri gelir
+     (K-91 "paneldeki değişikliklere dokunmaz" diyor). Panelde başka
+     kategoriye taşınan ürün varsa komut "Filtre değeri ürünün kendi
+     kategorisinden olmalı" hatasıyla her seferinde durur; 0035 ve 0036
+     geçişlerinin içeriği (Hakkımızda, Force yetkilileri) bu komutla
+     geldiği için o içerik de gelmez.
+   - Düzeltme: alt tablo satırları yalnızca üst kaydı bu yüklemede
+     eklendiyse yazılsın. Test: `tests/db/yukleme.test.ts`'e üç durum.
+     SUNUCU.md › Veri yükleme düzeltilir.
+3.2 **Yayında olmayan ürünler veritabanı modunda her ziyaretçinin
+   tarayıcısına gidiyor.** Orta · veritabanı modu.
+   - Yer: `apps/zenweld-web/src/lib/server/catalog.ts:60-72`
+     (`getLayoutData` kataloğu süzmeden veriyor); bayi, satıcı ve
+     içerik süzülüyor, ürün süzülmüyor.
+   - Sorun: panelde hazırlanıp yayına alınmamış ürünün adı, kodu,
+     fiyatı, kampanyası ve açıklaması her sayfanın kaynağından okunur.
+   - Düzeltme: siteye giden veride yalnızca yayındaki ürünler; panel tam
+     katalogla kalır. Sepette, favoride ve sipariş geçmişinde yayından
+     kalkan ürünün davranışı denenir. Test: pasif ürünün kodu sayfa
+     HTML'inde yok.
+3.3 **Panel ana sayfası süresi dolan havaleleri işlem (transaction)
+   dışında iptal ediyor.** Orta · veritabanı modu.
+   - Yer: `apps/zenweld-web/src/app/yonetim/(panel)/page.tsx:28`
+     (`readDashboardPanel(database(), now)`; sipariş sayfaları aynı işi
+     işlem içinde yapıyor); `packages/db/src/orders.ts:385-413`.
+   - Sorun: araya hata girerse sipariş "İptal Edildi" olur ama zaman
+     çizelgesi satırı ve kupon iadesi yazılmaz; sonraki çağrı da
+     tamamlamaz. İptal güncellemesi durum koşulu taşımadığı için arada
+     panelden "Ödeme Alındı" denirse ödenmiş sipariş iptal edilebilir
+     (dar pencere).
+   - Düzeltme: ana sayfa da işlem içinde çağırsın; güncellemeye
+     `status = 'awaiting_payment'` koşulu eklensin. Test:
+     `tests/db/panel-ana-sayfa.test.ts`.
+3.4 **Veritabanı bağlantı havuzunda hiçbir sınır ve süre ayarı yok.**
+   Orta · veritabanı modu.
+   - Yer: `packages/db/src/client.ts:11` (`new Pool({ connectionString })`).
+   - Sorun: bağlantı bekleme süresi, sorgu süresi sınırı ve işlemde
+     boşta bekleme sınırı yok. İşlem içinde ağ çağrısı yapan yerler var
+     (ödeme sağlayıcısı, SAP aktarıcısı, dosya deposu); karşı taraf yanıt
+     vermezse bağlantı ve kilitler süresiz açık kalır, 10 asılı istek
+     havuzu bitirir ve siteyi durdurur. Havuz hata dinleyicisi de yok.
+   - Düzeltme: havuza bağlantı bekleme (ör. 5 sn), sorgu süresi (ör. 30
+     sn) ve işlemde boşta bekleme (ör. 60 sn) sınırları; değerler ortam
+     değişkeninden; hata dinleyicisi. Betikler (`db:yukle`, `db:migrate`)
+     uzun sürebileceği için sınırsız kalır. SUNUCU.md'ye yazılır.
+3.5 **Stok yüklemesini geri alma, o arada silinmiş ürünü içeriyorsa
+   hata (500) veriyor.** Düşük · veritabanı modu (denendi).
+   - Yer: `packages/db/src/admin-stock.ts:490-507`
+     (`adminRevertStockImport`).
+   - Düzeltme: geri yazmadan önce bugün olmayan ürün ve kombinasyonlar
+     süzülsün; atlanan sayı özete ve işlem kaydına yazılsın. Test:
+     `tests/db/panel-stok.test.ts`.
+3.6 **Yedek parça kodunda i/I: tarayıcı kuralı ile veritabanı farklı
+   karşılaştırıyor.** Düşük · veritabanı modu (denendi).
+   - Yer: `packages/data/src/spare-parts-import.ts:66`
+     (`toLocaleUpperCase("tr")`: i → İ), veritabanı dizini `upper(code)`
+     (i → I).
+   - Sorun: kayıtlı "Kit-i1" varken dosyada "KIT-I1" gelirse yeni parça
+     sanılır, bütün Excel yüklemesi hangi satır olduğu söylenmeden düşer.
+   - Düzeltme: anahtar `toUpperCase()` olsun (seri numarası ve ürün
+     koduyla aynı kural). Test: birim ve `tests/db/yedek-parca.test.ts`.
+3.7 **Posta kutusu okumasında tek hatalı e-posta kutuyu kalıcı
+   durdurabilir; aynı anda iki okuma birbirini bozar.** Düşük · veritabanı
+   modu (kod okumayla; hatalı e-postayla denenmedi).
+   - Yer: `packages/db/src/mailbox.ts:154-180` (döngü tek `try`
+     içinde), `emails.ts` `importIncomingEmail`.
+   - Sorun: işlenemeyen bir e-posta (ör. metninde NUL baytı; veritabanı
+     bunu reddediyor, denendi) her okumada yeniden gelir; o kutudan panele
+     hiç e-posta alınmaz. Zamanlanmış okuma ile paneldeki "oku" düğmesi
+     çakışırsa aynı e-posta iki kez eklenmeye çalışılır.
+   - Düzeltme: e-posta başına hata yakalansın, hatalı e-posta kayda
+     yazılıp atlansın; metinlerden NUL temizlensin; kutu başına kilit;
+     eklemede çakışma yok sayılsın. Test: `tests/db/eposta.test.ts`.
+3.8 **Bayilerin vergi numarası ve yorumların üye kimliği herkese açık
+   sayfa verisinde.** Düşük · veritabanı modu.
+   - Yer: `packages/db/src/read.ts:297` (`taxNumber`),
+     `apps/zenweld-web/src/lib/server/catalog.ts:109-111`;
+     `packages/data/src/types.ts` "Sitede gösterilmez" diyor.
+   - Düzeltme: siteye giden bayi verisinden `taxNumber`, yorumlardan
+     `userId` çıkarılsın.
+3.9 **Kayıt numarası (sipariş, teklif, servis, iade) her kayıtta bütün
+   tabloyu tarıyor.** Düşük · veritabanı modu (50.000 satırda ölçüldü).
+   - Yer: `packages/db/src/codes.ts:11-26`.
+   - Düzeltme: önce sayaç satırı artırılsın; satır yoksa (yılın ilk
+     kaydı) bugünkü yol çalışsın.
+3.10 **Dar yarışlar (önce bak, sonra yaz).** Düşük · veritabanı modu
+   (kod okumayla).
+   - `packages/db/src/admin-network.ts:184-192` (`adminSaveDealer`):
+     mağaza aynı anda silinirse "bulunamadı" yerine 500.
+   - `admin-catalog.ts` `adminSaveProduct` ile `admin-stock.ts`
+     `adminApplyStockImport` aynı anda çalışırsa kilitlenme (deadlock).
+   - Düzeltme: mağaza satırı paylaşımlı kilitle okunsun; ürün kaydında
+     stok kaynağının kilidi önce alınsın ya da kilitlenmede bir kez
+     yeniden denensin.
+3.11 **Canlı veritabanının yerel ayarı (locale) belgede yok.** Düşük.
+   - Test veritabanı `C.UTF-8`. Kod büyük/küçük harf karşılaştırmasını
+     buna göre yapıyor (kupon kodu, seri no, e-posta, yedek parça kodu
+     dizinleri). Canlı `tr_TR` ile kurulursa `upper('i') = 'İ'` olur ve
+     davranış değişir. SUNUCU.md kurulum bölümüne yazılır.
+
+**Belgede zaten yazılı (3. parça):** kart tahsilatının siparişin
+kaydından önce ve işlem içinde yapılması (`orders.ts:289-296`): gerçek POS
+bağlanırken iki adımlı akışa geçilecek (SUNUCU.md › Kartla ödeme › Canlı
+için 6). Ek bilgi: o zamana kadar tahsilattan sonra bir kayıt hatası
+olursa (ör. ürün o arada silindiyse) tahsilatın izi kalmaz.
+
+**Dizin ve sorgu maliyeti (3. parça)** — büyüyen tablolar: siparişler,
+işlem kaydı, e-posta kaydı, servis talepleri, garantiler, seri numaraları,
+oturumlar, stok yüklemeleri.
+
+- Teknik servis paneli (`service-flow.ts:248-251` `readServicePanel`):
+  merkez servis her açılışta bütün talepleri ayrıntılarıyla okuyor,
+  sayfalama yok; çok sayıda talepte `inArray` parametre sınırına takılır.
+- Herkese açık servis sorgusu `upper(code) = $1` ile arıyor
+  (`service-flow.ts:286`, `service-approval.ts:149`); dizin `code`
+  üzerinde. Kodlar zaten büyük harf saklanıyor: `eq(code, …)` yeter.
+- E-posta kaydı: gelen her e-postada alıcı listesinde arama dizinsiz
+  (`emails.ts:198`); panel araması gövdede `ILIKE '%q%'`
+  (`admin-logs.ts`). `recipients` için GIN, `created_at` için dizin (yeni
+  geçiş betiği).
+- İşlem kaydı ekranı her açılışta bütün tabloda tür ve yönetici
+  listesini çıkarıyor (`admin-logs.ts:131` `auditLogFacets`).
+- Panel listelerinde arama `LIKE '%q%'` (`panel-lists.ts:28`); büyüyünce
+  `pg_trgm`.
+- Sıralama dizini eksik: `warranties.registered_at`, `users.created_at`,
+  `return_requests.created_at`, `reviews.created_at`,
+  `sessions.expires_at`.
+- Üye silinince boşalan kolonlarda dizin yok (`return_requests.user_id`,
+  `reviews.user_id`, `dealer_applications.user_id`,
+  `coupon_redemptions.user_id`, `order_status_history.changed_by`,
+  `email_log.actor_user_id`); ürün silinince boşalanlarda da
+  (`quote_items`, `return_request_items`, `service_requests`,
+  `warranties`, `documents`, `support_messages`, `videos`,
+  `sku_aliases`).
+- Yedek parça: tek parçayı bulmak için bütün parçalar okunuyor
+  (`spare-parts.ts:56`); Excel yüklemesi satır başına 2-3 sorgu.
+- Seri numaraları: her SAP okumasında bütün tablo belleğe alınıyor
+  (`serials.ts:111`).
+- Fatura Kontrol: onaylanmışlar dahil bütün faturalı garantiler her
+  açılışta okunuyor (`invoice-check.ts:41`).
+- `sap_sync_runs` 15 dakikada bir satır, temizlenmiyor; süresi dolan
+  oturum ve şifre sıfırlama anahtarları için genel temizlik yok.
+
+**Sadeleştirme ve kod kalitesi (3. parça)**
+
+- Danışma kilidi yardımcısı (`pg_advisory_xact_lock(hashtext(...))`) yedi
+  dosyada ayrı tanımlı, beş yerde satır içinde; `panel.ts`'te tek
+  fonksiyon.
+- Aynı işi yapan çiftler: `service-flow.ts:91` `lockRequest` =
+  `spare-parts.ts:37` `lockServiceRequest`; `reread`
+  (`service-work.ts:38` = `service-approval.ts:43`); `serviceBy` =
+  `serviceActorOf`; `admin-logs.ts:71` `like` = `panel-lists.ts:17`
+  `escapeLike`.
+- `sap-stock.ts` `syncWarehouseStock` ile `serials.ts` `syncMachineSerials`
+  ~40 satırlık aynı iskelet; ortak fonksiyon.
+- `iso`, `opt`, `record` yardımcıları on dosyada yeniden tanımlı.
+- `admin-content.ts` (9 yer) ve `admin-stock.ts` (3 yer) "ekran
+  açıldıktan sonra değişti mi" denetimini `checkRow` yerine elle yazıyor.
+- Kullanılmayan: SQL fonksiyonu `next_record_number()`
+  (`0001_kurallar.sql:176`); `read.ts` `readDatabase`, `readSupport`,
+  `readStock`, `readRecordCounters` yalnızca testlerde.
+- `scripts/reset.ts` ve `seed.ts` "localhost" denetimini düzenli ifadeyle,
+  `load.ts` adres ayrıştırarak yapıyor; tek yardımcı.
+
+**Test boşlukları (3. parça):** `db:yukle`'de panelde değişmiş kayıtlar
+ve `guncelle`'nin ödeme/ayar tablolarına etkisi; açık talebi olan bayinin
+silinmesi; ana sayfanın işlem dışında çalışması; geri almada silinmiş
+ürün; yedek parça i/I; posta kutusunda hata ve aynı anda okuma; iki
+bağlantılı eşzamanlılık testi hiç yok (kupon sınırı, kayıt numarası, açık
+talep, stok kilidi); veritabanı kapalıyken uçların davranışı.
+
+**Belge–kod uyuşmazlıkları (3. parça):** SUNUCU.md:434-438 (taşınan
+ürünün filtrelerini veritabanı siler) ↔ yükleme duruyor (3.1); K-91 ve
+SUNUCU "paneldeki değişikliklere dokunmaz" ↔ alt tablolar (3.1);
+VERITABANI.md › 15 benzersiz alanlar listesinde yedek parça kodu, işçilik
+işlemi adı, YouTube video kimliği, kargo firması adı, gelen e-postanın
+Message-ID'si yok; `types.ts` "VKN sitede gösterilmez" ↔ 3.8; SUNUCU.md
+bağlantı havuzunu anlatmıyor; `readSettings` (`read.ts:434-468`) ayar
+satırları yoksa bazı alanlar varsayılanları eziyor (yalnızca `db:migrate`
+sonrası `db:yukle`'den önce; bu sıra belgede zorunlu yazmıyor).
 
 ### Önceki incelemeden (ilgili parçada yeniden doğrulanacak)
 
