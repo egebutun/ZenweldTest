@@ -108,11 +108,33 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 
 ## Sahibinin kararını bekleyenler
 
-1. **Otomatik kontrol (CI) yok (K-67):** testler, tip kontrolü ve derleme
-   GitHub'da her gönderimde kendiliğinden çalışmıyor; elle çalıştırılıyor.
-   GitHub'da kurulsun mu? (Önceki incelemeden.)
+Şu an yok.
 
 ## Bulgular
+
+### Sahibinin kararıyla; düzeltme aşamasında ilk yapılacaklar
+
+1. **Testlerde bugünün tarihi:** 10 test dosyası bugünü UTC'ye göre
+   hesaplıyor; site İstanbul saatini kullanıyor. Türkiye saatiyle gece
+   00:00–03:00 arasında çalışırsa tarih bir gün kayar, test yanlışlıkla
+   başarısız olur (GitHub'ın makineleri de UTC'dedir). `tests/e2e/garanti-kaydi.spec.ts`'teki
+   gibi İstanbul saatine geçirilir. Dosyalar: `tests/unit/` `fatura-kontrol`,
+   `havale-ve-garanti`; `tests/e2e/` `servis-talebi`, `fatura-kontrol`,
+   `ucret-onayi`, `is-kaydi`; `tests/e2e-db/` `servis-talebi`,
+   `fatura-kontrol`, `formlar`, `garanti-kaydi`. CI'dan önce yapılır.
+2. **GitHub'da otomatik kontrol (CI) kurulur** (K-67 değişir; sahibi "en
+   iyisi neyse" dedi):
+   - GitHub Actions; repo herkese açık olduğu için ücretsiz, süre sınırı
+     yok.
+   - Her kod gönderiminde (yalnızca `.md` dosyaları değiştiyse çalışmaz):
+     typecheck, lint, birim testleri, derleme, veritabanı testleri
+     (PostgreSQL 18, CI'ın içinde kurulur), tarayıcı testleri demo ve
+     veritabanı modunda. Gizli anahtar gerekmez.
+   - Aynı dala yeni gönderim gelince öncekinin çalışması durdurulur.
+   - Sonuç commit'in yanında Vercel'in işaretiyle birlikte görünür;
+     kırmızıysa iş bitmiş sayılmaz.
+   - Kurulunca K-67 yeniden yazılır, CLAUDE.md › Doğrulama ve Yayın'a CI
+     sonucunun kontrolü eklenir.
 
 ### Önceki incelemeden (ilgili parçada yeniden doğrulanacak)
 
