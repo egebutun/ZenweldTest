@@ -1,8 +1,10 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { readDashboardPanel, readServiceDashboard } from "../../packages/db/src";
+import { Pool } from "pg";
+import { PAYMENT_EXPIRED_NOTE } from "@zenweld/data";
+import { cancelExpiredTransfers, readDashboardPanel, readServiceDashboard } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
-import { category, closePool, group, inTransaction, product, user } from "./ortak";
+import { category, closePool, group, inTransaction, product, testDatabaseUrl, user } from "./ortak";
 
 /*
  * PANEL ANA SAYFASI SUNUCUDA (packages/db/src/admin-dashboard.ts; K-99,
@@ -25,6 +27,10 @@ describe("panel ana sayfası", () => {
                  'transfer', '2026-03-01T00:00:00Z', now(), '2026-02-27T09:00:00Z', '2026-02-27T09:00:00Z')`,
       );
       await client.query("INSERT INTO order_status_history (order_id, seq, status, at) VALUES ('ana-o1', 0, 'awaiting_payment', '2026-02-27T09:00:00Z')");
+      await client.query("INSERT INTO coupons (id, code, discount_type, discount_value) VALUES ('ana-k1', 'ANA', 'amount', 10)");
+      await client.query(
+        "INSERT INTO coupon_redemptions (coupon_id, coupon_code, user_id, order_id, discount_amount, created_at) VALUES ('ana-k1', 'ANA', 'ana-u1', 'ana-o1', 10, now())",
+      );
       const data = await readDashboardPanel(drizzle(client, { schema }), new Date("2026-03-05T09:00:00Z"));
 
       expect(Object.keys(data).sort()).toEqual(
@@ -49,6 +55,14 @@ describe("panel ana sayfası", () => {
         ].sort(),
       );
       expect(data.orders?.find((o) => o.id === "ana-o1")?.status).toBe("cancelled");
+      // Iptalin uc parcasi birlikte: durum, zaman cizelgesi satiri, kupon hakkinin iadesi.
+      expect((await client.query("SELECT seq, status, note FROM order_status_history WHERE order_id = 'ana-o1' ORDER BY seq")).rows).toEqual([
+        { seq: 0, status: "awaiting_payment", note: null },
+        { seq: 1, status: "cancelled", note: PAYMENT_EXPIRED_NOTE },
+      ]);
+      expect((await client.query("SELECT released_at FROM coupon_redemptions WHERE order_id = 'ana-o1'")).rows[0].released_at).toEqual(
+        new Date("2026-03-05T09:00:00Z"),
+      );
       expect(data.users?.find((u) => u.id === "ana-u1")).toMatchObject({ email: "ana-u1@ornek.com", passwordHash: "" });
       expect(data.users?.every((u) => u.passwordHash === "")).toBe(true);
       expect(data).not.toHaveProperty("addresses");
@@ -56,6 +70,50 @@ describe("panel ana sayfası", () => {
       expect(Object.keys(data.reviews[0] ?? { approved: true })).toEqual(["approved"]);
       expect(data.supportMessages.every((m) => Object.keys(m).join() === "status")).toBe(true);
     });
+  });
+
+  it("süresi dolan havale iptal edilirken ödemesi alınan sipariş iptal edilmez", async () => {
+    // Panelden "Odeme Alindi" denirken (islem henuz bitmedi) iptal calisir:
+    // siparis kilitli, iptal bekler; odeme kaydedilince siparis artik
+    // "Odeme Bekleniyor" degildir ve iptal edilmez. (Satir kilidi ve iptal
+    // guncellemesindeki durum kosulu ayri ayri da bunu saglar.)
+    const pool = new Pool({ connectionString: testDatabaseUrl(), max: 2 });
+    const [a, b] = [await pool.connect(), await pool.connect()];
+    const p = `ar${Date.now()}`;
+    try {
+      await user(a, `${p}-u`, `${p}@ornek.com`);
+      await a.query(
+        `INSERT INTO orders (id, code, user_id, status, customer_name, email, phone, shipping_address, invoice,
+                             subtotal, vat, shipping, total, payment_method, due_at, terms_accepted_at)
+         VALUES ($1, $2, $3, 'awaiting_payment', 'Ad', 'a@ornek.com', '0555', '{}', '{}', 0, 0, 0, 100, 'transfer', '2026-03-01T00:00:00Z', now())`,
+        [`${p}-o`, `SIP-${p}`, `${p}-u`],
+      );
+      await a.query("INSERT INTO order_status_history (order_id, seq, status, at) VALUES ($1, 0, 'awaiting_payment', now())", [`${p}-o`]);
+
+      await b.query("BEGIN");
+      await b.query("UPDATE orders SET status = 'preparing', paid_at = now() WHERE id = $1", [`${p}-o`]);
+      await b.query("INSERT INTO order_status_history (order_id, seq, status, at) VALUES ($1, 1, 'preparing', now())", [`${p}-o`]);
+      let done = false;
+      const cancel = cancelExpiredTransfers(drizzle(a, { schema }), new Date("2026-03-05T09:00:00Z"), `${p}-u`).then(
+        (r) => ((done = true), r),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(done).toBe(false);
+      await b.query("COMMIT");
+      expect(await cancel).toEqual([]);
+      expect((await a.query("SELECT status FROM orders WHERE id = $1", [`${p}-o`])).rows).toEqual([{ status: "preparing" }]);
+      expect((await a.query("SELECT status FROM order_status_history WHERE order_id = $1 ORDER BY seq", [`${p}-o`])).rows).toEqual([
+        { status: "awaiting_payment" },
+        { status: "preparing" },
+      ]);
+    } finally {
+      await b.query("ROLLBACK").catch(() => {});
+      await a.query("DELETE FROM orders WHERE id = $1", [`${p}-o`]);
+      await a.query("DELETE FROM users WHERE id = $1", [`${p}-u`]);
+      a.release();
+      b.release();
+      await pool.end();
+    }
   });
 
   it("Teknik Servis: talepler olayları, parçaları, ücretleri ve onaylarıyla; garanti ve seri numarasından yalnızca hesapta kullanılan alanlar", async () => {

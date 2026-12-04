@@ -35,7 +35,8 @@ export type DashboardRecords = Pick<
  * siteDashboard); bu kayitlar tarayiciya gitmez, yalnizca sonuc gider.
  * Iade, yorum, mesaj ve bayilik basvurusundan yalnizca "islem bekleyen"
  * sayisi icin gereken alanlar okunur. Once suresi dolan havale siparisleri
- * iptal edilir (ciroda ve "islem bekliyor"da sayilmasin).
+ * iptal edilir (ciroda ve "islem bekliyor"da sayilmasin); bu yuzden bir
+ * islem (transaction) icinde cagrilir.
  */
 export async function readDashboardPanel(db: AuditDb, at: Date): Promise<DashboardRecords> {
   await cancelExpiredTransfers(db, at);

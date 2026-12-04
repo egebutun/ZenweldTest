@@ -25,5 +25,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   if (tab === "service") {
     return <DashboardClient tab={tab} service={serviceDashboard(await readServiceDashboard(database()), range, now)} />;
   }
-  return <DashboardClient tab={tab} site={siteDashboard(await readDashboardPanel(database(), now), range, now)} />;
+  // Once suresi dolan havaleler iptal edilir: siparis sayfalari gibi islem icinde.
+  const records = await database().transaction((tx) => readDashboardPanel(tx, now));
+  return <DashboardClient tab={tab} site={siteDashboard(records, range, now)} />;
 }

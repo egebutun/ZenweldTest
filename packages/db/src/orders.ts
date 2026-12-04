@@ -399,6 +399,9 @@ export async function placeOrder(
  * Odeme suresi dolan havale siparislerini iptal eder (uye verilirse
  * yalnizca onunkileri): durum "Iptal Edildi", nota "Odeme suresi doldu",
  * kupon kullanimi geri sayilir. Iptal edilen siparislerin kimlikleri doner.
+ * Bir islem (transaction) icinde cagrilir: uc yazma birlikte yazilir ya da
+ * hic yazilmaz; satirlar islem bitene kadar kilitli kalir. Arada odemesi
+ * alinan siparis (durumu degisti) iptal edilmez.
  */
 export async function cancelExpiredTransfers(db: OrderDb, at: Date, userId?: string): Promise<string[]> {
   const candidates = await db
@@ -415,12 +418,18 @@ export async function cancelExpiredTransfers(db: OrderDb, at: Date, userId?: str
   const expired = candidates.filter((o) =>
     isTransferExpired({ status: "awaiting_payment", payment: { method: "transfer", dueAt: o.dueAt?.toISOString() } }, at),
   );
+  const cancelled: string[] = [];
   for (const { id } of expired) {
+    const changed = await db
+      .update(s.orders)
+      .set({ status: "cancelled", updatedAt: at })
+      .where(and(eq(s.orders.id, id), eq(s.orders.status, "awaiting_payment")))
+      .returning({ id: s.orders.id });
+    if (changed.length === 0) continue;
     const [{ last }] = await db
       .select({ last: max(s.orderStatusHistory.seq) })
       .from(s.orderStatusHistory)
       .where(eq(s.orderStatusHistory.orderId, id));
-    await db.update(s.orders).set({ status: "cancelled", updatedAt: at }).where(eq(s.orders.id, id));
     await db
       .insert(s.orderStatusHistory)
       .values({ orderId: id, seq: (last ?? -1) + 1, status: "cancelled", at, note: PAYMENT_EXPIRED_NOTE });
@@ -428,8 +437,9 @@ export async function cancelExpiredTransfers(db: OrderDb, at: Date, userId?: str
       .update(s.couponRedemptions)
       .set({ releasedAt: at })
       .where(and(eq(s.couponRedemptions.orderId, id), isNull(s.couponRedemptions.releasedAt)));
+    cancelled.push(id);
   }
-  return expired.map((o) => o.id);
+  return cancelled;
 }
 
 /** Uyenin siparisleri ve iade talepleri (once suresi dolan havaleler iptal edilir); ic not donmez. */

@@ -636,19 +636,6 @@ bekleyen 8 ve 9. maddeler bu parçadan.
    - Düzeltme: alt tablo satırları yalnızca üst kaydı bu yüklemede
      eklendiyse yazılsın. Test: `tests/db/yukleme.test.ts`'e üç durum.
      SUNUCU.md › Veri yükleme düzeltilir.
-3.3 **Panel ana sayfası süresi dolan havaleleri işlem (transaction)
-   dışında iptal ediyor.** Orta · veritabanı modu.
-   - Yer: `apps/zenweld-web/src/app/yonetim/(panel)/page.tsx:28`
-     (`readDashboardPanel(database(), now)`; sipariş sayfaları aynı işi
-     işlem içinde yapıyor); `packages/db/src/orders.ts:385-413`.
-   - Sorun: araya hata girerse sipariş "İptal Edildi" olur ama zaman
-     çizelgesi satırı ve kupon iadesi yazılmaz; sonraki çağrı da
-     tamamlamaz. İptal güncellemesi durum koşulu taşımadığı için arada
-     panelden "Ödeme Alındı" denirse ödenmiş sipariş iptal edilebilir
-     (dar pencere).
-   - Düzeltme: ana sayfa da işlem içinde çağırsın; güncellemeye
-     `status = 'awaiting_payment'` koşulu eklensin. Test:
-     `tests/db/panel-ana-sayfa.test.ts`.
 3.4 **Veritabanı bağlantı havuzunda hiçbir sınır ve süre ayarı yok.**
    Orta · veritabanı modu.
    - Yer: `packages/db/src/client.ts:11` (`new Pool({ connectionString })`).
