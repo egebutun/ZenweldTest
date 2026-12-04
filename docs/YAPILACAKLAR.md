@@ -21,18 +21,15 @@ Sahibiyle konuşulup sırası belirlenen işler; biten buradan silinir. Her iş
 bitince test edilir, commit edilir, gönderilir ve Vercel kontrol edilir
 (CLAUDE.md › Doğrulama ve Yayın; toplu düzen K-162 bitti).
 
-1. **Kod incelemesi ve iyileştirme:** bütün kodun baştan incelenmesi,
-   bulguların düzeltilmesi; plan, kurallar ve bulgular
-   [KOD-INCELEME.md](KOD-INCELEME.md)'de (biten madde oradan silinir).
-2. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
+1. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
    kaydeder; Profil'de izin kutusu; Panel › Bülten Aboneleri ve CSV;
    İYS notu ([Bülten ve İYS](#bülten-ve-i̇ys)). Sahibine sorulan iki soru
    cevap bekliyor: (1) tek liste: üyelerin `newsletter` izni abone
    listesine taşınsın mı (öneri: evet); (2) paneldeki yeri: Müşteriler ve
    Servis › Bülten Aboneleri.
-3. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
+2. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
    simge geçici; sahibi tam beğenmedi.
-4. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
+3. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
    sahibiyle teyit edilecek): Bayilik başvurusunda "E-posta gönder" kutusu
    önerisi; yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
    Hesabım › Değerlendirmelerim; panelde E-posta menüsünün yeri; Force
@@ -64,8 +61,7 @@ bitince test edilir, commit edilir, gönderilir ve Vercel kontrol edilir
      [Veriyi canlıya taşıma](#veriyi-canlıya-taşıma) ·
      [Veritabanı](#veritabanı--kalanlar) · [Ölçüm](#ölçüm-hız) ·
      [Güvenlik başlıkları](#güvenlik-başlıkları--canlıya-çıkarken) ·
-     [Formlar — güvenlik](#formlar--güvenlik) · [Next.js 16](#nextjs-16) ·
-     [Kod incelemesi bulguları](#kod-incelemesi-bulguları)
+     [Formlar — güvenlik](#formlar--güvenlik) · [Next.js 16](#nextjs-16)
    - **Satış:** [Online satış](#online-satış--canlıya-çıkmadan-önce) ·
      [Zenweld depo stoğu (SAP)](#zenweld-depo-stoğu-sap) ·
      [Kuponlar](#kuponlar) · [İade talebi](#i̇ade-talebi) ·
@@ -791,14 +787,6 @@ formda botlar için görünmez bir tuzak alanı var
   listesi, oturum (`packages/auth`), çerez bandı, karşılama penceresi ve
   birkaç görünüm ayarı. Bu bileşenler `useSyncExternalStore` ya da sunucu
   verisiyle yeniden yazılınca kural yeniden açılır.
-
-## Kod incelemesi bulguları
-
-Bütün kodun incelenmesi, bulgular ve ilerleme:
-[KOD-INCELEME.md](KOD-INCELEME.md). Önceki incelemenin üç bulgusu
-(görsellerde ölçü yok, Lorem ipsum metinleri, CI yok) oraya taşındı. Form
-uçlarındaki istek sınırı ve bot koruması:
-[Formlar — güvenlik](#formlar--güvenlik).
 
 ## Online satış — canlıya çıkmadan önce
 
@@ -1916,8 +1904,7 @@ teyit edilmeli). Yapılacaklar:
 1. **Görsel optimizasyonu (`next/image`):** Bugün görseller olduğu gibi
    yükleniyor (`ProductImage`, `<img loading="lazy">`). Next.js'in görsel
    bileşeni ekran boyuna uygun küçük sürüm ve WebP/AVIF üretir; sayfa daha
-   hızlı açılır, görselin ölçüsü önceden bilindiği için sayfa kayması olmaz
-   ([KOD-INCELEME.md](KOD-INCELEME.md) › Bulgular › Önceki incelemeden 1).
+   hızlı açılır, görselin ölçüsü önceden bilindiği için sayfa kayması olmaz.
    - Demo modunda panelden yüklenen görseller kaydın içinde (`data:`)
      durduğu için bu yoldan geçemez; veritabanı modunda dosya deposundaki
      görseller (`/dosya/…`) geçebilir.

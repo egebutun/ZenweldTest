@@ -1,11 +1,15 @@
 # Kod İncelemesi ve İyileştirme
 
 Bütün kodun (site, panel, teknik servis, paketler, testler, betikler)
-baştan incelenip iyileştirilmesi. Sahibinin isteği; bültenden önce yapılır
-([YAPILACAKLAR.md](YAPILACAKLAR.md) › Sıradaki işler).
+baştan incelenip iyileştirilmesi. Sahibinin isteği; bültenden önce yapılır.
+Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 
 ## Nasıl işler
 
+- **Önce tarama, sonra düzeltme:** bütün parçalar (aşağıda 0–12) taranır,
+  bulgular buraya yazılır ve sahibine gösterilir. Sonra düzeltmeler bütün
+  liste üzerinden önem sırasıyla yapılır; her düzeltme için ayrıca onay
+  istenmez.
 - Bu dosya bu işin **yapılacaklar listesidir**. Bir madde düzeltilip test
   edilip gönderilince buradan **silinir**; ne yapıldığı commit mesajında
   yazar. "Sıradaki parçalar", "Sahibinin kararını bekleyenler" ve
@@ -21,8 +25,11 @@ baştan incelenip iyileştirilmesi. Sahibinin isteği; bültenden önce yapılı
   lint, birim testleri, `test:db`, derleme ve iki modda tarayıcı testleri
   çalışır; ilgili belgeler aynı commit'te güncellenir; commit, gönderim ve
   Vercel kontrolü (CLAUDE.md).
-- Hız bulguları ayrıca SEO.md › 18'e ve YAPILACAKLAR'a yazılır (CLAUDE.md ›
-  SEO ve hız işleri).
+- **Belgeler:** inceleme notları, plan ve bulgular yalnızca bu dosyaya
+  yazılır; diğer belgelere dokunulmaz. Bir düzeltme sitenin ya da panelin
+  davranışını, bir kuralı ya da veritabanını gerçekten değiştirirse
+  yalnızca o değişikliğin belgesi güncellenir (hız düzeltmesinde SEO.md ›
+  18'deki kayıt) ve değişiklik sahibine gösterilir (sahibinin kararı).
 
 ## Yöntem ve kaynaklar
 
