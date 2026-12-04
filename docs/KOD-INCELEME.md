@@ -30,11 +30,15 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
   iyileştirmeleri yapılır. Sayfa hızı ölçümleri (Lighthouse vb.) tasarım
   ve yeni özellikler bitince yapılır (sahibinin kararı). Veritabanı,
   sunucu, ödeme (POS), kargo gibi kodlar ayrıntılı taranır.
-- **Belgeler:** inceleme notları, plan ve bulgular yalnızca bu dosyaya
-  yazılır; diğer belgelere dokunulmaz. Bir düzeltme sitenin ya da panelin
-  davranışını, bir kuralı ya da veritabanını gerçekten değiştirirse
-  yalnızca o değişikliğin belgesi güncellenir (hız düzeltmesinde SEO.md ›
-  18'deki kayıt) ve değişiklik sahibine gösterilir (sahibinin kararı).
+- **Belgeler (sahibinin kuralı; bu işin tamamı için):** inceleme notları,
+  plan ve bulgular yalnızca bu dosyaya yazılır. Düzeltmelerde:
+  - Belgede yazanı geri getiren hata düzeltmesi diğer belgelere yazılmaz;
+    madde buradan silinir, ne yapıldığı commit mesajında yazar.
+  - Yeni bir davranış, kural, ayar ya da tablo eklenirse ilgili belgesi
+    (CLAUDE.md › Belgeleri güncel tutma) aynı commit'te güncellenir; hız
+    işinde SEO.md › 18'deki kayıt. Değişiklik sahibine gösterilir.
+  - Yapılan iş belgeyle uyuşmazsa belge sahibinin kararlarına göre
+    güncellenir; bir kararı değiştirecekse önce sahibine sorulur.
 
 ## Yöntem ve kaynaklar
 
