@@ -25,6 +25,10 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
   lint, birim testleri, `test:db`, derleme ve iki modda tarayıcı testleri
   çalışır; ilgili belgeler aynı commit'te güncellenir; commit, gönderim ve
   Vercel kontrolü (CLAUDE.md).
+- **Hız:** koddaki hız sorunları ve hata olmasa da hızı artıracak kod
+  iyileştirmeleri yapılır. Sayfa hızı ölçümleri (Lighthouse vb.) tasarım
+  ve yeni özellikler bitince yapılır (sahibinin kararı). Veritabanı,
+  sunucu, ödeme (POS), kargo gibi kodlar ayrıntılı taranır.
 - **Belgeler:** inceleme notları, plan ve bulgular yalnızca bu dosyaya
   yazılır; diğer belgelere dokunulmaz. Bir düzeltme sitenin ya da panelin
   davranışını, bir kuralı ya da veritabanını gerçekten değiştirirse
@@ -88,11 +92,8 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 
 ## Sıradaki parçalar (riskten aza)
 
-0. **Otomatik tarama:** testlerin bugünkü sonucu ve süresi (öncesi
-   kaydı); `npm audit`, eskimiş paketler, kullanılmayan kod ve paket,
-   tekrar eden kod, döngüsel bağımlılık (araçlar repoya eklenmeden
-   çalıştırılır). Sayfa hızı ölçümü (Lighthouse) bu işte yapılmaz;
-   tasarım bitince yapılır (sahibinin kararı).
+0. **Otomatik tarama:** yapıldı; sonuçlar aşağıda (0.1–0.6). Sayfa hızı
+   ölçümü bu işte yapılmaz; tasarım bitince yapılır (sahibinin kararı).
 1. **Ödeme ve sipariş:** tarandı; bulgular aşağıda (1.1–1.10).
 2. **Giriş, oturum ve yetki;** 30 API yolunun hepsi.
 3. **Veritabanı katmanı** (`packages/db`); geçiş betikleri ile şemanın
@@ -158,6 +159,79 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
      kırmızıysa iş bitmiş sayılmaz.
    - Kurulunca K-67 yeniden yazılır, CLAUDE.md › Doğrulama ve Yayın'a CI
      sonucunun kontrolü eklenir.
+
+### 0. Otomatik tarama
+
+**Bugünkü durum (öncesi kaydı, 4 Aralık 2026):** bütün kontroller ve
+testler geçiyor. Süreler: typecheck 26 sn, lint 45 sn, birim testleri 8
+sn, derleme 85 sn, tarayıcı testleri demo 340 sn, veritabanı testleri 48
+sn, tarayıcı testleri veritabanı modu 397 sn (toplam yaklaşık 16 dk).
+
+**Temiz çıkanlar:** kullanılmayan dosya yok; dosyalar arasında döngüsel
+bağımlılık yok; kullanılmayan değişken ya da parametre yok (TypeScript
+`noUnusedLocals`/`noUnusedParameters`); kullanılmayan dış paket yok;
+TODO/FIXME yok; `@ts-ignore` yok; `console.log` yok; `any` yalnızca 3
+yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
+--omit=dev`). Not: dosyaların %42'si (672'de 283) tarayıcı bileşeni;
+8. parçada incelenir.
+
+0.1 **Geliştirme araçlarında bilinen açıklar (12).** Düşük.
+   - 1 kritik: ESLint'in kullandığı `cross-spawn` (yalnızca Windows'ta
+     komut enjeksiyonu); 11 orta: `typescript-eslint` ve `minimatch`,
+     `drizzle-kit`'in kullandığı eski `esbuild` (yalnızca geliştirme
+     sunucusunda).
+   - Düzeltme: ESLint ve `typescript-eslint` güncellenir; `drizzle-kit`'in
+     açıksız sürümü varsa ona geçilir, yoksa nedeni yazılır.
+0.2 **Eskimiş paketler (17).** Düşük.
+   - Küçük güncellemeler: `next` 16.5.0, `eslint-config-next`,
+     `tailwindcss` ve `@tailwindcss/postcss` 4.3.5, `postcss`, `vitest`
+     5.1.2, `sharp`, `imapflow`, `mailparser`, `@types/react`,
+     `@types/leaflet`. `@playwright/test` 1.65 ortamdaki tarayıcıyla
+     uyumu denenerek.
+   - Büyük sürümler: TypeScript 7, ESLint 10, `lucide-react` 1.x,
+     `read-excel-file` 9. Tek tek denenir; uyumsuzsa nedeni yazılıp
+     bırakılır. `@types/node` Node 22 kullanıldığı için 22'de kalır.
+0.3 **Ölü kod (5).** Düşük.
+   - Hiç kullanılmayan: `RateMetric` (`apps/zenweld-web/src/lib/admin-stats.ts:229`),
+     `isInvoiceCheckFilter` (`packages/data/src/invoice-check.ts:146`),
+     `findServiceAccount` (`packages/store/src/repo/service-accounts.ts:17`),
+     `skuAliasesOf` ve `deleteSkuAlias` (`packages/store/src/repo/stock.ts:447, 462`;
+     iki modda da tek eşleştirmeyi silen ekran yok, eşleştirme yenisiyle
+     değişiyor). Silinir; SUNUCU.md:1637'deki ad listesi düzeltilir.
+0.4 **Gereksiz dışarı açılmış adlar (172).** Düşük. Yalnızca kendi
+   dosyasında kullanılan fonksiyon ve tiplerde `export` kaldırılır (en
+   çok: `components/admin/charts.tsx` 10, `packages/data/src/email.ts` 7).
+   Tam liste düzeltme sırasında yeniden çıkarılır.
+0.5 **Tekrar eden kod.** Düşük (ilki Orta: aynı kuralın kopyası).
+   - CSV satırı ayrıştırıcı birebir kopya: `packages/data/src/serials.ts:128-147`
+     ve `packages/db/src/sap-stock.ts:148-167`; benzerleri
+     `apps/zenweld-web/src/lib/stock-file.ts` (`parseCsv`),
+     `packages/data/src/spare-parts-import.ts:29-40` ile
+     `packages/data/src/stock.ts:165-181`. Tek ortak fonksiyon olsun.
+   - Panel ekranlarında tekrar eden liste ve filtre parçaları:
+     `DealerApplicationsClient.tsx:166-194` = `MessagesClient.tsx:194-222`
+     = `ReturnRequestsClient.tsx:197-220`; `BlogListClient` = `NewsListClient`;
+     `CouponsClient` = `stock/StockSources`; `RetailersClient` = `FaqClient`;
+     `SalesRepsClient` = `ServiceAccountsClient`; `ServiceDashboard` =
+     `SiteDashboard`; `CompanySettingsForm` = `ShopSettingsClient`;
+     `content-form.tsx:277-289` = `355-367`. Ortak bileşene alınır.
+   - Diğer: `packages/auth/src/auth-context.tsx:121-135` =
+     `service-context.tsx:62-76`; `packages/db/src/read.ts:1237-1248` =
+     `seed.ts:753-764`; `lib/admin-stats.ts` `SiteDashboardData` =
+     `packages/db/src/admin-dashboard.ts` `DashboardRecords` (tek tip);
+     `WarrantyCheck.tsx:254-264` = `WarrantyRegister.tsx:312-322`;
+     `teknik-servis/giris` = `sifremi-unuttum` sayfası.
+   - Testlerde: `tests/e2e-db/panel-ayarlar`, `panel-bayi-agi`,
+     `panel-icerik`, `panel-sayfalar`, `panel-sirket` aynı 13-14 satırlık
+     hazırlığı tekrar ediyor (`tests/e2e-db/yardimci.ts`'e alınır);
+     `tests/unit/servis-talebi.test.ts:342-355` = `387-400`;
+     `tests/db/is-kaydi.test.ts:15-29` = `yedek-parca.test.ts:26-40`.
+0.6 **TypeScript'in ek sıkılık ayarı kapalı.** Düşük.
+   `noUncheckedIndexedAccess` açılırsa dizi ve sözlükte olmayan öğeye
+   erişim derlemede yakalanır. Bugün açılırsa yaklaşık 360 yerde düzeltme
+   gerekir (en çok `packages/db/src` 98, örnek veri 65,
+   `packages/data/src` 43). Her yer ya gerçek bir denetimle ya da
+   gerekçeli olarak düzeltilir; en sona bırakılır.
 
 ### 1. Ödeme ve sipariş
 
@@ -291,8 +365,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
   "bireysel üye" diyor (K-65: kurumsal da); `lib/server/bearer.ts:4` iki
   uç sayıyor (beş uç kullanıyor).
 
-**Hız (1. parça; sahibinin cevabını bekliyor: incelemede mi, tasarımdan
-sonra mı?)**
+**Hız (1. parça)**
 
 - `orders.ts:149` → `read.ts:852-866`: her kupon denetiminde kuponun
   bütün kullanımları okunuyor; iki sayım yeter.
