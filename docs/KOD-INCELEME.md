@@ -636,22 +636,6 @@ bekleyen 8 ve 9. maddeler bu parçadan.
    - Düzeltme: alt tablo satırları yalnızca üst kaydı bu yüklemede
      eklendiyse yazılsın. Test: `tests/db/yukleme.test.ts`'e üç durum.
      SUNUCU.md › Veri yükleme düzeltilir.
-3.4 **Veritabanı bağlantı havuzunda hiçbir sınır ve süre ayarı yok.**
-   Orta · veritabanı modu.
-   - Yer: `packages/db/src/client.ts:11` (`new Pool({ connectionString })`).
-   - Sorun: bağlantı bekleme süresi, sorgu süresi sınırı ve işlemde
-     boşta bekleme sınırı yok. İşlem içinde ağ çağrısı yapan yerler var
-     (ödeme sağlayıcısı, SAP aktarıcısı, dosya deposu); karşı taraf yanıt
-     vermezse bağlantı ve kilitler süresiz açık kalır, 10 asılı istek
-     havuzu bitirir ve siteyi durdurur. Havuz hata dinleyicisi de yok.
-   - Düzeltme: havuza bağlantı bekleme (ör. 5 sn), sorgu süresi (ör. 30
-     sn) ve işlemde boşta bekleme (ör. 60 sn) sınırları; değerler ortam
-     değişkeninden; hata dinleyicisi. Betikler (`db:yukle`, `db:migrate`)
-     uzun sürebileceği için sınırsız kalır. SUNUCU.md'ye yazılır.
-   - 12. parçadan ek: istek kontrolü (`proxy.ts` › `readMovedPaths`,
-     `lib/server/moved.ts:35-45`) de bu yüzden her ürün, blog ve kategori
-     isteğini bekletebilir; ona ayrıca 1-2 sn'lik süre sınırı konsun
-     (süre dolunca yönlendirmesiz devam).
 3.5 **Stok yüklemesini geri alma, o arada silinmiş ürünü içeriyorsa
    hata (500) veriyor.** Düşük · veritabanı modu (denendi).
    - Yer: `packages/db/src/admin-stock.ts:490-507`

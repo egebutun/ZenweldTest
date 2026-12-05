@@ -91,6 +91,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `NEXT_PUBLIC_MAIN_SITE_URL` | Yönetici (isteğe bağlı) | Panel ileride ayrı bir adrese (ör. `admin.zenweld.com`) taşınırsa ana sitenin adresi; paneldeki "Sayfayı gör" bağlantıları bunu kullanır. Bugün gerekmez |
 | `DATABASE_URL` | Yönetici (gizli) | Veritabanı (PostgreSQL) bağlantı adresi. `npm run db:*` komutları ve `DATA_SOURCE=database` ise site kullanır |
 | `DATA_SOURCE` | Yönetici | Sitenin veri kaynağı (KARARLAR K-88). Boşsa demo modu (veri tarayıcıda). `database` ise veritabanı modu: site, üyelik, siparişler, formlar ve panel veritabanından okur ve yazar ([6](#6-okuma-ve-önbellek)). Derlemede de okunur: değiştirince yeniden derlenir, derleme sırasında veritabanına erişilebilmelidir. Ayar tarayıcı paketine de yazılır (`NEXT_PUBLIC_DATA_SOURCE`, elle tanımlanmaz) |
+| `VERITABANI_BAGLANTI_BEKLEME_SN`, `VERITABANI_SORGU_SURESI_SN`, `VERITABANI_ISLEM_BEKLEME_SN` | BT (isteğe bağlı) | Sitenin veritabanı bağlantı sınırları, saniye ([6](#6-okuma-ve-önbellek) › Bağlantı sınırları): bağlantı bekleme (boşsa 5), tek sorgunun en uzun süresi (boşsa 30), işlem açıkken iki sorgu arasında en uzun bekleme (boşsa 60). 0 sınırsız; en çok 3600. Betikler (`npm run db:*`) sınırsız çalışır |
 | `REVALIDATE_SECRET` | Yönetici (gizli) | Siteyi beklemeden yenileme anahtarı. Tanımlıysa `/api/yenile` ucu açılır; `npm run site:yenile` aynı anahtarla siteyi o anda yeniler. Boşsa uç kapalıdır. Panel ve SAP stok okuma işi siteyi kendi içinden yeniler, bu anahtara ihtiyaç duymaz |
 | `CRON_SECRET` | Yönetici (gizli) | Zamanlanmış işlerin anahtarı. Tanımlıysa SAP stok okuma (`/api/sap/stok`), SAP sipariş aktarımı (`/api/sap/siparis`), SAP seri numarası okuma (`/api/sap/seri`) ve posta kutusu okuma (`/api/posta/oku`) uçları açılır; zamanlayıcı, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku` bu anahtarla çağırır. Boşsa uçlar kapalıdır |
 | `VEKIL_SUNUCU_SAYISI` | BT | Sitenin önündeki sunucu sayısı; ziyaretçinin adresi (IP) `X-Forwarded-For` başlığının sondan bu sayıdaki değeridir ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi). Boşsa 1 (canlıda nginx, demoda Vercel); iki katmanda (ör. Cloudflare + nginx) 2; 0 ise adres okunmaz |
@@ -148,7 +149,10 @@ her Node.js sunucusunda `npm run build` ve
   (`readMovedPaths`) ve sunucunun belleğinde en çok 30 saniye tutulur;
   panel kaydı ve yenileme ucu listeyi hemen boşaltır
   (`lib/server/moved.ts`, `lib/server/refresh.ts`). Veritabanına
-  ulaşılamazsa yönlendirme yapılmaz, sayfa her zamanki gibi açılır.
+  ulaşılamazsa ya da liste 1,5 saniyede okunamazsa yönlendirme yapılmaz,
+  sayfa her zamanki gibi açılır (yavaş veritabanı ürün, blog ve kategori
+  sayfalarını bekletmez); liste arkada okunmaya devam eder, sonraki istek
+  onu kullanır.
   Yönlendirme sayfanın içinde yapılmaz: Next önbelleğe aldığı sayfanın
   yönlendirmesini bazen hedef adresi olmadan saklıyor (Next 16.4'te
   denendi). Liste her sunucu işleminin kendi belleğinde olduğu için site
@@ -515,6 +519,27 @@ veriyi yazan `seed.ts`'in tersidir. Site ve panel böylece kendi kurallarını
   türü başına birebir aynı çıkar (gidiş-dönüş); katalog ve mağaza ayarları
   tek başına da okunur; ürün stoğu yalnızca o ürünün stoktaki satırlarını,
   yorumlar yalnızca onaylıları döndürür.
+
+**Bağlantı sınırları** (`src/client.ts`, `apps/zenweld-web/src/lib/server/db.ts`):
+Site veritabanına tek bir bağlantı havuzuyla (en çok 10 bağlantı)
+bağlanır. Takılan bir sorgu ya da işlem açıkken yanıt vermeyen bir dış
+servis, bağlantıyı ve kilitleri süresiz tutup havuzu bitirmesin, siteyi
+durdurmasın diye üç sınır vardır (ortam değişkeniyle değişir, [2](#2-ortam-değişkenleri)):
+
+- Havuzdan bağlantı beklemesi en çok 5 sn; dolunca istek hata verir.
+- Tek sorgu en çok 30 sn; dolunca PostgreSQL sorguyu iptal eder.
+- İşlem (transaction) açıkken iki sorgu arasında en çok 60 sn; dolunca
+  PostgreSQL bağlantıyı kapatır, işlem geri alınır (yarım kayıt kalmaz).
+- Veritabanının kapattığı bağlantı sunucu sürecini çökertmez: hata kayda
+  yazılır, bozuk bağlantı havuzdan atılır, havuz yeni bağlantıyla devam
+  eder.
+- İşlem içinde dış servise gidilen yerler: kartla ödeme (sağlayıcının
+  tahsilatı, [Siparişler](#siparişler)) ve SAP'a sipariş aktarımı
+  ([11](#11-sap)). Gerçek sağlayıcı ve SAP aktarıcısı
+  yazılırken kendi yanıt bekleme süreleri 60 sn'den kısa tutulur.
+- Betikler (`db:migrate`, `db:yukle`, `db:seed`, `yonetici:olustur`)
+  uzun sürebildiği için sınırsız çalışır.
+- Test: `tests/db/baglanti.test.ts`.
 
 **Sitede kullanımı** (`apps/zenweld-web/src/lib/server/catalog.ts`):
 

@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { createDb, type Db } from "@zenweld/db";
+import { createDb, dbLimitsFromEnv, type Db } from "@zenweld/db";
 
 /**
  * SUNUCU VERISI — ORTAK PARCALAR (KARARLAR K-88)
@@ -30,10 +30,14 @@ export function usesDatabase(): boolean {
   return process.env.DATA_SOURCE === "database";
 }
 
-/** Tek baglanti havuzu; gelistirme sunucusu dosyalari yeniden yuklese de korunur. */
+/**
+ * Tek baglanti havuzu; gelistirme sunucusu dosyalari yeniden yuklese de
+ * korunur. Baglanti bekleme, sorgu suresi ve islemde bosta bekleme
+ * sinirlariyla (packages/db › client.ts; docs/SUNUCU.md › 2).
+ */
 const globalDb = globalThis as unknown as { zenweldDb?: Db };
 export function database(): Db {
-  globalDb.zenweldDb ??= createDb().db;
+  globalDb.zenweldDb ??= createDb(process.env.DATABASE_URL, dbLimitsFromEnv()).db;
   return globalDb.zenweldDb;
 }
 
