@@ -174,7 +174,8 @@ export async function POST(request: NextRequest, context: Context) {
       return json({ ok: true, code: quote.code });
     }
     case "servis": {
-      const result = await db.transaction((tx) => createServiceRequest(tx, member, body, at, catalog, fileStorage()));
+      // Talepte garanti kaydi da acilabilir (fatura dosyasiyla); islem geri alinirsa dosya silinir (withFileRollback).
+      const result = await withFileRollback(fileStorage(), (files) => db.transaction((tx) => createServiceRequest(tx, member, body, at, catalog, files)));
       if (!result.ok) return failure(result);
       const { request: record, assigned } = result;
       // Atanan servise "yeni talebiniz var" (kisisel bilgi yok; K-134).
@@ -216,7 +217,9 @@ export async function POST(request: NextRequest, context: Context) {
       });
     }
     case "yorum": {
-      const result = await createReview(db, member, body, at, catalog, fileStorage());
+      // Yorum yazilamazsa o sirada depoya yazilan fotograf ve videolar silinir (withFileRollback).
+      // Video islemesi uzun surebildigi icin kayit uzun bir veritabani islemine alinmaz.
+      const result = await withFileRollback(fileStorage(), (files) => createReview(db, member, body, at, catalog, files));
       if (!result.ok) return failure(result);
       const { review, productName, videoDropped } = result;
       after(() =>

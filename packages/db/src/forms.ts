@@ -661,6 +661,8 @@ export const memberWarranties = async (db: OrderDb, email: string) =>
  * Fotograf okunamazsa yorum alinmaz; video islenemezse (sunucuda ffmpeg
  * yok ya da dosya bozuk) video alinmaz, yorumun yazisi ve fotograflari
  * kaydedilir; videoDropped ile musteriye "video alinamadi" denir.
+ * Dosyalar yorumun kaydindan once yazilir; kayit yazilamazsa cagiran
+ * (withFileRollback) yazilan dosyalari siler.
  */
 async function reviewMedia(
   input: unknown,

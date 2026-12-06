@@ -2,13 +2,13 @@ import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { quoteCodePrefix, serviceCodePrefix, turkeyDateKey, uploadKeyOf } from "@zenweld/data";
-import { diskStorage } from "../../packages/db/src/file-storage";
+import { diskStorage, withFileRollback } from "../../packages/db/src/file-storage";
 import { cleanReviewVideo, REVIEW_IMAGE_MAX_EDGE, reviewVideoArgs } from "../../packages/db/src/media-clean";
 import {
   createQuote,
@@ -241,6 +241,24 @@ describe("Servis talebi", () => {
       expect((await client.query("SELECT count(*)::int AS n FROM warranties")).rows[0].n).toBe(1);
       const bad = await createServiceRequest(db, null, { ...request, serialNumber: "ZW-2026-501", warranty: { ...invoice, sellerTaxNumber: "12" } }, at, catalog, files);
       expect(bad.ok).toBe(false);
+    });
+  });
+
+  it("talep yazılamazsa talepte yüklenen garanti faturası depodan silinir (kod incelemesi 5.13)", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      const at = new Date();
+      const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: turkeyDateKey(at), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
+      const root = mkdtempSync(join(tmpdir(), "zenweld-talep-"));
+      const files = () => readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length;
+      // Talebin yazilamadigi an (garanti kaydi ve fatura ondan once yazilir): gecici tetik.
+      await client.query("SAVEPOINT talep");
+      await client.query(`CREATE FUNCTION talep_bozuk() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'deneme: talep yazılamadı'; END $$ LANGUAGE plpgsql`);
+      await client.query("CREATE TRIGGER talep_bozuk BEFORE INSERT ON service_requests FOR EACH ROW EXECUTE FUNCTION talep_bozuk()");
+      await expect(
+        withFileRollback(diskStorage(root), (tracked) => createServiceRequest(db, null, { ...request, warranty: invoice }, at, catalog, tracked)),
+      ).rejects.toThrow(/service_requests/);
+      await client.query("ROLLBACK TO SAVEPOINT talep");
+      expect(files()).toBe(0);
     });
   });
 
@@ -564,6 +582,35 @@ describe("Ürün yorumu", () => {
       // Depo yoksa (bilgisayardaki deneme) dosyalar alinmaz, yorum kaydedilir.
       const withoutStorage = await createReview(db, null, { ...input, media }, at, catalog, null);
       expect(withoutStorage.ok && withoutStorage.review.media).toEqual([]);
+    });
+  });
+
+  it("yorum yazılamazsa o sırada depoya yazılan fotoğraf ve videolar silinir; depoda sahipsiz dosya kalmaz", async () => {
+    await withCatalog(async (db, client, catalog) => {
+      const at = new Date("2026-11-24T10:00:00Z");
+      const root = mkdtempSync(join(tmpdir(), "zenweld-yorum-"));
+      const storage = diskStorage(root);
+      const files = () => readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length;
+      const photo = await readFile(new URL("../../apps/zenweld-web/public/images/news/istanbul-hirdavat-fuari-2026.webp", import.meta.url));
+      const input = {
+        productId: "p1",
+        rating: 5,
+        authorName: "Ad",
+        body: "Fotoğraflı",
+        media: [{ kind: "image", url: `data:image/webp;base64,${photo.toString("base64")}` }],
+      };
+      // Kaydin yazilamadigi an (ornegin veritabani o sirada yanit vermedi): gecici tetik.
+      await client.query("SAVEPOINT yorum");
+      await client.query(`CREATE FUNCTION yorum_bozuk() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'deneme: yorum yazılamadı'; END $$ LANGUAGE plpgsql`);
+      await client.query("CREATE TRIGGER yorum_bozuk BEFORE INSERT ON reviews FOR EACH ROW EXECUTE FUNCTION yorum_bozuk()");
+      await expect(withFileRollback(storage, (tracked) => createReview(db, null, input, at, catalog, tracked))).rejects.toThrow(/reviews/);
+      await client.query("ROLLBACK TO SAVEPOINT yorum");
+      expect(files()).toBe(0);
+
+      // Kayit yazilinca dosya kalir.
+      const saved = await withFileRollback(storage, (tracked) => createReview(db, null, input, at, catalog, tracked));
+      expect(saved.ok).toBe(true);
+      expect(files()).toBe(1);
     });
   });
 

@@ -2274,6 +2274,10 @@ durur (video en fazla 2 MB).
   yok ya da dosya bozuk) video alınmaz; yorumun yazısı ve fotoğrafları
   kaydedilir, yanıtta `videoDropped: true` döner ve müşteriye "Video
   alınamadı" denir.
+- Dosyalar yorumun kaydından önce depoya yazılır; yorum yazılamazsa
+  (veritabanı hatası) o sırada yazılan dosyalar silinir, depoda sahipsiz
+  dosya kalmaz (`withFileRollback`). Video işlemesi uzun sürebildiği için
+  kayıt uzun bir veritabanı işlemine alınmaz.
 
 **Web sunucusunun istek sınırı (BT):** Sunucunun önündeki web sunucusu
 (ör. nginx `client_max_body_size`) büyük istekleri baştan keser. Yorum
@@ -2329,7 +2333,9 @@ boyut, adres): [IS-KURALLARI.md › 23](IS-KURALLARI.md#23-yüklenen-dosyalar).
   anahtarıyla depoya yazılır; herkese açık adresi yoktur. Dosya kaydın
   işlemi (transaction) içinde yazılır; işlem geri alınırsa (kayıt
   yazılamadı) o sırada yazılan dosya silinir, depoda sahipsiz dosya kalmaz
-  (`packages/db/src/file-storage.ts` › `withFileRollback`). Yalnızca
+  (`packages/db/src/file-storage.ts` › `withFileRollback`). Üç yolda da
+  aynı: garanti formu, Fatura Kontrol'ün istediği yeni fatura ve servis
+  talebi formunda açılan garanti kaydı. Yalnızca
   `GET /api/garanti/fatura/<garanti id>`
   (`apps/zenweld-web/src/app/api/garanti/fatura/[id]/route.ts`) gönderir:
   panel oturumu (yönetici), merkez servis oturumu, o seri numarasındaki
