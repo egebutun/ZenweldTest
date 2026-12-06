@@ -59,19 +59,26 @@ export async function newVisitor(browser: Browser): Promise<BrowserContext> {
 /**
  * Her sayfada: cerez bandi ve karsilama penceresi kapali gelir (testi
  * ortmesin); sayfa hatalari ve guvenlik politikasi (CSP) ihlalleri toplanir.
+ * Toplayici her testte kendiliginden calisir ve test bitince denetlenir
+ * (kod incelemesi 11.4): testin sayfasinda JS hatasi ya da CSP ihlali
+ * olduysa test duser; testin kendisi problems'i kullanmasa da.
  */
 export const test = base.extend<{ problems: string[] }>({
   context: async ({ context }, provide) => {
     await provide(await quiet(context));
   },
-  problems: async ({ page }, provide) => {
-    const problems: string[] = [];
-    page.on("pageerror", (e) => problems.push(`JS hatası: ${e.message}`));
-    page.on("console", (m) => {
-      if (/Content Security Policy/.test(m.text())) problems.push(`CSP: ${m.text().slice(0, 200)}`);
-    });
-    await provide(problems);
-  },
+  problems: [
+    async ({ page }, provide) => {
+      const problems: string[] = [];
+      page.on("pageerror", (e) => problems.push(`JS hatası: ${e.message}`));
+      page.on("console", (m) => {
+        if (/Content Security Policy/.test(m.text())) problems.push(`CSP: ${m.text().slice(0, 200)}`);
+      });
+      await provide(problems);
+      expect(problems, "testin sayfasında JS hatası / CSP ihlali").toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };

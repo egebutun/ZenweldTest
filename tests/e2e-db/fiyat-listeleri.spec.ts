@@ -1,6 +1,5 @@
-import type { Page } from "@playwright/test";
-import { demoAccount, field } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { field } from "../e2e/yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * FIYAT LISTELERI VERITABANINDA (KARARLAR K-146, K-150): islem, kurulum ve
@@ -9,7 +8,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  */
 test.describe.configure({ mode: "serial" });
 
-const admin = demoAccount("Yönetici");
 const NAME = `Deneme işlemi ${Date.now()}`;
 let km = 0;
 
@@ -18,14 +16,6 @@ test.afterAll(async () => {
   await sql("UPDATE service_rates SET price = $1 WHERE key = 'km'", [km]);
   await closeDatabase();
 });
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 test("işlem ve km ücreti veritabanına ve işlem kaydına yazılır", async ({ page, problems }) => {
   [{ price: km }] = await sql<{ price: number }>("SELECT price::float AS price FROM service_rates WHERE key = 'km'");

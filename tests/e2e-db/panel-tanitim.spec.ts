@@ -1,8 +1,7 @@
-import type { Page } from "@playwright/test";
 import type { HomeHeroSettings } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { demoAccount, field } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { field } from "../e2e/yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › ANASAYFA TANITIM VERITABANINDA (KARARLAR K-45, K-99)
@@ -14,17 +13,8 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
 test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
-const admin = demoAccount("Yönetici");
 const TITLE = `Lazerle kusursuz dikiş ${Date.now() % 100000}`;
 const read = async () => (await sql<{ value: HomeHeroSettings }>("SELECT value FROM settings WHERE key = 'home_hero'"))[0]?.value;
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 test("tanıtım alanı kaydedilir, işlem kaydına yazılır ve anasayfada görünür; varsayılana döner", async ({ page }) => {
   await panelLogin(page);

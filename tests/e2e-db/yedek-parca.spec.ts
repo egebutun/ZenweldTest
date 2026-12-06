@@ -1,6 +1,5 @@
-import type { Page } from "@playwright/test";
-import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { field, serviceAccount } from "../e2e/yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * YEDEK PARCA, PATLAK SEMA VE MALIYET LISTESI VERITABANINDA (KARARLAR
@@ -15,7 +14,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  */
 test.describe.configure({ mode: "serial" });
 
-const admin = demoAccount("Yönetici");
 const center = serviceAccount("Merkez Servis");
 
 test.afterAll(async () => {
@@ -24,14 +22,6 @@ test.afterAll(async () => {
   await sql("DELETE FROM service_sessions WHERE account_id IN (SELECT id FROM service_accounts WHERE username = $1)", [center.username]);
   await closeDatabase();
 });
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 test("merkez servis şemadan Dijital paneli seçip nedenle ekler; satır ve işlem kaydı veritabanında; panelde salt okunur", async ({ page, problems }) => {
   const [request] = await sql<{ id: string; code: string }>(

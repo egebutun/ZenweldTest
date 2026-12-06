@@ -1,8 +1,7 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { uploadTypeError } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › YASAL METINLER, BELGELER, SAYFA SEO VE GÖRÜNÜM VERITABANINDA,
@@ -14,18 +13,9 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  */
 test.describe.configure({ mode: "serial" });
 
-const admin = demoAccount("Yönetici");
 const stamp = Date.now();
 const DOC = { title: `Deneme MSDS ${stamp}`, file: `Deneme MSDS ${stamp}.pdf` };
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n");
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 /** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
 const field = (scope: Locator, label: string) =>

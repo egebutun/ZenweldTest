@@ -1,7 +1,7 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
 import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, newVisitor, sql, test } from "./yardimci";
+import { closeDatabase, expect, newVisitor, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › SIRKET VE ILETISIM, KARGO TAKIP BAGLANTISI (Asama 5, 5. alan,
@@ -14,18 +14,9 @@ import { closeDatabase, expect, newVisitor, sql, test } from "./yardimci";
  */
 test.describe.configure({ mode: "serial" });
 
-const admin = demoAccount("Yönetici");
 const member = demoAccount("Kurumsal");
 const MERSIS = "0123456789012345";
 const TRACKING = "https://kargo.ornek/sorgula?no={takip}";
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 /** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
 const field = (scope: Locator, label: string) =>

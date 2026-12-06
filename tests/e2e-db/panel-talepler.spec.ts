@@ -1,8 +1,6 @@
-import type { Page } from "@playwright/test";
 import { DEALER_FORM_LIMITS } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { demoAccount } from "../e2e/yardimci";
-import { catalog, closeDatabase, expect, sql, test } from "./yardimci";
+import { catalog, closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › TALEPLER VERITABANINDA (Asama 5, 2. alan; KARARLAR K-99, K-100)
@@ -14,20 +12,11 @@ import { catalog, closeDatabase, expect, sql, test } from "./yardimci";
 test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
-const admin = demoAccount("Yönetici");
 const stamp = Date.now();
 const QUOTE = { id: `q-e2e-${stamp}`, code: `TKL-E2E-${stamp}` };
 const REVIEW = { id: `rv-e2e-${stamp}`, body: `Panel deneme yorumu ${stamp}` };
 const COMPANY = `Başvuru Deneme ${stamp}`;
 const MESSAGE = `Panel deneme sorusu ${stamp}`;
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 let productSlug = "";
 

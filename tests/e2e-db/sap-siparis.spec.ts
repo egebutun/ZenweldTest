@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * SIPARISLERIN SAP'A AKTARIMI (KARARLAR K-108; deneme aktaricisi)
@@ -14,17 +13,8 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  */
 test.describe.configure({ mode: "serial" });
 
-const admin = demoAccount("Yönetici");
 const stamp = Date.now();
 const ORDER = { id: `o-sap-${stamp}`, code: `SIP-SAP-${stamp}` };
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 const sapBox = (page: Page) => page.locator("div").filter({ has: page.getByRole("heading", { name: "SAP Aktarımı" }) }).last();
 

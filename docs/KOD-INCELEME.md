@@ -1520,30 +1520,6 @@ yakalandı), ama para hesabındaki yuvarlamalar, sunucu uçlarının oturum
 denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
 çalışıyor.
 
-11.4 **Sayfa taraması girişe yönlenen sayfayı "geçti" sayıyor; liste eksik;
-   veritabanı modunda panel taraması yok.** Orta.
-   - Yer: `tests/e2e/tarama.spec.ts:72-98` (`scan` son adresi denetlemiyor),
-     `:33-71` (panel listesi), `:18`; `tests/e2e-db/veritabani.spec.ts:37-55`.
-   - Sorun: oturum yüklenmezse sayfa giriş ekranına düşer, test yine geçer.
-     Taranmayan panel ekranları: Bayilik Başvuruları, E-posta, Fatura
-     Kontrol, Mesajlar, Tanıtım, Videolar; servis panelinde Fatura Kontrol.
-     Veritabanı modunda yalnızca site haritası ve 3 sayfa taranıyor;
-     `tests/e2e-db`'deki 43 dosyanın 23'ü JS hatası / güvenlik politikası
-     ihlali toplayıcısını kullanmıyor.
-   - Düzeltme: taramada varılan adres denetlensin; panel listesi
-     klasörlerden üretilsin; toplayıcı her testte kendiliğinden denetlensin;
-     veritabanı moduna panel, Hesabım ve servis paneli taraması eklensin.
-11.7 **Veritabanı modu tarayıcı testlerinde bir hata arkasındakileri de
-   düşürüyor; panel girişi 24 dosyada kopya.** Orta.
-   - Yer: `tests/e2e-db/panel.spec.ts:89-96, 102-117`; `panelLogin` 24
-     dosyada; 32 dosya sıralı (`serial`) çalışıyor.
-   - Sorun: kilit testi gerçek yönetici hesabına 10 yanlış şifre giriyor;
-     test zaman aşımına uğrarsa yönetici 15 dakika kilitli kalabilir ve
-     sonraki bütün panel dosyaları düşer. Sıralı modda ilk hata dosyanın
-     kalanını atlatıyor; her panel testi yeniden arayüzden giriş yapıyor
-     (65 giriş).
-   - Düzeltme: giriş ortak yardımcıya ve bir kez açılan oturuma alınsın;
-     kilit testleri kendi açtıkları ayrı bir yönetici hesabıyla çalışsın.
 11.9 **Geçici klasörler silinmiyor; bir betik yarıda kalınca dosya değişmiş
    kalıyor.** Düşük.
    - `/tmp`'de 220 klasör, 67 MB birikmiş: `tests/db/fatura-kontrol.test.ts:48`,
@@ -1561,8 +1537,7 @@ denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
      Türkiye saatiyle yazılsın.
 
 **Başarısız olamayan ya da yanlış şeyi deneyen testler (11. parça):**
-yönlenen sayfanın geçmesi (11.4); kartla
-satın alma testi tutarı hiç denetlemiyor (`tests/e2e/odeme.spec.ts:20-43`);
+kartla satın alma testi tutarı hiç denetlemiyor (`tests/e2e/odeme.spec.ts:20-43`);
 `tests/e2e/tarama.spec.ts:162-170` 401 ya da 404 kabul ediyor, demo
 derlemesinde hep 404 döndüğü için 401 yolu orada denenmiyor (veritabanı
 modunda deneniyor).
@@ -1579,13 +1554,14 @@ gerçek video dönüştürmesi, 150 sn bekleme (`panel-videolar.spec.ts:68-91`);
 **Test boşlukları (öncelik sırasıyla):** ödeme ekranında taksit seçimi ve
 vade farkı hiçbir tarayıcı testinde yok, demo modunda havaleyle sipariş
 denenmiyor; demo modunda sipariş durumları (Kargoya Ver, İptal ve kuponun
-geri sayılması, Ödeme Alındı) hiç denenmiyor; veritabanı modunda panel,
-Hesabım ve servis paneli taraması (11.4); demo deposunun işlemlerinin
+geri sayılması, Ödeme Alındı) hiç denenmiyor; demo deposunun işlemlerinin
 çoğunun birim testi yok; yüklenen dosya anahtarındaki `..` denetimi
 kaldırılınca hiçbir test düşmüyor (`file-rules.ts:154`).
 
-**Tekrar ve bakım (11. parça):** `panelLogin` 24 dosyada, `field` 6,
-`newEmail` 4, `loginViaForm` 3 dosyada; dört SAP / posta betiği
+**Tekrar ve bakım (11. parça):** `field` 6, `newEmail` 4,
+`loginViaForm` 3 dosyada; `tests/e2e-db`'de 32 dosya sıralı (`serial`)
+çalışıyor, ilk hata dosyanın kalanını atlatıyor (11.7 düzeltmesinin
+dışında kaldı); dört SAP / posta betiği
 (`scripts/sap-stok.mjs`, `sap-seri.mjs`, `sap-siparis.mjs`, `posta-oku.mjs`)
 aynı iskeletin kopyası; testlerde örnek veriye bağlı sabitler
 (`/urun/forcemig-200` 6 yerde vb.); `scripts/e2e-db.mts`, `playwright*.ts`,

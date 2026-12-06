@@ -1,8 +1,7 @@
-import type { Page } from "@playwright/test";
 import { turkeyDateKey } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, refreshSite, registerMember, sql, test } from "./yardimci";
+import { field, serviceAccount } from "../e2e/yardimci";
+import { closeDatabase, expect, panelLogin, refreshSite, registerMember, serviceLogin, sql, test } from "./yardimci";
 
 /**
  * SERVIS TALEBI AKISI VERITABANINDA (teknik servis modulu 3. asama;
@@ -20,7 +19,6 @@ import { closeDatabase, expect, refreshSite, registerMember, sql, test } from ".
  */
 test.describe.configure({ mode: "serial" });
 
-const admin = demoAccount("Yönetici");
 const ostim = serviceAccount("Yetkili Servis");
 const center = serviceAccount("Merkez Servis");
 const stamp = Date.now();
@@ -37,22 +35,6 @@ test.afterAll(async () => {
   await sql("DELETE FROM service_sessions WHERE account_id IN (SELECT id FROM service_accounts WHERE username IN ($1, $2))", [ostim.username, center.username]);
   await closeDatabase();
 });
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
-
-async function serviceLogin(page: Page, account: { username: string; password: string }) {
-  await page.goto("/teknik-servis/giris");
-  await field(page, "Kullanıcı adı").fill(account.username);
-  await field(page, "Şifre").fill(account.password);
-  await page.getByRole("button", { name: "Giriş Yap" }).click();
-  await expect(page).toHaveURL(/\/teknik-servis\/?$/);
-}
 
 const row = async () =>
   (

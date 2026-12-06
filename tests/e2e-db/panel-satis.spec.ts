@@ -1,7 +1,6 @@
-import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
 import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › SATIS VERITABANINDA (Asama 5, 1. alan; KARARLAR K-99)
@@ -19,14 +18,6 @@ const stamp = Date.now();
 const ORDER = { id: `o-e2e-${stamp}`, code: `SIP-E2E-${stamp}` };
 const RETURN = { id: `r-e2e-${stamp}`, code: `IAD-E2E-${stamp}` };
 const COUPON = `PANEL-${stamp}`.slice(0, 30);
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 const auditRows = (entityId: string) =>
   sql<{ action: string; actor_name: string; changes: Record<string, unknown> | null }>(
@@ -71,7 +62,8 @@ test("oturumsuz ya da başka siteden gelen panel isteği reddedilir", async ({ r
 
 test("sipariş: kargoya verme ve teslim sunucuya yazılır; ekran açıldıktan sonra değişen kayıt kaydedilmez", async ({ page, problems }) => {
   const started = new Date();
-  await panelLogin(page);
+  // Yeni giris: girisin islem kaydina yazildigi denenir (ortak oturum kullanilmaz).
+  await panelLogin(page, { fresh: true });
   const [login] = await sql<{ actor_name: string }>(
     "SELECT actor_name FROM audit_log WHERE action = 'login' AND entity_label = $1 AND at >= $2",
     [admin.email, started],

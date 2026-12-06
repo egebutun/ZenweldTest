@@ -1,8 +1,7 @@
 import { DEALER_TAX_NUMBER_INVALID } from "@zenweld/data";
 import { writeFile } from "node:fs/promises";
-import type { Page } from "@playwright/test";
-import { demoAccount, field } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { field } from "../e2e/yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * TEKNIK SERVIS MODULU SUNUCUDA, ADIM 2.1: SERI NUMARALARI (docs/SUNUCU.md ›
@@ -14,7 +13,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  */
 test.describe.configure({ mode: "serial" });
 
-const admin = demoAccount("Yönetici");
 const stamp = Date.now();
 const S = (n: number | string) => `E2E-${stamp}-${n}`;
 const key = { authorization: `Bearer ${process.env.CRON_SECRET}` };
@@ -23,14 +21,6 @@ test.afterAll(async () => {
   await sql("DELETE FROM machine_serials WHERE serial_number LIKE $1", [`E2E-${stamp}-%`]);
   await closeDatabase();
 });
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 const stored = (serial: string) =>
   sql<{ product_id: string | null; buyer_kind: string; dealer_id: string | null; sold_at: string | null }>(

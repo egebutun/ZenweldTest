@@ -1,6 +1,4 @@
-import type { Page } from "@playwright/test";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › ISLEM KAYDI (Asama 5, 6. alan)
@@ -11,16 +9,7 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  */
 test.afterAll(closeDatabase);
 
-const admin = demoAccount("Yönetici");
 const stamp = Date.now();
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 test("işlem kaydı: panele giriş görünür; işleme ve yöneticiye göre süzülür", async ({ page }) => {
   await panelLogin(page);

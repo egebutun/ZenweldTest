@@ -1,11 +1,11 @@
 import { writeFile } from "node:fs/promises";
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { APIRequestContext, Cookie, Page } from "@playwright/test";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { isInWarehouse, salePriceExVat, warehouseStockMap, type Product, type WarehouseStockRow } from "@zenweld/data";
 import { readCatalog, readWarehouseStock } from "../../packages/db/src/read";
 import * as schema from "../../packages/db/src/schema";
-import { demoAccount, expect, newVisitor, test } from "../e2e/yardimci";
+import { demoAccount, expect, field, newVisitor, test } from "../e2e/yardimci";
 
 /**
  * VERITABANI MODUNUN TARAYICI TESTLERI ICIN ORTAK PARCALAR
@@ -122,6 +122,46 @@ export async function registerMember(request: APIRequestContext, email: string, 
     data: { role: "individual", email, password, firstName: "Deneme", lastName: "Üye", phone: "05551112233" },
   });
   expect(answer.status()).toBe(200);
+}
+
+/** Panelin oturum cerezi (apps/zenweld-web › lib/server/session-cookie.ts › SESSION_COOKIES.admin). */
+const PANEL_COOKIE = "zw_panel";
+let panelCookie: Cookie | undefined;
+
+/** Bu sayfanin tarayicisinda gecerli bir panel oturumu var mi. */
+const panelSessionAlive = async (page: Page) => ((await (await page.request.get("/api/yonetim/oturum/ben")).json()) as { user: unknown }).user != null;
+
+/**
+ * PANEL OTURUMU (kod incelemesi 11.7)
+ *
+ * Yonetici bir kez, arayuzden degil API ile giris yapar; oturum cerezi
+ * testler boyunca kullanilir (her testte arayuzden giris yapilmaz). Oturum
+ * gecersizse (bir test cikis yapti, hesap askiya alindi ya da kilitlendi)
+ * yeniden giris yapilir. Sayfa panelin ana sayfasinda acilir. Girisin
+ * kendisini deneyen testler (panel.spec.ts) arayuzden girer; girisin
+ * islem kaydina yazildigini deneyen test { fresh: true } ile yeni giris
+ * yapar.
+ */
+export async function panelLogin(page: Page, options: { fresh?: boolean } = {}): Promise<void> {
+  const context = page.context();
+  if (panelCookie && !options.fresh) await context.addCookies([panelCookie]);
+  if (options.fresh || !panelCookie || !(await panelSessionAlive(page))) {
+    const answer = await page.request.post("/api/yonetim/oturum/giris", { data: demoAccount("Yönetici") });
+    expect(answer.status(), "panel girişi (README'deki yönetici hesabı)").toBe(200);
+    panelCookie = (await context.cookies()).find((c) => c.name === PANEL_COOKIE);
+    if (!panelCookie) throw new Error(`Panel oturum çerezi (${PANEL_COOKIE}) alınamadı.`);
+  }
+  await page.goto("/yonetim");
+  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
+}
+
+/** Teknik servis paneline giris (hesap README'deki tablodan; serviceAccount). */
+export async function serviceLogin(page: Page, account: { username: string; password: string }): Promise<void> {
+  await page.goto("/teknik-servis/giris");
+  await field(page, "Kullanıcı adı").fill(account.username);
+  await field(page, "Şifre").fill(account.password);
+  await page.getByRole("button", { name: "Giriş Yap" }).click();
+  await expect(page).toHaveURL(/\/teknik-servis\/?$/);
 }
 
 /** Bireysel demo uyesiyle giris (hesap README'deki tablodan). */

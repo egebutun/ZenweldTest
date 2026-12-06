@@ -243,8 +243,9 @@ export function HeroClient() {
 
           <AdminCard>
             <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-zw-grey-600">Genel</div>
-            <FormRow label={`Her sayfanın ekranda kalma süresi — ${draft.intervalSeconds} sn`}>
+            <FormRow htmlFor="hero-interval" label={`Her sayfanın ekranda kalma süresi — ${draft.intervalSeconds} sn`}>
               <input
+                id="hero-interval"
                 type="range"
                 min={HERO_LIMITS.intervalSeconds[0]}
                 max={HERO_LIMITS.intervalSeconds[1]}

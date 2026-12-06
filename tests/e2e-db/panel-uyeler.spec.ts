@@ -1,7 +1,6 @@
-import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
 import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, newVisitor, registerMember, sql, test } from "./yardimci";
+import { closeDatabase, expect, newVisitor, panelLogin, registerMember, sql, test } from "./yardimci";
 
 /**
  * PANEL › UYELER VERITABANINDA (Asama 5, 6. alan; KARARLAR K-35, K-36, K-99)
@@ -15,14 +14,6 @@ test.describe.configure({ mode: "serial" });
 const admin = demoAccount("Yönetici");
 const stamp = Date.now();
 const MEMBER = { email: `panel-uye-${stamp}@ornek.com`, password: "DenemeSifre123" };
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 const memberRow = async () => (await sql<{ id: string; role: string; status: string }>("SELECT id, role, status FROM users WHERE email = $1", [MEMBER.email]))[0];
 

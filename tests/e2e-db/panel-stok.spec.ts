@@ -1,7 +1,5 @@
-import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › STOK MATRISI VERITABANINDA, ADIM 4.2 (Asama 5, 4. alan; KARARLAR K-99, K-103)
@@ -12,16 +10,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  */
 test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
-
-const admin = demoAccount("Yönetici");
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 /** Aktif bir bayinin, seceneksiz ve yayindaki bir urunde adedi olan satiri. */
 async function dealerRow() {

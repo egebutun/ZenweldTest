@@ -1,7 +1,5 @@
-import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › STOK MATRISI DOSYA YUKLEME VERITABANINDA, ADIM 4.3 (Asama 5, 4. alan;
@@ -14,16 +12,7 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  */
 test.describe.configure({ mode: "serial" });
 
-const admin = demoAccount("Yönetici");
 const CODE = `BAYI-KOD-${Date.now()}`;
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 type Row = { product_id: string; variant_id: string; sku: string; quantity: number };
 const rowsOf = (dealerId: string) =>

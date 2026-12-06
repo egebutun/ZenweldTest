@@ -1,7 +1,6 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › MAGAZA AYARLARI VERITABANINDA, ADIM 5.1 (Asama 5, 5. alan;
@@ -11,16 +10,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * E-posta adresleri: eposta.spec.ts.
  */
 test.describe.configure({ mode: "serial" });
-
-const admin = demoAccount("Yönetici");
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 /** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
 const field = (scope: Locator, label: string) =>

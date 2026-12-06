@@ -2,11 +2,10 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Page } from "@playwright/test";
 import { uploadTypeError } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { demoAccount, field, selectTab } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { field, selectTab } from "../e2e/yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › VIDEOLAR VERITABANINDA (KARARLAR K-125, K-99)
@@ -18,16 +17,7 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
 test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
-const admin = demoAccount("Yönetici");
 const TITLE = `Sahada ForceArc ${Date.now() % 100000}`;
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 test("video kaydedilir, işlem kaydına yazılır ve anasayfada görünür; örnek veriye döner", async ({ page }) => {
   await panelLogin(page);

@@ -1,6 +1,4 @@
-import type { Page } from "@playwright/test";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › UZUN LISTELER SUNUCUDA (veritabani modu; docs/ADMIN-KULLANIM.md › 2)
@@ -10,16 +8,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * tests/e2e/panel-listeler.spec.ts.
  */
 test.afterAll(closeDatabase);
-
-const admin = demoAccount("Yönetici");
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 test("siparişler: sayfaya yalnızca o sayfanın siparişleri gelir; arama ve durum sunucuda", async ({ page, problems }) => {
   await panelLogin(page);

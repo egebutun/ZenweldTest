@@ -1,6 +1,4 @@
-import type { Page } from "@playwright/test";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL ANA SAYFASI VERITABANINDA (KARARLAR K-99, K-157)
@@ -11,16 +9,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * tests/e2e/panel-ana-sayfa.spec.ts.
  */
 test.afterAll(closeDatabase);
-
-const admin = demoAccount("Yönetici");
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 const count = async (query: string) => Number((await sql<{ n: string }>(query))[0].n);
 

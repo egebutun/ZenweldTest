@@ -1,7 +1,6 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › BAYI AGI VERITABANINDA, ADIM 4.1 (Asama 5, 4. alan; KARARLAR K-99, K-103)
@@ -13,19 +12,10 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
 test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
-const admin = demoAccount("Yönetici");
 const stamp = Date.now();
 const DEALER = { name: `Deneme Bayi ${stamp}`, renamed: `Deneme Bayi Yeni ${stamp}` };
 const RETAILER = `Deneme Satıcı ${stamp}`;
 const REP = { name: `Deneme Temsilci ${stamp}`, email: `temsilci-${stamp}@ornek.com` };
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 /** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
 const field = (scope: Locator, label: string) =>

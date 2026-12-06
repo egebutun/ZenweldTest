@@ -1,8 +1,6 @@
-import type { Page } from "@playwright/test";
 import { uploadTypeError } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, test } from "./yardimci";
 
 /**
  * PANELDEN DOSYA YUKLEME VE /dosya ADRESI (KARARLAR K-108)
@@ -14,17 +12,8 @@ import { closeDatabase, expect, test } from "./yardimci";
  */
 test.afterAll(closeDatabase);
 
-const admin = demoAccount("Yönetici");
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const file = (name: string, mimeType: string, buffer: Buffer) => ({ multipart: { dosya: { name, mimeType, buffer } } });
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 test("oturumsuz ya da başka siteden gelen yükleme reddedilir", async ({ request }) => {
   const anonymous = await request.post("/api/yonetim/dosya?tur=gorsel", file("a.png", "image/png", PNG));

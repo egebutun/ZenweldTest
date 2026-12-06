@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, memberLogin, sql, test } from "./yardimci";
+import { closeDatabase, expect, memberLogin, registerMember, sql, test } from "./yardimci";
 
 /**
  * PANEL GIRISI VE KORUMASI (Asama 4.3; IS-KURALLARI › 16, KARARLAR K-94)
@@ -159,18 +159,23 @@ test("aynı adresten 10 başarısız panel girişinden sonra o adres 15 dakika g
 });
 
 test("panelde de 10 yanlış şifreden sonra 15 dakika giriş yapılamaz; başarısız girişler İşlem Kaydı'nda", async ({ request }) => {
+  // Kilit testi gercek yoneticiyi (README) kilitlemez: kendi yonetici hesabini acar, sonunda siler
+  // (kod incelemesi 11.7; test yarida kalsa da sonraki panel testleri girebilsin).
+  const lockAdmin = { email: `kilit-${Date.now()}@ornek.com`, password: "KilitDeneme123" };
+  await registerMember(request, lockAdmin.email, lockAdmin.password);
+  await sql("UPDATE users SET role = 'admin' WHERE email = $1", [lockAdmin.email]);
   const since = (await sql<{ max: number | null }>("SELECT max(id)::int AS max FROM audit_log"))[0].max ?? 0;
   // Her deneme ayri adresten: bu test hesap kilidini dener, adres siniri (yukaridaki test) devreye girmesin.
   // Basliksiz istekler sunucuda tek adresten (127.0.0.1) sayilir; o adres kapanirsa sonraki panel testleri giremezdi.
   const from = (i: number) => ({ "x-forwarded-for": `192.0.2.${i + 1}` });
   try {
     for (let i = 0; i < 9; i++) {
-      const answer = await request.post("/api/yonetim/oturum/giris", { data: { email: admin.email, password: "yanlis" }, headers: from(i) });
+      const answer = await request.post("/api/yonetim/oturum/giris", { data: { email: lockAdmin.email, password: "yanlis" }, headers: from(i) });
       expect(answer.status()).toBe(401);
     }
-    const tenth = await request.post("/api/yonetim/oturum/giris", { data: { email: admin.email, password: "yanlis" }, headers: from(9) });
+    const tenth = await request.post("/api/yonetim/oturum/giris", { data: { email: lockAdmin.email, password: "yanlis" }, headers: from(9) });
     expect([tenth.status(), (await tenth.json()).error]).toEqual([429, "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin."]);
-    const locked = await request.post("/api/yonetim/oturum/giris", { data: admin, headers: from(10) });
+    const locked = await request.post("/api/yonetim/oturum/giris", { data: lockAdmin, headers: from(10) });
     expect(locked.status()).toBe(429);
     // Basarisiz denemeler kayitta: yapan bilinmez; yazilan e-posta, adres ve sonuc (kod incelemesi 2.3).
     const failed = await sql<{ actor_user_id: string | null; actor_name: string; entity_label: string; changes: Record<string, string>; ip: string | null }>(
@@ -178,12 +183,9 @@ test("panelde de 10 yanlış şifreden sonra 15 dakika giriş yapılamaz; başar
       [since],
     );
     expect(failed).toHaveLength(11);
-    expect(failed[0]).toMatchObject({ actor_user_id: null, actor_name: "Bilinmiyor", entity_label: admin.email.toLowerCase(), changes: { Sonuç: "E-posta ya da şifre hatalı" } });
+    expect(failed[0]).toMatchObject({ actor_user_id: null, actor_name: "Bilinmiyor", entity_label: lockAdmin.email.toLowerCase(), changes: { Sonuç: "E-posta ya da şifre hatalı" } });
     expect(failed[10].changes).toEqual({ Sonuç: "Çok fazla yanlış deneme: hesap kilitli" });
   } finally {
-    await sql(
-      "UPDATE users SET failed_login_count = 0, failed_login_since = NULL, login_locked_until = NULL WHERE email = $1",
-      [admin.email],
-    );
+    await sql("DELETE FROM users WHERE email = $1", [lockAdmin.email]);
   }
 });

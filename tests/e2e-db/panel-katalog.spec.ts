@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, firstAnswer, offerOnPage, sql, test } from "./yardimci";
+import { closeDatabase, expect, firstAnswer, offerOnPage, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › KATALOG VERITABANINDA, ADIM 3.1 VE 3.2 (Asama 5, 3. alan; KARARLAR K-99, K-101)
@@ -14,7 +13,6 @@ import { closeDatabase, expect, firstAnswer, offerOnPage, sql, test } from "./ya
 test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
-const admin = demoAccount("Yönetici");
 const stamp = Date.now();
 /** 1 x 1 PNG (tarayici kucultmez, oldugu gibi yuklenir). */
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -24,14 +22,6 @@ const CATEGORY = { id: `c-e2e-${stamp}`, slug: `deneme-kategori-${stamp}`, name:
 const NEW = { slug: `yeni-kategori-${stamp}`, name: `Yeni Kategori ${stamp}` };
 const NEW_GROUP = `Yeni Grup ${stamp}`;
 const PRODUCT = { name: `Deneme Ürün ${stamp}`, sku: `ZW-E2E-${stamp}`, slug: `deneme-urun-${stamp}`, newSlug: `deneme-urun-yeni-${stamp}` };
-
-async function panelLogin(page: Page) {
-  await page.goto("/yonetim/giris");
-  await page.fill("#admin-email", admin.email);
-  await page.fill("#admin-password", admin.password);
-  await page.locator("form button[type=submit]").click();
-  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
-}
 
 /** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
 const field = (page: Page, label: string) =>
