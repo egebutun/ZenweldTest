@@ -204,8 +204,9 @@ npm run start --workspace apps/zenweld-web
 ### Canlı ve deneme veritabanına veri yükleme
 
 `DATABASE_URL` o veritabanını gösterirken önce `npm run db:migrate`, sonra
-`npm run db:yukle canli` (ya da `deneme`). Varsayılan olarak yalnızca eksik
-kayıtlar eklenir; `guncelle` eklenirse paneldeki değişikliklerin üzerine
+`npm run db:yukle canli` (ya da `deneme`). Canlıya bir kez, boş veritabanına
+çalıştırılır; sonrasında veri panelden girilir (KARARLAR K-170). Varsayılan
+olarak yalnızca eksik kayıtlar eklenir; `guncelle` eklenirse paneldeki değişikliklerin üzerine
 yazılır. Üyeler ve satış hareketleri hiç yüklenmez, hiçbir kayıt silinmez;
 bilgisayar dışındaki veritabanına yüklemeden önce adı yazılarak onay verilir.
 Canlıya depo stoğu da yüklenmez; ilk SAP okumasıyla gelir (K-122).

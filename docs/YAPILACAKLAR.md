@@ -539,9 +539,10 @@ kendi sunucumuzda ve kendi alan adımızla yayınlanır. Demo şu an Vercel'de
   garanti, yorum, kupon, depo stoğu ve bayi stok listeleri canlıya
   yüklenmez; depo stoğu ilk SAP okumasıyla gelir (K-122), o zamana kadar
   ürünler "STOKTA YOK" görünür. Panel
-  veritabanına yazdığı için veri doğrudan panelden girilir; komut yalnızca
-  eksik kayıtları ekler, `guncelle` yazılırsa paneldeki değişikliklerin
-  üzerine yazar ([SUNUCU.md › Veri yükleme](SUNUCU.md#veri-yükleme)).
+  veritabanına yazdığı için veri doğrudan panelden girilir; komut canlıya
+  bir kez, boş veritabanına çalışır, sonra yeniden çalıştırılmaz
+  (KARARLAR K-170; [SUNUCU.md › Veri yükleme](SUNUCU.md#veri-yükleme)).
+  Canlıya geçişte kullanıldıktan sonra komut kaldırılabilir.
   `npm run db:seed` örnek üye ve siparişleri de yüklediği için yalnızca
   bilgisayarda çalışır.
 - Bayiler, satıcılar, POS ve IBAN bilgileri açılıştan önce gerçekleriyle

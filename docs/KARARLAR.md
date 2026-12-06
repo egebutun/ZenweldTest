@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-169; yeni karar K-170'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-170; yeni karar K-171'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -38,7 +38,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
-12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122
+12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170
 13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168
 
 ---
@@ -1933,7 +1933,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
     bayi/satıcı stok listeleri (site dolu görünsün, her şey denenebilsin).
   - **Hiçbir yere:** demo hesaplar ve örnek üyeler, adresler, siparişler,
     teklifler, iadeler, servis talepleri, garantiler.
-- Komut hiçbir kaydı silmez ve tekrar çalıştırılabilir.
+- Komut hiçbir kaydı silmez ve tekrar çalıştırılabilir. (**Değişti →
+  K-170:** canlıya bir kez çalışır.)
   - Varsayılan olarak yalnızca eksik kayıtları ekler; paneldeki
     değişikliklere dokunmaz.
   - `guncelle` yazılırsa farklı olan kayıtları bugünkü veriyle değiştirir
@@ -1963,6 +1964,17 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** SAP bağlanmadan site açılırsa örnek (gerçek olmayan) stok
   adetleri görünmesin; ilk SAP okumasına kadar ürünler "STOKTA YOK"
   görünür.
+
+
+### K-170 · `db:yukle` canlıya bir kez çalışır
+- Canlıya geçişte, tablolar kurulduktan sonra `npm run db:yukle canli`
+  boş veritabanına bir kez çalışır. Sonrasında bütün veri panelden
+  girilir; komut canlıda yeniden çalıştırılmaz.
+- Canlıya geçişte kullanıldıktan sonra komut kaldırılabilir.
+- **Neden:** Sahibi canlıdan sonra her şeyi panelden yönetir. Komut
+  yeniden çalıştırılırsa panelde silinen ürün kombinasyonları ve filtre
+  işaretleri geri gelir, başka kategoriye taşınmış ürün varsa yükleme
+  yarıda durur; bu yüzden düzeltilmedi (kod incelemesi).
 
 ### K-92 · Canlı site kendi sunucumuzda, kendi alan adımızla
 - Canlı site Vercel'de yayınlanmaz; kendi sunucumuzda ve kendi alan

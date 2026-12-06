@@ -363,7 +363,7 @@ varyantın ürünün her seçeneğinden tam bir değer alması.
 | `npm run db:migrate` | Henüz çalışmamış betikleri çalıştırır |
 | `npm run db:reset` | Bilgisayardaki veritabanını silip tabloları baştan kurar; yalnızca `localhost` adresinde çalışır |
 | `npm run db:seed` | Sitenin örnek verisini boş veritabanına yükler; yalnızca `localhost` adresinde çalışır ([5](#5-örnek-veri-ve-veri-yükleme)) |
-| `npm run db:yukle <canli\|deneme> [guncelle]` | Bugünkü veriyi canlı ya da deneme veritabanına yükler; içerik görsellerini önce dosya deposuna kopyalar (`DOSYA_KLASORU` gerekir); varsayılan yalnızca eksik kayıtları ekler; bilgisayar dışındaki veritabanında onay ister ([Veri yükleme](#veri-yükleme)) |
+| `npm run db:yukle <canli\|deneme> [guncelle]` | Bugünkü veriyi canlı ya da deneme veritabanına yükler; içerik görsellerini önce dosya deposuna kopyalar (`DOSYA_KLASORU` gerekir); varsayılan yalnızca eksik kayıtları ekler; bilgisayar dışındaki veritabanında onay ister. Canlıya bir kez çalışır (K-170; [Veri yükleme](#veri-yükleme)) |
 | `npm run db:generate` | Şema değişince yeni geçiş betiği üretir |
 | `npm run db:studio` | Tabloları tarayıcıda gösterir (Drizzle Studio); veriler bilgisayardaki veritabanından gelir |
 | `npm run test:db` | Veritabanı testleri (`tests/db`); test veritabanını her seferinde baştan kurar. Tablo listesinin ve kolonların VERITABANI.md ile aynı olduğunu da dener: belgeye yazılmayan bir tablo ya da kolon eklenirse test düşer |
@@ -412,7 +412,15 @@ ayarlar) tablolara yazılır. Ne yazıldığı tablo tablo ekrana basılır.
 
 ### Veri yükleme
 
-`npm run db:yukle`, `src/load.ts`; KARARLAR K-90, K-91. Sitenin bugünkü
+`npm run db:yukle`, `src/load.ts`; KARARLAR K-90, K-91, K-170.
+
+**Bir kez çalışır (K-170):** canlıya geçişte, tablolar kurulduktan sonra
+boş veritabanına. Sonrasında bütün veri panelden girilir; komut canlıda
+yeniden çalıştırılmaz, kullanıldıktan sonra kaldırılabilir. Yeniden
+çalıştırılırsa panelde silinen ürün kombinasyonları ve filtre işaretleri
+geri gelir; başka kategoriye taşınmış ürün varsa yükleme yarıda durur.
+
+Sitenin bugünkü
 verisi (`packages/data` › `createSeedDatabase`) canlı ya da deneme
 veritabanına yazılır. Tablolar önce `npm run db:migrate` ile kurulur;
 kurulmamışsa komut bunu söyler. Bağlantı `DATABASE_URL`'dir.

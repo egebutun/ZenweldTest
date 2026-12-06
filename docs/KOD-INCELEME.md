@@ -741,13 +741,7 @@ silinmesi; ana sayfanın işlem dışında çalışması; geri almada silinmiş
 bağlantılı eşzamanlılık testi hiç yok (kupon sınırı, kayıt numarası, açık
 talep, stok kilidi); veritabanı kapalıyken uçların davranışı.
 
-**Belge–kod uyuşmazlıkları (3. parça):** SUNUCU.md:434-438 (taşınan
-ürünün filtrelerini veritabanı siler) ↔ `db:yukle` yeniden çalışınca
-duruyor; K-91 ve SUNUCU "paneldeki değişikliklere dokunmaz" ↔ yeniden
-çalışınca alt tabloları geri ekliyor (sahibinin kararı: düzeltilmez,
-`db:yukle` yalnızca canlıya geçişte bir kez çalışır; belgeye not sahibine
-soruldu);
-VERITABANI.md › 15 benzersiz alanlar listesinde yedek parça kodu, işçilik
+**Belge–kod uyuşmazlıkları (3. parça):** VERITABANI.md › 15 benzersiz alanlar listesinde yedek parça kodu, işçilik
 işlemi adı, YouTube video kimliği, kargo firması adı, gelen e-postanın
 Message-ID'si yok; `readSettings` (`read.ts:434-468`) ayar
 satırları yoksa bazı alanlar varsayılanları eziyor (yalnızca `db:migrate`
