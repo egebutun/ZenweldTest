@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import { demoHash } from "../hash";
 
@@ -30,5 +31,22 @@ export async function checkPassword(plain: string, stored: string): Promise<{ ok
   } catch {
     // Bozuk ya da taninmayan ozet: giris yapilamaz.
     return { ok: false };
+  }
+}
+
+let dummyHash: Promise<string> | undefined;
+
+/**
+ * Hesap yokken (ya da bu bolume ait degilken) de ayni agirlikta bir sifre
+ * denetimi: sabit bir sahte ozete karsi dogrulama yapilir, sonucu
+ * kullanilmaz. Boylece yanit suresi hesap varken ve yokken ayni olur;
+ * bir e-postanin uye olup olmadigi sureden anlasilmaz (kod incelemesi 2.2).
+ */
+export async function checkPasswordWithoutAccount(plain: string): Promise<void> {
+  dummyHash ??= hashPassword(randomBytes(16).toString("hex"));
+  try {
+    await verify(await dummyHash, plain);
+  } catch {
+    /* sonuc kullanilmaz */
   }
 }

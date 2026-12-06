@@ -513,16 +513,6 @@ toplu atama yok; şifre özeti tarayıcıya gitmiyor; sunucunun istemcinin
 verdiği adrese istek attığı uç yok. Kararınızı bekleyen 5, 6 ve 7. maddeler
 bu parçadan.
 
-2.2 **Kimin üye olduğu birkaç yoldan anlaşılabiliyor.** Orta · veritabanı
-   modu. (Kararla ilgili kısmı: madde 5 ve 6.)
-   - Yer: `packages/auth/src/server/accounts.ts:73-80` (hesap yoksa şifre
-     özeti hiç hesaplanmıyor: yanıt ~2 ms, varsa ~27 ms; denendi),
-     `packages/auth/src/server/service.ts:117-124` (servis hesabında aynı);
-     `app/api/uyelik/[islem]/route.ts:110-127` ve
-     `app/api/teknik-servis/oturum/[islem]/route.ts:77-93` (sıfırlama
-     e-postası yanıttan önce bekleniyor: hesap varsa yanıt gecikiyor).
-   - Düzeltme: hesap yoksa da sabit bir sahte özetle denetim yapılsın;
-     sıfırlama e-postası yanıttan sonra gönderilsin (`after()`).
 2.3 **`yonetici:olustur` kilitli yöneticinin kilidini açmıyor; başarısız
    panel girişleri kayda yazılmıyor.** Orta · veritabanı modu.
    - Yer: `packages/auth/scripts/create-admin.ts:109-112` (şifreyi
@@ -581,7 +571,7 @@ bu parçadan.
 - Üye ve servis hesabının giriş/kilit/sıfırlama kodu iki kopya
   (`accounts.ts` ↔ `service.ts`, `password-reset.ts` ↔ `service.ts:200-266`);
   özet fonksiyonu üç kopya (`session.ts:38`, `password-reset.ts:26`,
-  `service.ts:50`). Tek uygulama olsun; 2.2–2.4 tek yerde düzelir.
+  `service.ts:50`). Tek uygulama olsun; 2.3–2.4 tek yerde düzelir.
 - Çerez yazma/silme dört fonksiyon (`session-cookie.ts:34-57`) → çerez adı
   parametreli iki fonksiyon. Tarayıcıdaki istek fonksiyonu üç kopya
   (`auth-context.tsx:124`, `service-context.tsx:65`, `lib/account-api.ts:7`).
@@ -1900,8 +1890,8 @@ eşleşiyor. Kararınızı bekleyen 19. ve 20. madde bu parçadan; 16 genişledi
   19; "demo" ima eden metinler: 16.
 
 **Karara dokunanlar (10. parça):** K-94'ün "e-posta ele verilmesin" ilkesine
-uymayan kayıt mesajı ve hesap kilidi 2.2 ve kararınızı bekleyen 6. maddede
-yazılı. K-47: güven şeridi sabit metin ("₺5.000 üzeri ücretsiz kargo",
+uymayan kayıt mesajı ve hesap kilidi kararınızı bekleyen 5. ve 6. maddede
+yazılı (yanıt süresindeki fark 2.2'yle düzeltildi). K-47: güven şeridi sabit metin ("₺5.000 üzeri ücretsiz kargo",
 "12 taksit"); panelde kargo sınırı ya da taksit değişirse şerit eski kalır
 (karar gereği; bilginize).
 

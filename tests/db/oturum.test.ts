@@ -177,6 +177,26 @@ describe("üyelik işlemleri (site)", () => {
     });
   });
 
+  it("yanıt süresi hesabın olup olmadığını ele vermez: hesap yokken de şifre denetimi yapılır (kod incelemesi 2.2)", async () => {
+    await withUsers(async (db, client) => {
+      await client.query("UPDATE users SET password_hash = $1", [await hashPassword("dogru-sifre")]);
+      const median = async (email: string) => {
+        const times: number[] = [];
+        for (let i = 0; i < 5; i++) {
+          const started = performance.now();
+          expect((await login(db, { email, password: "yanlis" }, "site", {}, start)).ok).toBe(false);
+          times.push(performance.now() - started);
+        }
+        return times.sort((a, b) => a - b)[2];
+      };
+      const existing = await median("uye@ornek.com");
+      // Hesap yok ya da bu bolumun hesabi degil (yonetici sitede): sure yakin olmali
+      // (duzeltmeden once ~2 ms'ye ~27 ms).
+      expect(await median("yok@ornek.com")).toBeGreaterThan(existing * 0.5);
+      expect(await median("yonetici@ornek.com")).toBeGreaterThan(existing * 0.5);
+    });
+  });
+
   it("10 yanlış denemede 15 dakika giriş yapılamaz (doğru şifreyle de); süre dolunca girilir", async () => {
     await withUsers(async (db, client) => {
       await client.query("UPDATE users SET password_hash = $1 WHERE id = 'u-uye'", [await hashPassword("dogru-sifre")]);

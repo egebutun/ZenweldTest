@@ -623,6 +623,9 @@ dosyaları derlemede atılır.
   `/api/uyelik/ben` ile üyeyi okur. Başka siteden gelen istek (Origin
   farklı) reddedilir. Girişte üye satırı kilitlenir: aynı anda gelen yanlış
   denemeler de doğru sayılır (`failed_login_*`, `login_locked_until`).
+  Hesap yoksa (ya da bu bölümün hesabı değilse) da sahte bir özetle şifre
+  denetimi yapılır (`checkPasswordWithoutAccount`): yanıt süresinden bir
+  e-postanın üye olup olmadığı anlaşılmaz. Teknik servis girişi de aynı.
   Tarayıcıya giden üye kaydında şifre özeti boştur.
 - **Panel girişi:** Veritabanı modunda panelin girişi ve çıkışı
   `apps/zenweld-web/src/app/api/yonetim/oturum/[islem]/route.ts` ucundan
@@ -637,7 +640,8 @@ dosyaları derlemede atılır.
   `password_reset_tokens`'a yazılır (üyenin eski bağlantıları silinir) ve
   bağlantı (`<NEXT_PUBLIC_SITE_URL>/sifre-sifirla?anahtar=…`; adres isteğin
   Host başlığından alınmaz) üyeye e-postayla gider ("Zenweld şifre
-  sıfırlama", düz metin). Aynı üye için 15 dakikada bir. E-postanın
+  sıfırlama", düz metin). E-posta yanıttan sonra gönderilir: yanıt süresi
+  de hesap varken ve yokken aynıdır. Aynı üye için 15 dakikada bir. E-postanın
   gitmemesi ziyaretçiye gösterilmez (hesabın olup olmadığı belli olmasın);
   sunucu kaydına "Şifre sıfırlama e-postası gönderilemedi" yazılır,
   bağlantı yazılmaz. `POST /api/uyelik/sifre-sifirla` anahtarı ve yeni
@@ -691,7 +695,8 @@ dosyaları derlemede atılır.
   (`<NEXT_PUBLIC_SITE_URL>/teknik-servis/sifre-sifirla?anahtar=…`) hesabın
   kayıtlı e-postasına gider ("Zenweld Teknik Servis şifre sıfırlama");
   yazışmalara "Şifre Sıfırlama" türüyle ve bağlantısız kaydedilir.
-  E-postanın gitmemesi ziyaretçiye gösterilmez.
+  E-posta yanıttan sonra gönderilir (yanıt süresi hesabı ele vermez);
+  gitmemesi ziyaretçiye gösterilmez.
 - **Tarayıcı tarafı:** `ServiceAuthProvider` (`packages/auth/src/service-context.tsx`);
   demo modunda hesaplar ve oturum tarayıcıdadır.
 - Test: `tests/db/teknik-servis.test.ts` (giriş, tek mesaj, deneme sınırı,

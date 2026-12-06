@@ -211,7 +211,10 @@ test("şifre sıfırlama: aynı mesaj; bağlantıyla yeni şifre, tek kullanım,
     }
     expect(await linksOf()).toBe(1);
     // Yazismalara baglantisiz yazilir (KARARLAR K-116): kaydi goren sifreyi degistiremez.
-    const [logged] = await sql<{ body: string }>("SELECT body FROM email_log WHERE type = 'sifre-sifirlama' AND $1 = ANY(recipients)", [email]);
+    // E-posta yanittan sonra gider (kod incelemesi 2.2): kayit gelene kadar beklenir.
+    const mailLog = () => sql<{ body: string }>("SELECT body FROM email_log WHERE type = 'sifre-sifirlama' AND $1 = ANY(recipients)", [email]);
+    await expect.poll(async () => (await mailLog()).length).toBe(1);
+    const [logged] = await mailLog();
     expect(logged.body).toContain(tr.auth.reset.linkHidden);
     expect(logged.body).not.toContain("anahtar=");
 

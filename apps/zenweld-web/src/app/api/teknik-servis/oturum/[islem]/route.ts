@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import {
   AUTH_ERRORS,
   changeServicePassword,
@@ -80,15 +80,19 @@ export async function POST(request: NextRequest, context: Context) {
       // Baglanti sitenin tanimli adresiyle kurulur (istegin Host basligiyla degil).
       const link = `${getSiteUrl()}/teknik-servis/sifre-sifirla?anahtar=${reset.token}`;
       const text = tr.servicePanel.reset.mailBody.replace("{name}", reset.contactName).replace("{username}", reset.username);
-      const mail = await sendCustomerMail({
-        to: reset.email,
-        subject: tr.servicePanel.reset.mailSubject,
-        text: text.replace("{link}", link),
-        // Yazismalara baglantisiz yazilir: kaydi goren kimse sifreyi degistiremesin.
-        logText: text.replace("{link}", tr.auth.reset.linkHidden),
-        log: { type: "sifre-sifirlama", sourcePath: sourcePath(request) },
+      const page = sourcePath(request);
+      // E-posta yanittan sonra gider: hesap varken yanit gecikmesin (kod incelemesi 2.2).
+      after(async () => {
+        const mail = await sendCustomerMail({
+          to: reset.email,
+          subject: tr.servicePanel.reset.mailSubject,
+          text: text.replace("{link}", link),
+          // Yazismalara baglantisiz yazilir: kaydi goren kimse sifreyi degistiremesin.
+          logText: text.replace("{link}", tr.auth.reset.linkHidden),
+          log: { type: "sifre-sifirlama", sourcePath: page },
+        });
+        if (!mail.delivered) console.warn(`Teknik servis şifre sıfırlama e-postası gönderilemedi (${mail.reason}).`);
       });
-      if (!mail.delivered) console.warn(`Teknik servis şifre sıfırlama e-postası gönderilemedi (${mail.reason}).`);
     }
     return json({ ok: true });
   }

@@ -111,10 +111,14 @@ test("şifre değiştirme ve sıfırlama: bağlantı hesabın e-postasına; tek 
   expect(await linksOf()).toBe(1);
   // Baglanti hesabin kayitli e-postasina yazilir; yazismalarda baglanti saklanmaz (K-116).
   const [account] = await sql<{ email: string }>("SELECT email FROM service_accounts WHERE username = 'ege'");
-  const [logged] = await sql<{ body: string; source_path: string }>(
-    "SELECT body, source_path FROM email_log WHERE type = 'sifre-sifirlama' AND $1 = ANY(recipients) ORDER BY id DESC LIMIT 1",
-    [account.email],
-  );
+  // E-posta yanittan sonra gider (kod incelemesi 2.2): kayit gelene kadar beklenir.
+  const mailLog = () =>
+    sql<{ body: string; source_path: string }>(
+      "SELECT body, source_path FROM email_log WHERE type = 'sifre-sifirlama' AND $1 = ANY(recipients) ORDER BY id DESC LIMIT 1",
+      [account.email],
+    );
+  await expect.poll(async () => (await mailLog()).length).toBe(1);
+  const [logged] = await mailLog();
   expect(logged.body).toContain(tr.auth.reset.linkHidden);
   expect(logged.body).toContain("(ege)");
   expect(logged.body).not.toContain("anahtar=");

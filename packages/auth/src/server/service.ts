@@ -19,7 +19,7 @@ import {
   type LoginAttempts,
 } from "../rules";
 import type { AccountFailure, ClientInfo } from "./accounts";
-import { checkPassword, hashPassword } from "./password";
+import { checkPassword, checkPasswordWithoutAccount, hashPassword } from "./password";
 import { RESET_RULES } from "./password-reset";
 import type { AuthDb, NewSession } from "./session";
 
@@ -114,7 +114,11 @@ export async function serviceLogin(
     .from(schema.serviceAccounts)
     .where(sql`lower(${schema.serviceAccounts.username}) = ${username}`)
     .for("update");
-  if (!found) return fail(401, SERVICE_AUTH_ERRORS.invalidLogin);
+  if (!found) {
+    // Hesap varken ve yokken yanit suresi ayni olsun (kimin hesabi oldugu anlasilmasin).
+    await checkPasswordWithoutAccount(typeof input.password === "string" ? input.password : "");
+    return fail(401, SERVICE_AUTH_ERRORS.invalidLogin);
+  }
   if (isLoginLocked(attemptsOf(found), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
 
   const password = await checkPassword(typeof input.password === "string" ? input.password : "", found.passwordHash);

@@ -11,7 +11,7 @@ import {
   passwordProblem,
   type LoginAttempts,
 } from "../rules";
-import { checkPassword, hashPassword } from "./password";
+import { checkPassword, checkPasswordWithoutAccount, hashPassword } from "./password";
 import { SESSION_RULES, createSession, deleteUserSessions, type AuthDb, type NewSession, type SessionScope } from "./session";
 
 /**
@@ -70,7 +70,11 @@ export async function login(
   const email = text(input.email, 254);
   if (!email) return fail(401, AUTH_ERRORS.invalidLogin);
   const [found] = await db.select().from(schema.users).where(byEmail(email)).for("update");
-  if (!found || !SESSION_RULES[scope].roles.includes(found.role)) return fail(401, AUTH_ERRORS.invalidLogin);
+  if (!found || !SESSION_RULES[scope].roles.includes(found.role)) {
+    // Hesap varken ve yokken yanit suresi ayni olsun (kimin uye oldugu anlasilmasin).
+    await checkPasswordWithoutAccount(typeof input.password === "string" ? input.password : "");
+    return fail(401, AUTH_ERRORS.invalidLogin);
+  }
   if (isLoginLocked(attemptsOf(found), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
 
   const password = await checkPassword(typeof input.password === "string" ? input.password : "", found.passwordHash);

@@ -11,6 +11,7 @@ import {
   changeServicePassword,
   checkPassword,
   deleteServiceSession,
+  hashPassword,
   readServiceSession,
   requestServicePasswordReset,
   resetServicePassword,
@@ -107,6 +108,22 @@ describe("giriş", () => {
       expect(await serviceLogin(db, { username: "olmayan", password: "servis123" }, {}, T0)).toEqual(wrong);
       expect(await serviceLogin(db, { username: "admin@zenweld.com", password: "admin123" }, {}, T0)).toEqual(wrong);
       expect(await serviceLogin(db, {}, {}, T0)).toEqual(wrong);
+    });
+  });
+
+  it("yanıt süresi hesabın olup olmadığını ele vermez (kod incelemesi 2.2)", async () => {
+    await withService(async (db, client) => {
+      await client.query("UPDATE service_accounts SET password_hash = $1", [await hashPassword("servis123")]);
+      const median = async (username: string) => {
+        const times: number[] = [];
+        for (let i = 0; i < 5; i++) {
+          const started = performance.now();
+          expect((await serviceLogin(db, { username, password: "yanlis" }, {}, T0)).ok).toBe(false);
+          times.push(performance.now() - started);
+        }
+        return times.sort((a, b) => a - b)[2];
+      };
+      expect(await median("olmayan")).toBeGreaterThan((await median("ostim")) * 0.5);
     });
   });
 

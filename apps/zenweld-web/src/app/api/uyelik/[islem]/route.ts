@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import {
   AUTH_ERRORS,
   addFavourites,
@@ -113,15 +113,20 @@ export async function POST(request: NextRequest, context: Context) {
       // Baglanti sitenin tanimli adresiyle kurulur (istegin Host basligiyla degil).
       const link = `${getSiteUrl()}/sifre-sifirla?anahtar=${reset.token}`;
       const body = tr.auth.reset.mailBody.replace("{name}", reset.firstName);
-      const mail = await sendCustomerMail({
-        to: reset.email,
-        subject: tr.auth.reset.mailSubject,
-        text: body.replace("{link}", link),
-        // Yazismalara baglantisiz yazilir: kaydi goren kimse sifreyi degistiremesin.
-        logText: body.replace("{link}", tr.auth.reset.linkHidden),
-        log: { type: "sifre-sifirlama", sourcePath: sourcePath(request) },
+      const page = sourcePath(request);
+      // E-posta yanittan sonra gider: hesap varken yanit gecikmesin (kimin
+      // uye oldugu yanit suresinden anlasilmasin; kod incelemesi 2.2).
+      after(async () => {
+        const mail = await sendCustomerMail({
+          to: reset.email,
+          subject: tr.auth.reset.mailSubject,
+          text: body.replace("{link}", link),
+          // Yazismalara baglantisiz yazilir: kaydi goren kimse sifreyi degistiremesin.
+          logText: body.replace("{link}", tr.auth.reset.linkHidden),
+          log: { type: "sifre-sifirlama", sourcePath: page },
+        });
+        if (!mail.delivered) console.warn(`Şifre sıfırlama e-postası gönderilemedi (${mail.reason}).`);
       });
-      if (!mail.delivered) console.warn(`Şifre sıfırlama e-postası gönderilemedi (${mail.reason}).`);
     }
     return json({ ok: true });
   }
