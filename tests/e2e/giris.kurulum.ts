@@ -1,4 +1,5 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import type { Page } from "@playwright/test";
 import { SESSION, demoAccount, expect, field, serviceAccount, test } from "./yardimci";
 
@@ -18,6 +19,8 @@ import { SESSION, demoAccount, expect, field, serviceAccount, test } from "./yar
 async function saveSession(page: Page, path: string): Promise<void> {
   const state = await page.context().storageState();
   for (const origin of state.origins) origin.localStorage = origin.localStorage.filter((item) => item.name !== "zenweld.db.v1");
+  // Klasor GitHub'da yok (.gitignore); yeni indirilen depoda da yazilabilsin.
+  mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify(state));
 }
 test("bireysel üye girişi", async ({ page }) => {

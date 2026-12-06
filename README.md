@@ -161,6 +161,8 @@ docker compose up -d
 # 2. Bağlantı adreslerini apps/zenweld-web/.env.local'a yazın:
 #    DATABASE_URL=postgres://zenweld:zenweld@localhost:5432/zenweld
 #    TEST_DATABASE_URL=postgres://zenweld:zenweld@localhost:5432/zenweld_test
+#    (testler bu veritabanını siler; yalnızca bilgisayardaki, adında "test"
+#    geçen ve DATABASE_URL'den farklı bir veritabanı kabul edilir)
 
 # 3. Tabloları kurun, örnek veriyi yükleyin, testleri çalıştırın
 npm run db:migrate

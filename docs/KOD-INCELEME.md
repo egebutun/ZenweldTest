@@ -1937,35 +1937,14 @@ var; `packages/utils/src/index.ts:4-5` sayfalamayı saymıyor.
 
 ### 11. Testler ve betikler
 
-Bu parçada kritik bulgu yok; iki yüksek önemli bulgu var. Sahibinin sorusu: "testlerde de iyileştirme
+Bu parçada kritik bulgu yok; iki yüksek önemli bulgu vardı (11.1, 11.2;
+düzeltildi). Sahibinin sorusu: "testlerde de iyileştirme
 gerekir mi?" Evet: testler kuralların çoğunu iyi deniyor (sahte fonksiyon
 yok, gerçek kural çağrılıyor; 40 küsur bilerek bozma denemesinin çoğu
 yakalandı), ama para hesabındaki yuvarlamalar, sunucu uçlarının oturum
 denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
 çalışıyor.
 
-11.1 **Temiz kopyada demo tarayıcı testleri hiç başlamıyor.** Yüksek (yeni
-   bir bilgisayarda ya da yeni indirilen depoda testler çalışmaz).
-   - Yer: `tests/e2e/giris.kurulum.ts:18-22` (`saveSession`),
-     `tests/e2e/yardimci.ts:31-35`.
-   - Sorun: oturum dosyaları `tests/e2e/.oturum/` klasörüne yazılıyor; klasör
-     GitHub'da yok (`.gitignore`), kod da oluşturmuyor. Yeni indirilen
-     depoda üç giriş testi "klasör yok" hatasıyla düşer, onlara bağlı 143
-     test hiç çalışmaz. Bu makinede klasör eskiden kaldığı için görünmüyor.
-   - Düzeltme: yazmadan önce klasör oluşturulsun.
-11.2 **`npm run test:db` uzaktaki bir veritabanını da silebilir.** Yüksek
-   (veri kaybı; tetiklenmesi yanlış yazılmış bir ortam değişkeni ister).
-   - Yer: `tests/db/ortak.ts:13-21`, `tests/db/kurulum.ts:8` →
-     `packages/db/src/migrate.ts:23` (`DROP SCHEMA public CASCADE`);
-     `scripts/e2e-db.mts:36`.
-   - Sorun: `test:db`'de "yalnızca bilgisayardaki veritabanı" denetimi yok
-     (`test:e2e:db`'de var). `TEST_DATABASE_URL` kabukta tanımlıysa
-     `.env.local` okunmuyor; `DATABASE_URL` boş kalınca "ikisi aynı olamaz"
-     denetimi hiçbir şeyi yakalamıyor; karşılaştırma düz metin
-     (`localhost` ile `127.0.0.1` farklı sayılıyor; denendi).
-   - Düzeltme: iki betik de ortak bir denetim kullansın: yalnızca
-     localhost, veritabanı adı `_test` ile bitmeli, karşılaştırma adres +
-     port + veritabanı adıyla.
 11.3 **Para hesabındaki yuvarlama ve sınır kurallarını hiçbir test
    yakalamıyor.** Orta (bilerek bozma denemesiyle doğrulandı).
    - Bozulduğunda testlerin yine geçtiği kurallar: kampanya fiyatının ve
@@ -2090,7 +2069,7 @@ adımıyla iki kez).
 
 **Betikler (11. parça):** `db:reset`, `db:seed`, `db:yukle`,
 `yonetici:olustur` korumalı ve doğru (yalnızca localhost / terminal onayı /
-tek işlem / şifre ekrana basılmıyor); `test:db`'de koruma yok (11.2).
+tek işlem / şifre ekrana basılmıyor).
 `site:yenile`, `sap:*`, `posta:oku` başarısızlıkta 1 ile çıkıyor, anahtar
 yazdırmıyor; yanıt beklenen biçimde değilse hata yanlışlıkla "Siteye
 ulaşılamadı" diye bildiriliyor (`scripts/site-yenile.mjs:44-47` ve

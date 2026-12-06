@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { testDatabaseProblem } from "../test-veritabani";
+
+/*
+ * TEST VERITABANININ DENETIMI (tests/test-veritabani.ts): test:db ve
+ * test:e2e:db veritabanini siler; yalnizca bu bilgisayardaki, adinda
+ * "test" gecen ve DATABASE_URL olmayan veritabani kabul edilir.
+ */
+
+const DEV = "postgres://zenweld:zenweld@localhost:5432/zenweld";
+
+describe("test veritabanının denetimi", () => {
+  it("bilgisayardaki, adında test geçen veritabanı kabul edilir", () => {
+    for (const url of [
+      "postgres://zenweld:zenweld@localhost:5432/zenweld_test",
+      "postgresql://zenweld:zenweld@127.0.0.1/zenweld_test_e2e",
+      "postgres://zenweld:zenweld@[::1]:5432/test",
+      "postgres://zenweld:zenweld@LOCALHOST:5432/Zenweld_TEST",
+    ]) {
+      expect(testDatabaseProblem(url, DEV)).toBeNull();
+    }
+    // DATABASE_URL tanımsız da olabilir.
+    expect(testDatabaseProblem("postgres://zenweld:zenweld@localhost:5432/zenweld_test", undefined)).toBeNull();
+  });
+
+  it("tanımsız ya da PostgreSQL adresi olmayan adres reddedilir", () => {
+    expect(testDatabaseProblem(undefined, DEV)).toMatch(/tanımlı değil/);
+    expect(testDatabaseProblem("", DEV)).toMatch(/tanımlı değil/);
+    expect(testDatabaseProblem("mysql://localhost/zenweld_test", DEV)).toMatch(/PostgreSQL adresi değil/);
+    expect(testDatabaseProblem("postgres://zenweld:zenweld@localhost:5432/", DEV)).toMatch(/PostgreSQL adresi değil/);
+    expect(testDatabaseProblem("zenweld_test", DEV)).toMatch(/PostgreSQL adresi değil/);
+  });
+
+  it("uzaktaki veritabanı reddedilir (adında test geçse de)", () => {
+    for (const host of ["db.zenweld.com", "10.0.0.5", "localhost.ornek.com", "127.0.0.2"]) {
+      expect(testDatabaseProblem(`postgres://u:p@${host}:5432/zenweld_test`, DEV)).toMatch(/yalnızca bu bilgisayarda/);
+    }
+  });
+
+  it("adında test geçmeyen veritabanı reddedilir", () => {
+    for (const name of ["zenweld", "zenweld_canli", "contest", "zenweldtest", "testler"]) {
+      expect(testDatabaseProblem(`postgres://u:p@localhost:5432/${name}`, DEV)).toMatch(/adında "test" geçmeli/);
+    }
+  });
+
+  it("DATABASE_URL ile aynı veritabanı reddedilir: localhost ile 127.0.0.1 ve varsayılan port aynı sayılır", () => {
+    const main = "postgres://a:b@localhost:5432/zenweld_test";
+    expect(testDatabaseProblem("postgres://c:d@127.0.0.1/zenweld_test", main)).toMatch(/DATABASE_URL ile aynı/);
+    expect(testDatabaseProblem("postgres://c:d@localhost:5432/zenweld_test?sslmode=disable", main)).toMatch(/DATABASE_URL ile aynı/);
+    // Başka port ya da başka ad: başka veritabanı.
+    expect(testDatabaseProblem("postgres://c:d@localhost:5433/zenweld_test", main)).toBeNull();
+    expect(testDatabaseProblem("postgres://c:d@localhost:5432/zenweld_test_e2e", main)).toBeNull();
+  });
+});

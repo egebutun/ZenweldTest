@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Pool, type PoolClient } from "pg";
 import type { ZenweldDatabase } from "@zenweld/data";
+import { testDatabaseProblem } from "../test-veritabani";
 
 /**
  * VERITABANI TESTLERI ICIN ORTAK PARCALAR
@@ -10,13 +11,16 @@ import type { ZenweldDatabase } from "@zenweld/data";
  * testler birbirinin verisini gormez.
  */
 
+// .env.local her zaman okunur (kabukta tanimli degiskenler ezilmez):
+// TEST_DATABASE_URL kabukta verilse de DATABASE_URL ile karsilastirilir.
 const envFile = fileURLToPath(new URL("../../apps/zenweld-web/.env.local", import.meta.url));
-if (!process.env.TEST_DATABASE_URL && existsSync(envFile)) process.loadEnvFile(envFile);
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
+/** Test veritabaninin adresi; silinmesi guvenli degilse hata (tests/test-veritabani.ts). */
 export function testDatabaseUrl(): string {
   const url = process.env.TEST_DATABASE_URL;
-  if (!url) throw new Error("TEST_DATABASE_URL tanımlı değil (README › Veritabanı).");
-  if (url === process.env.DATABASE_URL) throw new Error("TEST_DATABASE_URL, DATABASE_URL ile aynı olamaz: testler veritabanını siler.");
+  const problem = testDatabaseProblem(url, process.env.DATABASE_URL);
+  if (problem || !url) throw new Error(problem ?? "TEST_DATABASE_URL tanımlı değil.");
   return url;
 }
 

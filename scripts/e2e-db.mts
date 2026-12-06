@@ -10,6 +10,7 @@ import { createSeedDatabase } from "@zenweld/data";
 import { resetDatabase } from "../packages/db/src/migrate";
 import * as schema from "../packages/db/src/schema";
 import { seedDatabase } from "../packages/db/src/seed";
+import { testDatabaseProblem } from "../tests/test-veritabani";
 
 /**
  * npm run test:e2e:db [playwright secenekleri]
@@ -32,9 +33,9 @@ const envFile = `${app}/.env.local`;
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const url = process.env.TEST_DATABASE_URL ?? "";
-if (!url) fail("TEST_DATABASE_URL tanımlı değil (README › Veritabanı).");
-if (url === process.env.DATABASE_URL) fail("TEST_DATABASE_URL, DATABASE_URL ile aynı olamaz: test veritabanı silinir.");
-if (!/@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) fail("Test veritabanı yalnızca bilgisayarda olabilir (localhost).");
+// Yalnizca bu bilgisayardaki, adinda "test" gecen ve DATABASE_URL olmayan veritabani (tests/test-veritabani.ts).
+const problem = testDatabaseProblem(url, process.env.DATABASE_URL);
+if (problem) fail(problem);
 
 console.log("1/3 Test veritabanı sıfırlanıp örnek veri yükleniyor…");
 const pool = new Pool({ connectionString: url });
