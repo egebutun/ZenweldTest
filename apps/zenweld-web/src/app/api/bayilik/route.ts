@@ -1,4 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
+import { DEALER_FORM_LIMITS, dealerApplicationProblem } from "@zenweld/data";
 import { saveDealerApplication } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
 import { botResult, isBot, readFields, readJsonObject, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
@@ -11,6 +12,10 @@ import { siteMember } from "@/lib/server/member";
  * lib/server/mail.ts. Veritabani modunda basvuru dealer_applications'a da
  * yazilir (KARARLAR K-81; Asama 5.3); e-posta gitmese de basvuru ulasmis
  * sayilir.
+ *
+ * Sunucu tarayicidaki formla ayni kurali denetler (packages/data ›
+ * dealerApplicationProblem): firma, sehir, yetkili, telefon ve gecerli
+ * e-posta zorunlu (400); alanlar en fazla DEALER_FORM_LIMITS kadar alinir.
  */
 
 export const runtime = "nodejs";
@@ -37,11 +42,10 @@ export async function POST(request: NextRequest) {
     await recordBot({ type: "bayilik", sourcePath: page });
     return NextResponse.json(botResult());
   }
-  const values = body && readFields(body, FIELDS.map(([key]) => key));
+  const values = body && readFields(body, FIELDS.map(([key]) => key), DEALER_FORM_LIMITS);
   if (!values) return NextResponse.json({ ok: false, error: "gecersiz-istek" }, { status: 400 });
-  if (!values.company || !values.email) {
-    return NextResponse.json({ ok: false, error: "eksik-alan" }, { status: 400 });
-  }
+  const problem = dealerApplicationProblem(values);
+  if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
 
   const id = usesDatabase()
     ? await saveDealerApplication(database(), await siteMember(request), values, new Date())

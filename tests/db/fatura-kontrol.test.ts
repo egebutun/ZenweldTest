@@ -5,7 +5,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { INVOICE_DECISION_ERRORS } from "@zenweld/data";
-import { diskStorage } from "../../packages/db/src/file-storage";
+import { diskStorage, withFileRollback } from "../../packages/db/src/file-storage";
 import {
   decideInvoiceCheck,
   findWarranty,
@@ -173,6 +173,40 @@ describe("Fatura Kontrol", () => {
       expect(row.invoice_file_key).not.toBe(before.invoice_file_key);
       expect(row.invoice_file_name).toBe("yeni.pdf");
       expect(await files.get(row.invoice_file_key)).not.toBeNull();
+    });
+  });
+
+  it("işlem geri alınırsa o sırada yüklenen fatura depodan silinir; başarılı işlemde kalır (kod incelemesi 5.13)", async () => {
+    await withWarranty(async (db, client, { id, catalog, files }) => {
+      const request = () => client.query("UPDATE warranties SET check_status = 'invoice-requested', check_note = 'Okunmuyor' WHERE id = $1", [id]);
+      const fileKey = async () => (await client.query("SELECT invoice_file_key FROM warranties WHERE id = $1", [id])).rows[0].invoice_file_key as string;
+      const invoice = {
+        serialNumber: "ZW-KONTROL-1",
+        email: "ali@ornek.com",
+        invoiceNo: "BH-201",
+        invoiceDate: "2026-11-15",
+        sellerTaxNumber: "3900000015",
+        invoiceFile: { dataUrl: PDF, name: "yeni.pdf" },
+      };
+      const later = new Date("2026-11-25T10:00:00+03:00");
+      await request();
+      let rolledBack = "";
+      await expect(
+        withFileRollback(files, async (tracked) => {
+          const sent = await submitWarrantyInvoice(db, invoice, later, catalog, tracked);
+          if (!sent.ok) throw new Error(sent.error);
+          rolledBack = await fileKey();
+          expect(await files.get(rolledBack)).not.toBeNull();
+          // Islem burada geri alinsaydi (ornegin kayit yazilamadi):
+          throw new Error("işlem geri alındı");
+        }),
+      ).rejects.toThrow("işlem geri alındı");
+      expect(await files.get(rolledBack)).toBeNull();
+
+      await request();
+      const sent = await withFileRollback(files, (tracked) => submitWarrantyInvoice(db, invoice, later, catalog, tracked));
+      expect(sent.ok).toBe(true);
+      expect(await files.get(await fileKey())).not.toBeNull();
     });
   });
 });

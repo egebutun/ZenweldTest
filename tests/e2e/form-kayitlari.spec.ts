@@ -50,8 +50,12 @@ test("formlar tarayıcıya kaydedilir; panelde görünür, durum ve not kaydedil
   await field(page, tr.dealerApply.company).fill(`Demo Hırdavat ${stamp}`);
   await field(page, tr.dealerApply.city).fill("Bursa");
   await field(page, tr.dealerApply.contactName).fill("Mehmet Bayi");
-  await field(page, tr.dealerApply.email).fill(`bayi-${stamp}@ornek.com`);
+  // Tarayicinin kabul ettigi "ad@alan" bicimi sunucudaki kurala uymaz; form gonderilmez.
+  await field(page, tr.dealerApply.email).fill(`bayi-${stamp}@ornek`);
   await field(page, tr.dealerApply.phone).fill("05551112233");
+  await page.locator("main form button[type=submit]").click();
+  await expect(page.getByText(tr.dealerApply.invalidEmail)).toBeVisible();
+  await field(page, tr.dealerApply.email).fill(`bayi-${stamp}@ornek.com`);
   await page.locator("main form button[type=submit]").click();
   await expect(page.getByText(tr.dealerApply.thanksTitle)).toBeVisible();
 

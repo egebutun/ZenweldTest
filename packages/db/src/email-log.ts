@@ -33,6 +33,8 @@ export interface EmailLogEntry {
   attachments?: string[];
   actor?: { id: string; name: string };
   error?: string;
+  /** Gelen e-posta: yalnizca kayit numarasiyla eslesti, gonderen kayittaki e-posta degil */
+  senderMismatch?: boolean;
 }
 
 /** Bir e-postanin kaydi (gonderilen, gonderilemeyen ya da gelen). Kaydin numarasi doner. */
@@ -58,6 +60,7 @@ export async function logEmail(db: AuditDb | ReadDb, entry: EmailLogEntry, at = 
       actorUserId: entry.actor?.id ?? null,
       actorName: entry.actor?.name ?? null,
       error: entry.error?.slice(0, 500) ?? null,
+      senderMismatch: entry.senderMismatch ?? false,
       createdAt: at,
     })
     .returning({ id: s.emailLog.id });
@@ -86,5 +89,6 @@ export function emailMessageOf(r: LogRow): EmailMessage {
     actorName: opt(r.actorName),
     parentId: r.parentId === null ? undefined : String(r.parentId),
     ...(r.attachments.length && { attachments: r.attachments }),
+    ...(r.senderMismatch && { senderMismatch: true }),
   };
 }

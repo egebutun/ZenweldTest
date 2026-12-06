@@ -11,6 +11,7 @@ import {
   SERVICE_REASONS,
   SERVICE_STATUS_LABELS,
   SERVICE_WORK_STATUSES,
+  centerOpen,
   isTaken,
   isUnanswered,
   isWorking,
@@ -18,6 +19,7 @@ import {
   normalizeSerial,
   pointOf,
   seesContact,
+  seesInvoice,
   serialWarranty,
   serviceActor,
   serviceView,
@@ -64,8 +66,10 @@ import { WorkRecord } from "./WorkRecord";
  * Yetkili servis kendisine atanmis talepleri, merkez servis butun talepleri
  * gorur; islemi yalnizca kendisine atanmis talepte yapar: ustlen, reddet
  * (neden zorunlu; talep sirada sonrakine gecer), durumu ilerlet, iptal et,
- * merkez servise devret (yetkili servis). Musterinin iletisim bilgileri
- * talebi ustlenince gorunur. Elden getirilen makine icin kaydi servis acar.
+ * merkez servise devret (yetkili servis; aktif merkez servis hesabi varsa).
+ * Musterinin iletisim bilgileri ve faturasi talebi ustlenince gorunur
+ * (merkez servis faturalari her talepte acar). Elden getirilen makine icin
+ * kaydi servis acar.
  *
  * Demo modunda veri ve islemler tarayicidadir (servisin noktasi ve adi
  * oturumdan); veritabani modunda veri sayfanin sunucu bileseninden gelir
@@ -331,7 +335,7 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
             {fact("Şikayet", <span className="whitespace-pre-line font-normal">{r.complaint}</span>)}
             {fact("Konum", `${r.district} / ${r.city}`)}
           </dl>
-          {warranty?.invoiceFile && (
+          {warranty?.invoiceFile && seesInvoice(desk.point, warranty.serialNumber, desk.requests) && (
             <button type="button" onClick={() => openStoredFile(warranty.invoiceFile!.url)} className="mt-3 text-sm font-semibold text-zw-red-600 hover:underline">
               Faturayı aç
             </button>
@@ -385,7 +389,7 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
                     {SERVICE_STATUS_LABELS[s]}
                   </ServiceButton>
                 ))}
-              {isWorking(r) && desk.point !== CENTER_POINT && (
+              {isWorking(r) && desk.point !== CENTER_POINT && centerOpen(desk.points) && (
                 <ServiceButton variant="quiet" disabled={desk.busy} onClick={() => void run("Talep merkez servise devredildi.", { type: "transfer", note })}>
                   Merkez servise devret
                 </ServiceButton>

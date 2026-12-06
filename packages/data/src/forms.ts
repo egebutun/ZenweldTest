@@ -1,7 +1,8 @@
 import { addMonthsToDate } from "@zenweld/utils";
+import { isEmailAddress } from "./email";
 import { turkeyYear } from "./orders";
 import { isValidBusinessTaxNumber } from "./payment";
-import type { PaymentPreference, Quote, ServiceReason } from "./types";
+import type { PaymentPreference, Quote, ServiceReason, WarrantyRecord } from "./types";
 
 /**
  * FORM KURALLARI (site ve sunucu; Asama 5.3)
@@ -83,6 +84,59 @@ export const featuredReviewLimitText = () =>
 /** Bayilik formundaki "sektordeki yil" secenekleri. */
 export const DEALER_YEARS = ["0-2", "3-5", "6-10", "10+"];
 
+/**
+ * Bayilik formunun alanlari ve en fazla uzunluklari (karakter): teklif ve
+ * servis formundaki gibi; fazlasi kesilir (kod incelemesi 5.8).
+ */
+export const DEALER_FORM_LIMITS: Record<string, number> = {
+  company: 200,
+  taxOffice: 100,
+  city: 80,
+  sector: 200,
+  years: 10,
+  brands: 300,
+  hasShowroom: 10,
+  hasService: 10,
+  contactName: 200,
+  email: 200,
+  phone: 40,
+  message: 4000,
+};
+
+/**
+ * Bayilik basvurusunun denetimi; tarayici da sunucu da ayni kurali
+ * kullanir: firma, sehir, yetkili, telefon ve gecerli e-posta zorunlu.
+ * Sorun yoksa null.
+ */
+export function dealerApplicationProblem(v: Record<string, string>): "eksik-alan" | "gecersiz-eposta" | null {
+  if (!v.company || !v.city || !v.contactName || !v.email || !v.phone) return "eksik-alan";
+  if (!isEmailAddress(v.email)) return "gecersiz-eposta";
+  return null;
+}
+
+/** Urun sayfasindaki destek sorusunun alanlari ve en fazla uzunluklari (karakter; fazlasi kesilir). */
+export const SUPPORT_QUESTION_LIMITS: Record<string, number> = {
+  productName: 200,
+  productSku: 60,
+  productUrl: 500,
+  message: 4000,
+  name: 200,
+  email: 200,
+  phone: 40,
+};
+
+/**
+ * Urun destek sorusunun denetimi (tarayici ve sunucu): soru zorunlu;
+ * e-posta ya da telefondan biri zorunlu; e-posta yazildiysa gecerli olmali.
+ * Sorun yoksa null.
+ */
+export function supportQuestionProblem(v: Record<string, string>): "mesaj-bos" | "iletisim-yok" | "gecersiz-eposta" | null {
+  if (!v.message) return "mesaj-bos";
+  if (!v.email && !v.phone) return "iletisim-yok";
+  if (v.email && !isEmailAddress(v.email)) return "gecersiz-eposta";
+  return null;
+}
+
 const yesNo = (value: string | undefined) => (value === "evet" ? true : value === "hayir" ? false : undefined);
 
 /**
@@ -116,5 +170,21 @@ export function memberQuote(q: Quote): MemberQuote {
   const view: Quote = { ...q };
   delete view.adminNote;
   delete view.assignedTo;
+  return view;
+}
+
+/* ------------------------------ Hesabim › Garantilerim ------------------------------ */
+
+/**
+ * Uyenin gordugu garanti kaydi: fatura kararini veren yonetici ve karar
+ * zamani yok (Mesajlarim'daki gibi; KARARLAR K-130, kod incelemesi 5.10).
+ * Kararin kendisi ve musteriye yazilan not (checkNote) gorunur.
+ */
+export type MemberWarrantyRecord = Omit<WarrantyRecord, "checkedBy" | "checkedAt">;
+
+export function memberWarranty(w: WarrantyRecord): MemberWarrantyRecord {
+  const view: WarrantyRecord = { ...w };
+  delete view.checkedBy;
+  delete view.checkedAt;
   return view;
 }

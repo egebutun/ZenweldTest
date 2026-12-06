@@ -14,6 +14,7 @@ import {
   sentMailsTo,
   submitWarrantyInvoice,
   warrantySerialBasis,
+  withFileRollback,
   type FormFailure,
 } from "@zenweld/db";
 import {
@@ -45,7 +46,7 @@ import { statusQueryBlocked, statusQueryFailed } from "@/lib/server/attempts";
  *   POST /api/formlar/garanti  garanti kaydi
  *   POST /api/formlar/garanti-fatura  Fatura Kontrol'un istedigi yeni fatura (garanti
  *                              sorgulama; seri no + kayittaki e-posta; KARARLAR K-142)
- *   POST /api/formlar/yorum    urun yorumu (panel onayi bekler)
+ *   POST /api/formlar/yorum    urun yorumu (panel onayi bekler); video islenemediyse {videoDropped: true}
  *   POST /api/formlar/servis-onay  ucret onayi: musteri garanti disi isin listesini onaylar ya da reddeder
  *                              {code, approvalId, decision: approved | rejected, last4?} (uye kendi talebinde;
  *                              uye olmayan talep no + telefonun son 4 hanesiyle; yanlis deneme sinirli; 5.2, K-153)
@@ -157,7 +158,8 @@ export async function POST(request: NextRequest, context: Context) {
   const at = new Date();
 
   if (tur === "garanti-fatura") {
-    const result = await db.transaction((tx) => submitWarrantyInvoice(tx, body, at, catalog, fileStorage()));
+    // Islem geri alinirsa yazilan fatura dosyasi silinir (withFileRollback).
+    const result = await withFileRollback(fileStorage(), (files) => db.transaction((tx) => submitWarrantyInvoice(tx, body, at, catalog, files)));
     if (!result.ok) return failure(result);
     const { warranty } = result;
     return json({ ok: true, check: warranty.check, startsAt: warranty.startsAt, expiresAt: warranty.expiresAt });
@@ -195,7 +197,7 @@ export async function POST(request: NextRequest, context: Context) {
       return json({ ok: true, code: record.code });
     }
     case "garanti": {
-      const result = await db.transaction((tx) => registerWarranty(tx, body, at, catalog, fileStorage()));
+      const result = await withFileRollback(fileStorage(), (files) => db.transaction((tx) => registerWarranty(tx, body, at, catalog, files)));
       if (!result.ok) return failure(result);
       const { warranty, productName } = result;
       after(() =>
@@ -216,11 +218,12 @@ export async function POST(request: NextRequest, context: Context) {
     case "yorum": {
       const result = await createReview(db, member, body, at, catalog, fileStorage());
       if (!result.ok) return failure(result);
-      const { review, productName } = result;
+      const { review, productName, videoDropped } = result;
       after(() =>
         sendNotification("yorum", reviewNotice(review, productName), { sourcePath: page, entity: { type: "reviews", id: review.id } }),
       );
-      return json({ ok: true });
+      // Video islenemediyse yorum yine kaydedilir; musteriye "video alinamadi" denir.
+      return json({ ok: true, ...(videoDropped && { videoDropped: true }) });
     }
   }
 }

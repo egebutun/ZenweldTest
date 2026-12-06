@@ -258,5 +258,19 @@ test("yorum fotoğrafı dosya deposuna yazılır ve sitede sunulur; formda video
     await expect(hint).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 20_000 });
 
-  await sql("DELETE FROM reviews WHERE author_name = $1", [author]);
+  // Turu dogru ama sunucuda islenemeyen (bozuk) video: yorum kaydedilir, video alinmaz;
+  // musteriye "Video alınamadı" denir.
+  const brokenVideo = Buffer.concat([Buffer.from("000000186674797069736f6d0000020069736f6d6d703431", "hex"), Buffer.alloc(4000, 7)]);
+  const form = page.locator("form").filter({ hasText: tr.reviews.formTitle });
+  await form.getByRole("radio", { name: "5" }).click();
+  await form.getByLabel(tr.reviews.yourName).fill(`${author} video`);
+  await form.getByLabel(tr.reviews.reviewBody).fill("Videolu yorum");
+  await form.locator('input[type="file"]').setInputFiles({ name: "bozuk.mp4", mimeType: "video/mp4", buffer: brokenVideo });
+  await expect(form.locator("video")).toHaveCount(1);
+  await form.getByRole("button", { name: tr.reviews.submit }).click();
+  await expect(page.getByText(tr.reviews.pending)).toBeVisible();
+  await expect(page.getByText(tr.reviews.videoDropped)).toBeVisible();
+  expect(await sql("SELECT body, media FROM reviews WHERE author_name = $1", [`${author} video`])).toEqual([{ body: "Videolu yorum", media: [] }]);
+
+  await sql("DELETE FROM reviews WHERE author_name LIKE $1", [`${author}%`]);
 });

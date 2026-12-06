@@ -281,6 +281,13 @@
       "when": 1796569616990,
       "tag": "0039_basarisiz-panel-girisi",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796575784448,
+      "tag": "0040_gonderen-kayitta-degil",
+      "breakpoints": true
     }
   ]
 }

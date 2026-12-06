@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { uploadTypeError } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { demoAccount, field, selectTab } from "../e2e/yardimci";
 import { closeDatabase, expect, sql, test } from "./yardimci";
@@ -117,6 +118,28 @@ test("kendi videomuz: panelden yüklenir, sunucuda 1080p, 720p ve kapak hazırla
   const n = (await sql<{ n: number }>("SELECT count(*)::int AS n FROM videos"))[0].n;
   await page.getByRole("button", { name: `${n}. videoyu sil` }).click();
   await expect(row).toHaveCount(0);
+});
+
+test("boş ya da video olmayan yükleme 400 döner; depoda dosya kalmaz", async ({ page }) => {
+  // Depodaki video dosyalari (DOSYA_KLASORU, scripts/e2e-db.mts); bos klasor sayilmaz.
+  const root = join(process.env.DOSYA_KLASORU!, "video");
+  const stored = () =>
+    existsSync(root)
+      ? readdirSync(root, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => join(entry.parentPath, entry.name))
+          .sort()
+      : [];
+  const before = stored();
+  await panelLogin(page);
+  const upload = (name: string, data: Buffer) =>
+    page.request.post("/api/yonetim/video-yukle", { headers: { "x-dosya-adi": name, "content-type": "application/octet-stream" }, data });
+
+  const empty = await upload("bos.mp4", Buffer.alloc(0));
+  expect([empty.status(), (await empty.json()).error]).toEqual([400, tr.panel.invalidRequest]);
+  const text = await upload("yazi.mp4", Buffer.from("video degil, duz yazi"));
+  expect([text.status(), (await text.json()).error]).toEqual([400, uploadTypeError("video")]);
+  expect(stored()).toEqual(before);
 });
 
 test("oturumsuz kayıt reddedilir", async ({ request }) => {

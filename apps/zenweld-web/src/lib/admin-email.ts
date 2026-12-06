@@ -26,7 +26,8 @@ import { localAnswer, usePanelCall, type PanelAnswer } from "./admin-panel";
  * sorusu) yazilan e-posta mesaji "Yanıtlandı" yapar (KARARLAR K-130).
  */
 
-export type SendAnswer = { ok: true; id?: string; status: EmailMessage["status"]; error?: string } | { ok: false; error: string };
+/** warning: e-posta servise verildi ama kaydi tamamlanamadi (veritabani modu). */
+export type SendAnswer = { ok: true; id?: string; status: EmailMessage["status"]; error?: string; warning?: string } | { ok: false; error: string };
 
 export function useEmailActions() {
   const db = useDatabase();

@@ -97,14 +97,21 @@ test("Posta kutusu: kayıt numarası taşıyan yanıt 'Şimdi oku' ile talebin y
   const dir = process.env.POSTA_KLASORU!;
   await writeFile(join(dir, `${stamp}-1.eml`), eml("y1", request.email, `Re: Talebim ${request.code}`, `Makinenin seri numarası ZW-${stamp}.`));
   await writeFile(join(dir, `${stamp}-2.eml`), eml("y2", "reklam@ornek.com", "Kampanya", "İndirim"));
+  // Yalnizca numarayla eslesen, gondereni kayittaki adres olmayan e-posta: alinir, uyariyla (kod incelemesi 5.12).
+  await writeFile(join(dir, `${stamp}-3.eml`), eml("y3", "taklit@ornek.com", `Adres değişikliği ${request.code}`, "Teslimat adresini değiştirin."));
 
   await panelLogin(page);
   await page.goto("/yonetim/e-posta?tur=servis");
   await expect(page.locator("[data-posta-kutusu]")).toContainText(dir);
   await page.getByRole("button", { name: "Şimdi oku" }).click();
-  await expect(page.getByText("Posta kutusu okundu: 1 yeni e-posta panele alındı.")).toBeVisible();
+  await expect(page.getByText("Posta kutusu okundu: 2 yeni e-posta panele alındı.")).toBeVisible();
   const incoming = page.locator("tr[data-eposta]", { hasText: `Re: Talebim ${request.code}` });
   await expect(incoming).toContainText("Gelen");
+  await expect(incoming).not.toContainText("Gönderen farklı");
+  const suspicious = page.locator("tr[data-eposta]", { hasText: `Adres değişikliği ${request.code}` });
+  await expect(suspicious).toContainText("Gönderen farklı");
+  await suspicious.locator("td").first().click();
+  await expect(page.getByText(tr.panel.emailSenderMismatch)).toBeVisible();
   await expect(incoming.getByRole("link", { name: request.id })).toHaveAttribute("href", "/yonetim/servis-talepleri");
 
   // Talep ekraninda: yazismalarda gorunur (sunucudan okunur).
@@ -120,6 +127,27 @@ test("Posta kutusu: kayıt numarası taşıyan yanıt 'Şimdi oku' ile talebin y
   expect(await sql("SELECT entity_type, entity_id FROM email_log WHERE body = $1", [`Kaydınız alındı. ${stamp}`])).toEqual([
     { entity_type: "service_requests", entity_id: request.id },
   ]);
+});
+
+test("e-posta gittikten sonra işlem kaydı yazılamazsa hata değil uyarı döner (yönetici yeniden göndermesin)", async ({ page }) => {
+  // Islem kaydina yazmayi yalnizca bu konudaki e-posta icin bozan gecici tetik.
+  const subject = `Kayit bozuk ${stamp}`;
+  await sql(`CREATE OR REPLACE FUNCTION e2e_audit_bozuk() RETURNS trigger AS $$
+    BEGIN IF NEW.entity_label LIKE '%Kayit bozuk%' THEN RAISE EXCEPTION 'deneme: işlem kaydı yazılamadı'; END IF; RETURN NEW; END $$ LANGUAGE plpgsql`);
+  await sql("CREATE TRIGGER e2e_audit_bozuk BEFORE INSERT ON audit_log FOR EACH ROW EXECUTE FUNCTION e2e_audit_bozuk()");
+  try {
+    await panelLogin(page);
+    const answer = await page.request.post("/api/yonetim/eposta/gonder", { data: { type: "servis", to: "a@ornek.com", subject, body: "Deneme" } });
+    expect(answer.status()).toBe(200);
+    expect(await answer.json()).toMatchObject({ ok: true, status: "skipped", warning: tr.panel.emailRecordFailed });
+    // E-postanin kendisi yazismalarda; islem kaydi yok.
+    const [row] = await sql<{ id: string }>("SELECT id FROM email_log WHERE subject = $1", [subject]);
+    expect(row).toBeDefined();
+    expect(await sql("SELECT 1 FROM audit_log WHERE entity_type = 'email_log' AND entity_id = $1", [String(row.id)])).toEqual([]);
+  } finally {
+    await sql("DROP TRIGGER IF EXISTS e2e_audit_bozuk ON audit_log");
+    await sql("DROP FUNCTION IF EXISTS e2e_audit_bozuk()");
+  }
 });
 
 test("oturumsuz e-posta isteği reddedilir; zamanlanmış okuma anahtarsız çalışmaz", async ({ request }) => {

@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { readServiceSession } from "@zenweld/auth/server";
-import { warrantyInvoiceFile } from "@zenweld/db";
+import { serviceSeesInvoice, warrantyInvoiceFile } from "@zenweld/db";
 import { fileExtension, MIME_TYPES } from "@zenweld/data";
 import { panelAdmin } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
@@ -14,8 +14,9 @@ import { SERVICE_SESSION_COOKIE } from "@/lib/server/session-cookie";
  *   GET /api/garanti/fatura/<garanti kaydinin kimligi>
  *
  * Fatura herkese acik /dosya adresinden sunulmaz. Yalnizca su kisiler acar:
- * panel yoneticisi, teknik servis hesaplari (merkez ve yetkili servisler)
- * ve kaydin sahibi uye (kayittaki e-postayla girmis). Yetkisi olmayana,
+ * panel yoneticisi, merkez servis (Fatura Kontrol), makinenin talebini
+ * ustlenmis yetkili servis (K-134; talep ona atanmis olmali) ve kaydin
+ * sahibi uye (kayittaki e-postayla girmis). Yetkisi olmayana,
  * dosyasi olmayan kayitta ve demo modunda "bulunamadi" (404) doner; kaydin
  * var olup olmadigi soylenmez. Tarayici ve ara bellekler saklamaz.
  */
@@ -26,9 +27,10 @@ type Context = { params: Promise<{ id: string }> };
 
 const notFound = () => new Response("Fatura bulunamadı.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 
-async function allowed(request: NextRequest, ownerEmail: string): Promise<boolean> {
+async function allowed(request: NextRequest, warrantyId: string, ownerEmail: string): Promise<boolean> {
   if (await panelAdmin(request)) return true;
-  if (await readServiceSession(database(), request.cookies.get(SERVICE_SESSION_COOKIE)?.value)) return true;
+  const service = await readServiceSession(database(), request.cookies.get(SERVICE_SESSION_COOKIE)?.value);
+  if (service && (await serviceSeesInvoice(database(), service.account, warrantyId))) return true;
   const member = await siteMember(request);
   return Boolean(member && member.email.trim().toLowerCase() === ownerEmail);
 }
@@ -36,8 +38,9 @@ async function allowed(request: NextRequest, ownerEmail: string): Promise<boolea
 export async function GET(request: NextRequest, context: Context) {
   if (!usesDatabase()) return notFound();
   const storage = fileStorage();
-  const invoice = await warrantyInvoiceFile(database(), (await context.params).id);
-  if (!storage || !invoice || !(await allowed(request, invoice.email))) return notFound();
+  const { id } = await context.params;
+  const invoice = await warrantyInvoiceFile(database(), id);
+  if (!storage || !invoice || !(await allowed(request, id, invoice.email))) return notFound();
   const file = await storage.read(invoice.key);
   if (!file) return notFound();
   const ext = fileExtension(invoice.key);

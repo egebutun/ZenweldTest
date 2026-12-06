@@ -727,8 +727,11 @@ hiçbiri değilse 404 çıkar.
     10 MB olabilir (demo sitede 2 MB). Dosyalar sunucuda dosya deposuna
     yazılır (K-128). Fotoğraf ve videodaki konum ve cihaz bilgisi
     kaydedilmeden önce sunucuda silinir; çok büyük fotoğraf 2000 piksele
-    küçültülür. Sunucu videoyu temizleyemezse video alınmaz, yorumun
-    yazısı ve fotoğrafları kaydedilir.
+    küçültülür. Sunucu videoyu temizleyemezse (dosya bozuk ya da sunucuda
+    video aracı yok) video alınmaz, yorumun yazısı ve fotoğrafları
+    kaydedilir; başarı mesajının altında "Video alınamadı: dosya
+    işlenemedi. Yorumunuz ve fotoğraflarınız kaydedildi." yazar
+    (veritabanı modu).
   - KVKK notu ve bot tuzağı vardır.
 - **Hata mesajları:** "Lütfen puan verin.", "Lütfen adınızı girin.", "Lütfen
   yorumunuzu yazın.", "\"<dosya>\" çok büyük. Video en fazla 10 MB olabilir."
@@ -764,11 +767,13 @@ Yalnızca ürün sayfalarında, sağ altta bir düğme olarak durur.
   - Üyede hesaptan alınır: "Yanıtımız hesabınızdaki <e-posta> adresine
     iletilecek."
   - Üye değilse e-posta ya da telefondan en az biri zorunludur: "Size
-    dönebilmemiz için e-posta veya telefon girin."
+    dönebilmemiz için e-posta veya telefon girin." E-posta yazıldıysa
+    geçerli olmalı: "Lütfen geçerli bir e-posta adresi girin." Sunucu aynı
+    kuralı yeniden denetler (İŞ KURALLARI › 18).
 - **Gönderince:**
   - `info@zenweld.com`'a "Ürün destek talebi — <ürün> (<kod>)" e-postası gider.
     E-postada ürün, ürün kodu, sayfanın adresi, ad, e-posta, telefon, üye olup
-    olmadığı ve soru yer alır. E-postaya "yanıtla" denince cevap ziyaretçiye
+    olmadığı (veritabanı modunda oturumdan) ve soru yer alır. E-postaya "yanıtla" denince cevap ziyaretçiye
     gider.
   - Ekranda sabit yanıt çıkar: "Destek ekibimiz size en kısa sürede dönüş
     yapacaktır. İyi günler dileriz."
@@ -1489,7 +1494,8 @@ gelir; gelene kadar "…" yazar.
   kayıtta yok). Reddedilen kayıtta "Geçersiz" rozeti, bitiş tarihi üstü
   çizili; ret ya da yeni fatura isteminde açıklama ve Zenweld'in notu.
   Yeni fatura istendiyse "… Garanti Sorgulama sayfasından yükleyin." ve
-  **Garanti Sorgulama** bağlantısı (K-142).
+  **Garanti Sorgulama** bağlantısı (K-142). Kararı veren yöneticinin adı
+  ve kararın zamanı sayfaya gelmez.
 - **Yeni Garanti Kaydı** düğmesi kayıt formuna gider.
 - **Boşsa:** "Kayıtlı garanti bulunamadı." ve Garanti Kaydı.
 - Veritabanı modunda garantiler sunucudan okunur.
@@ -1506,9 +1512,10 @@ aşama).
   açılır **Durum geçmişi** (tarih-saat ve durum).
 - **Durumlar:** Talep alındı, Servise atandı, Servis üstlendi, İnceleniyor,
   Ücret onayı bekleniyor, İşlemde, Tamamlandı, İptal (panelle aynı yazı).
-- **Servisiniz:** Servis talebi üstlendikten sonra (Servis üstlendi,
-  İnceleniyor, Ücret onayı bekleniyor, İşlemde, Tamamlandı) servisin adı,
-  adresi ve telefonu görünür; öncesinde görünmez.
+- **Servisiniz:** Servis talebi kendisi üstlendikten sonra (Servis
+  üstlendi, İnceleniyor, Ücret onayı bekleniyor, İşlemde, Tamamlandı)
+  servisin adı, adresi ve telefonu görünür; öncesinde ve yalnızca
+  yöneticinin durum değişikliğiyle bu durumlara gelen talepte görünmez.
 - **Ücret onayı** (garanti dışı iş; 5.2, K-153): servis listeyi onaya
   gönderince kartta "Ücret onayı" kutusu çıkar: "Servis, makinenizin
   garanti dışı onarımı için aşağıdaki ücreti onayınıza sundu. Onarım
@@ -1699,6 +1706,10 @@ gelinir.
 - **İletişim:**
   - Zorunlu: Yetkili Kişi, E-posta, Telefon.
   - İsteğe bağlı: Eklemek İstedikleriniz.
+- **Denetim:** Zorunlu alan yalnızca boşluksa "Lütfen zorunlu alanları
+  doldurun."; e-posta "ad@alan.uzantı" biçiminde değilse (ör. "ad@alan")
+  "Lütfen geçerli bir e-posta adresi girin." Sunucu aynı kuralı yeniden
+  denetler (İŞ KURALLARI › 18).
 - KVKK notu ve bot tuzağı vardır.
 - **Kayıt:** `info@zenweld.com`'a "Bayilik başvurusu — <firma>" e-postası
   gider. Demo modunda form ulaşınca (demo adresinde e-posta gitmese de) başvuru tarayıcıya da kaydedilir ve

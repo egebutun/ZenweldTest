@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { MemberQuote, MemberServiceRequest, MemberSupportMessage, WarrantyRecord } from "@zenweld/data";
+import { memberWarranty, type MemberQuote, type MemberServiceRequest, type MemberSupportMessage, type MemberWarrantyRecord } from "@zenweld/data";
 import { useAuth } from "@zenweld/auth";
 import { quotesForUser, serviceRequestsForUser, supportMessagesForUser, useDatabase, warrantiesForEmail } from "@zenweld/store";
 import { accountRequest } from "./account-api";
@@ -16,10 +16,11 @@ import { accountRequest } from "./account-api";
  * ve atanan temsilci, servis talebinde ic not ve atanan servis gelmez
  * (KARARLAR K-117); mesajda ic not ve
  * Zenweld'e giden bildirim gelmez, yalnizca panelden yazilan yanit
- * (K-130). Demo modunda tarayicidaki veriden.
+ * (K-130). Garantide karari veren yonetici ve karar zamani gelmez
+ * (memberWarranty). Demo modunda tarayicidaki veriden, ayni kurallarla.
  */
 /** Uyenin garantisi; veritabani modunda sunucu urunun adini da verir (yayindan kalkmis urun dahil). */
-export type MemberWarranty = WarrantyRecord & { productName?: string };
+export type MemberWarranty = MemberWarrantyRecord & { productName?: string };
 
 export function useMemberRecords() {
   const { user, api } = useAuth();
@@ -58,7 +59,7 @@ export function useMemberRecords() {
     };
   }, [server, userId]);
 
-  const localWarranties: MemberWarranty[] = !server && user ? warrantiesForEmail(user.email, db) : [];
+  const localWarranties: MemberWarranty[] = !server && user ? warrantiesForEmail(user.email, db).map(memberWarranty) : [];
   return {
     quotes: server ? (remote?.quotes ?? []) : user ? quotesForUser(user.id, db) : [],
     warranties: server ? (remote?.warranties ?? []) : localWarranties,

@@ -204,15 +204,20 @@ describe("E-posta › Gelen e-postanın kayda bağlanması", () => {
         entity: { type: "service_requests", id: "sr-e1" },
       });
       expect(await importIncomingEmail(db, mail({ subject: "SRV-2026-0404 hakkında", messageId: "<g-5@ornek.com>" }), own, T1)).toEqual({ status: "unmatched" });
+      // Yalnizca numarayla eslesen e-postanin gondereni kayittaki e-posta degil: alinir ama isaretlenir (kod incelemesi 5.12).
+      expect(
+        await importIncomingEmail(db, mail({ from: "Taklit@ornek.com", subject: "SRV-2026-9901 teslimat adresi değişti", messageId: "<g-6@ornek.com>" }), own, T1),
+      ).toMatchObject({ status: "imported", entity: { type: "service_requests", id: "sr-e1" } });
 
       // Sitenin kendi adresinden gelen (info@'ya giden bildirimin kopyasi) alinmaz.
       expect(await importIncomingEmail(db, mail({ from: "INFO@zenweld.com", subject: "Yeni servis talebi — SRV-2026-9901" }), own, T1)).toEqual({ status: "own" });
 
       const rows = (await readEmailLog(db, { direction: "in" })).entries;
-      expect(rows.map((r) => [r.type, r.entityId, r.parentId])).toEqual([
-        ["servis", "sr-e1", undefined],
-        ["teklif", "q-9", String(out)],
-        ["teklif", "q-9", String(out)],
+      expect(rows.map((r) => [r.type, r.entityId, r.parentId, r.senderMismatch])).toEqual([
+        ["servis", "sr-e1", undefined, true],
+        ["servis", "sr-e1", undefined, undefined],
+        ["teklif", "q-9", String(out), undefined],
+        ["teklif", "q-9", String(out), undefined],
       ]);
     });
   });

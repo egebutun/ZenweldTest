@@ -599,9 +599,10 @@ sunucu: `packages/db/src/forms.ts` (`createQuote`).
 zorunlu, il 81 illik listeden. Talep en yakın servis noktasına (yetkili
 servisler ve merkez servis) kendiliğinden atanır. Servis talebi kendi
 panelinden üstlenir ya da nedenini yazarak reddeder; müşterinin iletişim
-bilgilerini üstlenince görür. Müşteri durumu Hesabım › Servis
-Taleplerim'de ya da talep numarası ve telefonunun son 4 hanesiyle görür;
-servisin bilgisini servis üstlenince görür (KARARLAR K-134, K-143;
+bilgilerini ve garanti faturasını talebi kendisi üstlenince görür
+(yöneticinin durum değişikliği üstlenme sayılmaz). Müşteri durumu Hesabım ›
+Servis Taleplerim'de ya da talep numarası ve telefonunun son 4 hanesiyle
+görür; servisin bilgisini servis üstlenince görür (KARARLAR K-134, K-143, K-172;
 teknik servis modülü 3. aşama). Ücret onayı ve iş kaydı sonraki
 aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 
@@ -759,7 +760,13 @@ yok).
   geçmişi.
 - **Servisiniz:** servisin adı, adresi ve telefonu yalnızca servis
   üstlendikten sonra (Servis üstlendi, İnceleniyor, Ücret onayı
-  bekleniyor, İşlemde, Tamamlandı).
+  bekleniyor, İşlemde, Tamamlandı) ve yalnızca talebi o servis
+  üstlendiyse. "Üstlendi": talep şu an o noktada ve son atamadan sonra
+  nokta talebi kendisi üstlendi ya da elden kaydı kendisi açtı
+  (`packages/data/src/service.ts` › `tookOver`).
+  - **Örnek:** Talep Konya Servis'e atandı, üstlenilmeden yönetici
+    "Tamamlandı" yaptı → müşteri servisi görmez, Konya Servis "Bitenler"de
+    müşterinin bilgisini görmez.
 - **Ücret onayı** (garanti dışı iş; [32](#32-iş-kaydı-ve-tutarlar)): son
   gönderilen liste ve toplamı; bekliyorsa onaylar ya da reddeder.
   Onarılmadan kapanan talepte nedeni yazar.
@@ -1015,6 +1022,9 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
     olur.
 - **Müşterinin gördüğü:** sorgulamada ve Garantilerim'de kontrol durumu
   (eski kayıtta yok); ret ve yeni fatura isteminde Zenweld'in notu.
+  Kararı veren yöneticinin adı ve kararın zamanı müşteriye gitmez (iki
+  mod; `packages/data/src/forms.ts` › `memberWarranty`); yalnızca panelde
+  ve servis panelinin Fatura Kontrol ekranında görünür.
 
 **Panelde değişiklik:**
 
@@ -1512,6 +1522,10 @@ gönderir), Şifre Sıfırlama (müşteriye) ve Bülten (bugün e-posta yok).
   "Yanıt:" ile başlıyorsa aynı kalır); metnin altına önceki e-posta "> " ile
   alıntılanır. Yanıt aynı kayda ve yanıtlanan e-postaya bağlanır.
 - Kayıt ekranından (servis talebi, mesaj) yazılan e-posta o kayda bağlanır.
+- E-posta servise verildikten sonra kaydı yazılamazsa (veritabanı hatası)
+  yanıt yine e-postanın sonucudur, yanında "Kaydı tamamlanamadı" uyarısı
+  çıkar: gitmiş e-posta "hata" sanılıp ikinci kez gönderilmesin
+  (veritabanı modu).
 - Demo modunda e-posta gönderilmez; "Gönderilmedi" olarak kaydedilir.
 
 **Mesajın yanıtı (K-130):**
@@ -1548,6 +1562,14 @@ yalnızca şunları panele alır; gerisi posta kutusunda kalır:
    - **Örnek:** Konusu "Talebim srv-2026-0012" olan e-posta SRV-2026-0012
      talebinin yazışmalarına, Servis sekmesine girer. Var olmayan numara
      ("SRV-2026-9999") e-postayı panele almaz.
+   - Numaralar sıralı ve tahmin edilebilir: gönderen kayıttaki e-posta
+     değilse e-posta yine alınır ama işaretlenir; panelde "Gönderen farklı"
+     ve "Gönderen kayıttaki adres değil" uyarısı çıkar. **Örnek:**
+     taklit@ornek.com'dan gelen "SIP-… teslimat adresini değiştirin"
+     e-postası siparişin yazışmalarına uyarıyla girer; yönetici değişikliği
+     kayıttaki e-posta ya da telefonla doğrular. (1. ve 2. yolla eşleşen
+     yanıtta gönderen zaten doğrulanmıştır: yanıt başlığı ya da sitenin o
+     adrese yazdığı e-posta.)
 
 Sitenin kendi adreslerinden gelen e-posta (ör. info@'ya giden bildirimin
 kopyası) ve daha önce alınmış e-posta (aynı Message-ID) alınmaz. Ekler
@@ -1557,7 +1579,32 @@ kaydedilmez; adları görünür, dosyalar posta kutusunda kalır.
 
 - Konu satırı ve alan adları sunucuda belirlenir; formdan yalnızca tanımlı
   alanlar kabul edilir. Her alan en fazla 5.000 karakterdir (fazlası
-  kesilir); konu en fazla 200 karakter.
+  kesilir); bayilik başvurusunda ve ürün sorusunda alanların kendi
+  sınırı vardır (aşağıda). Konu en fazla 200 karakter ve tek satırdır:
+  satır sonu, sekme ve art arda boşluklar tek boşluğa iner (sitenin
+  gönderdiği her e-postada ve panelden yazılanda; `packages/data/src/email.ts`
+  › `emailSubject`). **Örnek:** firma adı "Demo\nHırdavat" yazılan
+  başvurunun konusu "Bayilik başvurusu — Demo Hırdavat" olur.
+- **Bayilik başvurusu ve ürün sorusu** (iki mod; `packages/data/src/forms.ts`
+  › `dealerApplicationProblem`, `supportQuestionProblem`): tarayıcı ve
+  sunucu aynı kuralı denetler; sunucu eksik ya da hatalı gönderimi 400
+  ile reddeder.
+  - Bayilik: firma unvanı, şehir, yetkili kişi, telefon ve geçerli e-posta
+    zorunlu. Alan sınırları (fazlası kesilir): firma, faaliyet alanı ve
+    yetkili 200; vergi dairesi / no 100; şehir 80; markalar 300; e-posta
+    200; telefon 40; not 4.000 karakter.
+  - Ürün sorusu: soru, e-posta ya da telefondan biri zorunlu; e-posta
+    yazıldıysa geçerli olmalı. Sınırlar: soru 4.000; ad, ürün adı ve
+    e-posta 200; ürün kodu 60; telefon 40; sayfa adresi 500 karakter.
+  - Geçerli e-posta: "ad@alan.uzantı" biçimi (boşluksuz, @ ve noktalı alan
+    adı). Tarayıcının kabul ettiği "ad@alan" kabul edilmez.
+  - E-postadaki **Üye mi** veritabanı modunda oturumdan bulunur
+    (tarayıcının bildirdiği kullanılmaz); demo modunda sunucuda oturum
+    olmadığından tarayıcının bildirdiği yazılır.
+  - **Örnek:** Şehri boş bayilik başvurusu formda "Lütfen zorunlu alanları
+    doldurun." uyarısı verir; doğrudan sunucuya gönderilirse 400 döner.
+    Giriş yapmamış biri ürün sorusunda "üyeyim" diye gönderse de e-postada
+    "Üye mi: Hayır" yazar (veritabanı modu).
 - E-postada **Yanıtla** denince yanıt formu dolduran kişiye gider (yorum
   e-postası hariç).
 - Her formda botlar için görünmez bir tuzak alanı vardır; onu dolduran
@@ -1605,8 +1652,8 @@ kaydedilmez; adları görünür, dosyalar posta kutusunda kalır.
 | Üye Ol | "Yeni üye — <ad> (<tür>)" | Ad Soyad, E-posta, Telefon, Şehir, Üyelik, Firma, Bülten izni | Üyeler |
 | Sipariş | "Yeni sipariş — <no> — <toplam>" | Sipariş no, Müşteri, E-posta, Telefon, Ürünler (adet × ad (seçenek) — tutar), Kupon (varsa: kod (−indirim)), Toplam, Ödeme, Teslimat adresi, Fatura (kurumsalda firma, vergi dairesi, VKN; bireyselde ad); Müşteri notu | Siparişler |
 | İade talebi | "Yeni iade talebi — <talep no> — <sipariş no>" | Talep no, Sipariş no, Müşteri, E-posta, Telefon, Ürünler (adet × ad (seçenek) — kod), Neden; Açıklama | İade Talepleri |
-| Bayilik Başvurusu | "Bayilik başvurusu — <firma>" | Firma unvanı, Vergi dairesi / no, Şehir, Faaliyet alanı, Sektördeki yıl, Çalıştığı markalar, Showroom var mı, Servis kabiliyeti, Yetkili kişi, E-posta, Telefon, Not. Sunucu firma ve e-posta olmadan kabul etmez | Bayilik Başvuruları (demo modunda tarayıcıda; veritabanı modunda `dealer_applications`) |
-| Ürün destek sorusu | "Ürün destek talebi — <ürün> (<kod>)" | Ürün, Ürün kodu, Ürün sayfası, Ad Soyad, E-posta, Telefon, Üye mi; Soru. Sunucu soru ve (e-posta ya da telefon) olmadan kabul etmez | Mesajlar (demo modunda tarayıcıda; veritabanı modunda `support_messages`) |
+| Bayilik Başvurusu | "Bayilik başvurusu — <firma>" | Firma unvanı, Vergi dairesi / no, Şehir, Faaliyet alanı, Sektördeki yıl, Çalıştığı markalar, Showroom var mı, Servis kabiliyeti, Yetkili kişi, E-posta, Telefon, Not. Zorunlu alanlar yukarıda | Bayilik Başvuruları (demo modunda tarayıcıda; veritabanı modunda `dealer_applications`) |
+| Ürün destek sorusu | "Ürün destek talebi — <ürün> (<kod>)" | Ürün, Ürün kodu, Ürün sayfası, Ad Soyad, E-posta, Telefon, Üye mi; Soru. Zorunlu alanlar yukarıda | Mesajlar (demo modunda tarayıcıda; veritabanı modunda `support_messages`) |
 
 (";" sonrası, e-postada tablonun altında uzun metin olarak gösterilen alan.)
 
@@ -2125,8 +2172,12 @@ tutulur; bu kurallar uygulanmaz.
   depoya `fatura/<yıl>/<ay>/<16 hane>.<tür>` anahtarıyla yazar.
   - **Herkese açık adresi yoktur:** `/dosya/…` adresinden sunulmaz.
     `/api/garanti/fatura/<garanti kaydının kimliği>` adresinden yalnızca
-    panel yöneticisi, teknik servis hesapları ve kaydın sahibi üye açar;
-    başkasına "bulunamadı" (404) döner. Tarayıcı ve ara bellekler saklamaz.
+    panel yöneticisi, merkez servis, o makinenin talebini üstlenmiş
+    yetkili servis (K-172) ve kaydın sahibi üye açar; başkasına
+    "bulunamadı" (404) döner. Tarayıcı ve ara bellekler saklamaz.
+  - Garanti faturası kaydın işlemi içinde depoya yazılır; işlem geri
+    alınırsa o sırada yazılan dosya silinir (depoda sahipsiz dosya
+    kalmaz).
   - Depo ayarlı değilse faturalı garanti kaydı alınmaz.
   - Demo modunda dosya kaydın içinde durur; en fazla 2 MB.
 

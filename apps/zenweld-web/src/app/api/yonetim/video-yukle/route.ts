@@ -55,13 +55,17 @@ export async function POST(request: NextRequest) {
     if (error instanceof FileTooLargeError) return json({ ok: false, error: uploadSizeError("video") }, 413);
     throw error;
   }
+  // Bos govde: okunacak bayt yok (0-(-1) araligi okuma hatasi verir); dosya silinir.
+  if (size === 0) {
+    await storage.remove(key);
+    return json({ ok: false, error: tr.panel.invalidRequest }, 400);
+  }
   const head = await storage.read(key, { start: 0, end: Math.min(size, 64) - 1 });
   const bytes = head ? new Uint8Array(await new Response(head.stream).arrayBuffer()) : new Uint8Array();
   // Boyut yazarken denetlendi; burada tur (ilk baytlar) ve uzantinin icerikle uyumu.
-  const typeOk = size > 0 && detectMatches(checkUpload("video", name, bytes), declared);
-  if (!typeOk) {
+  if (!detectMatches(checkUpload("video", name, bytes), declared)) {
     await storage.remove(key);
-    return json({ ok: false, error: size === 0 ? tr.panel.invalidRequest : uploadTypeError("video") }, 400);
+    return json({ ok: false, error: uploadTypeError("video") }, 400);
   }
 
   await database().transaction((tx) =>

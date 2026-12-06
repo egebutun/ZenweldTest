@@ -1855,6 +1855,7 @@ kaydın kendi ekranında (servis talebi, mesaj) listelenir.
 | `actor_user_id` | text | → `users` (boşalır) | Panelden gönderen yönetici |
 | `actor_name` | text | | Yöneticinin adı (kopya; hesap silinse de okunur) |
 | `error` | text | | Hata mesajı |
+| `sender_mismatch` | boolean | zorunlu; varsayılan `false` | Gelen e-posta yalnızca kayıt numarasıyla eşleşti ve gönderen kayıttaki e-posta değil; panelde "Gönderen farklı" uyarısı (geçiş betiği `0040`) |
 | `created_at` | timestamptz | zorunlu | Gönderilme ya da panele alınma anı |
 
 Aranır: türe, bağlı kayda, Message-ID'ye ve tarihe göre. Metin kişisel veri

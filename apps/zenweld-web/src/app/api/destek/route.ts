@@ -1,4 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
+import { SUPPORT_QUESTION_LIMITS, supportQuestionProblem } from "@zenweld/data";
 import { saveSupportMessage } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
 import { botResult, isBot, readFields, readJsonObject, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
@@ -11,6 +12,12 @@ import { siteMember } from "@/lib/server/member";
  * Kurulum ve demo davranisi: lib/server/mail.ts. E-posta gonderilemezse
  * arayuz ziyaretciye dogrudan yazabilecegi adresi gosterir. Veritabani
  * modunda soru support_messages'a da yazilir (KARARLAR K-81; Asama 5.3).
+ *
+ * Sunucu tarayicidaki formla ayni kurali denetler (packages/data ›
+ * supportQuestionProblem): soru, e-posta ya da telefon zorunlu; e-posta
+ * yazildiysa gecerli olmali (400). Alanlar en fazla SUPPORT_QUESTION_LIMITS
+ * kadar alinir. E-postadaki "Uye mi" veritabani modunda oturumdan bulunur;
+ * demo modunda sunucuda oturum yoktur, tarayicinin bildirdigi yazilir.
  */
 
 export const runtime = "nodejs";
@@ -24,21 +31,18 @@ export async function POST(request: NextRequest) {
     await recordBot({ type: "urun-destek", sourcePath: page });
     return NextResponse.json(botResult());
   }
-  const values = body && readFields(body, KEYS);
+  const values = body && readFields(body, KEYS, SUPPORT_QUESTION_LIMITS);
   if (!values) return NextResponse.json({ ok: false, error: "gecersiz-istek" }, { status: 400 });
-
-  if (!values.message) {
-    return NextResponse.json({ ok: false, error: "mesaj-bos" }, { status: 400 });
-  }
   // Ulasilabilecek bir kanal olmadan talebi almak anlamsiz.
-  if (!values.email && !values.phone) {
-    return NextResponse.json({ ok: false, error: "iletisim-yok" }, { status: 400 });
-  }
+  const problem = supportQuestionProblem(values);
+  if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
 
+  const member = await siteMember(request);
+  const isMember = usesDatabase() ? member !== null : values.isMember === "true";
   const id = usesDatabase()
     ? await saveSupportMessage(
         database(),
-        await siteMember(request),
+        member,
         {
           type: "urun-destek",
           name: values.name,
@@ -63,7 +67,7 @@ export async function POST(request: NextRequest) {
         ["Ad Soyad", values.name],
         ["E-posta", values.email],
         ["Telefon", values.phone],
-        ["Üye mi", values.isMember === "true" ? "Evet" : "Hayır"],
+        ["Üye mi", isMember ? "Evet" : "Hayır"],
       ],
       note: ["Soru", values.message],
       replyTo: values.email,

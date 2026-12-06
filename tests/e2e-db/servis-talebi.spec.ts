@@ -12,7 +12,7 @@ import { closeDatabase, expect, refreshSite, registerMember, sql, test } from ".
  * ekler (garanti kaydi da acilir). Talep en yakin servis noktasina
  * (Ankara → Ostim) atanir, servise "yeni talebiniz var" e-postasi gider.
  * Yonetici talebi baska noktaya atar; Fatura Kontrol'de talebi olan makine
- * once. Yetkili servis ustlenir (musteri bilgisi ancak o zaman gelir),
+ * once. Yetkili servis ustlenir (musteri bilgisi ve fatura ancak o zaman gelir),
  * durumu ilerletir, merkeze devreder; merkez ustlenip tamamlar ve elden
  * kayit acar. Uye olmayan durum sorgusu talep no + son 4 haneyle; yanlis
  * deneme sinirli. Servis oturumlari test sonunda kapatilir (teknik-servis
@@ -162,6 +162,11 @@ test("yetkili servis: müşteri bilgisi üstlenmeden sunucudan gelmez; ret neden
   // Sayfanin kaynaginda (sunucunun gonderdigi veri) musterinin bilgisi ve ic not yok.
   const html = await page.content();
   for (const secret of [email, GSM, "Kızılay Cad.", `Aranacak ${stamp}`]) expect(html).not.toContain(secret);
+  // Makinenin faturasi da ustlenmeden gelmez ve acilmaz (K-134).
+  const [{ id: warrantyId }] = await sql<{ id: string }>("SELECT id FROM warranties WHERE serial_number = $1", [SERIAL]);
+  const invoice = () => page.request.get(`/api/garanti/fatura/${warrantyId}`);
+  await expect(detail.getByRole("button", { name: "Faturayı aç" })).toHaveCount(0);
+  expect((await invoice()).status()).toBe(404);
 
   await page.getByRole("button", { name: "Reddet" }).click();
   await expect(detail).toContainText("Reddetme nedenini yazın.");
@@ -173,12 +178,16 @@ test("yetkili servis: müşteri bilgisi üstlenmeden sunucudan gelmez; ret neden
     [code],
   );
   expect(accepted.actor).toBe("Ostim Kaynak Ekipmanları · Hakan Aydın");
+  await expect(detail.getByRole("button", { name: "Faturayı aç" })).toBeVisible();
+  expect((await invoice()).status()).toBe(200);
 
   await page.getByRole("button", { name: "İnceleniyor" }).click();
   await expect(detail.locator("[data-talep-durumu]").first()).toHaveText("İnceleniyor");
   await page.getByLabel("Not (reddetme, iptal ya da devir nedeni)").fill("Ana kart değişecek");
   await page.getByRole("button", { name: "Merkez servise devret" }).click();
   await expect.poll(row).toEqual({ status: "assigned", service_dealer_id: null, service_center: true });
+  // Devredilen talebin faturasini devreden servis artik acamaz.
+  expect((await invoice()).status()).toBe(404);
   const [centerAccount] = await sql<{ email: string }>("SELECT email FROM service_accounts WHERE username = $1", [center.username]);
   await expect
     .poll(async () => (await sql<{ recipients: string[] }>("SELECT recipients FROM email_log WHERE subject LIKE $1 ORDER BY id DESC LIMIT 1", [`Yeni servis talebi — ${code}%`]))[0])
@@ -195,6 +204,8 @@ test("merkez servis: devredilen talebi üstlenir ve tamamlar; elden gelen makine
   const detail = page.locator(`[data-servis-talep-detayi="${code}"]`);
   await expect(detail.locator("[data-talep-gecmisi]")).toContainText("Ana kart değişecek");
   await expect(page.getByRole("button", { name: "Merkez servise devret" })).toHaveCount(0);
+  // Merkez servis faturayi her talepte acar (Fatura Kontrol).
+  await expect(detail.getByRole("button", { name: "Faturayı aç" })).toBeVisible();
   await page.getByRole("button", { name: "Üstlen" }).click();
   await expect(detail.locator("[data-musteri-bilgisi]")).toContainText(email);
   await page.getByRole("button", { name: "Tamamlandı" }).click();

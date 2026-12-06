@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { DEALER_FORM_LIMITS } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { demoAccount } from "../e2e/yardimci";
 import { catalog, closeDatabase, expect, sql, test } from "./yardimci";
@@ -104,12 +105,24 @@ test("yorum: onaylanınca ürün sayfasında hemen görünür; yayından kaldır
 });
 
 test("sitedeki bayilik başvurusu ve ürün sorusu panelde görünür; durumu kaydedilir", async ({ page, request }) => {
-  const application = await request.post("/api/bayilik", { data: { company: COMPANY, email: "basvuru-deneme@ornek.com", city: "Konya" } });
+  const dealer = { company: COMPANY, email: "basvuru-deneme@ornek.com", city: "Konya", contactName: "Başvuru Deneme", phone: "05551112233" };
+  const application = await request.post("/api/bayilik", { data: dealer });
   expect((await application.json()).saved).toBe(true);
+  // Isteyen uye oldugunu yazsa da e-postadaki "Uye mi" oturumdan bulunur.
   const question = await request.post("/api/destek", {
-    data: { message: MESSAGE, name: "Soru Deneme", email: "soru-deneme@ornek.com", productName: "Makine", productSku: "ZW-1" },
+    data: { message: MESSAGE, name: "Soru Deneme", email: "soru-deneme@ornek.com", productName: "Makine", productSku: "ZW-1", isMember: true },
   });
   expect((await question.json()).saved).toBe(true);
+  await expect
+    .poll(async () =>
+      (
+        await sql<{ body: string }>(
+          "SELECT l.body FROM email_log l JOIN support_messages m ON m.id = l.entity_id WHERE l.entity_type = 'support_messages' AND m.message = $1",
+          [MESSAGE],
+        )
+      )[0]?.body,
+    )
+    .toContain("Üye mi: Hayır");
 
   await panelLogin(page);
   await page.goto("/yonetim/bayilik-basvurulari");
@@ -128,6 +141,30 @@ test("sitedeki bayilik başvurusu ve ürün sorusu panelde görünür; durumu ka
   await page.getByRole("button", { name: "Kaydet" }).click();
   await expect(page.getByText("Kaydedildi")).toBeVisible();
   expect((await sql<{ status: string }>("SELECT status FROM support_messages WHERE message = $1", [MESSAGE]))[0].status).toBe("answered");
+});
+
+test("bayilik başvurusu ve ürün sorusu sunucuda da tarayıcıdaki kuralla denetlenir; uzun alan kısaltılır", async ({ request }) => {
+  // Firma adindaki satir sonu e-postanin konusuna tek bosluk olarak gecer.
+  const dealer = { company: `Uzun\r\nBaşvuru ${stamp}`, email: "uzun@ornek.com", city: "Konya", contactName: "Yetkili", phone: "05551112233" };
+  const post = async (url: string, data: Record<string, unknown>) => {
+    const answer = await request.post(url, { data });
+    return [answer.status(), (await answer.json()).error];
+  };
+  // Tarayicida zorunlu alanlar sunucuda da zorunlu; e-posta gecerli olmali.
+  for (const key of ["city", "contactName", "phone"]) expect(await post("/api/bayilik", { ...dealer, [key]: " " })).toEqual([400, "eksik-alan"]);
+  expect(await post("/api/bayilik", { ...dealer, email: "yetkili@ornek" })).toEqual([400, "gecersiz-eposta"]);
+  expect(await post("/api/destek", { message: "Soru", email: "soru@ornek" })).toEqual([400, "gecersiz-eposta"]);
+  expect(await post("/api/destek", { message: "Soru" })).toEqual([400, "iletisim-yok"]);
+  // Alanlar en fazla sinir kadar kaydedilir (DEALER_FORM_LIMITS).
+  expect(await post("/api/bayilik", { ...dealer, city: "K".repeat(500), message: "m".repeat(5000) })).toEqual([200, undefined]);
+  const [row] = await sql<{ id: string; city: string; message: string }>(
+    "SELECT id, city, message FROM dealer_applications WHERE company_name = $1",
+    [dealer.company],
+  );
+  expect([row.city.length, row.message.length]).toEqual([DEALER_FORM_LIMITS.city, DEALER_FORM_LIMITS.message]);
+  await expect
+    .poll(async () => (await sql<{ subject: string }>("SELECT subject FROM email_log WHERE entity_id = $1", [row.id]))[0]?.subject)
+    .toBe(`Bayilik başvurusu — Uzun Başvuru ${stamp}`);
 });
 
 test("oturumsuz panel isteği reddedilir", async ({ request }) => {

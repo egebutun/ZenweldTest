@@ -1527,6 +1527,11 @@ export interface EmailMessage {
   parentId?: string;
   /** Gelen e-postanin ek dosyalarinin adlari (dosyalar posta kutusunda kalir) */
   attachments?: string[];
+  /**
+   * Gelen e-posta yalnizca kayit numarasiyla eslesti ve gonderen kayittaki
+   * e-posta degil (veritabani modu; panelde uyari, kod incelemesi 5.12)
+   */
+  senderMismatch?: boolean;
 }
 
 export interface StockSettings {

@@ -61,7 +61,7 @@ test("Force serisi, Force bayisinin faturası: +1 yıl sunucuda kendiliğinden (
   expect(Number(row.expires_at.slice(0, 4))).toBe(Number(row.starts_at.slice(0, 4)) + 3);
 });
 
-test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Kontrol bekliyor; fatura yalnızca yetkiliye açılır", async ({ page, browser }) => {
+test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Kontrol bekliyor; fatura yalnızca yetkiliye açılır (yetkili servis yalnızca üstlendiği talepte; K-172)", async ({ page, browser }) => {
   await memberLogin(page);
   await page.goto("/garanti/kayit");
   const main = page.locator("main");
@@ -102,7 +102,7 @@ test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Ko
   expect((await visitor.request.get(address)).status()).toBe(404);
   await visitor.close();
 
-  // Yonetici ve teknik servis hesaplari acar.
+  // Yonetici acar.
   const admin = await newVisitor(browser);
   const panel = await admin.newPage();
   const { email, password } = demoAccount("Yönetici");
@@ -120,19 +120,23 @@ test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Ko
   await (await adminTab).waitForURL((url) => url.pathname === address);
   await admin.close();
 
-  const service = await newVisitor(browser);
-  const servicePage = await service.newPage();
-  const account = serviceAccount("Yetkili Servis");
-  await servicePage.goto("/teknik-servis/giris");
-  await field(servicePage, "Kullanıcı adı").fill(account.username);
-  await field(servicePage, "Şifre").fill(account.password);
-  await servicePage.getByRole("button", { name: "Giriş Yap" }).click();
-  await expect(servicePage).toHaveURL(/\/teknik-servis$/);
-  expect((await servicePage.request.get(address)).status()).toBe(200);
-  // Oturum kapatilir: teknik-servis.spec.ts hesapta tek oturum bekler.
-  await servicePage.getByRole("button", { name: "Çıkış" }).click();
-  await expect(servicePage).toHaveURL(/\/teknik-servis\/giris$/);
-  await service.close();
+  // Merkez servis (Fatura Kontrol) acar; bu makinede ustlendigi talebi olmayan
+  // yetkili servis acamaz (K-172; talebi ustlenince acmasi: servis-talebi.spec.ts).
+  for (const [role, status] of [["Merkez Servis", 200], ["Yetkili Servis", 404]] as const) {
+    const service = await newVisitor(browser);
+    const servicePage = await service.newPage();
+    const account = serviceAccount(role);
+    await servicePage.goto("/teknik-servis/giris");
+    await field(servicePage, "Kullanıcı adı").fill(account.username);
+    await field(servicePage, "Şifre").fill(account.password);
+    await servicePage.getByRole("button", { name: "Giriş Yap" }).click();
+    await expect(servicePage).toHaveURL(/\/teknik-servis$/);
+    expect((await servicePage.request.get(address)).status()).toBe(status);
+    // Oturum kapatilir: teknik-servis.spec.ts hesapta tek oturum bekler.
+    await servicePage.getByRole("button", { name: "Çıkış" }).click();
+    await expect(servicePage).toHaveURL(/\/teknik-servis\/giris$/);
+    await service.close();
+  }
 });
 
 test("Zenweld'in doğrudan sattığı makine: fatura istenmez; başkasının siparişindeki makine kaydedilmez; kayıt onaylı; satış kaydında alıcı bilgisi gelmez", async ({ page }) => {

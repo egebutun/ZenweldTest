@@ -155,6 +155,8 @@ interface Match {
   entityType?: string;
   entityId?: string;
   parentId?: number;
+  /** Yalnizca kayit numarasiyla eslesti ve gonderen kayittaki e-posta degil */
+  senderMismatch?: boolean;
 }
 
 /** Kayit numarasinin kaydi (siparis, iade, teklif, servis talebi); yoksa undefined. */
@@ -165,16 +167,16 @@ interface Match {
 async function firstRecordByCode(
   db: ReadDb,
   codes: { code: string; prefix: keyof typeof RECORD_CODE_KINDS }[],
-): Promise<{ prefix: keyof typeof RECORD_CODE_KINDS; id: string } | undefined> {
-  const ids = new Map<string, string>();
+): Promise<{ prefix: keyof typeof RECORD_CODE_KINDS; id: string; email: string } | undefined> {
+  const found = new Map<string, { id: string; email: string }>();
   for (const prefix of new Set(codes.map((c) => c.prefix))) {
     const table = { SIP: s.orders, IAD: s.returnRequests, TKL: s.quotes, SRV: s.serviceRequests }[prefix];
     const wanted = codes.filter((c) => c.prefix === prefix).map((c) => c.code);
-    const rows = await db.select({ id: table.id, code: table.code }).from(table).where(inArray(table.code, wanted));
-    for (const row of rows) ids.set(row.code, row.id);
+    const rows = await db.select({ id: table.id, code: table.code, email: table.email }).from(table).where(inArray(table.code, wanted));
+    for (const row of rows) found.set(row.code, { id: row.id, email: row.email });
   }
-  const first = codes.find((c) => ids.has(c.code));
-  return first && { prefix: first.prefix, id: ids.get(first.code)! };
+  const first = codes.find((c) => found.has(c.code));
+  return first && { prefix: first.prefix, ...found.get(first.code)! };
 }
 
 /**
@@ -185,7 +187,10 @@ async function firstRecordByCode(
  *    (Re:, YNT: gibi ekler atilinca) o e-postanin konusuyla ayniysa onun
  *    turu ve kaydi.
  * 3. Konuda, yoksa metinde gecen kayit numarasi (SIP-, IAD-, TKL-, SRV-)
- *    mevcut bir kaydinsa o kaydin turu.
+ *    mevcut bir kaydinsa o kaydin turu. Numaralar sirali ve tahmin
+ *    edilebilir: gonderen kayittaki e-posta degilse e-posta yine alinir ama
+ *    isaretlenir; panel "Gönderen kayıttaki adres değil" uyarisi gosterir
+ *    (kod incelemesi 5.12).
  * Hicbiri degilse e-posta panele alinmaz.
  */
 async function matchIncoming(db: ReadDb, mail: IncomingEmail, at: Date): Promise<Match | undefined> {
@@ -224,7 +229,14 @@ async function matchIncoming(db: ReadDb, mail: IncomingEmail, at: Date): Promise
   for (const text of [mail.subject, mail.text])
     for (const found of findRecordCodes(text)) if (codes.size < MAX_RECORD_CODES) codes.set(found.code, found);
   const record = codes.size ? await firstRecordByCode(db, [...codes.values()]) : undefined;
-  if (record) return { type: RECORD_CODE_KINDS[record.prefix].emailType, entityType: RECORD_CODE_KINDS[record.prefix].entityType, entityId: record.id };
+  if (record) {
+    return {
+      type: RECORD_CODE_KINDS[record.prefix].emailType,
+      entityType: RECORD_CODE_KINDS[record.prefix].entityType,
+      entityId: record.id,
+      senderMismatch: mail.from !== record.email.trim().toLowerCase(),
+    };
+  }
   return undefined;
 }
 
@@ -263,6 +275,7 @@ export async function importIncomingEmail(
       messageId: mail.messageId,
       parentId: match.parentId,
       attachments: mail.attachments.slice(0, 50).map((a) => a.slice(0, 200)),
+      senderMismatch: match.senderMismatch,
     },
     at,
   );

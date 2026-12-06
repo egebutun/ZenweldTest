@@ -62,6 +62,14 @@ export const EMAIL_STATUS_LABELS: Record<EmailMessage["status"], string> = {
   received: "Geldi",
 };
 
+/**
+ * E-postanin konusu tek satir: satir sonu, sekme ve art arda bosluklar tek
+ * bosluga iner (formdan gelen alan konuya satir sonu tasimasin; kod
+ * incelemesi 5.9). Sitenin gonderdigi her e-postada ve panelde yazilan
+ * e-postada ayni kural.
+ */
+export const emailSubject = (value: string) => value.replace(/\s+/g, " ").trim();
+
 /** Bir turde en fazla kac alici; panelden yazilan e-postada da en fazla bu kadar alici. */
 export const MAX_RECIPIENTS = 10;
 export const EMAIL_SUBJECT_MAX = 200;
@@ -129,7 +137,7 @@ export function parseOutgoingEmail(input: unknown): Parsed<OutgoingEmail> {
   const to = parseRecipients(input.to);
   if (!to.ok) return to;
   if (!to.value.length) return { ok: false, error: "Alıcı adresi yazın." };
-  const subject = input.subject.trim().replace(/\s+/g, " ");
+  const subject = emailSubject(input.subject);
   if (!subject) return { ok: false, error: "Konu yazın." };
   if (subject.length > EMAIL_SUBJECT_MAX) return { ok: false, error: `Konu en fazla ${EMAIL_SUBJECT_MAX} karakter olabilir.` };
   const body = input.body.replace(/\r\n/g, "\n").trim();

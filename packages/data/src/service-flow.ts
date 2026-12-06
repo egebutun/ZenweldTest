@@ -1,5 +1,5 @@
 import { normalizeSerial } from "./forms";
-import { CENTER_POINT, pointFields, pointOf, serviceCandidates, type ServicePoint } from "./service";
+import { CENTER_POINT, pointFields, pointOf, serviceCandidates, tookOver, type ServicePoint } from "./service";
 import type { ServiceRequest, ServiceRequestEvent, ServiceRequestStatus, WarrantyRecord } from "./types";
 import { isWarrantyValid } from "./warranty";
 
@@ -14,7 +14,10 @@ import { isWarrantyValid } from "./warranty";
  *   reddedilen talep sirada reddetmemis bir sonraki noktaya gecer.
  * - Ustlenen servis durumu ilerletir (Inceleniyor, Islemde, Tamamlandi),
  *   nedenini yazarak iptal eder ya da (yetkili servis) merkez servise
- *   devreder.
+ *   devreder (aktif merkez servis hesabi yoksa devredilemez).
+ * - Servis musterinin iletisim bilgilerini, musteri servisin bilgisini
+ *   servis talebi ustlenince gorur (yoneticinin durum degisikligi ustlenme
+ *   sayilmaz; tookOver).
  * - Yonetici talebi herhangi bir noktaya atar ve durumu degistirebilir.
  * - Her degisiklik talebin kaydina (events) kim, ne zaman, ne yaptiyla yazilir.
  * - 24 saattir yanit verilmeyen atanmis talep panelde uyari olarak gorunur;
@@ -32,6 +35,8 @@ export const SERVICE_FLOW_ERRORS = {
   cancelNote: "İptal nedenini yazın.",
   transferNote: "Devir nedenini yazın (merkez servis ne yapacağını bilsin).",
   transferCenter: "Merkez servis talebi kendine devredemez.",
+  /** Aktif merkez servis hesabi yoksa (hic yok ya da askida) talep merkeze gitmez. */
+  noCenter: "Merkez servis şu anda talep almıyor; talep devredilemez. Zenweld'e bildirin.",
   sameStatus: "Talep zaten bu durumda.",
   invalidStatus: "Geçersiz durum.",
   unknownPoint: "Seçilen servis noktası bulunamadı.",
@@ -125,8 +130,19 @@ export interface ServiceActor {
   actor: string;
 }
 
-/** Islemin sorunu; yoksa null. Servis yalnizca kendisine atanmis talepte islem yapar. */
-export function serviceActionError(r: Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId">, action: ServiceAction, by: Pick<ServiceActor, "point">): string | null {
+/** Merkez servis talep alabiliyor mu: noktalar arasinda (aktif merkez servis hesabi var). */
+export const centerOpen = (points: readonly Pick<ServicePoint, "id">[]): boolean => points.some((p) => p.id === CENTER_POINT);
+
+/**
+ * Islemin sorunu; yoksa null. Servis yalnizca kendisine atanmis talepte
+ * islem yapar. points: servis noktalari (merkez yoksa devir olmaz).
+ */
+export function serviceActionError(
+  r: Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId">,
+  action: ServiceAction,
+  by: Pick<ServiceActor, "point">,
+  points: readonly Pick<ServicePoint, "id">[],
+): string | null {
   if (pointOf(r) !== by.point) return SERVICE_FLOW_ERRORS.notYours;
   const note = "note" in action ? action.note.trim() : "";
   if (note.length > SERVICE_NOTE_MAX) return SERVICE_FLOW_ERRORS.noteLength;
@@ -148,6 +164,7 @@ export function serviceActionError(r: Pick<ServiceRequest, "status" | "serviceCe
     case "transfer":
       if (by.point === CENTER_POINT) return SERVICE_FLOW_ERRORS.transferCenter;
       if (!isWorking(r)) return SERVICE_FLOW_ERRORS.notOpen;
+      if (!centerOpen(points)) return SERVICE_FLOW_ERRORS.noCenter;
       return note ? null : SERVICE_FLOW_ERRORS.transferNote;
   }
 }
@@ -230,9 +247,12 @@ export function applyAdminServiceAction<T extends Assignable>(r: T, action: Admi
 /** Servisin gormedigi musteri bilgileri: talebi ustlenmeden (K-134). */
 const CONTACT_FIELDS = ["companyName", "contactName", "contactGsm", "phone", "email", "address"] as const;
 
-/** Servis bu talepte musterinin iletisim bilgilerini gorur mu: talep onun ve ustlenilmis. */
-export const seesContact = (r: Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId">, point: string | undefined): boolean =>
-  Boolean(point) && pointOf(r) === point && r.status !== "assigned" && r.status !== "received";
+/**
+ * Servis bu talepte musterinin iletisim bilgilerini gorur mu: talep onun ve
+ * talebi kendisi ustlendi (ya da elden kaydi kendisi acti). Yoneticinin
+ * durum degisikligi ustlenme sayilmaz (tookOver).
+ */
+export const seesContact = (r: Pick<ServiceRequest, "events" | "serviceCenter" | "serviceDealerId">, point: string | undefined): boolean => tookOver(r, point);
 
 /** Servise gosterilen hali: ic not yok; iletisim bilgileri yalnizca ustlenince. */
 export function serviceView(r: ServiceRequest, point: string | undefined): ServiceRequest {
@@ -257,6 +277,22 @@ export const serviceWarrantyView = (w: WarrantyRecord): WarrantyRecord => ({
   address: "",
   sellerTaxNumber: "",
 });
+
+/**
+ * Servis bu seri numarasinin garanti faturasini acabilir mi (K-133, K-134):
+ * merkez servis her faturayi (Fatura Kontrol); yetkili servis yalnizca bu
+ * seri numarasinda ustlendigi, musteri bilgilerini gordugu talep varsa.
+ * requests: servisin gordugu talepler.
+ */
+export function seesInvoice(
+  point: string | undefined,
+  serialNumber: string | undefined,
+  requests: readonly Pick<ServiceRequest, "serialNumber" | "events" | "serviceCenter" | "serviceDealerId">[],
+): boolean {
+  if (point === CENTER_POINT) return true;
+  const key = serialNumber ? normalizeSerial(serialNumber) : "";
+  return Boolean(key) && requests.some((r) => Boolean(r.serialNumber) && normalizeSerial(r.serialNumber!) === key && seesContact(r, point));
+}
 
 /** Servisin listesinde gorunen talepler: yetkili serviste kendisine atanmis olanlar; merkez serviste hepsi. */
 export const visibleToService = (r: Pick<ServiceRequest, "serviceCenter" | "serviceDealerId">, point: string | undefined): boolean =>

@@ -880,50 +880,6 @@ dosyalar siliniyor; e-posta HTML'indeki bütün alanlar kaçışlı; form
 e-postaları kayıttan sonra gönderiliyor; zamanlanmış işlerin anahtarı
 sabit sürede karşılaştırılıyor.
 
-5.6 **Boş gövdeli video yüklemesi hata (500) veriyor ve depoda 0 baytlık
-   dosya kalıyor.** Düşük · veritabanı modu (yalnızca yönetici).
-   - Yer: `app/api/yonetim/video-yukle/route.ts:58`
-     (`Math.min(size, 64) - 1`), `packages/db/src/file-storage.ts:126`.
-   - Düzeltme: boyut 0 ise dosya silinip 400 dönsün. Test:
-     `tests/e2e-db/panel-videolar.spec.ts`.
-5.8 **Bayilik ve ürün sorusu formunda sunucu denetimi tarayıcıdakinden
-   zayıf.** Düşük · iki mod.
-   - Yer: `app/api/bayilik/route.ts:42`, `app/api/destek/route.ts:30-36`;
-     tarayıcıda `bayilik-basvurusu/page.tsx:105-158`.
-   - Sorun: geçersiz e-posta kaydediliyor; şehir, yetkili, telefon
-     sunucuda zorunlu değil; alanlar 5.000 karaktere kadar; ürün
-     sorusundaki "üye mi" bilgisi tarayıcının beyanı.
-   - Düzeltme: sunucuda aynı zorunluluklar, e-posta denetimi, alan
-     uzunlukları öteki formlardaki gibi; "üye mi" oturumdan.
-5.9 **Form bildirimlerinin konusunda satır sonu temizlenmiyor.** Düşük ·
-   iki mod (muhtemel: e-posta servisinin davranışına bağlı).
-   - Yer: `lib/server/mail.ts:65, 220`, `lib/server/notify.ts:25, 32, 49`.
-   - Düzeltme: konudaki satır sonları ve boşluklar tek boşluğa
-     indirilsin (paneldeki e-postada zaten var, `email.ts:132`).
-5.10 **Üyenin garanti listesinde kararı veren kişinin adı dönüyor.**
-   Düşük · veritabanı modu.
-   - Yer: `packages/db/src/forms.ts:641-642`, `read.ts:1106`
-     (`checkedBy`, `checkedAt`).
-   - Düzeltme: üyeye giden garanti görünümü (mesajlardaki gibi, K-130);
-     karar veren ve zamanı çıkarılsın.
-5.11 **Panel e-postası gittikten sonra kayıt yazılamazsa 500 dönüyor;
-   yönetici yeniden gönderiyor.** Düşük · veritabanı modu.
-   - Yer: `app/api/yonetim/eposta/[islem]/route.ts:55-73`.
-   - Düzeltme: e-posta gittiyse sonraki hata uyarıyla birlikte "gönderildi"
-     olarak dönsün ve kayda yazılsın.
-5.12 **Yalnızca numarayla eşleşen gelen e-postada gönderen
-   denetlenmiyor.** Düşük · veritabanı modu (K-116).
-   - Yer: `packages/db/src/emails.ts:208-213`.
-   - Sorun: numaralar sıralı ve tahmin edilebilir; biri müşterinin adını
-     taklit ederek bir siparişin yazışmalarına "teslimat adresini şuna
-     çevirin" gibi bir e-posta düşürebilir.
-   - Düzeltme: gönderen kayıttaki e-posta değilse panelde "gönderen
-     kayıttaki adres değil" uyarısı.
-5.13 **Geri alınan kayıtta yüklenen fatura dosyası depoda sahipsiz
-   kalıyor.** Düşük · veritabanı modu (K-133).
-   - Yer: `packages/db/src/forms.ts:401-420, 481, 522`.
-   - Düzeltme: dosya işlem başarıyla bitince kalıcı sayılsın; işlem geri
-     alınırsa silinsin.
 
 **Belgede zaten yazılı, ama risk büyük (5. parça):** istek gövdesi
 sınırı (YAPILACAKLAR › Görseller 3 yalnızca yorumu ve videoyu anıyor):
@@ -953,9 +909,8 @@ her istekte dosyaya iki kez bakıyor; `emails.ts:192-204` eşleştirmede
 e-postaları gövdeleriyle çekiyor (yalnızca birkaç kolon yeter).
 
 **Test boşlukları (5. parça):** `lib/server/mail.ts` (süre aşımı, servis
-hatası, alan okuma, konu temizliği, HTML kaçışı); `bearer.ts` doğrudan;
-video işleme ve video yükleme (boş gövde, tür uyuşmazlığı, büyük dosyada
-geçici dosyanın silinmesi); `/dosya` ucunda parça istekleri (Range) ve
+hatası, alan okuma, HTML kaçışı); `bearer.ts` doğrudan;
+video işleme ve video yüklemede büyük dosyada geçici dosyanın silinmesi; `/dosya` ucunda parça istekleri (Range) ve
 indirme/açma ayrımı; posta kutusunda büyük e-posta ve çok numaralı metin;
 `/api/bildirim` kayıt sonrası 400.
 
@@ -974,41 +929,6 @@ sunucuda; aynı talepte eşzamanlı işlemler kilitli; müşteriye giden veride
 hakediş ve iç not yok; tamamlama kuralları (K-167 dahil) iki modda aynı
 fonksiyonla. Kararınızı bekleyen 13, 14 ve 15. maddeler bu parçadan.
 
-6.1 **Yönetici üstlenilmemiş talebi "İptal" ya da "Tamamlandı" yapınca
-   servis müşterinin iletişim bilgilerini görüyor.** Orta · iki mod
-   (denendi; K-134 "yalnızca üstlenince görür").
-   - Yer: `packages/data/src/service-flow.ts:234-235` (`seesContact`
-     yalnızca "Talep alındı" ve "Servise atandı"yı dışlıyor),
-     `packages/db/src/service-flow.ts:253`, `ServiceDesk.tsx:106, 288`.
-   - Sorun: talep "Servise atandı"dayken yönetici kapatırsa, hiç
-     üstlenmemiş servis "Bitenler"de firma, yetkili, GSM, telefon, e-posta
-     ve adresi görür; müşteri de o servisin adını ve telefonunu görür.
-     Yönetici durumu doğrudan "Servis üstlendi/İnceleniyor/İşlemde"
-     yaparsa da aynı.
-   - Düzeltme: görünürlük duruma değil üstlenmeye bağlansın (noktanın
-     "üstlendi" olayı ya da elden kaydı var mı). Test:
-     `tests/unit/servis-talebi.test.ts`, `tests/db/servis-akisi.test.ts`.
-6.2 **Fatura üstlenmeden açılabiliyor; fatura ucu talebin sahibini
-   denetlemiyor.** Orta · veritabanı modu.
-   - Yer: `app/api/garanti/fatura/[id]/route.ts:29-34` (herhangi bir
-     servis oturumu yetiyor), `ServiceDesk.tsx:333-337` (düğme üstlenmeye
-     bağlı değil), `packages/db/src/service-flow.ts:255`.
-   - Sorun: servis, "Servise atandı" talepte müşterinin faturasını (ad,
-     adres, vergi bilgisi) üstlenmeden açabiliyor (K-134); uç her servis
-     hesabına her faturayı veriyor (kimlikler tahmin edilemez olsa da).
-   - Düzeltme: üstlenilmemiş talepte fatura bağlantısı gönderilmesin; uç
-     servis oturumunda yalnızca merkezi ya da o seri numarasında bu
-     noktaya atanmış ve üstlenilmiş talebi kabul etsin. Test:
-     `tests/e2e-db/teknik-servis.spec.ts` (üstlenmeden ve başka noktanın
-     faturası 404).
-6.3 **Merkez hesabı yokken de talep merkeze devredilebiliyor.** Orta · iki
-   mod.
-   - Yer: `packages/data/src/service-flow.ts:148-151, 173-180`;
-     `ServiceDesk.tsx:387`.
-   - Sorun: merkez hesabı yoksa ya da askıdaysa devredilen talep
-     kimsenin göremediği "merkez"e gider, e-posta gitmez.
-   - Düzeltme: merkez noktası yoksa devir hata versin, düğme gizlensin.
-     (Merkezin devralınan talebi reddetmesi: karar 14.)
 6.4 **Yöneticinin "Ücret onayı bekleniyor"daki talebe müdahalesi onay
    kaydını tutarsız bırakıyor.** Düşük · iki mod (denendi).
    - Yer: `packages/data/src/service-flow.ts:187-222`,
@@ -1055,10 +975,7 @@ fonksiyonla. Kararınızı bekleyen 13, 14 ve 15. maddeler bu parçadan.
 
 - B.2 › 1: aday nokta olmak için servis hesabı koşulu (karar 13); C.2:
   hesap askıdayken o bayiye yeni talep atanması.
-- B.2 › 7: merkezin devralınan talebi reddetmesi (karar 14), merkez yokken
-  devir (6.3).
-- B.2 › 4, B.8 › 2: yönetici üstlenilmemiş talebi kapatınca ya da
-  doğrudan "üstlendi/İnceleniyor/İşlemde" yapınca kim neyi görür (6.1).
+- B.2 › 7: merkezin devralınan talebi reddetmesi (karar 14).
 - B.3: yönetici "Ücret onayı bekleniyor"a müdahale edince bekleyen liste
   (6.4); atamada iş kaydı, liste ve onay geçmişinin taşınması (karar 15);
   "Servise atandı"ya alınınca ya da aynı noktaya yeniden atanınca servise
@@ -1077,8 +994,7 @@ fonksiyonla. Kararınızı bekleyen 13, 14 ve 15. maddeler bu parçadan.
   sunucu SAP'taki modeli yazar; sonraki e-postalar elden kayıt
   müşterisine de gider.
 - A.2 › 13: talep formundan açılan garanti kaydında bildirim (6.5).
-- A.3 › 1, C.4: faturayı yalnızca kendi ve üstlenilmiş talebinde görür
-  (6.2); servis ve merkez değişiklik kaydını tam görür (önceki
+- C.4: servis ve merkez değişiklik kaydını tam görür (önceki
   servislerin ret nedenleri, yöneticinin adı ve notu dahil).
 - C.5: bayi pasif ile rozetin kaldırılması ayrı yazılsın (6.6).
 - Giriş paragrafı: demoda atama e-postasının kaydı (6.8).
@@ -1096,18 +1012,15 @@ bütün bayiler ve hesaplar okunuyor, ad için ikinci kez okunuyor; durum
 sorgusu yanlış denemede de bütün alt tabloları okuyor.
 
 **Test boşlukları (6. parça):** hesapsız ya da askıdaki noktaya atama;
-yönetici üstlenilmemiş talebi kapatınca görünürlük; merkezin devralınan
-talebi reddi ve merkez yokken devir; yöneticinin ücret onayına
-müdahalesi ve onaylı işin yeniden atanması; fatura ucunda servis yetki
-sınırı; talep formundan açılan garanti kaydının bildirimi; pasif bayinin
-açık talepleri; durum sorgusu sayacı (`attempts.ts`).
+merkezin devralınan talebi reddi; yöneticinin ücret onayına
+müdahalesi ve onaylı işin yeniden atanması; talep formundan açılan
+garanti kaydının bildirimi; pasif bayinin açık talepleri; durum sorgusu
+sayacı (`attempts.ts`).
 
-**Belge–kod uyuşmazlıkları (6. parça):** TEKNIK-SERVIS.md:535, 1175
-(faturayı açma koşulu kodda yok, 6.2); TEKNIK-SERVIS › 9 açık konularda
-"askıdaki hesaba yeni talep" ve "merkez reddi" yok; IS-KURALLARI:590-592
-ve WEBSITE-KULLANIM:1531 "üstlenince görür" yönetici kapatmasında doğru
-değil (6.1); ADMIN-KULLANIM › Servis Kayıtları pasif bayideki talebin
-"Atanmadı" görünmesini yazmıyor.
+**Belge–kod uyuşmazlıkları (6. parça):** TEKNIK-SERVIS › 9 açık
+konularda "askıdaki hesaba yeni talep" ve "merkez reddi" yok;
+ADMIN-KULLANIM › Servis Kayıtları pasif bayideki talebin "Atanmadı"
+görünmesini yazmıyor.
 
 **Sahibinden beklenen (6. parça):** K-149: garantili işte servisin
 hakedişi Zenweld'in onayı olmadan kesinleşiyor; "diğer" ve "önleyici

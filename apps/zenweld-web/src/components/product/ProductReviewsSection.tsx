@@ -49,12 +49,14 @@ export function ProductReviewsSection({ product }: { product: Product }) {
       onSubmit={async (input) => {
         // Veritabani modu: yorumu sunucu kaydeder (Asama 5.3); panel onayi bekler.
         if (api !== null) {
-          const answer = await accountRequest("/api/formlar", "yorum", {
+          const answer = await accountRequest<{ videoDropped?: boolean }>("/api/formlar", "yorum", {
             ...input,
             productId: product.id,
             website: bot.website,
           });
-          return answer.ok ? true : answer.error;
+          if (!answer.ok) return answer.error;
+          // Video sunucuda islenemediyse yorum yine kaydedilir; musteriye soylenir.
+          return answer.videoDropped ? { notice: t.reviews.videoDropped } : true;
         }
         const review = createReview({
           productId: product.id,

@@ -1,0 +1,1 @@
+ALTER TABLE "email_log" ADD COLUMN "sender_mismatch" boolean DEFAULT false NOT NULL;

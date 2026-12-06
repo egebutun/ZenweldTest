@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { DEFAULT_EMAIL_ADDRESS, notificationText, type OutgoingEmail } from "@zenweld/data";
+import { DEFAULT_EMAIL_ADDRESS, emailSubject, notificationText, type OutgoingEmail } from "@zenweld/data";
 import { emailSettingFor, logEmail } from "@zenweld/db";
 import { escapeHtml } from "@zenweld/utils";
 import { isNoIndex } from "@/lib/seo";
@@ -67,12 +67,12 @@ export interface MailResult {
  * Formdan gelen degeri metne cevirir: metin, sayi, evet/hayir ve metin
  * listesi kabul edilir; baska bir sey gelirse null (gecersiz istek).
  */
-export function fieldText(value: unknown): string | null {
+export function fieldText(value: unknown, maxLength = MAX_FIELD): string | null {
   if (value === undefined || value === null) return "";
-  if (typeof value === "string") return value.trim().slice(0, MAX_FIELD);
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (typeof value === "string") return value.trim().slice(0, maxLength);
+  if (typeof value === "number" || typeof value === "boolean") return String(value).slice(0, maxLength);
   if (Array.isArray(value) && value.every((v) => typeof v === "string")) {
-    return value.join("\n").slice(0, MAX_FIELD);
+    return value.join("\n").slice(0, maxLength);
   }
   return null;
 }
@@ -87,11 +87,14 @@ export async function readJsonObject(request: Request): Promise<Record<string, u
   }
 }
 
-/** Verilen alanlari metne cevirir; biri gecersizse null. */
-export function readFields(body: Record<string, unknown>, keys: string[]): Record<string, string> | null {
+/**
+ * Verilen alanlari metne cevirir; biri gecersizse null. limits verilirse
+ * alan en fazla o kadar karakter alinir (fazlasi kesilir).
+ */
+export function readFields(body: Record<string, unknown>, keys: string[], limits: Record<string, number> = {}): Record<string, string> | null {
   const out: Record<string, string> = {};
   for (const key of keys) {
-    const text = fieldText(body[key]);
+    const text = fieldText(body[key], limits[key]);
     if (text === null) return null;
     out[key] = text;
   }
@@ -295,8 +298,10 @@ export async function sendMail({
   `;
   const text = notificationText({ title, rows, note });
   const { from, to } = await addressesFor(log?.type);
-  const sent = await deliver({ from, to, subject, html, text, replyTo });
-  await record(log, { from, to, subject, text, replyTo }, sent);
+  // Konudaki form alanlari satir sonu tasiyabilir; konu tek satir gider.
+  const line = emailSubject(subject);
+  const sent = await deliver({ from, to, subject: line, html, text, replyTo });
+  await record(log, { from, to, subject: line, text, replyTo }, sent);
   return sent.result;
 }
 
@@ -316,8 +321,9 @@ export async function sendCustomerMail({
   log?: EmailMeta;
 }): Promise<MailResult> {
   const { from } = await addressesFor(log?.type);
-  const sent = await deliver({ from, to: [to], subject, text });
-  await record(log, { from, to: [to], subject, text: logText ?? text }, sent);
+  const line = emailSubject(subject);
+  const sent = await deliver({ from, to: [to], subject: line, text });
+  await record(log, { from, to: [to], subject: line, text: logText ?? text }, sent);
   return sent.result;
 }
 

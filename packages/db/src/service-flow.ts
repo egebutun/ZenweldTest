@@ -12,6 +12,7 @@ import {
   matchesStatusQuery,
   memberServiceRequest,
   pointOf,
+  seesInvoice,
   serviceActionError,
   serviceActor,
   servicePoints,
@@ -45,7 +46,8 @@ import * as s from "./schema";
  *   (service_request_events) yazar, islem kaydina (audit_log) duser.
  * - Talep baska bir noktaya atandiysa o noktanin e-posta adresleri doner
  *   (cagiran "yeni talebiniz var" e-postasini gonderir).
- * - Servise musterinin iletisim bilgileri yalnizca talebi ustlendiyse gider.
+ * - Servise musterinin iletisim bilgileri ve faturanin baglantisi yalnizca
+ *   talebi ustlendiyse gider (merkez Fatura Kontrol icin her faturayi acar).
  */
 
 type Request = ServiceRequest;
@@ -153,10 +155,10 @@ export async function serviceRequestAct(
   const point = accountPoint(account);
   const current = await lockRequest(db, text(input.id, 100));
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
-  // Garanti disi is onaylanmadan tamamlanmaz (5.2; K-153).
-  const problem = serviceActionError(current, action, { point }) ?? (action.type === "status" && action.status === "done" ? completionError(current) : null);
-  if (problem) return fail(400, problem);
   const points = await readServicePoints(db);
+  // Garanti disi is onaylanmadan tamamlanmaz (5.2; K-153); merkez yoksa devir yok.
+  const problem = serviceActionError(current, action, { point }, points) ?? (action.type === "status" && action.status === "done" ? completionError(current) : null);
+  if (problem) return fail(400, problem);
   const me = points.find((p) => p.id === point) ?? { name: account.serviceName };
   const by = { point, actor: serviceActor(me, account.contactName) };
   const next = applyServiceAction(current, action, by, points, at);
@@ -230,7 +232,7 @@ export async function adminServiceRequestAct(db: AuditDb, actor: Actor, input: R
 
 export interface ServicePanelData {
   serviceRequests: Request[];
-  /** Taleplerin makinelerinin garanti kayitlari (garanti durumu; yetkili servis faturayi acar, K-133) */
+  /** Taleplerin makinelerinin garanti kayitlari (garanti durumu; fatura baglantisi merkeze ve talebi ustlenen servise, K-133, K-134) */
   warranties: WarrantyRecord[];
   points: ServicePoint[];
   /** Taleplerdeki modellerin yedek parcalari ve patlak semalari (maliyet listesi; K-140) */
@@ -243,7 +245,8 @@ export interface ServicePanelData {
 /**
  * Teknik servis panelinin talepleri: yetkili servise kendisine atanmis
  * olanlar; merkez servise butun talepler (yalnizca kendisininkinde islem
- * yapar ve iletisim bilgisini gorur).
+ * yapar ve iletisim bilgisini gorur). Fatura baglantisi yetkili servise
+ * yalnizca ustlendigi talebin makinesinde gider (K-134).
  */
 export async function readServicePanel(db: AuditDb, account: Pick<ServiceSessionAccount, "kind" | "dealerId">): Promise<ServicePanelData> {
   const point = accountPoint(account);
@@ -252,7 +255,10 @@ export async function readServicePanel(db: AuditDb, account: Pick<ServiceSession
   return {
     serviceRequests: requests.map((r) => serviceView(r, point)),
     // Garanti sahibinin kisisel bilgileri servise gitmez (yalnizca durum ve fatura).
-    warranties: (await readRequestWarranties(db, requests)).map(serviceWarrantyView),
+    warranties: (await readRequestWarranties(db, requests)).map((w) => {
+      const view = serviceWarrantyView(w);
+      return seesInvoice(point, w.serialNumber, requests) ? view : { ...view, invoiceFile: undefined };
+    }),
     points: await readServicePoints(db),
     ...(await requestParts(db, requests)),
     servicePrices: await readServicePrices(db),
@@ -263,6 +269,23 @@ export async function readServicePanel(db: AuditDb, account: Pick<ServiceSession
 async function requestParts(db: AuditDb, requests: readonly Pick<Request, "productId">[]): Promise<Pick<ServicePanelData, "spareParts" | "schematics">> {
   const productIds = [...new Set(requests.map((r) => r.productId).filter(Boolean))];
   return { spareParts: await readSpareParts(db, productIds), schematics: await readSchematics(db, productIds) };
+}
+
+/**
+ * Servis hesabi garanti kaydinin faturasini acabilir mi (GET
+ * /api/garanti/fatura/<kimlik>; K-133, K-134): merkez servis her faturayi;
+ * yetkili servis yalnizca o seri numarasinda kendisine atanmis ve
+ * ustlendigi talep varsa (kural: packages/data › seesInvoice).
+ */
+export async function serviceSeesInvoice(db: AuditDb, account: Pick<ServiceSessionAccount, "kind" | "dealerId">, warrantyId: string): Promise<boolean> {
+  const point = accountPoint(account);
+  if (!point || !warrantyId) return false;
+  if (point === CENTER_POINT) return true;
+  const [warranty] = await db.select({ serialNumber: s.warranties.serialNumber }).from(s.warranties).where(eq(s.warranties.id, warrantyId));
+  if (!warranty) return false;
+  const serial = normalizeSerial(warranty.serialNumber);
+  const requests = await readServiceRequests(db, and(eq(s.serviceRequests.serviceDealerId, point), sql`upper(${s.serviceRequests.serialNumber}) = ${serial}`));
+  return seesInvoice(point, warranty.serialNumber, requests);
 }
 
 /** Taleplerin makinelerinin garanti kayitlari (seri numarasina gore; garanti durumu). */

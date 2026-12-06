@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
-import type { Product } from "@zenweld/data";
+import { supportQuestionProblem, type Product } from "@zenweld/data";
 import { useAuth } from "@zenweld/auth";
 import { addSupportMessage } from "@zenweld/store";
 import { Button, Input, Textarea } from "@zenweld/ui";
@@ -91,8 +91,11 @@ export function ProductSupportChat({ product }: { product: Product }) {
     e.preventDefault();
     setError(null);
 
-    if (!question.trim()) return setError(t.support.chatErrorEmpty);
-    if (!email.trim() && !phone.trim()) return setError(t.support.chatErrorContact);
+    // Sunucu ayni kurali yeniden denetler (packages/data › supportQuestionProblem).
+    const problem = supportQuestionProblem({ message: question.trim(), email: email.trim(), phone: phone.trim() });
+    if (problem === "mesaj-bos") return setError(t.support.chatErrorEmpty);
+    if (problem === "iletisim-yok") return setError(t.support.chatErrorContact);
+    if (problem === "gecersiz-eposta") return setError(t.support.chatErrorEmail);
 
     setSending(true);
     setMessages((m) => [...m, { from: "user", text: question.trim() }]);

@@ -30,7 +30,11 @@ yılın yalnızca Force serisine verilmesi ve Fatura Kontrol'deki "Satıcı"
 satırı (K-166), maliyet listesi boş işin ücretsiz tamamlanması (K-167),
 satıştan kalkan makinelerin garanti ve servis formlarında seçilmesi (K-169),
 müşteriye giden onay e-postasında formdan yazılan metnin olmaması ve aynı
-adrese saatte en çok 3 onay (K-171).
+adrese saatte en çok 3 onay (K-171), garanti faturasını yetkili servisin
+yalnızca üstlendiği talepte görmesi (K-172).
+Kod incelemesi düzeltmeleri (6.1–6.3): müşteri bilgisi ve servisin
+müşteriye görünmesi duruma değil servisin üstlenmesine bağlı; merkez
+servis hesabı yokken devir yok.
 Garanti süresi 24 ay (K-139).
 
 ---
@@ -133,7 +137,7 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     alıcısı son kullanıcı olan satış) fatura yüklemesi istenmez; satış
     tarihi SAP kaydından bilinir.
   - Fatura dosyasını yönetici, müşteri (kendi faturasını), merkez servis
-    ve bütün yetkili servisler görür.
+    ve talebi üstlenmiş yetkili servis görür (**Değişti → K-172**).
 - **K-134 · Talep akışı** (K-117'nin yerine)
   - Talep en yakın yetkili servise kendiliğinden atanır; her servis her
     makineye bakar.
@@ -222,6 +226,12 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   giden "Servis talebiniz alındı" e-postasında talep no, makine ve talep
   konusu vardır; ad, şikayet ve ilçe yoktur. Aynı adrese saatte en çok 3
   onay e-postası gider; fazlasında talep yine açılır.
+- **K-172 · Fatura yalnızca üstlenen serviste:** yetkili servis garanti
+  faturasını yalnızca kendisine atanmış ve kendisi üstlendiği talepte
+  açar; merkez servis ve yönetici her faturayı görür (K-133'ün bu maddesi
+  değişti). Müşteri bilgisi ve müşterinin gördüğü servis bilgisi de
+  servisin kendi üstlenmesine bağlıdır; yöneticinin durum değişikliği
+  üstlenme sayılmaz.
 - **K-153 · İş kaydı ve ücret onayı**
   - Garanti kararı işin tamamı için, servis seçer; "Garantili" yalnızca
     garantisi geçerli makinede ve bütün parça nedenleri garanti
@@ -405,7 +415,7 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
   bekliyor" olur, garanti tarihleri ve +1 yıl yeni faturaya göre yeniden
   hesaplanır (K-142, K-166).
 - Fatura dosyasını yönetici, müşteri (kendi faturasını), merkez servis ve
-  bütün yetkili servisler görür.
+  yalnızca üstlendiği talepte yetkili servis görür (K-172).
 - Arıza talebi gelen makine kontrol sırasının başına geçer (3. aşamada,
   servis talebi seri numarasıyla gelince).
 - Zenweld'in doğrudan sattığı makinede (SAP satış kaydında alıcı son
@@ -543,12 +553,14 @@ Bugün olanlar (1., 2.3 ve 3. aşama):
   saattir yanıt bekliyor". Üstte **Elden gelen makine için kayıt aç**.
 - **Talep** (`/teknik-servis/talepler/<kimlik>`): makine ve arıza (seri
   numarası, garanti durumu, neden, şikayet, konum; garanti faturası varsa
-  **Faturayı aç**), müşteri (yalnızca talebi üstlenince; öncesinde "Müşterinin
-  iletişim bilgileri talebi üstlenince görünür."), işlem ve değişiklik
-  kaydı.
+  ve talebi üstlendiyseniz **Faturayı aç**, merkez serviste her talepte;
+  K-172), müşteri (yalnızca talebi kendiniz üstlenince; yöneticinin durum
+  değişikliği üstlenme sayılmaz; öncesinde "Müşterinin iletişim bilgileri
+  talebi üstlenince görünür."), işlem ve değişiklik kaydı.
   - Servise atandı'da: **Üstlen**, **Reddet** (not zorunlu).
   - Üstlendikten sonra: İnceleniyor, İşlemde, Tamamlandı; **Merkez servise
-    devret** (yetkili serviste; not zorunlu); **İptal et** (not zorunlu).
+    devret** (yetkili serviste; aktif merkez servis hesabı varsa; not
+    zorunlu); **İptal et** (not zorunlu).
   - Başka noktanın talebi (merkez serviste Tümü'nden): yalnızca görür;
     müşteri bilgisi görünmez.
 - **Maliyet listesi** (talebin sayfasında; K-140, K-147): değiştirilen
@@ -1183,8 +1195,9 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
   durur (en fazla 2 MB); yalnızca o tarayıcıda açılır. Veritabanı modunda
   sunucunun dosya deposuna yazılır; depo (`DOSYA_KLASORU`) ayarlı değilse
   faturalı garanti kaydı alınmaz.
-  - Merkez servis faturayı Fatura Kontrol'de görür; yetkili servis ve
-    merkez servis talebin sayfasında **Faturayı aç** ile görür (3. aşama).
+  - Merkez servis faturayı Fatura Kontrol'de ve her talebin sayfasında
+    **Faturayı aç** ile görür; yetkili servis yalnızca üstlendiği talebin
+    sayfasında (K-172; kod incelemesi 6.2).
   - Demo modunda Fatura Kontrol kararı ve yeni fatura yalnızca o
     tarayıcıda görünür (müşterinin sorgulaması da aynı tarayıcıda
     yapılmalı); veritabanı modunda her yerde görünür.

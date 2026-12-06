@@ -112,10 +112,11 @@ function replace(next: ServiceRequest): boolean {
 export function runServiceAction(id: string, action: ServiceAction, by: ServiceActor, db: ZenweldDatabase = getSnapshot()): ServiceRequest | string {
   const current = db.serviceRequests.find((r) => r.id === id);
   if (!current) return "Talep bulunamadı.";
+  const points = servicePointsOf(db);
   // Garanti disi is onaylanmadan tamamlanmaz (5.2; K-153).
-  const problem = serviceActionError(current, action, by) ?? (action.type === "status" && action.status === "done" ? completionError(current) : null);
+  const problem = serviceActionError(current, action, by, points) ?? (action.type === "status" && action.status === "done" ? completionError(current) : null);
   if (problem) return problem;
-  const next = applyServiceAction(current, action, by, servicePointsOf(db), new Date());
+  const next = applyServiceAction(current, action, by, points, new Date());
   return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   baseSubject,
   emailSettingsVersion,
+  emailSubject,
   findRecordCodes,
   MAX_RECORD_CODES,
   notificationText,
@@ -97,5 +98,15 @@ describe("Bildirimin metni", () => {
     expect(notificationText({ title: "Yeni servis talebi", rows: [["Talep no", "SRV-1"], ["Adres", ""]], note: ["Şikayet", "Çalışmıyor"] })).toBe(
       "Yeni servis talebi\n\nTalep no: SRV-1\nAdres: —\n\nŞikayet:\nÇalışmıyor",
     );
+  });
+});
+
+describe("E-postanın konusu", () => {
+  it("tek satır: satır sonu, sekme ve art arda boşluk tek boşluğa iner (kod incelemesi 5.9)", () => {
+    expect(emailSubject("Bayilik başvurusu — Demo\r\nBcc: x@ornek.com")).toBe("Bayilik başvurusu — Demo Bcc: x@ornek.com");
+    expect(emailSubject("  İletişim formu —\tFiyat \n\n sorusu ")).toBe("İletişim formu — Fiyat sorusu");
+    // Panelden yazılan e-postada da aynı kural.
+    const parsed = parseOutgoingEmail({ type: "iletisim", to: "a@ornek.com", subject: "Fiyat\nteklifi", body: "Merhaba" });
+    expect(parsed.ok && parsed.value.subject).toBe("Fiyat teklifi");
   });
 });

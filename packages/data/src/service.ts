@@ -214,6 +214,25 @@ export function servicePoints(dealers: Dealer[], accounts: Pick<ServiceAccount, 
 export const pointOf = (r: Pick<ServiceRequest, "serviceCenter" | "serviceDealerId">): string | undefined =>
   r.serviceCenter ? CENTER_POINT : r.serviceDealerId;
 
+/**
+ * Nokta talebi ustlendi mi (KARARLAR K-134): talep su anda o noktada ve son
+ * "Servise atandı"dan (atama, ret sonrasi gecis, devir, yoneticinin atamasi
+ * ya da talebi "Servise atandı"ya geri almasi) sonra nokta talebi ustlendi;
+ * servisin elden actigi kayit ustlenilmis baslar. Durum tek basina yetmez:
+ * yonetici ustlenilmemis talebi kapatir ya da dogrudan ileri bir duruma
+ * alirsa nokta talebi ustlenmis sayilmaz. Servisin musteri bilgilerini,
+ * musterinin servis bilgisini gormesi buna baglidir.
+ */
+export function tookOver(r: Pick<ServiceRequest, "events" | "serviceCenter" | "serviceDealerId">, point: string | undefined): boolean {
+  if (!point || pointOf(r) !== point) return false;
+  let taken = false;
+  for (const e of r.events ?? []) {
+    if (e.status === "assigned" || e.status === "received") taken = false;
+    else if (e.point === point && (e.action === "accepted" || e.action === "created")) taken = true;
+  }
+  return taken;
+}
+
 /** Nokta kimligini talebin alanlarina cevirir. */
 export const pointFields = (point: string | undefined): Pick<ServiceRequest, "serviceCenter" | "serviceDealerId"> =>
   point === CENTER_POINT ? { serviceCenter: true, serviceDealerId: undefined } : { serviceCenter: false, serviceDealerId: point };
@@ -390,11 +409,12 @@ export const closedReason = (r: Pick<ServiceRequest, "status" | "events">): stri
   return r.status === "cancelled" && last?.action === "closed-unrepaired" ? last.note : undefined;
 };
 
-/** Servis bilgisi gorunen durumlar: servis ustlendikten sonra. */
+/** Servis bilgisi gorunen durumlar (iptal edilen talepte gorunmez). */
 const SERVICE_VISIBLE: readonly ServiceRequestStatus[] = ["accepted", "inspecting", "price-pending", "in-progress", "done"];
 
 export function memberServiceRequest(r: ServiceRequest, points: ServicePoint[]): MemberServiceRequest {
-  const point = SERVICE_VISIBLE.includes(r.status) ? points.find((p) => p.id === pointOf(r)) : undefined;
+  // Servis bilgisi yalnizca talebin noktasi talebi ustlendiyse (K-134).
+  const point = SERVICE_VISIBLE.includes(r.status) && tookOver(r, pointOf(r)) ? points.find((p) => p.id === pointOf(r)) : undefined;
   // Musteri yalnizca durum degisimlerini gorur (ret ve yeniden atama "Servise atandı" olarak tek satir).
   const history: { at: string; status: ServiceRequestStatus }[] = [];
   for (const e of r.events ?? []) {

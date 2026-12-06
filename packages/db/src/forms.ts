@@ -29,6 +29,7 @@ import {
   SERVICE_COMPLAINT_MAX,
   SERVICE_REASONS,
   memberQuote,
+  memberWarranty,
   memberSupportMessage,
   CENTER_POINT,
   CUSTOMER_ACTOR,
@@ -639,9 +640,12 @@ export async function submitWarrantyInvoice(
   return { ok: true, warranty: updated };
 }
 
-/** Uyenin garantileri: kayittaki e-posta buyuk/kucuk harf gozetmeden eslesir. */
-export const memberWarranties = (db: OrderDb, email: string) =>
-  readWarranties(db, sql`lower(${s.warranties.email}) = ${email.trim().toLowerCase()}`);
+/**
+ * Uyenin garantileri: kayittaki e-posta buyuk/kucuk harf gozetmeden eslesir.
+ * Karari veren yonetici ve karar zamani donmez (memberWarranty).
+ */
+export const memberWarranties = async (db: OrderDb, email: string) =>
+  (await readWarranties(db, sql`lower(${s.warranties.email}) = ${email.trim().toLowerCase()}`)).map(memberWarranty);
 
 /* ------------------------------ Urun yorumu ------------------------------ */
 
@@ -655,13 +659,14 @@ export const memberWarranties = (db: OrderDb, email: string) =>
  * (media-clean.ts; kod incelemesi 5.5): ilk hali depoya yazilmaz (video
  * islenirken gecici klasorde durur, hemen silinir).
  * Fotograf okunamazsa yorum alinmaz; video islenemezse (sunucuda ffmpeg
- * yok) video alinmaz, yorumun yazisi ve fotograflari kaydedilir.
+ * yok ya da dosya bozuk) video alinmaz, yorumun yazisi ve fotograflari
+ * kaydedilir; videoDropped ile musteriye "video alinamadi" denir.
  */
 async function reviewMedia(
   input: unknown,
   storage: FileStorage | null,
   at: Date,
-): Promise<{ ok: true; media: ReviewMedia[] } | { ok: false; error: string }> {
+): Promise<{ ok: true; media: ReviewMedia[]; videoDropped: boolean } | { ok: false; error: string }> {
   const items = Array.isArray(input) ? input.map(record) : [];
   if (items.length > REVIEW_MEDIA.maxFiles) return { ok: false, error: tr.reviews.errorSave };
   const files: { kind: "image" | "video"; bytes: Buffer; ext: string }[] = [];
@@ -681,14 +686,18 @@ async function reviewMedia(
   }
   if (!storage) {
     if (files.length > 0) console.warn("Dosya deposu tanımlı değil (DOSYA_KLASORU): yorumun dosyaları alınmadı.");
-    return { ok: true, media: [] };
+    return { ok: true, media: [], videoDropped: false };
   }
   const cleaned: { kind: "image" | "video"; bytes: Buffer; ext: string }[] = [];
+  let videoDropped = false;
   for (const file of files) {
     const bytes = file.kind === "image" ? await cleanReviewImage(file.bytes, file.ext) : await cleanReviewVideo(file.bytes, file.ext);
     if (bytes) cleaned.push({ ...file, bytes });
     else if (file.kind === "image") return { ok: false, error: tr.reviews.errorSave };
-    else console.warn("Yorum videosu alınmadı: sunucuda işlenemedi (ffmpeg yok ya da dosya bozuk).");
+    else {
+      videoDropped = true;
+      console.warn("Yorum videosu alınmadı: sunucuda işlenemedi (ffmpeg yok ya da dosya bozuk).");
+    }
   }
   const media: ReviewMedia[] = [];
   for (const file of cleaned) {
@@ -696,7 +705,7 @@ async function reviewMedia(
     await storage.put(key, file.bytes);
     media.push({ url: uploadAddress(key), kind: file.kind });
   }
-  return { ok: true, media };
+  return { ok: true, media, videoDropped };
 }
 
 /** Urun yorumu: yayinda olan urun, 1–5 puan, ad ve yorum zorunlu. Yorum panel onayi bekler. */
@@ -707,7 +716,7 @@ export async function createReview(
   at: Date,
   catalog: FormCatalog,
   storage: FileStorage | null,
-): Promise<{ ok: true; review: ProductReview; productName: string } | FormFailure> {
+): Promise<{ ok: true; review: ProductReview; productName: string; videoDropped: boolean } | FormFailure> {
   const product = catalog.products.find((p) => p.id === input.productId && p.active);
   if (!product) return fail(404, tr.reviews.errorSave);
   const rating = Number(input.rating);
@@ -740,7 +749,7 @@ export async function createReview(
       updatedAt: at,
     })
     .returning();
-  return { ok: true, review: reviewRecord(row), productName: product.name };
+  return { ok: true, review: reviewRecord(row), productName: product.name, videoDropped: files.videoDropped };
 }
 
 /* ------------------- Yalnizca e-postaya giden formlar ------------------- */

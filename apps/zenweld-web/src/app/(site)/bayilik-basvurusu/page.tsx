@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, Handshake } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
-import type { User } from "@zenweld/data";
+import { dealerApplicationProblem, type User } from "@zenweld/data";
 import { addDealerApplication } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
 import { KvkkNotice } from "@/components/legal/LegalLink";
@@ -63,6 +63,10 @@ export default function DealerApplicationPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    // Sunucu ayni kurali yeniden denetler (packages/data › dealerApplicationProblem).
+    const values = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]));
+    const problem = dealerApplicationProblem(values);
+    if (problem) return setError(problem === "gecersiz-eposta" ? t.dealerApply.invalidEmail : t.dealerApply.required);
 
     setSending(true);
     // Basvuru e-postayla gider (veritabani modunda sunucu kaydeder);
@@ -71,9 +75,7 @@ export default function DealerApplicationPage() {
     setSending(false);
     if (!reached(result)) return setError(t.dealerApply.sendError);
     // Demo modunda basvuru panelde gorunsun diye tarayiciya da kaydedilir (KARARLAR K-109).
-    if (api === null && !bot.website) {
-      addDealerApplication(Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()])), user?.id);
-    }
+    if (api === null && !bot.website) addDealerApplication(values, user?.id);
     setSent(true);
   };
 

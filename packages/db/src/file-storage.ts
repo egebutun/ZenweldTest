@@ -50,6 +50,50 @@ export interface FileStorage {
   remove(key: string): Promise<void>;
 }
 
+/**
+ * Bir veritabani isleminin (transaction) icinde depoya yazilan dosyalar:
+ * run hata verirse (islem geri alinir) o sirada yazilan dosyalar silinir;
+ * basariyla biterse kalir. Boylece geri alinan kaydin dosyasi depoda
+ * sahipsiz kalmaz (garanti faturasi; KARARLAR K-133, kod incelemesi 5.13).
+ *
+ *   await withFileRollback(storage, (files) => db.transaction((tx) => registerWarranty(tx, ..., files)))
+ */
+export async function withFileRollback<T>(storage: FileStorage | null, run: (storage: FileStorage | null) => Promise<T>): Promise<T> {
+  if (!storage) return run(null);
+  const written: string[] = [];
+  // Yontemler tek tek yonlendirilir (sinif tabanli bir depoda da calissin).
+  const tracked: FileStorage = {
+    id: storage.id,
+    get: (key) => storage.get(key),
+    size: (key) => storage.size(key),
+    read: (key, range) => storage.read(key, range),
+    toLocal: (key, path) => storage.toLocal(key, path),
+    remove: (key) => storage.remove(key),
+    put: async (key, bytes) => {
+      written.push(key);
+      await storage.put(key, bytes);
+    },
+    write: async (key, source, maxBytes) => {
+      written.push(key);
+      return storage.write(key, source, maxBytes);
+    },
+    fromLocal: async (key, path) => {
+      written.push(key);
+      await storage.fromLocal(key, path);
+    },
+  };
+  try {
+    return await run(tracked);
+  } catch (error) {
+    for (const key of written) {
+      await storage.remove(key).catch((problem: unknown) =>
+        console.warn(`Geri alınan işlemin dosyası silinemedi (${key}):`, problem instanceof Error ? problem.message : problem),
+      );
+    }
+    throw error;
+  }
+}
+
 /** Yazilan dosya sinirdan buyuk. */
 export class FileTooLargeError extends Error {
   constructor() {

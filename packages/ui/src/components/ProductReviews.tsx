@@ -5,8 +5,11 @@ import { BadgeCheck, ImagePlus, Trash2 } from "lucide-react";
 import { StarRating } from "./StarRating";
 import { Button } from "./Button";
 
-/** Kaydin sonucu: true kaydedildi; false genel hata (errorSave); metin o hata. */
-export type SubmitResult = boolean | string;
+/**
+ * Kaydin sonucu: true kaydedildi; false genel hata (errorSave); metin o hata;
+ * { notice } kaydedildi ama musteriye ek bilgi (or. video alinamadi).
+ */
+export type SubmitResult = boolean | string | { notice: string };
 
 /**
  * URUN DEGERLENDIRMELERI
@@ -98,6 +101,7 @@ export function ProductReviews({
   const [media, setMedia] = useState<ReviewMediaInput[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [sentNotice, setSentNotice] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
   // Turkiye saatiyle: sunucu (UTC) ve tarayici ayni gunu yazar. Bozuk tarih sayfayi dusurmez.
@@ -118,7 +122,8 @@ export function ProductReviews({
     setSending(true);
     const result = await onSubmit({ authorName: name.trim(), rating, title: title.trim(), body: body.trim(), media });
     setSending(false);
-    if (result !== true) return setError(typeof result === "string" ? result : texts.errorSave);
+    if (result !== true && typeof result !== "object") return setError(typeof result === "string" ? result : texts.errorSave);
+    setSentNotice(typeof result === "object" ? result.notice : null);
     setSent(true);
     setOpen(false);
     setRating(0);
@@ -149,6 +154,7 @@ export function ProductReviews({
       {sent && (
         <p className="mb-5 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 px-4 py-3 text-sm text-zw-grey-700">
           {texts.pending}
+          {sentNotice && <span className="mt-1 block font-semibold text-amber-800">{sentNotice}</span>}
         </p>
       )}
 

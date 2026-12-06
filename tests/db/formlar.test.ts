@@ -309,7 +309,12 @@ describe("Servis talebi", () => {
       expect(list.map((r) => r.id)).toEqual([mine.request.id]);
       for (const key of ["adminNote", "serviceDealerId", "email", "events", "service"]) expect(list[0]).not.toHaveProperty(key);
       expect(list[0]).toMatchObject({ code: mine.request.code, status: "assigned", city: "Konya", serialNumber: "ZW-2026-500" });
+      // Servis bilgisi durumla degil, servisin ustlenmesiyle gelir (K-134): "üstlendi" olayi.
       await client.query("UPDATE service_requests SET status = 'accepted' WHERE id = $1", [mine.request.id]);
+      await client.query("INSERT INTO service_request_events (request_id, at, actor, action, status, point) VALUES ($1, $2, 'Konya Servis · Usta', 'accepted', 'accepted', 'd-konya')", [
+        mine.request.id,
+        new Date(at.getTime() + 60_000),
+      ]);
       expect((await memberServiceRequests(db, "u-servis"))[0].service).toMatchObject({ name: "Konya Servis", phone: "0332" });
     });
   });
@@ -377,6 +382,14 @@ describe("Garanti", () => {
       });
       expect(await findWarranty(db, "YOK")).toBeNull();
       expect(await memberWarranties(db, "A@ORNEK.COM")).toHaveLength(1);
+      // Uyenin listesinde kararin kendisi ve notu var; karari veren yonetici ve zamani yok (kod incelemesi 5.10).
+      await client.query(
+        "UPDATE warranties SET check_status = 'approved', check_note = 'Fatura uygun', checked_by = 'Yönetici Ad', checked_at = now() WHERE serial_number = 'ZW-2026-001'",
+      );
+      const [mine] = await memberWarranties(db, "a@ornek.com");
+      expect(mine).toMatchObject({ check: "approved", checkNote: "Fatura uygun" });
+      expect(mine).not.toHaveProperty("checkedBy");
+      expect(mine).not.toHaveProperty("checkedAt");
     });
   });
 
@@ -585,7 +598,7 @@ describe("Ürün yorumu", () => {
         catalog,
         storage,
       );
-      expect(saved.ok).toBe(true);
+      expect(saved).toMatchObject({ ok: true, videoDropped: false });
       const stored = saved.ok ? saved.review.media : [];
       const photo = Buffer.from((await storage.get(uploadKeyOf(stored[0].url)!))!);
       const info = await sharp(photo).metadata();
@@ -597,6 +610,26 @@ describe("Ürün yorumu", () => {
 
       // Sunucuda ffmpeg yoksa video alinmaz (ilk hali depoya yazilmaz).
       expect(await cleanReviewVideo(located, "mov", "/olmayan/ffmpeg")).toBeNull();
+      // Islenemeyen (bozuk) video: yorum ve fotografi kaydedilir, video alinmaz; musteriye "video alinamadi" denir.
+      const partly = await createReview(
+        db,
+        null,
+        {
+          productId: "p1",
+          rating: 4,
+          authorName: "Ad",
+          body: "Bozuk videolu",
+          media: [
+            { kind: "image", url: dataUrl("image/jpeg", gpsPhoto) },
+            { kind: "video", url: dataUrl("video/quicktime", located.subarray(0, 400)) },
+          ],
+        },
+        at,
+        catalog,
+        storage,
+      );
+      expect(partly).toMatchObject({ ok: true, videoDropped: true });
+      expect(partly.ok && partly.review.media.map((m) => m.kind)).toEqual(["image"]);
       // Yeniden paketleme ust bilgiyi atar, kodlamaz.
       expect(reviewVideoArgs("g.mov", "c.mov", "mov").join(" ")).toContain("-c copy -map_metadata -1 -map_chapters -1 -sn -dn");
     });

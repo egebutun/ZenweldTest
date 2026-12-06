@@ -296,6 +296,7 @@ export const tr = {
     errorBody: "Lütfen yorumunuzu yazın.",
     errorName: "Lütfen adınızı girin.",
     errorSave: "Değerlendirmeniz kaydedilemedi; dosyalar çok büyük olabilir. Daha küçük görsel ya da video ile tekrar deneyin.",
+    videoDropped: "Video alınamadı: dosya işlenemedi. Yorumunuz ve fotoğraflarınız kaydedildi.",
     homeTitle: "Müşterilerimiz Ne Diyor?",
     homeSubtitle: "Zenweld kullanan ustaların değerlendirmeleri.",
   },
@@ -324,6 +325,8 @@ export const tr = {
     sending: "Gönderiliyor…",
     send: "Gönder",
     sendError: "Başvurunuz şu an iletilemedi. Lütfen tekrar deneyin ya da info@zenweld.com adresine e-posta gönderin.",
+    required: "Lütfen zorunlu alanları doldurun.",
+    invalidEmail: "Lütfen geçerli bir e-posta adresi girin.",
     backHome: "Anasayfaya Dön",
     thanksTitle: "Başvurunuz Alındı",
     thanks:
@@ -620,6 +623,7 @@ export const tr = {
     chatMemberNote: "Yanıtımız hesabınızdaki {contact} adresine iletilecek.",
     chatErrorEmpty: "Lütfen sorunuzu yazın.",
     chatErrorContact: "Size dönebilmemiz için e-posta veya telefon girin.",
+    chatErrorEmail: "Lütfen geçerli bir e-posta adresi girin.",
     chatMailFallback:
       "Mesajınız alındı. Acele bir durumsa info@zenweld.com adresine de yazabilirsiniz.",
     faqTitle: "Sık Sorulan Sorular",
@@ -1284,6 +1288,10 @@ export const tr = {
     auditLogNotRecorded: "Panelde yapılan işlemler, site veritabanına bağlandığında burada listelenir.",
     emailNotFound: "Yanıtlanan e-posta bulunamadı; sayfayı yenileyin.",
     emailNotSent: "E-posta servisi bu sitede ayarlı olmadığı için e-posta gönderilmedi; kaydı Yazışmalar'da.",
+    emailRecordFailed: "Kaydı tamamlanamadı (Yazışmalar ya da işlem kaydı).",
+    emailSenderMismatch:
+      "Gönderen kayıttaki adres değil: bu e-posta yalnızca konusundaki ya da metnindeki kayıt numarasıyla eşleşti. Bir değişiklik istiyorsa (adres, ödeme) önce kayıttaki e-posta ya da telefonla doğrulayın.",
+    emailDoNotResend: "Aynı e-postayı yeniden göndermeyin.",
     mailboxMissing: "Posta kutusu bağlı değil: sunucuda posta kutusunun bağlantı bilgileri tanımlı değil.",
     mailboxFailed: "Posta kutusu okunamadı:",
     emailTextClipped: "[… e-postanın devamı çok uzun olduğu için alınmadı]",

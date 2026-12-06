@@ -3,10 +3,12 @@ import { statusQueryBlocked, statusQueryFailed } from "@/lib/server/attempts";
 import { forwardedClientIp, proxyCount } from "@/lib/server/client-ip";
 import {
   CENTER_POINT,
+  SERVICE_FLOW_ERRORS,
   adminServiceActionError,
   applyAdminServiceAction,
   applyServiceAction,
   autoAssign,
+  centerOpen,
   createSeedDatabase,
   distanceKm,
   isUnanswered,
@@ -15,6 +17,8 @@ import {
   openRequestFor,
   openRequestSerials,
   reopenConflictError,
+  seesContact,
+  seesInvoice,
   PROVINCE_NAMES,
   PROVINCES,
   placeKey,
@@ -29,13 +33,14 @@ import {
   servicePoints,
   serviceView,
   serviceWarrantyView,
+  tookOver,
   visibleToService,
   type Dealer,
   type ServicePoint,
   type ServiceRequest,
   type WarrantyRecord,
 } from "@zenweld/data";
-import { createServiceRequest, mutate, runAdminServiceAction } from "@zenweld/store";
+import { createServiceRequest, getSnapshot, mutate, runAdminServiceAction, runServiceAction, servicePointsOf } from "@zenweld/store";
 import { TURKIYE_ILLERI } from "@/lib/turkiye-haritasi";
 
 /**
@@ -200,8 +205,8 @@ describe("servisin işlemleri", () => {
   const by = (p: string) => ({ point: p, actor: `Servis ${p} · Ali` });
 
   it("yalnızca kendisine atanmış talepte işlem yapar", () => {
-    expect(serviceActionError(request, { type: "accept" }, { point: "d2" })).toMatch(/size atanmamış/);
-    expect(serviceActionError(request, { type: "accept" }, { point: "d1" })).toBeNull();
+    expect(serviceActionError(request, { type: "accept" }, { point: "d2" }, points)).toMatch(/size atanmamış/);
+    expect(serviceActionError(request, { type: "accept" }, { point: "d1" }, points)).toBeNull();
   });
 
   it("üstlenme: “Servis üstlendi”; iletişim bilgileri ancak bundan sonra görünür", () => {
@@ -216,7 +221,7 @@ describe("servisin işlemleri", () => {
   });
 
   it("ret nedensiz olmaz; reddedilen talep sıradaki, reddetmemiş noktaya geçer", () => {
-    expect(serviceActionError(request, { type: "reject", note: " " }, { point: "d1" })).toMatch(/nedenini yazın/);
+    expect(serviceActionError(request, { type: "reject", note: " " }, { point: "d1" }, points)).toMatch(/nedenini yazın/);
     const first = applyServiceAction(request, { type: "reject", note: "Ekip dolu" }, by("d1"), points, at);
     expect(first).toMatchObject({ status: "assigned", serviceCenter: true });
     const second = applyServiceAction(first, { type: "reject", note: "Parça yok" }, by(CENTER_POINT), points, at);
@@ -228,32 +233,173 @@ describe("servisin işlemleri", () => {
   });
 
   it("üstlenilmeden durum ilerletilemez; sonra İnceleniyor › İşlemde › Tamamlandı", () => {
-    expect(serviceActionError(request, { type: "status", status: "inspecting" }, { point: "d1" })).toMatch(/açık değil/);
+    expect(serviceActionError(request, { type: "status", status: "inspecting" }, { point: "d1" }, points)).toMatch(/açık değil/);
     let r = applyServiceAction(request, { type: "accept" }, by("d1"), points, at);
     for (const status of ["inspecting", "in-progress", "done"] as const) {
-      expect(serviceActionError(r, { type: "status", status }, { point: "d1" })).toBeNull();
+      expect(serviceActionError(r, { type: "status", status }, { point: "d1" }, points)).toBeNull();
       r = applyServiceAction(r, { type: "status", status }, by("d1"), points, at);
     }
     expect(r.status).toBe("done");
-    expect(serviceActionError(r, { type: "cancel", note: "x" }, { point: "d1" })).toMatch(/açık değil/);
+    expect(serviceActionError(r, { type: "cancel", note: "x" }, { point: "d1" }, points)).toMatch(/açık değil/);
   });
 
   it("iptal nedenle; yetkili servis merkez servise devreder, merkez kendine devredemez", () => {
     const accepted = applyServiceAction(request, { type: "accept" }, by("d1"), points, at);
-    expect(serviceActionError(accepted, { type: "cancel", note: "" }, { point: "d1" })).toMatch(/İptal nedenini/);
+    expect(serviceActionError(accepted, { type: "cancel", note: "" }, { point: "d1" }, points)).toMatch(/İptal nedenini/);
     expect(applyServiceAction(accepted, { type: "cancel", note: "Müşteri vazgeçti" }, by("d1"), points, at).status).toBe("cancelled");
-    expect(serviceActionError(accepted, { type: "transfer", note: "" }, { point: "d1" })).toMatch(/Devir nedenini/);
+    expect(serviceActionError(accepted, { type: "transfer", note: "" }, { point: "d1" }, points)).toMatch(/Devir nedenini/);
     const moved = applyServiceAction(accepted, { type: "transfer", note: "Ana kart değişecek" }, by("d1"), points, at);
     expect(moved).toMatchObject({ status: "assigned", serviceCenter: true, serviceDealerId: undefined, assignedAt: at.toISOString() });
     expect(moved.events?.slice(-2).map((e) => e.action)).toEqual(["transferred", "assigned"]);
     const atCenter = applyServiceAction(moved, { type: "accept" }, by(CENTER_POINT), points, at);
-    expect(serviceActionError(atCenter, { type: "transfer", note: "x" }, { point: CENTER_POINT })).toMatch(/kendine devredemez/);
+    expect(serviceActionError(atCenter, { type: "transfer", note: "x" }, { point: CENTER_POINT }, points)).toMatch(/kendine devredemez/);
+  });
+
+  it("aktif merkez servis hesabı yoksa (hiç yok ya da askıda) talep merkeze devredilemez", () => {
+    const accepted = applyServiceAction(request, { type: "accept" }, by("d1"), points, at);
+    const noCenter = points.filter((p) => p.id !== CENTER_POINT);
+    expect(centerOpen(points)).toBe(true);
+    expect(centerOpen(noCenter)).toBe(false);
+    expect(serviceActionError(accepted, { type: "transfer", note: "Ana kart" }, { point: "d1" }, noCenter)).toBe(SERVICE_FLOW_ERRORS.noCenter);
+    expect(serviceActionError(accepted, { type: "transfer", note: "Ana kart" }, { point: "d1" }, points)).toBeNull();
+    // Merkez servis noktasi yalnizca aktif merkez servis hesabiyla vardir.
+    const center = { kind: "center" as const, city: "İstanbul", district: "Başakşehir", lat: 41.07, lng: 28.8 };
+    expect(centerOpen(servicePoints([], [{ ...center, status: "active" }]))).toBe(true);
+    expect(centerOpen(servicePoints([], [{ ...center, status: "suspended" }]))).toBe(false);
+    expect(centerOpen(servicePoints([], []))).toBe(false);
+  });
+
+  it("demo: merkez servis hesabı askıdayken devir hata verir; talep yetkili serviste kalır", () => {
+    const dealer = servicePointsOf().find((p) => !p.center);
+    if (!dealer) throw new Error("örnek veride yetkili servis yok");
+    const walkIn = createServiceRequest(
+      {
+        categorySlug: "mig-mag",
+        productId: "p1",
+        productName: "Ürün",
+        reasons: ["onarim"],
+        complaint: "Ark kesiliyor",
+        companyName: "Firma",
+        address: "Adres",
+        city: "Konya",
+        district: "Selçuklu",
+        email: "a@ornek.com",
+        phone: "05551112233",
+        contactName: "Ad",
+        contactGsm: "05551112233",
+        serialNumber: "ZW-DEVIR-MERKEZ-1",
+      } as Parameters<typeof createServiceRequest>[0],
+      { point: dealer.id, actor: `${dealer.name} · Usta` },
+    );
+    if (!walkIn || walkIn === "open") throw new Error("elden kayıt açılamadı");
+    const centers = getSnapshot().serviceAccounts.filter((a) => a.kind === "center" && a.status === "active").map((a) => a.id);
+    expect(centers.length).toBeGreaterThan(0);
+    mutate((db) => {
+      for (const a of db.serviceAccounts) if (centers.includes(a.id)) a.status = "suspended";
+    });
+    try {
+      expect(runServiceAction(walkIn.id, { type: "transfer", note: "Ana kart" }, { point: dealer.id, actor: "Usta" })).toBe(SERVICE_FLOW_ERRORS.noCenter);
+      expect(pointOf(getSnapshot().serviceRequests.find((r) => r.id === walkIn.id)!)).toBe(dealer.id);
+    } finally {
+      mutate((db) => {
+        for (const a of db.serviceAccounts) if (centers.includes(a.id)) a.status = "active";
+      });
+    }
+    const moved = runServiceAction(walkIn.id, { type: "transfer", note: "Ana kart" }, { point: dealer.id, actor: "Usta" });
+    expect(typeof moved === "string" ? moved : pointOf(moved)).toBe(CENTER_POINT);
   });
 
   it("yetkili servis yalnızca kendi taleplerini görür; merkez servis hepsini", () => {
     expect(visibleToService(request, "d1")).toBe(true);
     expect(visibleToService(request, "d2")).toBe(false);
     expect(visibleToService(request, CENTER_POINT)).toBe(true);
+  });
+});
+
+describe("üstlenme: servisin gördüğü müşteri bilgisi ve fatura, müşterinin gördüğü servis (K-134)", () => {
+  const points = [
+    { ...point("d1", "İstanbul", "Maltepe", 40.93, 29.13), phone: "+90 216 000 00 00" },
+    point("d2", "Kocaeli", "Gebze", 40.8, 29.43),
+    point(CENTER_POINT, "İstanbul", "Başakşehir", 41.07, 28.8),
+  ];
+  const assigned: ServiceRequest = { ...request, events: [{ at: at.toISOString(), actor: "Sistem", action: "assigned", status: "assigned", point: "d1" }] };
+  const accept = (r: ServiceRequest, p: string) => applyServiceAction(r, { type: "accept" }, { point: p, actor: `Servis ${p} · Ali` }, points, at);
+  const admin = (r: ServiceRequest, status: ServiceRequest["status"]) => applyAdminServiceAction(r, { type: "status", status }, "Yönetici · Ayşe", at);
+  const hidden = (r: ServiceRequest, p: string) => {
+    expect(seesContact(r, p)).toBe(false);
+    for (const value of personal) expect(Object.values(serviceView(r, p))).not.toContain(value);
+  };
+
+  it("yönetici üstlenilmemiş talebi kapatır ya da ileri bir duruma alırsa servis müşteri bilgisini, müşteri servis bilgisini görmez", () => {
+    hidden(assigned, "d1");
+    for (const status of ["done", "cancelled", "accepted", "inspecting", "in-progress"] as const) {
+      const r = admin(assigned, status);
+      expect(r.status).toBe(status);
+      hidden(r, "d1");
+      expect(memberServiceRequest(r, points).service).toBeUndefined();
+    }
+  });
+
+  it("servis üstlenince görür; yönetici sonra kapatsa da görmeye devam eder", () => {
+    const accepted = accept(assigned, "d1");
+    expect(tookOver(accepted, "d1")).toBe(true);
+    for (const value of personal) expect(Object.values(serviceView(accepted, "d1"))).toContain(value);
+    expect(memberServiceRequest(accepted, points).service).toMatchObject({ name: "Servis d1", phone: "+90 216 000 00 00" });
+    const done = admin(accepted, "done");
+    expect(seesContact(done, "d1")).toBe(true);
+    expect(memberServiceRequest(done, points).service).toMatchObject({ name: "Servis d1" });
+    // Iptal edilen talepte musteri servis bilgisini gormez (onceki gibi).
+    expect(memberServiceRequest(admin(accepted, "cancelled"), points).service).toBeUndefined();
+    // Baska nokta ve merkez (Tümü listesi) gormez.
+    hidden(accepted, "d2");
+    hidden(accepted, CENTER_POINT);
+  });
+
+  it("yeniden atanan talepte üstlenme baştan: yeni nokta (ya da aynı nokta) üstlenene kadar görünmez", () => {
+    const accepted = accept(assigned, "d1");
+    const toD2 = applyAdminServiceAction(accepted, { type: "assign", point: "d2" }, "Yönetici · Ayşe", at);
+    hidden(toD2, "d1");
+    hidden(toD2, "d2");
+    expect(memberServiceRequest(toD2, points).service).toBeUndefined();
+    const backToD1 = applyAdminServiceAction(toD2, { type: "assign", point: "d1" }, "Yönetici · Ayşe", at);
+    hidden(admin(backToD1, "in-progress"), "d1");
+    expect(seesContact(accept(backToD1, "d1"), "d1")).toBe(true);
+    // Yonetici talebi "Servise atandı"ya geri alirsa da servis yeniden ustlenir.
+    hidden(admin(accepted, "assigned"), "d1");
+  });
+
+  it("devredilen talebi merkez üstlenince merkez görür; devreden servis artık görmez", () => {
+    const moved = applyServiceAction(accept(assigned, "d1"), { type: "transfer", note: "Ana kart" }, { point: "d1", actor: "Servis d1 · Ali" }, points, at);
+    hidden(moved, "d1");
+    hidden(moved, CENTER_POINT);
+    const atCenter = accept(moved, CENTER_POINT);
+    expect(seesContact(atCenter, CENTER_POINT)).toBe(true);
+    hidden(atCenter, "d1");
+    expect(memberServiceRequest(atCenter, points).service).toMatchObject({ name: "Servis merkez" });
+  });
+
+  it("servisin elden açtığı kayıt üstlenilmiş başlar", () => {
+    const walkIn: ServiceRequest = {
+      ...request,
+      status: "accepted",
+      origin: "service",
+      events: [{ at: at.toISOString(), actor: "Servis d1 · Ali", action: "created", status: "accepted", point: "d1" }],
+    };
+    expect(seesContact(walkIn, "d1")).toBe(true);
+    expect(memberServiceRequest(walkIn, points).service).toMatchObject({ name: "Servis d1" });
+    hidden(walkIn, "d2");
+  });
+
+  it("fatura: merkez servis her talepte açar; yetkili servis yalnızca bu makinede üstlendiği talep varsa", () => {
+    const serial = " zw-2026-100001 ";
+    expect(seesInvoice("d1", serial, [assigned])).toBe(false);
+    expect(seesInvoice("d1", serial, [admin(assigned, "done")])).toBe(false);
+    expect(seesInvoice("d1", serial, [accept(assigned, "d1")])).toBe(true);
+    expect(seesInvoice("d2", serial, [accept(assigned, "d1")])).toBe(false);
+    expect(seesInvoice("d1", "ZW-BASKA", [accept(assigned, "d1")])).toBe(false);
+    expect(seesInvoice("d1", undefined, [accept(assigned, "d1")])).toBe(false);
+    expect(seesInvoice(undefined, serial, [accept(assigned, "d1")])).toBe(false);
+    expect(seesInvoice(CENTER_POINT, serial, [])).toBe(true);
   });
 });
 
@@ -449,7 +595,8 @@ describe("müşterinin gördüğü (Hesabım › Servis Taleplerim, durum sorgus
     for (const key of ["adminNote", "serviceDealerId", "email", "events"]) expect(view).not.toHaveProperty(key);
     expect(view).toMatchObject({ code: request.code, status: "assigned", serialNumber: "ZW-2026-100001" });
     expect(view.service).toBeUndefined();
-    expect(memberServiceRequest({ ...request, status: "accepted" }, points).service).toMatchObject({ name: "Servis d1", phone: "+90 216 000 00 00" });
+    const accepted = applyServiceAction(request, { type: "accept" }, { point: "d1", actor: "Servis d1 · Ali" }, points, at);
+    expect(memberServiceRequest(accepted, points).service).toMatchObject({ name: "Servis d1", phone: "+90 216 000 00 00" });
   });
 
   it("geçmişte yalnızca durum değişimleri: ret ve yeniden atama tek satır", () => {

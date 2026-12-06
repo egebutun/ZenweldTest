@@ -78,9 +78,9 @@ describe("onaya gönderme", () => {
     // Onay beklerken liste, is kaydi ve durum degismez; iptal edilebilir.
     expect(workAccessError(sent, "d1")).toBe(SERVICE_FLOW_ERRORS.priceLocked);
     expect(partLineError(sent, { id: "x", code: "Y", name: "Y", price: 1, productIds: ["m1"] }, { quantity: 1, reason: "asinma" }, "d1")).toBe(SERVICE_FLOW_ERRORS.priceLocked);
-    expect(serviceActionError(sent, { type: "status", status: "in-progress" }, by)).toBe(SERVICE_FLOW_ERRORS.priceLocked);
-    expect(serviceActionError(sent, { type: "cancel", note: "Müşteriye ulaşılamadı" }, by)).toBeNull();
-    expect(serviceActionError(sent, { type: "transfer", note: "x" }, by)).toBe(SERVICE_FLOW_ERRORS.notOpen);
+    expect(serviceActionError(sent, { type: "status", status: "in-progress" }, by, [])).toBe(SERVICE_FLOW_ERRORS.priceLocked);
+    expect(serviceActionError(sent, { type: "cancel", note: "Müşteriye ulaşılamadı" }, by, [])).toBeNull();
+    expect(serviceActionError(sent, { type: "transfer", note: "x" }, by, [])).toBe(SERVICE_FLOW_ERRORS.notOpen);
   });
 });
 

@@ -2073,7 +2073,11 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     yapılamaz: "Önce talebi bir servis noktasına atayın." Talep alındı
     atamayı kaldırır. "Ücret onayı bekleniyor" listede yoktur (yalnızca
     servisin onaya göndermesiyle olur); yönetici garanti dışı işi onaysız
-    da Tamamlandı yapabilir (müdahale; K-154).
+    da Tamamlandı yapabilir (müdahale; K-154). Üstlenilmemiş talebi
+    kapatmak ya da ileri bir duruma almak üstlenme sayılmaz: servis
+    müşterinin bilgisini ve faturayı görmez, müşteri de servisi görmez;
+    bunun için talep "Servise atandı"ya alınıp servis tarafından
+    üstlenilmelidir.
   - **Kapanmış talebi yeniden açma:** tamamlanmış ya da iptal edilmiş
     talep, makinenin (aynı seri numarası) başka açık talebi varken **Bu
     noktaya ata** ile ya da açık bir duruma alınarak yeniden açılamaz:
@@ -2889,14 +2893,25 @@ vardır."
   <neden>. Kaydı Yazışmalar'da." / "E-posta servisi bu sitede ayarlı
   olmadığı için e-posta gönderilmedi; kaydı Yazışmalar'da." E-posta
   her durumda metniyle yazışmalara girer.
+- Veritabanı modunda e-posta servise verildikten sonra kaydı (yazışmalar,
+  işlem kaydı, mesajın durumu) yazılamazsa hata gösterilmez; "E-posta
+  gönderildi. Kaydı tamamlanamadı (Yazışmalar ya da işlem kaydı). Aynı
+  e-postayı yeniden göndermeyin." yazar (gidemediyse "E-posta
+  gönderilemedi." / "E-posta gönderilmedi." ve aynı uyarı). Hata sunucu
+  kaydına yazılır.
 - **Süzgeçler:** Giden ve gelen / Giden / Gelen; Durum (Gönderildi,
   Gönderilemedi, Gönderilmedi, Geldi); başlangıç ve bitiş tarihi; arama
   ("Adres, konu, kayıt no ya da metin ara…"); **Süz**.
-- **Tablo:** Zaman (altında **Giden** ya da **Gelen**); Kimden → Kime (varsa
+- **Tablo:** Zaman (altında **Giden** ya da **Gelen**; gönderen kayıttaki
+  adres değilse **Gönderen farklı**); Kimden → Kime (varsa
   "Yanıt: <formu dolduranın adresi>"); Konu (altında bağlı kayıt, ör.
   "Servis talebi: <kimlik>", ekranına bağlantıyla); Durum. En yeni üstte;
   boşsa "Henüz e-posta yok."
-- **Satıra tıklayınca:** e-postanın metni; gelen e-postanın ekleri
+- **Satıra tıklayınca:** gönderen kayıttaki adres değilse en üstte uyarı:
+  "Gönderen kayıttaki adres değil: bu e-posta yalnızca konusundaki ya da
+  metnindeki kayıt numarasıyla eşleşti. Bir değişiklik istiyorsa (adres,
+  ödeme) önce kayıttaki e-posta ya da telefonla doğrulayın."; e-postanın
+  metni; gelen e-postanın ekleri
   ("Ekler (posta kutusunda): <dosya adları>"; dosyalar posta kutusunda
   kalır); gelen e-postanın metni 100.000 karakterden uzunsa kesilir ve
   sonunda "[… e-postanın devamı çok uzun olduğu için alınmadı]" yazar;

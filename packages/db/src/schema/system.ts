@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, index, inet, integer, jsonb, pgTable, text, uniqueIndex, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, index, inet, integer, jsonb, pgTable, text, uniqueIndex, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { oneOf, tstz } from "./columns";
 import { users } from "./users";
 
@@ -82,6 +82,12 @@ export const emailLog = pgTable(
     actorUserId: text("actor_user_id").references(() => users.id, { onDelete: "set null" }),
     actorName: text("actor_name"),
     error: text("error"),
+    /**
+     * Gelen e-posta yalnizca kayit numarasiyla eslesti ve gonderen kayittaki
+     * e-posta degil: panelde "Gönderen kayıttaki adres değil" uyarisi
+     * (numaralar tahmin edilebilir; kod incelemesi 5.12)
+     */
+    senderMismatch: boolean("sender_mismatch").notNull().default(false),
     createdAt: tstz("created_at").notNull().defaultNow(),
   },
   (t) => [

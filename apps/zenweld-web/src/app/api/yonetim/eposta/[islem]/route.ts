@@ -20,6 +20,11 @@ import { json, notFound, sameOrigin } from "@/lib/server/session-cookie";
  * e-posta islem kaydina yazilir. Mesaja (support_messages) yazilan e-posta
  * mesaji "Yanıtlandı" yapar (KARARLAR K-130). Kurallar: packages/data › email.ts,
  * packages/db › emails.ts.
+ *
+ * E-posta servise verildikten sonra kaydi (yazismalar, islem kaydi, mesajin
+ * durumu) yazilamazsa yanit yine e-postanin sonucudur; yanina uyari
+ * (warning) eklenir ve hata sunucu kaydina yazilir. Yonetici "hata" gorup
+ * ayni e-postayi ikinci kez gondermesin (kod incelemesi 5.11).
  */
 
 export const runtime = "nodejs";
@@ -54,24 +59,37 @@ export async function POST(request: NextRequest, context: Context) {
 
   const sent = await sendPanelMail(email, actor, parent && { id: parent.id, messageId: parent.messageId });
   const at = new Date();
+  // Yazismalara yazilamadiysa (sendPanelMail kimlik donmez) e-posta yine de gitmis olabilir.
+  let recorded = sent.id !== undefined;
   // Mesaja yazilan e-posta mesaji "Yanıtlandı" yapar; gonderilemediyse degismez (KARARLAR K-130).
   const answered = answeredMessageId(email.entity, sent.status);
-  await database().transaction(async (tx) => {
-    await writeAudit(
-      tx,
-      actor,
-      {
-        action: "create",
-        entityType: "email_log",
-        entityId: sent.id ? String(sent.id) : "-",
-        entityLabel: `E-posta: ${email.subject}`.slice(0, 200),
-        changes: { to: [null, email.to], status: [null, sent.status], ...(email.entity && { record: [null, `${email.entity.type}:${email.entity.id}`] }) },
-      },
-      at,
-    );
-    if (answered) await markMessageAnswered(tx, actor, answered, at);
+  try {
+    await database().transaction(async (tx) => {
+      await writeAudit(
+        tx,
+        actor,
+        {
+          action: "create",
+          entityType: "email_log",
+          entityId: sent.id ? String(sent.id) : "-",
+          entityLabel: `E-posta: ${email.subject}`.slice(0, 200),
+          changes: { to: [null, email.to], status: [null, sent.status], ...(email.entity && { record: [null, `${email.entity.type}:${email.entity.id}`] }) },
+        },
+        at,
+      );
+      if (answered) await markMessageAnswered(tx, actor, answered, at);
+    });
+  } catch (error) {
+    recorded = false;
+    console.error("Panel e-postası: işlem kaydı yazılamadı:", error instanceof Error ? error.message : error);
+  }
+  return json({
+    ok: true,
+    ...(sent.id && { id: String(sent.id) }),
+    status: sent.status,
+    ...(sent.error && { error: sent.error }),
+    ...(!recorded && { warning: tr.panel.emailRecordFailed }),
   });
-  return json({ ok: true, ...(sent.id && { id: String(sent.id) }), status: sent.status, ...(sent.error && { error: sent.error }) });
 }
 
 export async function GET(request: NextRequest, context: Context) {

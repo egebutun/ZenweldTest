@@ -58,6 +58,11 @@ export function replyDraft(m: EmailMessage): Draft {
 /** Gonderimin sonucu, ekranda gosterilecek metin. */
 export function sendResultText(answer: SendAnswer): { tone: "success" | "danger" | "info"; text: string } {
   if (!answer.ok) return { tone: "danger", text: answer.error };
+  // Gitti ama kaydi tamamlanamadi: gonderildigi soylenir, yeniden gonderilmesin.
+  if (answer.warning) {
+    if (answer.status === "sent") return { tone: "info", text: `E-posta gönderildi. ${answer.warning} ${tr.panel.emailDoNotResend}` };
+    return { tone: "danger", text: `${answer.status === "failed" ? "E-posta gönderilemedi." : "E-posta gönderilmedi."} ${answer.warning}` };
+  }
   if (answer.status === "sent") return { tone: "success", text: "E-posta gönderildi." };
   if (answer.status === "failed") return { tone: "danger", text: `E-posta gönderilemedi${answer.error ? `: ${answer.error}` : "."} Kaydı Yazışmalar'da.` };
   return { tone: "info", text: tr.panel.emailNotSent };
@@ -130,6 +135,7 @@ function Parties({ m }: { m: EmailMessage }) {
 function EmailView({ m, onReply }: { m: EmailMessage; onReply?: () => void }) {
   return (
     <div className="space-y-3 text-sm">
+      {m.senderMismatch && <Alert tone="warning">{tr.panel.emailSenderMismatch}</Alert>}
       {m.body ? (
         <pre data-eposta-metni className="max-h-[480px] overflow-auto whitespace-pre-wrap break-words rounded-[4px] border border-zw-grey-200 bg-white p-4 font-sans text-sm leading-relaxed">
           {m.body}
@@ -195,6 +201,11 @@ export function EmailList({
                     <div className="mt-1">
                       <Badge tone={m.direction === "in" ? "amber" : "grey"}>{m.direction === "in" ? "Gelen" : "Giden"}</Badge>
                     </div>
+                    {m.senderMismatch && (
+                      <div className="mt-1">
+                        <Badge tone="red">Gönderen farklı</Badge>
+                      </div>
+                    )}
                   </td>
                   {showType && <td className="px-4 py-2.5 text-xs font-semibold">{emailTypeLabel(m.type)}</td>}
                   <td className="px-4 py-2.5">

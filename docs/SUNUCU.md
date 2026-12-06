@@ -339,6 +339,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0037_satistan-kalkti.sql` | `products.discontinued` ("Satıştan kalktı"; K-169). Var olan ürünlerde hayır gelir; eski makineler panelden işaretlenir |
 | `0038_siparis-istek-kimligi.sql` | `orders.request_id` ve üye içinde benzersizliği: aynı sipariş isteği iki kez gelirse ikinci sipariş açılmaz. Var olan siparişlerde boş |
 | `0039_basarisiz-panel-girisi.sql` | `audit_log.action` başarısız panel girişini de kabul eder (`login_failed`) |
+| `0040_gonderen-kayitta-degil.sql` | `email_log.sender_mismatch`: yalnızca kayıt numarasıyla eşleşen gelen e-postanın göndereni kayıttaki adres değil (panelde uyarı) |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -2271,7 +2272,8 @@ durur (video en fazla 2 MB).
   silinir).
 - Fotoğraf okunamazsa yorum alınmaz. Video işlenemezse (sunucuda ffmpeg
   yok ya da dosya bozuk) video alınmaz; yorumun yazısı ve fotoğrafları
-  kaydedilir.
+  kaydedilir, yanıtta `videoDropped: true` döner ve müşteriye "Video
+  alınamadı" denir.
 
 **Web sunucusunun istek sınırı (BT):** Sunucunun önündeki web sunucusu
 (ör. nginx `client_max_body_size`) büyük istekleri baştan keser. Yorum
@@ -2313,6 +2315,7 @@ boyut, adres): [IS-KURALLARI.md › 23](IS-KURALLARI.md#23-yüklenen-dosyalar).
   gövde videonun kendisi, `X-Dosya-Adi` dosyanın adı. Video belleğe
   alınmadan depoya yazılır (en fazla 1 GB, aşılırsa silinir, 413); tür ilk
   baytlardan bulunur (MP4, MOV, M4V, WebM, MKV; başka tür silinir, 400).
+  Boş gövde (0 bayt) de silinir, 400.
   Depo ya da ffmpeg yoksa 503. Yanıt `{ ok, upload, size }`; `upload`
   videonun kaydında gönderilir ([Video hazırlama](#video-hazırlama)).
 - **Sunma:** `GET` ve `HEAD /dosya/<anahtar>`
@@ -2323,11 +2326,15 @@ boyut, adres): [IS-KURALLARI.md › 23](IS-KURALLARI.md#23-yüklenen-dosyalar).
   isteyen aralık 416. Geçersiz anahtar, ayarsız depo, olmayan dosya,
   videonun orijinali ve garanti faturaları (`fatura/…`) 404.
 - **Garanti faturası** (K-133): `fatura/<yıl>/<ay>/<16 hane>.<tür>`
-  anahtarıyla depoya yazılır; herkese açık adresi yoktur. Yalnızca
+  anahtarıyla depoya yazılır; herkese açık adresi yoktur. Dosya kaydın
+  işlemi (transaction) içinde yazılır; işlem geri alınırsa (kayıt
+  yazılamadı) o sırada yazılan dosya silinir, depoda sahipsiz dosya kalmaz
+  (`packages/db/src/file-storage.ts` › `withFileRollback`). Yalnızca
   `GET /api/garanti/fatura/<garanti id>`
   (`apps/zenweld-web/src/app/api/garanti/fatura/[id]/route.ts`) gönderir:
-  panel oturumu (yönetici), teknik servis oturumu (merkez ve bütün yetkili
-  servisler) ya da e-postası kayıttakiyle aynı üye. Başkasına, demo
+  panel oturumu (yönetici), merkez servis oturumu, o seri numarasındaki
+  talebi üstlenmiş yetkili servisin oturumu (K-172) ya da e-postası
+  kayıttakiyle aynı üye. Başkasına, demo
   modunda ve faturasız kayıtta 404. Önbellekte tutulmaz
   (`private, no-store`); tarayıcıda açılır (`inline`).
 - **Panel:** Panel kabuğu depo ayarlıysa yüklemeyi açar

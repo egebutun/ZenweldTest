@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import type { ServiceSessionAccount } from "@zenweld/data";
+import { SERVICE_FLOW_ERRORS, type ServiceSessionAccount } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import {
   adminServiceRequestAct,
@@ -11,6 +11,7 @@ import {
   readServicePanel,
   readServicePoints,
   serviceRequestAct,
+  serviceSeesInvoice,
   type Actor,
 } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
@@ -161,6 +162,80 @@ describe("servisin işlemleri", () => {
   });
 });
 
+describe("merkez servis hesabı yokken devir", () => {
+  it("merkez hesabı askıdaysa ya da yoksa devir hata verir, talep yetkili serviste kalır; hesap açılınca devredilir", async () => {
+    await withFlow(async (db, client) => {
+      await serviceRequestAct(db, konya, { id: "s1", action: "accept" }, T1);
+      await client.query("UPDATE service_accounts SET status = 'suspended' WHERE id = 'sa-merkez'");
+      expect((await readServicePanel(db, konya)).points.some((p) => p.id === "merkez")).toBe(false);
+      expect(await serviceRequestAct(db, konya, { id: "s1", action: "transfer", note: "Ana kart" }, T2)).toEqual({ ok: false, status: 400, error: SERVICE_FLOW_ERRORS.noCenter });
+      await client.query("DELETE FROM service_accounts WHERE id = 'sa-merkez'");
+      expect(await serviceRequestAct(db, konya, { id: "s1", action: "transfer", note: "Ana kart" }, T2)).toEqual({ ok: false, status: 400, error: SERVICE_FLOW_ERRORS.noCenter });
+      expect(await row(client)).toEqual({ status: "accepted", service_dealer_id: "d-konya", service_center: false });
+      await client.query(
+        "INSERT INTO service_accounts (id, username, password_hash, kind, contact_name, email, city, district) VALUES ('sa-merkez-2', 'sa-merkez-2', 'ozet', 'center', 'Usta', 'merkez2@ornek.com', 'İstanbul', 'Başakşehir')",
+      );
+      expect((await serviceRequestAct(db, konya, { id: "s1", action: "transfer", note: "Ana kart" }, T2)).ok).toBe(true);
+      expect(await row(client)).toEqual({ status: "assigned", service_dealer_id: null, service_center: true });
+    });
+  });
+});
+
+describe("üstlenmeden müşteri bilgisi ve fatura yok (K-134)", () => {
+  const ref = (at = T0) => ({ id: "s1", updatedAt: at.toISOString() });
+  const warranty = (client: PoolClient) =>
+    client.query(
+      `INSERT INTO warranties (id, serial_number, owner_name, email, phone, city, postal_code, address, seller_tax_number, registered_at, expires_at, updated_at,
+                               proof, invoice_file_key, invoice_file_name, invoice_file_size)
+       VALUES ('w1', 'zw-1', 'Sahip', 'sahip@ornek.com', '0555 111', 'Konya', '42000', 'Sahip adresi', '1234567890', $1, '2028-03-10', $1,
+               'invoice', 'fatura/2026/03/w1.pdf', 'fatura.pdf', 10)`,
+      [T0],
+    );
+
+  it("yönetici üstlenilmemiş talebi kapatınca servis müşteri bilgisini ve faturayı, müşteri servis bilgisini görmez", async () => {
+    await withFlow(async (db, client) => {
+      await warranty(client);
+      const closed = await adminServiceRequestAct(db, admin, { ...ref(), action: "status", status: "done" }, T1);
+      expect(closed.ok).toBe(true);
+      const panel = await readServicePanel(db, konya);
+      expect(panel.serviceRequests[0]).toMatchObject({ status: "done", email: "", phone: "", contactName: "", address: "" });
+      expect(panel.warranties[0]).toMatchObject({ serialNumber: "zw-1" });
+      expect(panel.warranties[0].invoiceFile).toBeUndefined();
+      expect(await serviceSeesInvoice(db, konya, "w1")).toBe(false);
+      expect(await findServiceRequestStatus(db, "SRV-2026-0001", "1234")).not.toHaveProperty("service");
+    });
+  });
+
+  it("yönetici durumu doğrudan “İşlemde” yapınca da görünmez", async () => {
+    await withFlow(async (db) => {
+      const moved = await adminServiceRequestAct(db, admin, { ...ref(), action: "status", status: "in-progress" }, T1);
+      expect(moved.ok).toBe(true);
+      expect((await readServicePanel(db, konya)).serviceRequests[0]).toMatchObject({ status: "in-progress", email: "" });
+      expect(await findServiceRequestStatus(db, "SRV-2026-0001", "1234")).not.toHaveProperty("service");
+    });
+  });
+
+  it("fatura: üstlenmeden yetkili servise gitmez, açılmaz; üstlenince açılır; başka servis açamaz; merkez her faturayı açar", async () => {
+    await withFlow(async (db, client) => {
+      await warranty(client);
+      expect((await readServicePanel(db, konya)).warranties[0].invoiceFile).toBeUndefined();
+      expect(await serviceSeesInvoice(db, konya, "w1")).toBe(false);
+      expect(await serviceSeesInvoice(db, merkez, "w1")).toBe(true);
+      expect((await readServicePanel(db, merkez)).warranties[0].invoiceFile).toMatchObject({ name: "fatura.pdf" });
+
+      await serviceRequestAct(db, konya, { id: "s1", action: "accept" }, T1);
+      expect((await readServicePanel(db, konya)).warranties[0].invoiceFile).toMatchObject({ name: "fatura.pdf" });
+      expect(await serviceSeesInvoice(db, konya, "w1")).toBe(true);
+      expect(await serviceSeesInvoice(db, ankara, "w1")).toBe(false);
+      expect(await serviceSeesInvoice(db, konya, "yok")).toBe(false);
+
+      // Merkeze devredince devreden servis faturayi artik acamaz.
+      await serviceRequestAct(db, konya, { id: "s1", action: "transfer", note: "Ana kart" }, T2);
+      expect(await serviceSeesInvoice(db, konya, "w1")).toBe(false);
+    });
+  });
+});
+
 describe("yöneticinin işlemleri", () => {
   const ref = (at = T0) => ({ id: "s1", updatedAt: at.toISOString() });
 
@@ -213,7 +288,11 @@ describe("müşterinin durum sorgusu", () => {
       expect(await findServiceRequestStatus(db, "SRV-2026-9999", "1234")).toBeNull();
       const found = await findServiceRequestStatus(db, "SRV-2026-0001", "1234");
       for (const key of ["adminNote", "email", "phone", "events", "service"]) expect(found).not.toHaveProperty(key);
+      // Yonetici durumu degistirince servis bilgisi gelmez; servis ustlenince gelir (K-134).
       await client.query("UPDATE service_requests SET status = 'accepted'");
+      expect(await findServiceRequestStatus(db, "SRV-2026-0001", "1234")).not.toHaveProperty("service");
+      await client.query("UPDATE service_requests SET status = 'assigned'");
+      await serviceRequestAct(db, konya, { id: "s1", action: "accept" }, T1);
       expect((await findServiceRequestStatus(db, "SRV-2026-0001", "1234"))?.service).toMatchObject({ name: "Servis d-konya", address: "Konya adresi" });
     });
   });

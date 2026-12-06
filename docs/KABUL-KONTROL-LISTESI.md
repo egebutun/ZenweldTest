@@ -101,7 +101,10 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       video diye gönderilen fotoğraf "Video MP4, MOV, M4V ya da WebM olmalı."
       ile reddedilir; 10 MB'tan büyük video ve toplamı 30 MB'ı aşan dosyalar
       kaydedilmez (`tests/db/formlar.test.ts`,
-      `tests/e2e-db/formlar.spec.ts`).
+      `tests/e2e-db/formlar.spec.ts`). İşlenemeyen (bozuk) video eklenen
+      yorum kaydedilir, video alınmaz; başarı mesajının altında "Video
+      alınamadı: dosya işlenemedi. Yorumunuz ve fotoğraflarınız
+      kaydedildi." yazar.
 - [ ] Veri yüklemede görseller: `DOSYA_KLASORU` tanımsızken
       `npm run db:yukle canli` "Dosya deposu tanımlı değil" yazıp hiçbir şey
       yüklemez. Tanımlıyken "Görseller: 52 dosya depoya kopyalandı" yazar;
@@ -753,6 +756,12 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       gizlilik onayı, kampanya e-postası izni, bülten izni).
 - [ ] İletişim, Bayilik Başvurusu ve ürün destek sorusu gönderilir; demo adresinde e-posta servisi tanımlı değilse başarılı
       görünür.
+- [ ] Bayilik Başvurusu'nda şehir, yetkili ya da telefon yalnızca boşluksa
+      ya da e-posta "ad@alan" ise form gönderilmez, uyarı çıkar; ürün
+      sorusunda "ad@alan" e-postası da uyarı verir. Aynı eksik gönderim
+      doğrudan `/api/bayilik` ya da `/api/destek`'e yapılırsa 400 döner.
+- [ ] Veritabanı modunda giriş yapmamış birinin ürün sorusunun e-postasında
+      (Panel › E-posta) "Üye mi: Hayır" yazar.
 - [ ] E-posta anahtarı tanımlıyken her form varsayılan adrese
       (`info@zenweld.com`; veritabanı modunda türün panelde yazılan
       alıcılarına)
@@ -867,7 +876,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       "Kontrol bekliyor".
 - [ ] Reddedilen kayıt sorgulamada "Geçersiz", panel Garantiler'de
       "Geçersiz" ve "Not: …"; "Garantisi devam eden" süzgecinde yoktur.
-      Garantilerim'de durum rozeti ve not görünür.
+      Garantilerim'de durum rozeti ve not görünür; kararı verenin adı ve
+      zamanı yoktur (veritabanı modunda `/api/formlar/garantiler`
+      yanıtında da yoktur).
 - [ ] Teknik servis panelinde merkez servisin menüsünde **Fatura Kontrol**
       vardır ve karar verir (kayıtta "Merkez servis · <ad>"); yetkili
       servisin menüsünde yoktur, adres açılırsa "Fatura Kontrol yalnızca
@@ -1452,6 +1463,14 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       e-posta "> " ile; **Gönder** sonrası (e-posta servisi ayarlı değilse)
       "E-posta servisi bu sitede ayarlı olmadığı için e-posta gönderilmedi;
       kaydı Yazışmalar'da." yazar ve en üstte "Gönderilmedi" satırı çıkar.
+- [ ] Veritabanı modunda e-posta gönderildikten sonra işlem kaydı
+      yazılamazsa (veritabanı hatası) yanıt 500 değildir: "Kaydı
+      tamamlanamadı (Yazışmalar ya da işlem kaydı)." uyarısıyla e-postanın
+      sonucu görünür (`tests/e2e-db/eposta.spec.ts`).
+- [ ] Veritabanı modunda posta kutusundan, gönderen kayıttaki adres
+      olmayan ve yalnızca kayıt numarası taşıyan bir e-posta alınınca
+      satırda "Gönderen farklı" yazar; açılınca "Gönderen kayıttaki adres
+      değil: …" uyarısı çıkar. Kaydın kendi e-postasından gelende çıkmaz.
 - [ ] Adresler'de Servis'e gönderici "servis@zenweld.com" yazılıp
       kaydedilince sekmede "Gönderen: servis@zenweld.com" yazar; Yeni
       e-posta bu adresten gönderilir. Yanlış adres kaydedilmez
@@ -1481,6 +1500,15 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       **Tamamlandı**, **İptal et** (nedenli) ve **Merkez servise devret**
       (nedenli) çalışır. Devredilen talep merkez servisin Yeni sekmesine
       düşer; merkezde "Merkez servise devret" yoktur.
+- [ ] Yönetici "Servise atandı"daki talebi Tamamlandı yapınca servis
+      "Bitenler"de müşteri bilgisini görmez; müşteri Hesabım'da
+      "Servisiniz"i görmez (kod incelemesi 6.1).
+- [ ] Veritabanı modunda yetkili servis üstlenmeden **Faturayı aç**
+      görmez, fatura adresi 404; üstlenince açılır; devirden sonra yine
+      404. Merkez servis her talepte açar (K-172).
+- [ ] Merkez servis hesabı askıdayken yetkili serviste **Merkez servise
+      devret** görünmez; istek doğrudan gönderilirse "Merkez servis şu
+      anda talep almıyor; talep devredilemez. Zenweld'e bildirin." döner.
 - [ ] Teknik servis panelinde üstlenilmiş talebin **Maliyet listesi**'nde
       **Şemadan parça ekle** açılır; "1"in üzerine gelince "1 · Dijital
       panel · YP-0001 · 1.000 ₺ (KDV dahil)" önizlemesi çıkar; tıklayınca
