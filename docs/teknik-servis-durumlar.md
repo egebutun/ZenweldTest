@@ -113,8 +113,10 @@ bayisi* = Panel › Bayiler'de Force Bayi işaretli bayi (pasif olsa da).
 12. **Kaydı yapan site üyesi.** Kayıt e-posta eşleşmesiyle Hesabım ›
     Garantilerim'de görünür (büyük/küçük harf önemsiz); Fatura Kontrol'ün
     kararı ve notu da orada görünür. Kayıt üye olmadan da yapılabilir.
-13. **Her garanti kaydında** Zenweld'e bildirim e-postası gider; fatura
-    e-postaya eklenmez, panelden açılır.
+13. **Her garanti kaydında** Zenweld'e bildirim e-postası gider (servis
+    talebi formunda faturayla açılan kayıtta da, servis bildiriminin
+    yanında; kod incelemesi 6.5); fatura e-postaya eklenmez, panelden
+    açılır.
 14. **Eski kayıt.** 2.2'den önce faturasız yapılmış kayıt "Eski kayıt"
     görünür; süresi içindeyse garantili sayılır; Fatura Kontrol'e girmez.
 
@@ -256,18 +258,24 @@ eski kayıt girmez).
 |---|---|---|
 | Talep alındı | — | Atar; durumu değiştirir |
 | Servise atandı | Üstlenir ya da reddeder (B.2) | Atar; durumu değiştirir |
-| Servis üstlendi, İnceleniyor, İşlemde | Durumu İnceleniyor / İşlemde / Tamamlandı yapar (tamamlama B.6'daki kurallarla); iş kaydı ve maliyet listesi (B.4–B.5); garanti dışı işte listeyi onaya gönderir; iptal eder (neden zorunlu); yetkili servisse merkeze devreder | Atar; durumu değiştirir; kuralları aşıp "Tamamlandı" yapabilir |
-| Ücret onayı bekleniyor | Yalnızca müşteri adına karar işler ya da iptal eder (neden zorunlu); liste, iş kaydı ve durum değişmez | Atar; durumu değiştirir |
-| Tamamlandı, İptal | — (kapalı) | Yeniden açabilir (B.7 › 4) |
+| Servis üstlendi, İnceleniyor, İşlemde | Durumu İnceleniyor / İşlemde / Tamamlandı yapar (tamamlama B.6'daki kurallarla); iş kaydı ve maliyet listesi (B.4–B.5); garanti dışı işte listeyi onaya gönderir; iptal eder (neden zorunlu); yetkili servisse merkeze devreder | Başka noktaya atar; yalnızca Tamamlandı (kuralları aşıp) ya da İptal yapar |
+| Ücret onayı bekleniyor | Yalnızca müşteri adına karar işler ya da iptal eder (neden zorunlu); liste, iş kaydı ve durum değişmez | Başka noktaya atar; yalnızca Tamamlandı ya da İptal yapar (bekleyen liste geri çekilir) |
+| Tamamlandı, İptal | — (kapalı) | Üstlenilmiş talepte yalnızca başka bir noktaya atayarak, üstlenilmemişte bir duruma da alarak yeniden açabilir (B.7 › 4) |
 
 Yönetici kuralları:
 
-* Herhangi bir noktaya atayabilir (daha önce reddetmiş olsa da).
+* Herhangi bir noktaya atayabilir (daha önce reddetmiş olsa da); yayından
+  kalkmış bayiye ve aktif hesabı olmayan merkeze atayamaz.
+* **Talep üstlenildikten sonra** (servis üstlendi ya da yönetici çalışma
+  durumuna aldı) işin akışına karışmaz: yalnızca Tamamlandı ya da İptal
+  yapar; servis işi bırakmak isterse talebi başka noktaya atar (K-134,
+  kod incelemesi 6.4). Panel listesinde başka durum çıkmaz; sunucu da
+  reddeder ("Talep servis tarafından üstlenildi: …").
 * "Ücret onayı bekleniyor"a getiremez (onu yalnızca servis yapar).
 * Servis noktası olmayan talebi servisin iş durumlarına (Servise atandı,
   Servis üstlendi, İnceleniyor, İşlemde) getiremez; önce atar.
 * "Servise atandı"ya geri alınca 24 saatlik süre yeniden başlar; "Talep
-  alındı" atamayı kaldırır.
+  alındı" atamayı kaldırır (ikisi de yalnızca üstlenilmemiş talepte).
 * İptalde not isteğe bağlı. Her işlem talebin değişiklik kaydına ve
   işlem kaydına yazılır.
 
@@ -350,8 +358,14 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
      yeniden onaya gönderilir.
 5. **Tamamlanınca** müşteriye "tamamlandı" e-postası: garantili işte "İş
    garanti kapsamında yapıldı; sizden ücret alınmaz.", garanti dışında
-   onaylanan tutar. Liste boşsa ya da onaylanan liste yoksa tutar
-   yazılmaz. Yönetici tamamlasa da gider.
+   onaylanan tutar. Liste boşsa, onaylanan liste yoksa ya da liste
+   onaydan sonra değiştiyse (yönetici onaysız tamamladı) tutar yazılmaz.
+   Yönetici tamamlasa da gider.
+6. **Geri çekilen liste:** karar verilmemiş liste, talep artık "Ücret
+   onayı bekleniyor"da değilse (yönetici tamamladı, iptal etti ya da başka
+   servise atadı; servis yeni liste gönderdi) geri çekilmiş sayılır:
+   müşteri "Bu liste geri çekildi; sizden karar beklenmiyor." notuyla,
+   düğmesiz görür; panelde "Geri çekildi" yazar.
 
 ### B.7 İptal ve kapanış
 
@@ -367,8 +381,9 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
    "onarılmadan kapandı" ayrı sayılır.
 3. **Müşteri iptal etmek istiyor:** sitede iptal edemez; servisi ya da
    Zenweld'i arar, servis ya da yönetici iptal eder.
-4. **Yönetici kapalı talebi yeniden açar** (bir noktaya atayarak ya da
-   açık bir duruma alarak): makinenin başka açık talebi varsa yapamaz;
+4. **Yönetici kapalı talebi yeniden açar** (bir noktaya atayarak ya da,
+   talep hiç üstlenilmediyse, açık bir duruma alarak): makinenin başka
+   açık talebi varsa yapamaz;
    mesajda diğer talebin numarası yazar. Tamamlandı ile İptal arasında
    geçiş serbesttir (K-159).
 
@@ -409,10 +424,20 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
    servise yalnızca üstlendiği talepte, merkez servise her talepte gider
    (K-133). Fatura Kontrol'ü yalnızca merkez servis görür.
 5. **Yetkili servis pasif yapılıyor.** Bayi kaydı pasif yapılırsa ya da
-   "Yetkili Servis" rozeti kaldırılırsa ona yeni talep atanmaz. Üzerindeki
-   açık talepler kendiliğinden başka servise geçmez; yönetici elle atar.
+   "Yetkili Servis" rozeti kaldırılırsa ona yeni talep atanmaz (sıraya
+   girmez, yönetici de atayamaz). Üzerindeki açık talepler kendiliğinden
+   başka servise geçmez; servis hesabı işi sürdürür, yönetici isterse
+   başka servise atar. Süren işlerde müşteri "Servisiniz"de adını,
+   adresini ve telefonunu görmeye devam eder; panelde "Şu anda: <ad>
+   (yeni talep almıyor)" yazar (kod incelemesi 6.6).
 6. **Merkez servis hesabı yok ya da askıda.** Merkez servis atama
-   sırasına girmez (B.2 › 1).
+   sırasına girmez (B.2 › 1), ona devir yapılamaz; merkezdeki süren işler
+   panelde "Zenweld Merkez Servis (yeni talep almıyor)" görünür. Birden
+   çok merkez hesabı varsa merkezin adresi ve konumu hep ilk açılan aktif
+   hesaptan alınır (6.7).
+7. **"Yeni talebiniz var" e-postası** iki modda da talebin yazışmalarına
+   düşer; demo modunda gönderilmez, "Gönderilmedi" olarak kaydedilir
+   (6.8).
 
 ---
 

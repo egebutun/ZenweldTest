@@ -257,6 +257,13 @@ export function StockSourceDetail({ source }: { source: StockSource }) {
 }
 
 /** Tek satir: adet, fiyat (ve link) yerinde duzeltilir; alandan cikinca kaydedilir. */
+/** Satirin kutularindaki metinler (kayittaki degerden). */
+const fieldTexts = (level: StockRow) => ({
+  qty: String(level.quantity),
+  price: level.price != null ? String(level.price) : "",
+  url: level.url ?? "",
+});
+
 function StockRow({
   level,
   label,
@@ -276,14 +283,19 @@ function StockRow({
   const [qty, setQty] = useState(String(level.quantity));
   const [price, setPrice] = useState(level.price != null ? String(level.price) : "");
   const [url, setUrl] = useState(level.url ?? "");
-  // Kayit degisince (dosya yukleme, geri alma, baska sekme) alanlar yeni
-  // degeri alir. Satir yeniden kurulmaz; Tab ile sonraki alana gecilebilir.
-  const [syncedAt, setSyncedAt] = useState(level.updatedAt);
-  if (syncedAt !== level.updatedAt) {
-    setSyncedAt(level.updatedAt);
-    setQty(String(level.quantity));
-    setPrice(level.price != null ? String(level.price) : "");
-    setUrl(level.url ?? "");
+  const [focused, setFocused] = useState<"qty" | "price" | "url" | null>(null);
+  // Kayit degisince (dosya yukleme, geri alma, baska sekme, bir alanin
+  // kaydi) alanlar yeni degeri alir; ama yalnizca odakta olmayan ve
+  // yoneticinin o sirada degistirmedigi kutular: Adet kaydedilirken Tab ile
+  // gecilip yazilan Fiyat geri donmez (kod incelemesi 7.4). Satir yeniden
+  // kurulmaz; Tab ile sonraki alana gecilebilir.
+  const [synced, setSynced] = useState(() => ({ at: level.updatedAt, ...fieldTexts(level) }));
+  if (synced.at !== level.updatedAt) {
+    const next = fieldTexts(level);
+    if (focused !== "qty" && qty === synced.qty) setQty(next.qty);
+    if (focused !== "price" && price === synced.price) setPrice(next.price);
+    if (focused !== "url" && url === synced.url) setUrl(next.url);
+    setSynced({ at: level.updatedAt, ...next });
   }
   const target = { source, productId: level.productId, variantId: level.variantId, by, label };
   const reset = () => {
@@ -324,7 +336,11 @@ function StockRow({
           min={0}
           value={qty}
           onChange={(e) => setQty(e.target.value)}
-          onBlur={commitQty}
+          onFocus={() => setFocused("qty")}
+          onBlur={() => {
+            setFocused(null);
+            commitQty();
+          }}
           onKeyDown={onEnter}
           aria-label={`${label} adet`}
           className="w-20 rounded-[3px] border border-zw-grey-300 px-2 py-1 text-right"
@@ -335,7 +351,11 @@ function StockRow({
           inputMode="decimal"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          onBlur={commitPrice}
+          onFocus={() => setFocused("price")}
+          onBlur={() => {
+            setFocused(null);
+            commitPrice();
+          }}
           onKeyDown={onEnter}
           title={level.price != null ? formatPrice(level.price) : undefined}
           aria-label={`${label} fiyat`}
@@ -347,7 +367,11 @@ function StockRow({
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            onBlur={commitUrl}
+            onFocus={() => setFocused("url")}
+            onBlur={() => {
+              setFocused(null);
+              commitUrl();
+            }}
             onKeyDown={onEnter}
             placeholder="https://…"
             aria-label={`${label} link`}

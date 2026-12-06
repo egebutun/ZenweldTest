@@ -29,7 +29,7 @@ import {
   toggleFeaturedReview,
 } from "@zenweld/store";
 import { localAnswer, recordRef, usePanelCall, type PanelAnswer } from "./admin-panel";
-import { recordDoneMail } from "./service-mail-demo";
+import { recordAssignedMail, recordDoneMail } from "./service-mail-demo";
 
 export type { PanelAnswer };
 
@@ -68,7 +68,16 @@ export function useRequestActions() {
     assignService: (r: ServiceRequest, point: ServicePoint, actorName: string): Promise<PanelAnswer> =>
       server
         ? call("servis", { ...service(r), action: "assign", point: point.id }, "service_requests")
-        : Promise.resolve(answerOf(runAdminServiceAction(r.id, { type: "assign", point: point.id }, adminActor(actorName)))),
+        : Promise.resolve(
+            answerOf(
+              (() => {
+                const result = runAdminServiceAction(r.id, { type: "assign", point: point.id }, adminActor(actorName));
+                // Atanan servise "yeni talebiniz var" (demo: yazismalara "Gönderilmedi"; 6.8).
+                if (typeof result !== "string") recordAssignedMail(result, r);
+                return result;
+              })(),
+            ),
+          ),
     setServiceStatus: (r: ServiceRequest, status: ServiceRequestStatus, note: string, actorName: string): Promise<PanelAnswer> =>
       server
         ? call("servis", { ...service(r), action: "status", status, note }, "service_requests")
@@ -78,6 +87,7 @@ export function useRequestActions() {
                 const result = runAdminServiceAction(r.id, { type: "status", status, note }, adminActor(actorName));
                 // Talep simdi tamamlandiysa musteriye bilgi (demo: yazismalara "Gönderilmedi"; 5.3).
                 if (typeof result !== "string" && result.status === "done" && r.status !== "done") recordDoneMail(result, "/yonetim/servis-talepleri");
+                if (typeof result !== "string") recordAssignedMail(result, r);
                 return result;
               })(),
             ),

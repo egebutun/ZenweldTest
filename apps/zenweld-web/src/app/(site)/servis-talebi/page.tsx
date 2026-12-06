@@ -18,6 +18,7 @@ import {
   type ServiceReason,
   type ServiceWarrantyState,
   type User,
+  type WarrantyRecord,
   isServiceableProduct,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
@@ -28,7 +29,8 @@ import { PageHero } from "@/components/common/PageShell";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
 import { accountRequest } from "@/lib/account-api";
-import { serviceNotice } from "@/lib/form-text";
+import { serviceNotice, warrantyNotice } from "@/lib/form-text";
+import { recordAssignedMail } from "@/lib/service-mail-demo";
 import { useT } from "@/lib/i18n-client";
 import { notifyZenweld } from "@/lib/notify";
 import { useMemberPrefill } from "@/lib/member-prefill";
@@ -182,6 +184,7 @@ export default function ServiceRequestPage() {
     // Ayni makinede acik talep varken yeni talep acilmaz (K-159); garanti kaydindan once.
     if (openRequestFor(serial, db.serviceRequests)) return setError(t.service.openRequest);
     // Garanti kaydi (demo; sunucu da ayni kurali uygular): kayit formun bilgileriyle.
+    let warranty: WarrantyRecord | undefined;
     if (warrantyForm) {
       const saved = registerWarranty(
         {
@@ -200,6 +203,7 @@ export default function ServiceRequestPage() {
       if (saved === null) return setError(t.common.storageFull);
       if (saved === "duplicate") return setError(t.warranty.duplicateSerial);
       if (typeof saved === "string") return setError(t.warranty[saved]);
+      warranty = saved;
     }
     const product = db.products.find((p) => p.id === machine.productId);
     const record = createServiceRequest({
@@ -212,8 +216,12 @@ export default function ServiceRequestPage() {
     });
     if (record === "open") return setError(t.service.openRequest);
     if (!record) return setError(t.common.storageFull);
+    // Atanan servise "yeni talebiniz var" (demo: yazismalara "Gönderilmedi"; 6.8).
+    recordAssignedMail(record);
     // Talep panelde Servis Kayitlari'na duser; info@zenweld.com'a da haber verilir.
     void notifyZenweld("servis", serviceNotice(record, t), bot.website);
+    // Talepte garanti kaydi da acildiysa garanti bildirimi de gider (kod incelemesi 6.5).
+    if (warranty) void notifyZenweld("garanti", warrantyNotice(warranty, product?.name ?? ""), bot.website);
     // Musteriye "talebiniz alindi" e-postasi: demo modunda gonderilmez, talebin
     // yazismalarina "Gonderilmedi" olarak yazilir (KARARLAR K-116, K-117).
     const mail = serviceCreatedMail(record, db.categories.find((c) => c.slug === record.categorySlug)?.name);

@@ -2,6 +2,7 @@ import { readPanelMembers } from "@zenweld/db";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { CouponForm } from "@/components/admin/CouponForm";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession, panelCatalog } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 
@@ -17,6 +18,6 @@ export default async function NewCouponPage() {
     </>
   );
   if (!usesDatabase()) return page;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   return <PageData data={{ users: await readPanelMembers(database()), ...(await panelCatalog()) }}>{page}</PageData>;
 }

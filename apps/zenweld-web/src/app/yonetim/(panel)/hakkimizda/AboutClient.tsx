@@ -8,6 +8,7 @@ import { Alert, Button, FormRow, Input, Textarea } from "@zenweld/ui";
 import { formatDateTime } from "@zenweld/utils";
 import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
 import { ImageField } from "@/components/admin/ImageField";
+import { useImagesUploading } from "@/lib/admin-files";
 import { siteUrl } from "@/lib/admin-links";
 import { useContentActions } from "@/lib/admin-content";
 
@@ -89,16 +90,17 @@ function ImageFields({
   label: string;
   image?: string;
   alt: string;
-  onChange: (v: { image?: string; imageAlt: string }) => void;
+  /** Yalnizca degisen alan gelir: gorsel gec gelince bu sirada yazilan aciklama ezilmesin (kod incelemesi 7.5). */
+  onChange: (v: { image?: string } | { imageAlt: string }) => void;
   onError: (message: string) => void;
   uploadNote?: string;
 }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <FormRow label={label}>
-        <ImageField value={image} onChange={(next) => onChange({ image: next, imageAlt: alt })} onError={onError} uploadNote={uploadNote} />
+        <ImageField value={image} onChange={(next) => onChange({ image: next })} onError={onError} uploadNote={uploadNote} />
       </FormRow>
-      <Field label="Görselin açıklaması" hint={ALT_HINT} value={alt} onChange={(imageAlt) => onChange({ image, imageAlt })} />
+      <Field label="Görselin açıklaması" hint={ALT_HINT} value={alt} onChange={(imageAlt) => onChange({ imageAlt })} />
     </div>
   );
 }
@@ -115,25 +117,27 @@ function ListEditor<T extends { id: string }>({
 }: {
   title: string;
   items: T[];
-  onChange: (items: T[]) => void;
+  /** Listeye uygulanacak degisiklik; o anki taslagin listesiyle cagrilir (kod incelemesi 7.5). */
+  onChange: (change: (items: T[]) => T[]) => void;
   make: () => T;
   max: number;
   itemLabel: string;
   render: (item: T, patch: (p: Partial<T>) => void) => ReactNode;
 }) {
-  const move = (index: number, dir: -1 | 1) => {
-    const next = [...items];
-    const [item] = next.splice(index, 1);
-    next.splice(index + dir, 0, item);
-    onChange(next);
-  };
+  const move = (index: number, dir: -1 | 1) =>
+    onChange((list) => {
+      const next = [...list];
+      const [item] = next.splice(index, 1);
+      next.splice(index + dir, 0, item);
+      return next;
+    });
   return (
     <div data-liste={title}>
       <div className="mb-2 flex items-center justify-between gap-3">
         <h3 className="text-sm font-bold">
           {title} <span className="font-normal text-zw-grey-500">({items.length} / {max})</span>
         </h3>
-        <Button size="sm" variant="outline" leftIcon={<Plus size={14} />} disabled={items.length >= max} onClick={() => onChange([...items, make()])}>
+        <Button size="sm" variant="outline" leftIcon={<Plus size={14} />} disabled={items.length >= max} onClick={() => onChange((list) => [...list, make()])}>
           {itemLabel} ekle
         </Button>
       </div>
@@ -153,7 +157,7 @@ function ListEditor<T extends { id: string }>({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onChange(items.filter((x) => x.id !== item.id))}
+                  onClick={() => onChange((list) => list.filter((x) => x.id !== item.id))}
                   className="rounded-[3px] p-1.5 text-zw-grey-600 hover:bg-white hover:text-zw-red-600"
                   aria-label={`${itemLabel} ${i + 1} sil`}
                 >
@@ -161,7 +165,7 @@ function ListEditor<T extends { id: string }>({
                 </button>
               </div>
             </div>
-            {render(item, (p) => onChange(items.map((x) => (x.id === item.id ? { ...x, ...p } : x))))}
+            {render(item, (p) => onChange((list) => list.map((x) => (x.id === item.id ? { ...x, ...p } : x))))}
           </div>
         ))}
         {items.length === 0 && <p className="text-sm text-zw-grey-500">Liste boş; sitede bu kısım gösterilmez.</p>}
@@ -186,10 +190,13 @@ export function AboutClient() {
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Gorsel kucultulup yuklenirken Kaydet kapali (kod incelemesi 7.5).
+  const imagesUploading = useImagesUploading();
 
   // Guncel taslak uzerinden: gorsel kucultulurken yapilan baska bir degisiklik ezilmez.
-  const set = <K extends keyof AboutContent>(key: K, value: AboutContent[K]) => {
-    setDraft((d) => ({ ...d, [key]: value }));
+  // Listeler de o anki taslak uzerinden degisir (ListEditor; kod incelemesi 7.5).
+  const change = (next: (d: AboutContent) => AboutContent) => {
+    setDraft(next);
     setDirty(true);
     setSaved(false);
   };
@@ -237,7 +244,7 @@ export function AboutClient() {
             >
               Sayfayı gör <ExternalLink size={14} />
             </a>
-            <Button onClick={() => void save()} disabled={!dirty || actions.pending}>
+            <Button onClick={() => void save()} disabled={!dirty || actions.pending || imagesUploading}>
               Kaydet
             </Button>
           </div>
@@ -284,7 +291,7 @@ export function AboutClient() {
             itemLabel="Rakam"
             max={ABOUT_LIMITS.stats}
             items={draft.stats}
-            onChange={(stats) => set("stats", stats)}
+            onChange={(list) => change((d) => ({ ...d, stats: list(d.stats) }))}
             make={() => ({ id: uid("st"), value: "", label: "" })}
             render={(s, p) => (
               <div className="grid gap-3 md:grid-cols-[160px_1fr]">
@@ -328,7 +335,7 @@ export function AboutClient() {
             itemLabel="Kart"
             max={ABOUT_LIMITS.cards}
             items={offer.cards}
-            onChange={(cards) => patch("offer", { cards })}
+            onChange={(list) => change((d) => ({ ...d, offer: { ...d.offer, cards: list(d.offer.cards) } }))}
             make={() => ({ id: uid("of"), title: "", text: "", href: "" })}
             render={(card, p) => (
               <div className="grid gap-3 md:grid-cols-3">
@@ -347,7 +354,7 @@ export function AboutClient() {
             itemLabel="Yıl"
             max={ABOUT_LIMITS.journey}
             items={journey.items}
-            onChange={(items) => patch("journey", { items })}
+            onChange={(list) => change((d) => ({ ...d, journey: { ...d.journey, items: list(d.journey.items) } }))}
             make={() => ({ id: uid("yl"), year: "", text: "" })}
             render={(m, p) => (
               <div className="grid gap-3 md:grid-cols-[120px_1fr]">
@@ -366,7 +373,7 @@ export function AboutClient() {
             itemLabel="Madde"
             max={ABOUT_LIMITS.partnership}
             items={partnership.items}
-            onChange={(items) => patch("partnership", { items })}
+            onChange={(list) => change((d) => ({ ...d, partnership: { ...d.partnership, items: list(d.partnership.items) } }))}
             make={() => newItem("co")}
             render={(item, p) => <ItemFields item={item} patch={p} />}
           />
@@ -380,7 +387,7 @@ export function AboutClient() {
             itemLabel="Tesis"
             max={ABOUT_LIMITS.sites}
             items={facilities.sites}
-            onChange={(sites) => patch("facilities", { sites })}
+            onChange={(list) => change((d) => ({ ...d, facilities: { ...d.facilities, sites: list(d.facilities.sites) } }))}
             make={() => ({ id: uid("ts"), label: "", title: "", text: "", address: "" })}
             render={(site, p) => (
               <div className="grid gap-3 md:grid-cols-2">
@@ -396,7 +403,7 @@ export function AboutClient() {
             itemLabel="Fotoğraf"
             max={ABOUT_LIMITS.photos}
             items={facilities.photos}
-            onChange={(photos) => patch("facilities", { photos })}
+            onChange={(list) => change((d) => ({ ...d, facilities: { ...d.facilities, photos: list(d.facilities.photos) } }))}
             make={() => ({ id: uid("tf"), url: "", caption: "" })}
             render={(photo, p) => (
               <div className="grid gap-3 md:grid-cols-2">
@@ -429,7 +436,7 @@ export function AboutClient() {
             itemLabel="Değer"
             max={ABOUT_LIMITS.values}
             items={values.items}
-            onChange={(items) => patch("values", { items })}
+            onChange={(list) => change((d) => ({ ...d, values: { ...d.values, items: list(d.values.items) } }))}
             make={() => newItem("dg")}
             render={(item, p) => <ItemFields item={item} patch={p} />}
           />
@@ -442,7 +449,7 @@ export function AboutClient() {
             itemLabel="Soru"
             max={ABOUT_LIMITS.faq}
             items={faq.items}
-            onChange={(items) => patch("faq", { items })}
+            onChange={(list) => change((d) => ({ ...d, faq: { ...d.faq, items: list(d.faq.items) } }))}
             make={() => ({ id: uid("sss"), question: "", answer: "" })}
             render={(q, p) => (
               <div className="grid gap-3">
@@ -454,7 +461,7 @@ export function AboutClient() {
         </Section>
 
         <div className="flex justify-end">
-          <Button onClick={() => void save()} disabled={!dirty || actions.pending} size="lg">
+          <Button onClick={() => void save()} disabled={!dirty || actions.pending || imagesUploading} size="lg">
             Kaydet
           </Button>
         </div>

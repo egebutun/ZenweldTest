@@ -33,6 +33,18 @@ export function recordRef(kind: string, record: { id: string; updatedAt?: string
   return { id: record.id, updatedAt: own && own > seen ? own : seen };
 }
 
+/**
+ * Oturum bittiyse (8 saat doldu, hesap askiya alindi) panelin giris
+ * ekranina; donuste ayni sayfaya gelinir (kod incelemesi 7.2). Sunucu
+ * panel isteklerine 401 doner.
+ */
+export function toPanelLogin(): void {
+  const here = `${window.location.pathname}${window.location.search}`;
+  // Tam sayfa yuklemesi: tarayicidaki oturum bilgisi yeniden okunur (yoksa giris
+  // ekrani eski bilgiyle panele geri gonderirdi). Geri tusu bitmis sayfaya donmesin.
+  window.location.replace(`/yonetim/giris?next=${encodeURIComponent(here)}`);
+}
+
 /** Demo modunda tarayiciya yazilan islemin sonucu. */
 export const localAnswer = (ok = true, id?: string): Promise<PanelAnswer> =>
   Promise.resolve(ok ? { ok: true, id } : { ok: false, error: tr.panel.failed });
@@ -57,6 +69,10 @@ export function usePanelCall(area: string) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
+      if (response.status === 401) {
+        toPanelLogin();
+        return { ok: false, error: tr.panel.sessionEnded };
+      }
       const answer = (await response.json().catch(() => null)) as PanelAnswer | null;
       if (!answer || typeof answer.ok !== "boolean") return { ok: false, error: tr.panel.failed };
       if (answer.ok) {

@@ -124,6 +124,33 @@ test("kategori: link değişince sitedeki eski adres yeni adrese yönlenir, yeni
   await expect(page.getByRole("heading", { level: 1 })).toContainText(NEW.name);
 });
 
+test("kategori formundaki Yeni Seçenek penceresi kategori formunu göndermez: Vazgeç, Kapat ve Enter (kod incelemesi 7.1)", async ({ page }) => {
+  await panelLogin(page);
+  const count = async () => (await sql<{ n: number }>("SELECT count(*)::int AS n FROM categories"))[0].n;
+  const before = await count();
+  await page.goto("/yonetim/kategoriler/yeni");
+  await page.getByRole("button", { name: "Seçenekler", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  for (const close of ["Vazgeç", "Kapat", "Enter"]) {
+    await page.getByRole("button", { name: "Yeni Seçenek Tanımı" }).click();
+    await expect(dialog).toBeVisible();
+    if (close === "Enter") {
+      await dialog.getByPlaceholder("ör. Soğutma, Torç Uzunluğu").fill(`${OPTION} Enter`);
+      await dialog.getByPlaceholder("ör. Soğutma, Torç Uzunluğu").press("Enter");
+      // Pencere acik kalir; kategori formu gonderilmez.
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("button", { name: "Vazgeç" }).click();
+    } else {
+      await dialog.getByRole("button", { name: close, exact: true }).click();
+    }
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/yonetim\/kategoriler\/yeni$/);
+  }
+  // Kategori formunun hata metni de cikmaz (form hic gonderilmedi).
+  await expect(page.getByText("Kategori adı zorunludur.")).toHaveCount(0);
+  expect(await count()).toBe(before);
+});
+
 test("grup eklenir ve silinir; kategorisi olan grup silinemez; kategori silinir", async ({ page }) => {
   await panelLogin(page);
   await page.goto("/yonetim/kategoriler/grup/yeni?bolum=ekipmanlar");
@@ -155,7 +182,16 @@ test("ürün: görseli yüklenerek oluşturulur; fiyatı ve linki değişince si
   await page.goto("/yonetim/urunler/yeni");
   await field(page, "Ürün Adı").fill(PRODUCT.name);
   await field(page, "Ürün Kodu (SKU)").fill(PRODUCT.sku);
+  // Bos fiyat kutusu 0 sayilmaz; KDV 150 kaydedilmez: alanin adiyla uyari (kod incelemesi 7.7).
+  await field(page, "Normal fiyat (KDV hariç, ₺)").fill("");
+  await page.getByRole("button", { name: "Ürünü Oluştur" }).click();
+  await expect(page.getByText("Normal fiyatı (KDV hariç, ₺) yazın.")).toBeVisible();
   await field(page, "Normal fiyat (KDV hariç, ₺)").fill("1000");
+  await field(page, "KDV (%)").fill("150");
+  await page.getByRole("button", { name: "Ürünü Oluştur" }).click();
+  await expect(page.getByText("KDV (%) 0 ile 100 arasında olmalı.")).toBeVisible();
+  await field(page, "KDV (%)").fill("20");
+  expect(await sql("SELECT 1 FROM products WHERE sku = $1", [PRODUCT.sku])).toEqual([]);
   await page.getByRole("button", { name: /^Görseller/ }).click();
   await expect(page.getByText(tr.panel.uploadDisabled)).toHaveCount(0);
   // Gorsel dosya deposuna yuklenir; kayda sitedeki adresi yazilir (K-108).

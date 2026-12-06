@@ -177,9 +177,13 @@ export async function POST(request: NextRequest, context: Context) {
       // Talepte garanti kaydi da acilabilir (fatura dosyasiyla); islem geri alinirsa dosya silinir (withFileRollback).
       const result = await withFileRollback(fileStorage(), (files) => db.transaction((tx) => createServiceRequest(tx, member, body, at, catalog, files)));
       if (!result.ok) return failure(result);
-      const { request: record, assigned } = result;
+      const { request: record, assigned, warranty } = result;
       // Atanan servise "yeni talebiniz var" (kisisel bilgi yok; K-134).
       if (assigned) after(() => notifyServiceAssigned(record, assigned));
+      // Talepte faturayla garanti kaydi da acildiysa Zenweld'e garanti bildirimi (kod incelemesi 6.5).
+      if (warranty) {
+        after(() => sendNotification("garanti", warrantyNotice(warranty, record.productName), { sourcePath: page, entity: { type: "warranties", id: warranty.id } }));
+      }
       const entity = { type: "service_requests", id: record.id };
       // Zenweld'e bildirim ve musteriye "talebiniz alindi" (servis bilgisi yok; KARARLAR K-117).
       const mail = serviceCreatedMail(record, catalog.categories.find((c) => c.slug === record.categorySlug)?.name);

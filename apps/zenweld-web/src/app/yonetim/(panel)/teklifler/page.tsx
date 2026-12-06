@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { readQuotesPage } from "@zenweld/db";
 import { quoteListFilter, readerOf } from "@/lib/admin-lists";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { QuotesClient } from "./QuotesClient";
@@ -19,7 +20,7 @@ export default async function AdminQuotesPage({ searchParams }: { searchParams: 
       </Suspense>
     );
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const page = await readQuotesPage(database(), quoteListFilter(readerOf(await searchParams)));
   return (
     <Suspense>

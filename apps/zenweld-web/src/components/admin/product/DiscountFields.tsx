@@ -11,6 +11,9 @@ import { CampaignBadge, Checkbox, FormRow, Input } from "@zenweld/ui";
 import { formatPrice, fromDateTimeLocal, priceWithVat, toDateTimeLocal } from "@zenweld/utils";
 import type { ProductTabProps } from "./types";
 
+/** Onizlemedeki fiyat: fiyat ya da KDV kutusu bossa (NaN) "—" (kod incelemesi 7.7). */
+const shownPrice = (value: number) => (Number.isFinite(value) ? formatPrice(value) : "—");
+
 /**
  * KAMPANYA / INDIRIM — normal fiyat formda kalir, indirim yalnizca
  * gecerlilik suresi icinde uygulanir. Altta musterinin gorecegi fiyatin
@@ -80,13 +83,13 @@ export function DiscountFields({ draft, set }: ProductTabProps) {
             <span className="text-zw-grey-600">
               Normal:{" "}
               <span className="line-through">
-                {formatPrice(priceWithVat(draft.priceExVat, draft.vatRate))}
+                {shownPrice(priceWithVat(draft.priceExVat, draft.vatRate))}
               </span>
             </span>
             <span className="font-semibold text-zw-ink">
               Kampanya fiyatı:{" "}
               <span className="rounded-[3px] bg-zw-red-600 px-2 py-0.5 text-white">
-                {formatPrice(
+                {shownPrice(
                   priceWithVat(
                     applyDiscount(draft.priceExVat, draft.discount.percent),
                     draft.vatRate,

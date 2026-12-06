@@ -1,5 +1,6 @@
 import { readServicePricesPanel } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession, panelCatalog } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { PricesClient } from "./PricesClient";
@@ -12,7 +13,7 @@ import { PricesClient } from "./PricesClient";
  */
 export default async function AdminPricesPage() {
   if (!usesDatabase()) return <PricesClient />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const servicePrices = await readServicePricesPanel(database());
   return (
     <PageData data={{ ...(await panelCatalog()), servicePrices }}>

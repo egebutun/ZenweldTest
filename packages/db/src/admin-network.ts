@@ -162,22 +162,21 @@ function parseForceContacts(value: unknown): ForceContact[] | null {
   return list;
 }
 
-const coordinate = (value: unknown, limit: number): number | null =>
-  typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= limit ? Math.round(value * 1e6) / 1e6 : null;
+/** Sayi degilse NaN (dealerDraftError alanin adiyla uyarir); 6 basamaga yuvarlanir. */
+const coordinate = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? Math.round(value * 1e6) / 1e6 : Number.NaN);
 
 /**
  * Bayiyi ekler (id yoksa) ya da gunceller. Bir online magaza yalnizca bir
  * bayiye baglanabilir.
  */
 export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult<{ id: string } & Saved>> {
-  const lat = coordinate(input.lat, 90);
-  const lng = coordinate(input.lng, 180);
+  // Konum panelle ayni kuralla denetlenir (dealerDraftError › coordinatesError); hata alanin adini soyler (kod incelemesi 7.7).
+  const lat = coordinate(input.lat);
+  const lng = coordinate(input.lng);
   const badges = Array.isArray(input.badges) ? [...new Set(input.badges)] : null;
   const forceContacts = parseForceContacts(input.forceContacts);
   if (
     forceContacts === null ||
-    lat === null ||
-    lng === null ||
     !badges || badges.some((b) => !BADGES.includes(b as DealerBadge)) ||
     typeof input.forceDealer !== "boolean" ||
     typeof input.active !== "boolean"

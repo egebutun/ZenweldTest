@@ -1,5 +1,6 @@
 import { readShopPanel } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { ShopSettingsClient } from "./ShopSettingsClient";
@@ -10,7 +11,7 @@ import { ShopSettingsClient } from "./ShopSettingsClient";
  */
 export default async function AdminShopSettingsPage() {
   if (!usesDatabase()) return <ShopSettingsClient />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   return (
     <PageData data={await readShopPanel(database())}>
       <ShopSettingsClient />

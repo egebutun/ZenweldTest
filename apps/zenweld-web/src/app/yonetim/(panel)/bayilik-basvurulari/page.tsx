@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { readDealerApplicationsPage } from "@zenweld/db";
 import { pageParam, readerOf } from "@/lib/admin-lists";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { DealerApplicationsClient } from "./DealerApplicationsClient";
@@ -20,7 +21,7 @@ export default async function DealerApplicationsPage({ searchParams }: { searchP
       </Suspense>
     );
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const page = await readDealerApplicationsPage(database(), pageParam(readerOf(await searchParams)));
   return (
     <Suspense>

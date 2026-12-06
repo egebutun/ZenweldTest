@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { readMessagesPage } from "@zenweld/db";
 import { messageListFilter, readerOf } from "@/lib/admin-lists";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { MessagesClient } from "./MessagesClient";
@@ -21,7 +22,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Par
       </Suspense>
     );
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const page = await readMessagesPage(database(), messageListFilter(readerOf(await searchParams)));
   return (
     <Suspense>

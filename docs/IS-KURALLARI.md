@@ -75,6 +75,12 @@ yuvarlanmış gösterilir.
 - Üründe **normal fiyat KDV hariç** saklanır (`priceExVat`). Panelde girilen
   budur.
 - KDV oranı ürün başınadır (`vatRate`, ör. %20).
+- **Panelde girilen sayılar** (iki mod; panel formu ve sunucu aynı
+  kural, `packages/data/src/catalog-rules.ts` › `productNumbersError`;
+  kod incelemesi 7.7, 4.12): normal fiyat 0 ya da daha büyük (kuruşlu
+  olabilir), KDV %0–100, garanti 0 ya da daha büyük tam ay. Boş kutu 0
+  sayılmaz; uyarı alanın adını söyler (ör. "KDV (%) 0 ile 100 arasında
+  olmalı.").
 - **KDV dahil fiyat** = KDV hariç × (1 + KDV oranı / 100), **tam liraya
   yuvarlanır.**
 - Müşteriye gösterilen her fiyat, kampanya uygulanmış KDV hariç fiyattan
@@ -680,9 +686,16 @@ seçilmişse Servise atandı, değilse Talep alındı; "Yetkili servis atandı"
 **Servis noktaları ve atama**
 
 - Servis noktaları: Bayiler'de "Yetkili Servis" türü olan yayındaki
-  kayıtlar ve **merkez servis** (ilk aktif merkez servis hesabının
-  adresi ve konumu; panelde Servis Hesapları'nda girilir). Merkezin il ya
-  da konumu girilmemişse merkez sıralamanın sonunda kalır.
+  kayıtlar ve **merkez servis** (ilk açılan aktif merkez servis hesabının
+  adresi ve konumu; panelde Servis Hesapları'nda girilir; birden çok
+  merkez hesabı varsa hep aynısı). Merkezin il ya da konumu girilmemişse
+  merkez sıralamanın sonunda kalır.
+- **Yayından kalkan bayi:** bayi pasif yapılır ya da "Yetkili Servis"
+  rozeti kaldırılırsa ona yeni talep atanmaz (sıraya girmez, yönetici de
+  atayamaz). Süren işleri onda kalır: müşteri "Servisiniz"de adını,
+  adresini ve telefonunu görmeye devam eder; panelde "Şu anda: <ad> (yeni
+  talep almıyor)" yazar. Aktif merkez servis hesabı yoksa merkez de böyle
+  görünür; ona devir yapılamaz.
 - Sıra: önce talebin ilçesindeki nokta ("aynı ilçe"), sonra ilindeki
   ("aynı il"), sonra müşterinin il merkezine kuş uçuşu en yakın nokta
   ("yaklaşık 45 km"). Aynı gruptakiler uzaklığa, sonra ada göre sıralanır.
@@ -698,12 +711,22 @@ seçilmişse Servise atandı, değilse Talep alındı; "Yetkili servis atandı"
   kendine devredemez.
 - **Yönetici** talebi herhangi bir noktaya atayabilir (daha önce
   reddetmiş olsa da) ve durumu değiştirebilir (nedeni kayda yazılır).
+  **Talep üstlenildikten sonra** (servis üstlendi ya da yönetici çalışma
+  durumuna aldı) yönetici yalnızca **Tamamlandı** ya da **İptal** yapar;
+  servis işi bırakmak isterse talebi başka bir noktaya atar. Başka durum
+  seçilirse: "Talep servis tarafından üstlenildi: yönetici yalnızca
+  Tamamlandı ya da İptal yapabilir; servis talebi bırakmak isterse talebi
+  başka bir servis noktasına atayın." (K-134; kod incelemesi 6.4).
+  - **Örnek:** Konya Servis talebi üstlendi, "İnceleniyor"da. Yönetici
+    talebi "İşlemde" yapamaz; Tamamlandı ya da İptal yapabilir, ya da
+    Konya işi bırakırsa talebi Ankara'ya atar (Ankara yeniden üstlenir).
   Servisi olmayan talep Servise atandı, Servis üstlendi, İnceleniyor ya
   da İşlemde yapılamaz ("Önce talebi bir servis noktasına atayın.");
   "Ücret onayı bekleniyor" seçilemez (yalnızca servisin onaya
   göndermesiyle olur);
   Talep alındı yapılınca atama kalkar; Servise atandı'ya geri alınan
-  talepte 24 saat yeniden başlar. Tamamlanmış ya da iptal edilmiş talep,
+  talepte 24 saat yeniden başlar (ikisi de yalnızca üstlenilmemiş
+  talepte). Tamamlanmış ya da iptal edilmiş talep,
   makinenin başka açık talebi varken bir noktaya atanamaz ve açık bir
   duruma alınamaz: "Bu makinenin açık bir servis talebi daha var
   (<talep no>); bu talep yeniden açılamaz. Önce o talep tamamlanmalı ya da
@@ -1657,7 +1680,7 @@ kaydedilmez; adları görünür, dosyalar posta kutusunda kalır.
 | Sipariş | "Yeni sipariş — <no> — <toplam>" | Sipariş no, Müşteri, E-posta, Telefon, Ürünler (adet × ad (seçenek) — tutar), Kupon (varsa: kod (−indirim)), Toplam, Ödeme, Teslimat adresi, Fatura (kurumsalda firma, vergi dairesi, VKN; bireyselde ad); Müşteri notu | Siparişler |
 | İade talebi | "Yeni iade talebi — <talep no> — <sipariş no>" | Talep no, Sipariş no, Müşteri, E-posta, Telefon, Ürünler (adet × ad (seçenek) — kod), Neden; Açıklama | İade Talepleri |
 | Bayilik Başvurusu | "Bayilik başvurusu — <firma>" | Firma unvanı, Vergi dairesi / no, Şehir, Faaliyet alanı, Sektördeki yıl, Çalıştığı markalar, Showroom var mı, Servis kabiliyeti, Yetkili kişi, E-posta, Telefon, Not. Zorunlu alanlar yukarıda | Bayilik Başvuruları (demo modunda tarayıcıda; veritabanı modunda `dealer_applications`) |
-| Ürün destek sorusu | "Ürün destek talebi — <ürün> (<kod>)" | Ürün, Ürün kodu, Ürün sayfası, Ad Soyad, E-posta, Telefon, Üye mi; Soru. Zorunlu alanlar yukarıda | Mesajlar (demo modunda tarayıcıda; veritabanı modunda `support_messages`) |
+| Ürün destek sorusu | "Ürün destek talebi — <ürün> (<kod>)" | Ürün, Ürün kodu, Ürün sayfası (yalnızca sitenin kendi yolu kaydedilir, e-postada sitenin adresiyle yazılır; başka site adresi alınmaz, `sitePath`), Ad Soyad, E-posta, Telefon, Üye mi; Soru. Zorunlu alanlar yukarıda | Mesajlar (demo modunda tarayıcıda; veritabanı modunda `support_messages`) |
 
 (";" sonrası, e-postada tablonun altında uzun metin olarak gösterilen alan.)
 
@@ -1932,6 +1955,14 @@ moduyla aynıdır ve sunucuda da denetlenir.
 
 Veritabanı modunda panel kayıtları sunucuda değiştirir (KARARLAR K-99).
 Aşağıdaki kurallar panelin bütün ekranlarında geçerlidir.
+
+- **Oturum biterse** (8 saat doldu, hesap askıya alındı) menüden geçilen
+  ekran ve kaydedilen işlem giriş ekranına götürür; girişten sonra aynı
+  ekrana dönülür (kod incelemesi 7.2).
+- **Bayinin konumu** (iki mod; `packages/data/src/network-rules.ts` ›
+  `coordinatesError`): enlem -90..90, boylam -180..180; boş kutu 0
+  sayılmaz. Google Maps'ten kopyalanan "41.0082, 28.9784" kutulardan
+  birine yapıştırılınca enlem ve boylam ayrılır (`parseCoordinates`).
 
 - **Aynı kaydı iki kişi düzenlerse:** Ekran açıldığında kaydın son
   değiştirilme anı alınır. Kaydederken kayıt bu andan sonra değişmişse
@@ -2978,6 +3009,20 @@ kopyalanır; [31](#31-servis-fiyat-listeleri); TL, KDV dahil):
     servis sonradan boşaltırsa da böyle.
 - Veritabanı modunda üye olmayanın kararı durum sorgusunun yanlış deneme
   sınırına tabidir.
+- **Geri çekilen liste** (kod incelemesi 6.4): karar verilmemiş liste,
+  talep artık "Ücret onayı bekleniyor"da değilse (yönetici talebi
+  tamamladı, iptal etti ya da başka servise atadı; servis yeni liste
+  gönderdi) "geri çekildi" sayılır. Müşteri listeyi "Bu liste geri
+  çekildi; sizden karar beklenmiyor." notuyla görür, karar düğmesi
+  yoktur; panelde ve servis panelinde listenin yanında "Geri çekildi"
+  yazar.
+- **"Tamamlandı" e-postasındaki tutar:** "Onayladığınız tutar" yalnızca
+  son liste onaylandıysa ve onaydan sonra değişmediyse yazılır. Yönetici
+  işi onaysız ya da liste değiştikten sonra tamamladıysa (K-154) tutar
+  yazılmaz.
+  - **Örnek:** Müşteri 2.000 ₺'yi onayladı; servis listeye parça ekledi
+    (2.500 ₺), yönetici işi tamamladı → e-postada tutar yazmaz (eskiden
+    yanlışlıkla "2.000 ₺" yazıyordu).
 
 Müşteriye "ücret onayınızı bekliyor" ve "talebiniz tamamlandı"
 e-postaları gider ([Servis talebi › E-postalar](#9-servis-talebi);

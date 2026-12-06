@@ -30,9 +30,11 @@ export function CustomerApprovalBox({ approval, onDecide }: { approval: Customer
     if (!answer.ok) setError(answer.error);
   };
   return (
-    <div className="mt-4 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-4 text-sm" data-ucret-onayi={approval.decision ?? (approval.pending ? "bekliyor" : "gecersiz")}>
+    <div className="mt-4 rounded-[4px] border border-zw-grey-200 bg-zw-grey-50 p-4 text-sm" data-ucret-onayi={approval.decision ?? (approval.pending ? "bekliyor" : "geri-cekildi")}>
       <div className="font-display text-base font-bold">{t.service.approvalTitle}</div>
       {approval.pending && <p className="mt-1 text-zw-grey-700">{t.service.approvalIntro}</p>}
+      {/* Karar verilmeden geri cekilen liste: talep artik onay beklemiyor (kod incelemesi 6.4). */}
+      {approval.withdrawn && <p className="mt-1 font-semibold text-zw-grey-700">{t.service.approvalWithdrawn}</p>}
       <ul className="mt-2 divide-y divide-zw-grey-200">
         {approval.lines.map((l, i) => (
           <li key={i} className="flex justify-between gap-3 py-1.5">

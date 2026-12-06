@@ -772,6 +772,8 @@ Yalnızca ürün sayfalarında, sağ altta bir düğme olarak durur.
     kuralı yeniden denetler (İŞ KURALLARI › 18).
 - **Gönderince:**
   - `info@zenweld.com`'a "Ürün destek talebi — <ürün> (<kod>)" e-postası gider.
+    Sorunun gönderildiği sayfa yol olarak kaydedilir; e-postada sitenin
+    tam adresiyle yazılır (7.6).
     E-postada ürün, ürün kodu, sayfanın adresi, ad, e-posta, telefon, üye olup
     olmadığı (veritabanı modunda oturumdan) ve soru yer alır. E-postaya "yanıtla" denince cevap ziyaretçiye
     gider.
@@ -1528,11 +1530,15 @@ aşama).
   reddettiniz", durum İnceleniyor. Servis kararı müşteri adına işlediyse
   "Kararınızı servis sizin adınıza işledi (telefonla | yüz yüze)." yazar.
   Kutu son gönderilen listeyi gösterir; servis hizmet bedelini (hakediş)
-  göstermez.
+  göstermez. Karar verilmeden talep onay beklemekten çıktıysa (yönetici
+  tamamladı, iptal etti ya da başka servise atadı) liste "Bu liste geri
+  çekildi; sizden karar beklenmiyor." notuyla, düğmesiz görünür.
 - **E-postalar** (5.3): liste onaya gidince müşteriye "Servis ücreti
   onayınızı bekliyor — <no>" (satırlar, toplam ve onay sayfasının adresi),
   iş tamamlanınca "Servis talebiniz tamamlandı — <no>" gider
-  (info@zenweld.com'dan; demo modunda gönderilmez).
+  (info@zenweld.com'dan; demo modunda gönderilmez). Bu e-postada
+  "Onayladığınız tutar" yalnızca onaylanan liste sonradan değişmediyse
+  yazar.
 - **Kapanış nedeni:** servis ücreti reddedilen işi onarmadan kapattıysa
   "Kapanış nedeni: Müşteri ücreti reddetti; makine onarılmadan iade
   edildi."

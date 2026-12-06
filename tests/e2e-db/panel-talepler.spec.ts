@@ -167,6 +167,37 @@ test("bayilik başvurusu ve ürün sorusu sunucuda da tarayıcıdaki kuralla den
     .toBe(`Bayilik başvurusu — Uzun Başvuru ${stamp}`);
 });
 
+test("ürün sorusunda sayfa adresi yalnızca sitenin kendi sayfası; panelde başka siteye bağlantı yok (kod incelemesi 7.6)", async ({ page, request }) => {
+  const ask = async (productUrl: string, tag: string) => {
+    const message = `Sayfa denemesi ${tag} ${stamp}`;
+    const answer = await request.post("/api/destek", { data: { message, email: "sayfa@ornek.com", productName: "Makine", productUrl } });
+    expect((await answer.json()).saved).toBe(true);
+    return (await sql<{ page_url: string | null }>("SELECT page_url FROM support_messages WHERE message = $1", [message]))[0].page_url;
+  };
+  expect(await ask("/urun/evomig-205-p?secenek=1", "ic")).toBe("/urun/evomig-205-p?secenek=1");
+  for (const [tag, url] of [
+    ["dis", "https://sahte.example/giris"],
+    ["cift", "//sahte.example/giris"],
+    ["ters", "/\\sahte.example/giris"],
+    ["js", "javascript:alert(1)"],
+  ]) {
+    expect(await ask(url, tag)).toBeNull();
+  }
+
+  // Eski bir kayitta baska site adresi olsa da panelde baglanti olmaz.
+  const old = `Sayfa denemesi eski ${stamp}`;
+  await sql(
+    "INSERT INTO support_messages (id, type, status, name, email, message, page_url) VALUES ($1, 'urun-destek', 'new', 'Eski Kayıt', 'eski@ornek.com', $2, 'https://sahte.example/giris')",
+    [`msg-eski-${stamp}`, old],
+  );
+  await panelLogin(page);
+  // En yeni mesaj ilk sayfada.
+  await page.goto("/yonetim/mesajlar");
+  await page.getByText("Eski Kayıt").click();
+  await expect(page.getByText("https://sahte.example/giris (sitenin sayfası değil)")).toBeVisible();
+  await expect(page.locator('a[href*="sahte.example"]')).toHaveCount(0);
+});
+
 test("oturumsuz panel isteği reddedilir", async ({ request }) => {
   const answer = await request.post("/api/yonetim/talepler/mesaj", { data: { id: "yok", status: "read" } });
   expect([answer.status(), (await answer.json()).error]).toEqual([401, tr.panel.sessionEnded]);

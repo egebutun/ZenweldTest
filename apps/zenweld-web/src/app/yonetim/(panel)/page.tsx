@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { readDashboardPanel, readServiceDashboard } from "@zenweld/db";
 import { RANGE_COOKIE, TAB_PARAM, parseRange, parseTab, siteDashboard } from "@/lib/admin-stats";
 import { serviceDashboard } from "@/lib/service-stats";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { DashboardClient } from "./DashboardClient";
@@ -19,7 +20,7 @@ type Params = Promise<Record<string, string | string[] | undefined>>;
 export default async function AdminDashboardPage({ searchParams }: { searchParams: Params }) {
   const tab = parseTab((await searchParams)[TAB_PARAM]);
   if (!usesDatabase()) return <DashboardClient tab={tab} />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const now = new Date();
   const range = parseRange((await cookies()).get(RANGE_COOKIE)?.value);
   if (tab === "service") {

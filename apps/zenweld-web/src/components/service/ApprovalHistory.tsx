@@ -1,6 +1,6 @@
 "use client";
 
-import { APPROVAL_CHANNEL_LABELS, APPROVAL_LINE_LABELS, type ServiceApproval } from "@zenweld/data";
+import { APPROVAL_CHANNEL_LABELS, APPROVAL_LINE_LABELS, approvalState, type ServiceRequest } from "@zenweld/data";
 import { formatAmount, formatDateTime } from "@zenweld/utils";
 
 /**
@@ -8,22 +8,28 @@ import { formatAmount, formatDateTime } from "@zenweld/utils";
  *
  * Musteriye onaya gonderilen listeler, eskiden yeniye: gonderen ve an,
  * satirlar (musteri tutarlari), toplam ve karar (kim, ne zaman, nasil).
- * Reddedilen liste de kayitta kalir. Servis panelinde ve yonetim panelinde
- * salt okunur.
+ * Reddedilen liste de kayitta kalir. Karar verilmeden talep onay beklemekten
+ * ciktiysa liste "Geri çekildi" (approvalState). Servis panelinde ve yonetim
+ * panelinde salt okunur.
  */
-export function ApprovalHistory({ approvals }: { approvals?: readonly ServiceApproval[] }) {
+const STATE_TEXT = { approved: "Onaylandı", rejected: "Reddedildi", pending: "Onay bekliyor", withdrawn: "Geri çekildi" } as const;
+const STATE_CLASS = { approved: "text-emerald-700", rejected: "text-zw-red-600", pending: "text-amber-700", withdrawn: "text-zw-grey-600" } as const;
+const STATE_ATTR = { approved: "approved", rejected: "rejected", pending: "bekliyor", withdrawn: "geri-cekildi" } as const;
+
+export function ApprovalHistory({ request }: { request: Pick<ServiceRequest, "status" | "approvals"> }) {
+  const approvals = request.approvals;
   if (!approvals?.length) return <p className="text-sm text-zw-grey-600">Müşteriye onaya gönderilmiş liste yok.</p>;
   return (
     <ol className="space-y-3" data-onay-gecmisi>
-      {approvals.map((a, i) => (
-        <li key={a.id} className="rounded-md border border-zw-grey-200 bg-white p-3 text-sm" data-onay={a.decision ?? "bekliyor"}>
+      {approvals.map((a, i) => {
+        const state = approvalState(request, a);
+        return (
+        <li key={a.id} className="rounded-md border border-zw-grey-200 bg-white p-3 text-sm" data-onay={STATE_ATTR[state]}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">
               {i + 1}. liste · {formatDateTime(a.sentAt)} · {a.sentBy}
             </span>
-            <span className={`font-semibold ${a.decision === "approved" ? "text-emerald-700" : a.decision === "rejected" ? "text-zw-red-600" : "text-amber-700"}`}>
-              {a.decision === "approved" ? "Onaylandı" : a.decision === "rejected" ? "Reddedildi" : "Onay bekliyor"}
-            </span>
+            <span className={`font-semibold ${STATE_CLASS[state]}`}>{STATE_TEXT[state]}</span>
           </div>
           <ul className="mt-2 space-y-0.5 text-zw-grey-700">
             {a.lines.map((l) => (
@@ -47,7 +53,8 @@ export function ApprovalHistory({ approvals }: { approvals?: readonly ServiceApp
             </p>
           )}
         </li>
-      ))}
+        );
+      })}
     </ol>
   );
 }

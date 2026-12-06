@@ -76,6 +76,47 @@ test("kaynak sayfası: adet düzeltilir, hemen ardından geri alınır (kendi ka
   ]);
 });
 
+test("kaynak sayfası: adet kaydedilirken Tab ile geçilip yazılan fiyat, yanıt gelince geri dönmez (kod incelemesi 7.4)", async ({ page }) => {
+  const row = await dealerRow();
+  const stored = async () =>
+    (
+      await sql<{ quantity: number; price: string | null }>(
+        "SELECT quantity, price FROM dealer_stock WHERE dealer_id = $1 AND product_id = $2 AND variant_id = ''",
+        [row.dealer_id, row.product_id],
+      )
+    )[0];
+  const original = await stored();
+  await panelLogin(page);
+  await page.goto(`/yonetim/stok?kaynak=dealer:${row.dealer_id}`);
+  const quantity = page.getByLabel(`${row.product} adet`);
+  const price = page.getByLabel(`${row.product} fiyat`);
+  // Yavas ag: adedin kaydi gec yanitlanir.
+  await page.route("**/api/yonetim/stok/satir", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  try {
+    await quantity.fill(String(row.quantity + 1));
+    await quantity.press("Tab");
+    await expect(price).toBeFocused();
+    await price.fill("1234");
+    // Adedin kaydi gelir, ekran yenilenir; yazilan fiyat yerinde kalir.
+    await expect.poll(async () => (await stored()).quantity).toBe(row.quantity + 1);
+    await expect(page.getByText(`${row.product}: adet ${row.quantity} → ${row.quantity + 1}`)).toBeVisible();
+    await expect(price).toHaveValue("1234");
+    await price.press("Enter");
+    await expect.poll(async () => Number((await stored()).price)).toBe(1234);
+  } finally {
+    await page.unroute("**/api/yonetim/stok/satir");
+    await sql("UPDATE dealer_stock SET quantity = $3, price = $4 WHERE dealer_id = $1 AND product_id = $2 AND variant_id = ''", [
+      row.dealer_id,
+      row.product_id,
+      original.quantity,
+      original.price,
+    ]);
+  }
+});
+
 test("kaynak sayfası: satır eklenir ve listeden çıkarılır", async ({ page }) => {
   const row = await dealerRow();
   const [missing] = await sql<{ id: string; name: string }>(

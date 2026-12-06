@@ -18,7 +18,8 @@ import { isWarrantyValid } from "./warranty";
  * - Servis musterinin iletisim bilgilerini, musteri servisin bilgisini
  *   servis talebi ustlenince gorur; yoneticinin talebi calisma durumuna
  *   almasi da ustlenme sayilir, kapatmasi sayilmaz (tookOver).
- * - Yonetici talebi herhangi bir noktaya atar ve durumu degistirebilir.
+ * - Yonetici talebi herhangi bir noktaya atar ve durumu degistirebilir;
+ *   talep ustlenildiyse yalnizca Tamamlandı ya da İptal yapar (adminStatusOptions).
  * - Her degisiklik talebin kaydina (events) kim, ne zaman, ne yaptiyla yazilir.
  * - 24 saattir yanit verilmeyen atanmis talep panelde uyari olarak gorunur;
  *   kendiliginden baska servise gecmez (K-143).
@@ -48,6 +49,8 @@ export const SERVICE_FLOW_ERRORS = {
   openRequest: "Bu makine için açık bir servis talebi var; aynı makine için yeni kayıt açılamaz. Talep size atanmışsa Talepler listenizdedir; değilse Zenweld'e bildirin.",
   /** Yonetici kapanmis talebi, makinenin baska acik talebi varken yeniden acamaz (K-159). */
   reopenOpenRequest: "Bu makinenin açık bir servis talebi daha var ({code}); bu talep yeniden açılamaz. Önce o talep tamamlanmalı ya da iptal edilmeli.",
+  /** Ustlenilmis talepte yonetici yalnizca kapatir ya da baska noktaya atar (K-134). */
+  adminTaken: "Talep servis tarafından üstlenildi: yönetici yalnızca Tamamlandı ya da İptal yapabilir; servis talebi bırakmak isterse talebi başka bir servis noktasına atayın.",
 };
 
 export const SERVICE_NOTE_MAX = 500;
@@ -131,7 +134,7 @@ export interface ServiceActor {
 }
 
 /** Merkez servis talep alabiliyor mu: noktalar arasinda (aktif merkez servis hesabi var). */
-export const centerOpen = (points: readonly Pick<ServicePoint, "id">[]): boolean => points.some((p) => p.id === CENTER_POINT);
+export const centerOpen = (points: readonly Pick<ServicePoint, "id" | "retired">[]): boolean => points.some((p) => p.id === CENTER_POINT && !p.retired);
 
 /**
  * Islemin sorunu; yoksa null. Servis yalnizca kendisine atanmis talepte
@@ -141,7 +144,7 @@ export function serviceActionError(
   r: Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId">,
   action: ServiceAction,
   by: Pick<ServiceActor, "point">,
-  points: readonly Pick<ServicePoint, "id">[],
+  points: readonly Pick<ServicePoint, "id" | "retired">[],
 ): string | null {
   if (pointOf(r) !== by.point) return SERVICE_FLOW_ERRORS.notYours;
   const note = "note" in action ? action.note.trim() : "";
@@ -202,13 +205,31 @@ export function applyServiceAction<T extends Assignable>(r: T, action: ServiceAc
 
 export type AdminServiceAction = { type: "assign"; point: string } | { type: "status"; status: ServiceRequestStatus; note?: string };
 
-export function adminServiceActionError(r: Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId">, action: AdminServiceAction, points: ServicePoint[]): string | null {
+/** Yoneticinin alabilecegi durumlar ("Ücret onayı bekleniyor" yalnizca servisin listeyi onaya gondermesiyle olur). */
+const ADMIN_STATUSES: readonly ServiceRequestStatus[] = ["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"];
+
+/**
+ * Yoneticinin bu talepte secebilecegi durumlar (KARARLAR K-134; panel listesi,
+ * sunucu ayni kurali denetler). Talep ustlenildiyse (servis ustlendi ya da
+ * yonetici calisma durumuna aldi; tookOver) yonetici isin akisina karismaz:
+ * yalnizca Tamamlandı ya da İptal yapar; servis talebi birakmak isterse
+ * talebi baska bir noktaya atar (atama ayri islem, her zaman acik).
+ */
+export const adminStatusOptions = (r: Pick<ServiceRequest, "events" | "serviceCenter" | "serviceDealerId">): readonly ServiceRequestStatus[] =>
+  tookOver(r, pointOf(r)) ? ["done", "cancelled"] : ADMIN_STATUSES;
+
+export function adminServiceActionError(
+  r: Pick<ServiceRequest, "status" | "events" | "serviceCenter" | "serviceDealerId">,
+  action: AdminServiceAction,
+  points: ServicePoint[],
+): string | null {
   if (action.type === "assign") {
-    if (!points.some((p) => p.id === action.point)) return SERVICE_FLOW_ERRORS.unknownPoint;
+    // Yalnizca gosterim icin olan noktaya (yayinda olmayan bayi; 6.6) atanmaz.
+    if (!points.some((p) => p.id === action.point && !p.retired)) return SERVICE_FLOW_ERRORS.unknownPoint;
     return null;
   }
-  // "Ücret onayı bekleniyor" yalnizca servisin listeyi onaya gondermesiyle olur.
-  if (!(["received", "assigned", "accepted", "inspecting", "in-progress", "done", "cancelled"] as const).includes(action.status as never)) return SERVICE_FLOW_ERRORS.invalidStatus;
+  if (!ADMIN_STATUSES.includes(action.status)) return SERVICE_FLOW_ERRORS.invalidStatus;
+  if (!adminStatusOptions(r).includes(action.status)) return SERVICE_FLOW_ERRORS.adminTaken;
   if ((action.note ?? "").trim().length > SERVICE_NOTE_MAX) return SERVICE_FLOW_ERRORS.noteLength;
   // Servisin isi olan durumlar bir servis noktasi ister (yoksa talebi hicbir servis goremez).
   if (NEEDS_POINT.includes(action.status) && !pointOf(r)) return SERVICE_FLOW_ERRORS.assignFirst;

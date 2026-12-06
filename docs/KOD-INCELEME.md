@@ -801,12 +801,6 @@ hızlı. Kararınızı bekleyen 10, 11 ve 12. maddeler bu parçadan.
    - Yer: `packages/data/src/discount.ts:39-49, 68`; `coupon.ts`
      `validateCoupon`, `couponStatus`.
    - Düzeltme: tarih okunamıyorsa hata.
-4.12 **Ürünün garanti ayı, fiyat ve KDV sınırları yalnızca sunucuda.**
-   Düşük · demo modu (K-110).
-   - Yer: `packages/db/src/admin-catalog.ts:879-881`; `packages/data`'da
-     ortak kural yok, demo panelinde eksi ya da kesirli garanti ayı
-     kabul ediliyor.
-   - Düzeltme: kural `packages/data`'ya alınıp iki modda kullanılsın.
 
 **Belge–kod uyuşmazlıkları (4. parça):** IS-KURALLARI › 9 "seri numarası
 ve talep numarasında büyük/küçük harf ve boşluk önemsiz" ↔
@@ -929,63 +923,19 @@ sunucuda; aynı talepte eşzamanlı işlemler kilitli; müşteriye giden veride
 hakediş ve iç not yok; tamamlama kuralları (K-167 dahil) iki modda aynı
 fonksiyonla. Kararınızı bekleyen 13, 14 ve 15. maddeler bu parçadan.
 
-6.4 **Yöneticinin "Ücret onayı bekleniyor"daki talebe müdahalesi onay
-   kaydını tutarsız bırakıyor.** Düşük · iki mod (denendi).
-   - Yer: `packages/data/src/service-flow.ts:187-222`,
-     `service-approval.ts:155-170`, `service.ts:366-378`.
-   - Sorun: yönetici bekleyen talebi başka duruma alırsa son liste
-     kararsız kalır; müşteri listeyi görür ama karar düğmesi yoktur.
-     Onaydan sonra listesi değişmiş garanti dışı işi yönetici
-     tamamlarsa e-postada eski "Onayladığınız tutar" yazar.
-   - Düzeltme: yönetici talebi bu durumdan çıkarınca bekleyen liste
-     "geri çekildi" işaretlensin; "tamamlandı" e-postası tutarı yalnızca
-     liste onaylı ve değişmemişse yazsın. Test: `tests/unit/ucret-onayi.test.ts`.
-6.5 **Servis talebi formundan açılan garanti kaydı için Zenweld'e
-   "garanti" bildirimi gitmiyor.** Düşük · iki mod.
-   - Yer: `app/api/formlar/[tur]/route.ts:153-167`,
-     `app/(site)/servis-talebi/page.tsx:183-214`.
-   - Sorun: durumlar A.2 › 13 "her garanti kaydında bildirim gider" diyor;
-     talepte faturayla açılan kayıtta gitmiyor.
-   - Düzeltme: talepte garanti kaydı açıldıysa garanti bildirimi de
-     gönderilsin. Test: `tests/e2e/servis-talebi.spec.ts`.
-6.6 **Pasif yapılan yetkili servisin açık işlerinde müşteri servis
-   bilgisini kaybediyor; panel "Atanmadı" gösteriyor.** Düşük · iki mod
-   (denendi).
-   - Yer: `packages/data/src/service.ts:389` (noktalar yalnızca aktif
-     bayilerden), `ServiceRequestsClient.tsx:60, 237`.
-   - Sorun: bayi pasif yapılınca servis hesabı işi sürdürmeye devam eder
-     ama müşterinin "Servisiniz" bilgisi kaybolur, panelde talep
-     "Atanmadı" görünür.
-   - Düzeltme: gösterimde nokta adı yayına bakmadan bayi kaydından
-     okunsun (atama adayları ayrı liste kalsın).
-6.7 **Birden çok merkez servis hesabında merkezin adresi sırasız
-   seçiliyor.** Düşük · veritabanı modu (muhtemel).
-   - Yer: `packages/db/src/service-flow.ts:55` (sıralama yok) →
-     `packages/data/src/service.ts:196` ("ilk aktif merkez hesabı").
-   - Düzeltme: sıralama eklensin ya da merkezin adresi tek kayıtta
-     tutulsun.
-6.8 **Demo modunda "yeni talebiniz var" e-postası yazışmalara
-   kaydedilmiyor.** Düşük · demo modu (K-110).
-   - Yer: `apps/zenweld-web/src/lib/service-mail-demo.ts` (yalnızca fiyat
-     ve tamamlandı e-postaları).
-   - Düzeltme: atama e-postası da "Gönderilmedi" olarak kaydedilsin.
-
 **`teknik-servis-durumlar.md`'de düzeltilecek ve eklenecek senaryolar**
 (düzeltmeler yapılınca son davranışa göre yazılır):
 
 - B.2 › 1: aday nokta olmak için servis hesabı koşulu (karar 13); C.2:
   hesap askıdayken o bayiye yeni talep atanması.
 - B.2 › 7: merkezin devralınan talebi reddetmesi (karar 14).
-- B.3: yönetici "Ücret onayı bekleniyor"a müdahale edince bekleyen liste
-  (6.4); atamada iş kaydı, liste ve onay geçmişinin taşınması (karar 15);
+- B.3: atamada iş kaydı, liste ve onay geçmişinin taşınması (karar 15);
   "Servise atandı"ya alınınca ya da aynı noktaya yeniden atanınca servise
   e-postanın yeniden gitmesi; yeniden açılan işte listenin yeniden
   değişebilmesi ve "Tamamlandı → İptal → Tamamlandı"da her seferinde
   "tamamlandı" e-postası.
 - B.4 › 5, B.8 › 3: iş önce garanti dışı gönderilip sonra "Garantili"ye
   çevrilirse müşteri eski listeyi görmeye devam eder.
-- B.6 › 5: yönetici, listesi değişmiş garanti dışı işi tamamlarsa
-  e-postadaki tutar (6.4).
 - B.7 › 2: "Onarmadan kapat" sunucuda garanti kararına bakmıyor (son
   liste reddedilmiş + iş sürüyor yeter; düğme yalnızca "Garanti dışı"da);
   devirden sonra merkez de kapatabilir; yönetici talebi başka kapalı
@@ -993,11 +943,8 @@ fonksiyonla. Kararınızı bekleyen 13, 14 ve 15. maddeler bu parçadan.
 - B.1 › 2 (elden kayıt): gizlilik onayı istenmez; veritabanı modunda
   sunucu SAP'taki modeli yazar; sonraki e-postalar elden kayıt
   müşterisine de gider.
-- A.2 › 13: talep formundan açılan garanti kaydında bildirim (6.5).
 - C.4: servis ve merkez değişiklik kaydını tam görür (önceki
   servislerin ret nedenleri, yöneticinin adı ve notu dahil).
-- C.5: bayi pasif ile rozetin kaldırılması ayrı yazılsın (6.6).
-- Giriş paragrafı: demoda atama e-postasının kaydı (6.8).
 
 **Sadeleştirme ve kod kalitesi (6. parça):** `ServiceDesk.tsx:491,494`
 `channel as "phone"` (boş seçim sunucuya gidiyor; istemcide denetlensin);
@@ -1037,79 +984,6 @@ hepsinde onay var; liste sayfalama ve süzgeçleri adreste; Excel okuyucu
 yalnızca gerekince indiriliyor. Kararınızı bekleyen 16. madde ve 12'nin
 genişlemesi bu parçadan.
 
-7.1 **Kategori formundaki "Yeni Seçenek Tanımı" penceresinin düğmeleri
-   kategori formunu da gönderiyor.** Orta · iki mod.
-   - Yer: `components/admin/CategoryOptions.tsx:100` (pencere formun
-     içinde), `OptionEditor.tsx:68,71` ve `packages/ui/src/components/Modal.tsx:55`
-     (türü belirtilmemiş düğmeler), `packages/ui/src/components/Button.tsx:46`.
-   - Sorun: pencerede Kaydet, Vazgeç ya da X'e basmak kategoriyi o anki
-     haliyle istenmeden kaydeder; yeni kategoride kategori oluşturulur,
-     ad boşsa hata çıkıp pencere kapanır.
-   - Düzeltme: `Button` ve pencerenin kapat düğmesinde varsayılan tür
-     "button" olsun. Test: `tests/e2e-db/panel-katalog.spec.ts`.
-7.2 **Oturum bitince panelde menüden geçilen ekranlar boş açılıyor.** Orta
-   · veritabanı modu.
-   - Yer: 39 yerde `if (!(await hasPanelSession())) return null;` (ör.
-     `siparisler/page.tsx:23`); `yonetim/(panel)/layout.tsx:21-25`
-     (giriş yönlendirmesi yalnızca tam yüklemede).
-   - Sorun: 8 saat dolunca ya da hesap askıya alınınca menüden başka
-     ekrana geçen yönetici bomboş sayfa görür; mesaj ya da yönlendirme yok.
-     ADMIN-KULLANIM › 1 "giriş ekranına yönlendirilir" diyor.
-   - Düzeltme: sayfalar boş yerine giriş ekranına yönlendirsin; panel
-     istekleri 401 alınca da. Test: `tests/e2e-db/panel.spec.ts`.
-7.3 **Garanti bitiş tarihi her tuşta kaydediliyor.** Orta · iki mod
-   (muhtemel: klavyeyle yazınca kesinleşir).
-   - Yer: `garantiler/WarrantiesClient.tsx:177-180`.
-   - Sorun: günü "15" yazmak için "1"e basılınca ayın 1'i kaydedilir,
-     kutu istek bitene kadar kapanır, "5" kaybolur; müşterinin garantisi
-     yanlış günle kalır. Yıl yazarken ilk rakamda hata çıkar.
-   - Düzeltme: tarih ekranda tutulsun, alandan çıkınca ya da Enter ile
-     kaydedilsin. ADMIN-KULLANIM › 17.
-7.4 **Stok satırında bir alan kaydedilirken yazılan diğer alan geri
-   dönüyor.** Orta · veritabanı modu (muhtemel: yavaş ağda denenince).
-   - Yer: `components/admin/stock/StockSourceDetail.tsx:281-287`.
-   - Sorun: Adet değiştirilip Tab ile Fiyat'a geçilir; ilk kaydın yanıtı
-     gelince Fiyat kutusu eski değere döner, yazılmaya devam edilen yanlış
-     değer kaydedilir.
-   - Düzeltme: eşitlemede yalnızca odakta olmayan ve değiştirilmemiş
-     kutular güncellensin.
-7.5 **Görsel yüklenirken yazılan diğer alanlar siliniyor.** Orta · iki mod.
-   - Yer: `videolar/VideosClient.tsx:394`,
-     `satis-temsilcileri/SalesRepsClient.tsx:241`,
-     `bayiler/DealersClient.tsx:413`, `hakkimizda/AboutClient.tsx:99, 404`.
-   - Sorun: görsel küçültülüp yüklenirken yazılan başlık, telefon ya da
-     işaretlenen kutu, görsel gelince geri alınır; Videolar'da video
-     yüklemesinin bilgisi de silinebilir.
-   - Düzeltme: güncelleme o anki taslağa uygulansın (`setEditing((d) =>
-     …)`); görsel yüklenirken Kaydet kapalı olsun.
-7.6 **Mesajlar'daki "Sayfa" bağlantısı ziyaretçinin gönderdiği adrese
-   gidiyor.** Orta · veritabanı modu.
-   - Yer: `app/api/destek/route.ts:50` (`pageUrl: values.productUrl`,
-     denetimsiz), `mesajlar/MessagesClient.tsx:184-189`.
-   - Sorun: ziyaretçi adres olarak sahte bir giriş sayfası gönderir;
-     yönetici ürün sayfasını açtığını sanarak dış siteye gider (oltalama).
-   - Düzeltme: yalnızca "/" ile başlayan site içi yol kabul edilsin. Test:
-     `tests/e2e-db/destek.spec.ts`.
-7.7 **Sayı alanları denetlenmiyor: boş kutu 0 oluyor, sunucu hangi alan
-   olduğunu söylemiyor, demo her değeri kaydediyor.** Orta · iki mod
-   (K-110).
-   - Yer: `components/admin/product/BasicsTab.tsx:59,121,128`,
-     `ProductForm.tsx`, `bayiler/DealersClient.tsx:237,245`;
-     `packages/db/src/admin-catalog.ts:879-906`, `admin-network.ts:165-181`;
-     demo `packages/store/src/repo/products.ts`, `dealers.ts:25-34`.
-   - Sorun: bayinin enlem kutusuna Google Maps'ten "41.0082, 28.9784"
-     yapıştırılınca (ipucu bunu öneriyor) değer 0 olur, bayi haritada
-     okyanusta çıkar; enlem 95 girilince veritabanı modu yalnızca "İstek
-     geçersiz" der, demo kaydeder; ürün fiyatı boşaltılınca 0 ₺
-     kaydedilir; KDV 150 ya da garanti 12,5 demo modunda kaydedilir.
-   - Düzeltme: fiyat, KDV, garanti ve koordinat denetimi alan adıyla
-     ortak kurala (`packages/data`) alınsın (4.12 ile birlikte); boş kutu 0
-     sayılmasın; koordinat yapıştırılınca ikiye ayrılsın.
-7.8 **Üyeler ekranında rol seçimi onay sorulmadan kaydediliyor.** Orta ·
-   iki mod.
-   - Yer: `uyeler/MembersClient.tsx`.
-   - Sorun: tek tıkla bir üyeye "Yönetici" rolü verilebiliyor.
-   - Düzeltme: rol değişikliğinde (özellikle yöneticiye) onay sorulsun.
 7.9 **Stok fiyatı elle "1.250" yazılınca 1,25 ₺ kaydediliyor** (dosyada
    aynı metin 1.250). Düşük · iki mod (denendi).
    - Yer: `components/admin/stock/StockSourceDetail.tsx:305-308`.
@@ -1154,8 +1028,7 @@ genişlemesi bu parçadan.
 videomuz (dosya yükle)" ve "yeniden hazırla" yalnızca veritabanı modunda
 (ADMIN-KULLANIM girişindeki "yalnızca veritabanı modunda olanlar"
 listesinde yok); stok dosyası uygulanırken "önizlemeden sonra stok
-değişti" denetimi yalnızca sunucuda; ürün ve bayi sayı alanlarının
-denetimi yalnızca sunucuda (7.7); stok geçerlilik süresi demo modunda
+değişti" denetimi yalnızca sunucuda; stok geçerlilik süresi demo modunda
 sonucu denetlenmeden "Kaydedildi" diyor (`lib/admin-stock.ts`); sipariş
 işlemleri demo modunda her zaman "başarılı" dönüyor (`lib/admin-sales.ts`).
 Belgede yazılı olanlar: Seri Numaraları yalnızca demo (K-132); SAP
@@ -1201,16 +1074,12 @@ SSS, Belgeler listeleri sayfasız.
   `Alert`'te `role="alert"` yok); uzun formda hata en üstte, Kaydet altta.
 - Pencere (`Modal`) odağı içine almıyor ve tutmuyor.
 
-**Test boşlukları (7. parça):** oturum bitince menüyle geçiş; kategori
-formundaki yeni seçenek penceresi; garanti tarihinin klavyeyle yazılması;
-stok satırında art arda iki alan; `/api/destek` adres denetimi; stok
-dosyasında tarih hücresi, "1E3", şablon; görsel yüklenirken başka alan
-yazma.
+**Test boşlukları (7. parça):** stok dosyasında tarih hücresi, "1E3",
+şablon.
 
-**Belge–kod uyuşmazlıkları (7. parça):** ADMIN-KULLANIM › 8 "Yeni Seçenek
-Tanımı" (7.1); › 1 Oturum (7.2); › 17 "değişince hemen kaydedilir" (7.3);
-giriş paragrafındaki "yalnızca veritabanı modunda olanlar" listesi
-(Videolar eksik).
+**Belge–kod uyuşmazlıkları (7. parça):** ADMIN-KULLANIM giriş
+paragrafındaki "yalnızca veritabanı modunda olanlar" listesi (Videolar
+eksik).
 
 ### 8. Site sayfaları ve bileşenleri
 

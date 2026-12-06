@@ -99,6 +99,39 @@ test("çıkış oturumu kapatır; askıya alınan ya da süresi dolan yöneticin
   }
 });
 
+test("oturum bitince menüden geçilen ekran ve panel işlemi giriş ekranına götürür; giriş sonrası aynı ekrana dönülür (kod incelemesi 7.2)", async ({ page }) => {
+  const expire = () =>
+    sql(
+      `UPDATE sessions SET expires_at = now() - interval '1 second'
+        WHERE scope = 'admin' AND user_id = (SELECT id FROM users WHERE email = $1)`,
+      [admin.email],
+    );
+  const nav = page.locator("nav");
+
+  // Menuden gecis (sayfa yeniden yuklenmez): bos sayfa degil, giris ekrani.
+  await page.goto("/yonetim/giris");
+  await panelLogin(page, admin.email, admin.password);
+  await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
+  await expire();
+  await nav.getByRole("button", { name: "Müşteriler ve Servis" }).click();
+  await nav.getByRole("link", { name: "Mesajlar" }).click();
+  await expect(page).toHaveURL(/\/yonetim\/giris\?next=%2Fyonetim%2Fmesajlar$/);
+  // Giris ekraninda kalir (eski oturum bilgisiyle panele geri donmez).
+  await expect(page.locator("#admin-email")).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/yonetim\/giris/);
+  await panelLogin(page, admin.email, admin.password);
+  await expect(page).toHaveURL(/\/yonetim\/mesajlar$/);
+
+  // Panel islemi (Mesajlar'da durum kaydi) 401 alinca da giris ekrani.
+  await page.locator("tbody tr").first().click();
+  await expire();
+  const status = page.getByLabel("Durum");
+  await status.selectOption((await status.inputValue()) === "read" ? "new" : "read");
+  await page.getByRole("button", { name: "Kaydet" }).click();
+  await expect(page).toHaveURL(/\/yonetim\/giris\?next=%2Fyonetim%2Fmesajlar$/);
+});
+
 test("panelde de 10 yanlış şifreden sonra 15 dakika giriş yapılamaz; başarısız girişler İşlem Kaydı'nda", async ({ request }) => {
   const since = (await sql<{ max: number | null }>("SELECT max(id)::int AS max FROM audit_log"))[0].max ?? 0;
   try {

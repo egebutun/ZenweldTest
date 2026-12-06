@@ -135,6 +135,41 @@ test("satış temsilcisi: fotoğraf yükleme açık; eklenince sitede görünür
   await expect.poll(async () => (await sql("SELECT id FROM sales_reps WHERE email = $1", [REP.email])).length).toBe(0);
 });
 
+test("satış temsilcisi: fotoğraf yüklenirken yazılan bilgi silinmez, Kaydet yükleme bitene kadar kapalı (kod incelemesi 7.5)", async ({ page }) => {
+  const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  const rep = { name: `Deneme Fotoğraflı ${stamp}`, email: `fotografli-${stamp}@ornek.com` };
+  await panelLogin(page);
+  await page.goto("/yonetim/satis-temsilcileri");
+  await page.getByRole("button", { name: "Temsilci ekle" }).click();
+  const dialog = page.getByRole("dialog");
+  // Yavas ag: gorselin yuklenmesi gec yanitlanir.
+  await page.route("**/api/yonetim/dosya**", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  try {
+    await dialog.locator('input[type="file"]').setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: PNG });
+    // Yukleme surerken yazilanlar.
+    await field(dialog, "Ad Soyad").fill(rep.name);
+    await field(dialog, "Bölge / Görev").fill("Deneme Bölgesi");
+    await field(dialog, "Telefon").fill("+90 532 000 00 98");
+    await field(dialog, "E-posta").fill(rep.email);
+    await expect(dialog.getByRole("button", { name: "Kaydet" })).toBeDisabled();
+    // Gorsel gelince yazilanlar yerinde, Kaydet acik.
+    await expect(dialog.getByRole("button", { name: "Kaydet" })).toBeEnabled({ timeout: 10_000 });
+    await expect(field(dialog, "Ad Soyad")).toHaveValue(rep.name);
+    await expect(field(dialog, "E-posta")).toHaveValue(rep.email);
+    await dialog.getByRole("button", { name: "Kaydet" }).click();
+    await expect(dialog).toHaveCount(0);
+    const [row] = await sql<{ name: string; photo_url: string | null }>("SELECT name, photo_url FROM sales_reps WHERE email = $1", [rep.email]);
+    expect(row.name).toBe(rep.name);
+    expect(row.photo_url).toMatch(/^\/dosya\/gorsel\//);
+  } finally {
+    await page.unroute("**/api/yonetim/dosya**");
+    await sql("DELETE FROM sales_reps WHERE email = $1", [rep.email]);
+  }
+});
+
 test("oturumsuz bayi ağı isteği reddedilir", async ({ request }) => {
   const answer = await request.post("/api/yonetim/bayi-agi/bayi-sil", { data: { id: "d1", updatedAt: "" } });
   expect([answer.status(), (await answer.json()).error]).toEqual([401, tr.panel.sessionEnded]);

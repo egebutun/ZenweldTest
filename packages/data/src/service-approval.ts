@@ -160,12 +160,41 @@ export function completionError(r: Pick<ServiceRequest, "parts" | "charges" | "w
   if (coverage !== "paid") return null;
   const latest = latestApproval(r);
   if (!latest || latest.decision !== "approved") return SERVICE_APPROVAL_ERRORS.completeNotApproved;
+  return sameAsList(r, latest) ? null : SERVICE_APPROVAL_ERRORS.completeChanged;
+}
+
+/** Onaya gonderilen liste bugunku maliyet listesiyle ayni mi (satirlar, adetler, tutarlar ve toplam). */
+function sameAsList(r: Pick<ServiceRequest, "parts" | "charges" | "work">, approval: Pick<ServiceApproval, "lines" | "total">): boolean {
   const key = (list: readonly ServiceApprovalLine[]) =>
     list
       .map((l) => `${l.ref}:${l.quantity}:${l.amount}`)
       .sort()
       .join("|");
-  return key(latest.lines) === key(lines) && round(latest.total) === round(serviceCosts(r).customerPays ?? 0) ? null : SERVICE_APPROVAL_ERRORS.completeChanged;
+  return key(approval.lines) === key(approvalLines(r)) && round(approval.total) === round(serviceCosts(r).customerPays ?? 0);
+}
+
+/**
+ * Son liste onaylandi ve onaydan sonra degismedi mi: "tamamlandi"
+ * e-postasi tutari yalnizca bu durumda yazar (kod incelemesi 6.4; yonetici
+ * onaysiz ya da liste degistikten sonra tamamlamis olabilir, K-154).
+ */
+export function approvedListUnchanged(r: Pick<ServiceRequest, "parts" | "charges" | "work" | "approvals">): boolean {
+  const latest = latestApproval(r);
+  return latest?.decision === "approved" && approvalLines(r).length > 0 && sameAsList(r, latest);
+}
+
+/**
+ * Listenin durumu (servis ve yonetim panelindeki onay gecmisi): karar
+ * verilmemis liste yalnizca talep "Ücret onayı bekleniyor"dayken ve son
+ * listeyse bekler; yoksa geri cekilmistir (servis yeni liste gonderdi ya da
+ * yonetici talebi kapatti ya da baska noktaya atadi; kod incelemesi 6.4).
+ */
+export function approvalState(
+  r: Pick<ServiceRequest, "status" | "approvals">,
+  approval: Pick<ServiceApproval, "id" | "decision">,
+): "approved" | "rejected" | "pending" | "withdrawn" {
+  if (approval.decision) return approval.decision;
+  return r.status === "price-pending" && latestApproval(r)?.id === approval.id ? "pending" : "withdrawn";
 }
 
 /* ------------------------------ Musteriye e-postalar (5.3) ------------------------------ */
@@ -203,14 +232,15 @@ export function servicePriceMail(r: MailRequest, approval: Pick<ServiceApproval,
 
 /**
  * Musteriye "servis talebiniz tamamlandi": garantili iste ucret yok; garanti
- * disinda onaylanan tutar. Liste bos tamamlanan iste (K-167) tutar yazilmaz.
+ * disinda onaylanan tutar, yalnizca onaylanan liste sonradan degismediyse
+ * (approvedListUnchanged). Liste bos tamamlanan iste (K-167) tutar yazilmaz.
  */
 export function serviceDoneMail(r: MailRequest & Pick<ServiceRequest, "work" | "approvals" | "parts" | "charges">, siteUrl: string): ServiceMail {
   const approved = latestApproval(r);
   const cost =
     r.work?.coverage === "warranty"
       ? "İş garanti kapsamında yapıldı; sizden ücret alınmaz."
-      : r.work?.coverage === "paid" && approved?.decision === "approved" && approvalLines(r).length
+      : r.work?.coverage === "paid" && approved && approvedListUnchanged(r)
         ? `Onayladığınız tutar: ${formatAmount(approved.total)} (KDV dahil).`
         : undefined;
   return {

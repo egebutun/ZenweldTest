@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { readReviewsPage } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
 import { readerOf, reviewListFilter } from "@/lib/admin-lists";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession, panelCatalog } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { ReviewsClient } from "./ReviewsClient";
@@ -21,7 +22,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
       </Suspense>
     );
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const page = await readReviewsPage(database(), reviewListFilter(readerOf(await searchParams)));
   return (
     <PageData data={await panelCatalog()}>

@@ -7,6 +7,7 @@ import { listSalesReps, useDatabase } from "@zenweld/store";
 import { Alert, Badge, Button, Checkbox, FormRow, Input, Modal } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { ImageField } from "@/components/admin/ImageField";
+import { useImagesUploading } from "@/lib/admin-files";
 import { siteUrl } from "@/lib/admin-links";
 import { useNetworkActions, type PanelAnswer } from "@/lib/admin-network";
 
@@ -32,6 +33,8 @@ export function SalesRepsClient() {
   const actions = useNetworkActions();
   const reps = useMemo(() => listSalesReps(db, true), [db]);
   const [editing, setEditing] = useState<SalesRep | null>(null);
+  // Fotograf yuklenirken Kaydet kapali (kod incelemesi 7.5).
+  const imagesUploading = useImagesUploading();
   const [error, setError] = useState<string | null>(null);
   const [listError, setListError] = useState<string | null>(null);
   const run = async (work: Promise<PanelAnswer>) => {
@@ -238,7 +241,8 @@ export function SalesRepsClient() {
               <ImageField
                 rounded
                 value={editing.photoUrl}
-                onChange={(photoUrl) => setEditing({ ...editing, photoUrl })}
+                // Fotograf gec gelir: o anki taslaga uygulanir (bu sirada yazilanlar silinmesin).
+                onChange={(photoUrl) => setEditing((d) => d && { ...d, photoUrl })}
                 onError={setError}
                 uploadNote={actions.uploadNote}
               />
@@ -252,7 +256,7 @@ export function SalesRepsClient() {
               <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
                 Vazgeç
               </Button>
-              <Button type="submit" disabled={actions.pending}>
+              <Button type="submit" disabled={actions.pending || imagesUploading}>
                 Kaydet
               </Button>
             </div>

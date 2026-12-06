@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Download, Trash2 } from "lucide-react";
 import { listUsers, useDatabase } from "@zenweld/store";
 import type { User, UserRole } from "@zenweld/data";
-import { useAuth } from "@zenweld/auth";
+import { roleChangeQuestion, useAuth } from "@zenweld/auth";
 import { Alert, Badge, Button, Select } from "@zenweld/ui";
 import { formatDate, type ListPage } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
@@ -127,7 +127,11 @@ export function MembersClient({ page }: { page?: ListPage<User> }) {
                     value={u.role}
                     disabled={u.id === me?.id || actions.pending}
                     title={u.id === me?.id ? "Kendi rolünüzü değiştiremezsiniz." : undefined}
-                    onChange={(e) => save(u, { role: e.target.value as UserRole })}
+                    onChange={(e) => {
+                      // Rol tek tikla degismez: once onay (kod incelemesi 7.8). Vazgecilirse kutu eski role doner.
+                      const role = e.target.value as UserRole;
+                      if (window.confirm(roleChangeQuestion(u.email, u.role, role))) save(u, { role });
+                    }}
                     className="w-32 py-1.5 text-xs"
                   >
                     <option value="individual">Bireysel</option>

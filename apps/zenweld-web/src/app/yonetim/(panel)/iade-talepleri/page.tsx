@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { readReturnsPage } from "@zenweld/db";
 import { pageParam, readerOf } from "@/lib/admin-lists";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { ReturnRequestsClient } from "./ReturnRequestsClient";
@@ -19,7 +20,7 @@ export default async function AdminReturnRequestsPage({ searchParams }: { search
       </Suspense>
     );
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const page = await readReturnsPage(database(), pageParam(readerOf(await searchParams)));
   return (
     <Suspense>

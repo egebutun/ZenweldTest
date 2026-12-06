@@ -53,6 +53,10 @@ export function OptionDefinitionModal({
             value={draft.name}
             placeholder="ör. Soğutma, Torç Uzunluğu"
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            // Pencere kategori formunun icinde de acilir: Enter o formu kaydetmesin.
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.preventDefault();
+            }}
           />
         </FormRow>
         <ValueListEditor

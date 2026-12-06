@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import { SERVICE_FLOW_ERRORS, type ServiceSessionAccount } from "@zenweld/data";
+import { SERVICE_FLOW_ERRORS, centerOpen, type ServiceSessionAccount } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import {
   adminServiceRequestAct,
@@ -82,8 +82,32 @@ describe("servis noktaları", () => {
   it("yayındaki yetkili servisler ve merkez servis (konumuyla)", async () => {
     await withFlow(async (db) => {
       const points = await readServicePoints(db);
-      expect(points.map((p) => p.id).sort()).toEqual(["d-ankara", "d-konya", "merkez"]);
+      expect(points.filter((p) => !p.retired).map((p) => p.id).sort()).toEqual(["d-ankara", "d-konya", "merkez"]);
       expect(points.find((p) => p.id === "merkez")).toMatchObject({ center: true, city: "İstanbul", lat: 41.07 });
+    });
+  });
+
+  it("birden çok aktif merkez hesabında merkezin adresi hep ilk açılan hesaptan (kod incelemesi 6.7)", async () => {
+    await withFlow(async (db, client) => {
+      // Sonradan acilan ikinci merkez hesabi (Ankara) ilkinin yerine gecmez; satir sirasi ne olursa olsun.
+      await client.query("UPDATE service_accounts SET created_at = '2026-01-01T00:00:00Z' WHERE kind = 'center'");
+      await client.query(
+        "INSERT INTO service_accounts (id, username, password_hash, kind, contact_name, email, city, district, created_at) VALUES ('sa-merkez-0', 'sa-merkez-0', 'ozet', 'center', 'Usta', 'merkez0@ornek.com', 'Ankara', 'Çankaya', '2026-06-01T00:00:00Z')",
+      );
+      // Ilk hesap guncellenince tablo sirasinda yeni hesabin arkasina duser (siralama olmadan Ankara gelirdi).
+      await client.query("UPDATE service_accounts SET updated_at = now() WHERE id = 'sa-merkez'");
+      for (let i = 0; i < 3; i++) expect((await readServicePoints(db)).find((p) => p.id === "merkez")).toMatchObject({ city: "İstanbul" });
+    });
+  });
+
+  it("yayından kalkan bayi: süren işinin adı görünür, yeni talep almaz (kod incelemesi 6.6)", async () => {
+    await withFlow(async (db, client) => {
+      await serviceRequestAct(db, konya, { id: "s1", action: "accept" }, T1);
+      await client.query("UPDATE dealers SET active = false WHERE id = 'd-konya'");
+      const points = await readServicePoints(db);
+      expect(points.find((p) => p.id === "d-konya")).toMatchObject({ retired: true });
+      expect(await findServiceRequestStatus(db, "SRV-2026-0001", "1234")).toMatchObject({ service: { name: expect.any(String) } });
+      expect(await adminServiceRequestAct(db, admin, { id: "s1", updatedAt: T1.toISOString(), action: "assign", point: "d-konya" }, T2)).toMatchObject({ ok: false, status: 400 });
     });
   });
 });
@@ -167,7 +191,8 @@ describe("merkez servis hesabı yokken devir", () => {
     await withFlow(async (db, client) => {
       await serviceRequestAct(db, konya, { id: "s1", action: "accept" }, T1);
       await client.query("UPDATE service_accounts SET status = 'suspended' WHERE id = 'sa-merkez'");
-      expect((await readServicePanel(db, konya)).points.some((p) => p.id === "merkez")).toBe(false);
+      // Askidaki merkez yalnizca gosterim icin listede (adi gorunur); devir yok (6.6).
+      expect(centerOpen((await readServicePanel(db, konya)).points)).toBe(false);
       expect(await serviceRequestAct(db, konya, { id: "s1", action: "transfer", note: "Ana kart" }, T2)).toEqual({ ok: false, status: 400, error: SERVICE_FLOW_ERRORS.noCenter });
       await client.query("DELETE FROM service_accounts WHERE id = 'sa-merkez'");
       expect(await serviceRequestAct(db, konya, { id: "s1", action: "transfer", note: "Ana kart" }, T2)).toEqual({ ok: false, status: 400, error: SERVICE_FLOW_ERRORS.noCenter });
@@ -263,6 +288,25 @@ describe("yöneticinin işlemleri", () => {
       await client.query("UPDATE service_requests SET status = 'done' WHERE id = 's2'");
       const reopened = await adminServiceRequestAct(db, admin, { ...ref(T2), action: "status", status: "assigned" }, T2);
       expect(reopened.ok && reopened.request.status).toBe("assigned");
+    });
+  });
+
+  it("üstlenilmiş talepte yönetici yalnızca Tamamlandı ya da İptal yapar; başka noktaya atayabilir (K-134, kod incelemesi 6.4)", async () => {
+    await withFlow(async (db, client) => {
+      const accepted = await serviceRequestAct(db, konya, { id: "s1", action: "accept" }, T1);
+      expect(accepted.ok).toBe(true);
+      const at = (await client.query("SELECT updated_at FROM service_requests WHERE id = 's1'")).rows[0].updated_at as Date;
+      for (const status of ["inspecting", "in-progress", "assigned", "received"]) {
+        expect(await adminServiceRequestAct(db, admin, { ...ref(at), action: "status", status }, T2)).toEqual({
+          ok: false,
+          status: 400,
+          error: SERVICE_FLOW_ERRORS.adminTaken,
+        });
+      }
+      expect((await row(client)).status).toBe("accepted");
+      // Servis birakmak isterse baska noktaya atanir.
+      const moved = await adminServiceRequestAct(db, admin, { ...ref(at), action: "assign", point: "merkez" }, T2);
+      expect(moved.ok && moved.request.status).toBe("assigned");
     });
   });
 

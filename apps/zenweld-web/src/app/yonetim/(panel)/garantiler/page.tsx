@@ -3,6 +3,7 @@ import { readWarrantiesPage } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
 import { readerOf, warrantyListFilter } from "@/lib/admin-lists";
 import { istanbulDateKey } from "@/lib/admin-stats";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession, panelCatalog } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { WarrantiesClient } from "./WarrantiesClient";
@@ -22,7 +23,7 @@ export default async function AdminWarrantiesPage({ searchParams }: { searchPara
       </Suspense>
     );
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const filter = warrantyListFilter(readerOf(await searchParams), istanbulDateKey(new Date()));
   const page = await readWarrantiesPage(database(), filter);
   return (

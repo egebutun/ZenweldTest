@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { readRequestWarranties, readServicePage, readServicePoints } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
 import { pageParam, readerOf } from "@/lib/admin-lists";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession, panelCatalog } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { ServiceRequestsClient } from "./ServiceRequestsClient";
@@ -22,7 +23,7 @@ export default async function AdminServiceRequestsPage({ searchParams }: { searc
       </Suspense>
     );
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const db = database();
   const page = await readServicePage(db, pageParam(readerOf(await searchParams)));
   const [catalog, points, warranties] = await Promise.all([panelCatalog(), readServicePoints(db), readRequestWarranties(db, page.rows)]);

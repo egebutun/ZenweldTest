@@ -100,7 +100,8 @@ export function ProductSupportChat({ product }: { product: Product }) {
     setSending(true);
     setMessages((m) => [...m, { from: "user", text: question.trim() }]);
 
-    const productUrl = typeof window !== "undefined" ? window.location.href : `/urun/${product.slug}`;
+    // Site ici yol (sunucu baska siteye giden adresi almaz; kod incelemesi 7.6).
+    const productUrl = typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : `/urun/${product.slug}`;
     try {
       const res = await fetch("/api/destek", {
         method: "POST",

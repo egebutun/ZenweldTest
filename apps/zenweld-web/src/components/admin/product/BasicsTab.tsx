@@ -1,12 +1,21 @@
 "use client";
 
-import { DEFAULT_BRAND, type TopLevelSection } from "@zenweld/data";
+import { DEFAULT_BRAND, productNumbersError, type TopLevelSection } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { Checkbox, FormRow, Input, Select } from "@zenweld/ui";
 import { priceWithVat, slugify } from "@zenweld/utils";
 import { FormPanel } from "../content-form";
 import { DiscountFields } from "./DiscountFields";
 import type { ProductTabProps } from "./types";
+
+/**
+ * Sayi kutusu: bos kutu 0 sayilmaz, NaN olarak kalir; kaydederken alan
+ * adiyla uyari (kod incelemesi 7.7). Kutularda tarayicinin kendi denetimi
+ * (required, min, adim) yok: kutu baska sekmedeyken form sessizce durmasin,
+ * kurus yazilabilsin; karar ortak kuralda (productNumbersError).
+ */
+const numberOf = (text: string) => (text.trim() === "" ? Number.NaN : Number(text));
+const numberText = (value: number) => (Number.isNaN(value) ? "" : value);
 
 const SECTIONS: { id: TopLevelSection; label: string }[] = [
   { id: "ekipmanlar", label: "Ekipmanlar" },
@@ -55,8 +64,9 @@ export function BasicsTab({ creating, ...props }: ProductTabProps & { creating: 
         <FormRow label="Garanti (ay)">
           <Input
             type="number"
-            value={draft.warrantyMonths}
-            onChange={(e) => set("warrantyMonths", Number(e.target.value))}
+            step="any"
+            value={numberText(draft.warrantyMonths)}
+            onChange={(e) => set("warrantyMonths", numberOf(e.target.value))}
           />
         </FormRow>
       </div>
@@ -115,23 +125,23 @@ export function BasicsTab({ creating, ...props }: ProductTabProps & { creating: 
 
           <Input
             type="number"
-            required
-            min={0}
-            value={draft.priceExVat}
-            onChange={(e) => set("priceExVat", Number(e.target.value))}
+            step="any"
+            value={numberText(draft.priceExVat)}
+            onChange={(e) => set("priceExVat", numberOf(e.target.value))}
           />
         </FormRow>
         <FormRow label="KDV (%)">
           <Input
             type="number"
-            value={draft.vatRate}
-            onChange={(e) => set("vatRate", Number(e.target.value))}
+            step="any"
+            value={numberText(draft.vatRate)}
+            onChange={(e) => set("vatRate", numberOf(e.target.value))}
           />
         </FormRow>
         <FormRow label="KDV dahil">
           <Input
             disabled
-            value={priceWithVat(draft.priceExVat, draft.vatRate).toLocaleString("tr-TR")}
+            value={productNumbersError(draft) ? "" : priceWithVat(draft.priceExVat, draft.vatRate).toLocaleString("tr-TR")}
           />
         </FormRow>
       </div>

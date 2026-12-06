@@ -104,6 +104,10 @@ test("üye: seri numarası satıştan modeli getirir; faturayla garanti kaydı a
   expect(await sql("SELECT proof, check_status, owner_name FROM warranties WHERE serial_number = $1", [SERIAL])).toEqual([
     { proof: "invoice", check_status: "pending", owner_name: "Deneme Üye" },
   ]);
+  // Talepte acilan garanti kaydi icin Zenweld'e garanti bildirimi de gider (kod incelemesi 6.5).
+  await expect
+    .poll(async () => (await sql<{ n: number }>("SELECT count(*)::int AS n FROM email_log l JOIN warranties w ON w.id = l.entity_id WHERE l.type = 'garanti' AND w.serial_number = $1", [SERIAL]))[0].n)
+    .toBe(1);
   // Servise "yeni talebiniz var": musterinin kisisel bilgileri yok.
   const [account] = await sql<{ email: string }>("SELECT email FROM service_accounts WHERE username = $1", [ostim.username]);
   await expect

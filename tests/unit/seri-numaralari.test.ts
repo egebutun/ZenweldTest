@@ -204,7 +204,7 @@ describe("okunan satırın kayda uygulanması", () => {
 });
 
 describe("bayilerde VKN", () => {
-  const dealer = { name: "Bayi", city: "Konya", badges: ["yetkili-satici" as const] };
+  const dealer = { name: "Bayi", city: "Konya", badges: ["yetkili-satici" as const], lat: 37.87, lng: 32.48 };
 
   it("isteğe bağlı; yazılırsa sağlaması tutan 10 haneli VKN ya da 11 haneli T.C. kimlik no (kod incelemesi 4.1)", () => {
     expect(dealerDraftError({ ...dealer })).toBeNull();

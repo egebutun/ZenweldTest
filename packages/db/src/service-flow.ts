@@ -52,9 +52,13 @@ import * as s from "./schema";
 
 type Request = ServiceRequest;
 
-/** Servis noktalari (atama ve en yakin servis siralamasi). */
+/**
+ * Servis noktalari (atama, en yakin servis siralamasi ve gosterim). Hesaplar
+ * acilis sirasiyla okunur: birden cok merkez hesabinda merkezin adresi hep
+ * ilk acilan aktif hesaptan gelir (kod incelemesi 6.7).
+ */
 export async function readServicePoints(db: AuditDb): Promise<ServicePoint[]> {
-  const [dealers, accounts] = [await readDealers(db), await db.select().from(s.serviceAccounts)];
+  const [dealers, accounts] = [await readDealers(db), await db.select().from(s.serviceAccounts).orderBy(s.serviceAccounts.createdAt, s.serviceAccounts.id)];
   return servicePoints(dealers, accounts.map(serviceAccountRecord));
 }
 

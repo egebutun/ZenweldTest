@@ -15,6 +15,7 @@ import {
   optionValueInUseText,
   optionsError,
   productCodeError,
+  productNumbersError,
   productSlugTakenText,
   tidyFilterValues,
   tidyOptions,
@@ -877,9 +878,17 @@ export async function adminSaveProduct(
   const specs = parseSpecs(input.specs);
   const inTheBox = texts(input.inTheBox, 500);
   const highlights = texts(input.highlights, 500);
+  // Fiyat, KDV ve garanti: panelle ayni kural, hata alanin adini soyler (kod incelemesi 7.7).
+  const asNumber = (value: unknown) => (typeof value === "number" ? value : Number.NaN);
+  const numbersProblem = productNumbersError({
+    priceExVat: asNumber(input.priceExVat),
+    vatRate: asNumber(input.vatRate),
+    warrantyMonths: asNumber(input.warrantyMonths),
+  });
+  if (numbersProblem) return fail(400, numbersProblem);
   const priceExVat = money(input.priceExVat);
-  const vatRate = typeof input.vatRate === "number" && input.vatRate >= 0 && input.vatRate <= 100 ? input.vatRate : null;
-  const warrantyMonths = Number.isInteger(input.warrantyMonths) && (input.warrantyMonths as number) >= 0 ? (input.warrantyMonths as number) : null;
+  const vatRate = input.vatRate as number;
+  const warrantyMonths = input.warrantyMonths as number;
   const order = input.order === undefined || input.order === null ? undefined : Number.isInteger(input.order) && (input.order as number) >= 1 ? (input.order as number) : null;
   const images = Array.isArray(input.images) && input.images.length <= 50
     ? input.images.map((i): ProductImage => ({ url: text(record(i).url, 2000), alt: text(record(i).alt, 300) }))
@@ -899,8 +908,6 @@ export async function adminSaveProduct(
     !images ||
     images.some((i) => !i.url) ||
     priceExVat === null ||
-    vatRate === null ||
-    warrantyMonths === null ||
     order === null ||
     typeof input.active !== "boolean" ||
     (input.discontinued !== undefined && typeof input.discontinued !== "boolean")

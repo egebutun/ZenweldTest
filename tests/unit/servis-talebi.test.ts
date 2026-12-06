@@ -6,6 +6,7 @@ import {
   SERVICE_FLOW_ERRORS,
   adminServiceActionError,
   applyAdminServiceAction,
+  adminStatusOptions,
   applyServiceAction,
   autoAssign,
   centerOpen,
@@ -148,9 +149,34 @@ describe("servis noktaları ve en yakın nokta", () => {
       { kind: "center" as const, status: "active" as const, city: "İstanbul", district: "Başakşehir", lat: 41.07, lng: 28.8 },
     ];
     const points = servicePoints(dealers, accounts);
-    expect(points.map((p) => p.id)).toEqual(["d1", CENTER_POINT]);
+    // Atama adaylari: yayindaki yetkili servisler ve aktif merkez; ardindan yalnizca gosterim icin olanlar (6.6).
+    expect(points.filter((p) => !p.retired).map((p) => p.id)).toEqual(["d1", CENTER_POINT]);
+    expect(points.filter((p) => p.retired).map((p) => p.id)).toEqual(["kapali", "bayi"]);
     expect(points[1]).toMatchObject({ center: true, city: "İstanbul", district: "Başakşehir" });
-    expect(servicePoints(dealers, [])).toHaveLength(1);
+    // Aktif merkez hesabi yoksa merkez yalnizca gosterim icin (adi gorunur; devir ve atama yok).
+    const noCenter = servicePoints(dealers, []);
+    expect(noCenter.filter((p) => !p.retired)).toHaveLength(1);
+    expect(noCenter.find((p) => p.id === CENTER_POINT)).toMatchObject({ retired: true, name: "Zenweld Merkez Servis" });
+    expect(centerOpen(noCenter)).toBe(false);
+  });
+
+  it("yayından kalkan bayinin süren işinde ad görünür; ona yeni talep atanmaz (kod incelemesi 6.6)", () => {
+    const dealers = [dealer("d1", "Kocaeli", "Gebze", 40.8, 29.43), dealer("kapali", "İstanbul", "Maltepe", 40.93, 29.13, { active: false })];
+    const points = servicePoints(dealers, []);
+    // Maltepe'deki talep kapali bayiye degil, acik olana atanir; yonetici de kapali bayiye atayamaz.
+    expect(serviceCandidates({ city: "İstanbul", district: "Maltepe" }, points).map((c) => c.point.id)).toEqual(["d1"]);
+    expect(adminServiceActionError(request, { type: "assign", point: "kapali" }, points)).toMatch(/bulunamadı/);
+    // Suren is: musteri servisin adini ve telefonunu gormeye devam eder.
+    const taken: ServiceRequest = {
+      ...request,
+      serviceDealerId: "kapali",
+      status: "in-progress",
+      events: [
+        { at: at.toISOString(), actor: "Sistem", action: "assigned", status: "assigned", point: "kapali" },
+        { at: at.toISOString(), actor: "Kapali · Ali", action: "accepted", status: "accepted", point: "kapali" },
+      ],
+    };
+    expect(memberServiceRequest(taken, points).service).toMatchObject({ name: "Servis kapali" });
   });
 
   it("önce aynı ilçe, sonra aynı il, sonra il merkezine uzaklık; konumu bilinmeyen en sonda", () => {
@@ -444,6 +470,28 @@ describe("yöneticinin işlemleri ve yanıtsız uyarısı", () => {
     // "Servise atandı"ya geri alinan talepte yanit suresi yeniden baslar.
     const accepted = { ...request, status: "accepted" as const };
     expect(applyAdminServiceAction(accepted, { type: "status", status: "assigned" }, "Yönetici · Ayşe", at).assignedAt).toBe(at.toISOString());
+  });
+
+  it("üstlenilmiş talepte yönetici yalnızca Tamamlandı ya da İptal yapar; başka noktaya atayabilir (K-134, kod incelemesi 6.4)", () => {
+    const taken = applyServiceAction(request, { type: "accept" }, { point: "d1", actor: "Servis d1 · Ali" }, points, at);
+    expect(adminStatusOptions(request)).toContain("in-progress");
+    expect(adminStatusOptions(taken)).toEqual(["done", "cancelled"]);
+    for (const status of ["received", "assigned", "accepted", "inspecting", "in-progress"] as const) {
+      if (status !== taken.status) expect(adminServiceActionError(taken, { type: "status", status }, points)).toBe(SERVICE_FLOW_ERRORS.adminTaken);
+    }
+    expect(adminServiceActionError(taken, { type: "status", status: "done" }, points)).toBeNull();
+    expect(adminServiceActionError(taken, { type: "status", status: "cancelled" }, points)).toBeNull();
+    // Servis birakmak isterse yonetici baska noktaya atar; yeni noktada ustlenme bastan baslar, yonetici yine her durumu secebilir.
+    expect(adminServiceActionError(taken, { type: "assign", point: "d2" }, points)).toBeNull();
+    const moved = applyAdminServiceAction(taken, { type: "assign", point: "d2" }, "Yönetici · Ayşe", at);
+    expect(adminStatusOptions(moved)).toContain("in-progress");
+    // Yoneticinin calisma durumuna almasi da ustlenme sayilir: sonra yalnizca kapatir.
+    const byAdmin = applyAdminServiceAction(moved, { type: "status", status: "in-progress" }, "Yönetici · Ayşe", at);
+    expect(adminServiceActionError(byAdmin, { type: "status", status: "inspecting" }, points)).toBe(SERVICE_FLOW_ERRORS.adminTaken);
+    // Ustlenilmis ve kapanmis talep yalnizca atamayla yeniden acilir.
+    const closed = applyAdminServiceAction(taken, { type: "status", status: "done" }, "Yönetici · Ayşe", at);
+    expect(adminServiceActionError(closed, { type: "status", status: "in-progress" }, points)).toBe(SERVICE_FLOW_ERRORS.adminTaken);
+    expect(adminServiceActionError(closed, { type: "status", status: "cancelled" }, points)).toBeNull();
   });
 
   it("atanmış talep 24 saatten fazla yanıtsızsa uyarı; kendiliğinden başka servise geçmez", () => {

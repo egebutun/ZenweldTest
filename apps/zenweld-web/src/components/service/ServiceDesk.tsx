@@ -51,7 +51,7 @@ import {
 } from "@zenweld/store";
 import { formatDateTime, localDateKey } from "@zenweld/utils";
 import Link from "@/components/common/Link";
-import { recordDoneMail, recordPriceMail } from "@/lib/service-mail-demo";
+import { recordAssignedMail, recordDoneMail, recordPriceMail } from "@/lib/service-mail-demo";
 import { openStoredFile } from "@/lib/stored-file";
 import { ApprovalHistory } from "./ApprovalHistory";
 import { ChargeList, CostSummary } from "./ChargeList";
@@ -113,10 +113,13 @@ export function useServiceDesk(serverPoints?: ServicePoint[]) {
   const act = async (id: string, action: ServiceAction): Promise<Answer> => {
     if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
     if (!SERVER_DATA) {
+      const before = db.serviceRequests.find((r) => r.id === id);
       const result = runServiceAction(id, action, { point, actor });
       if (typeof result === "string") return { ok: false, error: result };
       // Musteriye "tamamlandi" (demo: yazismalara "Gönderilmedi"; 5.3).
       if (result.status === "done") recordDoneMail(result, "/teknik-servis");
+      // Ret ya da devirle yeni noktaya atandiysa o servise "yeni talebiniz var" (6.8).
+      recordAssignedMail(result, before);
       return { ok: true };
     }
     setSending(true);
@@ -468,7 +471,7 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
       </ServicePanel>
 
       <ServicePanel title="Ücret onayı">
-        <ApprovalHistory approvals={r.approvals} />
+        <ApprovalHistory request={r} />
       </ServicePanel>
 
       <ServicePanel title="Değişiklik kaydı">

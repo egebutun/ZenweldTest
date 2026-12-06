@@ -1,5 +1,6 @@
 import { readCatalogPanel, readWarehouseStock } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { ProductsClient } from "./ProductsClient";
@@ -10,7 +11,7 @@ import { ProductsClient } from "./ProductsClient";
  */
 export default async function AdminProductsPage() {
   if (!usesDatabase()) return <ProductsClient />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const db = database();
   return (
     <PageData data={{ ...(await readCatalogPanel(db)), warehouseStock: await readWarehouseStock(db) }}>

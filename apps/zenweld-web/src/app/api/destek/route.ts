@@ -1,8 +1,9 @@
 import { after, NextResponse, type NextRequest } from "next/server";
-import { SUPPORT_QUESTION_LIMITS, supportQuestionProblem } from "@zenweld/data";
+import { SUPPORT_QUESTION_LIMITS, sitePath, supportQuestionProblem } from "@zenweld/data";
 import { saveSupportMessage } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
 import { botResult, isBot, readFields, readJsonObject, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
+import { getSiteUrl } from "@/lib/seo";
 import { siteMember } from "@/lib/server/member";
 
 /**
@@ -18,6 +19,9 @@ import { siteMember } from "@/lib/server/member";
  * yazildiysa gecerli olmali (400). Alanlar en fazla SUPPORT_QUESTION_LIMITS
  * kadar alinir. E-postadaki "Uye mi" veritabani modunda oturumdan bulunur;
  * demo modunda sunucuda oturum yoktur, tarayicinin bildirdigi yazilir.
+ * Urun sayfasinin adresi yalnizca sitenin kendi sayfasiysa alinir (site ici
+ * yol; packages/data › sitePath): panelde ve e-postada baska siteye giden
+ * baglanti olmasin (kod incelemesi 7.6).
  */
 
 export const runtime = "nodejs";
@@ -37,6 +41,8 @@ export async function POST(request: NextRequest) {
   const problem = supportQuestionProblem(values);
   if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
 
+  // Sitenin kendi sayfasi degilse adres alinmaz (oltalama baglantisi olmasin).
+  const productPath = sitePath(values.productUrl, request.nextUrl.origin);
   const member = await siteMember(request);
   const isMember = usesDatabase() ? member !== null : values.isMember === "true";
   const id = usesDatabase()
@@ -51,7 +57,7 @@ export async function POST(request: NextRequest) {
           message: values.message,
           productSku: values.productSku,
           productName: values.productName,
-          pageUrl: values.productUrl,
+          pageUrl: productPath,
         },
         new Date(),
       )
@@ -63,7 +69,8 @@ export async function POST(request: NextRequest) {
       rows: [
         ["Ürün", values.productName],
         ["Ürün kodu", values.productSku],
-        ["Ürün sayfası", values.productUrl],
+        // E-postada tiklanabilir tam adres: sitenin genel adresiyle (vekil arkasindaki ic adres degil).
+        ["Ürün sayfası", productPath ? `${getSiteUrl()}${productPath}` : ""],
         ["Ad Soyad", values.name],
         ["E-posta", values.email],
         ["Telefon", values.phone],

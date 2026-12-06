@@ -1,5 +1,6 @@
 import { readContentPanel, readVideosPanel } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession, panelCatalog } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { VideosClient } from "./VideosClient";
@@ -11,7 +12,7 @@ import { VideosClient } from "./VideosClient";
  */
 export default async function AdminVideosPage() {
   if (!usesDatabase()) return <VideosClient />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const db = database();
   const { videos } = await readContentPanel(db);
   return (

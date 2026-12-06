@@ -126,6 +126,28 @@ export const SUPPORT_QUESTION_LIMITS: Record<string, number> = {
 };
 
 /**
+ * Sitenin kendi sayfasinin yolu (kod incelemesi 7.6): "/" ile baslayan site
+ * ici yol ("/urun/evomig-205-p?x=1"); sitenin kendi adresi (origin
+ * verilirse) yoluna cevrilir. Baska site ("https://…", "//…", "/\\…") ve
+ * bozuk adres undefined: panelde baglanti yapilmaz, kayda yazilmaz.
+ */
+export function sitePath(value: string | undefined, origin?: string): string | undefined {
+  const text = value?.trim();
+  if (!text) return undefined;
+  const base = "https://site.invalid";
+  try {
+    const absolute = /^[a-z][a-z0-9+.-]*:/i.test(text);
+    if (absolute && (!origin || new URL(text).origin !== new URL(origin).origin)) return undefined;
+    if (!absolute && !text.startsWith("/")) return undefined;
+    const url = absolute ? new URL(text) : new URL(text, base);
+    if (!absolute && url.origin !== base) return undefined;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Urun destek sorusunun denetimi (tarayici ve sunucu): soru zorunlu;
  * e-posta ya da telefondan biri zorunlu; e-posta yazildiysa gecerli olmali.
  * Sorun yoksa null.

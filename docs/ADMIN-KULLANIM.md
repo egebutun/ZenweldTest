@@ -90,7 +90,10 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
     çerezde durur ve girişten **8 saat** sonra biter; uzamaz (KARARLAR
     K-94).
   - Geçerli yönetici oturumu yoksa panel sayfaları sunucuda gönderilmez;
-    giriş ekranına yönlendirilir.
+    giriş ekranına yönlendirilir. Oturum panel açıkken biterse (8 saat
+    doldu, hesap askıya alındı) menüden geçilen ekran da kaydedilen işlem
+    de giriş ekranına götürür; girişten sonra aynı ekrana dönülür (kod
+    incelemesi 7.2).
   - Bir hesaba 15 dakikada 10 yanlış şifre girilirse o hesaba 15 dakika
     giriş yapılamaz: "Çok fazla deneme yapıldı. 15 dakika sonra tekrar
     deneyin."
@@ -251,6 +254,10 @@ Garantiler, Yorumlar, Üyeler, Bayilik Başvuruları ve Mesajlar; kurallar
     görsel seçin veya URL girin."
   - Okunamayan dosya: "<dosya> okunamadı. Farklı bir dosya deneyin."
 - Logo alanlarında görselin çevresindeki boş beyaz kenar kırpılır.
+- Görsel (ya da video) yüklenirken **Kaydet** kapalıdır; bu sırada
+  yazılan başlık, telefon ya da işaretlenen kutu görsel gelince korunur
+  (Videolar, Satış Temsilcileri, Bayiler › Force yetkilileri, Hakkımızda;
+  kod incelemesi 7.5).
 - Tek görsel alanlarında (temsilci fotoğrafı, Hakkımızda görselleri)
   yüklenen dosyanın adresi "(yüklenen dosya)" diye görünür ve elle
   değiştirilemez; **Kaldır** ya da yeni dosya ile değişir.
@@ -995,7 +1002,9 @@ Adres: `/yonetim/urunler`. Açıklama: "<N> ürün listeleniyor".
 - **Model Kodu.**
 - **Marka:** Kutuda "Zenweld" ipucu; altında "Boşsa Zenweld; arama
   motorlarına bu marka gider". Başka markanın ürününde (ör. Jasic) yazılır.
-- **Garanti (ay).**
+- **Garanti (ay):** 0 ya da daha büyük tam sayı; boş bırakılamaz ("Garanti
+  süresini (ay) yazın (ör. 24).", "Garanti (ay) 0 ya da daha büyük tam
+  sayı olmalı (ör. 24).").
 - **Bölüm:** Değişince bölümün ilk kategorisi seçilir.
 - **Kategori:** Yalnızca seçili bölümün kategorileri.
 - **Sıra:** "Kategori sayfasında kaçıncı görünür (1 en başta). Boşsa
@@ -1003,8 +1012,13 @@ Adres: `/yonetim/urunler`. Açıklama: "<N> ürün listeleniyor".
   - Küçük numara önce gelir; aynı numaralı ürünler ada göre dizilir.
   - Kategori sayfasındaki "Önerilen" sıralama, panel listesinin sırası ve
     kategori kartında görsel yoksa kullanılan ürün buna göre belirlenir.
-- **Normal fiyat (KDV hariç, ₺)** (zorunlu): "İndirimsiz fiyat".
-- **KDV (%).**
+- **Normal fiyat (KDV hariç, ₺)** (zorunlu): "İndirimsiz fiyat". Kuruşlu
+  tutar yazılabilir. Boş kutu 0 sayılmaz: "Normal fiyatı (KDV hariç, ₺)
+  yazın."; eksi tutar: "Normal fiyat (KDV hariç) 0 ya da daha büyük bir
+  tutar olmalı."
+- **KDV (%):** 0–100 ("KDV oranını (%) yazın (ör. 20).", "KDV (%) 0 ile
+  100 arasında olmalı."). Sayı alanlarının denetimi iki modda aynı;
+  uyarı hangi alanda sorun olduğunu söyler (kod incelemesi 7.7, 4.12).
 - **KDV dahil:** Hesaplanır, değiştirilemez.
 - **Kampanya:**
   - "Bu ürüne kampanya / indirim uygula" işaretlenince alanlar açılır
@@ -1292,7 +1306,8 @@ başlık sayfada H2 olarak basılır; H3 ve bağlantı yazılamaz
   kaldırılsın mı?"
 - **Yeni Seçenek Tanımı:** Seçenek tanımı penceresini açar. Tanım hemen
   kaydedilir ve işaretli gelir; kategorinin kendisi formun Kaydet'i ile
-  kaydedilir.
+  kaydedilir. Penceredeki Kaydet, Vazgeç, X ve Enter kategoriyi kaydetmez
+  (kod incelemesi 7.1).
 - Tanım yoksa: "Henüz seçenek tanımı yok."
 - Form açıkken başka yerden silinen tanımlar kayda yazılmaz.
 
@@ -1674,7 +1689,8 @@ her değişiklik işlem kaydına yazılır. Farklar:
 - Adet, fiyat ve link düzeltme, **Satır ekle** ve satır silme sunucuya
   yazılır; geçmişe "Elle" kaydı düşer, işlemi yapan yönetici oturumdan
   alınır. Ürün sayfalarındaki stoktaki bayiler ve online satıcı kartları
-  hemen değişir.
+  hemen değişir. Bir alan kaydedilirken diğer alana yazılan değer geri
+  dönmez: yanıt gelince yalnızca o an yazılmayan kutular yenilenir (7.4).
 - **Satır ekle** ile listede zaten olan ürün seçilirse o satır düzeltilir.
 - **Stok geçerlilik süresi** sunucuya yazılır; sitede hemen geçerli olur.
 - **Dosya Yükle:** Dosyayı tarayıcı okur ve önizleme penceresi demo
@@ -1775,7 +1791,11 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
   KARARLAR K-132).
 - **Enlem (lat)** ("Google Maps'ten kopyalayabilirsiniz") ve **Boylam
   (lng).** Google Maps'te konuma sağ tıklayınca koordinat kopyalanır. Yeni
-  kayıtta 39.1 / 35.6 (Türkiye'nin ortası) gelir.
+  kayıtta 39.1 / 35.6 (Türkiye'nin ortası) gelir. Kutulardan birine
+  "41.0082, 28.9784" gibi iki sayı yapıştırılınca enlem ve boylam ayrı
+  ayrı dolar. Boş ya da sınır dışı konum kaydedilmez: "Enlemi (lat) yazın
+  (ör. 41.0082).", "Enlem (lat) -90 ile 90 arasında olmalı.", "Boylam
+  (lng) -180 ile 180 arasında olmalı." (7.7).
 - **Çalışma Saatleri:** Yeni kayıtta "Hafta içi 09:00 – 18:00".
 - **Bağlı olduğu online mağaza:**
   - "Yok" ya da online satıcılardan biri.
@@ -1946,7 +1966,11 @@ listelenir. Bayiler ana sitenin üyesi değildir.
 - **Tablo:**
   - Üye: ad soyad, e-posta, telefon.
   - Firma / Vergi No (yoksa —).
-  - **Rol:** Liste; seçilince hemen kaydedilir. Kendi satırında kilitlidir:
+  - **Rol:** Liste; seçilince onay sorulur, onaylanınca kaydedilir;
+    Yönetici yapılırken ayrıca "DİKKAT: Yönetici, yönetim panelinin
+    tamamına (siparişler, üyeler, ayarlar) erişir ve değişiklik yapar.
+    Yalnızca Zenweld çalışanına verin." uyarısı çıkar; vazgeçilirse rol değişmez (7.8).
+    Kendi satırında kilitlidir:
     "Kendi rolünüzü değiştiremezsiniz."
   - **Durum:** Rozet (Aktif / Askıda). Aktif üyede **Askıya al** (kendi
     satırında yok), askıdaki üyede **Aktifleştir**.
@@ -2050,7 +2074,8 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     kararı verilmedi; …" ([IS-KURALLARI.md › 32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar)).
   - **Ücret onayı** (salt okunur; 5.2, K-153): müşteriye onaya gönderilen
     listeler, eskiden yeniye: "<n>. liste · <an> · <gönderen>", karar
-    (Onay bekliyor / Onaylandı / Reddedildi), satırlar (Parça, İşçilik,
+    (Onay bekliyor / Onaylandı / Reddedildi / Geri çekildi: karar
+    verilmeden talep onay beklemekten çıktı), satırlar (Parça, İşçilik,
     Kurulum, Yol: ad × adet, müşteri tutarı), toplam ve kararı kimin, ne
     zaman, nasıl verdiği (Müşteri sitede / Müşteri adına: telefonla | yüz
     yüze). Boşsa "Müşteriye onaya gönderilmiş liste yok." Değişiklik
@@ -2060,15 +2085,24 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     garanti kararı (Garantili / Garanti dışı / Verilmedi) ve adımların
     süresi (talepten üstlenmeye, üstlenmeden bitişe, toplam). İş kaydını
     talebi üstlenen servis tutar.
-  - **Servis noktası:** "Şu anda: <nokta> · <durum>". Liste yakından
-    uzağa bütün noktalar (yetkili servisler ve Zenweld Merkez Servis):
+  - **Servis noktası:** "Şu anda: <nokta> · <durum>"; nokta yayından
+    kalkmış bayi ya da aktif hesabı olmayan merkezse "<nokta> (yeni talep
+    almıyor)" yazar: süren iş onda kalır, yeni talep atanmaz. Liste
+    yakından uzağa yeni talep alabilen noktalar (yetkili servisler ve
+    Zenweld Merkez Servis):
     "<ad> — <ilçe> / <il> (aynı ilçe | aynı il | yaklaşık <N> km)";
     seçilenin telefonu altında. **Bu noktaya ata** talebi o noktada
     "Servise atandı" yapar (daha önce reddetmiş olsa da); "<nokta>
     noktasına atandı." Atanan servise "yeni talebiniz var" e-postası gider
-    (veritabanı modu).
+    (demo modunda yazışmalara "Gönderilmedi" olarak düşer).
   - **Duruma müdahale:** durum listesi, "Neden (kayıtta görünür)" ve
-    **Durumu değiştir** (aynı durum seçiliyken kapalı). Servisi olmayan
+    **Durumu değiştir** (aynı durum seçiliyken kapalı). **Talep
+    üstlenildiyse** (servis üstlendi ya da yönetici çalışma durumuna
+    aldı) listede yalnızca Tamamlandı ve İptal vardır ve altında "Talep
+    servis tarafından üstlenildi: yönetici yalnızca Tamamlandı ya da İptal
+    yapabilir; servis talebi bırakmak isterse talebi başka bir servis
+    noktasına atayın." yazar; **Bu noktaya ata** açık kalır (K-134).
+    Üstlenilmemiş talepte bütün durumlar seçilebilir. Servisi olmayan
     talep Servise atandı, Servis üstlendi, İnceleniyor ya da İşlemde
     yapılamaz: "Önce talebi bir servis noktasına atayın." Talep alındı
     atamayı kaldırır. "Ücret onayı bekleniyor" listede yoktur (yalnızca
@@ -2149,7 +2183,9 @@ sitedeki garanti sorgulamaya anında yansır (aynı veri). Kurallar:
     **Faturayı aç** (fatura yeni sekmede açılır); karar notu varsa "Not:
     <not>"; "Kayıt: <tarih>"; garanti kayıt gününden başlamıyorsa
     "Başlangıç: <tarih>".
-  - **Garanti Bitişi:** Tarih kutusu; değişince hemen kaydedilir. Altında
+  - **Garanti Bitişi:** Tarih kutusu; yazarken kaydedilmez, alandan
+    çıkınca ya da Enter'a basınca (tarih geçerli ve değişmişse) bir kez
+    kaydedilir; kayıt yapılamazsa eski tarihe döner (7.3). Altında
     "Geçerli", "Süresi doldu" (bitiş bugünden önceyse) ya da "Geçersiz"
     (faturası reddedilmiş).
   - **Uzatılmış:** "+12 ay" kutusu. İşaretlenince bitiş tarihine 12 ay
@@ -2844,7 +2880,9 @@ Menüde Müşteriler ve Servis grubundadır. Sitedeki iletişim formundan ve
   mesaj üstte; sayfa başına 50 (bkz. [Uzun listeler](#2-ortak-davranışlar)).
   Boşsa "Henüz mesaj yok." / "Bu türde mesaj yok."
 - **Satıra tıklayınca:** Mesajın tamamı, E-posta, Telefon, Sayfa (formun
-  gönderildiği sayfa; tıklayınca yeni sekmede açılır).
+  gönderildiği sayfa; tıklayınca yeni sekmede açılır). Sayfa yalnızca
+  sitenin kendi sayfasıysa bağlantıdır; değilse (eski kayıtta başka bir
+  site) adres "(sitenin sayfası değil)" notuyla yazı olarak görünür (7.6).
   - **Durum** (Yeni, Okundu, Yanıtlandı) ve iç not; **Kaydet** →
     "Kaydedildi".
   - **Yazışmalar (<n>):** mesajın e-postaları ve **E-posta gönder**: alıcı

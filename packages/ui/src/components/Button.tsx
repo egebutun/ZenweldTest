@@ -32,6 +32,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   rightIcon?: ReactNode;
 }
 
+/**
+ * Dugme. Turu yazilmazsa "button": formun icinde (ya da formun icindeki
+ * bir pencerede) duran dugme formu kendiliginden gondermesin; formu
+ * gonderen dugmeye type="submit" yazilir (kod incelemesi 7.1).
+ */
 export function Button({
   variant = "primary",
   size = "md",
@@ -39,11 +44,13 @@ export function Button({
   leftIcon,
   rightIcon,
   className = "",
+  type = "button",
   children,
   ...rest
 }: ButtonProps) {
   return (
     <button
+      type={type}
       className={[
         "inline-flex items-center justify-center gap-2 rounded-[4px] font-semibold uppercase tracking-wide",
         "transition-colors duration-150 zw-focus disabled:opacity-50 disabled:cursor-not-allowed",

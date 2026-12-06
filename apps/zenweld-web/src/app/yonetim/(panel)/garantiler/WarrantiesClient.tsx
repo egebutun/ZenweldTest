@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileText, Trash2 } from "lucide-react";
-import { WARRANTY_CHECK_LABELS, isWarrantyValid, warrantyCheckOf, type WarrantyRecord } from "@zenweld/data";
+import { WARRANTY_CHECK_LABELS, isValidDateKey, isWarrantyValid, warrantyCheckOf, type WarrantyRecord } from "@zenweld/data";
 import type { WarrantyListPage } from "@zenweld/db";
 import { listUsers, useDatabase } from "@zenweld/store";
 import { Alert, Badge, Button, Select } from "@zenweld/ui";
@@ -39,10 +39,11 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
   const db = useDatabase();
   const actions = useRequestActions();
   const [error, setError] = useState<string | null>(null);
-  const run = async (action: Promise<PanelAnswer>) => {
+  const run = async (action: Promise<PanelAnswer>): Promise<boolean> => {
     setError(null);
     const answer = await action;
     if (!answer.ok) setError(answer.error);
+    return answer.ok;
   };
   const list = useListQuery();
   const today = istanbulDateKey(new Date());
@@ -173,14 +174,7 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
                     )}
                   </td>
                   <td className="px-4 py-2.5">
-                    <input
-                      type="date"
-                      value={w.expiresAt}
-                      disabled={actions.pending}
-                      onChange={(e) => e.target.value && void run(actions.setWarrantyExpiry(w, e.target.value))}
-                      className="rounded-[3px] border border-zw-grey-300 px-2 py-1 text-sm"
-                      aria-label="Garanti bitiş tarihi"
-                    />
+                    <ExpiryInput value={w.expiresAt} disabled={actions.pending} onSave={(date) => run(actions.setWarrantyExpiry(w, date))} />
                     <div className="mt-1">
                       <Badge tone={isWarrantyValid(w, today) ? "green" : "outline"}>
                         {rejected ? "Geçersiz" : expired ? "Süresi doldu" : "Geçerli"}
@@ -239,5 +233,57 @@ export function WarrantiesClient({ page }: { page?: WarrantyListPage }) {
         işaretli gelir; müşteri bunu seçemez.
       </p>
     </>
+  );
+}
+
+/**
+ * Garanti bitis tarihi (kod incelemesi 7.3): yazarken kaydedilmez (gunu
+ * "15" yazarken "1"de ayin 1'i kaydolmasin); alandan cikinca ya da Enter'a
+ * basinca tarih gecerli ve degismisse bir kez kaydedilir. Gecersiz ya da
+ * bos tarih kaydedilmez, kutu kayittaki tarihe doner.
+ */
+function ExpiryInput({ value, disabled, onSave }: { value: string; disabled: boolean; onSave: (date: string) => Promise<boolean> }) {
+  const [draft, setDraft] = useState(value);
+  const focused = useRef(false);
+  // Ayni tarih iki kez gonderilmesin (Enter'dan sonra kutu kapaninca odak da kaybolur).
+  const sent = useRef(value);
+  useEffect(() => {
+    sent.current = value;
+    if (!focused.current) setDraft(value);
+  }, [value]);
+  const commit = () => {
+    if (draft === sent.current) return;
+    if (!isValidDateKey(draft)) return setDraft(value);
+    sent.current = draft;
+    void onSave(draft).then((ok) => {
+      // Kaydedilemediyse kutu kayittaki tarihe doner (hata ekranin ustunde).
+      if (!ok) {
+        sent.current = value;
+        setDraft(value);
+      }
+    });
+  };
+  return (
+    <input
+      type="date"
+      value={draft}
+      disabled={disabled}
+      onFocus={() => {
+        focused.current = true;
+      }}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => {
+        focused.current = false;
+        commit();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        }
+      }}
+      className="rounded-[3px] border border-zw-grey-300 px-2 py-1 text-sm"
+      aria-label="Garanti bitiş tarihi"
+    />
   );
 }

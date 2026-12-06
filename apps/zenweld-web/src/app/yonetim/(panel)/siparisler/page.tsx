@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { readOrdersPage } from "@zenweld/db";
 import { orderListFilter, readerOf } from "@/lib/admin-lists";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { OrdersClient } from "./OrdersClient";
@@ -20,7 +21,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       </Suspense>
     );
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const filter = orderListFilter(readerOf(await searchParams));
   const page = await database().transaction((tx) => readOrdersPage(tx, new Date(), filter));
   return (

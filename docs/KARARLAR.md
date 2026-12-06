@@ -972,6 +972,13 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Üye olmayan müşteri** durumu talep numarası ve telefonunun son 4
   hanesiyle sorgular.
 - Yönetici bütün kayıtları görür, talebi başka servise atayabilir.
+- **Yöneticinin müdahalesi:** talep üstlenilmeden önce yönetici her duruma
+  alabilir. Üstlenildikten sonra işin akışına karışmaz: yalnızca
+  **Tamamlandı** ya da **İptal** yapar; servis işi bırakmak isterse talebi
+  başka bir servis noktasına atar (sahibinin kararı, kod incelemesi 6.4).
+  Bu yüzden müşterinin onayını bekleyen liste yöneticinin elinde başka
+  bir duruma geçip kararsız kalmaz; kapanan ya da başka servise geçen
+  talepte karar verilmemiş liste "geri çekildi" sayılır.
 - Müşteri makineyi yetkili servise ya da merkez servise elden getirirse
   kaydı servis kendi panelinden açar; kayıt o servisin işi olarak başlar.
 - Paneldeki iki hazır e-posta ("Servise talep bildirimi", "Servise
@@ -1210,7 +1217,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   gönderilen liste onaylanmış olmalı. Onaydan sonra liste değiştiyse
   (parça ya da ücret eklendi, silindi) yeniden onaya gönderilir.
 - Listesi olan işte tamamlamadan önce garanti kararı verilmiş olmalı.
-- Yönetici panelden durumu yine değiştirebilir (müdahale).
+- Yönetici panelden talebi yine Tamamlandı yapabilir (müdahale; K-134);
+  müşteriye giden "tamamlandı" e-postasına tutar yalnızca onaylanan liste
+  sonradan değişmediyse yazılır.
 - **Değişti → K-167:** liste boşsa garanti dışı iş de onaysız ve ücretsiz
   tamamlanır.
 - **Neden:** Sahibinin kararı (önerildi, onaylandı): "tamir onaydan sonra

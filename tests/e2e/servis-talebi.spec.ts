@@ -77,14 +77,23 @@ test.describe("üye", () => {
     await invoice.locator('input[type="file"]').setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: PDF });
 
     await fillRequest(page, { city: "İstanbul", district: "Maltepe" });
+    // Talepte acilan garanti kaydi icin Zenweld'e garanti bildirimi de gider (kod incelemesi 6.5).
+    const warrantyNotice = page.waitForRequest((r) => r.url().endsWith("/api/bildirim") && r.postDataJSON()?.type === "garanti");
     await page.getByRole("button", { name: tr.service.submit }).click();
     await expect(main.getByText(tr.service.successAssigned)).toBeVisible();
     const code = await codeOn(page);
+    expect((await warrantyNotice).postDataJSON().data).toMatchObject({ serialNumber: "ZW-2026-900001", ownerName: "Deneme Kişi" });
 
     const db = await readDb(page);
     expect(db.warranties.find((w) => w.serialNumber === "ZW-2026-900001")).toMatchObject({ proof: "invoice", check: "pending", ownerName: "Deneme Kişi" });
     // Istanbul'daki talep Istanbul'daki merkez servise atanir.
     expect(db.serviceRequests.find((r) => r.code === code)).toMatchObject({ status: "assigned", serviceCenter: true, serialNumber: "ZW-2026-900001", productId: "p-ultimate-250-mtc", origin: "site" });
+    // Merkez servise "yeni talebiniz var": demo modunda yazismalara "Gönderilmedi" (veritabani modundaki gibi; kod incelemesi 6.8).
+    const centerEmails = db.serviceAccounts.filter((a) => a.kind === "center" && a.status === "active").map((a) => a.email);
+    const assignedMails = (db.emailMessages ?? []).filter((m) => m.subject === `Yeni servis talebi — ${code} — Maltepe / İstanbul`);
+    expect(assignedMails.map((m) => m.to[0]).sort()).toEqual([...new Set(centerEmails)].sort());
+    expect(assignedMails.every((m) => m.status === "skipped" && m.entityId === db.serviceRequests.find((r) => r.code === code)?.id)).toBe(true);
+    expect(assignedMails[0]?.body).not.toContain("Deneme Kişi");
 
     await page.getByRole("link", { name: tr.account.myServiceRequests }).click();
     await expect(page).toHaveURL(/\/hesabim\/servis-taleplerim$/);

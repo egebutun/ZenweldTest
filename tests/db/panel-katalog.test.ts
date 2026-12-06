@@ -485,6 +485,10 @@ describe("ürünler", () => {
         error: tr.panel.categoryMissing,
       });
       expect(await adminSaveProduct(db, admin, productInput({ discount: { percent: 95 } }), T1)).toMatchObject({ status: 400 });
+      // Fiyat, KDV ve garanti: hata alanin adini soyler (kod incelemesi 7.7); bos kutu (null) 0 sayilmaz.
+      expect(await adminSaveProduct(db, admin, productInput({ vatRate: 150 }), T1)).toMatchObject({ status: 400, error: "KDV (%) 0 ile 100 arasında olmalı." });
+      expect(await adminSaveProduct(db, admin, productInput({ priceExVat: null }), T1)).toMatchObject({ status: 400, error: "Normal fiyatı (KDV hariç, ₺) yazın." });
+      expect(await adminSaveProduct(db, admin, productInput({ warrantyMonths: 12.5 }), T1)).toMatchObject({ status: 400, error: "Garanti (ay) 0 ya da daha büyük tam sayı olmalı (ör. 24)." });
       expect(await adminSaveProduct(db, admin, productInput({ priceExVat: -1 }), T1)).toMatchObject({ status: 400 });
       expect(await adminSaveProduct(db, admin, productInput({ sku: "" }), T1)).toMatchObject({ status: 400, error: "Ürün kodu zorunludur." });
 

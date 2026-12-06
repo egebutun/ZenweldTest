@@ -90,6 +90,27 @@ function codesInUse(products: Product[], selfId: string): Map<string, string> {
   return taken;
 }
 
+/** Fiyatin en buyuk degeri (TL; veritabanindaki para kolonu da bu sinirla). */
+export const MAX_PRICE = 1e10;
+
+/**
+ * Urunun sayi alanlari (iki mod: panel formu, demo ve sunucu ayni kural;
+ * kod incelemesi 7.7, 4.12). Bos kutu 0 sayilmaz (panel bos kutuyu NaN
+ * yazar). Normal fiyat 0 ya da daha buyuk; KDV yuzde 0–100; garanti 0 ya da
+ * daha buyuk tam ay. Hata metni alanin adini soyler. Sorun yoksa null.
+ */
+export function productNumbersError(p: Pick<Product, "priceExVat" | "vatRate" | "warrantyMonths">): string | null {
+  if (typeof p.priceExVat !== "number" || Number.isNaN(p.priceExVat)) return "Normal fiyatı (KDV hariç, ₺) yazın.";
+  if (!Number.isFinite(p.priceExVat) || p.priceExVat < 0 || p.priceExVat >= MAX_PRICE) {
+    return "Normal fiyat (KDV hariç) 0 ya da daha büyük bir tutar olmalı.";
+  }
+  if (typeof p.vatRate !== "number" || Number.isNaN(p.vatRate)) return "KDV oranını (%) yazın (ör. 20).";
+  if (p.vatRate < 0 || p.vatRate > 100) return "KDV (%) 0 ile 100 arasında olmalı.";
+  if (typeof p.warrantyMonths !== "number" || Number.isNaN(p.warrantyMonths)) return "Garanti süresini (ay) yazın (ör. 24).";
+  if (!Number.isInteger(p.warrantyMonths) || p.warrantyMonths < 0) return "Garanti (ay) 0 ya da daha büyük tam sayı olmalı (ör. 24).";
+  return null;
+}
+
 /** Urunun kendi kodu baska bir urunun ya da varyantinin koduyla ayni olamaz. */
 export function productCodeError(draft: Product, products: Product[]): string | null {
   const code = normalizeCode(draft.sku);

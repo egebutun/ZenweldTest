@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { FORCE_CONTACT_LIMIT, dealerDraftError, forceContactsError, type Dealer, type DealerBadge, type ForceContact } from "@zenweld/data";
+import { FORCE_CONTACT_LIMIT, dealerDraftError, forceContactsError, parseCoordinates, type Dealer, type DealerBadge, type ForceContact } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { Alert, Badge, Button, Checkbox, FormRow, Input, Modal, Select } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { ImageField } from "@/components/admin/ImageField";
+import { useImagesUploading } from "@/lib/admin-files";
 import { useNetworkActions } from "@/lib/admin-network";
 
 const EMPTY: Dealer = {
@@ -52,6 +53,8 @@ export function DealersClient() {
   const actions = useNetworkActions();
   const [listError, setListError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Dealer | null>(null);
+  // Yetkilinin fotografi yuklenirken Kaydet kapali (kod incelemesi 7.5).
+  const imagesUploading = useImagesUploading();
   const [city, setCity] = useState("");
 
   const cities = Array.from(new Set(db.dealers.map((d) => d.city))).sort((a, b) =>
@@ -229,20 +232,22 @@ export function DealersClient() {
               />
             </FormRow>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormRow label="Enlem (lat)" hint="Google Maps'ten kopyalayabilirsiniz">
+              <FormRow label="Enlem (lat)" hint={'Google Maps\'ten kopyalayabilirsiniz; "41.0082, 28.9784" yapıştırılınca enlem ve boylam ikisi de dolar'}>
                 <Input
                   type="number"
                   step="0.0001"
-                  value={editing.lat}
-                  onChange={(e) => setEditing({ ...editing, lat: Number(e.target.value) })}
+                  value={coordinateText(editing.lat)}
+                  onChange={(e) => setEditing({ ...editing, lat: coordinateOf(e.target.value) })}
+                  onPaste={(e) => pasteCoordinates(e, (pair) => setEditing((d) => d && { ...d, ...pair }))}
                 />
               </FormRow>
               <FormRow label="Boylam (lng)">
                 <Input
                   type="number"
                   step="0.0001"
-                  value={editing.lng}
-                  onChange={(e) => setEditing({ ...editing, lng: Number(e.target.value) })}
+                  value={coordinateText(editing.lng)}
+                  onChange={(e) => setEditing({ ...editing, lng: coordinateOf(e.target.value) })}
+                  onPaste={(e) => pasteCoordinates(e, (pair) => setEditing((d) => d && { ...d, ...pair }))}
                 />
               </FormRow>
             </div>
@@ -315,7 +320,14 @@ export function DealersClient() {
             {editing.forceDealer && (
               <ForceContactsEditor
                 contacts={editing.forceContacts ?? []}
-                onChange={(forceContacts) => setEditing({ ...editing, forceContacts: forceContacts.length ? forceContacts : undefined })}
+                // Degisiklik o anki taslaga uygulanir: fotograf gec gelince bu sirada yazilanlar silinmesin (kod incelemesi 7.5).
+                onChange={(change) =>
+                  setEditing((d) => {
+                    if (!d) return d;
+                    const forceContacts = change(d.forceContacts ?? []);
+                    return { ...d, forceContacts: forceContacts.length ? forceContacts : undefined };
+                  })
+                }
                 onError={setError}
                 uploadNote={actions.uploadNote}
               />
@@ -326,7 +338,7 @@ export function DealersClient() {
               onChange={(e) => setEditing({ ...editing, active: e.target.checked })}
             />
             <div className="flex gap-3 pt-2">
-              <Button onClick={() => void save()} disabled={actions.pending}>
+              <Button onClick={() => void save()} disabled={actions.pending || imagesUploading}>
                 Kaydet
               </Button>
               <Button
@@ -346,6 +358,18 @@ export function DealersClient() {
   );
 }
 
+/* Konum kutulari (kod incelemesi 7.7): bos kutu 0 sayilmaz (NaN kalir,
+ * kaydederken "Enlemi yazin"); Google Maps'ten "41.0082, 28.9784"
+ * yapistirilinca enlem ve boylam ikiye ayrilir. */
+const coordinateOf = (text: string) => (text.trim() === "" ? Number.NaN : Number(text));
+const coordinateText = (value: number) => (Number.isNaN(value) ? "" : value);
+function pasteCoordinates(e: React.ClipboardEvent<HTMLInputElement>, apply: (pair: { lat: number; lng: number }) => void) {
+  const pair = parseCoordinates(e.clipboardData.getData("text"));
+  if (!pair) return;
+  e.preventDefault();
+  apply(pair);
+}
+
 /**
  * FORCE YETKILILERI (KARARLAR K-164): Force bayisinin yetkilileri, sitedeki
  * sirasiyla; en fazla FORCE_CONTACT_LIMIT. Ad soyad ve telefon zorunlu;
@@ -359,16 +383,19 @@ function ForceContactsEditor({
   uploadNote,
 }: {
   contacts: ForceContact[];
-  onChange: (next: ForceContact[]) => void;
+  /** Listeye uygulanacak degisiklik (o anki listeyle cagrilir). */
+  onChange: (change: (list: ForceContact[]) => ForceContact[]) => void;
   onError: (message: string) => void;
   uploadNote?: string;
 }) {
-  const update = (i: number, patch: Partial<ForceContact>) => onChange(contacts.map((c, j) => (j === i ? { ...c, ...patch } : c)));
-  const move = (i: number, step: -1 | 1) => {
-    const next = [...contacts];
-    [next[i], next[i + step]] = [next[i + step], next[i]];
-    onChange(next);
-  };
+  // Kimlikle: fotograf gec gelirken sira degisse de dogru kisiye yazilir.
+  const update = (id: string, patch: Partial<ForceContact>) => onChange((list) => list.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const move = (i: number, step: -1 | 1) =>
+    onChange((list) => {
+      const next = [...list];
+      [next[i], next[i + step]] = [next[i + step], next[i]];
+      return next;
+    });
   return (
     <div data-force-yetkilileri className="rounded-[4px] border border-zw-grey-200 p-4">
       <div className="text-xs font-semibold uppercase tracking-wide text-zw-grey-600">Force yetkilileri</div>
@@ -387,30 +414,30 @@ function ForceContactsEditor({
                 <Button variant="ghost" size="sm" aria-label={`${i + 1}. yetkiliyi aşağı taşı`} disabled={i === contacts.length - 1} onClick={() => move(i, 1)}>
                   <ArrowDown size={15} />
                 </Button>
-                <Button variant="ghost" size="sm" aria-label={`${i + 1}. yetkiliyi sil`} onClick={() => onChange(contacts.filter((_, j) => j !== i))}>
+                <Button variant="ghost" size="sm" aria-label={`${i + 1}. yetkiliyi sil`} onClick={() => onChange((list) => list.filter((x) => x.id !== c.id))}>
                   <Trash2 size={15} />
                 </Button>
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <FormRow label="Ad Soyad" required>
-                <Input value={c.name} onChange={(e) => update(i, { name: e.target.value })} />
+                <Input value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} />
               </FormRow>
               <FormRow label="Görevi">
-                <Input value={c.title} placeholder="Force Satış Sorumlusu" onChange={(e) => update(i, { title: e.target.value })} />
+                <Input value={c.title} placeholder="Force Satış Sorumlusu" onChange={(e) => update(c.id, { title: e.target.value })} />
               </FormRow>
               <FormRow label="Telefon" required>
-                <Input value={c.phone} onChange={(e) => update(i, { phone: e.target.value })} />
+                <Input value={c.phone} onChange={(e) => update(c.id, { phone: e.target.value })} />
               </FormRow>
               <FormRow label="WhatsApp">
-                <Input value={c.whatsapp ?? ""} onChange={(e) => update(i, { whatsapp: e.target.value || undefined })} />
+                <Input value={c.whatsapp ?? ""} onChange={(e) => update(c.id, { whatsapp: e.target.value || undefined })} />
               </FormRow>
               <FormRow label="E-posta">
-                <Input type="email" value={c.email ?? ""} onChange={(e) => update(i, { email: e.target.value || undefined })} />
+                <Input type="email" value={c.email ?? ""} onChange={(e) => update(c.id, { email: e.target.value || undefined })} />
               </FormRow>
             </div>
             <FormRow label="Fotoğraf (isteğe bağlı)" hint="Yoksa ad soyadın baş harfleri gösterilir">
-              <ImageField rounded value={c.photoUrl} onChange={(photoUrl) => update(i, { photoUrl })} onError={onError} uploadNote={uploadNote} />
+              <ImageField rounded value={c.photoUrl} onChange={(photoUrl) => update(c.id, { photoUrl })} onError={onError} uploadNote={uploadNote} />
             </FormRow>
           </div>
         ))}
@@ -421,7 +448,7 @@ function ForceContactsEditor({
         size="sm"
         leftIcon={<Plus size={15} />}
         disabled={contacts.length >= FORCE_CONTACT_LIMIT}
-        onClick={() => onChange([...contacts, { id: `fc-${Date.now().toString(36)}`, name: "", title: "", phone: "" }])}
+        onClick={() => onChange((list) => [...list, { id: `fc-${Date.now().toString(36)}`, name: "", title: "", phone: "" }])}
       >
         Yetkili Ekle
       </Button>

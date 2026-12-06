@@ -1,5 +1,6 @@
 import { readSparePartsPanel } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession, panelCatalog } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { SparePartsClient } from "./SparePartsClient";
@@ -12,7 +13,7 @@ import { SparePartsClient } from "./SparePartsClient";
  */
 export default async function AdminSparePartsPage() {
   if (!usesDatabase()) return <SparePartsClient />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const { spareParts, schematics } = await readSparePartsPanel(database());
   return (
     <PageData data={{ ...(await panelCatalog()), spareParts, schematics }}>

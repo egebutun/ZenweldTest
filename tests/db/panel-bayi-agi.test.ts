@@ -117,7 +117,10 @@ describe("bayiler", () => {
         error: "Bayi türünü seçin: Yetkili Bayi, Yetkili Servis ya da ikisi.",
       });
       expect(await adminSaveDealer(db, admin, dealerInput({ badges: ["uydurma"] }), T1)).toMatchObject({ status: 400 });
-      expect(await adminSaveDealer(db, admin, dealerInput({ lat: 120 }), T1)).toMatchObject({ status: 400 });
+      // Konum: hata alanin adini soyler (kod incelemesi 7.7); bos kutu (null) 0 sayilmaz.
+      expect(await adminSaveDealer(db, admin, dealerInput({ lat: 120 }), T1)).toMatchObject({ status: 400, error: "Enlem (lat) -90 ile 90 arasında olmalı." });
+      expect(await adminSaveDealer(db, admin, dealerInput({ lng: 200 }), T1)).toMatchObject({ status: 400, error: "Boylam (lng) -180 ile 180 arasında olmalı." });
+      expect(await adminSaveDealer(db, admin, dealerInput({ lat: null }), T1)).toMatchObject({ status: 400, error: "Enlemi (lat) yazın (ör. 41.0082)." });
       expect(await adminSaveDealer(db, admin, dealerInput({ forceDealer: "evet" }), T1)).toMatchObject({ status: 400 });
       expect(await adminSaveDealer(db, admin, dealerInput({ retailerId: "r1" }), T1)).toEqual({ ok: false, status: 409, error: DEALER_STORE_TAKEN });
       expect(await adminSaveDealer(db, admin, dealerInput({ retailerId: "yok" }), T1)).toMatchObject({ status: 400, error: tr.panel.storeMissing });

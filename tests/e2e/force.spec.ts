@@ -322,6 +322,32 @@ test.describe("panel", () => {
     expect(problems).toEqual([]);
   });
 
+  test("Bayiler: Google Maps'ten yapıştırılan 'enlem, boylam' ikiye ayrılır; boş ya da sınır dışı konum alanın adıyla uyarır (kod incelemesi 7.7)", async ({ page, problems }) => {
+    await page.goto("/yonetim/bayiler");
+    await page.locator("tr", { hasText: "Ostim Kaynak Ekipmanları" }).getByRole("button", { name: "Düzenle" }).click();
+    const dialog = page.getByRole("dialog");
+    const lat = dialog.getByLabel("Enlem (lat)");
+    const lng = dialog.getByLabel("Boylam (lng)");
+    await lat.evaluate((input) => {
+      const data = new DataTransfer();
+      data.setData("text/plain", "39.9334, 32.8597");
+      input.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await expect(lat).toHaveValue("39.9334");
+    await expect(lng).toHaveValue("32.8597");
+    // Bos kutu 0 sayilmaz.
+    await lat.fill("");
+    await dialog.getByRole("button", { name: "Kaydet" }).click();
+    await expect(dialog).toContainText("Enlemi (lat) yazın (ör. 41.0082).");
+    await lat.fill("95");
+    await dialog.getByRole("button", { name: "Kaydet" }).click();
+    await expect(dialog).toContainText("Enlem (lat) -90 ile 90 arasında olmalı.");
+    await lat.fill("39.9334");
+    await dialog.getByRole("button", { name: "Kaydet" }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
   test("Bayiler: Force yetkilileri eklenir ve sıralanır; kurallar; kaydedilince Force haritasında ve Bayi ve Servis Ağı kartında görünür", async ({ page, problems }) => {
     await page.goto("/yonetim/bayiler");
     const row = page.locator("tr", { hasText: "Siteler Teknik Hırdavat" });

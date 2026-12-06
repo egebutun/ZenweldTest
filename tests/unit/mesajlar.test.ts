@@ -4,6 +4,7 @@ import {
   createSeedDatabase,
   isMessageReply,
   memberSupportMessage,
+  sitePath,
   type EmailMessage,
   type SupportMessage,
 } from "@zenweld/data";
@@ -102,5 +103,21 @@ describe("Hesabım › Mesajlarım", () => {
       expect(linked.filter((e) => !e.actorName && e.to.includes("info@zenweld.com"))).toHaveLength(1);
       expect(linked.filter((e) => isMessageReply(e, m.id))).toHaveLength(m.status === "answered" ? 1 : 0);
     }
+  });
+});
+
+describe("Mesajın sayfa adresi yalnızca sitenin kendi sayfası (kod incelemesi 7.6)", () => {
+  it("site içi yol alınır; başka site, protokolsüz adres, ters bölü ve javascript alınmaz", () => {
+    expect(sitePath("/urun/evomig-205-p?secenek=1#yorum")).toBe("/urun/evomig-205-p?secenek=1#yorum");
+    expect(sitePath(" /iletisim ")).toBe("/iletisim");
+    for (const bad of ["https://sahte.example/giris", "//sahte.example/giris", "/\\sahte.example", "javascript:alert(1)", "urun/x", "", undefined]) {
+      expect(sitePath(bad)).toBeUndefined();
+    }
+  });
+
+  it("sitenin kendi tam adresi yoluna çevrilir; başka adres çevrilmez", () => {
+    expect(sitePath("https://www.zenweld.com/urun/x?a=1", "https://www.zenweld.com")).toBe("/urun/x?a=1");
+    expect(sitePath("https://sahte.example/urun/x", "https://www.zenweld.com")).toBeUndefined();
+    expect(sitePath("http://www.zenweld.com/urun/x", "https://www.zenweld.com")).toBeUndefined();
   });
 });

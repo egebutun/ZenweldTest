@@ -40,6 +40,18 @@ test("üye: rolü ve durumu değişir (askıdaki üye giremez); silinir; işlem 
   const row = page.locator("tr", { hasText: MEMBER.email });
   await expect(row).toHaveCount(1);
 
+  // Rol tek tikla degismez: once onay sorulur (kod incelemesi 7.8). Vazgecilirse rol ayni kalir.
+  page.once("dialog", (d) => {
+    expect(d.message()).toContain("Yönetici, yönetim panelinin tamamına");
+    void d.dismiss();
+  });
+  await row.locator("select").selectOption("admin");
+  await expect(row.locator("select")).toHaveValue("individual");
+  expect((await memberRow()).role).toBe("individual");
+  page.once("dialog", (d) => {
+    expect(d.message()).toBe(`${MEMBER.email}: rolü "Bireysel" yerine "Kurumsal" olsun mu?`);
+    void d.accept();
+  });
   await row.locator("select").selectOption("business");
   await expect.poll(async () => (await memberRow()).role).toBe("business");
   // Hemen ardindan durum: kendi kaydi uyari vermez.

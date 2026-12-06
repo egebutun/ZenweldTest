@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { sitePath } from "@zenweld/data";
 import type { CountedListPage, SupportMessageRecord } from "@zenweld/db";
 import { listSupportMessages, useDatabase } from "@zenweld/store";
 import { Alert, Badge, Button, Select, Textarea } from "@zenweld/ui";
@@ -181,13 +182,7 @@ function MessageDetail({
         <dl className="space-y-1">
           {row("E-posta", m.email)}
           {row("Telefon", m.phone)}
-          {m.pageUrl &&
-            row(
-              "Sayfa",
-              <a href={m.pageUrl} target="_blank" rel="noreferrer" className="text-zw-red-700 hover:underline">
-                {m.pageUrl}
-              </a>,
-            )}
+          {m.pageUrl && row("Sayfa", <PageLink url={m.pageUrl} />)}
         </dl>
       </div>
       <div className="space-y-3">
@@ -231,4 +226,20 @@ function MessageDetail({
 /** Panelden yazilan yanitin konusu. */
 function replySubject(m: SupportMessageRecord): string {
   return m.type === "urun-destek" ? `Zenweld — ${m.productName ?? "ürün sorunuz"}` : `Zenweld — ${m.subject ?? "mesajınız"}`;
+}
+
+/**
+ * Mesajin gonderildigi sayfa: yalnizca sitenin kendi sayfasi baglanti olur
+ * (kod incelemesi 7.6; eski kayitlarda tam adres de olabilir). Baska siteye
+ * giden adres yazi olarak gorunur, tiklanmaz: ziyaretci sahte bir sayfa
+ * gonderip yoneticiyi oraya goturemesin.
+ */
+function PageLink({ url }: { url: string }) {
+  const path = sitePath(url, typeof window === "undefined" ? undefined : window.location.origin);
+  if (!path) return <span className="break-all text-zw-grey-600">{url} (sitenin sayfası değil)</span>;
+  return (
+    <a href={path} target="_blank" rel="noreferrer" className="text-zw-red-700 hover:underline">
+      {path}
+    </a>
+  );
 }

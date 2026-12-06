@@ -1,5 +1,6 @@
 import { readStockPanel, type StockPanelView } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { StockClient } from "./StockClient";
@@ -20,7 +21,7 @@ function viewOf(params: Record<string, string | string[] | undefined>): StockPan
  */
 export default async function AdminStockPage({ searchParams }: { searchParams: Search }) {
   if (!usesDatabase()) return <StockClient />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const { data, summaries } = await readStockPanel(database(), viewOf(await searchParams));
   return (
     <PageData data={data}>

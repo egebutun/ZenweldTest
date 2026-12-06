@@ -31,9 +31,14 @@ satırı (K-166), maliyet listesi boş işin ücretsiz tamamlanması (K-167),
 satıştan kalkan makinelerin garanti ve servis formlarında seçilmesi (K-169),
 müşteriye giden onay e-postasında formdan yazılan metnin olmaması ve aynı
 adrese saatte en çok 3 onay (K-171).
-Kod incelemesi düzeltmeleri (6.1–6.3): müşteri bilgisi, garanti faturası
+Kod incelemesi düzeltmeleri (6.1–6.8): müşteri bilgisi, garanti faturası
 ve servisin müşteriye görünmesi duruma değil üstlenmeye bağlı (K-133,
-K-134); merkez servis hesabı yokken devir yok.
+K-134); merkez servis hesabı yokken devir yok; üstlenilmiş talepte
+yönetici yalnızca Tamamlandı, İptal ya da başka servise atama yapar,
+karar verilmemiş liste "geri çekildi" olur (K-134); servis formundan
+açılan garanti kaydının bildirimi; yayından kalkan bayinin süren işinde
+adı görünür; merkez adresi ilk açılan hesaptan; demo modunda atama
+e-postası yazışmalarda.
 Garanti süresi 24 ay (K-139).
 
 ---
@@ -146,6 +151,9 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     durumuna (Servis üstlendi, İnceleniyor, İşlemde) alırsa servis adına
     üstlenme sayılır; üstlenilmemiş talebi kapatırsa sayılmaz. Servisin
     müşteri bilgisini ve faturayı, müşterinin servisi görmesi buna bağlı.
+  - Talep üstlenildikten sonra yönetici işin akışına karışmaz: yalnızca
+    Tamamlandı ya da İptal yapar; servis işi bırakmak isterse talebi başka
+    servise atar.
   - Müşteri ara durumları ve servisin bilgisini görür.
   - Müşteri makineyi servise elden getirirse kaydı servis kendisi açar.
   - Garanti dışı işte ücreti müşteri sitede onaylar; servis de müşteri

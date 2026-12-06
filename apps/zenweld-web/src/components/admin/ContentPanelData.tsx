@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { readContentPanel } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 
@@ -14,6 +15,6 @@ import { database, usesDatabase } from "@/lib/server/db";
  */
 export async function ContentPanelData({ children }: { children: ReactNode }) {
   if (!usesDatabase()) return <>{children}</>;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   return <PageData data={await readContentPanel(database())}>{children}</PageData>;
 }

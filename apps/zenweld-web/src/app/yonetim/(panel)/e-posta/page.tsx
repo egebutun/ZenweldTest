@@ -1,6 +1,7 @@
 import { isEmailType } from "@zenweld/data";
 import { readEmailLog, readEmailSettings, readMailboxStates } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { DEFAULT_SENDER, SUPPORT_EMAIL } from "@/lib/server/mail";
@@ -33,7 +34,7 @@ export default async function EmailPage({ searchParams }: { searchParams: Promis
   };
   const defaults = { sender: DEFAULT_SENDER, recipient: SUPPORT_EMAIL };
   if (!usesDatabase()) return <EmailClient type={type} filter={filter} defaults={defaults} />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const db = database();
   const [settings, page, states] = await Promise.all([
     readEmailSettings(db),

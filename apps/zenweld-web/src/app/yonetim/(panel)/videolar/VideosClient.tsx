@@ -24,7 +24,7 @@ import { ImageField } from "@/components/admin/ImageField";
 import { VideoCover } from "@/components/home/VideoCover";
 import { useContentActions, type PanelAnswer } from "@/lib/admin-content";
 import { useSettingsActions } from "@/lib/admin-settings";
-import { uploadVideoFile, useUploads } from "@/lib/admin-files";
+import { uploadVideoFile, useImagesUploading, useUploads } from "@/lib/admin-files";
 import { usePanelFeatures } from "@/components/admin/PanelFeatures";
 
 /**
@@ -90,6 +90,8 @@ export function VideosClient() {
   const content = useContentActions();
   const settingsActions = useSettingsActions();
   const uploads = useUploads();
+  // Kapak gorseli yuklenirken Kaydet kapali (kod incelemesi 7.5).
+  const imagesUploading = useImagesUploading();
   const features = usePanelFeatures();
   const router = useRouter();
   const videos = listVideos(db);
@@ -391,7 +393,13 @@ export function VideosClient() {
                   )}
                 </span>
                 <div className="flex-1">
-                  <ImageField value={editing.cover} onChange={(cover) => setEditing({ ...editing, cover })} onError={setError} uploadNote={uploads.imageNote} />
+                  <ImageField
+                    value={editing.cover}
+                    // Gorsel gec gelir: o anki taslaga uygulanir (bu sirada yazilan baslik ya da video yuklemesi silinmesin).
+                    onChange={(cover) => setEditing((d) => d && { ...d, cover })}
+                    onError={setError}
+                    uploadNote={uploads.imageNote}
+                  />
                 </div>
               </div>
             </FormRow>
@@ -407,7 +415,7 @@ export function VideosClient() {
             <Checkbox label="Anasayfada göster" checked={editing.showOnHome} onChange={(e) => setEditing({ ...editing, showOnHome: e.target.checked })} />
             <Checkbox label="Yayında" checked={editing.active} onChange={(e) => setEditing({ ...editing, active: e.target.checked })} />
             <div className="flex gap-2 pt-2">
-              <Button onClick={() => void save()} disabled={content.pending || (progress !== null && !progress.done)}>
+              <Button onClick={() => void save()} disabled={content.pending || imagesUploading || (progress !== null && !progress.done)}>
                 Kaydet
               </Button>
               <Button variant="outline" onClick={close}>

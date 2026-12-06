@@ -174,15 +174,24 @@ export interface ServicePoint {
   phone?: string;
   lat?: number;
   lng?: number;
+  /**
+   * Yalnizca gosterim icin (kod incelemesi 6.6): yayindan kalkmis ya da
+   * "Yetkili Servis" rozeti kaldirilmis bayi, askidaki merkez. Suren
+   * islerinde adi, adresi ve telefonu gorunur; yeni talep atanmaz, merkeze
+   * devredilmez (serviceCandidates, centerOpen, adminServiceActionError).
+   */
+  retired?: boolean;
 }
 
 /**
- * Servis noktalari: yayindaki yetkili servisler ve merkez servis. Merkezin
- * adresi ve konumu ilk aktif merkez servis hesabindadir; konumu girilmemisse
+ * Servis noktalari: yayindaki yetkili servisler ve merkez servis; ardindan
+ * yalnizca gosterim icin (retired) yayinda olmayan bayiler ve aktif hesabi
+ * olmayan merkez. Merkezin adresi ve konumu ilk aktif merkez servis
+ * hesabindadir (hesaplar acilis sirasiyla verilir; 6.7); konumu girilmemisse
  * merkez listenin sonunda kalir (yalnizca baska nokta yoksa atanir).
  */
 export function servicePoints(dealers: Dealer[], accounts: Pick<ServiceAccount, "kind" | "status" | "address" | "city" | "district" | "phone" | "lat" | "lng">[]): ServicePoint[] {
-  const points: ServicePoint[] = dealers.filter(isServicePoint).map((d) => ({
+  const point = (d: Dealer): ServicePoint => ({
     id: d.id,
     name: d.name,
     center: false,
@@ -192,21 +201,25 @@ export function servicePoints(dealers: Dealer[], accounts: Pick<ServiceAccount, 
     phone: d.phone,
     lat: d.lat,
     lng: d.lng,
-  }));
-  const center = accounts.find((a) => a.kind === "center" && a.status === "active");
-  if (center) {
-    points.push({
-      id: CENTER_POINT,
-      name: CENTER_NAME,
-      center: true,
-      city: center.city ?? "",
-      district: center.district ?? "",
-      address: center.address,
-      phone: center.phone,
-      lat: center.lat,
-      lng: center.lng,
-    });
-  }
+  });
+  const points: ServicePoint[] = dealers.filter(isServicePoint).map(point);
+  const activeCenter = accounts.find((a) => a.kind === "center" && a.status === "active");
+  const center = activeCenter ?? accounts.find((a) => a.kind === "center");
+  const centerPoint: ServicePoint = {
+    id: CENTER_POINT,
+    name: CENTER_NAME,
+    center: true,
+    city: center?.city ?? "",
+    district: center?.district ?? "",
+    address: center?.address,
+    phone: center?.phone,
+    lat: center?.lat,
+    lng: center?.lng,
+  };
+  if (activeCenter) points.push(centerPoint);
+  // Gosterim icin: suren islerinde servisin adi kaybolmasin (6.6).
+  for (const d of dealers) if (!isServicePoint(d)) points.push({ ...point(d), retired: true });
+  if (!activeCenter) points.push({ ...centerPoint, retired: true });
   return points;
 }
 
@@ -264,7 +277,9 @@ export function serviceCandidates(location: { city: string; district: string }, 
   const province = BY_KEY.get(placeKey(location.city));
   const city = placeKey(location.city);
   const district = placeKey(location.district);
+  // Yalnizca gosterim icin olan noktalar (retired) aday degildir.
   return points
+    .filter((point) => !point.retired)
     .map((point) => {
       const sameCity = Boolean(point.city) && placeKey(point.city) === city;
       const match: ServiceMatch = sameCity && placeKey(point.district) === district ? "district" : sameCity ? "city" : "distance";
@@ -395,6 +410,8 @@ export interface CustomerApproval {
   channel?: ApprovalChannel;
   /** Musteri simdi karar verebilir mi */
   pending: boolean;
+  /** Karar verilmeden geri cekildi (talep artik onay beklemiyor; kod incelemesi 6.4) */
+  withdrawn: boolean;
 }
 
 export function customerApproval(r: Pick<ServiceRequest, "status" | "approvals">): CustomerApproval | undefined {
@@ -407,6 +424,7 @@ export function customerApproval(r: Pick<ServiceRequest, "status" | "approvals">
     total: latest.total,
     ...(latest.decision ? { decision: latest.decision, decidedAt: latest.decidedAt, channel: latest.channel } : {}),
     pending: r.status === "price-pending" && !latest.decision,
+    withdrawn: r.status !== "price-pending" && !latest.decision,
   };
 }
 

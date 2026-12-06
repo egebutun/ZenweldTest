@@ -1,5 +1,6 @@
 import { readCouponsPanel } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession, panelCatalog } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { EditCouponClient } from "./EditCouponClient";
@@ -12,7 +13,7 @@ import { EditCouponClient } from "./EditCouponClient";
 export default async function EditCouponPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!usesDatabase()) return <EditCouponClient id={id} />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const data = { ...(await readCouponsPanel(database(), id)), ...(await panelCatalog()) };
   return (
     <PageData data={data}>

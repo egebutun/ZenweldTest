@@ -1,5 +1,6 @@
 import { readInvoiceChecks } from "@zenweld/db";
 import { PageData } from "@/components/common/PageData";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession, panelCatalog } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { InvoiceCheckClient } from "./InvoiceCheckClient";
@@ -11,7 +12,7 @@ import { InvoiceCheckClient } from "./InvoiceCheckClient";
  */
 export default async function AdminInvoiceCheckPage() {
   if (!usesDatabase()) return <InvoiceCheckClient />;
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const { warranties, serials, openSerials, forceSellers } = await readInvoiceChecks(database());
   return (
     <PageData data={{ ...(await panelCatalog()), warranties, machineSerials: serials }}>

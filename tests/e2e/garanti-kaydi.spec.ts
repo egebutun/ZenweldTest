@@ -171,6 +171,28 @@ test.describe("panel", () => {
     expect(problems).toEqual([]);
   });
 
+  test("Garantiler: bitiş tarihi yazarken kaydedilmez; alandan çıkınca ya da Enter ile bir kez kaydedilir (kod incelemesi 7.3)", async ({ page }) => {
+    const serial = "ZW250-2026-004821";
+    await page.goto(`/yonetim/garantiler?ara=${serial}`);
+    const stored = async () => (await readDb(page)).warranties.find((w) => w.serialNumber === serial)!.expiresAt;
+    const before = await stored();
+    const input = page.getByLabel("Garanti bitiş tarihi");
+    await expect(input).toHaveValue(before);
+    // Yazarken (degisiklik olayi) kaydedilmez.
+    await input.fill("2031-01-01");
+    expect(await stored()).toBe(before);
+    // Alandan cikinca kaydedilir. (Tarih kutusunda Tab once gun, ay ve yil
+    // bolumleri arasinda gezer; kutudan cikis dogrudan yapilir.)
+    await input.blur();
+    await expect.poll(stored).toBe("2031-01-01");
+    // Enter ile de kaydedilir; kutu ayni kalir.
+    await input.fill("2031-02-15");
+    expect(await stored()).toBe("2031-01-01");
+    await input.press("Enter");
+    await expect.poll(stored).toBe("2031-02-15");
+    await expect(input).toHaveValue("2031-02-15");
+  });
+
   test("Garantiler: eski kayıtlar 'Eski kayıt'; kontrol durumu ve fatura sütunu", async ({ page }) => {
     await page.goto("/yonetim/garantiler?ara=ZW250-2026-004821");
     await expect(page.locator("[data-kontrol]")).toHaveAttribute("data-kontrol", "legacy");

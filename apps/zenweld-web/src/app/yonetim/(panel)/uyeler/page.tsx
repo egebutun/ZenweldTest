@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { readMembersPage } from "@zenweld/db";
 import { memberListFilter, readerOf } from "@/lib/admin-lists";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { MembersClient } from "./MembersClient";
@@ -20,7 +21,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
       </Suspense>
     );
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const page = await readMembersPage(database(), memberListFilter(readerOf(await searchParams)));
   return (
     <Suspense>

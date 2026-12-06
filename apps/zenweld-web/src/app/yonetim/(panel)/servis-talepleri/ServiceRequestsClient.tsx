@@ -4,14 +4,17 @@ import { Fragment, useMemo, useState } from "react";
 import { AlertTriangle, ChevronDown } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import {
+  SERVICE_FLOW_ERRORS,
   SERVICE_REASON_LABELS,
   SERVICE_STATUS_LABELS,
   SERVICE_STATUS_LIST,
+  adminStatusOptions,
   isUnanswered,
   pointOf,
   serialWarranty,
   serviceCandidates,
   serviceMatchText,
+  tookOver,
   type ServicePoint,
   type ServiceRequest,
   type ServiceRequestStatus,
@@ -171,6 +174,10 @@ function RequestDetail({
   // Yakindan uzaga servis noktalari (merkez dahil); ilki talebin kendiliginden atanacagi nokta.
   const candidates = useMemo(() => serviceCandidates(request, points), [request, points]);
   const current = pointOf(request);
+  const currentPoint = points.find((p) => p.id === current);
+  // Ustlenilmis talepte yonetici yalnizca Tamamlandi ya da Iptal yapar; baska noktaya atama acik (K-134).
+  const statusOptions = adminStatusOptions(request);
+  const taken = tookOver(request, current);
   const [pointId, setPointId] = useState(current ?? candidates[0]?.point.id ?? "");
   const [status, setStatus] = useState<ServiceRequestStatus>(request.status);
   const [statusNote, setStatusNote] = useState("");
@@ -226,7 +233,7 @@ function RequestDetail({
         </div>
         <div>
           <div className="mb-1 text-xs font-bold uppercase tracking-wide text-zw-grey-600">Ücret onayı</div>
-          <ApprovalHistory approvals={request.approvals} />
+          <ApprovalHistory request={request} />
         </div>
       </div>
 
@@ -234,7 +241,9 @@ function RequestDetail({
         <div className="space-y-2 rounded-[4px] border border-zw-grey-200 bg-white p-3 text-sm" data-servis-atama>
           <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Servis noktası</div>
           <p>
-            Şu anda: <b>{points.find((p) => p.id === current)?.name ?? "Atanmadı"}</b> · <ServiceStatusBadge status={request.status} />
+            Şu anda: <b>{currentPoint?.name ?? "Atanmadı"}</b>
+            {/* Yayindan kalkmis bayi ya da askidaki merkez: suren isi gorunur, yeni talep almaz (6.6). */}
+            {currentPoint?.retired && <span className="text-zw-grey-500"> (yeni talep almıyor)</span>} · <ServiceStatusBadge status={request.status} />
           </p>
           <Select aria-label="Servis noktası" value={pointId} onChange={(e) => setPointId(e.target.value)}>
             {candidates.map((c) => (
@@ -258,13 +267,14 @@ function RequestDetail({
         <div className="space-y-2 rounded-[4px] border border-zw-grey-200 bg-white p-3 text-sm">
           <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Duruma müdahale</div>
           <Select aria-label="Durum" value={status} onChange={(e) => setStatus(e.target.value as ServiceRequestStatus)}>
-            {/* "Ücret onayı bekleniyor" yalnizca servisin listeyi onaya gondermesiyle olur. */}
-            {SERVICE_STATUS_LIST.filter((s) => s !== "price-pending" || s === request.status).map((s) => (
+            {/* Ustlenilmis talepte yalnizca Tamamlandi ya da Iptal (K-134); bugunku durum gorunsun diye listede kalir. */}
+            {SERVICE_STATUS_LIST.filter((s) => statusOptions.includes(s) || s === request.status).map((s) => (
               <option key={s} value={s}>
                 {SERVICE_STATUS_LABELS[s]}
               </option>
             ))}
           </Select>
+          {taken && <p className="text-xs text-zw-grey-500">{SERVICE_FLOW_ERRORS.adminTaken}</p>}
           <Textarea value={statusNote} onChange={(e) => setStatusNote(e.target.value)} placeholder="Neden (kayıtta görünür)" className="min-h-16 bg-white" />
           <Button
             size="sm"

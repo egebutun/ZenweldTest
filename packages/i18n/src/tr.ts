@@ -1120,6 +1120,7 @@ export const tr = {
     approvalRejectConfirm: "Ücreti reddederseniz makineniz onarılmadan iade edilebilir. Reddetmek istiyor musunuz?",
     approvalApproved: "Ücreti onayladınız",
     approvalRejected: "Ücreti reddettiniz",
+    approvalWithdrawn: "Bu liste geri çekildi; sizden karar beklenmiyor.",
     approvalByService: "Kararınızı servis sizin adınıza işledi",
     approvalDone: "Kararınız kaydedildi.",
     closedReason: "Kapanış nedeni",

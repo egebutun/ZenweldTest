@@ -1,4 +1,5 @@
 import { auditLogFacets, readAuditLog } from "@zenweld/db";
+import { LoginRedirect } from "@/components/admin/LoginRedirect";
 import { hasPanelSession } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { beforeParam, param, type LogParams } from "@/lib/admin-log-params";
@@ -23,7 +24,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   if (!usesDatabase()) {
     return <AuditLogClient page={{ entries: [], more: false }} facets={{ entityTypes: [], actors: [] }} filter={filter} recorded={false} />;
   }
-  if (!(await hasPanelSession())) return null;
+  if (!(await hasPanelSession())) return <LoginRedirect />;
   const db = database();
   const page = await readAuditLog(db, {
     entityType: filter.tur,

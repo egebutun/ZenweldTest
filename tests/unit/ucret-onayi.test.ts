@@ -6,6 +6,8 @@ import {
   applyApprovalDecision,
   applyCloseUnrepaired,
   applySendApproval,
+  approvalState,
+  approvedListUnchanged,
   closeUnrepairedError,
   closedReason,
   completionError,
@@ -169,6 +171,7 @@ describe("müşterinin gördüğü", () => {
       ],
       total: 2750,
       pending: true,
+      withdrawn: false,
     });
     const view = memberServiceRequest(customerDecision(pending, "approved", later), []);
     expect(view.approval).toMatchObject({ decision: "approved", channel: "site", pending: false });
@@ -202,5 +205,32 @@ describe("müşteriye e-postalar (5.3)", () => {
     expect(serviceDoneMail({ ...r, work: undefined }, "https://zenweld.com").body).not.toContain("tutar");
     // Onaydan sonra liste bosaltilip ucretsiz tamamlanan is (K-167): eski tutar yazilmaz.
     expect(serviceDoneMail({ ...r, ...approved, parts: [], charges: [] }, "https://zenweld.com").body).not.toContain("tutar");
+    // Onaydan sonra liste degisti ve yonetici isi tamamladi (K-154): onaylanmamis yeni tutar da eski tutar da yazilmaz (kod incelemesi 6.4).
+    const changed = { ...approved, parts: [{ ...part, quantity: 3 }] };
+    expect(approvedListUnchanged(approved)).toBe(true);
+    expect(approvedListUnchanged(changed)).toBe(false);
+    expect(serviceDoneMail({ ...r, ...changed }, "https://zenweld.com").body).not.toContain("tutar");
+    // Onay bekleyen liste varken yonetici tamamladi: tutar yazilmaz.
+    expect(serviceDoneMail({ ...r, ...applySendApproval(request(), by, at, "a1") }, "https://zenweld.com").body).not.toContain("tutar");
+  });
+});
+
+describe("yönetici bekleyen listeli talebi kapatır ya da başka noktaya atar (kod incelemesi 6.4)", () => {
+  const pending = applySendApproval(request(), by, at, "a1");
+
+  it("karar verilmemiş liste “geri çekildi”: müşteri karar veremez, panelde de “Geri çekildi”", () => {
+    expect(approvalState(pending, pending.approvals![0])).toBe("pending");
+    for (const status of ["cancelled", "done", "assigned"] as const) {
+      const closed = { ...pending, status };
+      expect(customerApproval(closed)).toMatchObject({ pending: false, withdrawn: true });
+      expect(approvalState(closed, closed.approvals![0])).toBe("withdrawn");
+    }
+    // Karar verilmis liste geri cekilmez.
+    const approved = customerDecision(pending, "approved", later);
+    expect(customerApproval({ ...approved, status: "cancelled" })).toMatchObject({ decision: "approved", withdrawn: false });
+    expect(approvalState({ ...approved, status: "cancelled" }, approved.approvals![0])).toBe("approved");
+    // Servis yeni liste gonderince eskisi (kararsizsa) geri cekilmis sayilir.
+    const second = applySendApproval({ ...pending, status: "inspecting" }, by, later, "a2");
+    expect([approvalState(second, second.approvals![0]), approvalState(second, second.approvals![1])]).toEqual(["withdrawn", "pending"]);
   });
 });

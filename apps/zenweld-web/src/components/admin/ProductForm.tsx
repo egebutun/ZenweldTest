@@ -5,6 +5,7 @@ import {
   DEFAULT_WARRANTY_MONTHS,
   optionsError,
   productCodeError,
+  productNumbersError,
   productSlugTakenText,
   tidyFilterValues,
   tidyOptions,
@@ -81,6 +82,9 @@ export function ProductForm({ product }: { product?: Product }) {
 
     const codeProblem = productCodeError(draft, db.products);
     if (codeProblem) return form.fail(codeProblem);
+    // Fiyat, KDV ve garanti: bos kutu 0 sayilmaz; sunucu ayni kurali yeniden dener (kod incelemesi 7.7).
+    const numbersProblem = productNumbersError(draft);
+    if (numbersProblem) return form.fail(numbersProblem, "temel");
 
     const slug = resolveSlug(draft.slug, draft.name);
     if (!slug) return form.fail(EMPTY_SLUG_ERROR, "seo");

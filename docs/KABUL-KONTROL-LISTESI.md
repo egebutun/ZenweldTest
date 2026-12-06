@@ -1012,6 +1012,20 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Tarayıcı deposu dolunca kırmızı "Kaydedilemedi…" bandı çıkar ve
       "kaydedildi" mesajı görünmez.
 
+- [ ] Veritabanı modunda oturum panel açıkken bitince (ör. oturum çerezi
+      silinince) menüden geçilen ekran ve kaydedilen işlem giriş ekranına
+      götürür; girişten sonra aynı ekrana dönülür (7.2).
+- [ ] Görsel yüklenirken Kaydet kapalıdır; bu sırada yazılan başlık ya da
+      telefon görsel gelince silinmez (Videolar, Satış Temsilcileri,
+      Bayiler › Force yetkilileri, Hakkımızda; 7.5).
+- [ ] Üyeler'de rol değiştirilince onay sorulur; Yönetici yapılırken
+      ayrıca "DİKKAT: …" uyarısı çıkar; vazgeçilirse rol değişmez (7.8).
+- [ ] Garantiler'de bitiş tarihi yazarken kaydedilmez; alandan çıkınca ya
+      da Enter ile bir kez kaydedilir (7.3).
+- [ ] Mesajlar'da başka siteye giden eski "Sayfa" adresi bağlantı olmaz,
+      "(sitenin sayfası değil)" yazar; ürün sorusu başka site adresiyle
+      gönderilirse sayfa kaydedilmez (7.6).
+
 ---
 
 ## 16. Panel: satış
@@ -1333,6 +1347,15 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       değişiklikleri ile tablodan değişen ürünlerin filtre değerleri
       yazılmıştır; `redirects`'te eski adresler vardır.
 
+- [ ] Kategori formunda **Yeni Seçenek Tanımı** penceresinde Kaydet,
+      Vazgeç, X ya da Enter kategoriyi kaydetmez; yeni kategoride
+      kategori oluşmaz (7.1).
+- [ ] Ürün formunda fiyat boşaltılınca "Normal fiyatı (KDV hariç, ₺)
+      yazın.", KDV 150 girilince "KDV (%) 0 ile 100 arasında olmalı.",
+      garanti 12,5 girilince "Garanti (ay) 0 ya da daha büyük tam sayı
+      olmalı (ör. 24)." çıkar; iki modda kaydedilmez. Kuruşlu fiyat
+      (1.250,50) kaydedilir (7.7, 4.12).
+
 ---
 
 ## 18. Panel: stok
@@ -1391,6 +1414,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       haline döner; geçmişte "Geri alma" kaydı düşer, düğme kaybolur.
 - [ ] Altıncı dosya yüklemesinden sonra en eski yüklemenin `previous`
       kolonu boşalır; geçmiş kayıtları silinmez.
+
+- [ ] Stok satırında adet değiştirilip hemen fiyata geçilince, adet
+      kaydedilirken fiyat kutusuna yazılan değer geri dönmez (7.4).
 
 ---
 
@@ -1452,6 +1478,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Kilitlenen yöneticinin şifresi `npm run yonetici:olustur` ile
       değiştirilince yönetici 15 dakika beklemeden yeni şifreyle girer.
 
+- [ ] Bayi formunda enlem kutusuna "41.0082, 28.9784" yapıştırılınca
+      enlem ve boylam ayrı ayrı dolar; enlem boşken ya da 95 iken
+      "Enlemi (lat) yazın (ör. 41.0082)." / "Enlem (lat) -90 ile 90
+      arasında olmalı." çıkar, iki modda kaydedilmez (7.7).
+
 **Panel › E-posta (KARARLAR K-116; iki modda):**
 
 - [ ] Müşteriler ve Servis menüsünde **E-posta** vardır; 12 tür sekmesi
@@ -1510,6 +1541,24 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Merkez servis hesabı askıdayken yetkili serviste **Merkez servise
       devret** görünmez; istek doğrudan gönderilirse "Merkez servis şu
       anda talep almıyor; talep devredilemez. Zenweld'e bildirin." döner.
+- [ ] Servis talebi üstlendikten sonra panelde **Duruma müdahale**
+      listesinde yalnızca Tamamlandı ve İptal vardır; altında "Talep
+      servis tarafından üstlenildi: …" yazar. **Bu noktaya ata** açıktır.
+      Üstlenilmemiş talepte bütün durumlar seçilebilir (K-134).
+- [ ] Ücret onayı bekleyen talebi yönetici iptal edince müşteride liste
+      "Bu liste geri çekildi; sizden karar beklenmiyor." notuyla, düğmesiz
+      görünür; panelde ve servis panelinde "Geri çekildi" yazar.
+- [ ] Müşteri listeyi onayladıktan sonra liste değişir ve yönetici işi
+      tamamlarsa "Servis talebiniz tamamlandı" e-postasında tutar yazmaz.
+- [ ] Servis talebi formunda faturayla garanti kaydı da açılınca Zenweld'e
+      servis bildiriminin yanında garanti bildirimi de gider.
+- [ ] Bayi pasif yapılınca, üstlendiği süren işte müşteri "Servisiniz"de
+      adını görmeye devam eder; panelde "Şu anda: <ad> (yeni talep
+      almıyor)" yazar; o bayi atama listesinde yoktur.
+- [ ] Demo modunda talep bir servise atanınca (form, yönetici ataması,
+      ret sonrası geçiş, devir) talebin yazışmalarında servise giden "Yeni
+      servis talebi — <no> — <ilçe> / <il>" e-postası "Gönderilmedi"
+      olarak görünür.
 - [ ] Teknik servis panelinde üstlenilmiş talebin **Maliyet listesi**'nde
       **Şemadan parça ekle** açılır; "1"in üzerine gelince "1 · Dijital
       panel · YP-0001 · 1.000 ₺ (KDV dahil)" önizlemesi çıkar; tıklayınca
