@@ -307,19 +307,10 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 
 ### Sahibinin kararıyla; düzeltme aşamasında ilk yapılacaklar
 
-1. **GitHub'da otomatik kontrol (CI) kurulur** (K-67 değişir; sahibi "en
-   iyisi neyse" dedi):
-   - GitHub Actions; repo herkese açık olduğu için ücretsiz, süre sınırı
-     yok.
-   - Her kod gönderiminde (yalnızca `.md` dosyaları değiştiyse çalışmaz):
-     typecheck, lint, birim testleri, derleme, veritabanı testleri
-     (PostgreSQL 18, CI'ın içinde kurulur), tarayıcı testleri demo ve
-     veritabanı modunda. Gizli anahtar gerekmez.
-   - Aynı dala yeni gönderim gelince öncekinin çalışması durdurulur.
-   - Sonuç commit'in yanında Vercel'in işaretiyle birlikte görünür;
-     kırmızıysa iş bitmiş sayılmaz.
-   - Kurulunca K-67 yeniden yazılır, CLAUDE.md › Doğrulama ve Yayın'a CI
-     sonucunun kontrolü eklenir.
+1. **GitHub'da otomatik kontrol (CI) kurulmaz** (sahibinin kararı: tek
+   kişi çalışıyor, her gönderimden önce bütün testler çalıştırılıyor;
+   K-67 olduğu gibi kalır). CI ile birlikte yapılacak denen 11.1, 11.2,
+   11.5, 11.8 ve 11.12 öteki bulgular gibi önem sırasıyla düzeltilir.
 
 ### 0. Otomatik tarama
 
@@ -1946,16 +1937,15 @@ var; `packages/utils/src/index.ts:4-5` sayfalamayı saymıyor.
 
 ### 11. Testler ve betikler
 
-Bu parçada kritik bulgu yok; iki yüksek önemli bulgu var, ikisi de CI
-kurulmadan önce düzeltilmeli. Sahibinin sorusu: "testlerde de iyileştirme
+Bu parçada kritik bulgu yok; iki yüksek önemli bulgu var. Sahibinin sorusu: "testlerde de iyileştirme
 gerekir mi?" Evet: testler kuralların çoğunu iyi deniyor (sahte fonksiyon
 yok, gerçek kural çağrılıyor; 40 küsur bilerek bozma denemesinin çoğu
 yakalandı), ama para hesabındaki yuvarlamalar, sunucu uçlarının oturum
 denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
-çalışıyor. **CI ile birlikte yapılacaklar:** 11.1, 11.2, 11.5, 11.8, 11.12.
+çalışıyor.
 
-11.1 **Temiz kopyada demo tarayıcı testleri hiç başlamıyor.** Yüksek (CI'ın
-   ilk çalıştırması bununla kırılır).
+11.1 **Temiz kopyada demo tarayıcı testleri hiç başlamıyor.** Yüksek (yeni
+   bir bilgisayarda ya da yeni indirilen depoda testler çalışmaz).
    - Yer: `tests/e2e/giris.kurulum.ts:18-22` (`saveSession`),
      `tests/e2e/yardimci.ts:31-35`.
    - Sorun: oturum dosyaları `tests/e2e/.oturum/` klasörüne yazılıyor; klasör
@@ -2007,7 +1997,7 @@ denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
      klasörlerden üretilsin; toplayıcı her testte kendiliğinden denetlensin;
      veritabanı moduna panel, Hesabım ve servis paneli taraması eklensin.
 11.5 **Testlerin açtığı site `.env.local`'daki gerçek anahtarları
-   kullanıyor.** Orta (geliştirici bilgisayarında; CI'da `.env.local` yok).
+   kullanıyor.** Orta (geliştirici bilgisayarında).
    - Yer: `scripts/e2e-db.mts:31, 54-56`, `playwright.db.config.ts:36-47`,
      `playwright.config.ts:31-36`.
    - Sorun: `.env.local`'da e-posta servisi anahtarı doluysa testlerdeki
@@ -2043,7 +2033,7 @@ denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
    - Yer: `TEST_DATABASE_URL` iki işte de aynı; `test:e2e:db` başlarken
      veritabanını sıfırlıyor.
    - Düzeltme: iki iş ayrı veritabanı kullansın (ör. `TEST_E2E_DATABASE_URL`;
-     yoksa adın sonuna `_e2e`); CI'da da ayrı veritabanı. README güncellenir.
+     yoksa adın sonuna `_e2e`). README güncellenir.
 11.9 **Geçici klasörler silinmiyor; bir betik yarıda kalınca dosya değişmiş
    kalıyor.** Düşük.
    - `/tmp`'de 220 klasör, 67 MB birikmiş: `tests/db/fatura-kontrol.test.ts:48`,
@@ -2059,7 +2049,7 @@ denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
    `TZ=Pacific/Kiritimati` ile düşüyor).
    - `tests/unit/kayit-numarasi.test.ts:57` (`new Date(2099, 0, 1, 10, 0)`);
      Türkiye saatiyle yazılsın.
-11.12 **Unutulan `test.only` CI'ı tek testle "geçti" yapar.** Düşük.
+11.12 **Unutulan `test.only` bütün turu tek testle "geçti" yapar.** Düşük.
    - `playwright.config.ts`, `playwright.db.config.ts`: `forbidOnly` yok;
      demo ayarında işçi sayısı yok (makineye göre değişir).
 
@@ -2070,7 +2060,7 @@ satın alma testi tutarı hiç denetlemiyor (`tests/e2e/odeme.spec.ts:20-43`);
 derlemesinde hep 404 döndüğü için 401 yolu orada denenmiyor (veritabanı
 modunda deneniyor).
 
-**Oynaklık (CI için; muhtemel):** sabit 500 ms bekleme ve sayfa kayması
+**Oynaklık (muhtemel):** sabit 500 ms bekleme ve sayfa kayması
 ölçümü (`tests/e2e/anasayfa.spec.ts:268`, `hakkimizda.spec.ts:65-79`);
 gerçek video dönüştürmesi, 150 sn bekleme (`panel-videolar.spec.ts:68-91`);
 `networkidle` 7 yerde. Tarih: birim testleri sahte saatle (yılbaşı, 29
@@ -2093,21 +2083,10 @@ aynı iskeletin kopyası; testlerde örnek veriye bağlı sabitler
 `vitest*.mts` hiçbir TypeScript denetiminde değil. `DB_VERSION` artışı
 testleri bozmuyor.
 
-**Hız ve CI'da bölünme (11. parça):** birim testleri 6 sn, veritabanı
-testleri 40 sn; kalan süre iki derleme ve iki tarayıcı turu. CI'da dört iş
-aynı anda: (1) typecheck + lint + birim; (2) veritabanı testleri (kendi
-PostgreSQL 18'i); (3) demo derleme + tarayıcı testleri; (4) veritabanı
-modu tarayıcı testleri (kendi PostgreSQL 18'i). Site haritası taraması
-3-4 parçaya bölünebilir; derleme önbelleği ve tarayıcılar saklanmalı.
-`npm run build` ESLint'i yeniden çalıştırıyor (ayrı lint adımıyla iki kez).
-
-**CI'a hazırlık (11. parça):** CI'ın sağlaması gerekenler: Node 22,
-`npm ci`, `npx playwright install --with-deps chromium` (bu makinede tarayıcı
-hazır kurulu), `ffmpeg`, iki ayrı PostgreSQL 18 veritabanı (adres
-`localhost`; `e2e-db.mts:37` başka adı reddediyor), `TEST_DATABASE_URL`
-tanımlı ve `DATABASE_URL` tanımsız, `CI=true`, `NEXT_PUBLIC_SITE_URL` boş,
-e-posta ve posta kutusu anahtarları tanımsız, hata halinde test raporlarının
-saklanması.
+**Hız (11. parça):** birim testleri 6 sn, veritabanı testleri 40 sn; kalan
+süre iki derleme ve iki tarayıcı turu. Site haritası taraması 3-4 parçaya
+bölünebilir. `npm run build` ESLint'i yeniden çalıştırıyor (ayrı lint
+adımıyla iki kez).
 
 **Betikler (11. parça):** `db:reset`, `db:seed`, `db:yukle`,
 `yonetici:olustur` korumalı ve doğru (yalnızca localhost / terminal onayı /
@@ -2229,7 +2208,7 @@ tarayıcı tipleri (`dom`) açık, sunucu kodunda `window` kullanımı tip
 hatası vermiyor; `next/link` yasağı yalnızca `.tsx` dosyalarında;
 `react/no-danger` kapalı (bugünkü 3 kullanım güvenli); unutulmuş `await`
 denetimi (`no-floating-promises`) yok; uyarılar derlemeyi durdurmuyor;
-`playwright-report/`, `test-results/` lint dışında değil (CI kurulurken).
+`playwright-report/`, `test-results/` lint dışında değil.
 Tarayıcı bileşenlerinin sunucu kodunu içe almasını engelleyen
 `server-only` yok (bugün yalnızca `import type` var).
 
