@@ -1747,30 +1747,9 @@ yönlendirme yok (82 yönlendirmenin hepsi sabit iç adres); gizli anahtar,
 `.env` ya da veritabanı adresi ne depoda ne tarayıcı paketinde var;
 paket kilidi bütün; panel, servis paneli ve API yanıtlarının önbellek
 ve arama motoru başlıkları doğru. Kararınızı bekleyen 21. ve 22. madde bu
-parçadan.
+parçadan. Yalnızca canlı sunucuda ortaya çıkan 12.1, 12.2 ve 12.4
+YAPILACAKLAR › Canlı sunucu ve Vercel temizliği'ne taşındı.
 
-12.1 **Oturum çerezleri kendi sunucumuzda `Secure` işaretini almayabilir.**
-   Orta · veritabanı modu (canlı; Next'in kaynak koduna göre, canlı
-   sunucuda denenecek).
-   - Yer: `lib/server/session-cookie.ts:29` (`request.nextUrl.hostname`
-     localhost değilse `Secure`).
-   - Sorun: `next start` altında bu adres ziyaretçinin yazdığı alan
-     adından değil sunucunun kendi adından kuruluyor (`localhost`); nginx
-     arkasında üye, panel ve servis oturum çerezleri `Secure` olmadan
-     yazılır. SUNUCU.md "gerçek alan adında Secure" diyor.
-   - Düzeltme: karar sitenin adresinden (`https://` ile başlıyorsa) ya da
-     `Host` başlığından verilsin.
-12.2 **`DATA_SOURCE` yanlış yazılırsa site sessizce demo moduna düşüyor.**
-   Orta · veritabanı modu.
-   - Yer: `next.config.mjs:84`, `lib/server/db.ts:30`,
-     `packages/store/src/database.ts:25` (birebir `=== "database"`).
-   - Sorun: `Database`, sonda boşluk ya da `db` yazılırsa hata çıkmaz;
-     canlı alan adında site çalışır görünür ama siparişler ve formlar
-     ziyaretçinin tarayıcısında kalır. Derleme ile çalıştırma farklı
-     değerle yapılırsa tarayıcı demo, sunucu veritabanı modunda çalışır.
-   - Düzeltme: boş ya da `database` dışındaki değerde derleme hata versin;
-     sunucu, derlemedeki değerle çalışırken okunan değer uyuşmazsa hata
-     versin. SUNUCU.md › 2.
 12.3 **Güvenlik politikasında `worker-src` yok: büyük Excel dosyası panelde
    okunamayabilir.** Orta · iki mod (muhtemel: ~10 bin satırlık `.xlsx`
    yüklenince kesinleşir).
@@ -1781,17 +1760,6 @@ parçadan.
      dosyası okunamadı" çıkar (dosya bozuk değildir).
    - Düzeltme: `worker-src 'self' blob:`; SUNUCU.md › 3'teki listeye
      eklenir. Büyük dosyalı bir tarayıcı testi.
-12.4 **Site bütün ağ arayüzlerini dinliyor; nginx'in eklemesi gereken iki
-   başlık belgede yok.** Orta · veritabanı modu (canlı).
-   - Yer: `apps/zenweld-web/package.json:9` (`next start -p 3000`, `-H` yok).
-   - Sorun: 3000 portu dışarıdan erişilebilirse biri nginx'i atlayıp IP
-     adresini yine sahte yazabilir (2.1'in düzeltmesi nginx'e güveniyor);
-     HTTPS ve nginx sınırları atlanır. nginx'te `Host` başlığı
-     iletilmezse bütün form ve giriş istekleri "başka site" diye
-     reddedilir.
-   - Düzeltme: canlıda site yalnızca `127.0.0.1`'i dinlesin; SUNUCU.md › 3'e
-     nginx satırları (`Host`, `X-Forwarded-Proto`, `X-Forwarded-For`),
-     YAPILACAKLAR › canlı sunucu maddesine "3000 portu dışarı kapalı".
 12.5 **Kullanılmayan görsel küçültme ucu (`/_next/image`) açık.** Düşük.
    - Kodda `next/image` hiç yok; uç herkese açık, sunucuya görsel küçültme
      işi yaptırılabilir ve önbelleği doldurulabilir. Düzeltme:
@@ -1833,7 +1801,8 @@ HSTS nginx'te de verilmeli.
 **Ortam değişkenleri (12. parça):** kodda okunup belgede olmayan yalnızca
 araçlar (`CHROME_PATH`, `CI`); belgede olup kodda olmayan yok; tarayıcıya
 giden dört `NEXT_PUBLIC_*` değişkeninde gizli bilgi yok. Eksik ya da bozuk
-değerde: `DATA_SOURCE` sessizce demo (12.2); `CRON_SECRET` ve
+değerde: `DATA_SOURCE` sessizce demo (YAPILACAKLAR › Canlı sunucu);
+`CRON_SECRET` ve
 `REVALIDATE_SECRET` için uzunluk denetimi yok ("1" kabul ediliyor);
 `VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT` geçersizse sessizce varsayılan;
 `DOSYA_KLASORU` ve `SAP_*_DOSYASI` göreli yolları site kökten başlatılırsa

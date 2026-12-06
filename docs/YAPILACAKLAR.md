@@ -96,7 +96,7 @@ bitince test edilir, commit edilir, gönderilir ve Vercel kontrol edilir
 
 ## 1. Canlıya giden yol
 
-Son güncelleme: 2026-11-19.
+Son güncelleme: 2026-12-06.
 
 **Hedef:** Site ve panel kendi sunucumuzda çalışır (K-92); bütün veri
 sunucudaki PostgreSQL'de durur; stok SAP'tan okunur, siparişler SAP'a satış
@@ -116,7 +116,7 @@ farkları: [README](../README.md) › Demo ve veritabanı modu.
 
 | # | İş | Kimi bekliyor | Ayrıntı |
 |---|---|---|---|
-| 1 | **Canlı sunucu ve veritabanı:** sunucu, HTTPS, PostgreSQL 18 (canlı ve deneme), yedek, izleme, deneme ortamı; tabloların kurulması ve verinin yüklenmesi (`db:migrate`, `db:yukle canli`), ilk yönetici (`yonetici:olustur`); `www` ve `http` adreslerinin `https://zenweld.com`'a 301'i ve canlıya geçiş günü SEO adımları ([SEO.md](SEO.md) › 16 › 10) | BT | [Canlı sunucu](#canlı-sunucu-ve-vercel-temizliği), [Veriyi canlıya taşıma](#veriyi-canlıya-taşıma) |
+| 1 | **Canlı sunucu ve veritabanı:** sunucu, HTTPS, PostgreSQL 18 (canlı ve deneme), yedek, izleme, deneme ortamı; tabloların kurulması ve verinin yüklenmesi (`db:migrate`, `db:yukle canli`), ilk yönetici (`yonetici:olustur`); site yalnızca `127.0.0.1`'i dinler, nginx `Host`, `X-Forwarded-Proto`, `X-Forwarded-For` başlıklarını iletir; `www` ve `http` adreslerinin `https://zenweld.com`'a 301'i ve canlıya geçiş günü SEO adımları ([SEO.md](SEO.md) › 16 › 10) | BT | [Canlı sunucu](#canlı-sunucu-ve-vercel-temizliği), [Veriyi canlıya taşıma](#veriyi-canlıya-taşıma) |
 | 2 | **E-posta servisi ve posta kutusu:** Resend hesabı, `zenweld.com` DNS doğrulaması, anahtar (gönderici varsayılanı info@zenweld.com; panelden türe göre değişir). Gelen yanıtlar için info@zenweld.com'un posta sağlayıcısı ve bağlantı bilgileri; zamanlayıcı. Bugün hiçbir e-posta gitmiyor ([SUNUCU.md](SUNUCU.md) › 9) | BT | [Online satış](#online-satış--canlıya-çıkmadan-önce) 6, [E-posta ve posta kutusu](#e-posta-ve-posta-kutusu--panel--e-posta) |
 | 3 | **Müşteriye e-postalar:** sipariş onayı ve sözleşme kopyası (yasal zorunlu), havale hatırlatma, kargo bildirimi; teklif, servis, garanti ve iade durum bildirimleri | Sahibi (hangi e-postalar ve metinleri), sonra kod | [Online satış](#online-satış--canlıya-çıkmadan-önce) 5, [Müşteriye e-posta bildirimleri](#müşteriye-e-posta-bildirimleri-sipariş-dışı) |
 | 4 | **Gerçek ödeme:** sanal POS ya da ödeme kuruluşu, 3D Secure; kart bilgisi sunucumuza gelmez. Ödeme sağlayıcısı parçası hazır (`packages/db/src/payment.ts`, K-108): kuruluşun parçası eklenir, 3D Secure için ödeme iki adıma ayrılır, ödeme sayfası kart programını sunucudan alır; tahsilat işlem içinde yapıldığı için kuruluşa yanıt bekleme süresi 60 sn'den kısa tutulur ([SUNUCU.md](SUNUCU.md) › 6 › Bağlantı sınırları) | Ödeme kuruluşu anlaşması | [Online satış](#online-satış--canlıya-çıkmadan-önce) 1, [SUNUCU.md](SUNUCU.md) › Kartla ödeme |
@@ -126,7 +126,7 @@ farkları: [README](../README.md) › Demo ve veritabanı modu.
 | 8 | **Dosya deposu (depo kararı):** panelden görsel ve belge yükleme hazır (sunucunun diski, `DOSYA_KLASORU`; K-108). Kalan: görsel ve videoların canlıda nerede duracağı (sunucunun diski ya da nesne deposu ve CDN; videolar için öneri Cloudflare R2 + CDN) ve yedeği, kullanılmayan dosyaların temizliği, web sunucusunun istek sınırı, Unsplash yerine gerçek fotoğrafların yüklenmesi (Unsplash fotoğrafları kaldırıldı) | Sahibi ve BT (depo seçimi) | [Görseller ve yüklenen dosyalar](#görseller-ve-yüklenen-dosyalar) |
 | 9 | **Hukuk ve muhasebe:** yasal metinler (bugün taslak), ETBİS kaydı, gerçek MERSİS no, kurumsal alıcının iade hakkının metinlere işlenmesi, KVKK saklama süreleri; e-Arşiv / e-Fatura | Hukuk danışmanı, mali müşavir | [Online satış](#online-satış--canlıya-çıkmadan-önce) 2–4, [Hesap silme](#hesap-silme--açık-konular-kvkk-ve-yasal-saklama) |
 | 10 | **Gerçek içerik ve değerler:** ürün bilgileri, fotoğraflar, fiyatlar; kargo ücreti, POS'lar ve vade farkları, IBAN'lar; blog yazıları | Sahibi | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler), [Ürün fotoğrafları](#ürün-fotoğrafları--eksikler), [Online satış](#online-satış--canlıya-çıkmadan-önce) 9, [Blog yazıları](#blog-yazıları--yayına-girmeden-önce) |
-| 11 | **Canlıya hazırlık (kod):** zamanlanmış işler (havale iptali, işlem kaydı temizliği, kampanya yenilemesi), hata izleme, yedekten geri dönme denemesi, performans ve güvenlik testleri, ölçümün canlıda tekrarı, örnek verinin koddan kaldırılması (canlıya zaten yüklenmez, K-91) | Sunucu kararı | [Online satış](#online-satış--canlıya-çıkmadan-önce) 7, [SEO ve link yönlendirme](#seo-alanları-ve-link-yönlendirme), [Ölçüm](#ölçüm-hız) |
+| 11 | **Canlıya hazırlık (kod):** zamanlanmış işler (havale iptali, işlem kaydı temizliği, kampanya yenilemesi), hata izleme, yedekten geri dönme denemesi, performans ve güvenlik testleri, ölçümün canlıda tekrarı, örnek verinin koddan kaldırılması (canlıya zaten yüklenmez, K-91); oturum çerezinin `Secure` işareti ve yanlış yazılan `DATA_SOURCE`'un hata vermesi | Sunucu kararı | [Canlı sunucu](#canlı-sunucu-ve-vercel-temizliği), [Online satış](#online-satış--canlıya-çıkmadan-önce) 7, [SEO ve link yönlendirme](#seo-alanları-ve-link-yönlendirme), [Ölçüm](#ölçüm-hız) |
 
 Kime ne sorulacağı: [3](#3-şirketten-öğrenilecekler-kişiye-göre).
 
@@ -507,6 +507,39 @@ kendi sunucumuzda ve kendi alan adımızla yayınlanır. Demo şu an Vercel'de
   `NEXT_PUBLIC_SITE_URL` = `https://zenweld.com` tanımlanır; site bu alan
   adında kendiliğinden arama motorlarına açılır. Alan adı `zenweld.com`
   değilse `src/lib/seo.ts` içindeki `INDEXABLE_HOSTS` güncellenmeli.
+- **Kod incelemesinden, canlı sunucu kurulurken yapılacaklar** (kod
+  incelemesi 12.1, 12.2, 12.4; bugünkü Vercel yayınını etkilemez):
+  1. **Oturum çerezinin `Secure` işareti:** Çerezin `Secure` olup olmadığı
+     isteğin adresinden kararlaştırılıyor
+     (`apps/zenweld-web/src/lib/server/session-cookie.ts`;
+     `request.nextUrl.hostname` localhost değilse `Secure`). `next start`
+     nginx arkasında çalışınca bu adres ziyaretçinin yazdığı alan adı
+     değil sunucunun kendi adı (`localhost`) olur; üye, panel ve servis
+     oturum çerezleri `Secure` olmadan yazılır ([SUNUCU.md](SUNUCU.md)
+     "gerçek alan adında Secure" diyor). Düzeltme: karar sitenin
+     adresinden (`NEXT_PUBLIC_SITE_URL` `https://` ile başlıyorsa) ya da
+     `Host` başlığından verilsin; canlı sunucuda tarayıcıda denenir.
+  2. **`DATA_SOURCE` yanlış yazılırsa sessizce demo modu:** Değer birebir
+     `database` mi diye bakılıyor (`apps/zenweld-web/next.config.mjs`,
+     `src/lib/server/db.ts`, `packages/store/src/database.ts`).
+     `Database`, sonda boşluk ya da `db` yazılırsa hata çıkmaz; canlı alan
+     adında site çalışır görünür ama siparişler ve formlar ziyaretçinin
+     tarayıcısında kalır. Derleme ile çalıştırma farklı değerle yapılırsa
+     tarayıcı demo, sunucu veritabanı modunda çalışır. Düzeltme: boş ya
+     da `database` dışındaki bir değerde derleme hata versin; sunucu,
+     derlemedeki değerle çalışırken okunan değer uyuşmazsa hata versin;
+     [SUNUCU.md](SUNUCU.md) › 2'ye yazılır.
+  3. **Site yalnızca sunucunun içinden erişilebilir olmalı; nginx
+     başlıkları:** Site bugün bütün ağ arayüzlerini dinliyor
+     (`apps/zenweld-web/package.json` › `next start -p 3000`, `-H` yok).
+     3000 portu dışarıdan açıksa biri nginx'i atlayıp IP adresini sahte
+     yazabilir (ziyaretçi IP'si nginx'in eklediği başlıktan okunuyor;
+     deneme sınırları buna dayanıyor), HTTPS ve nginx sınırları atlanır.
+     nginx `Host` başlığını iletmezse bütün form ve giriş istekleri
+     "başka site" diye reddedilir. Yapılacak: canlıda site yalnızca
+     `127.0.0.1`'i dinler (3000 portu dışarı kapalı);
+     [SUNUCU.md](SUNUCU.md) › 3'e nginx satırları (`Host`,
+     `X-Forwarded-Proto`, `X-Forwarded-For`) yazılır.
 - **Görseller:** Bugün Next'in görsel küçültmesi kullanılmıyor
   ([Görsel optimizasyonu](#görsel-optimizasyonu--önerilen-zorunlu-değil)).
   Yapılırsa sunucuda `sharp` kurulu olmalı.
