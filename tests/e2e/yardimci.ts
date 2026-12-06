@@ -203,3 +203,24 @@ export async function setWarehouseStock(page: Page, quantities: Record<string, n
     }
   });
 }
+
+/**
+ * SSS cevaplari sayfanin HTML'inde (docs/SEO.md › 16): her sorunun dugmesi
+ * cevabinin kutusunu gosterir (aria-controls) ve kutuda cevap yazar. Acik
+ * soru (open; yoksa -1) gorunur, digerlerinin cevabi gizli durur.
+ * JavaScript kapali sayfada denenir: sunucunun gonderdigi hal.
+ */
+export async function expectFaqAnswersInHtml(
+  page: Page,
+  faqs: { question: string; answer: string }[],
+  open: number,
+): Promise<void> {
+  for (const [i, faq] of faqs.entries()) {
+    const id = await page.getByRole("button", { name: faq.question, exact: true }).getAttribute("aria-controls");
+    expect(id, `${faq.question}: cevabın kutusu`).toBeTruthy();
+    const answer = page.locator(`[id="${id}"]`);
+    await expect(answer).toHaveText(faq.answer);
+    if (i === open) await expect(answer).toBeVisible();
+    else await expect(answer).toBeHidden();
+  }
+}

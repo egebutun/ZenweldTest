@@ -1770,6 +1770,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] SSS sırası sitedeki SSS sayfasında, ürün sekmesinde ve anasayfada (ilk
       6) aynıdır; anasayfanın Google'a giden SSS bilgisinde de aynı 6 soru
       vardır.
+- [ ] JavaScript kapalı açılan anasayfada ilk 6 sorunun, SSS sayfasında
+      bütün soruların cevabı sayfada var; kapalı soruların cevabı gizli,
+      SSS sayfasında ilk soru açık. Soruya basınca cevabı açılır, açık
+      olanınki kapanır (iki mod; `tests/e2e/sss.spec.ts`,
+      `tests/e2e-db/sss.spec.ts`).
 - [ ] Belgeler: dosya seçicide yalnızca PDF, Word, Excel, JPG, PNG ve ZIP
       çıkar; 25 MB'tan büyük dosya yüklenmez; yayından kaldırılan belge
       sitede görünmez.

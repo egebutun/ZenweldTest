@@ -43,8 +43,10 @@ export default function FaqPage() {
         </div>
 
         <div className="max-w-3xl">
+          {/* Butun cevaplar sayfada (kapali olanlar gizli): Google tiklamadan okur (SEO.md › 16). */}
           <Accordion
             defaultOpen={0}
+            allInHtml
             items={faqs.map((f) => ({
               id: f.id,
               title: f.question,

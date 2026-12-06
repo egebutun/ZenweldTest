@@ -483,7 +483,7 @@ olanlar ilgili bölüme bağlanmıştır.
 | Teklif, servis, garanti ve iade durumlarında müşteriye e-posta | Hangi bildirimlerin gideceği ve metinleri | [Müşteriye e-posta bildirimleri](#müşteriye-e-posta-bildirimleri-sipariş-dışı) |
 | Teknik servis modülü: gerçek yedek parça listesi ve şema numaralarının Excel dosyası ile şema görselleri, işçilik ücretinin ileride model ve işleme göre değişip değişmeyeceği, gerçek işçilik / kurulum / km fiyatları, Google Maps hesabı ve anahtarı (yol ücreti; sahibi gerçek sunucu ve veritabanı BT'den gelince yapacak), garantiyi bozan ve garanti kapsamına girmeyen nedenler, online siparişte 30 gün kuralının sipariş mi teslim gününden mi sayılacağı, Garanti Koşulları metninin 30 gün kuralına göre güncellenmesi, önerilen ekler, parça siparişinde ödeme | Sahibinin kararı; SAP danışmanının cevapları | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9 |
 | Yöneticinin kendi şifresini panelden değiştirmesi | Şimdi yapılmıyor (K-105) | [Üyelik, oturum ve şifre](#üyelik-oturum-ve-şifre) 2 |
-| SEO: anti-spatter (C1), ad, başlık ve link kalıbı (C2), ürün gamı fırsatları (C3), Search Console doğrulaması (C4), teslim süresi ve iade kargo ücreti (C5), barkod (C6) | Sahibinin kararı ya da bilgisi; C4 için BT | [SEO — anahtar kelime çalışması](#seo--anahtar-kelime-çalışmasından-kalan-işler) C |
+| SEO: anti-spatter (C1), ad, başlık ve link kalıbı (C2), ürün gamı fırsatları (C3), Search Console doğrulaması (C4), teslim süresi ve iade kargo ücreti (C5), barkod (C6), SSS yapısal verisinin yeri (C7) | Sahibinin kararı ya da bilgisi; C4 için BT | [SEO — anahtar kelime çalışması](#seo--anahtar-kelime-çalışmasından-kalan-işler) C |
 | Sitenin tasarımı | Sahibi yapacak | [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) |
 | Anasayfa: kurumsal metin, güven şeridi bilgileri ve sayılarının kontrolü, gerçek metinler, yeni videoların ürünleri | Sahibinin göndermesi | [Anasayfa](#anasayfa--sahibinden-gelecekler-ve-sonraki-işler) |
 | Görsel düzenleyici (önizleme, sürükle, ölçekle) ve sayfa görsellerinin panelden değişmesi | Tasarımın bitmesi (fotoğrafların yeri ve sayısı kesinleşince) | [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) 6 |
@@ -1696,6 +1696,13 @@ değişikliği bugün Google'da bir şey kaybettirmez.
 6. **C6 · Barkod (GTIN):** ürünlerin barkodu var mı? Varsa Google
    Alışveriş eşleşmesi için ürün bilgisine eklenir (ürüne ve seçeneğe
    "Barkod" alanı gerekir: panel, veri ve veritabanı değişikliği).
+7. **C7 · SSS yapısal verisi nerede dursun?** Google'a özel soru-cevap
+   verisi (`FAQPage`) bugün anasayfada ilk 6 soru için gidiyor, SSS
+   sayfasında yok. Google aynı soru-cevabın sitede tek sayfada
+   işaretlenmesini istiyor. Öneri: veri SSS sayfasına (bütün sorular)
+   taşınır, anasayfadan kalkar (`apps/zenweld-web/src/lib/seo.ts` ›
+   `faqJsonLd`). Cevaplar iki sayfanın HTML'inde zaten var
+   ([SEO.md](SEO.md) › 16 › 3 ve 6).
 
 ## Ürün Seçici ve arama — en son yeniden tasarlanacak
 

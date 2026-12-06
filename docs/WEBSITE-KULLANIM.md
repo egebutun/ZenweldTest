@@ -362,8 +362,10 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
     - "Birlikte çalışalım — Zenweld Bayisi Olmak İster misiniz?" →
       **Bayilik Başvurusu**.
 13. **Sık Sorulan Sorular ve Blog** (yan yana): ilk 6 soru (açılır-kapanır,
-    "Tümünü Gör" `/sss`) ve en yeni 3 blog yazısı (kapak, kategori, başlık,
-    tarih; "Tümünü Gör" `/blog`).
+    hepsi kapalı gelir; "Tümünü Gör" `/sss`) ve en yeni 3 blog yazısı
+    (kapak, kategori, başlık, tarih; "Tümünü Gör" `/blog`). Kapalı
+    soruların cevapları da sayfada (HTML'de) durur, yalnızca gizlidir:
+    Google cevapları tıklamadan okur (iki mod).
 
 **Kayan şeritler:** Güven şeridi, Hot Sale, Force Serisi, Jasic Lazer ve
 yorumlar yana doğru yavaşça kayar. Fareyle üzerine gelince durur; ürün
@@ -2087,7 +2089,12 @@ sayfayı açar.
 ### Sık Sorulan Sorular (`/sss`)
 
 - **Konu düğmeleri:** Tümü, Genel, Sipariş & Teklif, Garanti, Teknik.
-- **Sorular:** Açılır-kapanır; ilk soru açık gelir. Sorular panelden yönetilir.
+- **Sorular:** Açılır-kapanır; ilk soru açık gelir, bir soru açılınca
+  açık olan kapanır. Sorular panelden yönetilir.
+- **Cevaplar sayfada:** Kapalı soruların cevapları da sayfada (HTML'de)
+  durur, yalnızca gizlidir; Google bütün cevapları tıklamadan okur (iki
+  mod). Ürün sayfasının SSS sekmesinde ise yalnızca sorular sayfadadır;
+  cevap soru açılınca eklenir.
 
 ---
 

@@ -344,7 +344,8 @@ export function FaqAndBlog() {
               title={t.home.faqTitle}
               action={<ViewAll href="/sss" label={t.common.viewAll} />}
             />
-            <Accordion icon="plus" items={faqs.map((f) => ({ id: f.id, title: f.question, content: f.answer }))} />
+            {/* Cevaplar kapaliyken de sayfada: Google tiklamadan okur (SEO.md › 16). */}
+            <Accordion icon="plus" allInHtml items={faqs.map((f) => ({ id: f.id, title: f.question, content: f.answer }))} />
           </div>
         )}
 

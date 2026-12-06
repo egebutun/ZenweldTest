@@ -959,7 +959,7 @@ Google'da üst sıralara çıkmak için yapılacakların tam listesi. İşaretli
 maddeler bugün hazır; işaretsizler sırayla yapılıp işaretlenir. Her
 maddenin sonunda kimin yapacağı yazar: **Panel** (sahibi, yönetim
 panelinden), **Kod** (sahibinin onayıyla, kod değişikliği), **Sahibi**
-(site dışı işler). SEO işlerinin sırası ve numarası (B1–B7, A1–A8, C1–C6):
+(site dışı işler). SEO işlerinin sırası ve numarası (B1–B7, A1–A8, C1–C7):
 [YAPILACAKLAR.md](YAPILACAKLAR.md) › SEO — anahtar kelime çalışmasından
 kalan işler.
 
@@ -1089,6 +1089,20 @@ tasarımını yaptıktan sonra.
       Garanti sekmesindeki yer tutucu metin de artık HTML'de; site
       canlıya çıkmadan gerçek metinle değişir (sahibinin kararı; kod
       incelemesi 8.4 bu yüzden yapılmadı). **Kod**
+- [x] Anasayfadaki ve SSS sayfasındaki soruların bütün cevapları sayfanın
+      HTML'inde (6 Aralık 2026; sahibinin isteği). Önce yalnızca açık
+      sorunun cevabı sayfadaydı; kapalı soruların cevabı tıklanınca
+      ekleniyordu ve Google onları göremiyordu: anasayfanın ilk 6 cevabı
+      yalnızca yapısal veride gidiyordu, SSS sayfasındaki cevapların
+      hiçbiri gitmiyordu. Şimdi hepsi sayfada, kapalı olanlar gizli;
+      ziyaretçinin gördüğü değişmedi. Sonuç: JavaScript kapalı açılan iki
+      sayfada bütün cevaplar var (iki mod; tarayıcı testleri
+      `tests/e2e/sss.spec.ts`, `tests/e2e-db/sss.spec.ts`). Ürün
+      sayfasının SSS sekmesinde yalnızca sorular kalır: aynı genel sorular
+      her üründe tekrar eder, Google için değeri düşük (sahibinin kararı).
+      SSS'deki iki yer tutucu cevap (şebeke, jeneratör) da artık HTML'de;
+      gerçek metinleri [4. bölümde](#4-içerik). Yapısal verinin yeri C7'de
+      (6. bölüm). **Kod**
 - [ ] **Sayfa sayfa düzenleme** (her sayfa, anahtar kelime haritasındaki
       [6. bölüm](#6-anahtar-kelime-haritası) hedef terimine göre aynı
       kontrol listesiyle: ad ve H1, link, meta title, meta description,
@@ -1208,6 +1222,14 @@ tıklanma oranını artırır.
       sonra **Kod**
 - [x] Hakkımızda'nın sonundaki soru-cevap (`FAQPage`) (2 Aralık 2026;
       K-160).
+- [ ] SSS yapısal verisinin (`FAQPage`) yeri (C7; 6 Aralık 2026 bulgusu).
+      Bugün anasayfada ilk 6 soru için gidiyor, SSS sayfasında yok.
+      Google aynı soru-cevabın sitede tek sayfada işaretlenmesini istiyor.
+      Öneri: veri SSS sayfasına (bütün sorular) taşınır, anasayfadan
+      kalkar; cevaplar iki sayfanın HTML'inde zaten var (3. bölüm). Google
+      soru-cevap zengin sonucunu 2023'ten beri yalnızca devlet ve sağlık
+      sitelerinde gösteriyor; veri yine de soruların ve cevapların
+      anlaşılmasına yardım eder. **Sahibi**, sonra **Kod**
 - [ ] Search Console › Geliştirmeler raporunda hata kontrolü. **Sahibi**
 
 ### 7. Site dışı: bağlantılar ve marka
