@@ -1913,10 +1913,10 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 |---|---|---|---|
 | `id` | bigint | anahtar; sırayla artar | |
 | `at` | timestamptz | zorunlu | |
-| `actor_user_id` | text | bağlantısız | İşlemi yapan yönetici; kayıt değiştirilemediği için yönetici silinse de kimlik kalır |
-| `actor_name` | text | zorunlu | Kopya; yönetici silinse de okunur |
-| `action` | text | zorunlu; `create`, `update`, `delete`, `login`, `logout` | Panele giriş ve çıkışlar da yazılır |
-| `entity_type` | text | zorunlu | Tablo adı (`products`, `orders`…); giriş/çıkışta `users`; panelden dosya yüklemede `files` (`entity_id` depodaki anahtar, `entity_label` dosyanın yüklenirkenki adı) |
+| `actor_user_id` | text | bağlantısız | İşlemi yapan yönetici; kayıt değiştirilemediği için yönetici silinse de kimlik kalır. Başarısız panel girişinde boş (deneyen bilinmez) |
+| `actor_name` | text | zorunlu | Kopya; yönetici silinse de okunur. Başarısız girişte "Bilinmiyor" |
+| `action` | text | zorunlu; `create`, `update`, `delete`, `login`, `logout`, `login_failed` | Panele giriş ve çıkışlar da yazılır; başarısız panel girişi `login_failed` |
+| `entity_type` | text | zorunlu | Tablo adı (`products`, `orders`…); giriş/çıkışta `users`; başarısız girişte `admin_login` (`entity_id` ve `entity_label` yazılan e-posta, `changes` `{ Sonuç }`: şifre hatalı, hesap kilitli ya da askıda); panelden dosya yüklemede `files` (`entity_id` depodaki anahtar, `entity_label` dosyanın yüklenirkenki adı) |
 | `entity_id` | text | zorunlu | Girişte yöneticinin kendi kimliği |
 | `entity_label` | text | | Okunur ad (ürün adı, sipariş no) |
 | `changes` | jsonb | | Değişen alanlar: `{ alan: [eski, yeni] }`; oluşturmada kaydın ilk hali, silmede son hali |

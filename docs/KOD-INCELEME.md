@@ -513,16 +513,6 @@ toplu atama yok; şifre özeti tarayıcıya gitmiyor; sunucunun istemcinin
 verdiği adrese istek attığı uç yok. Kararınızı bekleyen 5, 6 ve 7. maddeler
 bu parçadan.
 
-2.3 **`yonetici:olustur` kilitli yöneticinin kilidini açmıyor; başarısız
-   panel girişleri kayda yazılmıyor.** Orta · veritabanı modu.
-   - Yer: `packages/auth/scripts/create-admin.ts:109-112` (şifreyi
-     değiştirir ama yanlış deneme sayacını ve kilidi sıfırlamaz);
-     `app/api/yonetim/oturum/[islem]/route.ts:57-69` (yalnızca başarılı
-     giriş ve çıkış işlem kaydında).
-   - Sorun: kilitlenen yöneticiyi kurtarmanın tek yolu bu komut (yönetici
-     şifre sıfırlaması yok, K-105) ve kilidi açmıyor.
-   - Düzeltme: komut kilit kolonlarını da sıfırlasın; başarısız panel
-     girişleri işlem kaydına yazılsın. Test eklenir.
 2.4 **Şifre değiştirme ve hesap silmede "mevcut şifre" denemesi
    sınırsız.** Düşük · veritabanı modu.
    - Yer: `accounts.ts:175-213` (`changePassword`, `deleteAccount`),
@@ -571,7 +561,7 @@ bu parçadan.
 - Üye ve servis hesabının giriş/kilit/sıfırlama kodu iki kopya
   (`accounts.ts` ↔ `service.ts`, `password-reset.ts` ↔ `service.ts:200-266`);
   özet fonksiyonu üç kopya (`session.ts:38`, `password-reset.ts:26`,
-  `service.ts:50`). Tek uygulama olsun; 2.3–2.4 tek yerde düzelir.
+  `service.ts:50`). Tek uygulama olsun; 2.4 tek yerde düzelir.
 - Çerez yazma/silme dört fonksiyon (`session-cookie.ts:34-57`) → çerez adı
   parametreli iki fonksiyon. Tarayıcıdaki istek fonksiyonu üç kopya
   (`auth-context.tsx:124`, `service-context.tsx:65`, `lib/account-api.ts:7`).

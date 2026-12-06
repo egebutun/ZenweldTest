@@ -2,10 +2,10 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline/promises";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { createDb, schema } from "@zenweld/db";
 import { passwordProblem } from "../src/rules";
-import { deleteUserSessions, hashPassword, newUserId } from "../src/server";
+import { hashPassword, newUserId, setAdminPassword } from "../src/server";
 
 /**
  * npm run yonetici:olustur — DATABASE_URL'deki veritabaninda panel icin
@@ -104,14 +104,9 @@ async function main() {
         console.log("Değişiklik yapılmadı.");
         return;
       }
-      const passwordHash = await hashPassword(await askNewPassword());
-      const now = new Date();
-      await db
-        .update(schema.users)
-        .set({ passwordHash, passwordChangedAt: now, updatedAt: now })
-        .where(eq(schema.users.id, existing.id));
-      await deleteUserSessions(db, existing.id);
-      console.log(`Şifre değiştirildi: ${existing.email}. Yöneticinin açık oturumları kapandı.`);
+      // Kilit de acilir: kilitlenen yoneticiyi kurtarmanin yolu bu komuttur.
+      await setAdminPassword(db, existing.id, await askNewPassword());
+      console.log(`Şifre değiştirildi: ${existing.email}. Kilit açıldı; yöneticinin açık oturumları kapandı.`);
       return;
     }
 

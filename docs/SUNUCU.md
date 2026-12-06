@@ -338,6 +338,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0036_force-yetkilileri.sql` | `dealers.force_contacts` (Force yetkilileri; K-164). Var olan bayilerde boş gelir; yetkililer panelden girilir. `npm run db:yukle <canli\|deneme> guncelle` örnek bayilerle birlikte örnek (gerçek olmayan) yetkilileri de yazar |
 | `0037_satistan-kalkti.sql` | `products.discontinued` ("Satıştan kalktı"; K-169). Var olan ürünlerde hayır gelir; eski makineler panelden işaretlenir |
 | `0038_siparis-istek-kimligi.sql` | `orders.request_id` ve üye içinde benzersizliği: aynı sipariş isteği iki kez gelirse ikinci sipariş açılmaz. Var olan siparişlerde boş |
+| `0039_basarisiz-panel-girisi.sql` | `audit_log.action` başarısız panel girişini de kabul eder (`login_failed`) |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -633,7 +634,10 @@ dosyaları derlemede atılır.
   ayrı). Panel düzeni (`app/yonetim/(panel)/layout.tsx`) her istekte
   oturumu sunucuda okur; geçerli yönetici oturumu yoksa sayfa gönderilmez,
   giriş ekranına yönlendirilir. Çerez ve istek denetimi iki uçta ortak:
-  `lib/server/session-cookie.ts`.
+  `lib/server/session-cookie.ts`. Başarılı giriş ve çıkış işlem kaydına
+  yazılır; başarısız giriş de (`writeFailedLogin`): deneyen bilinmez,
+  yazılan e-posta, ziyaretçinin adresi ve sonuç (şifre hatalı, hesap
+  kilitli, askıda).
 - **Şifre sıfırlama (K-95; `packages/auth/src/server/password-reset.ts`):**
   `POST /api/uyelik/sifre-unuttum` hesap olsa da olmasa da aynı yanıtı
   verir; hesap aktif bir üyeyse 32 baytlık anahtar üretilir, özeti
@@ -651,8 +655,10 @@ dosyaları derlemede atılır.
 - **`npm run yonetici:olustur`:** `DATABASE_URL`'deki veritabanında e-posta,
   ad, soyad, telefon ve şifre (ekrana yazılmaz, iki kez) sorup yönetici
   hesabı açar. Canlıya hiç hesap yüklenmediği için (K-91) ilk yönetici
-  bununla açılır. E-posta bir yöneticiye aitse şifresini değiştirir ve açık
-  oturumlarını kapatır; bir üyeye aitse hesap açmaz. Terminal dışından
+  bununla açılır. E-posta bir yöneticiye aitse şifresini değiştirir
+  (`setAdminPassword`; yanlış deneme sayacı ve kilit de sıfırlanır,
+  yöneticinin açık oturumları kapanır; kilitlenen yönetici böylece hemen
+  girer); bir üyeye aitse hesap açmaz. Terminal dışından
   çalışmaz.
 - Test: `tests/db/oturum.test.ts` (özet, eski özetin çevrilmesi, oturumun
   türü ve rolü, süreler, askı, çıkış ve diğer oturumların kapanması; kayıt,

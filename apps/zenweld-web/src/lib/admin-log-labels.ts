@@ -44,6 +44,7 @@ export const ENTITY_LABELS: Record<string, string> = {
   documents: "Belge",
   files: "Yüklenen dosya",
   users: "Üye / yönetici",
+  admin_login: "Panel girişi",
 };
 
 export const entityLabel = (type: string) => ENTITY_LABELS[type] ?? type;
@@ -54,6 +55,7 @@ export const ACTION_LABELS: Record<string, string> = {
   delete: "Sildi",
   login: "Giriş yaptı",
   logout: "Çıkış yaptı",
+  login_failed: "Başarısız giriş",
 };
 
 /** Kaydin paneldeki sayfasi (silinmemisse); bilinmeyen tur icin yok. */

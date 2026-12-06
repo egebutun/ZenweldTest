@@ -23,7 +23,7 @@ export interface AuditLogRow {
   at: string;
   actorUserId?: string;
   actorName: string;
-  action: "create" | "update" | "delete" | "login" | "logout";
+  action: "create" | "update" | "delete" | "login" | "logout" | "login_failed";
   entityType: string;
   entityId: string;
   entityLabel?: string;

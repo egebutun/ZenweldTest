@@ -145,6 +145,6 @@ export const auditLog = pgTable(
   (t) => [
     index("audit_log_entity").on(t.entityType, t.entityId, t.at.desc()),
     index("audit_log_at").on(t.at.desc()),
-    check("audit_log_action", oneOf(t.action, ["create", "update", "delete", "login", "logout"])),
+    check("audit_log_action", oneOf(t.action, ["create", "update", "delete", "login", "logout", "login_failed"])),
   ],
 );

@@ -16,6 +16,7 @@ import {
   register,
   requestPasswordReset,
   resetPassword,
+  setAdminPassword,
   updateProfile,
 } from "../../packages/auth/src/server";
 import * as schema from "../../packages/db/src/schema";
@@ -206,6 +207,26 @@ describe("üyelik işlemleri (site)", () => {
       expect(await attempt("yanlis", 9)).toMatchObject({ status: 429, error: AUTH_ERRORS.tooManyAttempts });
       expect(await attempt("dogru-sifre", 10)).toMatchObject({ status: 429, error: AUTH_ERRORS.tooManyAttempts });
       expect((await attempt("dogru-sifre", 25)).ok).toBe(true);
+    });
+  });
+
+  it("yonetici:olustur şifreyi değiştirince kilit açılır, açık oturumlar kapanır (kod incelemesi 2.3)", async () => {
+    await withUsers(async (db, client) => {
+      await client.query("UPDATE users SET password_hash = $1", [await hashPassword("eski-uzun-sifre")]);
+      await createSession(db, "u-yonetici", "admin", {}, start);
+      await client.query(
+        "UPDATE users SET failed_login_count = 10, failed_login_since = $1, login_locked_until = $2 WHERE id = 'u-yonetici'",
+        [start, new Date(start.getTime() + 15 * 60_000)],
+      );
+      const admin = (password: string) => login(db, { email: "yonetici@ornek.com", password }, "admin", {}, start);
+      expect(await admin("eski-uzun-sifre")).toMatchObject({ ok: false, status: 429 });
+
+      await setAdminPassword(db, "u-yonetici", "yeni-uzun-sifre", start);
+      const [row] = (await client.query("SELECT failed_login_count, failed_login_since, login_locked_until FROM users WHERE id = 'u-yonetici'")).rows;
+      expect(row).toEqual({ failed_login_count: 0, failed_login_since: null, login_locked_until: null });
+      expect((await client.query("SELECT count(*)::int AS n FROM sessions WHERE user_id = 'u-yonetici'")).rows[0].n).toBe(0);
+      expect((await admin("yeni-uzun-sifre")).ok).toBe(true);
+      expect((await admin("eski-uzun-sifre")).ok).toBe(false);
     });
   });
 

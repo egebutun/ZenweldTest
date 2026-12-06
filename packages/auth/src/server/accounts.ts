@@ -98,6 +98,20 @@ export async function login(
   return { ok: true, user: publicUser(user), session: await createSession(db, user.id, scope, client, now) };
 }
 
+/**
+ * Yoneticinin sifresini komutla degistirir (npm run yonetici:olustur;
+ * yonetici sifre sifirlamasi yok, K-105): yanlis deneme sayaci ve kilit
+ * sifirlanir, acik oturumlar kapanir. Kilitlenen yonetici boylece hemen
+ * girebilir.
+ */
+export async function setAdminPassword(db: AuthDb, userId: string, password: string, now = new Date()): Promise<void> {
+  await db
+    .update(schema.users)
+    .set({ passwordHash: await hashPassword(password), passwordChangedAt: now, updatedAt: now, ...attemptColumns(NO_FAILED_LOGINS) })
+    .where(eq(schema.users.id, userId));
+  await deleteUserSessions(db, userId);
+}
+
 /** Siteye uye olma: bireysel ya da kurumsal; hemen aktif ve oturum acik. */
 export async function register(
   db: AuthDb,

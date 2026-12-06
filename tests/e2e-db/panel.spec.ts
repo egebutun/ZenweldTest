@@ -99,7 +99,8 @@ test("çıkış oturumu kapatır; askıya alınan ya da süresi dolan yöneticin
   }
 });
 
-test("panelde de 10 yanlış şifreden sonra 15 dakika giriş yapılamaz", async ({ request }) => {
+test("panelde de 10 yanlış şifreden sonra 15 dakika giriş yapılamaz; başarısız girişler İşlem Kaydı'nda", async ({ request }) => {
+  const since = (await sql<{ max: number | null }>("SELECT max(id)::int AS max FROM audit_log"))[0].max ?? 0;
   try {
     for (let i = 0; i < 9; i++) {
       const answer = await request.post("/api/yonetim/oturum/giris", { data: { email: admin.email, password: "yanlis" } });
@@ -109,6 +110,14 @@ test("panelde de 10 yanlış şifreden sonra 15 dakika giriş yapılamaz", async
     expect([tenth.status(), (await tenth.json()).error]).toEqual([429, "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin."]);
     const locked = await request.post("/api/yonetim/oturum/giris", { data: admin });
     expect(locked.status()).toBe(429);
+    // Basarisiz denemeler kayitta: yapan bilinmez; yazilan e-posta, adres ve sonuc (kod incelemesi 2.3).
+    const failed = await sql<{ actor_user_id: string | null; actor_name: string; entity_label: string; changes: Record<string, string>; ip: string | null }>(
+      "SELECT actor_user_id, actor_name, entity_label, changes, host(ip) AS ip FROM audit_log WHERE id > $1 AND action = 'login_failed' ORDER BY id",
+      [since],
+    );
+    expect(failed).toHaveLength(11);
+    expect(failed[0]).toMatchObject({ actor_user_id: null, actor_name: "Bilinmiyor", entity_label: admin.email.toLowerCase(), changes: { Sonuç: "E-posta ya da şifre hatalı" } });
+    expect(failed[10].changes).toEqual({ Sonuç: "Çok fazla yanlış deneme: hesap kilitli" });
   } finally {
     await sql(
       "UPDATE users SET failed_login_count = 0, failed_login_since = NULL, login_locked_until = NULL WHERE email = $1",

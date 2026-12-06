@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import { auditLogFacets, readAuditLog, readEmailLog } from "../../packages/db/src";
+import { auditLogFacets, readAuditLog, readEmailLog, writeFailedLogin } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
 import { closePool, inTransaction } from "./ortak";
 
@@ -96,6 +96,30 @@ describe("işlem kaydı", () => {
         { id: `${P}-a`, name: "Yönetici a" },
         { id: `${P}-b`, name: "Yönetici b" },
       ]);
+    });
+  });
+});
+
+describe("başarısız panel girişi (kod incelemesi 2.3)", () => {
+  it("yapan bilinmez: yazılan e-posta, adres ve sonuç kayda yazılır; yöneticiler süzgecine girmez", async () => {
+    await inTransaction(async (client) => {
+      const db = drizzle(client, { schema });
+      const email = `bg-${Date.now()}@ornek.com`;
+      await writeFailedLogin(db, { email, result: "E-posta ya da şifre hatalı", ip: "203.0.113.9" }, new Date());
+      const [entry] = (await readAuditLog(db, { action: "login_failed", q: email })).entries;
+      expect(entry).toMatchObject({
+        actorName: "Bilinmiyor",
+        action: "login_failed",
+        entityType: "admin_login",
+        entityId: email,
+        entityLabel: email,
+        changes: { Sonuç: "E-posta ya da şifre hatalı" },
+        ip: "203.0.113.9",
+      });
+      expect(entry.actorUserId).toBeUndefined();
+      const facets = await auditLogFacets(db);
+      expect(facets.entityTypes).toContain("admin_login");
+      expect(facets.actors.some((a) => a.name === "Bilinmiyor")).toBe(false);
     });
   });
 });

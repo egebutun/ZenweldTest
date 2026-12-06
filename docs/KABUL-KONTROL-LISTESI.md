@@ -1430,6 +1430,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       kayıtları görünür.
 - [ ] 50'den çok kayıt varsa **Daha eski kayıtlar →** sonraki 50'yi
       getirir; **← En yeni kayıtlar** başa döner.
+- [ ] Panele yanlış şifreyle giriş denenince İşlem Kaydı'nda "Bilinmiyor ·
+      Başarısız giriş · Panel girişi · <yazılan e-posta>" satırı çıkar;
+      "1 alan" açılınca "E-posta ya da şifre hatalı" yazar.
+- [ ] Kilitlenen yöneticinin şifresi `npm run yonetici:olustur` ile
+      değiştirilince yönetici 15 dakika beklemeden yeni şifreyle girer.
 
 **Panel › E-posta (KARARLAR K-116; iki modda):**
 

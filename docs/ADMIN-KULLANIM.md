@@ -2738,6 +2738,10 @@ anasayfada da çıkar. Sitede bu sırayla görünür."
 
 Adres: `/yonetim/islem-kaydi` (Ayarlar › **İşlem Kaydı**). Açıklama:
 "Panelde yapılan her değişiklik ve panele giriş/çıkış; en yeni önce."
+Panele başarısız giriş denemeleri de yazılır: Yönetici "Bilinmiyor"
+(altında denemenin IP adresi), İşlem "Başarısız giriş", Kayıt "Panel
+girişi" ve yazılan e-posta; "1 alan" açılınca sonuç (E-posta ya da şifre
+hatalı / Çok fazla yanlış deneme: hesap kilitli / Hesap askıda).
 (KARARLAR K-81, K-99) Kayıt yalnızca veritabanı modunda tutulur; demo
 modunda ekran açılır ama tablo boştur ve "Panelde yapılan işlemler, site
 veritabanına bağlandığında burada listelenir." yazar.
@@ -2747,7 +2751,8 @@ veritabanına bağlandığında burada listelenir." yazar.
   - Kayıt türü: Tüm kayıtlar ya da kayıtta geçen türler (Sipariş, Ürün,
     Kupon, Üye / yönetici, Yüklenen dosya…).
   - Yönetici: Tüm yöneticiler ya da kayıtta geçen yöneticiler.
-  - İşlem: Ekledi, Değiştirdi, Sildi, Giriş yaptı, Çıkış yaptı.
+  - İşlem: Ekledi, Değiştirdi, Sildi, Giriş yaptı, Çıkış yaptı, Başarısız
+    giriş.
   - Başlangıç ve bitiş tarihi (Türkiye günü; iki gün de dahil).
   - Arama: "Kayıt, no ya da yönetici ara…" (kaydın adı, numarası ya da
     yöneticinin adı içinde geçen metin).

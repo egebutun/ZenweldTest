@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { deleteSession, login, publicUser, readSession } from "@zenweld/auth/server";
-import { writeAudit } from "@zenweld/db";
+import { writeAudit, writeFailedLogin } from "@zenweld/db";
 import { actorName } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import {
@@ -44,6 +44,13 @@ export async function GET(request: NextRequest, context: Context) {
   return json({ ok: true, user: publicUser(session.user) });
 }
 
+/** Basarisiz panel girisinin kayittaki sonucu (Islem Kaydi). */
+const FAILED_LOGIN_RESULT: Record<number, string> = {
+  401: "E-posta ya da şifre hatalı",
+  403: "Hesap askıda",
+  429: "Çok fazla yanlış deneme: hesap kilitli",
+};
+
 export async function POST(request: NextRequest, context: Context) {
   const { islem } = await context.params;
   if (!usesDatabase()) return notFound();
@@ -64,6 +71,11 @@ export async function POST(request: NextRequest, context: Context) {
           { action: "login", entityType: "users", entityId: user.id, entityLabel: user.email },
           new Date(),
         );
+      } else {
+        // Basarisiz deneme de kayda yazilir (kim denedigi bilinmez): yazilan
+        // e-posta, adres ve sonuc; panelin Islem Kaydi'nda gorunur.
+        const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 254) : "";
+        await writeFailedLogin(tx, { email, result: FAILED_LOGIN_RESULT[answer.status] ?? answer.error, ip: client.ip }, new Date());
       }
       return answer;
     });

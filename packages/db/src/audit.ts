@@ -19,7 +19,7 @@ export interface Actor {
   ip?: string;
 }
 
-export type AuditAction = "create" | "update" | "delete" | "login" | "logout";
+export type AuditAction = "create" | "update" | "delete" | "login" | "logout" | "login_failed";
 
 /** Degisen alanlar: { alan: [eski, yeni] }. */
 export type AuditChanges = Record<string, [unknown, unknown]>;
@@ -63,3 +63,23 @@ export function changedFields<T extends object>(before: T, after: T, keys: reado
   }
   return changes;
 }
+
+/**
+ * Basarisiz panel girisi (kod incelemesi 2.3): deneyen bilinmez
+ * (actor_user_id bos, ad "Bilinmiyor"); yazilan e-posta, ziyaretcinin
+ * adresi ve sonuc kayda yazilir, panelin Islem Kaydi'nda gorunur.
+ */
+export async function writeFailedLogin(db: AuditDb, attempt: { email: string; result: string; ip?: string }, at: Date): Promise<void> {
+  await db.insert(s.auditLog).values({
+    at,
+    actorUserId: null,
+    actorName: "Bilinmiyor",
+    action: "login_failed",
+    entityType: "admin_login",
+    entityId: attempt.email,
+    entityLabel: attempt.email || null,
+    changes: { Sonuç: attempt.result },
+    ip: attempt.ip ?? null,
+  });
+}
+
