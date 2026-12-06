@@ -1395,6 +1395,12 @@ hesap 15 dakika kilitlenir. Site oturumu 30 gün, panel oturumu 8 saat.
   - **Örnek:** 09:00–09:09 arası 9 yanlış, 09:10'da 10. yanlış → 09:25'e
     kadar giriş yok. 09:00–09:08 arası 9 yanlış, 09:15'te yanlış → sayaç
     baştan (1).
+  - **Panelde adres sınırı:** Aynı adresten (IP) 15 dakikada 10 başarısız
+    panel girişinden sonra o adresten panele 15 dakika giriş denenemez
+    (farklı e-postalarla da, doğru şifreyle de); aynı mesaj. Pencere aynı
+    şekilde ilk başarısız denemeyle başlar; o adresten başarılı giriş
+    sayacı sıfırlar. Adres bilinmiyorsa (sunucu ayarı eksik) adres
+    sayılmaz, hesap sınırı sürer.
 - **Oturumlar:** Site ve panelin oturumu ayrıdır; birinden çıkmak diğerini
   etkilemez. Veritabanı modunda site oturumu 30 gün sürer ve kullanıldıkça
   uzar (K-94). Teknik servis panelinin hesapları ve oturumu bunlardan

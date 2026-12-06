@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
-import { deleteSession, login, publicUser, readSession } from "@zenweld/auth/server";
+import { AUTH_ERRORS, deleteSession, login, publicUser, readSession } from "@zenweld/auth/server";
 import { writeAudit, writeFailedLogin } from "@zenweld/db";
 import { actorName } from "@/lib/server/admin";
+import { countPanelLogin, panelLoginBlocked, panelLoginSucceeded } from "@/lib/server/attempts";
 import { database, usesDatabase } from "@/lib/server/db";
 import {
   SESSION_COOKIES,
@@ -51,6 +52,9 @@ const FAILED_LOGIN_RESULT: Record<number, string> = {
   429: "Çok fazla yanlış deneme: hesap kilitli",
 };
 
+/** Bu denemeyle adres kapandiysa sonucun sonuna eklenir (Islem Kaydi). */
+const ADDRESS_BLOCKED = "bu adresten giriş 15 dakika kapatıldı";
+
 export async function POST(request: NextRequest, context: Context) {
   const { islem } = await context.params;
   if (!usesDatabase()) return notFound();
@@ -61,6 +65,12 @@ export async function POST(request: NextRequest, context: Context) {
   if (islem === "giris") {
     const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
     const client = clientInfo(request);
+    // Ayni adresten cok basarisiz deneme: adres bir sure kapanir (K-94; attempts.ts).
+    // Kapaliyken gelen deneme denetlenmez ve kayda yazilmaz (Islem Kaydi dolmasin).
+    if (panelLoginBlocked(client.ip)) return failure({ ok: false, status: 429, error: AUTH_ERRORS.tooManyAttempts });
+    // Deneme hemen sayilir (ayni anda gelen istekler siniri birlikte asmasin);
+    // giris basarili olursa sayac sifirlanir.
+    const closes = countPanelLogin(client.ip);
     const result = await db.transaction(async (tx) => {
       const answer = await login(tx, body, SCOPE, client);
       if (answer.ok) {
@@ -75,11 +85,13 @@ export async function POST(request: NextRequest, context: Context) {
         // Basarisiz deneme de kayda yazilir (kim denedigi bilinmez): yazilan
         // e-posta, adres ve sonuc; panelin Islem Kaydi'nda gorunur.
         const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 254) : "";
-        await writeFailedLogin(tx, { email, result: FAILED_LOGIN_RESULT[answer.status] ?? answer.error, ip: client.ip }, new Date());
+        const outcome = FAILED_LOGIN_RESULT[answer.status] ?? answer.error;
+        await writeFailedLogin(tx, { email, result: closes ? `${outcome} · ${ADDRESS_BLOCKED}` : outcome, ip: client.ip }, new Date());
       }
       return answer;
     });
     if (!result.ok) return failure(result);
+    panelLoginSucceeded(client.ip);
     await deleteSession(db, token);
     return setSessionCookie(json({ ok: true, user: result.user }), request, SCOPE, result.session);
   }

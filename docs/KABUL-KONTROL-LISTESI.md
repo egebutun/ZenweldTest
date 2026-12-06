@@ -1487,6 +1487,12 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Panele yanlış şifreyle giriş denenince İşlem Kaydı'nda "Bilinmiyor ·
       Başarısız giriş · Panel girişi · <yazılan e-posta>" satırı çıkar;
       "1 alan" açılınca "E-posta ya da şifre hatalı" yazar.
+- [ ] (Veritabanı modu, canlı sunucuda ya da adres başlığıyla) Aynı
+      adresten farklı e-postalarla 10 başarısız panel girişinden sonra o
+      adresten doğru şifreyle de "Çok fazla deneme yapıldı. 15 dakika sonra
+      tekrar deneyin." çıkar; İşlem Kaydı'nda 10 satır vardır, sonuncusunda
+      "bu adresten giriş 15 dakika kapatıldı" yazar, sonraki denemeler
+      yazılmaz. Başka adresten giriş yapılabilir.
 - [ ] Kilitlenen yöneticinin şifresi `npm run yonetici:olustur` ile
       değiştirilince yönetici 15 dakika beklemeden yeni şifreyle girer.
 

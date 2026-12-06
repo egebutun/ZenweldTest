@@ -37,6 +37,14 @@ describe("test veritabanının denetimi", () => {
     }
   });
 
+  it("sunucuyu, portu ya da adı değiştiren sorgu ayarı reddedilir (pg adresteki sunucu yerine onu kullanır)", () => {
+    for (const query of ["host=prod.example.com", "hostaddr=203.0.113.5", "port=6543", "dbname=zenweld", "database=zenweld", "sslmode=disable&host=prod.example.com"]) {
+      expect(testDatabaseProblem(`postgres://zenweld:zenweld@localhost:5432/zenweld_test?${query}`, DEV), query).toMatch(/değiştiren ayar/);
+    }
+    // Baska sorgu ayarlari (sslmode gibi) sorun degil.
+    expect(testDatabaseProblem("postgres://zenweld:zenweld@localhost:5432/zenweld_test?sslmode=disable", DEV)).toBeNull();
+  });
+
   it("adında test geçmeyen veritabanı reddedilir", () => {
     for (const name of ["zenweld", "zenweld_canli", "contest", "zenweldtest", "testler"]) {
       expect(testDatabaseProblem(`postgres://u:p@localhost:5432/${name}`, DEV)).toMatch(/adında "test" geçmeli/);

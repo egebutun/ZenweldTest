@@ -751,6 +751,11 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   - **Yanlış şifre sınırı:** Bir hesaba 15 dakikada 10 yanlış denemeden
     sonra o hesaba 15 dakika giriş yapılamaz: "Çok fazla deneme yapıldı.
     15 dakika sonra tekrar deneyin."
+  - **Panelde adres sınırı (sahibinin kararı):** Aynı adresten (IP) 15
+    dakikada 10 başarısız panel girişinden sonra o adresten panele 15
+    dakika giriş denenemez (hangi e-postayla olursa olsun; aynı mesaj).
+    Başarısız girişler İşlem Kaydı'na yazılmaya devam eder; adres
+    kapalıyken gelen denemeler yazılmaz (kayıt dolmasın).
 - **Neden:** Güncel güvenlik önerileri; müşteri sık sık giriş yapmak
   zorunda kalmasın, panel ise iş günü sonunda kapansın.
 
@@ -2184,11 +2189,19 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Bu repoda hangi sohbetten ve hangi daldan yapılırsa yapılsın, kodu
   (testler ve betikler dahil) değiştiren her iş commit ve gönderimden önce
   `code-reviewer` becerisiyle (`.claude/skills/code-reviewer`) taranır.
+- Beceri araç olarak çalıştırılır; adımlarını elle uygulamak taramanın
+  yerine geçmez.
 - Değişikliğin farkı incelenir; her bulgu kodla doğrulanır, düzeltilir ve
-  testler yeniden çalıştırılır. Sonuç (bulgu yoksa "bulgu yok" da)
-  sahibine yazılır.
+  testler yeniden çalıştırılır; bulgunun düzeltmesi de yeniden taranır.
+  Sonuç (bulgu yoksa "bulgu yok" da) sahibine yazılır.
+- Kod incelemesi raporundan (KOD-INCELEME) silinen her maddenin
+  düzeltmesi taranır; sonuç madde madde yazılır.
+- Yardımcıya (alt ajan) yaptırılan işi de ana oturum tarar; yardımcının
+  kendi kontrolü yerine geçmez.
 - Yalnızca belgeler (`.md`) değiştiyse tarama gerekmez.
 - Kural CLAUDE.md › Teknik kurallar › Kod incelemesi'ndedir.
 - **Neden:** Sahibinin kararı: düzeltmeler de yeni hata getirebilir;
   taranmadan gönderilen bir düzeltmede (ziyaretçi IP'si) bir eksik gözden
-  kaçmıştı.
+  kaçmıştı. Sonra bazı düzeltmelerin (2.2, 2.3 ve başkaları) beceri
+  çalıştırılmadan, adımları elle uygulanarak ya da hiç taranmadan
+  gönderildiği görüldü.

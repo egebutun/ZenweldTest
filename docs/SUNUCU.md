@@ -161,8 +161,8 @@ her Node.js sunucusunda `npm run build` ve
   çalıştırılır; birden çok işlemde
   çalışırsa panel değişikliği diğer işlemlerde en geç 30 saniyede görünür.
 
-**Ziyaretçinin adresi (IP):** Durum sorgusunun yanlış deneme sınırı,
-oturumlar ve işlem kaydı ziyaretçinin adresini kullanır
+**Ziyaretçinin adresi (IP):** Durum sorgusunun ve panel girişinin yanlış
+deneme sınırı, oturumlar ve işlem kaydı ziyaretçinin adresini kullanır
 (`lib/server/client-ip.ts`). Adres, `X-Forwarded-For` başlığının
 **sondan** `VEKIL_SUNUCU_SAYISI`'ncı değeridir (boşsa 1): başlığın
 solundaki değerleri ziyaretçi kendisi yazabilir, sondaki değeri sitenin
@@ -174,6 +174,11 @@ solundaki değerleri ziyaretçi kendisi yazabilir, sondaki değeri sitenin
   yalnızca `$remote_addr`). Site doğrudan, önünde sunucu olmadan
   çalıştırılırsa başlık ziyaretçinin yazdığıdır: canlıda site yalnızca web
   sunucusunun arkasından erişilebilir olmalı.
+  Başlık eklenmezse site (Next) başlığa bağlantının adresini, yani web
+  sunucusunun adresini (127.0.0.1) yazar: bütün ziyaretçiler tek adres
+  sayılır ve panel girişinin ya da durum sorgusunun yanlış deneme sınırı
+  herkes için birden kapanır (biri 10 yanlış denemeyle bütün yöneticileri
+  15 dakika dışarıda bırakabilir).
 - Demoda (Vercel) başlığı Vercel yazar; ayar gerekmez.
 
 **Zamanlanmış işler:** Dört iş var; dördü de sitenin ucudur (POST,
@@ -647,7 +652,13 @@ dosyaları derlemede atılır.
   `lib/server/session-cookie.ts`. Başarılı giriş ve çıkış işlem kaydına
   yazılır; başarısız giriş de (`writeFailedLogin`): deneyen bilinmez,
   yazılan e-posta, ziyaretçinin adresi ve sonuç (şifre hatalı, hesap
-  kilitli, askıda).
+  kilitli, askıda). Aynı adresten 15 dakikada 10 başarısız girişten sonra
+  o adres 15 dakika kapanır (`lib/server/attempts.ts` › `panelLoginBlocked`;
+  KARARLAR K-94): kapalıyken gelen istek 429 alır, hesabına bakılmaz ve
+  kayda yazılmaz (adresi kapatan denemenin sonucuna "bu adresten giriş 15
+  dakika kapatıldı" eklenir). Sayaç sunucunun belleğindedir (birden çok
+  sunucuda her biri ayrı sayar; sunucu yeniden başlayınca sıfırlanır);
+  adres bilinmiyorsa sayılmaz ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi).
 - **Şifre sıfırlama (K-95; `packages/auth/src/server/password-reset.ts`):**
   `POST /api/uyelik/sifre-unuttum` hesap olsa da olmasa da aynı yanıtı
   verir; hesap aktif bir üyeyse 32 baytlık anahtar üretilir, özeti

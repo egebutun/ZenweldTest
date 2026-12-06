@@ -9,6 +9,17 @@
  * - ayni talep numarasina yapilan yanlis denemeler (adres degistirilerek
  *   4 hane tahmin edilmesin; o talebin sorgusu dogru bilgiyle de kapanir).
  *
+ * PANEL GIRISI: AYNI ADRESTEN YANLIS DENEME SINIRI (KARARLAR K-94)
+ *
+ * Ayni adresten (IP) 15 dakikada 10 basarisiz panel girisinden sonra o
+ * adresten panele 15 dakika giris denenemez (hangi e-postayla olursa
+ * olsun). Hesap kilidi (K-94) yalnizca var olan hesabi korur; bu sinir
+ * farkli e-postalarla art arda denemeyi ve Islem Kaydi'nin basarisiz giris
+ * satirlariyla dolmasini durdurur (kod incelemesi 2.3).
+ *
+ * Adres bilinmiyorsa (sunucu ayari eksik ya da yanlis) adres sayilmaz:
+ * bilinmeyenler tek sayacta toplanip birinin yanlislari herkesi kilitlemesin.
+ *
  * Sayaclar bu sunucunun belleginde tutulur; birden cok sunucu calisirsa her
  * biri ayri sayar (canlidan once web sunucusunun istek siniri da acilacak:
  * docs/SUNUCU.md › 9). Bellek buyumesin diye her sayacta en cok
@@ -24,6 +35,7 @@ const SWEEP_MS = 60_000;
 type Counter = { entries: Map<string, { count: number; since: number }>; sweptAt: number };
 const byIp: Counter = { entries: new Map(), sweptAt: 0 };
 const byCode: Counter = { entries: new Map(), sweptAt: 0 };
+const panelByIp: Counter = { entries: new Map(), sweptAt: 0 };
 
 /** Talep numarasi sayacin anahtari: buyuk harf, bosluksuz (sorgudaki gibi). */
 const codeKey = (code: unknown) => (typeof code === "string" ? code.trim().toUpperCase().slice(0, 40) : "");
@@ -71,4 +83,25 @@ export function statusQueryBlocked(ip: string | undefined, code: unknown, now = 
 export function statusQueryFailed(ip: string | undefined, code: unknown, now = Date.now()): void {
   failed(byIp, ip ?? "", now);
   failed(byCode, codeKey(code), now);
+}
+
+/** Bu adresten panele giris su an kapali mi (cok basarisiz deneme). */
+export function panelLoginBlocked(ip: string | undefined, now = Date.now()): boolean {
+  return blocked(panelByIp, ip ?? "", now);
+}
+
+/**
+ * Panel girisi denemesi sayilir; bu denemeyle adres kapandiysa true. Deneme
+ * sonucu beklenmeden, girisin basinda sayilir: ayni anda gelen istekler
+ * de siniri birlikte asamaz. Giris basarili olursa sayac sifirlanir
+ * (panelLoginSucceeded); boylece yalnizca basarisiz denemeler kalir.
+ */
+export function countPanelLogin(ip: string | undefined, now = Date.now()): boolean {
+  failed(panelByIp, ip ?? "", now);
+  return panelLoginBlocked(ip, now);
+}
+
+/** Basarili giris: bu adresin yanlis deneme sayaci sifirlanir. */
+export function panelLoginSucceeded(ip: string | undefined): void {
+  if (ip) panelByIp.entries.delete(ip);
 }

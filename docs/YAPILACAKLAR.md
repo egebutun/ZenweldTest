@@ -787,6 +787,9 @@ formda botlar için görünmez bir tuzak alanı var
    da istek sınırına alınmalı. Yorum formu (`/api/formlar/yorum`) dosyaları
    dosya deposuna yazdığı için (K-128) istek sınırı ve bot koruması onda
    da şart: yoksa depo dosyayla doldurulabilir.
+   Panel girişinde uygulamanın kendi adres sınırı var (aynı adresten 15
+   dakikada 10 başarısız giriş; K-94); sayacı sunucunun belleğinde
+   olduğundan birden çok sunucu çalışırsa ortak yere (ör. Redis) alınmalı.
 
 ## Next.js 16
 

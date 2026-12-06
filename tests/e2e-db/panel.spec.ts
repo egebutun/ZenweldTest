@@ -132,16 +132,45 @@ test("oturum bitince menüden geçilen ekran ve panel işlemi giriş ekranına g
   await expect(page).toHaveURL(/\/yonetim\/giris\?next=%2Fyonetim%2Fmesajlar$/);
 });
 
+test("aynı adresten 10 başarısız panel girişinden sonra o adres 15 dakika giriş deneyemez; kapalıyken gelen deneme kayda yazılmaz (K-94)", async ({ request }) => {
+  // Her calistirmada baska adres: sayac sunucunun belleginde durur.
+  const ip = `198.51.100.${1 + Math.floor(Math.random() * 250)}`;
+  const from = (address: string) => ({ "x-forwarded-for": address });
+  const since = (await sql<{ max: number | null }>("SELECT max(id)::int AS max FROM audit_log"))[0].max ?? 0;
+  // Farkli e-postalarla: hesap kilidi (K-94) bunlari durdurmaz, adres siniri durdurur.
+  for (let i = 0; i < 10; i++) {
+    const answer = await request.post("/api/yonetim/oturum/giris", { data: { email: `yok-${i}@ornek.com`, password: "yanlis" }, headers: from(ip) });
+    expect(answer.status()).toBe(401);
+  }
+  // Dogru bilgiyle de o adresten giris denenemez.
+  const closed = await request.post("/api/yonetim/oturum/giris", { data: admin, headers: from(ip) });
+  expect([closed.status(), (await closed.json()).error]).toEqual([429, "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin."]);
+  // Basarisiz denemeler kayitta (10 satir); adresi kapatan deneme bunu yazar, kapaliyken gelen yazilmaz.
+  const rows = await sql<{ changes: Record<string, string> }>(
+    "SELECT changes FROM audit_log WHERE id > $1 AND action = 'login_failed' AND host(ip) = $2 ORDER BY id",
+    [since, ip],
+  );
+  expect(rows).toHaveLength(10);
+  expect(rows[0].changes).toEqual({ Sonuç: "E-posta ya da şifre hatalı" });
+  expect(rows[9].changes).toEqual({ Sonuç: "E-posta ya da şifre hatalı · bu adresten giriş 15 dakika kapatıldı" });
+  // Baska adresten yonetici girebilir.
+  const other = await request.post("/api/yonetim/oturum/giris", { data: admin, headers: from(ip === "198.51.100.251" ? "198.51.100.252" : "198.51.100.251") });
+  expect(other.status()).toBe(200);
+});
+
 test("panelde de 10 yanlış şifreden sonra 15 dakika giriş yapılamaz; başarısız girişler İşlem Kaydı'nda", async ({ request }) => {
   const since = (await sql<{ max: number | null }>("SELECT max(id)::int AS max FROM audit_log"))[0].max ?? 0;
+  // Her deneme ayri adresten: bu test hesap kilidini dener, adres siniri (yukaridaki test) devreye girmesin.
+  // Basliksiz istekler sunucuda tek adresten (127.0.0.1) sayilir; o adres kapanirsa sonraki panel testleri giremezdi.
+  const from = (i: number) => ({ "x-forwarded-for": `192.0.2.${i + 1}` });
   try {
     for (let i = 0; i < 9; i++) {
-      const answer = await request.post("/api/yonetim/oturum/giris", { data: { email: admin.email, password: "yanlis" } });
+      const answer = await request.post("/api/yonetim/oturum/giris", { data: { email: admin.email, password: "yanlis" }, headers: from(i) });
       expect(answer.status()).toBe(401);
     }
-    const tenth = await request.post("/api/yonetim/oturum/giris", { data: { email: admin.email, password: "yanlis" } });
+    const tenth = await request.post("/api/yonetim/oturum/giris", { data: { email: admin.email, password: "yanlis" }, headers: from(9) });
     expect([tenth.status(), (await tenth.json()).error]).toEqual([429, "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin."]);
-    const locked = await request.post("/api/yonetim/oturum/giris", { data: admin });
+    const locked = await request.post("/api/yonetim/oturum/giris", { data: admin, headers: from(10) });
     expect(locked.status()).toBe(429);
     // Basarisiz denemeler kayitta: yapan bilinmez; yazilan e-posta, adres ve sonuc (kod incelemesi 2.3).
     const failed = await sql<{ actor_user_id: string | null; actor_name: string; entity_label: string; changes: Record<string, string>; ip: string | null }>(
