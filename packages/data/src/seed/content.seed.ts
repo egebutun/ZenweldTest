@@ -70,7 +70,7 @@ export const warranties: WarrantyRecord[] = [
     id: "w2", serialNumber: "ZWARC-2025-113407", categorySlug: "mma-ortulu-elektrod-kaynak-makineleri", productId: "p-forcearc-200-mma",
     ownerName: "Zeynep Arslan", email: "hobi@demo.com", phone: "+90 536 444 44 44",
     // Force serisi, Force bayisinin (Ostim Kaynak Ekipmanlari) faturasi: +1 yil (KARARLAR K-166).
-    city: "Ankara", postalCode: "06370", address: "Lorem Cad. No:3 Yenimahalle", sellerTaxNumber: "3900000003",
+    city: "Ankara", postalCode: "06370", address: "Lorem Cad. No:3 Yenimahalle", sellerTaxNumber: "3900000031",
     registeredAt: "2025-12-05T09:20:00+03:00", expiresAt: "2028-12-05", extended: true,
   },
 ];

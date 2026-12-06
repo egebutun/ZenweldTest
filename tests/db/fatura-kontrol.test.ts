@@ -38,10 +38,10 @@ async function withWarranty(run: (db: Db, client: PoolClient, ctx: { catalog: Fo
     await group(client);
     await category(client, "c1", "g1", "mig");
     await product(client, "p1", "ZW-P1");
-    // Makine SAP'ta bayiye satilmis (VKN 3900000001).
+    // Makine SAP'ta bayiye satilmis (VKN 3900000015).
     await client.query(
       `INSERT INTO machine_serials (id, serial_number, sap_item_code, product_id, sold_at, buyer_name, buyer_tax_number, buyer_kind, created_at, updated_at)
-       VALUES ('ms-k', 'ZW-KONTROL-1', 'ZW-P1', 'p1', '2026-11-01', 'Başak Hırdavat', '3900000001', 'dealer', now(), now())`,
+       VALUES ('ms-k', 'ZW-KONTROL-1', 'ZW-P1', 'p1', '2026-11-01', 'Başak Hırdavat', '3900000015', 'dealer', now(), now())`,
     );
     const db = drizzle(client, { schema });
     const catalog = await readCatalog(db);
@@ -60,7 +60,7 @@ async function withWarranty(run: (db: Db, client: PoolClient, ctx: { catalog: Fo
         serialNumber: "zw-kontrol-1",
         invoiceNo: "BH-147",
         invoiceDate: "2026-11-14",
-        sellerTaxNumber: "4800000077",
+        sellerTaxNumber: "4800000777",
         invoiceFile: { dataUrl: PDF, name: "fatura.pdf" },
       },
       at,
@@ -84,18 +84,18 @@ describe("Fatura Kontrol", () => {
       );
       const data = await readInvoiceChecks(db);
       expect(data.warranties.map((w) => [w.id, w.check, Boolean(w.updatedAt)])).toEqual([[id, "pending", true]]);
-      expect(data.serials.map((m) => [m.serialNumber, m.buyerTaxNumber])).toEqual([["ZW-KONTROL-1", "3900000001"]]);
+      expect(data.serials.map((m) => [m.serialNumber, m.buyerTaxNumber])).toEqual([["ZW-KONTROL-1", "3900000015"]]);
       // Faturadaki VKN hicbir Force bayisinin degil.
       expect(data.forceSellers).toEqual([]);
 
       // Force bayisi saticilari: yalnizca listedeki faturalarda gecen VKN'ler; Force olmayan bayi gelmez (K-166).
       await client.query(
         `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, force_dealer, tax_number, updated_at)
-         VALUES ('d-f', 'Force Satıcı', 'Ankara', 'Yenimahalle', 'Adres', '0555', 39.9, 32.7, '{yetkili-satici}', '09-18', true, '4800000077', now()),
-                ('d-g', 'Başka Force', 'Konya', 'Selçuklu', 'Adres', '0555', 37.9, 32.5, '{yetkili-satici}', '09-18', true, '3900000009', now()),
+         VALUES ('d-f', 'Force Satıcı', 'Ankara', 'Yenimahalle', 'Adres', '0555', 39.9, 32.7, '{yetkili-satici}', '09-18', true, '4800000777', now()),
+                ('d-g', 'Başka Force', 'Konya', 'Selçuklu', 'Adres', '0555', 37.9, 32.5, '{yetkili-satici}', '09-18', true, '3900000099', now()),
                 ('d-h', 'Force Değil', 'İzmir', 'Bornova', 'Adres', '0555', 38.4, 27.2, '{yetkili-satici}', '09-18', false, '4800000078', now())`,
       );
-      expect((await readInvoiceChecks(db)).forceSellers).toEqual([{ name: "Force Satıcı", taxNumber: "4800000077" }]);
+      expect((await readInvoiceChecks(db)).forceSellers).toEqual([{ name: "Force Satıcı", taxNumber: "4800000777" }]);
     });
   });
 
@@ -156,7 +156,7 @@ describe("Fatura Kontrol", () => {
         email: "ali@ornek.com",
         invoiceNo: "BH-200",
         invoiceDate: "2026-11-15",
-        sellerTaxNumber: "3900000001",
+        sellerTaxNumber: "3900000015",
         invoiceFile: { dataUrl: PDF, name: "yeni.pdf" },
       };
       const later = new Date("2026-11-25T10:00:00+03:00");
@@ -168,7 +168,7 @@ describe("Fatura Kontrol", () => {
       const [before] = (await client.query("SELECT invoice_file_key FROM warranties WHERE id = $1", [id])).rows;
       const sent = await submitWarrantyInvoice(db, invoice, later, catalog, files);
       if (!sent.ok) throw new Error(sent.error);
-      expect(sent.warranty).toMatchObject({ check: "pending", invoiceNo: "BH-200", sellerTaxNumber: "3900000001", purchaseDate: "2026-11-15", checkNote: undefined, checkedBy: undefined });
+      expect(sent.warranty).toMatchObject({ check: "pending", invoiceNo: "BH-200", sellerTaxNumber: "3900000015", purchaseDate: "2026-11-15", checkNote: undefined, checkedBy: undefined });
       const [row] = (await client.query("SELECT invoice_file_key, invoice_file_name FROM warranties WHERE id = $1", [id])).rows;
       expect(row.invoice_file_key).not.toBe(before.invoice_file_key);
       expect(row.invoice_file_name).toBe("yeni.pdf");

@@ -1033,7 +1033,13 @@ girilir ([2](#2-ortam-değişkenleri)).
     bu türleri göndermez. Şablonlar tek yerde:
     `apps/zenweld-web/src/lib/server/notify.ts`.
 - Sunucu e-postayı Resend'in API'sine (`https://api.resend.com/emails`)
-  gönderir.
+  gönderir. Yanıt en çok 10 saniye beklenir (`MAIL_TIMEOUT_MS`); dolunca
+  gönderim `failed` (bağlantı hatası, "E-posta servisi 10 saniye içinde
+  yanıt vermedi.") olarak kaydedilir. Kaydı alınan bayilik başvurusu,
+  ürün sorusu ve iletişim formunda (veritabanı modu) e-posta yanıttan
+  sonra gönderilir (`after()`); ziyaretçi beklemez, e-posta servisi
+  yavaşlasa da form takılmaz. Demo modunda (kayıt yok) sonuç beklenir.
+  `/api/bildirim` alanları kaydetmeden önce denetler.
 - **Gönderici ve alıcı** (`apps/zenweld-web/src/lib/server/mail.ts` ›
   `addressesFor`): veritabanı modunda her e-postada türün `email_settings`
   satırı okunur (`emailSettingFor`); gönderici yoksa `SUPPORT_FROM` (o da
@@ -1147,7 +1153,11 @@ KARARLAR K-108'deki gibi değiştirilebilir parça; K-116;
 - **Okuma yeri** (`mailbox_state`): kutu başına en son okunan e-postanın
   sıra numarası (IMAP UID) ve kutunun numaralama dönemi (UIDVALIDITY).
   İlk okumada ya da dönem değişince son 7 günün e-postası okunur; bir
-  okumada kutu başına en fazla 200 e-posta (kalanı bir sonrakinde). Kutu
+  okumada kutu başına en fazla 200 e-posta (kalanı bir sonrakinde).
+  E-postalar tek tek, akış olarak indirilip çözülür; eklerin içeriği
+  belleğe alınmaz, yalnızca adları saklanır (çok sayıda büyük ekli
+  e-posta sunucunun belleğini bitirmez). Okunan yer her e-postadan sonra
+  saklanır: okuma yarıda kalırsa sonraki okuma kaldığı yerden devam eder. Kutu
   okunamazsa hatası `mailbox_state.last_error`'a yazılır, panelde görünür;
   diğer kutular okunmaya devam eder.
 - **Çözme** (`parseRawEmail`; `mailparser`): konu, gönderen, Kime ve Bilgi,
@@ -2251,6 +2261,18 @@ yazılır, kayıtta adresleri kalır (`/dosya/yorum/…`; video en fazla 10 MB,
 bir yorumda toplam 30 MB; K-128). Demo modunda kaydın içinde (`data:`)
 durur (video en fazla 2 MB).
 
+- **Konum ve cihaz bilgisi silinir** (`packages/db/src/media-clean.ts`;
+  KVKK): fotoğraf depoya yazılmadan önce yeniden kaydedilir (üst bilgi,
+  GPS konumu ve cihaz bilgisi silinir, yönü düzeltilir, uzun kenarı en
+  çok 2000 piksel, biçimi aynı); video yeniden kodlanmadan, üst bilgisiz
+  paketlenir (ffmpeg `-c copy -map_metadata -1 -map_chapters -1 -sn
+  -dn`, en çok 60 sn). Dosyanın ilk hali depoya ve kalıcı hiçbir yere
+  yazılmaz (video işlenirken sunucunun geçici klasöründe durur, hemen
+  silinir).
+- Fotoğraf okunamazsa yorum alınmaz. Video işlenemezse (sunucuda ffmpeg
+  yok ya da dosya bozuk) video alınmaz; yorumun yazısı ve fotoğrafları
+  kaydedilir.
+
 **Web sunucusunun istek sınırı (BT):** Sunucunun önündeki web sunucusu
 (ör. nginx `client_max_body_size`) büyük istekleri baştan keser. Yorum
 formu dosyaları metin olarak gönderdiği için bir istek ~40 MB'a,
@@ -2334,7 +2356,10 @@ kurallar [IS-KURALLARI.md › 27](IS-KURALLARI.md#27-videolar)).
   değilse komut adları). libx264 ve AAC gerekir; HDR dönüşümü için
   `zscale` ve `tonemap` süzgeçleri, kapak için libwebp (yoksa JPG).
   Ubuntu'daki `ffmpeg` paketinde hepsi var. Araç yoksa panelde kendi
-  videomuz seçeneği kapalıdır.
+  videomuz seçeneği kapalıdır. Hazırlanan videoya kaynağın üst bilgisi
+  (konum, cihaz, bölümler) yazılmaz (`-map_metadata -1 -map_chapters -1`).
+  Aynı araç yorum videolarının temizlenmesinde de kullanılır
+  (`packages/db/src/media-clean.ts`).
 - **Sıra:** `videos` tablosundaki `processing` satırları
   (`packages/db/src/video-jobs.ts` › `nextVideoJob`, `finishVideoJob`).
   İşleyici aynı anda bir video hazırlar; panelin istek ucundan başlatılır:

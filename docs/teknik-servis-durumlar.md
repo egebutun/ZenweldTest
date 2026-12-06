@@ -45,7 +45,7 @@ bayisi* = Panel › Bayiler'de Force Bayi işaretli bayi (pasif olsa da).
    ürünlerden seçer (K-169).
 5. **Fatura** (yalnızca fatura istenen kayıtta): fatura no (en fazla 40
    karakter), fatura tarihi (bugünden sonra olamaz), satıcı VKN (10 hane;
-   şahıs firmasında 11) ve fatura dosyası (JPG, PNG, WebP ya da PDF; en
+   şahıs firmasında 11; sağlaması tutmalı) ve fatura dosyası (JPG, PNG, WebP ya da PDF; en
    fazla 10 MB, demo modunda 2 MB). Biri eksik ya da hatalıysa kayıt
    alınmaz, nedeni yazar. Veritabanı modunda dosya deposu ayarlı değilse
    faturalı kayıt alınmaz ("Fatura şu anda yüklenemiyor…").
@@ -190,7 +190,8 @@ eski kayıt girmez).
      400 karakter) ve gizlilik onayı.
    * Model SAP satış kaydında yayındaki ya da satıştan kalkmış bir
      ürünse oradan gelir; yoksa müşteri seçer (K-169).
-   * Müşteriye "talebiniz alındı" e-postası (servis bilgisi yok),
+   * Müşteriye "talebiniz alındı" e-postası (servis bilgisi ve formdan
+     yazılan metin yok; aynı adrese saatte en çok 3; K-171),
      Zenweld'e bildirim gider. Talep hemen atanır (B.2).
 2. **Serviste (elden gelen makine).** Müşteri makineyi servise kendisi
    getirir; kaydı servis kendi panelinden açar. Aynı alanlar istenir.

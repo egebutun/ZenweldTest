@@ -725,7 +725,10 @@ hiçbiri değilse 404 çıkar.
   - **Yorum:** Zorunlu.
   - **Fotoğraf / Video Ekle:** Görseller otomatik küçültülür; video en fazla
     10 MB olabilir (demo sitede 2 MB). Dosyalar sunucuda dosya deposuna
-    yazılır (K-128).
+    yazılır (K-128). Fotoğraf ve videodaki konum ve cihaz bilgisi
+    kaydedilmeden önce sunucuda silinir; çok büyük fotoğraf 2000 piksele
+    küçültülür. Sunucu videoyu temizleyemezse video alınmaz, yorumun
+    yazısı ve fotoğrafları kaydedilir.
   - KVKK notu ve bot tuzağı vardır.
 - **Hata mesajları:** "Lütfen puan verin.", "Lütfen adınızı girin.", "Lütfen
   yorumunuzu yazın.", "\"<dosya>\" çok büyük. Video en fazla 10 MB olabilir."
@@ -1095,7 +1098,8 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
 
 - **Fatura türü:**
   - **Bireysel:** Ad Soyad ve T.C. Kimlik No (11 hane, algoritma kontrolü).
-  - **Kurumsal:** Firma Ünvanı, Vergi Dairesi ve Vergi No (10 hane).
+  - **Kurumsal:** Firma Ünvanı, Vergi Dairesi ve Vergi No (10 hane,
+    sağlama kontrolü; IS-KURALLARI › 10 › VKN sağlaması).
   - Varsayılan tür üyenin hesap türüne göre gelir; değiştirilebilir.
 - **Hazır bilgiler:** Üyenin adı ve firma bilgileri dolu gelir.
 - **"Fatura adresim teslimat adresiyle aynı":** İşaretli gelir. İşaret
@@ -1774,9 +1778,11 @@ Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
     alıcıları; seri numarası dahil).
   - Müşteriye "Servis talebiniz alındı — <no>" e-postası gider: "Talebiniz
     başarıyla oluşturulmuştur. En yakın yetkili servisimiz sizinle iletişime
-    geçecektir.", talep no, özet ve durumun nasıl sorgulanacağı; servis
-    bilgisi yok. Demo modunda gönderilmez, panelde talebin yazışmalarına
-    "Gönderilmedi" olarak yazılır.
+    geçecektir.", talep no, makine, talep konusu ve durumun nasıl
+    sorgulanacağı; servis bilgisi ve formdan yazılan metin (ad, şikayet,
+    ilçe) yok (K-171). Aynı adrese saatte en çok 3 onay gider. Demo
+    modunda gönderilmez, panelde talebin yazışmalarına "Gönderilmedi"
+    olarak yazılır.
   - Atanan servise "yeni talebiniz var" e-postası gider (veritabanı modu;
     müşterinin kişisel bilgisi yok).
   - Ekranda "Servis talebiniz alındı — Talep numaranız <no>. Talebiniz
@@ -1858,7 +1864,8 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 - **Fatura** (doğrudan satış dışında): "Makineyi bayiden aldıysanız
   faturanız gerekir; Zenweld faturanızı kontrol eder."
   - Fatura No, Fatura Tarihi (bugünden sonrası seçilemez), Satıcı VKN
-    (10 ya da 11 hane; "Ürünü satın aldığınız firmanın vergi kimlik
+    (10 haneli VKN ya da şahıs firmasında 11 haneli T.C. kimlik no;
+    sağlaması tutmalı; "Ürünü satın aldığınız firmanın vergi kimlik
     numarası (faturada yazar)") ve **Fatura (fotoğraf ya da PDF)**: en
     fazla 10 MB (demo modunda 2 MB). Seçilen dosyanın adı altında yazar.
 - Fatura tarihi 30 günden eskiyse uyarı çıkar: "Faturanız <N> gün önce
@@ -1890,8 +1897,7 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
   K-139) + Force serisinde Force bayisinin faturası ya da Zenweld'in
   doğrudan satışıyla, 30 gün içinde kayıtta 12 ay (K-166). Bayilerin
   VKN'si sitede görünmez; hesap kayıtta yapılır.
-- **Hata mesajları:** "Posta kodu 5 haneli olmalıdır.", "Satıcı VKN 10 haneli
-  (şahıs firmalarında 11 haneli) olmalıdır.", "Fatura numarasını yazın.",
+- **Hata mesajları:** "Posta kodu 5 haneli olmalıdır.", "Satıcı VKN geçersiz: 10 haneli VKN (şahıs firmalarında 11 haneli T.C. kimlik no) olmalı; haneleri faturadan kontrol edin.", "Fatura numarasını yazın.",
   "Geçerli bir fatura tarihi girin.", "Fatura tarihi bugünden sonra
   olamaz.", "Faturanızın fotoğrafını ya da PDF'ini ekleyin.", "Fatura
   fotoğraf (JPG, PNG, WebP) ya da PDF olmalı.", "Fatura dosyası en fazla

@@ -574,8 +574,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       ile kaydedilebilir.
 - [ ] Bireysel faturada geçersiz T.C. kimlik no: "Geçerli bir T.C. kimlik
       numarası girin."
-- [ ] Kurumsal faturada 10 haneden farklı VKN: "Vergi numarası 10 haneli
-      olmalıdır."
+- [ ] Kurumsal faturada 10 haneden farklı ya da sağlaması tutmayan VKN (ör.
+      1234567891): "Vergi numarası geçersiz: 10 haneli olmalı; haneleri
+      kontrol edin." 1234567890 kabul edilir.
 - [ ] Geçersiz kart numarası, son kullanma ya da CVC hata verir.
 - [ ] Test kartı girilince kart programı ve banka görünür; Tek Çekim her
       zaman vardır; taksitler o bankanın açık taksitleridir.
@@ -791,7 +792,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       (K-117, K-134).
 - [ ] Servis talebi gönderilince panelde talebin yazışmalarında müşteriye
       giden "Servis talebiniz alındı — <no>" e-postası görünür; metninde
-      servis bilgisi yoktur (demo: "Gönderilmedi").
+      servis bilgisi, formda yazılan ad ve şikayet yoktur; "Merhaba," ile
+      başlar, talep no, makine ve talep konusu vardır (demo: "Gönderilmedi").
+- [ ] Veritabanı modunda aynı e-postayla bir saat içinde 4 servis talebi
+      açılınca dördü de açılır, müşteriye yalnızca ilk 3'ünün onay
+      e-postası gider (K-171).
 - [ ] Veritabanı modunda servis talebine API'yle listede olmayan il
       ("Ostim") gönderilince "İli listeden seçin." döner; "KONYA" "Konya"
       olarak saklanır.
@@ -810,10 +815,10 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       `ZW-2026-900003`, ForceArc 200) +1 yılın koşullarını anlatan not
       çıkar; Force serisi olmayanda çıkmaz.
 - [ ] Force +1 yıl (K-166): `ZW-2026-900003` Force bayisi Başak
-      Hırdavat'ın VKN'siyle (`3900000001`) ve bugünkü faturayla kaydedilince
+      Hırdavat'ın VKN'siyle (`3900000015`) ve bugünkü faturayla kaydedilince
       sonuçta "Force serisi +1 yıl garanti eklendi." yazar, bitiş 36 ay
       sonradır ve panelde "+12 ay" işaretlidir. `ZW-2026-900006` (ForceArc)
-      Force bayisi olmayan Bornova Hırdavat'ın VKN'siyle (`3900000006`)
+      Force bayisi olmayan Bornova Hırdavat'ın VKN'siyle (`3900000064`)
       kaydedilince +1 yıl yoktur (bitiş 24 ay). Fatura 30 günden eskiyse
       Force bayisinin faturasında da +1 yıl yoktur. Zenweld'in doğrudan
       sattığı Force makinesi 30 gün içinde kaydedilince +1 yıl alır (iki
@@ -848,7 +853,7 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       çerçevede açılır, sağda müşterinin yazdıkları, SAP satış kaydı ve
       uyarılar (ör. satıcı VKN bayininki değilse "Alt satıcı olabilir.").
       Satıcı VKN'nin altında "Satıcı": Force bayisinin faturasında "Force
-      bayisi: <ad>" (demo: `3900000001` → Başak Hırdavat), değilse "Force
+      bayisi: <ad>" (demo: `3900000015` → Başak Hırdavat), değilse "Force
       bayisi değil"; yönetim panelinde ve merkez servisin panelinde aynı
       (iki modda; `tests/e2e/fatura-kontrol.spec.ts`,
       `tests/db/fatura-kontrol.test.ts`).
@@ -1933,8 +1938,9 @@ Servis).
       sipariş numarası yok) "Son kullanıcı", ZW-2026-900010 (Bayiler'de
       kayıtlı olmayan bayi) "Bayi · Örnek Ticaret A.Ş." görünür.
 - [ ] **Bayiler › Düzenle:** Vergi Kimlik No (VKN) alanına 5 haneli numara
-      yazılınca "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11
-      haneli) olmalıdır." çıkar; 10 haneli numara kaydedilir.
+      ya da bir hanesi yanlış numara (ör. 3900000016) yazılınca
+      "Vergi kimlik numarası geçersiz: 10 haneli VKN (şahıs firmalarında 11 haneli T.C. kimlik no) olmalı; haneleri kontrol edin." çıkar; sağlaması tutan numara (ör. 3900000015)
+      kaydedilir.
 - [ ] Seri numarası olan bir bayi ya da ürün silinince seri numaraları
       listede kalır; ürünü silinen kayıt "Ürün eşleşmedi" olur.
 - [ ] **Veritabanı modu (canlı):** Panel menüsündeki Teknik Servis grubunda

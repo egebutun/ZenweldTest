@@ -1,3 +1,4 @@
+import { DEALER_TAX_NUMBER_INVALID } from "@zenweld/data";
 import type { Page } from "@playwright/test";
 import { SESSION, expect, field, readDb, test } from "./yardimci";
 
@@ -62,14 +63,17 @@ test("Bayiler: VKN girilir, yanlış numara kaydedilmez", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   await page.locator("tr", { hasText: "Başak Hırdavat" }).getByRole("button", { name: "Düzenle" }).click();
   const vkn = field(dialog, "Vergi Kimlik No (VKN)");
-  await expect(vkn).toHaveValue("3900000001");
-  await vkn.fill("12345");
-  await dialog.getByRole("button", { name: "Kaydet" }).click();
-  await expect(dialog).toContainText("Vergi kimlik numarası 10 haneli (şahıs firmalarında 11 haneli) olmalıdır.");
-  await vkn.fill("3900000099");
+  await expect(vkn).toHaveValue("3900000015");
+  // Kisa numara ve bir hanesi yanlis numara (saglama tutmaz; kod incelemesi 4.1) kaydedilmez.
+  for (const wrong of ["12345", "3900000994"]) {
+    await vkn.fill(wrong);
+    await dialog.getByRole("button", { name: "Kaydet" }).click();
+    await expect(dialog).toContainText(DEALER_TAX_NUMBER_INVALID);
+  }
+  await vkn.fill("3900000993");
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toBeHidden();
-  await expect.poll(async () => (await readDb(page)).dealers.find((d) => d.name === "Başak Hırdavat")?.taxNumber).toBe("3900000099");
+  await expect.poll(async () => (await readDb(page)).dealers.find((d) => d.name === "Başak Hırdavat")?.taxNumber).toBe("3900000993");
 });
 
 test("bayi ya da ürün silinince seri numarası kalır, bağı boşalır; ürünü silinen kayıt eşleşmeyen olur", async ({ page }) => {

@@ -8,7 +8,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   ([CLAUDE.md](../CLAUDE.md) › Belgeleri güncel tutma; KARARLAR K-137).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [11](#11-i̇lgili-belgeler)'da.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-159, K-166, K-167, K-169.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-159, K-166, K-167, K-169, K-171.
 - Bütün durumlar (garanti kaydı, servis talebi, servis paneli; kodla aynı,
   güncel): [teknik-servis-durumlar.md](teknik-servis-durumlar.md).
 
@@ -28,7 +28,9 @@ Aşamalar dışında eklenenler: siparişteki e-posta kontrolü (K-152), aynı
 makine için açık talep varken yeni talep açılmaması (K-159), garantide +1
 yılın yalnızca Force serisine verilmesi ve Fatura Kontrol'deki "Satıcı"
 satırı (K-166), maliyet listesi boş işin ücretsiz tamamlanması (K-167),
-satıştan kalkan makinelerin garanti ve servis formlarında seçilmesi (K-169).
+satıştan kalkan makinelerin garanti ve servis formlarında seçilmesi (K-169),
+müşteriye giden onay e-postasında formdan yazılan metnin olmaması ve aynı
+adrese saatte en çok 3 onay (K-171).
 Garanti süresi 24 ay (K-139).
 
 ---
@@ -216,6 +218,10 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   "Satıştan kalktı" işareti; garanti kaydı, servis talebi ve elden kayıtta
   model listesinde yayındakilerle birlikte bu eski makineler de çıkar,
   hiç yayınlanmamış taslak çıkmaz.
+- **K-171 · Onay e-postasında formdan yazılan metin yok:** müşteriye
+  giden "Servis talebiniz alındı" e-postasında talep no, makine ve talep
+  konusu vardır; ad, şikayet ve ilçe yoktur. Aynı adrese saatte en çok 3
+  onay e-postası gider; fazlasında talep yine açılır.
 - **K-153 · İş kaydı ve ücret onayı**
   - Garanti kararı işin tamamı için, servis seçer; "Garantili" yalnızca
     garantisi geçerli makinede ve bütün parça nedenleri garanti

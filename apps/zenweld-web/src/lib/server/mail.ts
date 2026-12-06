@@ -44,6 +44,13 @@ export const DEFAULT_SENDER = bareAddress(process.env.SUPPORT_FROM || SUPPORT_EM
 /** E-postanin "Kimden" satirinda gorunen ad. */
 const SENDER_NAME = "Zenweld";
 
+/**
+ * E-posta servisinin (Resend) yaniti en fazla bu kadar beklenir; dolunca
+ * gonderim "baglanti-hatasi" sayilir ve kayda yazilir (servis yavaslarsa
+ * formlar ve paneldeki "E-posta gonder" asili kalmasin; kod incelemesi 5.4).
+ */
+export const MAIL_TIMEOUT_MS = 10_000;
+
 /** Tek bir alanin en fazla uzunlugu (karakter). */
 const MAX_FIELD = 5000;
 
@@ -181,6 +188,13 @@ async function record(
   }
 }
 
+/**
+ * Kaydi alinan formun yaniti: e-posta yanittan sonra gider (after; kod
+ * incelemesi 5.4), sonucu kayda (email_log) yazilir. Ziyaretci acisindan
+ * form ulasmistir (lib/notify.ts › reached: saved).
+ */
+export const savedResult = () => ({ ok: true as const, delivered: false, demo: isNoIndex(), saved: true });
+
 /** Bot tuzagina takilan form: e-posta gonderilmez, kaydi "skipped" olarak yazilir. */
 export async function recordBot(meta: EmailMeta): Promise<void> {
   await record(
@@ -209,8 +223,14 @@ async function deliver(message: {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { result: { ok: true, delivered: false, demo, reason: "eposta-yapilandirilmadi" } };
   const messageId = `<${randomUUID()}@${message.from.split("@")[1] || "zenweld.com"}>`;
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(new Error(`E-posta servisi ${MAIL_TIMEOUT_MS / 1000} saniye içinde yanıt vermedi.`)),
+    MAIL_TIMEOUT_MS,
+  );
   try {
     const res = await fetch("https://api.resend.com/emails", {
+      signal: controller.signal,
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -235,6 +255,8 @@ async function deliver(message: {
       result: { ok: true, delivered: false, demo, reason: "baglanti-hatasi" },
       error: error instanceof Error ? error.message : "bağlantı hatası",
     };
+  } finally {
+    clearTimeout(timer);
   }
 }
 

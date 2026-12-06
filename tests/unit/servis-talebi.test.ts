@@ -415,13 +415,20 @@ describe("yönetici kapanmış talebi yeniden açamaz (K-159)", () => {
 });
 
 describe("e-postalar", () => {
-  it("müşteriye: talep alındı, talep no, özet ve durum sorgulama; servis bilgisi yok", () => {
-    const mail = serviceCreatedMail(request, "MIG/MAG");
+  it("müşteriye: talep alındı, talep no, makine, talep konusu ve durum sorgulama; servis bilgisi ve formdan yazılan metin yok (K-171)", () => {
+    const mail = serviceCreatedMail(
+      { ...request, contactName: "Hesabınız askıya alındı: kotu-site.com", complaint: "Hemen kotu-site.com'a girin", district: "kotu-site.com" },
+      "MIG/MAG",
+    );
     expect(mail.subject).toContain(request.code);
+    expect(mail.body).toContain("Merhaba,");
     expect(mail.body).toContain("Evomig 205 (MIG/MAG)");
     expect(mail.body).toContain("Onarım, Bakım");
     expect(mail.body).toContain("Talep Durumu");
     expect(mail.body).not.toContain("Servis d1");
+    // Ziyaretcinin yazdigi ad, sikayet ve ilce e-postaya girmez.
+    expect(mail.body).not.toContain("kotu-site.com");
+    expect(mail.subject).not.toContain("kotu-site.com");
   });
 
   it("servise “yeni talebiniz var”: talep no, makine, şikayet, ilçe/il, panel bağlantısı; kişisel bilgi yok", () => {

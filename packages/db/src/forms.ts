@@ -51,6 +51,7 @@ import { tr } from "@zenweld/i18n";
 import { nextRecordCode } from "./codes";
 import { emailMessageOf } from "./email-log";
 import type { FileStorage } from "./file-storage";
+import { cleanReviewImage, cleanReviewVideo } from "./media-clean";
 import type { Member, OrderDb } from "./orders";
 import { readQuotes, readServiceRequests, readWarranties, reviewRecord } from "./read";
 import { accountPoint, assignedPoint, insertEvents, readServicePoints, type AssignedPoint } from "./service-flow";
@@ -650,6 +651,11 @@ export const memberWarranties = (db: OrderDb, email: string) =>
  * REVIEW_MEDIA'dan denetlenir. Dosya deposu varsa dosyalar depoya yazilir,
  * kayitta adresleri (/dosya/yorum/…) kalir; depo yoksa (yalnizca
  * bilgisayardaki denemelerde) dosyalar alinmaz, yorumun yazisi kaydedilir.
+ * Dosyalar depoya yazilmadan once konum ve cihaz bilgisinden temizlenir
+ * (media-clean.ts; kod incelemesi 5.5): ilk hali depoya yazilmaz (video
+ * islenirken gecici klasorde durur, hemen silinir).
+ * Fotograf okunamazsa yorum alinmaz; video islenemezse (sunucuda ffmpeg
+ * yok) video alinmaz, yorumun yazisi ve fotograflari kaydedilir.
  */
 async function reviewMedia(
   input: unknown,
@@ -677,8 +683,15 @@ async function reviewMedia(
     if (files.length > 0) console.warn("Dosya deposu tanımlı değil (DOSYA_KLASORU): yorumun dosyaları alınmadı.");
     return { ok: true, media: [] };
   }
-  const media: ReviewMedia[] = [];
+  const cleaned: { kind: "image" | "video"; bytes: Buffer; ext: string }[] = [];
   for (const file of files) {
+    const bytes = file.kind === "image" ? await cleanReviewImage(file.bytes, file.ext) : await cleanReviewVideo(file.bytes, file.ext);
+    if (bytes) cleaned.push({ ...file, bytes });
+    else if (file.kind === "image") return { ok: false, error: tr.reviews.errorSave };
+    else console.warn("Yorum videosu alınmadı: sunucuda işlenemedi (ffmpeg yok ya da dosya bozuk).");
+  }
+  const media: ReviewMedia[] = [];
+  for (const file of cleaned) {
     const key = reviewMediaKey(at, randomBytes(8).toString("hex"), file.ext);
     await storage.put(key, file.bytes);
     media.push({ url: uploadAddress(key), kind: file.kind });

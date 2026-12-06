@@ -1,4 +1,5 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { closeSync, openSync, writeSync } from "node:fs";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -276,6 +277,86 @@ describe("E-posta › Posta kutusu (klasör parçası)", () => {
 
         await writeFile(join(dir, "003.eml"), eml("k-3", "musteri@ornek.com", "Re: Talebim SRV-2026-9901", "Fotoğraf ekte."));
         expect(await readMailboxes(db, sources, ["info@zenweld.com"], T2)).toEqual([{ mailbox: `klasor:${dir}`, read: 1, imported: 1 }]);
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("büyük ekli e-posta belleğe alınmadan okunur: ekin adı kaydedilir, içeriği tutulmaz (kod incelemesi 5.2)", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "zw-posta-buyuk-"));
+    try {
+      // ~150 MB'lik .eml (110 MB'lik ek, base64), parca parca yazilir.
+      const fd = openSync(join(dir, "001.eml"), "w");
+      writeSync(
+        fd,
+        [
+          "Message-ID: <buyuk-1@ornek.com>",
+          "From: Ali Veli <musteri@ornek.com>",
+          "To: info@zenweld.com",
+          "Subject: Talebim SRV-2026-9901",
+          "MIME-Version: 1.0",
+          'Content-Type: multipart/mixed; boundary="SINIR"',
+          "",
+          "--SINIR",
+          "Content-Type: text/plain; charset=utf-8",
+          "",
+          "Videosu ekte.",
+          "--SINIR",
+          "Content-Type: application/octet-stream",
+          'Content-Disposition: attachment; filename="video.bin"',
+          "Content-Transfer-Encoding: base64",
+          "",
+          "",
+        ].join("\r\n"),
+      );
+      const line = `${"QUJD".repeat(19)}\r\n`;
+      const chunk = line.repeat(13_000);
+      for (let i = 0; i < 150; i++) writeSync(fd, chunk);
+      writeSync(fd, "--SINIR--\r\n");
+      closeSync(fd);
+
+      const sources = mailboxSourcesFromEnv({ POSTA_KLASORU: dir });
+      await withDb(async (db) => {
+        const used = () => process.memoryUsage().arrayBuffers;
+        const before = used();
+        let peak = before;
+        const timer = setInterval(() => (peak = Math.max(peak, used())), 5);
+        try {
+          expect(await readMailboxes(db, sources, ["info@zenweld.com"], T1)).toEqual([{ mailbox: `klasor:${dir}`, read: 1, imported: 1 }]);
+        } finally {
+          clearInterval(timer);
+        }
+        const [imported] = (await readEmailLog(db, { direction: "in" })).entries;
+        expect(imported).toMatchObject({ body: "Videosu ekte.", attachments: ["video.bin"] });
+        // Dosyanin tamami ya da ekin cozulmus hali (110 MB) bellege alinmaz.
+        expect(peak - before).toBeLessThan(100 * 1024 * 1024);
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("okuma yarıda kesilirse okunan yer saklanır; sonraki okuma kaldığı yerden devam eder (kod incelemesi 5.2)", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "zw-posta-yarim-"));
+    try {
+      const eml = (id: string, subject: string) =>
+        [`Message-ID: <${id}@ornek.com>`, "From: musteri@ornek.com", "To: info@zenweld.com", `Subject: ${subject}`, "", "Metin"].join("\r\n");
+      await writeFile(join(dir, "001.eml"), eml("y-1", "Talebim SRV-2026-9901"));
+      // Okunamayan ikinci e-posta (klasor): okuma burada kesilir.
+      await mkdir(join(dir, "002.eml"));
+      await writeFile(join(dir, "003.eml"), eml("y-3", "Re: Talebim SRV-2026-9901"));
+      const sources = mailboxSourcesFromEnv({ POSTA_KLASORU: dir });
+      await withDb(async (db) => {
+        const [first] = await readMailboxes(db, sources, ["info@zenweld.com"], T1);
+        expect(first).toMatchObject({ read: 1, imported: 1, error: expect.any(String) });
+        // Ilk e-posta islendi ve yeri saklandi: tekrar okunmaz.
+        expect(await readMailboxStates(db)).toMatchObject([{ mailbox: `klasor:${dir}`, lastUid: 1 }]);
+
+        await rm(join(dir, "002.eml"), { recursive: true });
+        await writeFile(join(dir, "002.eml"), eml("y-2", "Talebim SRV-2026-9901 tekrar"));
+        expect(await readMailboxes(db, sources, ["info@zenweld.com"], T2)).toEqual([{ mailbox: `klasor:${dir}`, read: 2, imported: 2 }]);
+        expect((await readEmailLog(db, { direction: "in" })).entries).toHaveLength(3);
       });
     } finally {
       await rm(dir, { recursive: true, force: true });

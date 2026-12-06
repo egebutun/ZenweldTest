@@ -1,12 +1,15 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import { mkdtempSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import sharp from "sharp";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { quoteCodePrefix, serviceCodePrefix, turkeyDateKey, uploadKeyOf } from "@zenweld/data";
 import { diskStorage } from "../../packages/db/src/file-storage";
+import { cleanReviewVideo, REVIEW_IMAGE_MAX_EDGE, reviewVideoArgs } from "../../packages/db/src/media-clean";
 import {
   createQuote,
   createReview,
@@ -32,6 +35,30 @@ import { category, closePool, expectFailure, group, inTransaction, optionDefinit
  */
 
 afterAll(closePool);
+
+/** Konum, baslik ve cihaz etiketi yazilmis 1 saniyelik MOV (telefonun yazdigi gibi). */
+function locatedVideo(): Buffer {
+  const dir = mkdtempSync(join(tmpdir(), "zenweld-video-"));
+  const out = join(dir, "konum.mov");
+  execFileSync("ffmpeg", [
+    "-v", "error", "-y",
+    "-f", "lavfi", "-i", "testsrc=size=64x48:rate=5",
+    "-t", "1", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+    "-metadata", "location=+41.0082+028.9784/",
+    "-metadata", "title=Ev",
+    "-f", "mov", out,
+  ]);
+  return readFileSync(out);
+}
+
+/** Videonun genel etiketleri (ffprobe). */
+function videoTags(bytes: Buffer): Record<string, string> {
+  const dir = mkdtempSync(join(tmpdir(), "zenweld-video-"));
+  const file = join(dir, "v.mov");
+  writeFileSync(file, bytes);
+  const out = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format_tags", "-of", "json", file]).toString();
+  return (JSON.parse(out) as { format?: { tags?: Record<string, string> } }).format?.tags ?? {};
+}
 
 type Db = NodePgDatabase<typeof schema>;
 
@@ -387,8 +414,8 @@ describe("Garanti", () => {
       const force = { ...catalog, products: catalog.products.map((p) => (p.id === "p1" ? { ...p, filterValues: { "model-serisi": ["force"] } } : p)) };
       await client.query(
         `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, force_dealer, tax_number, updated_at)
-         VALUES ('d1', 'Ostim', 'Ankara', 'Yenimahalle', 'Adres', '0555', 39.9, 32.7, '{yetkili-satici}', '09-18', true, '3900000003', $1),
-                ('d2', 'Bornova', 'İzmir', 'Bornova', 'Adres', '0555', 38.4, 27.2, '{yetkili-satici}', '09-18', false, '3900000006', $1)`,
+         VALUES ('d1', 'Ostim', 'Ankara', 'Yenimahalle', 'Adres', '0555', 39.9, 32.7, '{yetkili-satici}', '09-18', true, '3900000031', $1),
+                ('d2', 'Bornova', 'İzmir', 'Bornova', 'Adres', '0555', 38.4, 27.2, '{yetkili-satici}', '09-18', false, '3900000064', $1)`,
         [at],
       );
       const files = storage();
@@ -397,11 +424,11 @@ describe("Garanti", () => {
         if (!saved.ok) throw new Error(saved.error);
         return [saved.warranty.extended, saved.warranty.expiresAt];
       };
-      expect(await register("F-1", { sellerTaxNumber: "3900000003" })).toEqual([true, "2029-03-15"]);
-      expect(await register("F-2", { sellerTaxNumber: "3900000006" })).toEqual([false, "2028-03-15"]);
-      expect(await register("F-3", { sellerTaxNumber: "3900000003", invoiceDate: "2026-01-01" })).toEqual([false, "2028-01-01"]);
+      expect(await register("F-1", { sellerTaxNumber: "3900000031" })).toEqual([true, "2029-03-15"]);
+      expect(await register("F-2", { sellerTaxNumber: "3900000064" })).toEqual([false, "2028-03-15"]);
+      expect(await register("F-3", { sellerTaxNumber: "3900000031", invoiceDate: "2026-01-01" })).toEqual([false, "2028-01-01"]);
       // Force serisi olmayan makine Force bayisinden alinsa da almaz.
-      expect(await register("F-4", { sellerTaxNumber: "3900000003" }, catalog)).toEqual([false, "2028-03-15"]);
+      expect(await register("F-4", { sellerTaxNumber: "3900000031" }, catalog)).toEqual([false, "2028-03-15"]);
 
       // Sitemizden alinan Force makinesi: fatura yok, +1 yil.
       await client.query(
@@ -484,13 +511,15 @@ describe("Ürün yorumu", () => {
       const at = new Date("2026-11-24T10:00:00Z");
       const storage = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-yorum-")));
       const photo = await readFile(new URL("../../apps/zenweld-web/public/images/news/istanbul-hirdavat-fuari-2026.webp", import.meta.url));
-      // MP4 kabugu: "ftyp" 4. bayttan sonra.
+      // Gercek kisa video (sunucu videoyu ffmpeg ile yeniden paketler, kod incelemesi 5.5).
+      const realVideo = locatedVideo();
+      // MP4 kabugu: "ftyp" 4. bayttan sonra (boyut denetimleri icin).
       const video = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypisom"), Buffer.alloc(64)]);
       const dataUrl = (mime: string, bytes: Buffer) => `data:${mime};base64,${bytes.toString("base64")}`;
       const input = { productId: "p1", rating: 5, authorName: "Ad", body: "Çok iyi" };
       const media = [
         { kind: "image", url: dataUrl("image/webp", photo) },
-        { kind: "video", url: dataUrl("video/mp4", video) },
+        { kind: "video", url: dataUrl("video/quicktime", realVideo) },
       ];
 
       const saved = await createReview(db, null, { ...input, media }, at, catalog, storage);
@@ -498,11 +527,11 @@ describe("Ürün yorumu", () => {
       const stored = saved.ok ? saved.review.media : [];
       expect(stored.map((m) => m.kind)).toEqual(["image", "video"]);
       expect(stored[0].url).toMatch(/^\/dosya\/yorum\/2026\/11\/[0-9a-f]{16}\.webp$/);
-      expect(stored[1].url).toMatch(/^\/dosya\/yorum\/2026\/11\/[0-9a-f]{16}\.mp4$/);
-      for (const [i, bytes] of [photo, video].entries()) {
-        const key = uploadKeyOf(stored[i].url)!;
-        expect(Buffer.from((await storage.get(key))!)).toEqual(bytes);
-      }
+      expect(stored[1].url).toMatch(/^\/dosya\/yorum\/2026\/11\/[0-9a-f]{16}\.mov$/);
+      // Depoya temizlenmis hali yazilir: fotograf ayni bicimde, video konumsuz.
+      const storedPhoto = Buffer.from((await storage.get(uploadKeyOf(stored[0].url)!))!);
+      expect((await sharp(storedPhoto).metadata()).format).toBe("webp");
+      expect(videoTags(Buffer.from((await storage.get(uploadKeyOf(stored[1].url)!))!))).not.toHaveProperty("location");
       const row = await client.query("SELECT media FROM reviews WHERE id = $1", [saved.ok && saved.review.id]);
       expect(row.rows[0].media).toEqual(stored);
 
@@ -522,6 +551,54 @@ describe("Ürün yorumu", () => {
       // Depo yoksa (bilgisayardaki deneme) dosyalar alinmaz, yorum kaydedilir.
       const withoutStorage = await createReview(db, null, { ...input, media }, at, catalog, null);
       expect(withoutStorage.ok && withoutStorage.review.media).toEqual([]);
+    });
+  });
+
+  it("yorum dosyalarından konum ve cihaz bilgisi silinir; fotoğraf en fazla 2000 piksel; ffmpeg yoksa video alınmaz (kod incelemesi 5.5)", async () => {
+    await withCatalog(async (db, _client, catalog) => {
+      const at = new Date("2026-11-24T10:00:00Z");
+      const storage = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-yorum-")));
+      const dataUrl = (mime: string, bytes: Buffer) => `data:${mime};base64,${bytes.toString("base64")}`;
+      // Telefonun yazdigi gibi: cihaz ve GPS bilgili, buyuk fotograf.
+      const gpsPhoto = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#c00" } })
+        .withExif({ IFD0: { Make: "TelefonMarka", Model: "X1" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "41/1 0/1 30/1", GPSLongitudeRef: "E", GPSLongitude: "28/1 58/1 42/1" } })
+        .jpeg()
+        .toBuffer();
+      expect((await sharp(gpsPhoto).metadata()).exif?.toString("latin1")).toContain("TelefonMarka");
+      const located = locatedVideo();
+      expect(videoTags(located)).toMatchObject({ location: "+41.0082+028.9784/" });
+
+      const saved = await createReview(
+        db,
+        null,
+        {
+          productId: "p1",
+          rating: 5,
+          authorName: "Ad",
+          body: "Konumlu",
+          media: [
+            { kind: "image", url: dataUrl("image/jpeg", gpsPhoto) },
+            { kind: "video", url: dataUrl("video/quicktime", located) },
+          ],
+        },
+        at,
+        catalog,
+        storage,
+      );
+      expect(saved.ok).toBe(true);
+      const stored = saved.ok ? saved.review.media : [];
+      const photo = Buffer.from((await storage.get(uploadKeyOf(stored[0].url)!))!);
+      const info = await sharp(photo).metadata();
+      expect([info.format, info.exif, Math.max(info.width ?? 0, info.height ?? 0)]).toEqual(["jpeg", undefined, REVIEW_IMAGE_MAX_EDGE]);
+      expect(photo.toString("latin1")).not.toContain("TelefonMarka");
+      const tags = videoTags(Buffer.from((await storage.get(uploadKeyOf(stored[1].url)!))!));
+      expect(tags).not.toHaveProperty("location");
+      expect(tags).not.toHaveProperty("title");
+
+      // Sunucuda ffmpeg yoksa video alinmaz (ilk hali depoya yazilmaz).
+      expect(await cleanReviewVideo(located, "mov", "/olmayan/ffmpeg")).toBeNull();
+      // Yeniden paketleme ust bilgiyi atar, kodlamaz.
+      expect(reviewVideoArgs("g.mov", "c.mov", "mov").join(" ")).toContain("-c copy -map_metadata -1 -map_chapters -1 -sn -dn");
     });
   });
 });

@@ -276,24 +276,32 @@ const reasonsText = (r: Pick<ServiceRequest, "reasons">) => r.reasons.map((x) =>
 const machineText = (r: Pick<ServiceRequest, "productName">, categoryName?: string) =>
   categoryName ? `${r.productName} (${categoryName})` : r.productName;
 
+/** Ayni adrese saatte en cok bu kadar "talebiniz alindi" e-postasi gider (KARARLAR K-171). */
+export const SERVICE_CONFIRMATIONS_PER_HOUR = 3;
+/** "Talebiniz alindi" e-postasinin konusunun basi (saatlik sinirin sayimi icin). */
+export const SERVICE_CONFIRMATION_SUBJECT = "Servis talebiniz alındı";
+
 /**
  * Musteriye talep alininca giden e-posta. Servis bilgisi icermez
  * (KARARLAR K-117). Konudaki talep numarasi sayesinde musterinin yaniti
  * talebin yazismalarina girer (K-116).
+ *
+ * Formdan yazilan hicbir metin (ad, sikayet, ilce) yoktur; yalnizca sitenin
+ * urettigi bilgiler: talep no, katalogdaki makine adi ve listeden secilen
+ * talep konusu (KARARLAR K-171). Boylece form, baskasinin adresine bizim
+ * adresimizden oltalama metni gondermek icin kullanilamaz.
  */
 export function serviceCreatedMail(r: RequestFields, categoryName?: string): ServiceMail {
   return {
-    subject: `Servis talebiniz alındı — ${r.code}`,
+    subject: `${SERVICE_CONFIRMATION_SUBJECT} — ${r.code}`,
     body: [
-      `Merhaba ${r.contactName},`,
+      "Merhaba,",
       "",
       "Talebiniz başarıyla oluşturulmuştur. En yakın yetkili servisimiz sizinle iletişime geçecektir.",
       "",
       `Talep no: ${r.code}`,
       `Makine: ${machineText(r, categoryName)}`,
       `Talep konusu: ${reasonsText(r)}`,
-      `Şikayet: ${r.complaint}`,
-      `Konum: ${r.district} / ${r.city}`,
       "",
       "Bu e-postayı yanıtlayarak bize ulaşabilirsiniz. Talebinizin durumunu sitemizdeki Servis Talebi › Talep Durumu sayfasından talep numaranız ve telefonunuzun son 4 hanesiyle sorgulayabilirsiniz; üyeyseniz Hesabım › Servis Taleplerim'den izleyebilirsiniz.",
       "",

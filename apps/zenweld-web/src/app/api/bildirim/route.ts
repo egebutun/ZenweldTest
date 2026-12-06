@@ -1,9 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { saveSupportMessage } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
-import { botResult, isBot, isEmail, readFields, readJsonObject, recordBot, sourcePath } from "@/lib/server/mail";
+import { botResult, isBot, isEmail, readFields, readJsonObject, recordBot, savedResult, sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
-import { isNotificationType, sendNotification } from "@/lib/server/notify";
+import { isNotificationType, prepareNotification } from "@/lib/server/notify";
 
 /**
  * FORM BILDIRIMLERI — info@zenweld.com
@@ -33,6 +33,9 @@ export async function POST(request: NextRequest) {
   }
   const type = body.type;
   const fields = data as Record<string, unknown>;
+  // Alanlar kayittan once denetlenir; e-posta sonra gonderilir.
+  const send = prepareNotification(type, fields);
+  if (!send) return NextResponse.json({ ok: false, error: "gecersiz-alan" }, { status: 400 });
 
   // Veritabani modu: iletisim mesaji once kaydedilir.
   let entity: { type: string; id: string } | undefined;
@@ -53,8 +56,12 @@ export async function POST(request: NextRequest) {
     };
   }
 
-  const result = await sendNotification(type, fields, { sourcePath: page, entity });
-  if (!result) return NextResponse.json({ ok: false, error: "gecersiz-alan" }, { status: 400 });
-  // Kaydedildiyse e-posta gitmese de form ulasmis sayilir (lib/notify.ts › reached).
-  return NextResponse.json(entity ? { ...result, saved: true } : result);
+  // Kaydedildiyse e-posta yanittan sonra gider ve form ulasmis sayilir
+  // (lib/notify.ts › reached); kayit yoksa e-postanin sonucu beklenir.
+  if (entity) {
+    const saved = entity;
+    after(() => send({ sourcePath: page, entity: saved }));
+    return NextResponse.json(savedResult());
+  }
+  return NextResponse.json(await send({ sourcePath: page }));
 }

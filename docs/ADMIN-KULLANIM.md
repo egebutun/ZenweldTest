@@ -1768,8 +1768,9 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
 - **Telefon**, **WhatsApp.**
 - **Vergi Kimlik No (VKN):** "Sitede gösterilmez. Seri numarası
   kayıtlarındaki alıcı bu numarayla bayiyle eşleşir. 10 hane (şahıs
-  firmasında 11)." İsteğe bağlı; 10 ya da 11 rakam olmayan numara
-  kaydedilmez. SAP'tan okunan seri numarası kayıtları bayiye bu numarayla
+  firmasında 11)." İsteğe bağlı; sağlaması tutmayan numara (10 haneli VKN
+  ya da şahıs firmasında 11 haneli T.C. kimlik no; IS-KURALLARI › 10 ›
+  VKN sağlaması) kaydedilmez. SAP'tan okunan seri numarası kayıtları bayiye bu numarayla
   bağlanır ([IS-KURALLARI.md › 29](IS-KURALLARI.md#29-makine-seri-numaraları),
   KARARLAR K-132).
 - **Enlem (lat)** ("Google Maps'ten kopyalayabilirsiniz") ve **Boylam
@@ -1816,8 +1817,7 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
   - "Bayi türünü seçin: Yetkili Bayi, Yetkili Servis ya da ikisi."
   - "Bu online mağaza başka bir bayiye bağlı. Bir online mağaza yalnızca bir
     bayiye bağlanabilir."
-  - "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11 haneli)
-    olmalıdır."
+  - "Vergi kimlik numarası geçersiz: 10 haneli VKN (şahıs firmalarında 11 haneli T.C. kimlik no) olmalı; haneleri kontrol edin."
   - Force yetkilileri: "N. Force yetkilisi: ad soyad ve telefon
     zorunludur.", "N. Force yetkilisi: telefon numarası eksik görünüyor
     (ör. +90 532 000 00 00).", "N. Force yetkilisi: e-posta adresi geçersiz

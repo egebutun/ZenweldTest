@@ -1,9 +1,8 @@
-import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileExtension, uploadAddress, videoEncodeArgs, videoFileKey } from "@zenweld/data";
-import { finishVideoJob, nextVideoJob, type VideoJob, type VideoJobResult } from "@zenweld/db";
+import { FFMPEG, FFPROBE, finishVideoJob, nextVideoJob, runTool, videoToolsAvailable, type VideoJob, type VideoJobResult } from "@zenweld/db";
 import { database, usesDatabase } from "./db";
 import { fileStorage } from "./files";
 import { refreshSite } from "./refresh";
@@ -27,41 +26,13 @@ import { refreshSite } from "./refresh";
  * Arac: FFMPEG_PATH ve FFPROBE_PATH (tanimli degilse "ffmpeg", "ffprobe").
  */
 
-const FFMPEG = process.env.FFMPEG_PATH || "ffmpeg";
-const FFPROBE = process.env.FFPROBE_PATH || "ffprobe";
 const TIME_LIMIT_MS = 2 * 60 * 60 * 1000;
 
-/** Komutu calistirir; ciktisini dondurur, hata verirse firlatir. */
-function run(command: string, args: string[]): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
-    let out = "";
-    let err = "";
-    child.stdout.on("data", (d) => (out += d));
-    child.stderr.on("data", (d) => (err = (err + d).slice(-4000)));
-    const timer = setTimeout(() => child.kill("SIGKILL"), TIME_LIMIT_MS);
-    child.on("error", (e) => {
-      clearTimeout(timer);
-      reject(e);
-    });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      if (code === 0) resolve(out);
-      else reject(new Error(`${command} ${code}: ${err}`));
-    });
-  });
-}
+/** Komutu calistirir (en fazla 2 saat); ciktisini dondurur, hata verirse firlatir. */
+const run = (command: string, args: string[]) => runTool(command, args, TIME_LIMIT_MS);
 
-let available: Promise<boolean> | undefined;
-
-/** Sunucuda ffmpeg ve ffprobe var mi (bir kez denetlenir). */
-export function videoToolsAvailable(): Promise<boolean> {
-  available ??= Promise.all([run(FFMPEG, ["-version"]), run(FFPROBE, ["-version"])]).then(
-    () => true,
-    () => false,
-  );
-  return available;
-}
+/** Sunucuda ffmpeg ve ffprobe var mi (packages/db › media-clean.ts; bir kez denetlenir). */
+export { videoToolsAvailable };
 
 type Probe = { width: number; height: number; duration: number; hdr: boolean };
 

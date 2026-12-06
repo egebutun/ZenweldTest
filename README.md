@@ -67,7 +67,7 @@ npm run typecheck   # TypeScript kontrolü
 npm run lint        # kod denetimi (ESLint)
 npm test            # iş kuralları testleri (tests/unit)
 npm run test:e2e    # tarayıcı testleri (tests/e2e; önce npm run build)
-npm run test:db     # veritabanı testleri (tests/db; PostgreSQL gerekir)
+npm run test:db     # veritabanı testleri (tests/db; PostgreSQL, ffmpeg ve ffprobe gerekir)
 npm run test:e2e:db # sitenin veritabanı modunda tarayıcı testleri (tests/e2e-db)
 npm run db:migrate  # tabloları kurar / günceller
 npm run db:reset    # bilgisayardaki veritabanını silip tabloları baştan kurar

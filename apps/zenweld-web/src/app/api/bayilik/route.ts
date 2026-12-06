@@ -1,7 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { saveDealerApplication } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
-import { botResult, isBot, readFields, readJsonObject, recordBot, sendMail, sourcePath } from "@/lib/server/mail";
+import { botResult, isBot, readFields, readJsonObject, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
 
 /**
@@ -46,12 +46,18 @@ export async function POST(request: NextRequest) {
   const id = usesDatabase()
     ? await saveDealerApplication(database(), await siteMember(request), values, new Date())
     : undefined;
-  const result = await sendMail({
-    subject: `Bayilik başvurusu — ${values.company}`,
-    title: "Bayilik başvurusu",
-    rows: FIELDS.map(([key, label]) => [label, values[key]]),
-    replyTo: values.email,
-    log: { type: "bayilik", sourcePath: page, entity: id ? { type: "dealer_applications", id } : undefined },
-  });
-  return NextResponse.json(id ? { ...result, saved: true } : result);
+  const mail = () =>
+    sendMail({
+      subject: `Bayilik başvurusu — ${values.company}`,
+      title: "Bayilik başvurusu",
+      rows: FIELDS.map(([key, label]) => [label, values[key]]),
+      replyTo: values.email,
+      log: { type: "bayilik", sourcePath: page, entity: id ? { type: "dealer_applications", id } : undefined },
+    });
+  // Kaydedildiyse e-posta yanittan sonra gider; kayit yoksa (demo) sonucu beklenir.
+  if (id) {
+    after(mail);
+    return NextResponse.json(savedResult());
+  }
+  return NextResponse.json(await mail());
 }

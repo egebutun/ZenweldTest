@@ -41,9 +41,9 @@ const singleVariantCode: CatalogProduct = {
 const context: SerialMatchContext = {
   products: [plain, withOptions, singleVariantCode],
   dealers: [
-    { id: "d1", taxNumber: "3900000001" },
-    { id: "d2", taxNumber: "3900000002" },
-    { id: "d3", taxNumber: "3900000002" },
+    { id: "d1", taxNumber: "3900000015" },
+    { id: "d2", taxNumber: "3900000023" },
+    { id: "d3", taxNumber: "3900000023" },
     { id: "d4" },
   ],
 };
@@ -78,7 +78,7 @@ describe("dosyanın okunması", () => {
   });
 
   it("satırlar düzeltilir: seri no büyük harf, kod boşluksuz, VKN yalnızca rakam, sipariş no büyük harf", () => {
-    expect(readSapSerials(parseSerialCsv("seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\n zw-1 ;zw 301;Makine;30.11.2026;SF-1;Bayi A.Ş.;39 0000 0001;sip-2026-00012;son kullanıcı"))).toEqual([
+    expect(readSapSerials(parseSerialCsv("seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\n zw-1 ;zw 301;Makine;30.11.2026;SF-1;Bayi A.Ş.;39 0000 0015;sip-2026-00012;son kullanıcı"))).toEqual([
       {
         serialNumber: "ZW-1",
         sapItemCode: "ZW301",
@@ -86,7 +86,7 @@ describe("dosyanın okunması", () => {
         soldAt: "2026-11-30",
         sapDocNo: "SF-1",
         buyerName: "Bayi A.Ş.",
-        buyerTaxNumber: "3900000001",
+        buyerTaxNumber: "3900000015",
         orderCode: "SIP-2026-00012",
         buyerKind: "customer",
       },
@@ -134,14 +134,14 @@ describe("ürün eşleşmesi (kalem kodu, K-72)", () => {
 
 describe("alıcının bayisi", () => {
   it("alıcı bayiyse ve VKN'si tek bir bayideyse o bayi bağlanır; aynı VKN birden çok bayideyse bağlanmaz", () => {
-    expect(dealerOfBuyer({ buyerKind: "dealer", buyerTaxNumber: "3900000001" }, context.dealers)).toBe("d1");
-    expect(dealerOfBuyer({ buyerKind: "dealer", buyerTaxNumber: "3900000002" }, context.dealers)).toBeUndefined();
-    expect(dealerOfBuyer({ buyerKind: "dealer", buyerTaxNumber: "4800000011" }, context.dealers)).toBeUndefined();
+    expect(dealerOfBuyer({ buyerKind: "dealer", buyerTaxNumber: "3900000015" }, context.dealers)).toBe("d1");
+    expect(dealerOfBuyer({ buyerKind: "dealer", buyerTaxNumber: "3900000023" }, context.dealers)).toBeUndefined();
+    expect(dealerOfBuyer({ buyerKind: "dealer", buyerTaxNumber: "4800000116" }, context.dealers)).toBeUndefined();
     expect(dealerOfBuyer({ buyerKind: "dealer" }, context.dealers)).toBeUndefined();
   });
 
   it("son kullanıcıya satışta (online ya da fiziki) bayi yoktur; VKN bir bayininkiyle aynı olsa da", () => {
-    expect(dealerOfBuyer({ buyerKind: "customer", buyerTaxNumber: "3900000001" }, context.dealers)).toBeUndefined();
+    expect(dealerOfBuyer({ buyerKind: "customer", buyerTaxNumber: "3900000015" }, context.dealers)).toBeUndefined();
     expect(dealerOfBuyer({ buyerKind: "customer" }, context.dealers)).toBeUndefined();
   });
 
@@ -157,7 +157,7 @@ describe("okunan satırın kayda uygulanması", () => {
     serialNumber: "ZW-1",
     sapItemCode: "ZW30100000001",
     productId: "p-mma",
-    buyerTaxNumber: "3900000001",
+    buyerTaxNumber: "3900000015",
     buyerKind: "dealer",
     dealerId: "d1",
     createdAt: NOW,
@@ -168,7 +168,7 @@ describe("okunan satırın kayda uygulanması", () => {
     const current = [stored(), stored({ id: "ms-y", serialNumber: "ZW-2" })];
     const result = applySerialRead(
       current,
-      [draft({ buyerTaxNumber: "3900000001" }), draft({ serialNumber: "ZW-2", buyerTaxNumber: "3900000001", soldAt: "2026-11-20" }), draft({ serialNumber: "ZW-3", buyerKind: "customer" })],
+      [draft({ buyerTaxNumber: "3900000015" }), draft({ serialNumber: "ZW-2", buyerTaxNumber: "3900000015", soldAt: "2026-11-20" }), draft({ serialNumber: "ZW-3", buyerKind: "customer" })],
       context,
       LATER,
       newId,
@@ -182,12 +182,12 @@ describe("okunan satırın kayda uygulanması", () => {
 
   it("alıcının türü okunandır; ürün koddan, bayi VKN'den bulunur; SAP'ta tür değişirse kayıt da değişir", () => {
     // Kod sitede bir urunle eslesmiyor: urun yok ("Eşleşmeyen"); VKN hicbir bayide degil: bayi yok.
-    const unmatched = mergeSerial(undefined, draft({ sapItemCode: "ZW399", buyerTaxNumber: "4800000011" }), context, LATER, newId)!;
+    const unmatched = mergeSerial(undefined, draft({ sapItemCode: "ZW399", buyerTaxNumber: "4800000116" }), context, LATER, newId)!;
     expect([unmatched.productId, unmatched.buyerKind, unmatched.dealerId]).toEqual([undefined, "dealer", undefined]);
-    const matched = mergeSerial(stored({ productId: undefined, dealerId: undefined }), draft({ buyerTaxNumber: "3900000001" }), context, LATER, newId)!;
+    const matched = mergeSerial(stored({ productId: undefined, dealerId: undefined }), draft({ buyerTaxNumber: "3900000015" }), context, LATER, newId)!;
     expect([matched.productId, matched.dealerId]).toEqual(["p-mma", "d1"]);
     // SAP'ta alici son kullanici oldu: bayi kalmaz.
-    const toCustomer = mergeSerial(stored(), draft({ buyerTaxNumber: "3900000001", buyerKind: "customer" }), context, LATER, newId)!;
+    const toCustomer = mergeSerial(stored(), draft({ buyerTaxNumber: "3900000015", buyerKind: "customer" }), context, LATER, newId)!;
     expect([toCustomer.buyerKind, toCustomer.dealerId]).toEqual(["customer", undefined]);
   });
 
@@ -206,12 +206,16 @@ describe("okunan satırın kayda uygulanması", () => {
 describe("bayilerde VKN", () => {
   const dealer = { name: "Bayi", city: "Konya", badges: ["yetkili-satici" as const] };
 
-  it("isteğe bağlı; yazılırsa 10 ya da 11 hane olmalı", () => {
+  it("isteğe bağlı; yazılırsa sağlaması tutan 10 haneli VKN ya da 11 haneli T.C. kimlik no (kod incelemesi 4.1)", () => {
     expect(dealerDraftError({ ...dealer })).toBeNull();
-    expect(dealerDraftError({ ...dealer, taxNumber: "3900000001" })).toBeNull();
-    expect(dealerDraftError({ ...dealer, taxNumber: "12345678901" })).toBeNull();
+    expect(dealerDraftError({ ...dealer, taxNumber: "3900000015" })).toBeNull();
+    // Sahis firmasi: T.C. kimlik no.
+    expect(dealerDraftError({ ...dealer, taxNumber: "10000000146" })).toBeNull();
     expect(dealerDraftError({ ...dealer, taxNumber: "39000" })).toBe(DEALER_TAX_NUMBER_INVALID);
     expect(dealerDraftError({ ...dealer, taxNumber: "39000000AB" })).toBe(DEALER_TAX_NUMBER_INVALID);
+    // Bir hanesi yanlis: saglama tutmaz.
+    expect(dealerDraftError({ ...dealer, taxNumber: "3900000016" })).toBe(DEALER_TAX_NUMBER_INVALID);
+    expect(dealerDraftError({ ...dealer, taxNumber: "12345678901" })).toBe(DEALER_TAX_NUMBER_INVALID);
   });
 });
 

@@ -73,7 +73,7 @@ test.describe("üye", () => {
     await field(invoice, tr.service.postalCode).fill("34840");
     await field(invoice, tr.warranty.invoiceNo).fill("A-2026-9");
     await field(invoice, tr.warranty.invoiceDate).fill(today());
-    await field(invoice, tr.warranty.sellerTaxNumber).fill("3900000001");
+    await field(invoice, tr.warranty.sellerTaxNumber).fill("3900000015");
     await invoice.locator('input[type="file"]').setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: PDF });
 
     await fillRequest(page, { city: "İstanbul", district: "Maltepe" });

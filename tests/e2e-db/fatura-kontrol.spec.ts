@@ -74,7 +74,7 @@ test("yönetici panelden yeni fatura ister; fatura aynı sitenin çerçevesinde 
       productId: "",
       invoiceNo: "A-77",
       invoiceDate: today(),
-      sellerTaxNumber: "4800000077",
+      sellerTaxNumber: "4800000777",
       invoiceFile: { dataUrl: PDF, name: "fatura.pdf" },
     },
   });
@@ -86,7 +86,7 @@ test("yönetici panelden yeni fatura ister; fatura aynı sitenin çerçevesinde 
   await admin.locator(`[data-fatura-kayit="${SERIAL}"]`).getByRole("button", { name: "İncele" }).click();
   const detail = admin.locator(`[data-fatura-detay="${SERIAL}"]`);
   await expect(detail.locator('iframe[title="Fatura"]')).toHaveAttribute("src", `/api/garanti/fatura/${id}`);
-  // Faturadaki VKN (4800000077) hicbir Force bayisinin degil (K-166).
+  // Faturadaki VKN (4800000777) hicbir Force bayisinin degil (K-166).
   await expect(detail.locator("[data-force-satici]")).toHaveText("Force bayisi değil");
   const file = await admin.request.get(`/api/garanti/fatura/${id}`);
   expect(file.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
@@ -102,7 +102,7 @@ test("yönetici panelden yeni fatura ister; fatura aynı sitenin çerçevesinde 
   const lookup = await (await page.request.get(`/api/formlar/garanti?seri=${SERIAL.toLowerCase()}`)).json();
   expect(lookup.warranty).toMatchObject({ check: "invoice-requested", checkNote: "Faturanın tarihi okunmuyor." });
   expect(Object.keys(lookup.warranty)).not.toContain("email");
-  const invoice = { serialNumber: SERIAL, invoiceNo: "A-78", invoiceDate: today(), sellerTaxNumber: "4800000077", invoiceFile: { dataUrl: PDF, name: "yeni.pdf" } };
+  const invoice = { serialNumber: SERIAL, invoiceNo: "A-78", invoiceDate: today(), sellerTaxNumber: "4800000777", invoiceFile: { dataUrl: PDF, name: "yeni.pdf" } };
   expect((await page.request.post("/api/formlar/garanti-fatura", { data: { ...invoice, email: "baska@ornek.com" } })).status()).toBe(404);
   const sent = await page.request.post("/api/formlar/garanti-fatura", { data: { ...invoice, email: EMAIL.toUpperCase() } });
   expect([sent.status(), (await sent.json()).check]).toEqual([200, "pending"]);

@@ -145,24 +145,35 @@ export const isNotificationType = (type: unknown): type is NotificationType =>
   typeof type === "string" && Object.hasOwn(TEMPLATES, type);
 
 /**
- * Bildirimi gonderir; alanlardan biri gecersizse null (gecersiz istek).
- * log: veritabani modunda email_log icin sayfa ve bagli kayit.
+ * Bildirimi hazirlar: alanlardan biri gecersizse null (gecersiz istek);
+ * gecerliyse gonderen fonksiyon (alanlar once denetlenir, e-posta sonra
+ * gonderilebilir). log: veritabani modunda email_log icin sayfa ve bagli kayit.
  */
+export function prepareNotification(
+  type: NotificationType,
+  data: Record<string, unknown>,
+): ((log?: Omit<EmailMeta, "type">) => Promise<MailResult>) | null {
+  const template: Template = TEMPLATES[type];
+  const keys = [...template.fields.map(([k]) => k), ...(template.note ? [template.note[0]] : [])];
+  const values = readFields(data, keys);
+  if (!values) return null;
+  return (log = {}) =>
+    sendMail({
+      subject: template.subject(values),
+      title: template.title,
+      rows: template.fields.map(([key, label]) => [label, values[key]]),
+      note: template.note && [template.note[1], values[template.note[0]]],
+      replyTo: template.replyTo ? values[template.replyTo] : undefined,
+      log: { type, ...log },
+    });
+}
+
+/** Bildirimi gonderir; alanlardan biri gecersizse null (gecersiz istek). */
 export async function sendNotification(
   type: NotificationType,
   data: Record<string, unknown>,
   log: Omit<EmailMeta, "type"> = {},
 ): Promise<MailResult | null> {
-  const template: Template = TEMPLATES[type];
-  const keys = [...template.fields.map(([k]) => k), ...(template.note ? [template.note[0]] : [])];
-  const values = readFields(data, keys);
-  if (!values) return null;
-  return sendMail({
-    subject: template.subject(values),
-    title: template.title,
-    rows: template.fields.map(([key, label]) => [label, values[key]]),
-    note: template.note && [template.note[1], values[template.note[0]]],
-    replyTo: template.replyTo ? values[template.replyTo] : undefined,
-    log: { type, ...log },
-  });
+  const send = prepareNotification(type, data);
+  return send ? send(log) : null;
 }

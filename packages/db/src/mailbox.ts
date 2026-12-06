@@ -1,7 +1,9 @@
-import { readdir, readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { readdir } from "node:fs/promises";
 import { join } from "node:path";
+import type { Readable } from "node:stream";
 import { ImapFlow } from "imapflow";
-import { simpleParser, type AddressObject } from "mailparser";
+import { MailParser, type AddressObject, type HeaderValue } from "mailparser";
 import { tr } from "@zenweld/i18n";
 import type { AuditDb } from "./audit";
 import { importIncomingEmail, readMailboxStates, saveMailboxState, senderAddresses, type IncomingEmail } from "./emails";
@@ -26,6 +28,11 @@ import { importIncomingEmail, readMailboxStates, saveMailboxState, senderAddress
  * E-posta saglayicisi IMAP'e sifreyle izin vermiyorsa (Microsoft 365 gibi)
  * o saglayicinin parcasi eklenir (docs/YAPILACAKLAR.md › Sirketten
  * ogrenilecekler).
+ *
+ * Bellek (kod incelemesi 5.2): e-postalar tek tek, akis olarak okunur ve
+ * cozulur; eklerin icerigi bellege alinmaz (yalnizca adlari). Okunan yer
+ * her e-postadan sonra saklanir: okuma yarida kalirsa bir sonraki okuma
+ * kaldigi yerden devam eder.
  */
 
 /** Bir okumada kutu basina en fazla bu kadar e-posta (kalan bir sonraki okumada). */
@@ -33,47 +40,54 @@ const BATCH = 200;
 /** Ilk okumada (ya da kutu yeniden kurulmussa) bu kadar gunluk e-posta okunur. */
 const FIRST_DAYS = 7;
 
-/** Posta kutusundaki bir e-posta: kutudaki sira numarasi (UID) ve ham hali. */
-export interface RawMail {
-  uid: number;
-  raw: Buffer;
+/** Kutunun okunma bilgisi: kutudaki sira numarasinin gecerliligi ve okunan son sira. */
+export interface MailboxPosition {
+  uidValidity?: number;
+  lastUid: number;
 }
 
 export interface MailboxSource {
   /** mailbox_state anahtari: "imap:info@zenweld.com/INBOX" */
   key: string;
   /**
-   * lastUid'den sonraki e-postalar; uidValidity degistiyse son FIRST_DAYS
-   * gun. seenUpTo: bu sira numarasina kadar her e-posta gozden gecti
-   * (hic e-posta yoksa da okuma bir sonraki sefer buradan devam eder).
+   * lastUid'den sonraki e-postalari sirayla mail'e verir (uidValidity
+   * degistiyse son FIRST_DAYS gun); her e-posta ham hali akis olarak gelir,
+   * mail bitirmeden sonrakine gecilmez. start: okumanin gecerliligi
+   * (uidValidity) belli olunca, e-postalardan once cagrilir. seenUpTo: bu
+   * sira numarasina kadar her e-posta gozden gecti (hic e-posta yoksa da
+   * okuma bir sonraki sefer buradan devam eder).
    */
-  fetch(state: { uidValidity?: number; lastUid: number }): Promise<{ uidValidity?: number; mails: RawMail[]; seenUpTo: number }>;
+  read(
+    state: MailboxPosition,
+    start: (uidValidity: number | undefined) => Promise<void>,
+    mail: (uid: number, raw: Readable) => Promise<void>,
+  ): Promise<{ seenUpTo: number }>;
 }
 
 function imapSource(host: string, user: string, pass: string, port: number, folder: string): MailboxSource {
   return {
     key: `imap:${user}/${folder}`,
-    async fetch(state) {
+    async read(state, start, mail) {
       const client = new ImapFlow({ host, port, secure: port === 993, auth: { user, pass }, logger: false });
       await client.connect();
       try {
         const box = await client.mailboxOpen(folder, { readOnly: true });
         const uidValidity = Number(box.uidValidity);
         const fresh = state.uidValidity !== uidValidity;
+        await start(uidValidity);
         const since = new Date(Date.now() - FIRST_DAYS * 24 * 60 * 60 * 1000);
         const found = ((await client.search(fresh ? { since } : { uid: `${state.lastUid + 1}:*` }, { uid: true })) || [])
           .filter((uid) => fresh || uid > state.lastUid)
           .sort((a, b) => a - b);
         const uids = found.slice(0, BATCH);
-        const mails: RawMail[] = [];
-        if (uids.length) {
-          for await (const msg of client.fetch(uids.join(","), { uid: true, source: true }, { uid: true })) {
-            if (msg.source) mails.push({ uid: msg.uid, raw: msg.source });
-          }
+        // Her e-posta tek tek indirilir ve islenir (parca parca; butun kutu bellege alinmaz).
+        for (const uid of uids) {
+          const { content } = await client.download(String(uid), undefined, { uid: true });
+          if (content) await mail(uid, content);
         }
         // Hepsi alindiysa kutunun sonuna kadar gozden gecti; kalan varsa son alinana kadar.
         const seenUpTo = uids.length < found.length ? uids[uids.length - 1] : Math.max(box.uidNext - 1, fresh ? 0 : state.lastUid);
-        return { uidValidity, mails: mails.sort((a, b) => a.uid - b.uid), seenUpTo };
+        return { seenUpTo };
       } finally {
         await client.logout().catch(() => undefined);
       }
@@ -84,15 +98,19 @@ function imapSource(host: string, user: string, pass: string, port: number, fold
 function folderSource(dir: string): MailboxSource {
   return {
     key: `klasor:${dir}`,
-    async fetch(state) {
+    async read(state, start, mail) {
+      await start(1);
       const names = (await readdir(dir)).filter((n) => n.toLowerCase().endsWith(".eml")).sort();
-      const mails: RawMail[] = [];
+      let read = 0;
+      let seenUpTo = state.lastUid;
       for (const [i, name] of names.entries()) {
         const uid = i + 1;
-        if (uid <= state.lastUid || mails.length >= BATCH) continue;
-        mails.push({ uid, raw: await readFile(join(dir, name)) });
+        if (uid <= state.lastUid || read >= BATCH) continue;
+        await mail(uid, createReadStream(join(dir, name)));
+        read++;
+        seenUpTo = uid;
       }
-      return { uidValidity: 1, mails, seenUpTo: mails.at(-1)?.uid ?? state.lastUid };
+      return { seenUpTo };
     },
   };
 }
@@ -132,21 +150,58 @@ const MAX_SUBJECT = 500;
 
 const clipText = (text: string) => (text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT)}\n\n${tr.panel.emailTextClipped}` : text);
 
-/** Ham e-postayi cozer: konu, gonderen, alicilar (Kime ve Bilgi), duz metin (yalniz HTML ise HTML'den), yanit basliklari, ek adlari. */
-export async function parseRawEmail(raw: Buffer): Promise<IncomingEmail> {
-  const mail = await simpleParser(raw, { skipImageLinks: true });
-  const references = Array.isArray(mail.references) ? mail.references : mail.references ? mail.references.split(/\s+/) : [];
-  return {
-    messageId: mail.messageId || undefined,
-    inReplyTo: mail.inReplyTo || undefined,
-    references,
-    from: address(mail.from)[0],
-    to: [...address(mail.to), ...address(mail.cc)].slice(0, 20),
-    subject: (mail.subject ?? "").trim().slice(0, MAX_SUBJECT),
-    text: clipText((mail.text ?? "").replace(/\r\n/g, "\n").trim()),
-    // Imza logosu gibi metnin icindeki gorseller ek sayilmaz.
-    attachments: mail.attachments.filter((a) => !a.related).map((a) => a.filename ?? "ek"),
-  };
+const headerText = (value: HeaderValue | undefined) => (typeof value === "string" ? value : "");
+const headerAddress = (value: HeaderValue | undefined): AddressObject | undefined =>
+  value && typeof value === "object" && "value" in value && Array.isArray(value.value) ? (value as AddressObject) : undefined;
+
+/**
+ * Ham e-postayi cozer: konu, gonderen, alicilar (Kime ve Bilgi), duz metin
+ * (yalniz HTML ise HTML'den), yanit basliklari, ek adlari. Akis olarak
+ * okunur; eklerin icerigi okunup atilir, bellekte tutulmaz.
+ */
+export function parseRawEmail(raw: Buffer | Readable): Promise<IncomingEmail> {
+  return new Promise((resolve, reject) => {
+    const parser = new MailParser({ skipImageLinks: true });
+    let headers = new Map<string, HeaderValue>();
+    let text = "";
+    const attachments: string[] = [];
+    let settled = false;
+    const fail = (error: unknown) => {
+      if (settled) return;
+      settled = true;
+      parser.destroy();
+      reject(error instanceof Error ? error : new Error(String(error)));
+    };
+    parser.on("error", fail);
+    parser.on("headers", (h) => (headers = h));
+    parser.on("data", (data) => {
+      if (data.type === "text") {
+        text = data.text ?? "";
+        return;
+      }
+      // Imza logosu gibi metnin icindeki gorseller ek sayilmaz.
+      if (!data.related) attachments.push(data.filename ?? "ek");
+      data.content.on("data", () => undefined);
+      data.content.on("end", () => data.release?.());
+    });
+    parser.on("end", () => {
+      if (settled) return;
+      settled = true;
+      const references = headers.get("references");
+      resolve({
+        messageId: headerText(headers.get("message-id")) || undefined,
+        inReplyTo: headerText(headers.get("in-reply-to")) || undefined,
+        references: Array.isArray(references) ? references.map(String) : typeof references === "string" ? references.split(/\s+/).filter(Boolean) : [],
+        from: address(headerAddress(headers.get("from")))[0],
+        to: [...address(headerAddress(headers.get("to"))), ...address(headerAddress(headers.get("cc")))].slice(0, 20),
+        subject: headerText(headers.get("subject")).trim().slice(0, MAX_SUBJECT),
+        text: clipText(text.replace(/\r\n/g, "\n").trim()),
+        attachments,
+      });
+    });
+    if (Buffer.isBuffer(raw)) parser.end(raw);
+    else raw.once("error", fail).pipe(parser);
+  });
 }
 
 export interface MailboxRun {
@@ -168,23 +223,32 @@ export async function readMailboxes(db: AuditDb, sources: MailboxSource[], own: 
   const runs: MailboxRun[] = [];
   for (const source of sources) {
     const state = states.find((s) => s.mailbox === source.key) ?? { mailbox: source.key, lastUid: 0 };
+    // Okunan yer: her e-postadan sonra saklanir (okuma yarida kalirsa kaldigi yerden devam).
+    let position: MailboxPosition = { uidValidity: state.uidValidity, lastUid: state.lastUid };
+    let read = 0;
+    let imported = 0;
     try {
-      const { uidValidity, mails, seenUpTo } = await source.fetch(state);
-      let lastUid = uidValidity === state.uidValidity ? state.lastUid : 0;
-      let imported = 0;
-      for (const mail of mails) {
-        const parsed = await parseRawEmail(mail.raw);
-        const result = await importIncomingEmail(db, parsed, ownAddresses, at);
-        if (result.status === "imported") imported++;
-        lastUid = Math.max(lastUid, mail.uid);
-      }
-      lastUid = Math.max(lastUid, seenUpTo);
-      await saveMailboxState(db, { mailbox: source.key, uidValidity, lastUid }, at);
-      runs.push({ mailbox: source.key, read: mails.length, imported });
+      const { seenUpTo } = await source.read(
+        state,
+        async (uidValidity) => {
+          position = { uidValidity, lastUid: uidValidity === state.uidValidity ? state.lastUid : 0 };
+        },
+        async (uid, raw) => {
+          const parsed = await parseRawEmail(raw);
+          const result = await importIncomingEmail(db, parsed, ownAddresses, at);
+          if (result.status === "imported") imported++;
+          read++;
+          position = { ...position, lastUid: Math.max(position.lastUid, uid) };
+          await saveMailboxState(db, { mailbox: source.key, ...position }, at);
+        },
+      );
+      position = { ...position, lastUid: Math.max(position.lastUid, seenUpTo) };
+      await saveMailboxState(db, { mailbox: source.key, ...position }, at);
+      runs.push({ mailbox: source.key, read, imported });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      await saveMailboxState(db, { ...state, lastError: message }, at);
-      runs.push({ mailbox: source.key, read: 0, imported: 0, error: message });
+      await saveMailboxState(db, { mailbox: source.key, ...position, lastError: message }, at);
+      runs.push({ mailbox: source.key, read, imported, error: message });
     }
   }
   return runs;

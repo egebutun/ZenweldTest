@@ -175,6 +175,8 @@ describe("kendi videolarımız (K-125)", () => {
     expect(hd).toContain("-c:v libx264");
     expect(hd).toContain("-crf 20");
     expect(hd).toContain("-movflags +faststart");
+    // Kaynaktaki konum, cihaz ve cekim bilgisi yazilmaz (kod incelemesi 5.5).
+    expect(hd).toContain("-map_metadata -1 -map_chapters -1 1080.mp4");
     expect(hd).not.toContain("tonemap");
     const sd = videoEncodeArgs("in.mov", "720.mp4", "sd", true).join(" ");
     expect(sd).toContain("min(1280,iw)");

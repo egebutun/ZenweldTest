@@ -38,7 +38,7 @@ const ref = (id: string, at = T0) => ({ id, updatedAt: at.toISOString() });
 
 /**
  * Ornek kayitlar: urun p1 (ZW-P1), secenekli urun p2 (3 m / 5 m ayni SAP
- * kalemi ZW-P2); bayi d1 (VKN 3900000001), d2 (VKN yok); site siparisi
+ * kalemi ZW-P2); bayi d1 (VKN 3900000015), d2 (VKN yok); site siparisi
  * SIP-O1.
  */
 async function fixtures(client: PoolClient) {
@@ -51,7 +51,7 @@ async function fixtures(client: PoolClient) {
   await variant(client, "p2", "5-m", "ZW-P2-5M");
   await client.query(
     `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, tax_number, updated_at)
-     VALUES ('d1', 'Bayi Bir', 'Konya', 'Selçuklu', 'Adres', '0555', 37.9, 32.5, '{yetkili-satici}', '09-18', '3900000001', $1),
+     VALUES ('d1', 'Bayi Bir', 'Konya', 'Selçuklu', 'Adres', '0555', 37.9, 32.5, '{yetkili-satici}', '09-18', '3900000015', $1),
             ('d2', 'Bayi İki', 'Ankara', 'Çankaya', 'Adres', '0555', 39.9, 32.8, '{yetkili-servis}', '09-18', NULL, $1)`,
     [T0],
   );
@@ -81,15 +81,15 @@ describe("okunan satırların tabloya uygulanması", () => {
       const counts = await importSerials(
         db,
         [
-          draft("ZW-1", { buyerTaxNumber: "3900000001", soldAt: "2026-11-01" }),
+          draft("ZW-1", { buyerTaxNumber: "3900000015", soldAt: "2026-11-01" }),
           // Sitede satilan makine (site siparis numarasiyla).
           draft("ZW-2", { sapItemCode: "ZW-P2", orderCode: "SIP-O1", buyerKind: "customer" }),
           // Bayiler'de kayitli olmayan bayiye satis; urunu sitede yok.
-          draft("ZW-3", { sapItemCode: "ZW-YOK", buyerTaxNumber: "4800000011" }),
+          draft("ZW-3", { sapItemCode: "ZW-YOK", buyerTaxNumber: "4800000116" }),
           // Fiziki satisla dogrudan son kullaniciya (site siparisi yok).
-          draft("ZW-4", { buyerTaxNumber: "4800000012", buyerKind: "customer" }),
+          draft("ZW-4", { buyerTaxNumber: "4800000124", buyerKind: "customer" }),
           // Son kullanicinin VKN'si bir bayininkiyle ayni olsa da bayiye baglanmaz.
-          draft("ZW-5", { buyerTaxNumber: "3900000001", buyerKind: "customer" }),
+          draft("ZW-5", { buyerTaxNumber: "3900000015", buyerKind: "customer" }),
         ],
         T0,
       );
@@ -107,8 +107,8 @@ describe("okunan satırların tabloya uygulanması", () => {
 
   it("ikinci okuma: yeni eklenir, değişen güncellenir, değişmeyen yazılmaz, okumada olmayan silinmez", async () => {
     await withSerials(async (db, client) => {
-      await importSerials(db, [draft("ZW-1", { buyerTaxNumber: "3900000001" }), draft("ZW-2")], T0);
-      const counts = await importSerials(db, [draft("ZW-1", { buyerTaxNumber: "3900000001" }), draft("ZW-9", { soldAt: "2026-11-20" })], T1);
+      await importSerials(db, [draft("ZW-1", { buyerTaxNumber: "3900000015" }), draft("ZW-2")], T0);
+      const counts = await importSerials(db, [draft("ZW-1", { buyerTaxNumber: "3900000015" }), draft("ZW-9", { soldAt: "2026-11-20" })], T1);
       expect(counts).toEqual({ added: 1, updated: 0, unchanged: 1 });
       expect((await rows(client)).map((r) => r.serial_number)).toEqual(["ZW-1", "ZW-2", "ZW-9"]);
       const [unchanged] = (await client.query("SELECT updated_at FROM machine_serials WHERE serial_number = 'ZW-1'")).rows;
@@ -155,7 +155,7 @@ describe("SAP okuma işi", () => {
   it("deneme dosyası okunur; okuma kaydı tutulur", async () => {
     await withSync(async (db, pool) => {
       const file = join(mkdtempSync(join(tmpdir(), "zenweld-seri-")), "seri.csv");
-      writeFileSync(file, "seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\nsync-1;ZW-SERI-1;Ürün;30.11.2026;SF-1;Alıcı A.Ş.;4800000011;;son kullanıcı\nsync-2;ZW-SERI-1;;;;;;;bayi\n");
+      writeFileSync(file, "seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\nsync-1;ZW-SERI-1;Ürün;30.11.2026;SF-1;Alıcı A.Ş.;4800000116;;son kullanıcı\nsync-2;ZW-SERI-1;;;;;;;bayi\n");
       expect(serialSourceFromEnv({})).toBeNull();
       const source = serialSourceFromEnv({ SAP_SERI_DOSYASI: file })!;
       const result = await syncMachineSerials(db, source);
@@ -209,7 +209,7 @@ describe("eşleşmenin yenilenmesi", () => {
     await withSerials(async (db, client) => {
       await importSerials(
         db,
-        [draft("ZW-1", { buyerTaxNumber: "3900000002" }), draft("ZW-2", { sapItemCode: "ZW-P9", buyerKind: "customer" }), draft("ZW-3", { buyerTaxNumber: "3900000001" })],
+        [draft("ZW-1", { buyerTaxNumber: "3900000023" }), draft("ZW-2", { sapItemCode: "ZW-P9", buyerKind: "customer" }), draft("ZW-3", { buyerTaxNumber: "3900000015" })],
         T0,
       );
       expect((await rows(client)).map((r) => [r.serial_number, r.product_id, r.dealer_id])).toEqual([
@@ -217,7 +217,7 @@ describe("eşleşmenin yenilenmesi", () => {
         ["ZW-2", null, null],
         ["ZW-3", "p1", "d1"],
       ]);
-      await client.query("UPDATE dealers SET tax_number = '3900000002' WHERE id = 'd2'");
+      await client.query("UPDATE dealers SET tax_number = '3900000023' WHERE id = 'd2'");
       await product(client, "p9", "ZW-P9");
       // Yeni okumada yalnizca baska bir makine var; eski kayitlarin eslesmesi de tamamlanir.
       expect(await importSerials(db, [draft("ZW-9", { buyerKind: "customer" })], T1)).toEqual({ added: 1, updated: 2, unchanged: 0 });
@@ -234,7 +234,7 @@ describe("eşleşmenin yenilenmesi", () => {
 
   it("ürün ya da bayi silinince seri numarası kalır, bağı boşalır", async () => {
     await withSerials(async (db, client) => {
-      await importSerials(db, [draft("ZW-1", { buyerTaxNumber: "3900000001" })], T0);
+      await importSerials(db, [draft("ZW-1", { buyerTaxNumber: "3900000015" })], T0);
       await client.query("DELETE FROM dealers WHERE id = 'd1'");
       await client.query("DELETE FROM products WHERE id = 'p1'");
       expect(await rows(client)).toEqual([{ serial_number: "ZW-1", product_id: null, variant_id: null, buyer_kind: "dealer", dealer_id: null, sold_at: null }]);
@@ -261,11 +261,11 @@ describe("bayilerde VKN", () => {
         taxNumber,
       });
       expect(await adminSaveDealer(db, admin, dealer("12345"), T1)).toEqual({ ok: false, status: 400, error: DEALER_TAX_NUMBER_INVALID });
-      expect((await adminSaveDealer(db, admin, dealer("39 0000 0002"), T1)).ok).toBe(true);
+      expect((await adminSaveDealer(db, admin, dealer("39 0000 0023"), T1)).ok).toBe(true);
       const panel = await readDealersPanel(db);
       expect(panel.dealers.map((d) => [d.id, d.taxNumber])).toEqual([
-        ["d1", "3900000001"],
-        ["d2", "3900000002"],
+        ["d1", "3900000015"],
+        ["d2", "3900000023"],
       ]);
     });
   });

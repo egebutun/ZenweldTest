@@ -32,7 +32,7 @@ const products = [
   { id: "p-force", name: "ForceMIG 200", categorySlug: "mig", active: true, warrantyMonths: 24, filterValues: FORCE },
 ];
 /** Panelde Force Bayi isaretli bayinin VKN'si (formdaki varsayilan satici VKN degil). */
-const FORCE_VKN = "3900000003";
+const FORCE_VKN = "3900000031";
 const at = new Date("2026-11-20T10:00:00+03:00");
 const ctx = { products, forceTaxNumbers: [FORCE_VKN], registeredAt: at };
 const form = (patch: Partial<WarrantyForm> = {}): WarrantyForm => ({
@@ -105,7 +105,7 @@ describe("Force serisi +1 yıl (K-166)", () => {
   const dealers = [
     { forceDealer: true, taxNumber: FORCE_VKN },
     { forceDealer: true, taxNumber: undefined },
-    { forceDealer: false, taxNumber: "3900000002" },
+    { forceDealer: false, taxNumber: "3900000023" },
   ];
   it("Force serisi: ürünün Model Serisi filtresinde Force; Force bayilerinin VKN'leri", () => {
     expect(isForceSeries({ filterValues: FORCE })).toBe(true);
@@ -248,6 +248,10 @@ describe("garanti kaydı", () => {
     expect(problem({ invoiceDate: "2026-02-31" })).toBe("invoiceDateInvalid");
     expect(problem({ invoiceDate: "2026-11-21" })).toBe("invoiceDateFuture");
     expect(problem({ sellerTaxNumber: "123" })).toBe("invalidSellerTaxNumber");
+    // Saglama tutmayan VKN ve T.C. kimlik no (bir hane yanlis; kod incelemesi 4.1).
+    expect(problem({ sellerTaxNumber: "3900000016" })).toBe("invalidSellerTaxNumber");
+    expect(problem({ sellerTaxNumber: "12345678901" })).toBe("invalidSellerTaxNumber");
+    expect(problem({ sellerTaxNumber: "10000000146" })).not.toBe("invalidSellerTaxNumber");
     expect(problem({ hasInvoiceFile: false })).toBe("invoiceFileRequired");
   });
 

@@ -1,3 +1,4 @@
+import { isValidBusinessTaxNumber } from "./payment";
 import type { Dealer, ForceContact, Retailer, SalesRep } from "./types";
 
 /**
@@ -17,11 +18,12 @@ export function dealerDraftError(dealer: Pick<Dealer, "name" | "city" | "badges"
   if (!dealer.name.trim() || !dealer.city.trim()) return "Bayi adı ve şehir zorunludur.";
   if (!dealer.badges.length) return "Bayi türünü seçin: Yetkili Bayi, Yetkili Servis ya da ikisi.";
   // VKN isteğe bağlı; SAP'taki satış kaydının alıcısı bu numarayla bayiyle eşleşir (KARARLAR K-132).
-  if (dealer.taxNumber && !/^\d{10,11}$/.test(dealer.taxNumber)) return DEALER_TAX_NUMBER_INVALID;
+  if (dealer.taxNumber && !isValidBusinessTaxNumber(dealer.taxNumber)) return DEALER_TAX_NUMBER_INVALID;
   return null;
 }
 
-export const DEALER_TAX_NUMBER_INVALID = "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11 haneli) olmalıdır.";
+export const DEALER_TAX_NUMBER_INVALID =
+  "Vergi kimlik numarası geçersiz: 10 haneli VKN (şahıs firmalarında 11 haneli T.C. kimlik no) olmalı; haneleri kontrol edin.";
 
 /** Bir Force bayisinde en fazla bu kadar yetkili (KARARLAR K-164). */
 export const FORCE_CONTACT_LIMIT = 5;

@@ -19,7 +19,7 @@ const EMAIL = "kontrol@ornek.com";
 
 /** Bayiden alinmis makine faturayla kaydedilir; satici VKN bayininki degil (uyari). */
 /** sellerTaxNumber: faturadaki satici VKN (varsayilan Force bayisi olmayan bir firma). */
-async function registerWithInvoice(page: Page, serial: string, sellerTaxNumber = "4800000077") {
+async function registerWithInvoice(page: Page, serial: string, sellerTaxNumber = "4800000777") {
   await page.goto("/garanti/kayit");
   const main = page.locator("main");
   await field(main, "Seri Numarası").fill(serial);
@@ -80,7 +80,7 @@ test.describe("yönetici", () => {
     await field(upload, "Kayıttaki e-posta adresi").fill("baska@ornek.com");
     await field(upload, "Fatura No").fill("A-78");
     await field(upload, "Fatura Tarihi").fill(dayKey(3));
-    await field(upload, "Satıcı VKN").fill("4800000077");
+    await field(upload, "Satıcı VKN").fill("4800000777");
     await upload.locator('input[type="file"]').setInputFiles({ name: "yeni.pdf", mimeType: "application/pdf", buffer: PDF });
     await upload.getByRole("button", { name: "Yeni Faturayı Gönder" }).click();
     await expect(upload).toContainText("Seri numarası ve e-posta adresi eşleşen bir garanti kaydı bulunamadı.");
@@ -118,7 +118,7 @@ test.describe("yönetici", () => {
 test.describe("teknik servis paneli", () => {
   test("merkez servis Fatura Kontrol'de karar verir; yetkili servis göremez", async ({ page, browser }) => {
     // Basak Hirdavat'in faturasi: ornek veride Force bayisi (K-166).
-    await registerWithInvoice(page, "ZW-2026-900004", "3900000001");
+    await registerWithInvoice(page, "ZW-2026-900004", "3900000015");
     const center = serviceAccount("Merkez Servis");
     await page.goto("/teknik-servis/giris");
     await field(page, "Kullanıcı adı").fill(center.username);

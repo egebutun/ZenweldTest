@@ -1,7 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { saveSupportMessage } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
-import { botResult, isBot, readFields, readJsonObject, recordBot, sendMail, sourcePath } from "@/lib/server/mail";
+import { botResult, isBot, readFields, readJsonObject, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
 
 /**
@@ -52,21 +52,27 @@ export async function POST(request: NextRequest) {
         new Date(),
       )
     : undefined;
-  const result = await sendMail({
-    subject: `Ürün destek talebi — ${values.productName || "Ürün"} (${values.productSku || "-"})`,
-    title: "Ürün destek talebi",
-    rows: [
-      ["Ürün", values.productName],
-      ["Ürün kodu", values.productSku],
-      ["Ürün sayfası", values.productUrl],
-      ["Ad Soyad", values.name],
-      ["E-posta", values.email],
-      ["Telefon", values.phone],
-      ["Üye mi", values.isMember === "true" ? "Evet" : "Hayır"],
-    ],
-    note: ["Soru", values.message],
-    replyTo: values.email,
-    log: { type: "urun-destek", sourcePath: page, entity: id ? { type: "support_messages", id } : undefined },
-  });
-  return NextResponse.json(id ? { ...result, saved: true } : result);
+  const mail = () =>
+    sendMail({
+      subject: `Ürün destek talebi — ${values.productName || "Ürün"} (${values.productSku || "-"})`,
+      title: "Ürün destek talebi",
+      rows: [
+        ["Ürün", values.productName],
+        ["Ürün kodu", values.productSku],
+        ["Ürün sayfası", values.productUrl],
+        ["Ad Soyad", values.name],
+        ["E-posta", values.email],
+        ["Telefon", values.phone],
+        ["Üye mi", values.isMember === "true" ? "Evet" : "Hayır"],
+      ],
+      note: ["Soru", values.message],
+      replyTo: values.email,
+      log: { type: "urun-destek", sourcePath: page, entity: id ? { type: "support_messages", id } : undefined },
+    });
+  // Kaydedildiyse e-posta yanittan sonra gider; kayit yoksa (demo) sonucu beklenir.
+  if (id) {
+    after(mail);
+    return NextResponse.json(savedResult());
+  }
+  return NextResponse.json(await mail());
 }

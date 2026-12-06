@@ -26,7 +26,7 @@ const base: WarrantyRecord = {
   city: "Konya",
   postalCode: "42000",
   address: "Adres",
-  sellerTaxNumber: "3900000001",
+  sellerTaxNumber: "3900000015",
   registeredAt: "2026-11-20T10:00:00+03:00",
   expiresAt: "2028-11-20",
   extended: false,
@@ -43,7 +43,7 @@ const serial: MachineSerial = {
   productId: "p-mig",
   soldAt: "2026-11-01",
   buyerName: "Başak Hırdavat",
-  buyerTaxNumber: "3900000001",
+  buyerTaxNumber: "3900000015",
   buyerKind: "dealer",
   createdAt: "2026-11-01T00:00:00Z",
 };
@@ -75,15 +75,15 @@ describe("sistemin uyarıları", () => {
   });
 
   it("satıcı VKN makinenin satıldığı bayininki değil (alt satıcı olabilir); son kullanıcıya satışta bakılmaz", () => {
-    expect(codes({ ...base, sellerTaxNumber: "4800000077" }, serial)).toEqual(["seller-mismatch"]);
-    expect(codes({ ...base, sellerTaxNumber: "4800000077" }, { ...serial, buyerKind: "customer" })).toEqual([]);
+    expect(codes({ ...base, sellerTaxNumber: "4800000777" }, serial)).toEqual(["seller-mismatch"]);
+    expect(codes({ ...base, sellerTaxNumber: "4800000777" }, { ...serial, buyerKind: "customer" })).toEqual([]);
   });
 
   it("aynı satıcının aynı fatura numarası başka kayıtta (büyük/küçük harf ve boşluk önemsiz)", () => {
     const other = { ...base, id: "w-b", serialNumber: "ZW-2", invoiceNo: " bh-147 " };
     expect(codes(base, serial, [base, other])).toEqual(["duplicate-invoice"]);
     // Baska saticinin ayni numarasi ayni fatura degildir.
-    expect(codes(base, serial, [base, { ...other, sellerTaxNumber: "4800000077" }])).toEqual([]);
+    expect(codes(base, serial, [base, { ...other, sellerTaxNumber: "4800000777" }])).toEqual([]);
   });
 });
 
@@ -141,7 +141,7 @@ describe("liste", () => {
 describe("yeni fatura", () => {
   const requested: WarrantyRecord = { ...base, check: "invoice-requested", checkNote: "Okunmuyor", checkedBy: "Yönetici · Ege", checkedAt: "2026-11-25T09:00:00Z" };
   const at = new Date("2026-12-01T09:00:00Z");
-  const form = { invoiceNo: "BH-200", invoiceDate: "2026-11-15", sellerTaxNumber: "3900000001", hasInvoiceFile: true };
+  const form = { invoiceNo: "BH-200", invoiceDate: "2026-11-15", sellerTaxNumber: "3900000015", hasInvoiceFile: true };
 
   it("yalnızca yeni fatura istenen kayıtta; fatura kuralları aynı", () => {
     expect(newInvoiceFields(base, form, { forceTaxNumbers: [], at })).toEqual({ ok: false, problem: "notRequested" });
@@ -155,7 +155,7 @@ describe("yeni fatura", () => {
       ok: true,
       fields: {
         invoiceNo: "BH-200",
-        sellerTaxNumber: "3900000001",
+        sellerTaxNumber: "3900000015",
         purchaseDate: "2026-11-15",
         startsAt: "2026-11-20",
         expiresAt: "2028-11-20",
@@ -174,7 +174,7 @@ describe("yeni fatura", () => {
   it("Force +1 yıl yeni faturaya göre yeniden hesaplanır (K-166): Force serisi, Force bayisinin faturası, 30 gün içinde", () => {
     const force = { warrantyMonths: 24, filterValues: { "model-serisi": ["force"] } };
     const fields = (patch: Partial<typeof form>, product: { warrantyMonths: number; filterValues?: Record<string, string[]> } = force) => {
-      const plan = newInvoiceFields(requested, { ...form, ...patch }, { product, forceTaxNumbers: ["3900000001"], at });
+      const plan = newInvoiceFields(requested, { ...form, ...patch }, { product, forceTaxNumbers: ["3900000015"], at });
       return plan.ok && [plan.fields.extended, plan.fields.expiresAt];
     };
     expect(fields({})).toEqual([true, "2029-11-20"]);

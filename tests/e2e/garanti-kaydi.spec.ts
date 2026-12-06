@@ -26,7 +26,7 @@ async function fillOwner(page: Page) {
 }
 
 /** Varsayilan satici: Basak Hirdavat (ornek veride Force bayisi; K-166). */
-async function fillInvoice(page: Page, date: string, sellerTaxNumber = "3900000001") {
+async function fillInvoice(page: Page, date: string, sellerTaxNumber = "3900000015") {
   const main = page.locator("main");
   await field(main, "Fatura No").fill("A-2026-7");
   await field(main, "Fatura Tarihi").fill(date);
@@ -46,7 +46,7 @@ test("bayiden alınan makine: model seri numarasından gelir; fatura zorunlu; ka
   // Faturasiz kayit alinmaz.
   await field(main, "Fatura No").fill("A-2026-7");
   await field(main, "Fatura Tarihi").fill(dayKey(3));
-  await field(main, "Satıcı VKN").fill("3900000001");
+  await field(main, "Satıcı VKN").fill("3900000015");
   await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
   await expect(main).toContainText("Faturanızın fotoğrafını ya da PDF'ini ekleyin.");
   await fillInvoice(page, dayKey(3));
@@ -79,7 +79,7 @@ test("Force serisi ama Force bayisi olmayan satıcının faturası: +1 yıl yok"
   await expect(main.locator("[data-seri-sonuc]")).toContainText("ForceArc 200 MMA");
   await fillOwner(page);
   // Bornova Hirdavat: ornek veride Force bayisi degil.
-  await fillInvoice(page, dayKey(3), "3900000006");
+  await fillInvoice(page, dayKey(3), "3900000064");
   await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();
   await expect(main.locator("[data-garanti-sonuc]")).toBeVisible();
   await expect(main.locator("[data-garanti-sonuc]")).not.toContainText("+1 yıl");

@@ -110,6 +110,10 @@ test("servis talebi, garanti kaydı ve ürün yorumu sunucuda; garanti sorgulama
   await expect
     .poll(async () => (await sql<{ to: string[]; body: string }>("SELECT recipients AS to, body FROM email_log WHERE subject = $1", [`Servis talebiniz alındı — ${code}`]))[0])
     .toMatchObject({ to: [email], body: expect.stringContaining("En yakın yetkili servisimiz sizinle iletişime geçecektir.") });
+  // Formdan yazilan ad ve sikayet e-postaya girmez (K-171).
+  const [confirmation] = await sql<{ body: string }>("SELECT body FROM email_log WHERE subject = $1", [`Servis talebiniz alındı — ${code}`]);
+  expect(confirmation.body).not.toContain("Ark oluşmuyor");
+  expect(confirmation.body).not.toContain("Yetkili");
   // Hesabim › Servis Taleplerim: uyenin talebi; ic not, kayit ve servis ustlenmeden servis gelmez.
   const mine = (await (await page.request.get("/api/formlar/servis-talepleri")).json()) as { serviceRequests: Record<string, unknown>[] };
   expect(mine.serviceRequests.map((r) => r.code)).toEqual([code]);
@@ -126,6 +130,21 @@ test("servis talebi, garanti kaydı ve ürün yorumu sunucuda; garanti sorgulama
   });
   expect([otherCity.status(), (await otherCity.json()).error]).toEqual([400, "İli listeden seçin."]);
   expect((await page.request.post("/api/formlar/servis", { data: { productId: p.id } })).status()).toBe(400);
+
+  // Ayni adrese saatte en cok 3 onay (K-171): 4. talep acilir, musteriye e-posta gitmez.
+  const confirmations = async () =>
+    (await sql<{ n: number }>("SELECT count(*)::int AS n FROM email_log WHERE type = 'servis' AND $1 = ANY(recipients)", [email]))[0].n;
+  for (let i = 1; i <= 3; i++) {
+    const extra = await page.request.post("/api/formlar/servis", {
+      data: { serialNumber: `${serviceSerial}-${i}`, categorySlug: p.category, productId: p.id, complaint: "x", companyName: "F", address: "A", city: "Konya", district: "Selçuklu", email, phone: "0555", contactName: "Y", contactGsm: "0532", reasons: ["onarim"], consent: true },
+    });
+    expect(extra.status()).toBe(200);
+    // Siradaki talep oncekinin e-postasini saysin diye kaydin yazilmasi beklenir.
+    await expect.poll(confirmations).toBe(Math.min(i + 1, 3));
+  }
+  expect(await sql("SELECT count(*)::int AS n FROM service_requests WHERE email = $1", [email])).toEqual([{ n: 4 }]);
+  await page.waitForTimeout(1_000);
+  expect(await confirmations()).toBe(3);
 
   const serial = `E2E-${Date.now()}`;
   const warranty = {
@@ -189,6 +208,15 @@ test("iletişim formu kendi tablosuna yazılır; bot tuzağına takılan kaydedi
   });
   expect(bot.status()).toBe(200);
   expect(await sql("SELECT 1 FROM support_messages WHERE email = 'bot@ornek.com'")).toEqual([]);
+
+  // Bicimi bozuk alan kayittan once reddedilir: gonderen hata gorur, panele kayit dusmez
+  // (eskiden kayit yazilip 400 donuyordu, yeniden gonderince cogaliyordu; kod incelemesi 5.7).
+  const broken = newEmail("bozuk");
+  const invalid = await page.request.post("/api/bildirim", {
+    data: { type: "iletisim", data: { name: "Deneme", email: broken, subject: "Konu", message: "Mesaj", phone: { bozuk: true } } },
+  });
+  expect(invalid.status()).toBe(400);
+  expect(await sql("SELECT 1 FROM support_messages WHERE email = $1", [broken])).toEqual([]);
 });
 
 test("yorum fotoğrafı dosya deposuna yazılır ve sitede sunulur; formda video sınırı 10 MB (K-128)", async ({ page }) => {
@@ -211,7 +239,10 @@ test("yorum fotoğrafı dosya deposuna yazılır ve sitede sunulur; formda video
   expect(row.media[0]).toMatchObject({ kind: "image", url: expect.stringMatching(/^\/dosya\/yorum\/\d{4}\/\d{2}\/[0-9a-f]{16}\.webp$/) });
   const file = await page.request.get(row.media[0].url);
   expect([file.status(), file.headers()["content-type"]]).toEqual([200, "image/webp"]);
-  expect(Buffer.from(await file.body()).equals(photo)).toBe(true);
+  // Sunucu fotografi konum ve cihaz bilgisinden temizleyip yeniden kaydeder (kod incelemesi 5.5): ayni bicim, ust bilgisiz.
+  const served = Buffer.from(await file.body());
+  expect([served.subarray(0, 4).toString(), served.subarray(8, 12).toString()]).toEqual(["RIFF", "WEBP"]);
+  expect(served.includes("EXIF")).toBe(false);
 
   // Video sigmiyorsa ya da turu yanlissa kaydedilmez.
   const wrong = await page.request.post("/api/formlar/yorum", {

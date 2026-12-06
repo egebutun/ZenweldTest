@@ -884,6 +884,15 @@ deneme dosyalarıyla çalışıyor ([SUNUCU.md](SUNUCU.md) › 11).
    hazırlayacağı satış kayıtları görünümünü (view) okuyan kaynak parçası
    ve zamanlayıcı (saatte bir). Canlıya çıkmadan bayilerin gerçek
    VKN'leri Panel › Bayiler'e girilir (örnek veridekiler temsilidir).
+8. **Seçeneksiz üründe uzunluk ekli kod (sahibinin kararıyla ertelendi;
+   kod incelemesi 4.2):** Kodu `TORC-MB25-3M` gibi uzunluk ekiyle biten
+   seçeneksiz bir üründe site eki seçenek eki sanıp atıyor, SAP'ta
+   `TORC-MB25`'i arıyor (`packages/data/src/warehouse.ts` ›
+   `productSapCodes`, `serials.ts` › `productOfSapCode`). Sonuç: SAP'ta
+   stok olsa da ürün "stokta yok" görünür, satılamaz; seri numarası ürünle
+   eşleşmez. Bugün örnek veride böyle kod yok. Düzeltme: seçeneksiz üründe
+   kod olduğu gibi kullanılsın (iki yer); test `depo-stogu.test.ts`,
+   `seri-numaralari.test.ts`. Gerçek ürün kodları girilirken bakılır.
 
 ## Kuponlar
 

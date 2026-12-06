@@ -253,9 +253,10 @@ describe("sipariş verme", () => {
       expect(await refused({ lines: [{ productId: "yok", quantity: 1 }] })).toMatch(/Sepetinizdeki bazı ürünler/);
       expect(await refused({ lines: [] })).toMatch(/Sepetinizdeki bazı ürünler/);
       expect(await refused({ invoice: { ...individual, tcKimlikNo: "12345678901" } })).toBe("Geçerli bir T.C. kimlik numarası girin.");
-      expect(await refused({ invoice: { type: "corporate", companyName: "Firma", taxOffice: "Konya", taxNumber: "123", address } })).toBe(
-        "Vergi numarası 10 haneli olmalıdır.",
-      );
+      // VKN 10 hane olmali ve saglamasi tutmali (kod incelemesi 4.1).
+      for (const taxNumber of ["123", "1234567891"]) {
+        expect(await refused({ invoice: { type: "corporate", companyName: "Firma", taxOffice: "Konya", taxNumber, address } })).toBe(tr.checkout.invalidTax);
+      }
       expect(await refused({ shippingAddress: { ...address, district: " " } })).toBe("Lütfen zorunlu alanları doldurun.");
       expect(await refused({ termsAccepted: false })).toMatch(/Ön Bilgilendirme Formu/);
       expect(await refused({ payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 6 } })).toMatch(

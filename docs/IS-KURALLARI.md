@@ -780,10 +780,18 @@ ve "Servis talebi var" yazar (K-143).
 **E-postalar** (talebin yazışmalarında; KARARLAR K-116)
 
 - **Müşteriye, talep gelince:** "Servis talebiniz alındı — `<talep no>`";
-  "Talebiniz başarıyla oluşturulmuştur. En yakın yetkili servisimiz
-  sizinle iletişime geçecektir." Talep no, makine, talep konusu, şikayet,
-  ilçe/il ve durumun nasıl sorgulanacağı. Servis bilgisi yoktur. Demo
+  "Merhaba," ve "Talebiniz başarıyla oluşturulmuştur. En yakın yetkili
+  servisimiz sizinle iletişime geçecektir." Talep no, makine (katalogdaki
+  model ve kategori), talep konusu (listeden seçilen) ve durumun nasıl
+  sorgulanacağı. Servis bilgisi yoktur. Formdan yazılan hiçbir metin (ad,
+  şikayet, ilçe) yoktur: form başkasının adresine bizim adresimizden
+  oltalama metni göndermek için kullanılamaz (KARARLAR K-171). Aynı
+  adrese saatte en çok 3 onay e-postası gider; fazlasında talep yine
+  açılır, yalnızca müşteriye e-posta gitmez (veritabanı modu). Demo
   modunda gönderilmez, "Gönderilmedi" olarak yazılır.
+  - **Örnek:** Biri formu başkasının e-postasıyla doldurup ad alanına
+    "Hesabınız askıya alındı: kotu-site.com" yazar; giden e-postada bu
+    metin yer almaz, yalnızca "Merhaba," ve talebin bilgileri vardır.
 - **Servise "yeni talebiniz var"** (veritabanı modu): talep bir noktaya
   her atandığında (kendiliğinden, ret sonrası, devir, yönetici ataması)
   noktanın aktif servis hesaplarının e-posta adreslerine. Konu "Yeni
@@ -876,18 +884,30 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
   bulunamayan): fatura zorunludur. Kayıt **Kontrol bekliyor** olur; kararı
   merkez servis ve yönetici verir (aşağıda Fatura Kontrol).
   - Fatura No (en fazla 40 karakter), Fatura Tarihi (bugünden sonra
-    olamaz), Satıcı VKN (10 ya da 11 hane) ve fatura dosyası zorunludur.
+    olamaz), Satıcı VKN ve fatura dosyası zorunludur. Satıcı VKN: firmada
+    10 haneli VKN, şahıs firmasında 11 haneli T.C. kimlik no; ikisinde de
+    sağlaması tutmalıdır (aşağıda **VKN sağlaması**).
   - Dosya: fotoğraf (JPG, PNG, WebP) ya da PDF; tür dosyanın içeriğinden
     anlaşılır. Fotoğraf tarayıcıda küçültülür. En fazla 10 MB (demo
     modunda 2 MB: dosya tarayıcıda durur).
+- **VKN sağlaması:** VKN'nin 10. hanesi ilk 9 haneden hesaplanan sağlama
+  rakamıdır (Gelir İdaresi'nin kuralı; T.C. kimlik no'nun son iki hanesi
+  gibi). Bir hane yanlış yazılınca tutmaz ve numara kabul edilmez. Aynı
+  kural kurumsal faturanın vergi numarasında (ödeme) ve paneldeki bayi
+  VKN'sinde de geçerlidir. Sağlama numaranın biçimini doğrular, Gelir
+  İdaresi'nde kayıtlı olduğunu göstermez.
+  - **Örnek:** Force bayisinin VKN'si 3900000015; müşteri faturadan
+    3900000016 yazarsa "Satıcı VKN geçersiz…" görür ve düzeltir (eskiden
+    kayıt alınıyor, Force +1 yıl sessizce verilmiyordu).
+  - Kod: `packages/data/src/payment.ts` › `isValidVkn`,
+    `isValidBusinessTaxNumber`.
 - **2.2'den önceki kayıtlar** (faturasız) olduğu gibi geçerlidir ve
   **Eski kayıt** sayılır; kontrole düşmez.
 - Fatura dosyasını yönetici, kaydın sahibi üye (kayıttaki e-postayla
   girmiş), merkez servis ve yetkili servisler açar (K-133); herkese açık
   bir adresi yoktur.
 - Hata mesajları: "Fatura numarasını yazın.", "Geçerli bir fatura tarihi
-  girin.", "Fatura tarihi bugünden sonra olamaz.", "Satıcı VKN 10 haneli
-  (şahıs firmalarında 11 haneli) olmalıdır.", "Faturanızın fotoğrafını ya
+  girin.", "Fatura tarihi bugünden sonra olamaz.", "Satıcı VKN geçersiz: 10 haneli VKN (şahıs firmalarında 11 haneli T.C. kimlik no) olmalı; haneleri faturadan kontrol edin.", "Faturanızın fotoğrafını ya
   da PDF'ini ekleyin.", "Fatura fotoğraf (JPG, PNG, WebP) ya da PDF
   olmalı.", "Fatura dosyası en fazla 10 MB olabilir."
 
@@ -2564,7 +2584,7 @@ bu kayıtları sonraki adımlarda kullanacak. Modülün bütünü:
   bağlanmaz; alıcı SAP'taki adıyla durur.
 - Alıcı **son kullanıcı** ise bayi yoktur (VKN'si bir bayininkiyle aynı
   olsa da).
-- **Örnek:** Okumada türü "bayi", VKN'si 3900000003 olan alıcı; Bayiler'de
+- **Örnek:** Okumada türü "bayi", VKN'si 3900000031 olan alıcı; Bayiler'de
   bu VKN "Ostim Kaynak Ekipmanları"nda → o bayiye bağlı. Türü "son
   kullanıcı" olan, fiziki satışla alınmış makine (site sipariş numarası
   yok) → Son kullanıcı.
@@ -2577,9 +2597,9 @@ yazılmaz.
 - **Örnek:** Bir bayinin VKN'si Bayiler'e sonradan girildi. Bir sonraki
   okumada alıcısı o VKN'li bayi olan bütün kayıtlar o bayiye bağlanır.
 
-**Bayinin VKN'si:** Bayiler'de isteğe bağlı alandır; yazılırsa 10 ya da 11
-rakam olmalıdır: "Vergi kimlik numarası 10 haneli (şahıs firmalarında 11
-haneli) olmalıdır." Sitede gösterilmez; yalnızca seri numarasındaki
+**Bayinin VKN'si:** Bayiler'de isteğe bağlı alandır; yazılırsa sağlaması
+tutan 10 haneli VKN (şahıs firmasında 11 haneli T.C. kimlik no) olmalıdır
+([10](#10-garanti) › VKN sağlaması): "Vergi kimlik numarası geçersiz: 10 haneli VKN (şahıs firmalarında 11 haneli T.C. kimlik no) olmalı; haneleri kontrol edin." Sitede gösterilmez; yalnızca seri numarasındaki
 alıcıyı bayiyle eşlemek için kullanılır.
 
 Kod: `packages/data/src/serials.ts` (okuma ve eşleşme kuralları),

@@ -73,7 +73,7 @@ test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Ko
   await fillOwner(page);
   await field(main, "Fatura No").fill("A-2026-1");
   await field(main, "Fatura Tarihi").fill(turkeyDateKey(new Date()));
-  await field(main, "Satıcı VKN").fill("3900000001");
+  await field(main, "Satıcı VKN").fill("3900000015");
   await main.locator('input[type="file"]').setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: PDF });
   await expect(main).toContainText("Seçilen dosya: fatura.pdf");
   await page.getByRole("button", { name: "Garanti Kaydı Oluştur" }).click();

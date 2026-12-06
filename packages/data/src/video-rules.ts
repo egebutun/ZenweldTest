@@ -217,6 +217,9 @@ export function videoEncodeArgs(input: string, output: string, preset: keyof typ
     "-b:a", p.audio,
     "-ac", "2",
     "-movflags", "+faststart",
+    // Kaynaktaki konum, cihaz ve cekim bilgisi yazilmaz (kod incelemesi 5.5).
+    "-map_metadata", "-1",
+    "-map_chapters", "-1",
     output,
   ];
 }

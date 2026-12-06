@@ -40,4 +40,28 @@ export function isValidTcKimlikNo(value: string): boolean {
   return d[9] === d10 && d[10] === d11;
 }
 
-export const isValidTaxNumber = (value: string) => /^\d{10}$/.test(value);
+/**
+ * Vergi kimlik numarasi (VKN): 10 hane; son hane ilk 9 haneden hesaplanan
+ * saglama rakamidir (Gelir Idaresi'nin kurali). Bir hane yanlis yazilinca
+ * tutmaz. Numaranin kayitli oldugunu gostermez, yalnizca bicimini dogrular.
+ */
+export function isValidVkn(value: string): boolean {
+  if (!/^\d{10}$/.test(value)) return false;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    const shifted = (Number(value[i]) + 9 - i) % 10;
+    let part = (shifted * 2 ** (9 - i)) % 9;
+    if (shifted !== 0 && part === 0) part = 9;
+    sum += part;
+  }
+  return (10 - (sum % 10)) % 10 === Number(value[9]);
+}
+
+/** Kurumsal faturanin vergi numarasi: saglamasi tutan 10 haneli VKN. */
+export const isValidTaxNumber = (value: string) => isValidVkn(value);
+
+/**
+ * Satici ya da bayi vergi numarasi: firma icin 10 haneli VKN, sahis
+ * firmasinda 11 haneli T.C. kimlik no; ikisinde de saglama tutmali.
+ */
+export const isValidBusinessTaxNumber = (value: string) => (value.length === 11 ? isValidTcKimlikNo(value) : isValidVkn(value));

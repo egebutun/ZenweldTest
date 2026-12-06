@@ -77,7 +77,7 @@ test("üye: seri numarası satıştan modeli getirir; faturayla garanti kaydı a
   await field(invoice, tr.service.postalCode).fill("06690");
   await field(invoice, tr.warranty.invoiceNo).fill(`A-${stamp}`);
   await field(invoice, tr.warranty.invoiceDate).fill(turkeyDateKey(new Date()));
-  await field(invoice, tr.warranty.sellerTaxNumber).fill("3900000001");
+  await field(invoice, tr.warranty.sellerTaxNumber).fill("3900000015");
   await invoice.locator('input[type="file"]').setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: PDF });
 
   await form.getByLabel(tr.service.reasons.onarim, { exact: true }).check();

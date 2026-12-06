@@ -56,7 +56,7 @@ describe("Garanti bitiş tarihi", () => {
     // Demo bireysel uyenin kaydi (Ultimate, Force serisi degil): 20.04.2026 + 24 ay.
     expect(seed.warranties.find((w) => w.id === "w1")).toMatchObject({ ownerName: "Ahmet Yılmaz", extended: false, expiresAt: "2028-04-20" });
     // Hobi uyenin ForceArc 200'u Force bayisinin faturasiyla: 05.12.2025 + 24 + 12 ay (K-166).
-    expect(seed.warranties.find((w) => w.id === "w2")).toMatchObject({ extended: true, sellerTaxNumber: "3900000003", expiresAt: "2028-12-05" });
+    expect(seed.warranties.find((w) => w.id === "w2")).toMatchObject({ extended: true, sellerTaxNumber: "3900000031", expiresAt: "2028-12-05" });
   });
 
   it("örnek veride +1 yıl yalnızca Force serisinde ve Force bayisinin faturasıyla (K-166)", () => {

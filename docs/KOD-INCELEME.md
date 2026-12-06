@@ -726,31 +726,6 @@ IS-KURALLARI'ndaki örnekler gerçek fonksiyonlarla yeniden hesaplandı ve
 tuttu (› 1, 2, 3, 4, 5, 7, 10, 21, 31, 32); sepet ve fiyat hesapları
 hızlı. Kararınızı bekleyen 10, 11 ve 12. maddeler bu parçadan.
 
-4.1 **Vergi numarasında (VKN) sağlama denetimi yok; tek hane yanlış
-   yazılınca Force +1 yıl sessizce düşüyor.** Orta · iki mod (denendi).
-   - Yer: `packages/data/src/forms.ts:28` (`isValidSellerTaxNumber`:
-     yalnızca 10–11 rakam), `packages/data/src/payment.ts:43`
-     (`isValidTaxNumber`), `network-rules.ts:20` (bayi formu).
-   - Sorun: Force bayisinin VKN'sinin son hanesi yanlış yazılınca kayıt
-     hatasız alınır ama +1 yıl verilmez (müşteri fark etmez);
-     `00000000000` satıcı VKN'si, `0000000000` kurumsal fatura VKN'si
-     olarak kabul ediliyor ve siparişle SAP'a gidiyor.
-   - Düzeltme: `packages/data`'ya VKN sağlama denetimi (11 hanede T.C.
-     kimlik denetimi zaten var); garanti, ödeme ve bayi formunda
-     kullanılsın. Örnek verideki 29 bayi VKN'sinin yalnızca 3'ü sağlamadan
-     geçiyor; örnek veri de düzeltilir (`DB_VERSION` artar). Test:
-     `garanti-kaydi.test.ts`, `sepet-ve-odeme.test.ts`.
-4.2 **Seçeneksiz üründe koddan "-3M" gibi uzunluk eki atılıyor.** Orta
-   (tetikleyici dar; sonuç ürünün satılamaması) · iki mod (denendi).
-   - Yer: `packages/data/src/warehouse.ts:36` (`productSapCodes`),
-     `packages/data/src/serials.ts:208` (`productOfSapCode`).
-   - Sorun: kodu `TORC-MB25-3M` olan seçeneksiz bir aksesuarın SAP kodu
-     `TORC-MB25` sanılıyor; SAP'ta 12 adet olsa da "stokta yok" görünür,
-     sepete eklenmez; seri numarası ürünle eşleşmez. IS-KURALLARI › 20
-     "seçeneksiz ürünün kodu SAP kodudur" diyor. Örnek veride böyle kod
-     yok.
-   - Düzeltme: seçeneksiz üründe kod olduğu gibi kullanılsın (iki yer).
-     Test: `depo-stogu.test.ts`, `seri-numaralari.test.ts`.
 4.3 **Aynı fatura numarası uyarısı Türkçe büyük harf yüzünden kaçıyor.**
    Düşük · iki mod (denendi).
    - Yer: `packages/data/src/invoice-check.ts:79`
@@ -905,68 +880,12 @@ dosyalar siliniyor; e-posta HTML'indeki bütün alanlar kaçışlı; form
 e-postaları kayıttan sonra gönderiliyor; zamanlanmış işlerin anahtarı
 sabit sürede karşılaştırılıyor.
 
-5.2 **Posta okuma 200 e-postanın ham halini ekleriyle birlikte belleğe
-   alıyor.** Orta · veritabanı modu (muhtemel: büyük ekli e-postalarla
-   denenince kesinleşir).
-   - Yer: `packages/db/src/mailbox.ts:31, 66-72` (`BATCH = 200`,
-     `source: true` sonuçları dizide birikiyor), `:125-126` (ekler de
-     çözülüyor; panelde yalnızca ek adı gösteriliyor).
-   - Sorun: kısa sürede çok sayıda büyük ekli e-posta gelirse (25 MB × 200)
-     sunucunun belleği biter, site kapanır; okuma ilerlemediği için her
-     seferinde tekrar eder.
-   - Düzeltme: e-postalar tek tek işlensin; önce boyut ve yapı istensin,
-     büyük e-postada yalnızca başlık ve metin indirilsin, ek adları
-     yapıdan alınsın. Test: büyük `.eml` ile `tests/db/eposta.test.ts`.
-5.3 **Servis talebi formu, sitenin adresinden istenen kişiye serbest
-   metinli e-posta gönderiyor.** Orta · veritabanı modu.
-   - Yer: `app/api/formlar/[tur]/route.ts:158-166`,
-     `packages/data/src/service.ts:284-303` (`serviceCreatedMail`:
-     `Merhaba ${contactName}`, `Şikayet: ${complaint}`, `Konum: …`).
-   - Sorun: biri forma kurbanın e-postasını ve ad/şikayet alanına
-     bağlantılı oltalama metni yazar, her seferinde uydurma seri numarası
-     verir; kurbana Zenweld'in doğrulanmış adresinden "Servis talebiniz
-     alındı" e-postası gider. Aynı metin atanan servise ve info@'ya da
-     gider, her seferinde talep açılır. Alan adının itibarı ve e-posta
-     hesabı riske girer.
-   - Düzeltme: müşteriye giden onay e-postasında ziyaretçinin serbest
-     metni olmasın (talep no, katalogdaki makine adı, sabit listeden talep
-     konusu kalsın; ad, şikayet ve ilçe çıksın); aynı alıcıya saatte en
-     fazla N onay e-postası. Test: `tests/unit/servis-talebi.test.ts`,
-     `tests/db/formlar.test.ts`. IS-KURALLARI › 18.
-5.4 **E-posta servisine (Resend) yapılan çağrıda süre sınırı yok.** Orta
-   · iki mod (anahtar tanımlıysa).
-   - Yer: `apps/zenweld-web/src/lib/server/mail.ts:213-228`; yanıtı
-     bekleyenler `api/bayilik`, `api/destek`, `api/bildirim`,
-     `api/yonetim/eposta/[islem]`.
-   - Sorun: e-posta servisi yavaşlarsa iletişim, bayilik ve ürün sorusu
-     formu 5 dakikaya kadar "Gönderiliyor…"da kalır; ziyaretçi yeniden
-     gönderir, kayıt çoğalır. Paneldeki "E-posta gönder" de asılır.
-   - Düzeltme: çağrıya 10 saniyelik süre sınırı; kaydı olan üç formda
-     e-posta yanıttan sonra (`after()`) gönderilsin. `mail.ts` için birim
-     testi eklenir.
-5.5 **Yorum fotoğraflarındaki konum ve cihaz bilgisi (EXIF) silinmeden
-   saklanıyor.** Orta · veritabanı modu (muhtemel; KVKK).
-   - Yer: `packages/db/src/forms.ts:653-686` (görsel yeniden
-     işlenmiyor).
-   - Sorun: müşterinin telefonla çektiği fotoğrafta konum bilgisi varsa,
-     yorum onaylanınca ürün sayfasında herkesin indirebileceği dosyada
-     kalır. Çok büyük piksel boyutlu görseller de olduğu gibi saklanıyor.
-   - Düzeltme: yorum görseli sunucuda yeniden kodlansın (projede `sharp`
-     var): üst bilgi silinsin, boyut sınırlansın.
 5.6 **Boş gövdeli video yüklemesi hata (500) veriyor ve depoda 0 baytlık
    dosya kalıyor.** Düşük · veritabanı modu (yalnızca yönetici).
    - Yer: `app/api/yonetim/video-yukle/route.ts:58`
      (`Math.min(size, 64) - 1`), `packages/db/src/file-storage.ts:126`.
    - Düzeltme: boyut 0 ise dosya silinip 400 dönsün. Test:
      `tests/e2e-db/panel-videolar.spec.ts`.
-5.7 **İletişim formunda kayıt yazıldıktan sonra "geçersiz" (400)
-   dönebiliyor.** Düşük · veritabanı modu.
-   - Yer: `app/api/bildirim/route.ts:39-57` (alanların bir kısmı kayıttan
-     sonra okunuyor).
-   - Sorun: biçimi bozuk bir alanla gelen istekte mesaj panele düşer ama
-     gönderen hata görür, yeniden gönderince kayıt çoğalır.
-   - Düzeltme: bütün alanlar kayıttan önce okunsun. Test:
-     `tests/db/formlar.test.ts`.
 5.8 **Bayilik ve ürün sorusu formunda sunucu denetimi tarayıcıdakinden
    zayıf.** Düşük · iki mod.
    - Yer: `app/api/bayilik/route.ts:42`, `app/api/destek/route.ts:30-36`;
@@ -1998,7 +1917,10 @@ satın alma testi tutarı hiç denetlemiyor (`tests/e2e/odeme.spec.ts:20-43`);
 derlemesinde hep 404 döndüğü için 401 yolu orada denenmiyor (veritabanı
 modunda deneniyor).
 
-**Oynaklık (muhtemel):** sabit 500 ms bekleme ve sayfa kayması
+**Oynaklık (muhtemel):** `tests/e2e/destek.spec.ts:41` (Destek ve Garanti
+menüsü) 8 denemenin birinde düşüyor (denendi): bağlantılar sayılırken açılır
+menü kendiliğinden kapanıyor ("element(s) not found"); muhtemelen menü sayfa
+canlanmadan açılıyor. Kök nedeni bulunup düzeltilecek. Sabit 500 ms bekleme ve sayfa kayması
 ölçümü (`tests/e2e/anasayfa.spec.ts:268`, `hakkimizda.spec.ts:65-79`);
 gerçek video dönüştürmesi, 150 sn bekleme (`panel-videolar.spec.ts:68-91`);
 `networkidle` 7 yerde. Tarih: birim testleri sahte saatle (yılbaşı, 29

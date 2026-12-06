@@ -1,3 +1,4 @@
+import { DEALER_TAX_NUMBER_INVALID } from "@zenweld/data";
 import { writeFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { demoAccount, field } from "../e2e/yardimci";
@@ -48,7 +49,7 @@ test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okuma
     process.env.SAP_SERI_DOSYASI!,
     "seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\n" +
       `${S(1)};ZW30100000001;Ultimate 255 MMA;05.11.2026;SF-1;Bayi;${dealer.tax_number};;bayi\n` +
-      `${S(2)};ZW39900000009;Sitede Olmayan Makine;06.11.2026;SF-2;Örnek A.Ş.;4800000011;;son kullanıcı\n`,
+      `${S(2)};ZW39900000009;Sitede Olmayan Makine;06.11.2026;SF-2;Örnek A.Ş.;4800000116;;son kullanıcı\n`,
   );
   const read = await request.post("/api/sap/seri", { headers: key });
   expect(read.status()).toBe(200);
@@ -101,13 +102,16 @@ test("Bayiler: VKN veritabanına yazılır", async ({ page }) => {
   const vkn = field(dialog, "Vergi Kimlik No (VKN)");
   const original = await vkn.inputValue();
   expect(original).toMatch(/^\d{10}$/);
-  await vkn.fill("12345");
-  await dialog.getByRole("button", { name: "Kaydet" }).click();
-  await expect(dialog).toContainText("Vergi kimlik numarası 10 haneli");
-  await vkn.fill("5550000001");
+  // Kisa numara ve bir hanesi yanlis numara sunucuda da kaydedilmez (kod incelemesi 4.1).
+  for (const wrong of ["12345", "5550000017"]) {
+    await vkn.fill(wrong);
+    await dialog.getByRole("button", { name: "Kaydet" }).click();
+    await expect(dialog).toContainText(DEALER_TAX_NUMBER_INVALID);
+  }
+  await vkn.fill("5550000016");
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toBeHidden();
-  expect(await sql("SELECT tax_number FROM dealers WHERE name = 'Başak Hırdavat'")).toEqual([{ tax_number: "5550000001" }]);
+  expect(await sql("SELECT tax_number FROM dealers WHERE name = 'Başak Hırdavat'")).toEqual([{ tax_number: "5550000016" }]);
   // Eski haline doner.
   await sql("UPDATE dealers SET tax_number = $1 WHERE name = 'Başak Hırdavat'", [original]);
 });

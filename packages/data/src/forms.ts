@@ -1,5 +1,6 @@
 import { addMonthsToDate } from "@zenweld/utils";
 import { turkeyYear } from "./orders";
+import { isValidBusinessTaxNumber } from "./payment";
 import type { PaymentPreference, Quote, ServiceReason } from "./types";
 
 /**
@@ -24,8 +25,8 @@ export const FORM_CODE_DIGITS = 4;
 /** Seri numarasi bosluksuz basa/sona, buyuk harfle karsilastirilir ve saklanir. */
 export const normalizeSerial = (serial: string) => serial.trim().toUpperCase();
 export const isValidPostalCode = (value: string) => /^\d{5}$/.test(value);
-/** Satici firmanin vergi no (10 hane) ya da sahis firmasinda T.C. kimlik no (11 hane) */
-export const isValidSellerTaxNumber = (value: string) => /^\d{10,11}$/.test(value);
+/** Satici firmanin VKN'si (10 hane) ya da sahis firmasinda T.C. kimlik no (11 hane); saglamasi tutmali. */
+export const isValidSellerTaxNumber = (value: string) => isValidBusinessTaxNumber(value);
 
 const TURKEY_OFFSET_MS = 3 * 60 * 60 * 1000;
 const pad = (n: number) => String(n).padStart(2, "0");

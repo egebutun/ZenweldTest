@@ -11,11 +11,20 @@ import {
   memberSupportMessages,
   memberWarranties,
   registerWarranty,
+  sentMailsTo,
   submitWarrantyInvoice,
   warrantySerialBasis,
   type FormFailure,
 } from "@zenweld/db";
-import { isServiceableProduct, serialWarranty, serviceCreatedMail, turkeyDateKey, type WarrantyRecord } from "@zenweld/data";
+import {
+  isServiceableProduct,
+  SERVICE_CONFIRMATION_SUBJECT,
+  SERVICE_CONFIRMATIONS_PER_HOUR,
+  serialWarranty,
+  serviceCreatedMail,
+  turkeyDateKey,
+  type WarrantyRecord,
+} from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { quoteNotice, reviewNotice, serviceNotice, warrantyNotice } from "@/lib/form-text";
 import { getDatabaseCatalog } from "@/lib/server/catalog";
@@ -173,6 +182,14 @@ export async function POST(request: NextRequest, context: Context) {
       const mail = serviceCreatedMail(record, catalog.categories.find((c) => c.slug === record.categorySlug)?.name);
       after(async () => {
         await sendNotification("servis", serviceNotice(record, tr), { sourcePath: page, entity });
+        // Ayni adrese saatte en cok SERVICE_CONFIRMATIONS_PER_HOUR onay (K-171):
+        // form baskasinin adresine e-posta yagdirmak icin kullanilamasin. Talep
+        // yine acilir; servise ve Zenweld'e giden e-postalar degismez.
+        const sent = await sentMailsTo(db, "servis", record.email, new Date(Date.now() - 3_600_000), SERVICE_CONFIRMATION_SUBJECT);
+        if (sent >= SERVICE_CONFIRMATIONS_PER_HOUR) {
+          console.warn(`Servis talebi ${record.code}: aynı adrese saatte ${SERVICE_CONFIRMATIONS_PER_HOUR} onay gönderildi; müşteriye e-posta gönderilmedi.`);
+          return;
+        }
         await sendCustomerMail({ to: record.email, subject: mail.subject, text: mail.body, log: { type: "servis", entity, sourcePath: page } });
       });
       return json({ ok: true, code: record.code });
