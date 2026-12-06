@@ -30,11 +30,10 @@ yılın yalnızca Force serisine verilmesi ve Fatura Kontrol'deki "Satıcı"
 satırı (K-166), maliyet listesi boş işin ücretsiz tamamlanması (K-167),
 satıştan kalkan makinelerin garanti ve servis formlarında seçilmesi (K-169),
 müşteriye giden onay e-postasında formdan yazılan metnin olmaması ve aynı
-adrese saatte en çok 3 onay (K-171), garanti faturasını yetkili servisin
-yalnızca üstlendiği talepte görmesi (K-172).
-Kod incelemesi düzeltmeleri (6.1–6.3): müşteri bilgisi ve servisin
-müşteriye görünmesi duruma değil servisin üstlenmesine bağlı; merkez
-servis hesabı yokken devir yok.
+adrese saatte en çok 3 onay (K-171).
+Kod incelemesi düzeltmeleri (6.1–6.3): müşteri bilgisi, garanti faturası
+ve servisin müşteriye görünmesi duruma değil üstlenmeye bağlı (K-133,
+K-134); merkez servis hesabı yokken devir yok.
 Garanti süresi 24 ay (K-139).
 
 ---
@@ -137,13 +136,16 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     alıcısı son kullanıcı olan satış) fatura yüklemesi istenmez; satış
     tarihi SAP kaydından bilinir.
   - Fatura dosyasını yönetici, müşteri (kendi faturasını), merkez servis
-    ve talebi üstlenmiş yetkili servis görür (**Değişti → K-172**).
+    ve yalnızca üstlendiği talepte yetkili servis görür.
 - **K-134 · Talep akışı** (K-117'nin yerine)
   - Talep en yakın yetkili servise kendiliğinden atanır; her servis her
     makineye bakar.
   - Merkez servis de yakınlık sıralamasına bir servis noktası olarak
     girer; merkeze en yakın müşterinin talebi doğrudan merkeze atanır.
-  - Servis talebi üstlenir ya da reddeder.
+  - Servis talebi üstlenir ya da reddeder. Yönetici talebi çalışma
+    durumuna (Servis üstlendi, İnceleniyor, İşlemde) alırsa servis adına
+    üstlenme sayılır; üstlenilmemiş talebi kapatırsa sayılmaz. Servisin
+    müşteri bilgisini ve faturayı, müşterinin servisi görmesi buna bağlı.
   - Müşteri ara durumları ve servisin bilgisini görür.
   - Müşteri makineyi servise elden getirirse kaydı servis kendisi açar.
   - Garanti dışı işte ücreti müşteri sitede onaylar; servis de müşteri
@@ -226,12 +228,6 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
   giden "Servis talebiniz alındı" e-postasında talep no, makine ve talep
   konusu vardır; ad, şikayet ve ilçe yoktur. Aynı adrese saatte en çok 3
   onay e-postası gider; fazlasında talep yine açılır.
-- **K-172 · Fatura yalnızca üstlenen serviste:** yetkili servis garanti
-  faturasını yalnızca kendisine atanmış ve kendisi üstlendiği talepte
-  açar; merkez servis ve yönetici her faturayı görür (K-133'ün bu maddesi
-  değişti). Müşteri bilgisi ve müşterinin gördüğü servis bilgisi de
-  servisin kendi üstlenmesine bağlıdır; yöneticinin durum değişikliği
-  üstlenme sayılmaz.
 - **K-153 · İş kaydı ve ücret onayı**
   - Garanti kararı işin tamamı için, servis seçer; "Garantili" yalnızca
     garantisi geçerli makinede ve bütün parça nedenleri garanti
@@ -415,7 +411,7 @@ Bu kuralların ayrıntısı (2.1'de yapıldı):
   bekliyor" olur, garanti tarihleri ve +1 yıl yeni faturaya göre yeniden
   hesaplanır (K-142, K-166).
 - Fatura dosyasını yönetici, müşteri (kendi faturasını), merkez servis ve
-  yalnızca üstlendiği talepte yetkili servis görür (K-172).
+  yalnızca üstlendiği talepte yetkili servis görür (K-133).
 - Arıza talebi gelen makine kontrol sırasının başına geçer (3. aşamada,
   servis talebi seri numarasıyla gelince).
 - Zenweld'in doğrudan sattığı makinede (SAP satış kaydında alıcı son
@@ -554,9 +550,10 @@ Bugün olanlar (1., 2.3 ve 3. aşama):
 - **Talep** (`/teknik-servis/talepler/<kimlik>`): makine ve arıza (seri
   numarası, garanti durumu, neden, şikayet, konum; garanti faturası varsa
   ve talebi üstlendiyseniz **Faturayı aç**, merkez serviste her talepte;
-  K-172), müşteri (yalnızca talebi kendiniz üstlenince; yöneticinin durum
-  değişikliği üstlenme sayılmaz; öncesinde "Müşterinin iletişim bilgileri
-  talebi üstlenince görünür."), işlem ve değişiklik kaydı.
+  K-133), müşteri (yalnızca talep üstlenilince: sizin üstlenmeniz ya da
+  yöneticinin talebi çalışma durumuna alması; öncesinde "Müşterinin
+  iletişim bilgileri talebi üstlenince görünür."), işlem ve değişiklik
+  kaydı.
   - Servise atandı'da: **Üstlen**, **Reddet** (not zorunlu).
   - Üstlendikten sonra: İnceleniyor, İşlemde, Tamamlandı; **Merkez servise
     devret** (yetkili serviste; aktif merkez servis hesabı varsa; not
@@ -1197,7 +1194,7 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
   faturalı garanti kaydı alınmaz.
   - Merkez servis faturayı Fatura Kontrol'de ve her talebin sayfasında
     **Faturayı aç** ile görür; yetkili servis yalnızca üstlendiği talebin
-    sayfasında (K-172; kod incelemesi 6.2).
+    sayfasında (K-133; kod incelemesi 6.2).
   - Demo modunda Fatura Kontrol kararı ve yeni fatura yalnızca o
     tarayıcıda görünür (müşterinin sorgulaması da aynı tarayıcıda
     yapılmalı); veritabanı modunda her yerde görünür.

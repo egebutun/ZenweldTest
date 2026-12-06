@@ -1512,10 +1512,11 @@ aşama).
   açılır **Durum geçmişi** (tarih-saat ve durum).
 - **Durumlar:** Talep alındı, Servise atandı, Servis üstlendi, İnceleniyor,
   Ücret onayı bekleniyor, İşlemde, Tamamlandı, İptal (panelle aynı yazı).
-- **Servisiniz:** Servis talebi kendisi üstlendikten sonra (Servis
-  üstlendi, İnceleniyor, Ücret onayı bekleniyor, İşlemde, Tamamlandı)
-  servisin adı, adresi ve telefonu görünür; öncesinde ve yalnızca
-  yöneticinin durum değişikliğiyle bu durumlara gelen talepte görünmez.
+- **Servisiniz:** Servis talebi üstlendikten sonra (Servis üstlendi,
+  İnceleniyor, Ücret onayı bekleniyor, İşlemde, Tamamlandı) servisin adı,
+  adresi ve telefonu görünür; öncesinde görünmez. Yönetici talebi çalışma
+  durumuna alırsa da görünür; üstlenilmemiş talebi doğrudan kapatırsa
+  görünmez.
 - **Ücret onayı** (garanti dışı iş; 5.2, K-153): servis listeyi onaya
   gönderince kartta "Ücret onayı" kutusu çıkar: "Servis, makinenizin
   garanti dışı onarımı için aşağıdaki ücreti onayınıza sundu. Onarım

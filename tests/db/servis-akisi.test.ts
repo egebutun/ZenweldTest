@@ -206,12 +206,17 @@ describe("üstlenmeden müşteri bilgisi ve fatura yok (K-134)", () => {
     });
   });
 
-  it("yönetici durumu doğrudan “İşlemde” yapınca da görünmez", async () => {
-    await withFlow(async (db) => {
+  it("yönetici durumu doğrudan “İşlemde” yapınca servis adına üstlenme sayılır: müşteri bilgisi ve fatura servise, servis bilgisi müşteriye görünür", async () => {
+    await withFlow(async (db, client) => {
+      await warranty(client);
       const moved = await adminServiceRequestAct(db, admin, { ...ref(), action: "status", status: "in-progress" }, T1);
       expect(moved.ok).toBe(true);
-      expect((await readServicePanel(db, konya)).serviceRequests[0]).toMatchObject({ status: "in-progress", email: "" });
-      expect(await findServiceRequestStatus(db, "SRV-2026-0001", "1234")).not.toHaveProperty("service");
+      const panel = await readServicePanel(db, konya);
+      expect(panel.serviceRequests[0]).toMatchObject({ status: "in-progress" });
+      expect(panel.serviceRequests[0].email).not.toBe("");
+      expect(panel.warranties[0].invoiceFile).toMatchObject({ name: "fatura.pdf" });
+      expect(await serviceSeesInvoice(db, konya, "w1")).toBe(true);
+      expect(await findServiceRequestStatus(db, "SRV-2026-0001", "1234")).toHaveProperty("service");
     });
   });
 

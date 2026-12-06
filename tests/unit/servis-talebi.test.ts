@@ -330,14 +330,29 @@ describe("üstlenme: servisin gördüğü müşteri bilgisi ve fatura, müşteri
     for (const value of personal) expect(Object.values(serviceView(r, p))).not.toContain(value);
   };
 
-  it("yönetici üstlenilmemiş talebi kapatır ya da ileri bir duruma alırsa servis müşteri bilgisini, müşteri servis bilgisini görmez", () => {
+  it("yönetici üstlenilmemiş talebi kapatırsa servis müşteri bilgisini, müşteri servis bilgisini görmez", () => {
     hidden(assigned, "d1");
-    for (const status of ["done", "cancelled", "accepted", "inspecting", "in-progress"] as const) {
+    for (const status of ["done", "cancelled"] as const) {
       const r = admin(assigned, status);
       expect(r.status).toBe(status);
       hidden(r, "d1");
       expect(memberServiceRequest(r, points).service).toBeUndefined();
     }
+  });
+
+  it("yönetici talebi çalışma durumuna alırsa (Servis üstlendi, İnceleniyor, İşlemde) servis adına üstlenme sayılır", () => {
+    for (const status of ["accepted", "inspecting", "in-progress"] as const) {
+      const r = admin(assigned, status);
+      expect(tookOver(r, "d1")).toBe(true);
+      for (const value of personal) expect(Object.values(serviceView(r, "d1"))).toContain(value);
+      expect(memberServiceRequest(r, points).service).toMatchObject({ name: "Servis d1" });
+      // Sonra kapatsa da gorulmeye devam eder; baska nokta gormez.
+      expect(seesContact(admin(r, "done"), "d1")).toBe(true);
+      hidden(r, "d2");
+    }
+    // Yeniden atanirsa ustlenme bastan baslar.
+    const moved = applyAdminServiceAction(admin(assigned, "in-progress"), { type: "assign", point: "d2" }, "Yönetici · Ayşe", at);
+    hidden(moved, "d2");
   });
 
   it("servis üstlenince görür; yönetici sonra kapatsa da görmeye devam eder", () => {
@@ -362,8 +377,10 @@ describe("üstlenme: servisin gördüğü müşteri bilgisi ve fatura, müşteri
     hidden(toD2, "d2");
     expect(memberServiceRequest(toD2, points).service).toBeUndefined();
     const backToD1 = applyAdminServiceAction(toD2, { type: "assign", point: "d1" }, "Yönetici · Ayşe", at);
-    hidden(admin(backToD1, "in-progress"), "d1");
+    hidden(backToD1, "d1");
     expect(seesContact(accept(backToD1, "d1"), "d1")).toBe(true);
+    // Yonetici calisma durumuna alirsa da (servis adina ustlenme).
+    expect(seesContact(admin(backToD1, "in-progress"), "d1")).toBe(true);
     // Yonetici talebi "Servise atandı"ya geri alirsa da servis yeniden ustlenir.
     hidden(admin(accepted, "assigned"), "d1");
   });

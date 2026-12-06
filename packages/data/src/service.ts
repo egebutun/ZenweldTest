@@ -214,14 +214,20 @@ export function servicePoints(dealers: Dealer[], accounts: Pick<ServiceAccount, 
 export const pointOf = (r: Pick<ServiceRequest, "serviceCenter" | "serviceDealerId">): string | undefined =>
   r.serviceCenter ? CENTER_POINT : r.serviceDealerId;
 
+/** Yoneticinin talebi bu durumlara almasi, servis adina ustlenme sayilir (K-134). */
+const ADMIN_TAKEOVER_STATUSES: readonly ServiceRequestStatus[] = ["accepted", "inspecting", "in-progress"];
+
 /**
  * Nokta talebi ustlendi mi (KARARLAR K-134): talep su anda o noktada ve son
  * "Servise atandı"dan (atama, ret sonrasi gecis, devir, yoneticinin atamasi
- * ya da talebi "Servise atandı"ya geri almasi) sonra nokta talebi ustlendi;
- * servisin elden actigi kayit ustlenilmis baslar. Durum tek basina yetmez:
- * yonetici ustlenilmemis talebi kapatir ya da dogrudan ileri bir duruma
- * alirsa nokta talebi ustlenmis sayilmaz. Servisin musteri bilgilerini,
- * musterinin servis bilgisini gormesi buna baglidir.
+ * ya da talebi "Servise atandı"ya geri almasi) sonra:
+ * - nokta talebi ustlendi (servisin elden actigi kayit ustlenilmis baslar), ya da
+ * - yonetici talebi calisma durumuna aldi (Servis üstlendi, İnceleniyor,
+ *   İşlemde): "bu isi o servis yapiyor" demektir, servis adina ustlenme sayilir.
+ * Yoneticinin ustlenilmemis talebi kapatmasi (Tamamlandı, İptal) ustlenme
+ * sayilmaz: isi yapmamis servis musterinin bilgilerini gormez. Servisin
+ * musteri bilgilerini ve faturayi, musterinin servis bilgisini gormesi buna
+ * baglidir.
  */
 export function tookOver(r: Pick<ServiceRequest, "events" | "serviceCenter" | "serviceDealerId">, point: string | undefined): boolean {
   if (!point || pointOf(r) !== point) return false;
@@ -229,6 +235,7 @@ export function tookOver(r: Pick<ServiceRequest, "events" | "serviceCenter" | "s
   for (const e of r.events ?? []) {
     if (e.status === "assigned" || e.status === "received") taken = false;
     else if (e.point === point && (e.action === "accepted" || e.action === "created")) taken = true;
+    else if (e.action === "status" && ADMIN_TAKEOVER_STATUSES.includes(e.status)) taken = true;
   }
   return taken;
 }

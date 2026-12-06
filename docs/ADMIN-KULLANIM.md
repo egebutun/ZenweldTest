@@ -2073,11 +2073,12 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     yapılamaz: "Önce talebi bir servis noktasına atayın." Talep alındı
     atamayı kaldırır. "Ücret onayı bekleniyor" listede yoktur (yalnızca
     servisin onaya göndermesiyle olur); yönetici garanti dışı işi onaysız
-    da Tamamlandı yapabilir (müdahale; K-154). Üstlenilmemiş talebi
-    kapatmak ya da ileri bir duruma almak üstlenme sayılmaz: servis
-    müşterinin bilgisini ve faturayı görmez, müşteri de servisi görmez;
-    bunun için talep "Servise atandı"ya alınıp servis tarafından
-    üstlenilmelidir.
+    da Tamamlandı yapabilir (müdahale; K-154). Talebi Servis üstlendi,
+    İnceleniyor ya da İşlemde yapmak servis adına üstlenme sayılır: servis
+    müşterinin bilgisini ve faturayı görür, müşteri de servisi görür.
+    Üstlenilmemiş talebi kapatmak (Tamamlandı, İptal) üstlenme sayılmaz:
+    servis müşterinin bilgisini ve faturayı görmez, müşteri de servisi
+    görmez (K-134).
   - **Kapanmış talebi yeniden açma:** tamamlanmış ya da iptal edilmiş
     talep, makinenin (aynı seri numarası) başka açık talebi varken **Bu
     noktaya ata** ile ya da açık bir duruma alınarak yeniden açılamaz:

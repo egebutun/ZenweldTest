@@ -599,10 +599,11 @@ sunucu: `packages/db/src/forms.ts` (`createQuote`).
 zorunlu, il 81 illik listeden. Talep en yakın servis noktasına (yetkili
 servisler ve merkez servis) kendiliğinden atanır. Servis talebi kendi
 panelinden üstlenir ya da nedenini yazarak reddeder; müşterinin iletişim
-bilgilerini ve garanti faturasını talebi kendisi üstlenince görür
-(yöneticinin durum değişikliği üstlenme sayılmaz). Müşteri durumu Hesabım ›
+bilgilerini ve garanti faturasını talebi üstlenince görür (yönetici
+talebi çalışma durumuna alırsa da üstlenmiş sayılır; kapatırsa sayılmaz).
+Müşteri durumu Hesabım ›
 Servis Taleplerim'de ya da talep numarası ve telefonunun son 4 hanesiyle
-görür; servisin bilgisini servis üstlenince görür (KARARLAR K-134, K-143, K-172;
+görür; servisin bilgisini servis üstlenince görür (KARARLAR K-133, K-134, K-143;
 teknik servis modülü 3. aşama). Ücret onayı ve iş kaydı sonraki
 aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 
@@ -762,11 +763,14 @@ yok).
   üstlendikten sonra (Servis üstlendi, İnceleniyor, Ücret onayı
   bekleniyor, İşlemde, Tamamlandı) ve yalnızca talebi o servis
   üstlendiyse. "Üstlendi": talep şu an o noktada ve son atamadan sonra
-  nokta talebi kendisi üstlendi ya da elden kaydı kendisi açtı
-  (`packages/data/src/service.ts` › `tookOver`).
+  nokta talebi kendisi üstlendi, elden kaydı kendisi açtı ya da yönetici
+  talebi çalışma durumuna (Servis üstlendi, İnceleniyor, İşlemde) aldı
+  (servis adına; `packages/data/src/service.ts` › `tookOver`, K-134).
   - **Örnek:** Talep Konya Servis'e atandı, üstlenilmeden yönetici
     "Tamamlandı" yaptı → müşteri servisi görmez, Konya Servis "Bitenler"de
-    müşterinin bilgisini görmez.
+    müşterinin bilgisini görmez. Yönetici aynı talebi "İşlemde" yapsaydı
+    Konya Servis üstlenmiş sayılırdı: müşterinin bilgisini ve faturayı
+    görür, müşteri de Konya Servis'i görür.
 - **Ücret onayı** (garanti dışı iş; [32](#32-iş-kaydı-ve-tutarlar)): son
   gönderilen liste ve toplamı; bekliyorsa onaylar ya da reddeder.
   Onarılmadan kapanan talepte nedeni yazar.
@@ -2173,7 +2177,7 @@ tutulur; bu kurallar uygulanmaz.
   - **Herkese açık adresi yoktur:** `/dosya/…` adresinden sunulmaz.
     `/api/garanti/fatura/<garanti kaydının kimliği>` adresinden yalnızca
     panel yöneticisi, merkez servis, o makinenin talebini üstlenmiş
-    yetkili servis (K-172) ve kaydın sahibi üye açar; başkasına
+    yetkili servis (K-133) ve kaydın sahibi üye açar; başkasına
     "bulunamadı" (404) döner. Tarayıcı ve ara bellekler saklamaz.
   - Garanti faturası kaydın işlemi içinde depoya yazılır; işlem geri
     alınırsa o sırada yazılan dosya silinir (depoda sahipsiz dosya

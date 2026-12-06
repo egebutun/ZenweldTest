@@ -16,8 +16,8 @@ import { isWarrantyValid } from "./warranty";
  *   nedenini yazarak iptal eder ya da (yetkili servis) merkez servise
  *   devreder (aktif merkez servis hesabi yoksa devredilemez).
  * - Servis musterinin iletisim bilgilerini, musteri servisin bilgisini
- *   servis talebi ustlenince gorur (yoneticinin durum degisikligi ustlenme
- *   sayilmaz; tookOver).
+ *   servis talebi ustlenince gorur; yoneticinin talebi calisma durumuna
+ *   almasi da ustlenme sayilir, kapatmasi sayilmaz (tookOver).
  * - Yonetici talebi herhangi bir noktaya atar ve durumu degistirebilir.
  * - Her degisiklik talebin kaydina (events) kim, ne zaman, ne yaptiyla yazilir.
  * - 24 saattir yanit verilmeyen atanmis talep panelde uyari olarak gorunur;
@@ -249,8 +249,8 @@ const CONTACT_FIELDS = ["companyName", "contactName", "contactGsm", "phone", "em
 
 /**
  * Servis bu talepte musterinin iletisim bilgilerini gorur mu: talep onun ve
- * talebi kendisi ustlendi (ya da elden kaydi kendisi acti). Yoneticinin
- * durum degisikligi ustlenme sayilmaz (tookOver).
+ * ustlenilmis (servis ustlendi, elden kaydi acti ya da yonetici calisma
+ * durumuna aldi; tookOver).
  */
 export const seesContact = (r: Pick<ServiceRequest, "events" | "serviceCenter" | "serviceDealerId">, point: string | undefined): boolean => tookOver(r, point);
 

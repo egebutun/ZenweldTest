@@ -1502,10 +1502,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       düşer; merkezde "Merkez servise devret" yoktur.
 - [ ] Yönetici "Servise atandı"daki talebi Tamamlandı yapınca servis
       "Bitenler"de müşteri bilgisini görmez; müşteri Hesabım'da
-      "Servisiniz"i görmez (kod incelemesi 6.1).
+      "Servisiniz"i görmez. Yönetici aynı talebi "İşlemde" yaparsa servis
+      müşteri bilgisini ve faturayı görür, müşteri servisi görür (K-134).
 - [ ] Veritabanı modunda yetkili servis üstlenmeden **Faturayı aç**
       görmez, fatura adresi 404; üstlenince açılır; devirden sonra yine
-      404. Merkez servis her talepte açar (K-172).
+      404. Merkez servis her talepte açar (K-133).
 - [ ] Merkez servis hesabı askıdayken yetkili serviste **Merkez servise
       devret** görünmez; istek doğrudan gönderilirse "Merkez servis şu
       anda talep almıyor; talep devredilemez. Zenweld'e bildirin." döner.

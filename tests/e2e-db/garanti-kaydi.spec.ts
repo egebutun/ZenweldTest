@@ -61,7 +61,7 @@ test("Force serisi, Force bayisinin faturası: +1 yıl sunucuda kendiliğinden (
   expect(Number(row.expires_at.slice(0, 4))).toBe(Number(row.starts_at.slice(0, 4)) + 3);
 });
 
-test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Kontrol bekliyor; fatura yalnızca yetkiliye açılır (yetkili servis yalnızca üstlendiği talepte; K-172)", async ({ page, browser }) => {
+test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Kontrol bekliyor; fatura yalnızca yetkiliye açılır (yetkili servis yalnızca üstlendiği talepte; K-133)", async ({ page, browser }) => {
   await memberLogin(page);
   await page.goto("/garanti/kayit");
   const main = page.locator("main");
@@ -121,7 +121,7 @@ test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Ko
   await admin.close();
 
   // Merkez servis (Fatura Kontrol) acar; bu makinede ustlendigi talebi olmayan
-  // yetkili servis acamaz (K-172; talebi ustlenince acmasi: servis-talebi.spec.ts).
+  // yetkili servis acamaz (K-133; talebi ustlenince acmasi: servis-talebi.spec.ts).
   for (const [role, status] of [["Merkez Servis", 200], ["Yetkili Servis", 404]] as const) {
     const service = await newVisitor(browser);
     const servicePage = await service.newPage();

@@ -2333,7 +2333,7 @@ boyut, adres): [IS-KURALLARI.md › 23](IS-KURALLARI.md#23-yüklenen-dosyalar).
   `GET /api/garanti/fatura/<garanti id>`
   (`apps/zenweld-web/src/app/api/garanti/fatura/[id]/route.ts`) gönderir:
   panel oturumu (yönetici), merkez servis oturumu, o seri numarasındaki
-  talebi üstlenmiş yetkili servisin oturumu (K-172) ya da e-postası
+  talebi üstlenmiş yetkili servisin oturumu (K-133) ya da e-postası
   kayıttakiyle aynı üye. Başkasına, demo
   modunda ve faturasız kayıtta 404. Önbellekte tutulmaz
   (`private, no-store`); tarayıcıda açılır (`inline`).

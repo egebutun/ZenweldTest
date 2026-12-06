@@ -127,7 +127,7 @@ eski kayıt girmez).
    paneli). Yetkili servis karar veremez; faturayı yalnızca üstlendiği
    talebin sayfasında **Faturayı aç** ile görür; üstlenmeden ya da talep
    başka noktaya geçince açamaz (adres "bulunamadı" döner). Merkez servis
-   her talepte açar (K-172).
+   her talepte açar (K-133).
 2. **Ekranda.** Fatura; müşterinin yazdıkları; "Satıcı: Force bayisi: <ad>"
    ya da "Force bayisi değil" (faturadaki VKN'ye göre); +1 yıl verildiyse
    Garanti satırında "(+12 ay)"; SAP satış kaydı; sistemin uyarıları.
@@ -232,11 +232,12 @@ eski kayıt girmez).
    e-postası (müşterinin kişisel bilgisi yok). **Yok** → "Talep alındı";
    yönetici atar.
 4. **Servis üstlenir** → "Servis üstlendi"; müşterinin iletişim
-   bilgilerini o zaman görür. Yönetici üstlenilmemiş talebi kapatır ya da
-   doğrudan Servis üstlendi / İnceleniyor / İşlemde yaparsa servis
-   müşteri bilgisini görmez; görmesi için talep "Servise atandı"ya alınıp
-   servis tarafından üstlenilmelidir. Talep başka noktaya (ya da aynı
-   noktaya yeniden) atanınca üstlenme baştan başlar.
+   bilgilerini o zaman görür. Yönetici talebi doğrudan Servis üstlendi /
+   İnceleniyor / İşlemde yaparsa servis adına üstlenme sayılır (servis
+   müşteri bilgisini ve faturayı görür). Yönetici üstlenilmemiş talebi
+   kapatırsa (Tamamlandı, İptal) üstlenme sayılmaz; servis müşteri
+   bilgisini görmez. Talep başka noktaya (ya da aynı noktaya yeniden)
+   atanınca üstlenme baştan başlar (K-134).
 5. **Servis reddeder** (neden zorunlu) → sıradaki noktaya (B.2 › 2–3);
    nokta kalmazsa "Talep alındı".
 6. **24 saat yanıt yok** → yönetim ve servis panelinde uyarı; talep
@@ -377,8 +378,8 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
    iç not yok).
 2. **Servisin adı, adresi ve telefonu:** servis üstlendikten sonra
    (Servis üstlendi, İnceleniyor, Ücret onayı bekleniyor, İşlemde,
-   Tamamlandı); "İptal"de görünmez. Yönetici durumu değiştirse de servis
-   talebi kendisi üstlenmediyse görünmez.
+   Tamamlandı); "İptal"de görünmez. Yönetici üstlenilmemiş talebi
+   doğrudan kapatırsa görünmez; çalışma durumuna alırsa görünür.
 3. **Garanti dışı işte** onaya gönderilen liste ve tutarlar; garantili
    işin listesi görünmez.
 4. **Onarmadan kapanan işin nedeni** (B.7 › 2).
@@ -406,7 +407,7 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
    üstlenince) görür. Servise garanti kaydının yalnızca durumu ve faturası
    gider (sahibinin bilgileri ve satıcı VKN gitmez); fatura yetkili
    servise yalnızca üstlendiği talepte, merkez servise her talepte gider
-   (K-172). Fatura Kontrol'ü yalnızca merkez servis görür.
+   (K-133). Fatura Kontrol'ü yalnızca merkez servis görür.
 5. **Yetkili servis pasif yapılıyor.** Bayi kaydı pasif yapılırsa ya da
    "Yetkili Servis" rozeti kaldırılırsa ona yeni talep atanmaz. Üzerindeki
    açık talepler kendiliğinden başka servise geçmez; yönetici elle atar.
