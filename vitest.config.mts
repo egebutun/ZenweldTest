@@ -16,6 +16,8 @@ export default defineConfig({
   oxc: { jsx: { runtime: "automatic" } },
   test: {
     include: ["tests/unit/**/*.test.ts"],
+    // Unutulan it.only / describe.only turu tek testle "gecti" yapmasin.
+    allowOnly: false,
     environment: "node",
   },
 });

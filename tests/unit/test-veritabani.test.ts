@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { testDatabaseProblem } from "../test-veritabani";
+import { e2eDatabaseUrl, sameDatabase, testDatabaseProblem } from "../test-veritabani";
 
 /*
  * TEST VERITABANININ DENETIMI (tests/test-veritabani.ts): test:db ve
@@ -50,5 +50,22 @@ describe("test veritabanının denetimi", () => {
     // Başka port ya da başka ad: başka veritabanı.
     expect(testDatabaseProblem("postgres://c:d@localhost:5433/zenweld_test", main)).toBeNull();
     expect(testDatabaseProblem("postgres://c:d@localhost:5432/zenweld_test_e2e", main)).toBeNull();
+  });
+
+  it("iki test türü ayrı veritabanı: test:e2e:db kendi adresini ya da adın sonuna _e2e eklenmişini kullanır", () => {
+    const base = "postgres://zenweld:zenweld@localhost:5432/zenweld_test";
+    expect(e2eDatabaseUrl({ TEST_DATABASE_URL: base })).toBe("postgres://zenweld:zenweld@localhost:5432/zenweld_test_e2e");
+    expect(e2eDatabaseUrl({ TEST_DATABASE_URL: `${base}?sslmode=disable` })).toBe(
+      "postgres://zenweld:zenweld@localhost:5432/zenweld_test_e2e?sslmode=disable",
+    );
+    expect(e2eDatabaseUrl({ TEST_DATABASE_URL: base, TEST_E2E_DATABASE_URL: "postgres://a:b@localhost/e2e_test" })).toBe(
+      "postgres://a:b@localhost/e2e_test",
+    );
+    expect(e2eDatabaseUrl({})).toBeUndefined();
+    expect(testDatabaseProblem(e2eDatabaseUrl({ TEST_DATABASE_URL: base }), DEV)).toBeNull();
+    // Ayni veritabani mi: sunucu, port ve ad.
+    expect(sameDatabase(base, "postgres://x:y@127.0.0.1/zenweld_test")).toBe(true);
+    expect(sameDatabase(base, e2eDatabaseUrl({ TEST_DATABASE_URL: base }))).toBe(false);
+    expect(sameDatabase(base, undefined)).toBe(false);
   });
 });

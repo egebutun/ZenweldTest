@@ -189,11 +189,19 @@ npm run start --workspace apps/zenweld-web
   `npm run site:yenile -- katalog` (türler: katalog, depo-stogu, stok,
   bayiler, yorumlar, icerik).
 - **Baştan yüklemek:** `npm run db:reset`, sonra `npm run db:seed`.
-- **Veritabanı modunun tarayıcı testleri:** `npm run test:e2e:db` test
-  veritabanını (`TEST_DATABASE_URL`) sıfırlayıp örnek veriyi yükler, siteyi
-  ayrı bir klasöre (`.next-db`) derler, 3100 portunda açıp sayfaları, satın
-  almayı ve panelin ekranlarını dener. Demo derlemesi (`.next`) etkilenmez.
-  `test:db` ile aynı anda çalıştırılmaz.
+- **Veritabanı modunun tarayıcı testleri:** `npm run test:e2e:db` kendi
+  test veritabanını sıfırlayıp örnek veriyi yükler, siteyi ayrı bir
+  klasöre (`.next-db`) derler, 3100 portunda açıp sayfaları, satın almayı ve
+  panelin ekranlarını dener. Demo derlemesi (`.next`) etkilenmez. Veritabanı
+  `test:db`'ninkinden ayrıdır (`TEST_E2E_DATABASE_URL`; boşsa
+  `TEST_DATABASE_URL`'deki adın sonuna `_e2e` eklenir, ör. `zenweld_test_e2e`;
+  yoksa oluşturulur); ikisi aynı anda çalışabilir.
+- **Testler gerçek servislere dokunmaz:** iki tarayıcı testi de açtığı
+  siteye `.env.local`'daki e-posta, posta kutusu ve ödeme anahtarlarını ve
+  site adresini boş verir. Demo testleri veritabanı moduyla yapılmış
+  derlemede başlamaz (`DATA_SOURCE= npm run build` ile yeniden derlenir).
+- **Tek teste daraltma unutulursa:** `it.only`, `test.only` gibi bir işaret
+  kalırsa test turu "geçti" demez, hata verir.
 - **Şema değişince:** tablolar `packages/db/src/schema/`'dadır;
   `npm run db:generate` yeni geçiş betiği üretir
   (`packages/db/migrations/`). Çalışmış betik değiştirilmez.

@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { EXTERNAL_SERVICES_OFF } from "./tests/test-ortam";
 
 /**
  * VERITABANI MODUNUN TARAYICI TESTLERI (Playwright)
@@ -17,6 +18,8 @@ export default defineConfig({
   testDir: "tests/e2e-db",
   timeout: 60_000,
   retries: 0,
+  // Unutulan test.only turu tek testle "gecti" yapmasin: tur hata verir.
+  forbidOnly: true,
   // Testler ayni veritabanini degistirip geri aldigi icin sirayla calisir.
   workers: 1,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
@@ -34,6 +37,8 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120_000,
     env: {
+      // Gercek e-posta, posta kutusu ve odeme anahtarlari kullanilmaz (tests/test-ortam.ts).
+      ...EXTERNAL_SERVICES_OFF,
       DATA_SOURCE: "database",
       DATABASE_URL: process.env.TEST_DATABASE_URL!,
       NEXT_DIST_DIR: ".next-db",

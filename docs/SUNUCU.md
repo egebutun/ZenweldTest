@@ -104,6 +104,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `NEXT_DIST_DIR` | Otomatik (test) | Derleme klasörü; boşsa `.next`. Yalnızca veritabanı modunun testleri (`npm run test:e2e:db`) `.next-db` kullanır, demo derlemesi bozulmaz |
 | `SITE_URL` | Geliştirici | Yalnızca `npm run site:yenile`, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku`: sitenin adresi; boşsa `NEXT_PUBLIC_SITE_URL`, o da boşsa `http://localhost:3000` |
 | `TEST_DATABASE_URL` | Geliştirici | Yalnızca veritabanı testleri (`npm run test:db`, `test:e2e:db`); her çalıştırmada silinip baştan kurulur. Yanlış veritabanı silinmesin diye testler başlamadan denetlenir (`tests/test-veritabani.ts`): veritabanı bu bilgisayarda olmalı (localhost), adında `test` ayrı bir parça olarak geçmeli (ör. `zenweld_test`), `DATABASE_URL` ile aynı veritabanı olamaz; değilse test başlamaz ve nedeni yazılır |
+| `TEST_E2E_DATABASE_URL` | Geliştirici (isteğe bağlı) | Veritabanı modunun tarayıcı testlerinin (`test:e2e:db`) veritabanı; `test:db`'ninkinden ayrıdır, ikisi aynı anda çalışabilir. Boşsa `TEST_DATABASE_URL`'deki adın sonuna `_e2e` eklenir (ör. `zenweld_test_e2e`); veritabanı yoksa oluşturulur. Aynı denetimden geçer |
 | `NEXT_PUBLIC_BUILD_TIME` | Otomatik (derleme) | Derleme anı; sunucu çıktısı ile tarayıcının ilk çiziminin aynı anı kullanması için |
 | `VERCEL_ENV`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL` | Otomatik (yalnızca demo, Vercel) | Site adresi tanımlı değilse yedek; önizleme sürümleri her zaman aramaya kapalı. Canlıda yoktur (K-92) |
 

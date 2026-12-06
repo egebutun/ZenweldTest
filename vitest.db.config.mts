@@ -11,6 +11,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["tests/db/**/*.test.ts"],
+    // Unutulan it.only / describe.only turu tek testle "gecti" yapmasin.
+    allowOnly: false,
     environment: "node",
     globalSetup: ["tests/db/kurulum.ts"],
     // Testler ayni veritabanini kullanir; sirayla calisir.

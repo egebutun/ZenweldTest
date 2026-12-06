@@ -5,39 +5,46 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { escapeIdentifier, Pool } from "pg";
 import { createSeedDatabase } from "@zenweld/data";
 import { resetDatabase } from "../packages/db/src/migrate";
 import * as schema from "../packages/db/src/schema";
 import { seedDatabase } from "../packages/db/src/seed";
-import { testDatabaseProblem } from "../tests/test-veritabani";
+import { EXTERNAL_SERVICES_OFF } from "../tests/test-ortam";
+import { e2eDatabaseUrl, sameDatabase, testDatabaseProblem } from "../tests/test-veritabani";
 
 /**
  * npm run test:e2e:db [playwright secenekleri]
  *
  * VERITABANI MODUNUN TARAYICI TESTLERI (Asama 3.7, KARARLAR K-88)
  *
- * 1. Test veritabanini (TEST_DATABASE_URL) silip bastan kurar ve ornek
- *    veriyi yukler.
+ * 1. Kendi test veritabanini (TEST_E2E_DATABASE_URL; bossa
+ *    TEST_DATABASE_URL'in adina _e2e eklenmisi) silip bastan kurar ve ornek
+ *    veriyi yukler. Veritabani yoksa olusturulur.
  * 2. Siteyi veritabani moduyla ayri bir klasore derler (.next-db; demo
  *    derlemesi .next bozulmaz).
  * 3. tests/e2e-db altindaki testleri bu siteyle calistirir (port 3100).
  *
  * Calisan PostgreSQL ve TEST_DATABASE_URL gerekir (README › Veritabani).
- * test:db ile ayni test veritabanini kullanir; ikisi ayni anda
- * calistirilmaz.
+ * test:db'den ayri veritabani kullanir; ikisi ayni anda calisabilir.
+ * Site .env.local'daki gercek e-posta, posta kutusu ve odeme anahtarlarini
+ * kullanmaz (tests/test-ortam.ts).
  */
 const root = fileURLToPath(new URL("..", import.meta.url));
 const app = `${root}apps/zenweld-web`;
 const envFile = `${app}/.env.local`;
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
-const url = process.env.TEST_DATABASE_URL ?? "";
+const url = e2eDatabaseUrl(process.env) ?? "";
 // Yalnizca bu bilgisayardaki, adinda "test" gecen ve DATABASE_URL olmayan veritabani (tests/test-veritabani.ts).
 const problem = testDatabaseProblem(url, process.env.DATABASE_URL);
-if (problem) fail(problem);
+if (problem) fail(problem.replace("TEST_DATABASE_URL", "test:e2e:db'nin veritabanı"));
+if (sameDatabase(url, process.env.TEST_DATABASE_URL)) {
+  fail("TEST_E2E_DATABASE_URL, TEST_DATABASE_URL ile aynı olamaz: iki test türü ayrı veritabanı kullanır.");
+}
 
 console.log("1/3 Test veritabanı sıfırlanıp örnek veri yükleniyor…");
+await createIfMissing(url);
 const pool = new Pool({ connectionString: url });
 try {
   await resetDatabase(pool);
@@ -53,8 +60,10 @@ try {
 // koydugu gecici klasordur (deneme parcasi).
 const env = {
   ...process.env,
+  ...EXTERNAL_SERVICES_OFF,
   DATA_SOURCE: "database",
   DATABASE_URL: url,
+  // Testler (tests/e2e-db/yardimci.ts, playwright.db.config.ts) veritabanini bu adla okur.
   TEST_DATABASE_URL: url,
   NEXT_DIST_DIR: ".next-db",
   REVALIDATE_SECRET: randomUUID(),
@@ -87,6 +96,29 @@ rmSync(env.SAP_SERI_DOSYASI, { force: true });
 rmSync(env.DOSYA_KLASORU, { recursive: true, force: true });
 rmSync(env.POSTA_KLASORU, { recursive: true, force: true });
 process.exit(run.status ?? 1);
+
+/** Test veritabani yoksa ayni sunucuda olusturur (adres yukarida denetlendi). */
+async function createIfMissing(target: string): Promise<void> {
+  const probe = new Pool({ connectionString: target });
+  try {
+    await probe.query("SELECT 1");
+    return;
+  } catch (error) {
+    if ((error as { code?: string }).code !== "3D000") throw error;
+  } finally {
+    await probe.end();
+  }
+  const server = new URL(target);
+  const name = decodeURIComponent(server.pathname.replace(/^\//, ""));
+  server.pathname = "/postgres";
+  const admin = new Pool({ connectionString: server.toString() });
+  try {
+    await admin.query(`CREATE DATABASE ${escapeIdentifier(name)}`);
+    console.log(`Test veritabanı oluşturuldu: ${name}`);
+  } finally {
+    await admin.end();
+  }
+}
 
 function fail(message: string): never {
   console.error(message);

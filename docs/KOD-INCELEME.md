@@ -310,7 +310,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 1. **GitHub'da otomatik kontrol (CI) kurulmaz** (sahibinin kararı: tek
    kişi çalışıyor, her gönderimden önce bütün testler çalıştırılıyor;
    K-67 olduğu gibi kalır). CI ile birlikte yapılacak denen 11.1, 11.2,
-   11.5, 11.8 ve 11.12 öteki bulgular gibi önem sırasıyla düzeltilir.
+   11.5, 11.8 ve 11.12 ayrıca düzeltildi.
 
 ### 0. Otomatik tarama
 
@@ -1975,16 +1975,6 @@ denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
    - Düzeltme: taramada varılan adres denetlensin; panel listesi
      klasörlerden üretilsin; toplayıcı her testte kendiliğinden denetlensin;
      veritabanı moduna panel, Hesabım ve servis paneli taraması eklensin.
-11.5 **Testlerin açtığı site `.env.local`'daki gerçek anahtarları
-   kullanıyor.** Orta (geliştirici bilgisayarında).
-   - Yer: `scripts/e2e-db.mts:31, 54-56`, `playwright.db.config.ts:36-47`,
-     `playwright.config.ts:31-36`.
-   - Sorun: `.env.local`'da e-posta servisi anahtarı doluysa testlerdeki
-     onlarca form gerçek e-posta gönderir; posta kutusu ve ödeme ayarı da
-     aynı. README'deki gibi `DATA_SOURCE=database` yazılıysa demo testleri
-     geliştirme veritabanına bağlı siteyle çalışır.
-   - Düzeltme: iki test ayarında bu değişkenler boş verilsin (demoda
-     `DATA_SOURCE` ve `DATABASE_URL` de).
 11.6 **Sunucu uçlarının çoğunda "oturumsuz / başka siteden istek" denetimi
    denenmiyor.** Orta (bir güvenlik gerilemesi fark edilmez).
    - Hiç denenmeyenler: `/api/yonetim/` `ayarlar`, `bayi-agi`, `icerik`,
@@ -2005,14 +1995,6 @@ denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
      (65 giriş).
    - Düzeltme: giriş ortak yardımcıya ve bir kez açılan oturuma alınsın;
      kilit testleri kendi açtıkları ayrı bir yönetici hesabıyla çalışsın.
-11.8 **Veritabanı testleri ile veritabanı modu tarayıcı testleri aynı test
-   veritabanını kullanıyor.** Orta (bu oturumda yaşandı: ikisi aynı anda
-   çalışınca tarayıcı testleri örnek kayıtları bulamayıp başarısız oldu;
-   ayrı veritabanıyla geçti).
-   - Yer: `TEST_DATABASE_URL` iki işte de aynı; `test:e2e:db` başlarken
-     veritabanını sıfırlıyor.
-   - Düzeltme: iki iş ayrı veritabanı kullansın (ör. `TEST_E2E_DATABASE_URL`;
-     yoksa adın sonuna `_e2e`). README güncellenir.
 11.9 **Geçici klasörler silinmiyor; bir betik yarıda kalınca dosya değişmiş
    kalıyor.** Düşük.
    - `/tmp`'de 220 klasör, 67 MB birikmiş: `tests/db/fatura-kontrol.test.ts:48`,
@@ -2028,9 +2010,6 @@ denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
    `TZ=Pacific/Kiritimati` ile düşüyor).
    - `tests/unit/kayit-numarasi.test.ts:57` (`new Date(2099, 0, 1, 10, 0)`);
      Türkiye saatiyle yazılsın.
-11.12 **Unutulan `test.only` bütün turu tek testle "geçti" yapar.** Düşük.
-   - `playwright.config.ts`, `playwright.db.config.ts`: `forbidOnly` yok;
-     demo ayarında işçi sayısı yok (makineye göre değişir).
 
 **Başarısız olamayan ya da yanlış şeyi deneyen testler (11. parça):**
 yuvarlama örnekleri (11.3); yönlenen sayfanın geçmesi (11.4); kartla
