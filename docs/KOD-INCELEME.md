@@ -622,20 +622,6 @@ kaydına yazılıyor; para `numeric`, zamanlar saat dilimli; durum
 kolonlarında denetim (CHECK) var; işlem kaydı silinemiyor. Kararınızı
 bekleyen 8 ve 9. maddeler bu parçadan.
 
-3.1 **`db:yukle` (varsayılan mod) panelde değiştirilmiş ürünün alt
-   satırlarını geri ekliyor ya da yüklemeyi tümden durduruyor.** Orta ·
-   veritabanı modu (denendi).
-   - Yer: `packages/db/src/load.ts:108, 144` (her tablo ayrı "yoksa
-     ekle"); tetikleyici `migrations/0001_kurallar.sql:95-108`.
-   - Sorun: panelde silinen kombinasyon ve filtre işareti geri gelir
-     (K-91 "paneldeki değişikliklere dokunmaz" diyor). Panelde başka
-     kategoriye taşınan ürün varsa komut "Filtre değeri ürünün kendi
-     kategorisinden olmalı" hatasıyla her seferinde durur; 0035 ve 0036
-     geçişlerinin içeriği (Hakkımızda, Force yetkilileri) bu komutla
-     geldiği için o içerik de gelmez.
-   - Düzeltme: alt tablo satırları yalnızca üst kaydı bu yüklemede
-     eklendiyse yazılsın. Test: `tests/db/yukleme.test.ts`'e üç durum.
-     SUNUCU.md › Veri yükleme düzeltilir.
 3.5 **Stok yüklemesini geri alma, o arada silinmiş ürünü içeriyorsa
    hata (500) veriyor.** Düşük · veritabanı modu (denendi).
    - Yer: `packages/db/src/admin-stock.ts:490-507`
@@ -756,12 +742,14 @@ bağlantılı eşzamanlılık testi hiç yok (kupon sınırı, kayıt numarası,
 talep, stok kilidi); veritabanı kapalıyken uçların davranışı.
 
 **Belge–kod uyuşmazlıkları (3. parça):** SUNUCU.md:434-438 (taşınan
-ürünün filtrelerini veritabanı siler) ↔ yükleme duruyor (3.1); K-91 ve
-SUNUCU "paneldeki değişikliklere dokunmaz" ↔ alt tablolar (3.1);
+ürünün filtrelerini veritabanı siler) ↔ `db:yukle` yeniden çalışınca
+duruyor; K-91 ve SUNUCU "paneldeki değişikliklere dokunmaz" ↔ yeniden
+çalışınca alt tabloları geri ekliyor (sahibinin kararı: düzeltilmez,
+`db:yukle` yalnızca canlıya geçişte bir kez çalışır; belgeye not sahibine
+soruldu);
 VERITABANI.md › 15 benzersiz alanlar listesinde yedek parça kodu, işçilik
 işlemi adı, YouTube video kimliği, kargo firması adı, gelen e-postanın
-Message-ID'si yok; SUNUCU.md
-bağlantı havuzunu anlatmıyor; `readSettings` (`read.ts:434-468`) ayar
+Message-ID'si yok; `readSettings` (`read.ts:434-468`) ayar
 satırları yoksa bazı alanlar varsayılanları eziyor (yalnızca `db:migrate`
 sonrası `db:yukle`'den önce; bu sıra belgede zorunlu yazmıyor).
 
