@@ -227,8 +227,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   // Veritabani modu: sonucun hangi sepet, kod ve uye icin oldugu (key) da saklanir.
+  // Fiyat da anahtarda: fiyat degisip katalog yenilenince (odeme sayfasi,
+  // kod incelemesi 8.1) kupon yeni fiyatla yeniden hesaplanir.
   const requestKey = useCallback(
-    (code: string) => JSON.stringify([code, user?.id ?? null, lines.map((l) => [l.key, l.quantity])]),
+    (code: string) => JSON.stringify([code, user?.id ?? null, lines.map((l) => [l.key, l.quantity, l.unitIncVat])]),
     [lines, user],
   );
   const [remote, setRemote] = useState<{ key: string; code: string; result: CouponView } | null>(null);

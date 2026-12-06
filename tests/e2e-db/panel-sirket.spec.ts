@@ -49,7 +49,7 @@ test("Şirket ve İletişim: MERSİS no sözleşmede, telefon alt bilgide hemen 
   const phone = "+90 212 000 00 99";
   await panelLogin(page);
   await page.goto("/yonetim/magaza");
-  await page.getByRole("button", { name: "Şirket ve İletişim" }).click();
+  await page.getByRole("tab", { name: "Şirket ve İletişim" }).click();
   // Sirket kutusu; Kaydet acik sekmenin ustunde (gizli sekmelerin dugmeleri sayilmaz).
   const card = page.locator("div").filter({ has: page.getByRole("heading", { name: "Şirket", exact: true }) }).last();
   const save = page.getByRole("button", { name: "Kaydet", exact: true });

@@ -105,7 +105,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `SITE_URL` | Geliştirici | Yalnızca `npm run site:yenile`, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku`: sitenin adresi; boşsa `NEXT_PUBLIC_SITE_URL`, o da boşsa `http://localhost:3000` |
 | `TEST_DATABASE_URL` | Geliştirici | Yalnızca veritabanı testleri (`npm run test:db`, `test:e2e:db`); her çalıştırmada silinip baştan kurulur. Yanlış veritabanı silinmesin diye testler başlamadan denetlenir (`tests/test-veritabani.ts`): veritabanı bu bilgisayarda olmalı (localhost), adında `test` ayrı bir parça olarak geçmeli (ör. `zenweld_test`), `DATABASE_URL` ile aynı veritabanı olamaz; değilse test başlamaz ve nedeni yazılır |
 | `TEST_E2E_DATABASE_URL` | Geliştirici (isteğe bağlı) | Veritabanı modunun tarayıcı testlerinin (`test:e2e:db`) veritabanı; `test:db`'ninkinden ayrıdır, ikisi aynı anda çalışabilir. Boşsa `TEST_DATABASE_URL`'deki adın sonuna `_e2e` eklenir (ör. `zenweld_test_e2e`); veritabanı yoksa oluşturulur. Aynı denetimden geçer |
-| `NEXT_PUBLIC_BUILD_TIME` | Otomatik (derleme) | Derleme anı; sunucu çıktısı ile tarayıcının ilk çiziminin aynı anı kullanması için |
+| `NEXT_PUBLIC_BUILD_TIME` | Otomatik (derleme) | Derleme anı; demo modunda sunucu çıktısı ile tarayıcının ilk çizimi kampanya fiyatını bu ana göre hesaplar (veritabanı modunda sayfanın hazırlandığı an kullanılır, [6](#6-okuma-ve-önbellek) › Kampanya fiyatı ve saat) |
 | `VERCEL_ENV`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL` | Otomatik (yalnızca demo, Vercel) | Site adresi tanımlı değilse yedek; önizleme sürümleri her zaman aramaya kapalı. Canlıda yoktur (K-92) |
 
 **Site adresi sırası:** `NEXT_PUBLIC_SITE_URL` → Vercel'in otomatik
@@ -582,6 +582,15 @@ bunu kendi içinden çağırır; dışarıdan `/api/yenile` ucu ve
 `npm run site:yenile` (`REVALIDATE_SECRET`). Veritabanına ulaşılamazsa hata
 mesajı hangi okumanın başarısız olduğunu söyler; yayındaki sayfalar son
 hazırlanmış haliyle gösterilmeye devam eder.
+
+**Kampanya fiyatı ve saat:** Sayfa sunucuda hazırlanırken kampanya fiyatı
+sayfanın hazırlandığı ana göre hesaplanır; site layout'u bu anı
+(`lib/server/db.ts` › `renderTime`) tarayıcıya verir, tarayıcının ilk
+çizimi de aynı anı kullanır (`packages/store` › `useNow`), ardından
+tarayıcı kendi saatine geçer. Böylece yayından sonra başlayan ya da biten
+kampanya sayfanın HTML'inde de yapısal veride de o anın fiyatıyla görünür.
+Demo modunda sayfalar derlemede bir kez hazırlandığı için derleme anı
+kullanılır.
 
 **Tarayıcıdaki kopya:** Veritabanı modunda tarayıcının veri
 kopyası (`packages/store/src/database.ts`) boş başlar; bütün kayıtlar

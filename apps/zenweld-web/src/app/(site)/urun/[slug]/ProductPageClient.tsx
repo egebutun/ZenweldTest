@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { FileText } from "lucide-react";
 import { productOptionsView, productVideos } from "@zenweld/data";
 import { findProductBySlug, isProductInStock, listProducts, listVideos, movedProductPath, useDatabase } from "@zenweld/store";
-import { Accordion, Tabs } from "@zenweld/ui";
+import { Accordion, Tabs, tabId, tabPanelId } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { OnlineRetailers } from "@/components/product/OnlineRetailers";
 import {
@@ -30,6 +30,9 @@ import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { catalogTrail } from "@/lib/catalog";
 import { productSeo } from "@/lib/seo";
 import { useMovedRedirect, useSeoTitle } from "@/lib/page-seo-client";
+
+/** Urun sayfasindaki sekmelerin kimlik on eki (tabId / tabPanelId). */
+const TABS_ID = "urun";
 
 export function ProductPageClient({ slug }: { slug: string }) {
   const t = useT();
@@ -106,6 +109,17 @@ export function ProductPageClient({ slug }: { slug: string }) {
     { id: "warranty", label: t.product.warranty },
     { id: "faq", label: t.product.faqShort },
   ];
+  // Secilen sekme bu kombinasyonda yoksa (orn. kutu icerigi olmayan secenek) ilk sekme.
+  const activeTab = tabs.some((x) => x.id === tab) ? tab : "specs";
+  // Butun sekmelerin icerigi sayfada (HTML'de) durur, secili olmayan gizlenir:
+  // arama motorlari aciklamayi, kutu icerigini, garantiyi ve SSS'yi tiklamadan
+  // okur (kod incelemesi 8.3; docs/SEO.md › 16 › 3).
+  const panel = (id: string) => ({
+    role: "tabpanel" as const,
+    id: tabPanelId(TABS_ID, id),
+    "aria-labelledby": tabId(TABS_ID, id),
+    hidden: activeTab !== id,
+  });
 
   return (
     <>
@@ -167,13 +181,19 @@ export function ProductPageClient({ slug }: { slug: string }) {
 
           {/* Sekmeler: Teknik Ozellikler, Aciklama, Kutu Icerigi, Garanti, SSS */}
           <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-          <Tabs tabs={tabs} active={tab} onChange={setTab} size="sm" />
+          <Tabs tabs={tabs} active={activeTab} onChange={setTab} size="sm" idPrefix={TABS_ID} />
           <div className="py-6">
-            {tab === "specs" && <SpecTable product={shown} />}
+            <div {...panel("specs")}>
+              <SpecTable product={shown} />
+            </div>
 
-            {tab === "box" && <InTheBoxList product={shown} />}
+            {shown.inTheBox.length > 0 && (
+              <div {...panel("box")}>
+                <InTheBoxList product={shown} />
+              </div>
+            )}
 
-            {tab === "description" && (
+            <div {...panel("description")}>
               <div className="space-y-4 text-sm leading-relaxed text-zw-grey-700">
                 <p>{product.description}</p>
                 {product.manualUrl && (
@@ -186,9 +206,9 @@ export function ProductPageClient({ slug }: { slug: string }) {
                   </a>
                 )}
               </div>
-            )}
+            </div>
 
-            {tab === "warranty" && (
+            <div {...panel("warranty")}>
               <div className="space-y-4 text-sm leading-relaxed text-zw-grey-700">
                 <p>
                   <strong>
@@ -218,20 +238,18 @@ export function ProductPageClient({ slug }: { slug: string }) {
                   </Link>
                 </div>
               </div>
-            )}
+            </div>
 
-            {tab === "faq" && (
-              <div>
-                <Accordion
-                  // Tum sorular gosteriliyor; onceden ilk 6 ile sinirliydi.
-                  items={db.faqs.map((f) => ({
-                    id: f.id,
-                    title: f.question,
-                    content: f.answer,
-                  }))}
-                />
-              </div>
-            )}
+            <div {...panel("faq")}>
+              <Accordion
+                // Tum sorular gosteriliyor; onceden ilk 6 ile sinirliydi.
+                items={db.faqs.map((f) => ({
+                  id: f.id,
+                  title: f.question,
+                  content: f.answer,
+                }))}
+              />
+            </div>
           </div>
           </div>
         </div>

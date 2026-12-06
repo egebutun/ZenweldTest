@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { escapeHtml } from "@zenweld/utils";
 
 /**
  * Urun gorseli.
@@ -9,12 +10,14 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
  * boylece sitede hicbir zaman kirik gorsel gorunmez.
  */
 
+/** Yer tutucuda adin en fazla bu kadar karakteri yazilir. */
+const PLACEHOLDER_LABEL_LENGTH = 34;
+
 function placeholderDataUri(label: string): string {
-  const safe = label
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .slice(0, 34);
+  // Once harf harf kisaltilir, sonra kacirilir: emoji ya da "&amp;" ortadan
+  // kesilmez (kesik emoji encodeURIComponent'te hata verir, kesik "&amp;"
+  // SVG'yi bozar).
+  const safe = escapeHtml(Array.from(label).slice(0, PLACEHOLDER_LABEL_LENGTH).join(""));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
     <defs>
       <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">

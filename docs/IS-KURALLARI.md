@@ -1906,7 +1906,8 @@ saymaz.
    kategorilerindeki ürünler. Sepette uyan ürün yoksa kupon kabul edilmez.
 6. **İndirim:**
    - Yüzde: uyan ürünlerin toplamı × oran / 100, **tam liraya
-     yuvarlanır**.
+     yuvarlanır**; yuvarlanınca 0 çıkarsa en az 1 ₺ düşülür (ör. 4 ₺ × %10
+     → 1 ₺).
    - Sabit TL: siparişte bir kez düşülür; uyan ürünlerin toplamını
      geçemez.
    - Kupon, kampanya gibi başka indirimlerle birleşir: kampanyalı fiyatın

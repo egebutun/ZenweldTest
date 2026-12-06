@@ -20,10 +20,10 @@ test("menüden açılır; her türün sekmesi var; örnek yazışma açılır, y
   await page.getByRole("button", { name: "Müşteriler ve Servis", exact: true }).click();
   await page.getByRole("link", { name: "E-posta", exact: true }).click();
   await expect(page).toHaveURL(/\/yonetim\/e-posta$/);
-  for (const kind of EMAIL_KINDS) await expect(page.getByRole("button", { name: kind.label, exact: true })).toBeVisible();
+  for (const kind of EMAIL_KINDS) await expect(page.getByRole("tab", { name: kind.label, exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "E-posta Kaydı" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Servis", exact: true }).click();
+  await page.getByRole("tab", { name: "Servis", exact: true }).click();
   await expect(page).toHaveURL(/tur=servis/);
   await expect(page.getByText(EMAIL_KINDS.find((k) => k.type === "servis")!.sends)).toBeVisible();
   await expect(page.locator("[data-gonderen]")).toHaveText("info@zenweld.com");
@@ -70,7 +70,7 @@ test("Adresler: türün göndericisi ve alıcıları kaydedilir; yanlış adres 
   await expect(page.getByText("servis@zenweld.com, teknik@zenweld.com")).toBeVisible();
 
   // Yeni e-posta bu adresten gider.
-  await page.getByRole("button", { name: "Yazışmalar" }).click();
+  await page.getByRole("tab", { name: "Yazışmalar" }).click();
   await page.getByRole("button", { name: "Yeni e-posta" }).click();
   await expect(page.locator("[data-eposta-yaz]")).toContainText("Gönderen: servis@zenweld.com");
 
@@ -107,6 +107,6 @@ test("Servis Kayıtları: talebin yazışmaları görünür; talepten e-posta g�
 
 test("Mağaza Ayarları'nda E-posta Alıcıları sekmesi yok", async ({ page }) => {
   await page.goto("/yonetim/magaza");
-  await expect(page.getByRole("button", { name: "Kargo ve Ödeme" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "E-posta Alıcıları" })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Kargo ve Ödeme" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "E-posta Alıcıları" })).toHaveCount(0);
 });

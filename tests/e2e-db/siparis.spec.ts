@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { formatPrice } from "@zenweld/utils";
 import { withLuhn } from "../unit/ornek";
-import { catalog, closeDatabase, expect, expectedOffer, newVisitor, plainProductInStock, registerMember, sql, test } from "./yardimci";
+import { catalog, closeDatabase, expect, expectedOffer, newVisitor, plainProductInStock, refreshSite, registerMember, sql, test } from "./yardimci";
 
 /**
  * SIPARISLER SUNUCUDA (Asama 5.2; KARARLAR K-97, IS-KURALLARI › Sipariş)
@@ -162,6 +162,52 @@ test("fiyat değiştiyse sipariş alınmaz ve yeni tutar söylenir", async ({ pa
     expect((await sql("SELECT 1 FROM orders o JOIN users u ON u.id = o.user_id WHERE u.email = $1", [email])).length).toBe(0);
   } finally {
     await sql("UPDATE products SET price_ex_vat = price_ex_vat - 100 WHERE id = $1", [product.id]);
+  }
+});
+
+/**
+ * Panelde fiyat degisince (kod incelemesi 8.1): sayfanin katalogu uyaridan
+ * sonra sunucudan yeniden alinir, ozet yeni tutari gosterir; yeniden
+ * basinca siparis yeni tutarla gecer. Yuzdelik kupon da yeni fiyatla
+ * yeniden hesaplanir. Formdaki bilgiler korunur.
+ */
+test("fiyat panelde değişince sayfa yeni tutarı gösterir; yeniden basınca sipariş geçer", async ({ page }) => {
+  const { product } = await plainProductInStock();
+  const email = newEmail("fiyat-yenile");
+  await registerMember(page.request, email, PASSWORD);
+  await sql(
+    "INSERT INTO coupons (id, code, discount_type, discount_value) VALUES ('e2e-kupon-yuzde', 'E2EYUZDE10', 'percent', 10) ON CONFLICT DO NOTHING",
+  );
+  await addToCart(page, product.slug);
+  await page.goto("/sepet");
+  await page.fill("#coupon-code", "e2eyuzde10");
+  await page.getByRole("button", { name: "Uygula" }).click();
+  await expect(page.getByTestId("coupon-applied")).toContainText("E2EYUZDE10 kuponu uygulandı.");
+  await fillCheckout(page, "transfer");
+  // Ozetin tutar satirlari (uyari mesaji da yeni tutari yazdigi icin onun disinda).
+  const summary = page.locator("main aside dl");
+  const before = (await summary.textContent()) ?? "";
+  // Panel kaydi gibi: fiyat degisir, site onbellegi yenilenir.
+  await sql("UPDATE products SET price_ex_vat = price_ex_vat + 100 WHERE id = $1", [product.id]);
+  await refreshSite(page.request, ["katalog"]);
+  try {
+    await pay(page, "transfer");
+    const notice = page.locator("main").getByText(/Fiyatlar güncellendi; ödenecek tutar artık/);
+    await expect(notice).toBeVisible();
+    const amount = /artık (.+?)\. Sepetinizi/.exec((await notice.textContent()) ?? "")?.[1] ?? "";
+    expect(before).not.toContain(amount);
+    // Ozet sunucunun soyledigi yeni tutari gosterir; kupon yeni fiyatla hesaplandi.
+    await expect(summary).toContainText(amount);
+    await expect(page.locator("button:has-text('Siparişi Tamamla')").last()).toBeEnabled();
+    await pay(page, "transfer");
+    await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}\?yeni=1/, { timeout: 15_000 });
+    const code = decodeURIComponent(new URL(page.url()).pathname.split("/").pop()!);
+    const order = await orderOf(code);
+    expect(formatPrice(order.total)).toBe(amount);
+    expect(order.coupon_code).toBe("E2EYUZDE10");
+  } finally {
+    await sql("UPDATE products SET price_ex_vat = price_ex_vat - 100 WHERE id = $1", [product.id]);
+    await refreshSite(page.request, ["katalog"]);
   }
 });
 

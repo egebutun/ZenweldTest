@@ -81,3 +81,22 @@ test("panelde Ürünler listesinde depo stoğu görünür", async ({ page, probl
   await expect(page.locator("tr", { hasText: product.sku })).toContainText("Stokta yok");
   expect(problems).toEqual([]);
 });
+
+test("örnek bayi ve satıcı stoğu sonraki ziyarette de güncel: 4 gün sonra panelde yalnızca bilerek eski bırakılanlar uyarıda (kod incelemesi 9.2)", async ({
+  page,
+  problems,
+}) => {
+  const warning = page.getByText(/kaynağın stoğu \d+ günden eski/);
+  await page.goto("/yonetim/stok");
+  await readDb(page); // ornek veri tarayicinin deposuna yazildi
+  await expect(warning).toBeVisible();
+  const today = await warning.textContent();
+
+  // Ayni tarayici 4 gun sonra (veri surumu ayni): kayit depodan okunur; ornek
+  // stok bugune kaydirilmasaydi butun kaynaklar 3 gunluk siniri asardi (K-28).
+  await page.clock.setFixedTime(Date.now() + 4 * 86_400_000);
+  await page.goto("/yonetim/stok");
+  await expect(page.locator("tbody tr").first()).toBeVisible();
+  await expect(warning).toHaveText(today!);
+  expect(problems).toEqual([]);
+});

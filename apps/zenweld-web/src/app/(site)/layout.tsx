@@ -10,6 +10,7 @@ import { SITE_DESCRIPTION, SITE_NAME, getSiteUrl, isNoIndex, socialMetadata } fr
 import { HOME_TITLE } from "@/lib/page-meta";
 import { StaticPageSeoTitle } from "@/lib/page-seo-client";
 import { getLayoutData } from "@/lib/server/catalog";
+import { renderTime } from "@/lib/server/db";
 import { Providers } from "./providers";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -46,7 +47,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <html lang="tr">
       <body className="min-h-screen bg-white antialiased">
-        <Providers data={data}>
+        <Providers data={data} renderedAt={renderTime()}>
           <WelcomeGate />
           <StaticPageSeoTitle />
           <Header />

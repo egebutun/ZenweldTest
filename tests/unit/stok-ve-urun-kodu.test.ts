@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  createSeedDatabase,
   diffStock,
   isInStock,
   looksTruncated,
   matchStockRows,
   normalizeCode,
+  onlineStock,
   optionsError,
   productCodeError,
   readStockSheet,
+  refreshSampleStockDates,
+  stockSettingsOf,
   type StockRow,
   type ZenweldDatabase,
 } from "@zenweld/data";
@@ -49,6 +53,78 @@ describe("Stokta sayılmak", () => {
     } as unknown as ZenweldDatabase;
     expect([...dealersWithProduct("p1", db, "v5", now)].sort()).toEqual(["bayi-5m", "bayi-tumu"]);
     expect([...dealersWithProduct("p1", db, "v3", now)].sort()).toEqual(["bayi-3m", "bayi-tumu"]);
+  });
+});
+
+/* docs/STOK.md › Örnek stok, docs/VERITABANI.md › 18 (demo modu; kod incelemesi 9.2) */
+describe("Örnek stok tarayıcıdaki kayıtta bayatlamaz (demo modu)", () => {
+  const seededAt = now;
+  const later = now + 4 * DAY;
+  // Sitede gorunen bayi ve online satici stogu: urun sayfasindaki ayni kurallar.
+  const visibleDealers = (db: ZenweldDatabase, at: number) =>
+    db.products.reduce((sum, p) => sum + dealersWithProduct(p.id, db, undefined, at).size, 0);
+  const visibleOnline = (db: ZenweldDatabase, at: number) => onlineStock(db, at).length;
+  const lastUpload = (db: ZenweldDatabase, type: "dealer" | "retailer", id: string) =>
+    db.stockImports.find((i) => i.sourceType === type && i.sourceId === id)!.createdAt;
+
+  it("4 gün sonra panelde dokunulmamış örnek stok bugüne kayar; sitede kurulduğu günkü kadar görünür", () => {
+    const stored = createSeedDatabase(seededAt);
+    expect(stockSettingsOf(stored).staleDays).toBe(3);
+    expect(visibleDealers(stored, later)).toBe(0);
+    expect(visibleOnline(stored, later)).toBe(0);
+
+    const refreshed = refreshSampleStockDates(stored, later);
+    expect(visibleDealers(refreshed, later)).toBe(visibleDealers(stored, seededAt));
+    expect(visibleOnline(refreshed, later)).toBe(visibleOnline(stored, seededAt));
+    expect(visibleDealers(refreshed, later)).toBeGreaterThan(0);
+    expect(visibleOnline(refreshed, later)).toBeGreaterThan(0);
+    // Verilen kayit degismez; ayni anda yeniden cagirmak bir sey degistirmez.
+    expect(visibleDealers(stored, later)).toBe(0);
+    expect(refreshSampleStockDates(refreshed, later)).toBe(refreshed);
+    // Beklenmeyen sekildeki kayit hata vermeden aynen doner.
+    const odd = { ...stored, stockImports: undefined } as unknown as ZenweldDatabase;
+    expect(refreshSampleStockDates(odd, later)).toBe(odd);
+  });
+
+  it("bilerek 5 gün eski bırakılan bayi ve satıcı yine 5 gün eski: panelde uyarı, sitede gizli", () => {
+    const stored = createSeedDatabase(seededAt);
+    const old = stored.stockImports.filter((i) => seededAt - Date.parse(i.createdAt) > 3 * DAY);
+    expect(old.map((i) => i.sourceType).sort()).toEqual(["dealer", "retailer"]);
+    const refreshed = refreshSampleStockDates(stored, later);
+    for (const i of old) {
+      expect(later - Date.parse(lastUpload(refreshed, i.sourceType, i.sourceId))).toBe(seededAt - Date.parse(i.createdAt));
+    }
+    const staleDealer = old.find((i) => i.sourceType === "dealer")!.sourceId;
+    const rows = refreshed.dealerStock.filter((r) => r.dealerId === staleDealer && r.quantity > 0);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => !isInStock(r, 3, later))).toBe(true);
+  });
+
+  it("panelden dosya yüklenmiş ya da elle değiştirilmiş kaynağa dokunulmaz", () => {
+    const stored = createSeedDatabase(seededAt);
+    const fresh = stored.stockImports.filter((i) => seededAt - Date.parse(i.createdAt) < DAY);
+    const [uploaded, edited] = [fresh.find((i) => i.sourceType === "dealer")!, fresh.find((i) => i.sourceType === "retailer")!];
+    const panelAt = new Date(seededAt + DAY).toISOString();
+    const db: ZenweldDatabase = {
+      ...stored,
+      stockImports: [
+        ...stored.stockImports,
+        { ...uploaded, id: "si-panel-dosya", kind: "file", createdAt: panelAt },
+        { ...edited, id: "si-panel-elle", kind: "manual", createdAt: panelAt },
+      ],
+    };
+    const refreshed = refreshSampleStockDates(db, later);
+    expect(lastUpload(refreshed, "dealer", uploaded.sourceId)).toBe(uploaded.createdAt);
+    expect(lastUpload(refreshed, "retailer", edited.sourceId)).toBe(edited.createdAt);
+    expect(refreshed.dealerStock.filter((r) => r.dealerId === uploaded.sourceId)).toEqual(
+      db.dealerStock.filter((r) => r.dealerId === uploaded.sourceId),
+    );
+    expect(refreshed.retailerStock.filter((r) => r.retailerId === edited.sourceId)).toEqual(
+      db.retailerStock.filter((r) => r.retailerId === edited.sourceId),
+    );
+    // Dokunulmamis bir kaynak yine kayar.
+    const other = fresh.find((i) => i.sourceType === "dealer" && i.sourceId !== uploaded.sourceId)!;
+    expect(Date.parse(lastUpload(refreshed, "dealer", other.sourceId))).toBeGreaterThan(Date.parse(other.createdAt));
   });
 });
 

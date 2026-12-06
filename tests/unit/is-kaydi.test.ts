@@ -151,4 +151,31 @@ describe("tutarlar", () => {
   it("karar yoksa kimin ödeyeceği yok", () => {
     expect(serviceCosts({ parts, charges })).toEqual({ parts: 2000, chargesCustomer: 1800, chargesService: 1650 });
   });
+
+  it("kuruşlu fiyatlarda satır ve toplam tutarlar kuruşa yuvarlanır (kod incelemesi 11.3)", () => {
+    const kurus: ServicePriceList = {
+      ...prices,
+      operations: [{ id: "o3", name: "Kart onarımı", customerPrice: 1234.35, servicePay: 987.65, active: true }],
+      kmPrice: 7.35,
+    };
+    const lines = [
+      // 1.234,35 × 3 = 3.703,05 (hakediş 987,65 × 3 = 2.962,95)
+      chargeLine(request(), { kind: "operation", operationId: "o3", quantity: 3 }, kurus, "a", at, "c1"),
+      // 12,1 km tek yön → 24,2 km × 7,35 = 177,87
+      chargeLine(request(), { kind: "travel", km: 12.1 }, kurus, "a", at, "c2"),
+    ];
+    // Parça 7,35 × 9 = 66,15.
+    const kurusParts = [{ ...part("uretim-hatasi"), unitPrice: 7.35, quantity: 9 }];
+    expect(serviceCosts({ parts: kurusParts, charges: lines, work: { coverage: "paid" } })).toEqual({
+      parts: 66.15,
+      chargesCustomer: 3880.92,
+      chargesService: 3140.82,
+      customerPays: 3947.07,
+      zenweldPays: 0,
+    });
+    expect(serviceCosts({ parts: kurusParts, charges: lines, work: { coverage: "warranty" } })).toMatchObject({
+      customerPays: 0,
+      zenweldPays: 3206.97,
+    });
+  });
 });

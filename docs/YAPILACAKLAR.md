@@ -1296,9 +1296,10 @@ K-72). Aşağıdakiler gerçekleri gelince değiştirilmeli: panelde Ürünler �
    - Ürün adına, sayfa başlığına ve teknik özellikler tablosuna
      yazılmaz; bir sayfada bir kez yeter.
    - Panelde Ürünler › ürün › Açıklama; Kategoriler › Tanıtım Metni.
-   - Ürün açıklamasındaki ifadenin sayfada görünmesi için önce
+   - Ürün açıklaması sekme kapalıyken de sayfanın HTML'indedir; ara
+     başlık ve maddenin görünmesi için
      [SEO](#seo--anahtar-kelime-çalışmasından-kalan-işler) A2'deki kod işi
-     gerekir (açıklama bugün sekme açılmadan sayfanın HTML'inde yok).
+     gerekir (açıklama bugün düz metin).
 
 ## Ürün fotoğrafları — eksikler
 
@@ -1616,11 +1617,8 @@ değişikliği bugün Google'da bir şey kaybettirmez.
 2. **A2 · Ürün sayfaları (bugün 40 makine; yalnızca Ekipmanlar'da ürün
    var):** Önce kod işi: ürün sayfasında uzun açıklama bugün düz metin
    basılıyor (`apps/zenweld-web/src/app/(site)/urun/[slug]/ProductPageClient.tsx`
-   › `<p>{product.description}</p>`; `##`, madde ve kalın çalışmıyor) ve
-   varsayılan sekme Teknik Özellikler olduğu için Açıklama sekmesine
-   tıklanmadan sayfanın HTML'inde hiç yok (yalnızca yapısal veride gidiyor,
-   K-123). Açıklama biçimli gösterilmeli (Tanıtım Metni gibi) ve sekme
-   kapalıyken de sayfanın HTML'inde bulunmalı. [Kod] Sonra: kalıba göre ad,
+   › `<p>{product.description}</p>`; `##`, madde ve kalın çalışmıyor).
+   Açıklama biçimli gösterilmeli (Tanıtım Metni gibi). [Kod] Sonra: kalıba göre ad,
    link, H1, meta title ve description; teknik özellik etiketleri ve
    birimleri; öne çıkan 3 madde; kısa ve uzun açıklama (ara başlıklı,
    [SEO.md](SEO.md) › 10); plazmada "kesme" kuralı

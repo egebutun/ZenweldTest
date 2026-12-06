@@ -433,6 +433,9 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       KDV hariç 879.999 ₺).
 - [ ] %25 ve üzeri kampanyada "Flaş İndirim" yazar (ForceArc 200 MMA: %25 →
       899.999 ₺).
+- [ ] (Veritabanı modu) Yayından sonra panelde başlatılan ya da biten
+      kampanya, JavaScript kapalı açılan ürün sayfasında da o anın fiyatıyla
+      görünür (sayfanın kaynağında ve Google'a giden fiyatta aynı tutar).
 
 **Seçenekler** (Ultimate 250 MTC; torç uzunlukları temsili):
 
@@ -471,6 +474,10 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 
 - [ ] Sekmeler: Teknik Özellikler, Ürün Açıklaması, Kutu İçeriği, Garanti,
       SSS; kutu içeriği boş üründe Kutu İçeriği sekmesi görünmez.
+- [ ] JavaScript kapalı açılan ürün sayfasında beş sekmenin metni de var
+      (Ürün Açıklaması, Kutu İçeriği, Garanti, SSS soruları); seçili
+      olmayan gizli. Kutu içeriği olmayan kombinasyona geçilince Teknik
+      Özellikler gösterilir.
 - [ ] Favori kalbi **Sepete Ekle düğmesinin yanındadır**; tıklanınca ürün
       Favorilerim'e girer.
 - [ ] Ürün sayfasında **teklif düğmesi ya da teklif yazısı yoktur.**
@@ -604,6 +611,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       düşülmüş toplamdan hesaplanır.
 - [ ] Kişi başı 1 kullanımlı kuponla sipariş veren üye aynı kuponu tekrar
       uyguladığında "Bu kuponu kullanım hakkınız dolmuş." görür.
+- [ ] (Veritabanı modu) Ödeme sayfası açıkken panelde ürünün fiyatı
+      değiştirilir; Öde'ye basınca "Fiyatlar güncellendi…" çıkar, özet
+      kendiliğinden yeni tutarı gösterir (yüzdelik kuponlu sepette indirim
+      de yeni fiyatla), formdaki bilgiler kalır; yeniden basınca sipariş
+      yeni tutarla verilir.
 
 ---
 
@@ -1868,6 +1880,12 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       başarı ekranı açılmaz.
 - [ ] Örnek veri değiştirildiğinde `DB_VERSION` artırılmışsa tarayıcıdaki
       veri örnek veriyle yeniden kurulur.
+- [ ] Demo modunda siteyi açan tarayıcı 4 gün sonra (veri sürümü
+      değişmeden; ör. bilgisayarın saati ileri alınarak) yeniden açınca
+      ürün sayfalarında Stoktaki Bayiler ve online satıcılar görünür; Panel
+      › Stok Matrisi'nde yalnızca bilerek eski bırakılan 1 bayi ve 1 satıcı
+      "güncellenmedi · sitede gizli" görünür. Panelden dosya yüklenmiş ya da
+      elle değiştirilmiş kaynağın tarihi değişmez.
 - [ ] `DATA_SOURCE` boşken site demo modunda çalışır: panelde değiştirilen
       ürün fiyatı aynı tarayıcıda sitede görünür.
 - [ ] `DATA_SOURCE=database` ile derlenip açılan sitede (README ›

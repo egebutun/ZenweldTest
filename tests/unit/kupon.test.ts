@@ -116,6 +116,17 @@ describe("Kuponun panelde girilmesi", () => {
 });
 
 describe("Kuponun durumu ve kullanım sayısı", () => {
+  it("başlangıç anında geçerli olur, bitiş anına kadar geçerlidir; bir an sonra süresi dolar", () => {
+    const startsAt = "2026-11-01T09:00:00.000Z";
+    const endsAt = "2026-11-30T21:00:00.000Z";
+    const c = coupon({ startsAt, endsAt });
+    const ms = (iso: string, delta: number) => new Date(new Date(iso).getTime() + delta);
+    expect(couponStatus(c, 0, ms(startsAt, -1))).toBe("scheduled");
+    expect(couponStatus(c, 0, ms(startsAt, 0))).toBe("active");
+    expect(couponStatus(c, 0, ms(endsAt, 0))).toBe("active");
+    expect(couponStatus(c, 0, ms(endsAt, 1))).toBe("expired");
+  });
+
   it("pasif, planlandı, süresi doldu, sınır doldu, geçerli", () => {
     expect(couponStatus(coupon({ active: false }), 0, NOW)).toBe("inactive");
     expect(couponStatus(coupon({ startsAt: "2026-11-10T00:00:00Z" }), 0, NOW)).toBe("scheduled");
@@ -143,6 +154,33 @@ describe("Kuponun sepete uygulanması", () => {
     if (!r.ok) throw new Error();
     expect(r.lineDiscounts).toEqual([70, 70, 70]);
     expect(r.lineDiscounts.reduce((s, d) => s + d, 0)).toBe(210);
+    // Yarim liranin ustu yukari yuvarlanir; asagi kesilseydi 210 olurdu (kod incelemesi 11.3).
+    expect(evaluateCoupon(coupon({ discountValue: 7 }), [line("a", 3009)], at)).toMatchObject({ ok: true, discount: 211 }); // 210,63
+  });
+
+  it("yuvarlama farkı son uyan satıra yazılır; satır payları toplamı indirime eşittir", () => {
+    // 100 ₺ üç eşit satıra: 33,33 + 33,33 + 33,34.
+    const even = evaluateCoupon(
+      coupon({ discountType: "amount", discountValue: 100 }),
+      [line("a", 1000), line("b", 1000), line("c", 1000)],
+      at,
+    );
+    expect(even).toMatchObject({ ok: true, discount: 100, lineDiscounts: [33.33, 33.33, 33.34] });
+    // Son satır kapsam dışındaysa fark son UYAN satıra yazılır.
+    const targeted = evaluateCoupon(
+      coupon({ discountType: "amount", discountValue: 100, scope: "targets", productIds: ["a", "b", "c"] }),
+      [line("a", 1000), line("b", 1000), line("c", 1000), line("d", 500)],
+      at,
+    );
+    expect(targeted).toMatchObject({ ok: true, discount: 100, lineDiscounts: [33.33, 33.33, 33.34, 0] });
+  });
+
+  it("yüzdelik indirim 1 ₺'nin altına yuvarlansa da en az 1 ₺ düşülür; uyan ürünlerin toplamını geçemez", () => {
+    // 4 ₺ × %10 = 0,40 → tam liraya 0 → en az 1 ₺.
+    expect(evaluateCoupon(coupon(), [line("a", 4)], at)).toMatchObject({ ok: true, discount: 1, lineDiscounts: [1] });
+    expect(
+      evaluateCoupon(coupon({ discountType: "amount", discountValue: 500 }), [line("a", 120)], at),
+    ).toMatchObject({ ok: true, discount: 120 });
   });
 
   it("örnek: 500 ₺ kupon yalnızca bir kategoride; o kategoriden 300 ₺'lik ürün var → indirim 300 ₺", () => {
@@ -239,6 +277,15 @@ describe("Kuponlu sepet toplamları", () => {
   it("örnek: KDV dahil 6.000 ₺ (KDV 1.000 ₺), %10 kupon → indirim 600 ₺, KDV 900 ₺", () => {
     const totals = cartTotals({ lines: [{ totalIncVat: 6000, totalExVat: 5000 }], lineDiscounts: [600] }, settings);
     expect(totals).toMatchObject({ subtotal: 6000, couponDiscount: 600, vat: 900, shipping: 0, total: 5400 });
+  });
+
+  it("KDV kupondan sonraki tutara oranla azalır ve kuruşa yuvarlanır; kupon payları kuruşla toplanır", () => {
+    // Satır 1.000 ₺ (KDV 167 ₺), kupon payı 3 ₺ → KDV 167 × 997 / 1.000 = 166,499 → 166,50.
+    expect(cartTotals({ lines: [{ totalIncVat: 1000, totalExVat: 833 }], lineDiscounts: [3] }, settings).vat).toBe(166.5);
+    // Kurusla yazilmis paylarin toplami bilgisayarda 1.704,9999… cikar; indirim 1.705 ₺ olarak toplanir.
+    const line10k = { totalIncVat: 10000, totalExVat: 8333.33 };
+    const shares = cartTotals({ lines: [line10k, line10k, line10k, line10k], lineDiscounts: [723.61, 290.35, 658.18, 32.86] }, settings);
+    expect(shares).toMatchObject({ couponDiscount: 1705, shipping: 0, total: 38295 });
   });
 
   it("örnek: vade farkı kuponlu toplamdan; 5.150 ₺, 6 taksit %4,5 → 232 ₺, ödenecek 5.382 ₺", () => {

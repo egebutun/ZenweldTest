@@ -52,6 +52,7 @@ export { videos } from "./seed/videos.seed";
 export { defaultSettings } from "./seed/settings.seed";
 export { legalPages } from "./seed/legal.seed";
 export { DOCUMENT_SECTIONS, documentPages } from "./seed/documents.seed";
+export { refreshSampleStockDates } from "./seed/stock.seed";
 
 import type { ZenweldDatabase } from "./types";
 import { categories, categoryGroups } from "./seed/categories.seed";

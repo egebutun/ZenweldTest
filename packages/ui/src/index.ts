@@ -4,7 +4,7 @@ export { Badge } from "./components/Badge";
 export { Modal } from "./components/Modal";
 export type { ModalProps } from "./components/Modal";
 export { Accordion } from "./components/Accordion";
-export { Tabs } from "./components/Tabs";
+export { Tabs, tabId, tabPanelId } from "./components/Tabs";
 export { ZenweldLogo } from "./components/Logo";
 export { Skeleton, SectionHeading, EmptyState, Alert } from "./components/Misc";
 export { StarRating } from "./components/StarRating";

@@ -46,7 +46,7 @@ test("haber: eklenir ve sitede görünür; görsel yükleme açık; linki deği�
   await panelLogin(page);
   await page.goto("/yonetim/haberler/yeni");
   await field(body, "Haber Başlığı").fill(NEWS.title);
-  await page.getByRole("button", { name: "Görseller", exact: true }).click();
+  await page.getByRole("tab", { name: "Görseller", exact: true }).click();
   // Dosya deposu ayarli (K-108): yukleme acik, "adres girin" notu yok.
   await expect(page.getByText("Dosya Yükle").first()).toBeVisible();
   await expect(page.getByText(tr.panel.uploadDisabled)).toHaveCount(0);
@@ -58,7 +58,7 @@ test("haber: eklenir ve sitede görünür; görsel yükleme açık; linki deği�
   await site.goto(`/haberler/${NEWS.slug}`);
   await expect(site.getByText(NEWS.title).first()).toBeVisible();
 
-  await page.getByRole("button", { name: "SEO", exact: true }).click();
+  await page.getByRole("tab", { name: "SEO", exact: true }).click();
   await field(body, "Haber Linki").fill(NEWS.renamed);
   await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
   await expect(page.getByText("Haber kaydedildi.")).toBeVisible();

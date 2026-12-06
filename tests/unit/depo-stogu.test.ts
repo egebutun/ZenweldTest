@@ -111,6 +111,9 @@ describe("SAP okuması (IS-KURALLARI › 20 › SAP okuması)", () => {
     ];
     expect(looksLikePartialSapRead(rows(20), rows(9, 11))).toEqual({ before: 20, after: 9 });
     expect(looksLikePartialSapRead(rows(20), rows(10))).toBeNull();
+    // Esik tam 10 kalemde baslar; 10'un yarisi 5, 4'e dusunce yarim sayilir (kod incelemesi 11.3).
+    expect(looksLikePartialSapRead(rows(10), rows(4, 6))).toEqual({ before: 10, after: 4 });
+    expect(looksLikePartialSapRead(rows(10), rows(5, 5))).toBeNull();
     // Az kalemli stokta (ilk okuma, deneme) koruma calismaz.
     expect(looksLikePartialSapRead(rows(9), rows(1))).toBeNull();
     expect(looksLikePartialSapRead([], rows(50))).toBeNull();

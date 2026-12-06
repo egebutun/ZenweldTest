@@ -2117,9 +2117,16 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 118).
+- `packages/data/src/index.ts`'tedir (bugün 120).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
-  örnek veriyle yeniden kurulur.
+  örnek veriyle yeniden kurulur. Tutarsa kayıt sonraki açılışlarda da
+  kullanılır; yalnızca panelde dokunulmamış örnek bayi ve satıcıların stok
+  tarihleri her açılışta bugüne kaydırılır (yoksa siteyi 3 gün sonra
+  yeniden açan ziyaretçi stok geçerlilik süresi yüzünden hiç bayi ve satıcı stoğu
+  görmezdi; [STOK.md](STOK.md) › Kurallar). Kaydırılan tarihler depoya
+  hemen yazılmaz, bir sonraki kayıtla yazılır.
+- Tarayıcının deposu kapalıysa (ör. bütün çerezler engellenmiş) veri
+  yalnızca bellekte tutulur ve örnek veri sitenin açıldığı ana göre kurulur.
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
   Artırınca demo tarayıcılarındaki panel değişiklikleri kaybolur.
 - Veritabanı modunda veri sürümü kullanılmaz; tablo değişiklikleri geçiş
@@ -2137,7 +2144,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Grup / kategori | 12 / 50 | Aksesuarlar'daki Lazer Aksesuarları grubunun 5 kategorisinde henüz ürün yok (KARARLAR K-05 eki). Ekipmanların 8 alt kategorisinde filtre var (KARARLAR K-76); ürünlere yalnızca Model Serisi eşli |
 | Seçenek tanımı | 4 | Soğutma, Torç Uzunluğu, Ara Paket Uzunluğu (temsili), Tepe Güç |
 | Bayi / online satıcı | 29 / 9 | 9 bayi yetkili servis. Bayilerin VKN'si temsili (`3900000015`–`3900000290`) |
-| Stok satırı (bayi / satıcı) | ~2.750 / ~415 | Veri ilk kurulduğunda o günün tarihiyle üretilir |
+| Stok satırı (bayi / satıcı) | ~2.750 / ~415 | Veri ilk kurulduğunda o günün tarihiyle üretilir (son yükleme 0–29 saat önce; 1 bayi ve 1 satıcı bilerek 5 gün önce). Demo modunda panelde dokunulmamış kaynakların tarihleri her açılışta bugüne kaydırılır (yukarıda) |
 | Zenweld depo stoğu (SAP kalemi) | 50 | 3'ü stoksuz ([4](#warehouse_stock-ve-sap_sync_runs--zenweld-depo-stoğu-sap-yeni)) |
 | Üye | 69 | 1 yönetici, 46 bireysel, 22 kurumsal |
 | Teknik servis hesabı / teknisyen | 3 / 7 | 1 merkez servis (İstanbul / Başakşehir, İkitelli O.S.B.; konumuyla, K-143), 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi); teknisyenler: merkez 3, diğerleri 2'şer. `db:seed` yükler, `db:yukle` yüklemez (K-131) |

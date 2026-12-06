@@ -104,7 +104,7 @@ test("kategori: link değişince sitedeki eski adres yeni adrese yönlenir, yeni
   await expect(page.getByText("Dosya Yükle").first()).toBeVisible();
   await expect(page.getByText(tr.panel.uploadDisabled)).toHaveCount(0);
   await field(page, "Kategori Adı").fill(NEW.name);
-  await page.getByRole("button", { name: "SEO", exact: true }).click();
+  await page.getByRole("tab", { name: "SEO", exact: true }).click();
   await field(page, "Kategori Linki").fill(NEW.slug);
   await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
   await expect(page.getByText("Kategori kaydedildi.")).toBeVisible();
@@ -129,7 +129,7 @@ test("kategori formundaki Yeni Seçenek penceresi kategori formunu göndermez: V
   const count = async () => (await sql<{ n: number }>("SELECT count(*)::int AS n FROM categories"))[0].n;
   const before = await count();
   await page.goto("/yonetim/kategoriler/yeni");
-  await page.getByRole("button", { name: "Seçenekler", exact: true }).click();
+  await page.getByRole("tab", { name: "Seçenekler", exact: true }).click();
   const dialog = page.getByRole("dialog");
   for (const close of ["Vazgeç", "Kapat", "Enter"]) {
     await page.getByRole("button", { name: "Yeni Seçenek Tanımı" }).click();
@@ -192,7 +192,7 @@ test("ürün: görseli yüklenerek oluşturulur; fiyatı ve linki değişince si
   await expect(page.getByText("KDV (%) 0 ile 100 arasında olmalı.")).toBeVisible();
   await field(page, "KDV (%)").fill("20");
   expect(await sql("SELECT 1 FROM products WHERE sku = $1", [PRODUCT.sku])).toEqual([]);
-  await page.getByRole("button", { name: /^Görseller/ }).click();
+  await page.getByRole("tab", { name: /^Görseller/ }).click();
   await expect(page.getByText(tr.panel.uploadDisabled)).toHaveCount(0);
   // Gorsel dosya deposuna yuklenir; kayda sitedeki adresi yazilir (K-108).
   await page.locator("input[type=file]").setInputFiles({ name: "kapak.png", mimeType: "image/png", buffer: PNG });
@@ -217,7 +217,7 @@ test("ürün: görseli yüklenerek oluşturulur; fiyatı ve linki değişince si
 
   // Hemen ardindan fiyat ve link degisir (kendi kaydi uyari vermez).
   await field(page, "Normal fiyat (KDV hariç, ₺)").fill("2000");
-  await page.getByRole("button", { name: "SEO", exact: true }).click();
+  await page.getByRole("tab", { name: "SEO", exact: true }).click();
   await field(page, "Ürün Linki").fill(PRODUCT.newSlug);
   await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
   await expect(page.getByText("Ürün kaydedildi.")).toBeVisible();

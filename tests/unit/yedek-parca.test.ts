@@ -95,6 +95,9 @@ describe("maliyet listesine parça ekleme", () => {
     expect(lineTotal(line)).toBe(3751.5);
     expect(partsTotal([line, { unitPrice: 1000, quantity: 1 }])).toBe(4751.5);
     expect(partsTotal(undefined)).toBe(0);
+    // Kurusa yuvarlanir; asagi kesilseydi 66,14 olurdu (kod incelemesi 11.3).
+    expect(lineTotal({ unitPrice: 7.35, quantity: 9 })).toBe(66.15);
+    expect(partsTotal([{ unitPrice: 7.35, quantity: 9 }, { unitPrice: 1234.35, quantity: 3 }])).toBe(3769.2);
   });
 
   it("satır silme: yalnızca talebi üstlenen servis; satır talepte olmalı", () => {

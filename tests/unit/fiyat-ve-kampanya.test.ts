@@ -68,6 +68,19 @@ describe("Kampanya", () => {
 
   it("kampanya fiyatı tam liraya yuvarlanır", () => {
     expect(applyDiscount(999, 15)).toBe(849); // 849,15
+    // Yarim lira yukari yuvarlanir; asagi kesilseydi 841 olurdu (kod incelemesi 11.3).
+    expect(applyDiscount(990, 15)).toBe(842); // 841,50
+  });
+
+  it("başlangıç anında geçerli olur, bitiş anına kadar sürer; bir an sonra biter", () => {
+    const startsAt = "2026-06-10T09:00:00.000Z";
+    const endsAt = "2026-06-20T21:00:00.000Z";
+    const d = { percent: 10, startsAt, endsAt };
+    const ms = (iso: string, delta: number) => new Date(new Date(iso).getTime() + delta);
+    expect(discountStatusOf(d, ms(startsAt, -1))).toBe("scheduled");
+    expect(discountStatusOf(d, ms(startsAt, 0))).toBe("active");
+    expect(discountStatusOf(d, ms(endsAt, 0))).toBe("active");
+    expect(discountStatusOf(d, ms(endsAt, 1))).toBe("ended");
   });
 
   it("indirim yalnızca kampanya süresi içinde uygulanır; normal fiyat üründe kalır", () => {

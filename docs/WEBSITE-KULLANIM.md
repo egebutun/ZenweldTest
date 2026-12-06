@@ -701,6 +701,14 @@ hiçbiri değilse 404 çıkar.
 
 ### Sekmeler
 
+Açılışta **Teknik Özellikler** seçilidir. Bütün sekmelerin içeriği sayfada
+bulunur, yalnızca seçili olanı görünür: arama motorları açıklamayı, kutu
+içeriğini, garantiyi ve SSS'nin sorularını sekmelere tıklamadan okur (iki
+mod; SSS'de cevap, soru açılınca eklenir). Seçili
+sekme bir seçenek kombinasyonunda yoksa (ör. kutu içeriği olmayan
+kombinasyona geçilince) Teknik Özellikler gösterilir. Sekmeler ekran
+okuyucularda sekme olarak okunur.
+
 | Sekme | İçerik |
 |---|---|
 | **Teknik Özellikler** | Özellik–değer tablosu. Seçenekli üründe her seçeneğin satırı ("Soğutma: Su Soğutmalı", "Torç Uzunluğu: 8 m") eklenir, kombinasyona özel değerler (ör. Ağırlık) uygulanır ve ürün kodu satırı kombinasyonun kodunu gösterir. |
@@ -1087,6 +1095,15 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
   - "Sepetinizdeki bazı ürünler değişti ya da artık satışta değil. Sepetinizi
     kontrol edin."
   - "Seçtiğiniz taksit artık sunulmuyor. Taksit seçiminizi kontrol edin."
+  - **Sayfa açıkken panelde fiyat, stok, kargo, taksit ya da kupon
+    değiştiyse:** bu mesajlardan biri çıkınca (stok bitti, kupon
+    uygulanamıyor ve kartın bankası yok mesajları dahil) sayfa güncel
+    bilgileri sunucudan kendiliğinden yeniden alır; formdaki bilgiler
+    kalır. Özet yeni tutarı gösterir (kupon yeni fiyatla yeniden
+    hesaplanır); müşteri düğmeye yeniden basınca sipariş yeni tutarla
+    verilir, sayfayı elle yenilemesi gerekmez. Stoğu biten ürün varsa
+    yeniden basınca yukarıdaki "stokta olmayan ürün" uyarısı çıkar;
+    sepette o satır "STOKTA YOK" görünür.
   - Sunucuya ulaşılamazsa: "Sipariş oluşturulamadı. Bağlantınızı kontrol edip
     tekrar deneyin."
 

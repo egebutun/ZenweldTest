@@ -46,7 +46,7 @@ Mağazanın ayrıca stok dosyası olmaz; Stok Matrisi'nde ayrı satır olarak g�
 | **Tekrarlanan kod** | Aynı ürün dosyada birden fazla kez geçerse son satır geçerlidir; önizlemede uyarı çıkar. |
 | **Eksi adet** | 0 sayılır, uyarı verilir (bayi programları eksi stok gösterebilir). |
 | **Hatalı satır** | Kod boş, adet okunamıyor ya da tam sayı değil → satır uygulanmaz, nedeni gösterilir. |
-| **Geçerlilik süresi** | Son *N* gün içinde güncellenmemiş stok sitede gösterilmez (varsayılan 3 gün, panelden değiştirilir, 0 = sınırsız). Panelde "N gündür güncellenmedi · sitede gizli" uyarısı çıkar. |
+| **Geçerlilik süresi** | Son *N* gün içinde güncellenmemiş stok sitede gösterilmez (varsayılan 3 gün, panelden değiştirilir, 0 = sınırsız). Panelde "N gündür güncellenmedi · sitede gizli" uyarısı çıkar. Demo modunda örnek stok bu süreye takılmaz: panelde dokunulmamış (dosya yüklenmemiş, elle değiştirilmemiş) örnek bayi ve satıcıların stok tarihleri site her açıldığında bugüne kaydırılır; bilerek 5 gün eski bırakılan bir bayi ve bir satıcı yine 5 gün eskidir (uyarı böyle görülür). |
 | **Sitede gösterim** | Adet ve fiyat sitede **gösterilmez**; fiyat yalnızca panelde durur. Bayi haritasında yalnızca stoğu olan bayiler listelenir. Online satıcı kartı dosyadaki ürün linkine gider. |
 | **Link yoksa** | Linki boş olan ürün online satıcı kartında **görünmez** (ürün sayfasına yönlendirilemez). Önizlemede ve kaynak sayfasında "N ürünün linki yok" uyarısı çıkar. Online mağazası olan bayide ürün haritada görünmeye devam eder. |
 

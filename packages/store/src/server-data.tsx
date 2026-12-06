@@ -42,3 +42,24 @@ export function ServerDataProvider({ data, children }: { data: ServerData | null
 export function useServerData(): ServerData | null {
   return useContext(ServerDataContext);
 }
+
+/**
+ * SAYFANIN SUNUCUDA HAZIRLANDIGI AN (veritabani modu; kod incelemesi 8.2)
+ *
+ * Veritabani modunda sayfalar 30 saniyede bir sunucuda yeniden hazirlanir.
+ * Kampanya fiyati sunucuda ve tarayicinin ilk ciziminde bu ana gore
+ * hesaplanir (hooks.ts › useNow); derleme anina gore hesaplansaydi
+ * yayindan sonra baslayan kampanya HTML'de indirimsiz, biten kampanya
+ * indirimli gorunurdu. Demo modunda null: sayfalar derlemede bir kez
+ * hazirlanir, derleme ani kullanilir.
+ */
+const RenderTimeContext = createContext<number | null>(null);
+
+export function RenderTimeProvider({ at, children }: { at: number | null; children: ReactNode }) {
+  return <RenderTimeContext.Provider value={at}>{children}</RenderTimeContext.Provider>;
+}
+
+/** Sayfanin sunucuda hazirlandigi an (ms); demo modunda null. */
+export function useRenderTime(): number | null {
+  return useContext(RenderTimeContext);
+}

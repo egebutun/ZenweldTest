@@ -86,7 +86,7 @@ test.describe("panel", () => {
     await page.goto("/yonetim/kuponlar/yeni");
     await page.getByLabel("Kupon Kodu").fill("OZEL-E2E");
     await page.getByLabel("İndirim Oranı (%)").fill("10");
-    await page.getByRole("button", { name: /Kimler Kullanabilir/ }).click();
+    await page.getByRole("tab", { name: /Kimler Kullanabilir/ }).click();
     await page.getByLabel("Yalnızca belirli kişiler (kişiye özel)").check();
     await page.getByRole("button", { name: "Kuponu Oluştur" }).click();
     await expect(page.locator("body")).toContainText("Kişiye özel kupon için en az bir e-posta adresi eklenmelidir.");

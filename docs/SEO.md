@@ -589,11 +589,10 @@ metinde.
   torcu / ucu") ifadesi açıklamanın ilk paragrafında bir kez geçer
   ([2. bölüm](#2-temel-kurallar); [YAPILACAKLAR.md](YAPILACAKLAR.md) ›
   Ürün içeriği, madde 7).
-- **Bugün uzun açıklama sayfada düz metin** ve yalnızca Açıklama sekmesine
-  tıklanınca basılıyor (sayfanın HTML'inde yok; yalnızca yapısal veride
-  gidiyor). Ara başlık, madde, bağlantı ve yukarıdaki kuralların sayfaya
-  yansıması için önce kod işi gerekir ([YAPILACAKLAR.md](YAPILACAKLAR.md)
-  › SEO › A2).
+- **Bugün uzun açıklama sayfada düz metin.** Açıklama sekmesi kapalıyken
+  de sayfanın HTML'inde (6 Aralık 2026; [16 › 3](#3-sayfa-içi-seo)). Ara
+  başlık, madde ve bağlantının sayfaya yansıması için önce kod işi gerekir
+  ([YAPILACAKLAR.md](YAPILACAKLAR.md) › SEO › A2).
 - **Ürün videolarının başlığı** (Panel › Videolar; KARARLAR K-125): ürüne
   bağlı her video, aranan ifadeyi içeren kendi başlığını alır (ör.
   "ForceMIG 200 ile 3 mm sacda gazaltı kaynağı"). Başlık boşsa ürünün adı
@@ -1079,6 +1078,17 @@ tasarımını yaptıktan sonra.
       sayfasında.
 - [x] "Elektrot" ve "Plazma Kesim" yazımı ürün ve kategori adlarında
       (KARARLAR K-118).
+- [x] Ürün sayfasındaki bütün sekmelerin içeriği sayfanın HTML'inde (6
+      Aralık 2026; kod incelemesi 8.3; sahibinin onayıyla). Önce yalnızca
+      seçili sekme (açılışta Teknik Özellikler) sayfadaydı: uzun açıklama,
+      kutu içeriği, garanti ve SSS ancak tıklanınca ekleniyordu; Google
+      açıklamayı yalnızca yapısal veride görüyordu. Şimdi hepsi sayfada
+      (SSS'de sorular; cevap soru açılınca eklenir), seçili olmayanlar gizli; sekmeler ekran okuyucuda sekme olarak
+      okunur. Sonuç: JavaScript kapalı açılan ürün sayfasında beş sekmenin
+      metni de var (tarayıcı testi `tests/e2e/urun-sekmeleri.spec.ts`).
+      Garanti sekmesindeki yer tutucu metin de artık HTML'de; site
+      canlıya çıkmadan gerçek metinle değişir (sahibinin kararı; kod
+      incelemesi 8.4 bu yüzden yapılmadı). **Kod**
 - [ ] **Sayfa sayfa düzenleme** (her sayfa, anahtar kelime haritasındaki
       [6. bölüm](#6-anahtar-kelime-haritası) hedef terimine göre aynı
       kontrol listesiyle: ad ve H1, link, meta title, meta description,
@@ -1090,9 +1100,10 @@ tasarımını yaptıktan sonra.
         eski yazım kalan 5 sayfa ("elektrod", "kesme") bu adımda düzelir
         (A1, C2). **Sahibi**
       - Ürün sayfaları; bugün yalnızca Ekipmanlar'da 40 makine (A2). Önce
-        kod işi: uzun açıklama bugün düz metin ve Açıklama sekmesine
-        tıklanmadan sayfanın HTML'inde yok. **Kod**, sonra **Panel**;
-        metinler gerçek bilgiler gelince
+        kod işi: uzun açıklama bugün düz metin (ara başlık ve madde
+        çalışmıyor); sekme kapalıyken HTML'de olması yapıldı (yukarıda,
+        6 Aralık 2026). **Kod**, sonra **Panel**; metinler gerçek
+        bilgiler gelince
       - 50 kategori ve 12 grup; önce lazer ve makine kategorileri
         ([7.](#7-ana-sayfa-bölüm-ve-grup-sayfaları)–[9. bölüm](#9-kategoriler);
         A3). **Panel**

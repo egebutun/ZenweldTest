@@ -125,6 +125,9 @@ describe("Sunulan taksitler ve vade farkı", () => {
 
   it("toplam taksit için en düşük tutarın altındaysa yalnızca tek çekim", () => {
     expect(cardInstallments(999, "Bonus", settings).options.map((o) => o.count)).toEqual([1]);
+    expect(cardInstallments(999.99, "Bonus", settings).options.map((o) => o.count)).toEqual([1]);
+    // Tam sınır değerinde taksit sunulur (kod incelemesi 11.3).
+    expect(cardInstallments(1000, "Bonus", settings).options.map((o) => o.count)).toEqual([1, 2, 6]);
   });
 
   it("varsayılan POS'tan yalnızca tek çekim yapılır", () => {

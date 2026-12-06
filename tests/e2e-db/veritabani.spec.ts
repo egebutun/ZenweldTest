@@ -98,6 +98,52 @@ test("sayfada görünen fiyat ve stok; depo stoğu 0 olunca STOKTA YOK", async (
   }
 });
 
+test("kampanya, yayından sonra başlasa ya da bitse de sayfanın HTML'inde o anın fiyatıyla (kod incelemesi 8.2)", async ({
+  browser,
+  request,
+}) => {
+  const { products, warehouseStock } = await catalog();
+  const product = products.find(
+    (p) => p.active && !p.discount && !(p.options?.variants.length ?? 0) && expectedOffer(p, warehouseStock).inStock,
+  );
+  if (!product) throw new Error("Test için kampanyasız, seçeneksiz, stokta bir ürün yok.");
+  const path = `/urun/${product.slug}`;
+  const normal = expectedOffer(product, warehouseStock).price;
+  const discounted = expectedOffer({ ...product, discount: { percent: 20 } }, warehouseStock).price;
+  // Sayfanin sunucuda hazirlanan hali: tarayici kodu calismadan gorunen fiyat.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    // Derlemeden sonra baslayan kampanya: derleme anina gore hesaplansaydi indirimsiz gorunurdu.
+    await sql(
+      "UPDATE products SET discount_percent = 20, discount_starts_at = now() - interval '1 second', discount_ends_at = NULL WHERE id = $1",
+      [product.id],
+    );
+    await refreshSite(request, ["katalog"]);
+    await page.goto(path);
+    await expect(page.locator("main")).toContainText(formatPrice(discounted));
+    expect((await offerOnPage(request, path)).price).toBe(discounted);
+
+    // Derlemeden sonra biten kampanya: derleme anina gore hesaplansaydi hala indirimli gorunurdu.
+    await sql(
+      "UPDATE products SET discount_percent = 20, discount_starts_at = NULL, discount_ends_at = now() - interval '1 second' WHERE id = $1",
+      [product.id],
+    );
+    await refreshSite(request, ["katalog"]);
+    await page.goto(path);
+    await expect(page.locator("main")).toContainText(formatPrice(normal));
+    await expect(page.locator("main")).not.toContainText(formatPrice(discounted));
+    expect((await offerOnPage(request, path)).price).toBe(normal);
+  } finally {
+    await context.close();
+    await sql(
+      "UPDATE products SET discount_percent = NULL, discount_starts_at = NULL, discount_ends_at = NULL WHERE id = $1",
+      [product.id],
+    );
+    await refreshSite(request, ["katalog"]);
+  }
+});
+
 test("SAP stok okuması: stok 0 gelince sayfa hemen STOKTA YOK; hatalı ya da yarım okumada son stok kalır", async ({
   page,
   request,

@@ -537,7 +537,9 @@ bu parçadan.
      uçlarda var).
    - Sorun: başka bir site, ziyaretçilerinin tarayıcısından bu uçlara form
      göndertebilir (kayıt ve info@ e-postası).
-   - Düzeltme: üçüne de denetim; yabancı köken → 403. Test eklenir.
+   - Düzeltme: üçüne de denetim; yabancı köken → 403. Test hazır:
+     `tests/e2e-db/api-yetki.spec.ts` bu üç ucu bilinen eksik listesinde
+     tutuyor; düzeltilince oradan herkese açık listesine taşınır.
 2.7 **Beklenmeyen istek gövdesinde 500 hatası.** Düşük · veritabanı modu
    (yalnızca merkez servis ve yönetici çağırabilir).
    - Yer: `app/api/teknik-servis/fatura-kontrol/route.ts:26-31` (gövde
@@ -1090,70 +1092,6 @@ incelemenin iki maddesi (görsel boyutları, Lorem ipsum) burada doğrulandı
 ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
 12. ve 16. madde genişledi.
 
-8.1 **Fiyat panelde değişince açık sekmedeki müşteri siparişi
-   tamamlayamıyor.** Orta · veritabanı modu.
-   - Yer: `app/(site)/odeme/page.tsx:262-299`, `app/(site)/layout.tsx:47-51`,
-     `packages/db/src/orders.ts:284-287`.
-   - Sorun: müşteri siteyi açtıktan sonra panelde fiyat, kargo ücreti ya
-     da taksit oranı değişir; "Öde"ye basınca sunucu "Fiyatlar güncellendi;
-     ödenecek tutar artık X…" der. Ama tarayıcıdaki katalog yenilenmiyor
-     (sitede `router.refresh()` hiç yok, sayfa geçişinde layout verisi
-     yeniden istenmiyor); sepet eski tutarı göstermeye devam eder, her
-     deneme aynı hatayı alır. Müşteri sayfayı elle yenilemedikçe çıkış
-     yok. Stok bitince de aynı.
-   - Düzeltme: bu hatada `router.refresh()` çağrılsın, yeni toplam
-     gösterilsin. Test: `tests/e2e-db` "fiyat değişti → yeniden dene
-     başarılı". WEBSITE-KULLANIM › Ödeme.
-8.2 **Sunucunun hazırladığı sayfa kampanyayı son derlemenin anına göre
-   hesaplıyor.** Orta · veritabanı modu.
-   - Yer: `packages/store/src/hooks.ts` `useNow` (sunucuda `BUILD_TIME`),
-     `packages/store/src/database.ts:34-37`, `next.config.mjs:83`;
-     kullananlar `ProductCard.tsx`, `ProductDetailParts.tsx`,
-     `HomeSections.tsx`, `EventList.tsx`.
-   - Sorun: sayfalar 30 saniyede bir yeniden hazırlanıyor ama "şimdi" son
-     yayının anı. Yayından sonra başlayan kampanyada HTML indirimsiz fiyat
-     gösterir, Hot Sale bölümü yoktur; tarayıcıda kod çalışınca fiyat
-     değişir, bölüm sonradan girer (sayfa kayar). Biten kampanyada HTML
-     geçersiz indirimli fiyatı gösterir. Aynı sayfanın yapısal verisi
-     (JSON-LD) gerçek saati kullandığı için Google'a giden iki fiyat
-     çelişir. Son yayından bu yana süre uzadıkça sıklaşır.
-   - Düzeltme: layout sunucuda sayfanın hazırlandığı anı da versin;
-     `useNow` sunucuda ve ilk çizimde bunu kullansın. Test: `tests/e2e-db`
-     derlemeden sonra başlatılan kampanyanın HTML'deki fiyatı.
-8.3 **Ürün sayfasında Açıklama, Kutu İçeriği, Garanti ve SSS sekmeleri
-   HTML'de yok.** Orta · iki mod (SEO).
-   - Yer: `app/(site)/urun/[slug]/ProductPageClient.tsx:167-232`;
-     `packages/ui/src/components/Tabs.tsx`.
-   - Sorun: yalnızca seçili sekme çiziliyor (açılışta Teknik Özellikler).
-     Ürünün uzun açıklaması sayfada görünür metin olarak bulunmuyor
-     (denendi: `evomig-205-p` sayfasında açıklama yalnızca yapısal veride);
-     Google tıklamadığı için hiç görmüyor.
-   - Düzeltme: bütün sekmeler çizilsin, seçili olmayanlar gizlensin;
-     `Tabs`'a `role="tablist"`, `role="tab"`, `aria-selected`. Test:
-     ürün HTML'i açıklamayı içerir. SEO.md › 16, WEBSITE-KULLANIM › Ürün
-     sayfası.
-8.4 **Yer tutucu metin (Lorem ipsum) Google'a giden yapısal veriye de
-   giriyor.** Orta · iki mod.
-   - Yer: `lib/seo.ts:221-236` (`productDescription`), `lib/seo.ts:517`
-     (`faqJsonLd`, anasayfanın ilk 6 sorusu).
-   - Sorun: 40 ürünün 31'inin açıklaması "… Lorem ipsum …"; bu metin
-     ürünün yapısal verisine (Product `description`) ve Açıklama sekmesine
-     gidiyor. SSS'nin 5. ve 6. sorusunun cevabı da Lorem ipsum ve
-     anasayfanın SSS yapısal verisine giriyor (denendi). Site
-     `zenweld.com`'da açılınca Google bu metni okur.
-   - Lorem ipsum'un geçtiği bütün yerler: `HomeSections.tsx:203-204`
-     (Neden Zenweld?'in 5 kutusu), `ProductPageClient.tsx:202-204` (Garanti
-     sekmesi), `teklif-al/page.tsx:370` (alan ipucu),
-     `hesabim/adreslerim/page.tsx:51` (boş adres durumu); örnek veride
-     `products.seed.ts` (31 ürün açıklaması), `content.seed.ts` (6 blog
-     yazısının özeti ve gövdesi, SSS 5 ve 6, örnek teklif mesajları),
-     `orders.seed.ts` ve `users.seed.ts` (örnek adreslerde "Lorem Mah.");
-     `blog/[slug]/layout.tsx:38` ve `highlights.ts` yalnızca yorumda ya
-     da süzgeçte.
-   - Düzeltme: gerçek metin gelene kadar yapısal veri yer tutucuyu atsın
-     (`packages/data/src/highlights.ts`'teki `LOREM` kalıbı); arayüzdeki
-     yer tutucular gerçek metinle değişsin ya da kaldırılsın (metinler
-     sahibinden). Test: yapısal veride yer tutucu yok (birim testi).
 8.5 **Kategoride seçilen sıralama 2. sayfaya taşınmıyor.** Düşük · iki mod
    (bugün hiçbir kategoride 24'ten fazla ürün yok; katalog büyüyünce
    görünür).
@@ -1276,7 +1214,9 @@ kazanç)**
 
 **SEO (teknik; 8. parça)**
 
-- Ürün sekmeleri (8.3) ve Lorem ipsum (8.4) yukarıda.
+- Ürün sekmeleri (eski 8.3) düzeltildi. Lorem ipsum'un Google'a giden veriden
+  ayıklanması (eski 8.4) sahibinin kararıyla yapılmadı: canlıya çıkmadan
+  bütün sayfaların gerçek metni ve görselleri gelecek.
 - Mega menü ve telefon menüsündeki grup ve kategori bağlantıları HTML'de
   yok (`Header.tsx:250`, menü açılınca çiziliyor); iç bağlantı yalnızca
   bölüm sayfası üzerinden.
@@ -1368,40 +1308,6 @@ değiştirmiyor (dondurulmuş veriyle denendi); veritabanı modunda tarayıcı
 deposuna yazılmıyor, eski demo kaydı siliniyor, örnek veri pakete girmiyor;
 CSV dışa aktarımında formül etkisizleştirme doğru.
 
-9.1 **Eski ve yeni yayının açık iki sekmesi birbirinin verisini durmadan
-   siliyor.** Orta · demo modu.
-   - Yer: `packages/store/src/database.ts:76-93` (sürüm tutmazsa örnek
-     veriyi yazar), `:115-121` (başka sekmedeki değişiklik olayı).
-   - Sorun: `DB_VERSION` artan bir yayından sonra eski sekme açık kalır,
-     yeni sekme açılır. Yeni sekme kendi örnek verisini yazar; eski sekme
-     bunu duyup okur, sürüm tutmadığı için kendi eski örnek verisini yazar;
-     yeni sekme aynısını yapar. Döngü iki sekme açık kaldıkça sürer (denendi:
-     50 turda durmadı, depodaki sürüm 117, 118, 117, 118… gidip geldi). Her
-     turda 1,2 MB baştan üretilip yazılır; iki sekmede panelde yapılan her
-     değişiklik bir tur içinde silinir.
-   - Düzeltme: başka sekmeden gelen olayda depodaki sürüm bu yayınınkinden
-     farklıysa depoya yazılmasın ("Site güncellendi, sayfayı yenileyin"
-     uyarısı); örnek veri depoya yalnızca ilk yüklemede yazılsın. Test:
-     `tests/unit`'te sahte depoyla `database.ts` denemesi (sürüm farkı,
-     bozuk kayıt, olay). VERITABANI › 18.
-9.2 **Örnek bayi ve satıcı stoğu, ziyaretçinin ilk gelişinden 3 gün sonra
-   sitede görünmüyor.** Orta · demo modu.
-   - Yer: `packages/store/src/database.ts:82` (sürüm tutarsa kayıt aynen
-     kullanılır), `:65` (depo kapalıysa örnek veri yayın anına göre
-     kurulur); `packages/data/src/seed/stock.seed.ts:56-57` (yükleme
-     zamanları kurulum anına göre); `settings.seed.ts:156` (`staleDays: 3`,
-     K-28).
-   - Sorun: siteyi bir kez açan ziyaretçi 3 günden sonra yeniden gelirse
-     (arada `DB_VERSION` artmadıysa) hiçbir üründe "Stoktaki Bayiler" ve
-     online satıcı görmez; panelde bütün kaynaklar "güncellenmedi · sitede
-     gizli" olur (denendi: kurulumda 40 üründe 861 bayi eşleşmesi, 4 gün
-     sonra 0). Çerezleri engelleyen ziyaretçide son yayın 3 günden eskiyse
-     ilk ziyarette de boş. İlk kez gelen görmediği için fark edilmiyor.
-   - Düzeltme: kural (K-28) aynı kalır; örnek verinin kurulum anı saklanır,
-     yüklemede panelde dokunulmamış örnek stok satırlarının tarihi bugüne
-     kaydırılır; depo kapalıyken yayın anı yerine bugün kullanılır. Test:
-     tarihi ilerletilmiş örnek veriyle stok görünür. VERITABANI › 18,
-     STOK.md.
 9.3 **Demo modunda bayi silinince servis talepleri silinmiş noktaya bağlı
    kalıyor.** Düşük · demo modu (K-110 farkı).
    - Yer: `packages/store/src/repo/dealers.ts:37-48`; veritabanında bağ
@@ -1510,18 +1416,6 @@ rastgele ve veritabanında özetli; Türkçe I/İ/ı/i aramada doğru; sayfalama
 sınırları doğru; `tr.ts`'teki 57 şablonun yer tutucuları kodla birebir
 eşleşiyor. Kararınızı bekleyen 19. ve 20. madde bu parçadan; 16 genişledi.
 
-10.1 **Ürün görselinin yer tutucusu adın 34. karakterinde kesilince sayfa
-   düşüyor ya da yer tutucu bozuluyor.** Orta · iki mod (denendi).
-   - Yer: `packages/ui/src/components/ProductImage.tsx:12-31` (`.slice(0, 34)`
-     HTML kaçışından sonra); ürün kartı, ürün sayfası, etkinlik, haber ve
-     panel listeleri kullanıyor.
-   - Sorun: adın 33–34. karakterine emoji denk gelirse
-     `encodeURIComponent` hata fırlatır, bileşen ve sayfa hata sayfasına
-     düşer ("Kaynak Eldiveni ve Kaynak Önlüğü 😀 seti"). 30–34. karakterde
-     `&` varsa `&amp;` ortadan kesilir; görsel yüklenemezse yer tutucu
-     yerine kırık görsel çıkar.
-   - Düzeltme: önce kısalt (harf harf), sonra kaçır (`@zenweld/utils`
-     `escapeHtml`; buradaki kopya kalkar). Test: birim testi.
 10.2 **Yorum formunda üyenin adı, sayfa doğrudan açılınca gelmiyor.** Düşük
    · iki mod.
    - Yer: `packages/ui/src/components/ProductReviews.tsx:95`
@@ -1626,23 +1520,6 @@ yakalandı), ama para hesabındaki yuvarlamalar, sunucu uçlarının oturum
 denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
 çalışıyor.
 
-11.3 **Para hesabındaki yuvarlama ve sınır kurallarını hiçbir test
-   yakalamıyor.** Orta (bilerek bozma denemesiyle doğrulandı).
-   - Bozulduğunda testlerin yine geçtiği kurallar: kampanya fiyatının ve
-     kupon indiriminin tam liraya yuvarlanması (örnekler 849,15 ve 210,21;
-     yuvarlama ile aşağı kesme aynı sonucu veriyor), kuponun "en az 1 ₺"
-     kuralı, kupon payının yuvarlama farkının son satıra yazılması (örnek
-     üç eşit satır), KDV'nin kuruşa yuvarlanması, taksit alt sınırının tam
-     sınır değeri, T.C. kimlik no'nun 11. hane denetimi, vergi no denetimi
-     (hiç testi yok), servis tutarlarının kuruşa yuvarlanması, SAP yarım
-     okuma eşiğinin tam 10 kalem değeri; kampanya ve kuponun başlangıç ve
-     bitiş anı, havale süresinin tam bitiş anı.
-   - Yer: `tests/unit/fiyat-ve-kampanya.test.ts:69-71`,
-     `kupon.test.ts:140-146` ve ilgili kural dosyaları
-     (`packages/data/src/discount.ts`, `coupon.ts`, `checkout.ts`,
-     `payment.ts`, `service-work.ts`, `warehouse.ts`, `orders.ts:41`).
-   - Düzeltme: her kurala yuvarlamayı gerçekten gösteren bir örnek
-     (ör. `applyDiscount(990, 15)` → 842) ve tam sınır değerleri.
 11.4 **Sayfa taraması girişe yönlenen sayfayı "geçti" sayıyor; liste eksik;
    veritabanı modunda panel taraması yok.** Orta.
    - Yer: `tests/e2e/tarama.spec.ts:72-98` (`scan` son adresi denetlemiyor),
@@ -1656,15 +1533,6 @@ denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
    - Düzeltme: taramada varılan adres denetlensin; panel listesi
      klasörlerden üretilsin; toplayıcı her testte kendiliğinden denetlensin;
      veritabanı moduna panel, Hesabım ve servis paneli taraması eklensin.
-11.6 **Sunucu uçlarının çoğunda "oturumsuz / başka siteden istek" denetimi
-   denenmiyor.** Orta (bir güvenlik gerilemesi fark edilmez).
-   - Hiç denenmeyenler: `/api/yonetim/` `ayarlar`, `bayi-agi`, `icerik`,
-     `katalog`, `stok`, `talepler`, `uyeler`, `video-yukle` (hiçbir testte
-     geçmiyor); `/api/teknik-servis/talep/*` (ücret ve onay dahil 10 işlem);
-     `/api/siparis/*` (oturumsuz).
-   - Düzeltme: `app/api` altındaki uçları kendisi sayan tek bir test: her
-     yazma isteği çerezsiz 401, başka siteden 403. Yeni uç kendiliğinden
-     kapsama girer.
 11.7 **Veritabanı modu tarayıcı testlerinde bir hata arkasındakileri de
    düşürüyor; panel girişi 24 dosyada kopya.** Orta.
    - Yer: `tests/e2e-db/panel.spec.ts:89-96, 102-117`; `panelLogin` 24
@@ -1693,7 +1561,7 @@ denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
      Türkiye saatiyle yazılsın.
 
 **Başarısız olamayan ya da yanlış şeyi deneyen testler (11. parça):**
-yuvarlama örnekleri (11.3); yönlenen sayfanın geçmesi (11.4); kartla
+yönlenen sayfanın geçmesi (11.4); kartla
 satın alma testi tutarı hiç denetlemiyor (`tests/e2e/odeme.spec.ts:20-43`);
 `tests/e2e/tarama.spec.ts:162-170` 401 ya da 404 kabul ediyor, demo
 derlemesinde hep 404 döndüğü için 401 yolu orada denenmiyor (veritabanı
@@ -1708,8 +1576,7 @@ gerçek video dönüştürmesi, 150 sn bekleme (`panel-videolar.spec.ts:68-91`);
 `networkidle` 7 yerde. Tarih: birim testleri sahte saatle (yılbaşı, 29
 Şubat, ay sonları) ve `TZ=UTC` ile denendi, hepsi geçti.
 
-**Test boşlukları (öncelik sırasıyla):** para yuvarlamaları (11.3); uçların
-oturum denetimi ve video yükleme (11.6); ödeme ekranında taksit seçimi ve
+**Test boşlukları (öncelik sırasıyla):** ödeme ekranında taksit seçimi ve
 vade farkı hiçbir tarayıcı testinde yok, demo modunda havaleyle sipariş
 denenmiyor; demo modunda sipariş durumları (Kargoya Ver, İptal ve kuponun
 geri sayılması, Ödeme Alındı) hiç denenmiyor; veritabanı modunda panel,
@@ -1750,16 +1617,6 @@ ve arama motoru başlıkları doğru. Kararınızı bekleyen 21. ve 22. madde bu
 parçadan. Yalnızca canlı sunucuda ortaya çıkan 12.1, 12.2 ve 12.4
 YAPILACAKLAR › Canlı sunucu ve Vercel temizliği'ne taşındı.
 
-12.3 **Güvenlik politikasında `worker-src` yok: büyük Excel dosyası panelde
-   okunamayabilir.** Orta · iki mod (muhtemel: ~10 bin satırlık `.xlsx`
-   yüklenince kesinleşir).
-   - Yer: `next.config.mjs:31-44`; `lib/stock-file.ts:68` (stok ve yedek
-     parça listeleri).
-   - Sorun: Excel okuyucu büyük dosyayı ayrı bir iş parçacığında açıyor;
-     politika buna izin vermediği için yükleme askıda kalır ya da "Excel
-     dosyası okunamadı" çıkar (dosya bozuk değildir).
-   - Düzeltme: `worker-src 'self' blob:`; SUNUCU.md › 3'teki listeye
-     eklenir. Büyük dosyalı bir tarayıcı testi.
 12.5 **Kullanılmayan görsel küçültme ucu (`/_next/image`) açık.** Düşük.
    - Kodda `next/image` hiç yok; uç herkese açık, sunucuya görsel küçültme
      işi yaptırılabilir ve önbelleği doldurulabilir. Düzeltme:
@@ -1793,7 +1650,8 @@ HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`); panel ve servis
 paneli arama motorlarına kapalı; kişisel veri taşıyan API yanıtları
 önbelleğe alınmıyor. Eksik: `Cross-Origin-Opener-Policy`,
 `Cross-Origin-Resource-Policy`, ihlal raporu (`report-to`), `worker-src`
-(12.3). `script-src 'unsafe-inline'`, `img-src https:` ve HSTS'te
+(eski 12.3; sahibinin kararıyla gerek yok: panele yüklenen listeler en
+fazla ~200 satır, büyük Excel okuması olmayacak). `script-src 'unsafe-inline'`, `img-src https:` ve HSTS'te
 `includeSubDomains` yokluğu YAPILACAKLAR › Güvenlik başlıkları'nda bekliyor.
 nginx'in kendi hata sayfaları (Node kapalıyken 502) bu başlıkları taşımaz;
 HSTS nginx'te de verilmeli.

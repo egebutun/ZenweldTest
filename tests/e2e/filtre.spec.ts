@@ -31,7 +31,7 @@ test("kategori filtresi seçilir, adrese yazılır; panelden eşlenen değer sit
   const db = await readDb(page);
   const category = db.categories.find((c) => c.slug === "mig-gazalti-kaynak-makineleri")!;
   await page.goto(`/yonetim/kategoriler/${category.id}`);
-  await page.getByRole("button", { name: /^Filtreler/ }).click();
+  await page.getByRole("tab", { name: /^Filtreler/ }).click();
   await page.getByLabel("Evomig 405 P MIG Gazaltı Kaynak Makinesi: Fiziki Yapı Kompakt").check();
   await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
   await expect(page.getByText("Kategori kaydedildi.")).toBeVisible();

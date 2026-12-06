@@ -273,6 +273,11 @@ export default function CheckoutPage() {
    * tutar (expectedTotal) tutmazsa siparis alinmaz ve yeni tutar soylenir.
    * Istek kimligi (requestId): yanit ulasmazsa yeniden basilinca ayni
    * siparis doner, ikincisi acilmaz (lib/order-request.ts).
+   * 409: sunucudaki fiyat, stok, kupon, kargo ya da taksit sayfadakinden
+   * farkli (sayfa acildiktan sonra panelde degisti). Sayfanin katalogu
+   * sunucudan yeniden alinir; sepet yeni tutari (ya da stokta olmayan
+   * urunu) gosterir, musteri yeniden basinca siparis yeni tutarla gecer.
+   * Formdaki bilgiler korunur.
    */
   const submitToServer = async () => {
     setProcessing(true);
@@ -297,6 +302,7 @@ export default function CheckoutPage() {
     if (!answer.ok) {
       setProcessing(false);
       setError(answer.error === t.auth.errors.unreachable ? t.checkout.failed : answer.error);
+      if (answer.status === 409) router.refresh();
       return;
     }
     clearOrderRequestId();

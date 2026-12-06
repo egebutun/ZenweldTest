@@ -46,7 +46,7 @@ test("yasal metin: başlık kaydedilir ve sitede görünür; hemen ardından esk
   const changed = `KVKK Deneme ${stamp}`;
   await panelLogin(page);
   await page.goto("/yonetim/yasal-metinler/kvkk");
-  await page.getByRole("button", { name: "Başlık", exact: true }).click();
+  await page.getByRole("tab", { name: "Başlık", exact: true }).click();
   const title = field(page.locator("body"), "Başlık");
   await title.fill(changed);
   await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();

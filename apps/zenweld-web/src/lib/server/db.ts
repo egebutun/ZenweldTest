@@ -70,8 +70,19 @@ async function readOrExplain<T>(name: string, read: () => Promise<T>): Promise<T
   }
 }
 
-/** Derleme ani (next.config.mjs); demo verisi ve tarayicinin ilk cizimi buna gore. */
+/** Derleme ani (next.config.mjs); demo verisi ve demo modunda tarayicinin ilk cizimi buna gore. */
 export function buildTime(): number {
   const builtAt = Date.parse(process.env.NEXT_PUBLIC_BUILD_TIME ?? "");
   return Number.isNaN(builtAt) ? Date.now() : builtAt;
+}
+
+/**
+ * Sayfanin sunucuda hazirlandigi an (veritabani modu; kod incelemesi 8.2).
+ * Sayfalar 30 saniyede bir yeniden hazirlanir; kampanya fiyati sunucuda ve
+ * tarayicinin ilk ciziminde bu ana gore hesaplanir (packages/store ›
+ * useNow). Demo modunda null: sayfa derlemede bir kez hazirlanir, derleme
+ * ani kullanilir.
+ */
+export function renderTime(): number | null {
+  return usesDatabase() ? Date.now() : null;
 }

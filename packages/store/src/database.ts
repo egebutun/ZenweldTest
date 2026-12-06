@@ -1,6 +1,6 @@
 "use client";
 
-import { createEmptyDatabase, createSeedDatabase, DB_VERSION, type ZenweldDatabase } from "@zenweld/data";
+import { createEmptyDatabase, createSeedDatabase, DB_VERSION, refreshSampleStockDates, type ZenweldDatabase } from "@zenweld/data";
 
 /**
  * TARAYICIDAKI VERI KOPYASI
@@ -62,7 +62,11 @@ function hasStorage(): boolean {
 }
 
 function loadFromStorage(): ZenweldDatabase {
-  if (!hasStorage()) return initialDatabase(BUILD_TIME.getTime());
+  // Tarayici deposu kapaliysa ornek veri bugune gore kurulur (derleme anina
+  // gore kurulsaydi son yayin 3 gunden eskiyken bayi stogu hic gorunmezdi;
+  // kod incelemesi 9.2). Ilk cizim yine sunucu anlik goruntusuyle yapilir,
+  // ardindan bu kopyaya gecilir (useSyncExternalStore).
+  if (!hasStorage()) return initialDatabase(typeof window === "undefined" ? BUILD_TIME.getTime() : Date.now());
   if (SERVER_DATA) {
     // Ayni adreste daha once calismis demo sitesinden kalan veri silinir.
     try {
@@ -78,8 +82,11 @@ function loadFromStorage(): ZenweldDatabase {
     if (raw) {
       const parsed = JSON.parse(raw) as ZenweldDatabase;
       // Surum tuttuguna gore kayit bu derlemenin tohumundan yazilmis
-      // demektir; tohumu bastan kurmaya gerek yok.
-      if (parsed && parsed.version === DB_VERSION) return parsed;
+      // demektir; tohumu bastan kurmaya gerek yok. Panelde dokunulmamis
+      // ornek stogun tarihleri bugune kaydirilir (3 gun sonra gizlenmesin;
+      // K-28, kod incelemesi 9.2). Depoya yazilmaz: her yuklemede ayni
+      // sonuc, bir sonraki kayitla birlikte yazilir.
+      if (parsed && parsed.version === DB_VERSION) return refreshSampleStockDates(parsed, Date.now());
     }
   } catch {
     /* bozuk kayit — tohumla bastan kur */

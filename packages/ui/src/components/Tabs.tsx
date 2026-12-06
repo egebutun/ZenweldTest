@@ -2,12 +2,23 @@
 
 import type { ReactNode } from "react";
 
+/** Sekmenin ve icerik alaninin kimlikleri (aria-controls / aria-labelledby). */
+export const tabId = (prefix: string, id: string) => `${prefix}-sekme-${id}`;
+export const tabPanelId = (prefix: string, id: string) => `${prefix}-icerik-${id}`;
+
+/**
+ * Sekme cubugu. Ekran okuyucular icin sekme olarak isaretlidir (tablist,
+ * tab, aria-selected). idPrefix verilirse her sekme kendi icerik alanina
+ * baglanir (aria-controls); icerik alanlari tabPanelId ile ayni kimligi
+ * ve role="tabpanel" alir (orn. urun sayfasi).
+ */
 export function Tabs({
   tabs,
   active,
   onChange,
   className = "",
   size = "md",
+  idPrefix,
 }: {
   tabs: { id: string; label: ReactNode; badge?: ReactNode }[];
   active: string;
@@ -15,10 +26,11 @@ export function Tabs({
   className?: string;
   /** sm: dar alanlar icin (urun sayfasindaki sekmeler) */
   size?: "sm" | "md";
+  idPrefix?: string;
 }) {
   // Sigmayan sekmeler alt satira gecer: dar ekranda hicbir sekme gizli kalmaz.
   return (
-    <div data-sekmeler className={`flex flex-wrap gap-x-1 border-b border-zw-grey-200 ${className}`}>
+    <div data-sekmeler role="tablist" className={`flex flex-wrap gap-x-1 border-b border-zw-grey-200 ${className}`}>
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -26,6 +38,10 @@ export function Tabs({
           // her tiklamada form kaydediliyordu (yeni kayit sayfasinda da
           // form doldurulmadan kayit olusuyordu).
           type="button"
+          role="tab"
+          aria-selected={active === t.id}
+          id={idPrefix ? tabId(idPrefix, t.id) : undefined}
+          aria-controls={idPrefix ? tabPanelId(idPrefix, t.id) : undefined}
           onClick={() => onChange(t.id)}
           className={[
             "shrink-0 border-b-2 font-semibold transition-colors zw-focus",

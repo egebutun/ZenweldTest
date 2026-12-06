@@ -19,6 +19,11 @@ describe("Havale / EFT ödeme süresi", () => {
     expect(isTransferExpired(order(), new Date("2026-03-20T00:00:01+03:00"))).toBe(true);
   });
 
+  it("gün sonunun son anında (23:59:59,999) hâlâ onaylanabilir; bir an sonra süre dolmuştur", () => {
+    expect(isTransferExpired(order(), new Date("2026-03-19T23:59:59.999+03:00"))).toBe(false);
+    expect(isTransferExpired(order(), new Date("2026-03-20T00:00:00.000+03:00"))).toBe(true);
+  });
+
   it("gün sonu Türkiye saatine göredir (sunucu UTC'de çalışır)", () => {
     expect(isTransferExpired(order(), new Date("2026-03-19T20:59:59Z"))).toBe(false);
     expect(isTransferExpired(order(), new Date("2026-03-19T21:00:01Z"))).toBe(true);

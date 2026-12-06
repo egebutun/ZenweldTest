@@ -1,4 +1,4 @@
-import type { DealerStock, Product, RetailerStock, StockImport, StockRow } from "../types";
+import type { DealerStock, Product, RetailerStock, StockImport, StockRow, ZenweldDatabase } from "../types";
 import { products } from "./products.seed";
 import { retailers } from "./retailers.seed";
 import { dealers } from "./dealers.seed";
@@ -15,6 +15,10 @@ import { dealers } from "./dealers.seed";
  *
  * Online magazasi olan bayilerin (Dealer.retailerId) dosyasinda urun
  * linkleri de vardir; bu magazalarin ayrica satici listesi yoktur.
+ *
+ * Demo modunda tarayicidaki kayit sonraki ziyaretlerde de kullanilir;
+ * panelde dokunulmamis ornek kaynaklarin tarihleri her yuklemede bugune
+ * kaydirilir (refreshSampleStockDates; kod incelemesi 9.2).
  *
  * Gercek kullanimda stok panelden (/yonetim/stok) dosya ile yuklenir.
  */
@@ -39,6 +43,22 @@ const samplePrice = (product: Product, h: number) =>
 const productUrl = (websiteUrl: string, product: Product, variantId?: string) =>
   `${websiteUrl.replace(/\/$/, "")}/urun/${product.slug}${variantId ? `-${variantId}` : ""}`;
 
+/** Ornek stok yuklemesinin kimligi: "si-ornek-<kaynak>"; panelde yapilan islemlerin kimligi farklidir. */
+const SAMPLE_IMPORT_PREFIX = "si-ornek-";
+
+/** Kendi listesi olan online saticilar (online magazasi bir bayiye bagli olanlarin listesi bayide). */
+function ownListRetailers() {
+  const linked = new Set(dealers.map((d) => d.retailerId).filter(Boolean));
+  return retailers.filter((r) => !linked.has(r.id));
+}
+
+/** Bilerek 5 gun eski birakilan bayi ve satici (panelde "guncellenmedi" uyarisi boyle gorulur). */
+const staleSources = () => ({ dealer: dealers[3]?.id, retailer: ownListRetailers()[0]?.id });
+
+/** Kaynagin son yukleme zamani: 0-1 gun once, eski birakilanlar 5 gun once */
+const sampleUploadedAt = (sourceId: string, stale: boolean, nowMs: number) =>
+  nowMs - (stale ? 5 * DAY : (hash(sourceId, "t") % 30) * 3_600_000) - 60_000;
+
 export function createSampleStock(nowMs: number = Date.now()): {
   dealerStock: DealerStock[];
   retailerStock: RetailerStock[];
@@ -47,18 +67,12 @@ export function createSampleStock(nowMs: number = Date.now()): {
   const dealerStock: DealerStock[] = [];
   const retailerStock: RetailerStock[] = [];
   const stockImports: StockImport[] = [];
-  const linkedRetailers = new Set(dealers.map((d) => d.retailerId).filter(Boolean));
-  const ownListRetailers = retailers.filter((r) => !linkedRetailers.has(r.id));
-  const staleDealer = dealers[3]?.id;
-  const staleRetailer = ownListRetailers[0]?.id;
-
-  /** Kaynagin son yukleme zamani: 0-1 gun once, eski birakilanlar 5 gun once */
-  const uploadedAt = (sourceId: string, stale: boolean) =>
-    nowMs - (stale ? 5 * DAY : (hash(sourceId, "t") % 30) * 3_600_000) - 60_000;
+  const stale = staleSources();
+  const uploadedAt = (sourceId: string, isStale: boolean) => sampleUploadedAt(sourceId, isStale, nowMs);
 
   const record = (sourceType: StockImport["sourceType"], sourceId: string, at: number, rows: StockRow[]) =>
     stockImports.push({
-      id: `si-ornek-${sourceId}`,
+      id: `${SAMPLE_IMPORT_PREFIX}${sourceId}`,
       sourceType,
       sourceId,
       kind: "file",
@@ -77,8 +91,8 @@ export function createSampleStock(nowMs: number = Date.now()): {
     });
 
   // Online saticilar: urun (secenekli urunde secenek) bazinda adet, fiyat ve urun linki
-  ownListRetailers.forEach((retailer) => {
-    const at = uploadedAt(retailer.id, retailer.id === staleRetailer);
+  ownListRetailers().forEach((retailer) => {
+    const at = uploadedAt(retailer.id, retailer.id === stale.retailer);
     const rows: RetailerStock[] = [];
     products.forEach((product) => {
       const options = product.options?.variants ?? [undefined];
@@ -104,7 +118,7 @@ export function createSampleStock(nowMs: number = Date.now()): {
 
   // Fiziksel bayiler: secenekli urunlerde secenek bazinda (3 m torc var, 5 m yok olabilir)
   dealers.forEach((dealer) => {
-    const at = uploadedAt(dealer.id, dealer.id === staleDealer);
+    const at = uploadedAt(dealer.id, dealer.id === stale.dealer);
     const store = retailers.find((r) => r.id === dealer.retailerId);
     const rows: DealerStock[] = [];
     products.forEach((product) => {
@@ -132,4 +146,60 @@ export function createSampleStock(nowMs: number = Date.now()): {
   });
 
   return { dealerStock, retailerStock, stockImports };
+}
+
+type StockData = Pick<ZenweldDatabase, "dealerStock" | "retailerStock" | "stockImports">;
+
+/**
+ * ORNEK STOGUN TARIHLERI BUGUNE KAYAR (demo modu; kod incelemesi 9.2)
+ *
+ * Tarayicidaki kayit, veri surumu (DB_VERSION) degismedikce sonraki
+ * ziyaretlerde de kullanilir. Ornek stogun tarihleri kaydin kuruldugu ana
+ * gore oldugu icin siteyi bir kez acan ziyaretci 3 gun sonra (K-28) hicbir
+ * urunde bayi ve satici stogu goremezdi.
+ *
+ * Panelde dokunulmamis ornek kaynaklarin (gecmisinde yalnizca ornek yukleme
+ * olan bayi ve satici) yukleme ani ve satir tarihleri, kaydin bugun
+ * kurulmus olsaydi alacagi tarihe getirilir: bilerek 5 gun eski birakilan
+ * kaynak yine 5 gun eskidir. Panelden dosya yuklenmis, elle degistirilmis
+ * ya da geri alinmis kaynaklara dokunulmaz. Tarih yalnizca ileri gider.
+ *
+ * Saf fonksiyon: degisen bir sey yoksa ayni nesneyi, varsa yeni bir kopya
+ * dondurur (verilen kaydi degistirmez). Beklenmeyen sekildeki kayda
+ * dokunmaz (hata verip ziyaretcinin panel degisikliklerini sildirmesin).
+ */
+export function refreshSampleStockDates<T extends StockData>(db: T, nowMs: number): T {
+  if (![db.stockImports, db.dealerStock, db.retailerStock].every(Array.isArray)) return db;
+  const stale = staleSources();
+  const sourceKey = (type: StockImport["sourceType"], id: string) => `${type}:${id}`;
+  // Kaynak basina gecmis kaydi sayisi: ornek yuklemeden sonra panelde islem yapilmissa 1'den fazla.
+  const history = new Map<string, number>();
+  db.stockImports.forEach((i) => {
+    const key = sourceKey(i.sourceType, i.sourceId);
+    history.set(key, (history.get(key) ?? 0) + 1);
+  });
+
+  const moved = new Map<string, { from: string; to: string }>();
+  db.stockImports.forEach((i) => {
+    const key = sourceKey(i.sourceType, i.sourceId);
+    if (i.id !== `${SAMPLE_IMPORT_PREFIX}${i.sourceId}` || history.get(key) !== 1) return;
+    const to = iso(sampleUploadedAt(i.sourceId, stale[i.sourceType] === i.sourceId, nowMs));
+    if (Date.parse(to) > Date.parse(i.createdAt)) moved.set(key, { from: i.createdAt, to });
+  });
+  if (!moved.size) return db;
+
+  const shift = <R extends StockRow>(rows: R[], type: StockImport["sourceType"], idOf: (row: R) => string): R[] =>
+    rows.map((row) => {
+      const move = moved.get(sourceKey(type, idOf(row)));
+      return move && row.updatedAt === move.from ? { ...row, updatedAt: move.to } : row;
+    });
+  return {
+    ...db,
+    stockImports: db.stockImports.map((i) => {
+      const move = moved.get(sourceKey(i.sourceType, i.sourceId));
+      return move ? { ...i, createdAt: move.to } : i;
+    }),
+    dealerStock: shift(db.dealerStock, "dealer", (row) => row.dealerId),
+    retailerStock: shift(db.retailerStock, "retailer", (row) => row.retailerId),
+  };
 }
