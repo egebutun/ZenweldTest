@@ -1,3 +1,5 @@
+import { TURKEY_OFFSET_MS } from "./time";
+
 export function formatPrice(amount: number): string {
   return new Intl.NumberFormat("tr-TR", {
     style: "currency",
@@ -50,21 +52,22 @@ export function formatDateTime(iso: string): string {
 }
 
 /**
- * ISO tarih <-> <input type="datetime-local"> degeri.
- * Girdi yerel saatle calisir; kayit ISO (UTC) olarak tutulur.
+ * ISO tarih <-> <input type="datetime-local"> degeri. Alan Turkiye saatiyle
+ * doldurulur ve okunur (tarayicinin saat dilimi kullanilmaz); kayit ISO
+ * (UTC) olarak tutulur.
  */
 export function toDateTimeLocal(iso?: string): string {
   if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return "";
+  return new Date(time + TURKEY_OFFSET_MS).toISOString().slice(0, 16);
 }
 
 export function fromDateTimeLocal(value: string): string | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+  // Alanin degerinde saat dilimi yok ("2026-08-12T09:00"): Turkiye saati sayilir.
+  const time = Date.parse(`${value}Z`);
+  return Number.isNaN(time) ? undefined : new Date(time - TURKEY_OFFSET_MS).toISOString();
 }
 
 export function priceWithVat(exVat: number, vatRate: number): number {
@@ -82,19 +85,41 @@ export function escapeHtml(value: string): string {
 }
 
 /**
- * Yerel saatle bugunun tarihi: "YYYY-AA-GG". toISOString() UTC verdigi icin
- * Turkiye'de gece 00:00–03:00 arasi bir gun geride kalir; tarih karsilastirmada
- * bu kullanilir.
+ * Link (slug) harfleri: once Turkce kucuk harf ve "ı" -> "i"; sonra harfler
+ * isaretlerinden ayrilir ve isaretler atilir. Boylece sapkali harfler
+ * ("Hakkâri" -> "hakkari") ve Mac'ten kopyalanan ayrik yazilmis harfler
+ * ("s" + cengel -> "s") da sadelesir; kalan her sey tireye doner.
  */
-export function localDateKey(date: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const slugChars = (value: string) =>
+  value
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-");
+
+/**
+ * Turkce karakterleri sadelestirerek URL'ye uygun bir slug uretir.
+ * "İmatech 2026 Fuarı" -> "imatech-2026-fuari"
+ */
+export function slugify(value: string): string {
+  return slugChars(value).replace(/^-|-$/g, "");
+}
+
+/**
+ * Link alanina yazilirken: sondaki tire silinmez, yoksa "arc-200" yazilirken
+ * "arc-" asamasinda tire kaybolur. Alandan cikinca ve kayitta slugify tamamlar.
+ */
+export function slugifyDraft(value: string): string {
+  return slugChars(value).replace(/^-/, "");
 }
 
 /** "YYYY-AA-GG" tarihine ay ekler (eksi deger cikarir). */
 export function addMonthsToDate(date: string, months: number): string {
   const [y, m, d] = date.split("-").map(Number);
-  return localDateKey(new Date(y, m - 1 + months, d));
+  const end = new Date(Date.UTC(y, m - 1 + months, d));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${end.getUTCFullYear()}-${pad(end.getUTCMonth() + 1)}-${pad(end.getUTCDate())}`;
 }
 
 /** "Murat Kapucu" -> "MK": fotografi olmayan kisinin bas harfleri (satis temsilcisi, Force yetkilisi). */

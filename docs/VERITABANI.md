@@ -2118,7 +2118,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 121).
+- `packages/data/src/index.ts`'tedir (bugün 122).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur. Tutarsa kayıt sonraki açılışlarda da
   kullanılır; yalnızca panelde dokunulmamış örnek bayi ve satıcıların stok
@@ -2171,7 +2171,8 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
   müşterilerin tamamlanan örnek servis işlerinde iş kaydı (teknisyen,
   tespit, işçilik süresi, garanti kararı), maliyet listesi (sembolik
   dijital panel, işçilik, kurulum, yol) ve garanti dışı işte onaylanmış
-  ücret listesi vardır (Teknik Servis analizi için).
+  ücret listesi vardır (Teknik Servis analizi için). Garantisi geçerli
+  olmayan makinenin işi "Garanti dışı" kapanır (K-153).
 - Mağaza ayarları (kargo, POS, IBAN), bayiler, satıcılar, yasal metinler ve
   örnek blog yazıları örnektir; gerçekleriyle değiştirilmelidir.
 - Demo hesaplarının giriş bilgileri yalnızca [README](../README.md)'dedir.

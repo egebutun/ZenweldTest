@@ -49,7 +49,7 @@ import {
   servicePointsOf,
   useDatabase,
 } from "@zenweld/store";
-import { formatDateTime, localDateKey } from "@zenweld/utils";
+import { formatDateTime, turkeyDateKey } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { recordAssignedMail, recordDoneMail, recordPriceMail } from "@/lib/service-mail-demo";
 import { openStoredFile } from "@/lib/stored-file";
@@ -291,7 +291,7 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
   if (!r) return <ServiceNotice tone="info">Talep bulunamadı ya da size atanmamış.</ServiceNotice>;
 
   const mine = pointOf(r) === desk.point;
-  const { warranty, state: warrantyState } = serialWarranty(r.serialNumber, desk.warranties, localDateKey());
+  const { warranty, state: warrantyState } = serialWarranty(r.serialNumber, desk.warranties, turkeyDateKey());
   const editing = mine && isWorking(r);
   const contact = seesContact(r, desk.point);
   const run = async (label: string, action: ServiceAction) => {

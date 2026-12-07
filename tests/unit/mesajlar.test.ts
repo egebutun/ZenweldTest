@@ -84,6 +84,12 @@ describe("Hesabım › Mesajlarım", () => {
     expect(JSON.stringify(view)).not.toContain("Ayşe");
   });
 
+  it("yanıtlar yazılışa göre değil zamana göre sıralanır (+03:00 ve Z)", () => {
+    const first = email("e-7", { at: "2026-11-13T00:33:00+03:00", body: "Önce", actorName: "Ayşe Demir" });
+    const second = email("e-8", { at: "2026-11-12T21:38:12.000Z", body: "Sonra", actorName: "Ayşe Demir" });
+    expect(memberSupportMessage(message, [second, first]).replies.map((r) => r.body)).toEqual(["Önce", "Sonra"]);
+  });
+
   it("örnek veri: demo bireysel üyenin biri yanıtlanmış iki mesajı, demo kurumsal üyenin yanıtlanmış bir mesajı var", () => {
     const db = createSeedDatabase();
     const bireysel = supportMessagesForUser("u-bireysel", db);

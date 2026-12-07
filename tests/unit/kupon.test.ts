@@ -127,6 +127,12 @@ describe("Kuponun durumu ve kullanım sayısı", () => {
     expect(couponStatus(c, 0, ms(endsAt, 1))).toBe("expired");
   });
 
+  it("okunamayan tarihli kupon geçerli sayılmaz ve kaydedilmez (kod incelemesi 4.11)", () => {
+    expect(couponStatus(coupon({ endsAt: "tarih-degil" }), 0, NOW)).toBe("inactive");
+    expect(couponStatus(coupon({ startsAt: "2026-02-30T25:00:00Z" }), 0, NOW)).toBe("inactive");
+    expect(validateCoupon(coupon({ startsAt: "tarih-degil" }))).toBe("Kupon tarihi okunamadı.");
+  });
+
   it("pasif, planlandı, süresi doldu, sınır doldu, geçerli", () => {
     expect(couponStatus(coupon({ active: false }), 0, NOW)).toBe("inactive");
     expect(couponStatus(coupon({ startsAt: "2026-11-10T00:00:00Z" }), 0, NOW)).toBe("scheduled");

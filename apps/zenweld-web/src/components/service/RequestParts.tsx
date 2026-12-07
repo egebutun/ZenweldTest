@@ -10,7 +10,7 @@ import {
   type WarrantyRecord,
 } from "@zenweld/data";
 import { Badge } from "@zenweld/ui";
-import { formatDate, formatDateTime, localDateKey } from "@zenweld/utils";
+import { formatDate, formatDateTime, turkeyDateKey } from "@zenweld/utils";
 
 /**
  * SERVIS TALEBININ ORTAK PARCALARI (teknik servis modulu, 3. asama;
@@ -39,7 +39,7 @@ export function ServiceStatusBadge({ status }: { status: ServiceRequestStatus })
 
 /** Makinenin garanti durumu (seri numarasina gore garanti kaydi). */
 export function WarrantyState({ serialNumber, warranties }: { serialNumber?: string; warranties: readonly WarrantyRecord[] }) {
-  const { state, warranty } = serialWarranty(serialNumber, warranties, localDateKey());
+  const { state, warranty } = serialWarranty(serialNumber, warranties, turkeyDateKey());
   const tone = state === "valid" ? "green" : state === "checking" ? "amber" : state === "none" ? "outline" : "red";
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5" data-garanti-durumu={state}>

@@ -127,6 +127,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       yok" der. Dosyada bir satırın kodu silinince komut "Stok okunamadı,
       son stok korundu" der, sayfa değişmez; `db:studio`'da `sap_sync_runs`'ta
       okumalar `success` / `failed` ve hata metniyle görünür. Dosyada
+      miktar `12,5` yazılınca 12,5, `1.250` yazılınca 1.250 okunur. Dosyada
       yalnızca 5 satır bırakılınca komut "Yarım okuma olabilir" der ve stok
       değişmez; `npm run sap:stok zorla` ile uygulanır (KARARLAR K-93).
       Anahtarsız ya da yanlış anahtarla `/api/sap/stok` çalışmaz.
@@ -1274,6 +1275,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       olmaz (boşluk/büyük-küçük harf farkı da yakalanır).
 - [ ] Kampanya %0 ya da %91 kaydedilmez; bitiş başlangıçtan önce olamaz;
       başlangıç gelecekteyse "Planlandı" rozeti çıkar ve fiyat değişmez.
+- [ ] Bilgisayarın saat dilimi başka bir ülkeye alınıp (ör. New York)
+      kampanya başlangıcı 09:00 girilince, Türkiye saatine dönülünce alan
+      yine 09:00 gösterir (kupon ve blog/haber yayın tarihi de aynı).
+- [ ] Haber, blog ya da etkinlik başlığına "Hakkâri Kâğıt" yazılınca link
+      `hakkari-kagit` olur.
 - [ ] Görsel yükleme: büyük dosya küçültülür; çoklu seçimde sıra korunur;
       ilk görsel kapaktır.
 - [ ] Seçenekler sekmesinde yalnızca kategoride işaretli tanımlar listelenir;

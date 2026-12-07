@@ -35,7 +35,7 @@ import { useT } from "@/lib/i18n-client";
 import { notifyZenweld } from "@/lib/notify";
 import { useMemberPrefill } from "@/lib/member-prefill";
 import { readInvoiceFile } from "@/lib/stored-file";
-import { formatDate, localDateKey, optimizeImageFile } from "@zenweld/utils";
+import { formatDate, turkeyDateKey, optimizeImageFile } from "@zenweld/utils";
 
 /** Makine turu bu gruplardaki kategorilerden secilir (Kaynak, Lazer). */
 const MACHINE_GROUPS = ["kaynak-makineleri", "lazer-makineleri"];
@@ -102,7 +102,7 @@ export default function ServiceRequestPage() {
     if (!server) {
       const sold = db.machineSerials.find((m) => normalizeSerial(m.serialNumber) === serial);
       const product = sold?.productId ? db.products.find((p) => p.id === sold.productId && isServiceableProduct(p)) : undefined;
-      const { state, warranty } = serialWarranty(serial, db.warranties, localDateKey());
+      const { state, warranty } = serialWarranty(serial, db.warranties, turkeyDateKey());
       return setLookup({ productId: product?.id, productName: product?.name, categorySlug: product?.categorySlug, direct: sold?.buyerKind === "customer", state, expiresAt: warranty?.expiresAt });
     }
     const timer = setTimeout(() => {
@@ -344,7 +344,7 @@ export default function ServiceRequestPage() {
                           <Input maxLength={40} value={invoice.invoiceNo} onChange={(e) => setInvoice((v) => ({ ...v, invoiceNo: e.target.value }))} />
                         </FormRow>
                         <FormRow label={t.warranty.invoiceDate} required>
-                          <Input type="date" max={localDateKey()} value={invoice.invoiceDate} onChange={(e) => setInvoice((v) => ({ ...v, invoiceDate: e.target.value }))} />
+                          <Input type="date" max={turkeyDateKey()} value={invoice.invoiceDate} onChange={(e) => setInvoice((v) => ({ ...v, invoiceDate: e.target.value }))} />
                         </FormRow>
                         <FormRow label={t.warranty.sellerTaxNumber} required>
                           <Input inputMode="numeric" maxLength={11} value={invoice.sellerTaxNumber} onChange={(e) => setInvoice((v) => ({ ...v, sellerTaxNumber: e.target.value.replace(/\D/g, "") }))} />

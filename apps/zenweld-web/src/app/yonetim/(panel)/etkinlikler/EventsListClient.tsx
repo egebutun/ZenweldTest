@@ -7,7 +7,7 @@ import { Alert, Badge, Button, Input, ProductImage, Select } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useContentActions, type PanelAnswer } from "@/lib/admin-content";
 import Link from "@/components/common/Link";
-import { formatDate, localDateKey, logoAlternates } from "@zenweld/utils";
+import { formatDate, turkeyDateKey, logoAlternates } from "@zenweld/utils";
 
 export function EventsListClient() {
   const db = useDatabase();
@@ -21,7 +21,7 @@ export function EventsListClient() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
 
-  const today = localDateKey();
+  const today = turkeyDateKey();
 
   const events = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("tr");

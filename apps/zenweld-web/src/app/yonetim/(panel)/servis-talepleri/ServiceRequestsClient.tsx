@@ -22,7 +22,7 @@ import {
 import type { ServiceListPage } from "@zenweld/db";
 import { listServiceRequests, servicePointsOf, useDatabase } from "@zenweld/store";
 import { Alert, Button, Select, Textarea } from "@zenweld/ui";
-import { formatDateTime, localDateKey } from "@zenweld/utils";
+import { formatDateTime, turkeyDateKey } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { RecordEmails } from "@/components/admin/EmailParts";
 import { ListPager, useListQuery } from "@/components/admin/ListControls";
@@ -222,7 +222,7 @@ function RequestDetail({
         <div>
           <div className="mb-1 text-xs font-bold uppercase tracking-wide text-zw-grey-600">İş kaydı</div>
           {/* Panelde salt okunur: is kaydini talebi ustlenen servis tutar (K-153). */}
-          <WorkRecord request={request} warrantyState={serialWarranty(request.serialNumber, db.warranties, localDateKey()).state} />
+          <WorkRecord request={request} warrantyState={serialWarranty(request.serialNumber, db.warranties, turkeyDateKey()).state} />
         </div>
         <div className="space-y-3">
           <div className="text-xs font-bold uppercase tracking-wide text-zw-grey-600">Maliyet listesi</div>

@@ -1,3 +1,4 @@
+import { newestFirst } from "@zenweld/utils";
 import type { EmailMessage, SupportMessage } from "./types";
 
 /**
@@ -55,7 +56,8 @@ export function memberSupportMessage(
     createdAt: m.createdAt,
     replies: emails
       .filter((e) => isMessageReply(e, m.id))
-      .sort((a, b) => a.at.localeCompare(b.at))
+      // Eskiden yeniye; tarihler zamana cevrilerek (ornek veride "+03:00", yenilerde "Z").
+      .sort((a, b) => newestFirst(b.at, a.at))
       .map((e) => ({ at: e.at, subject: e.subject, body: e.body ?? "" })),
   };
 }

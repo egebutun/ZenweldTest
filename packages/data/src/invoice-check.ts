@@ -1,4 +1,4 @@
-import { formatDate } from "@zenweld/utils";
+import { formatDate, newestFirst } from "@zenweld/utils";
 import { DEFAULT_WARRANTY_MONTHS, normalizeSerial } from "./forms";
 import type { MachineSerial, Product, WarrantyCheck, WarrantyRecord } from "./types";
 import { checkInvoiceFields, forceBonusEligible, turkeyDateKey, warrantyTerms, type InvoiceFields, type WarrantyProblem } from "./warranty";
@@ -75,8 +75,12 @@ export interface InvoiceWarning {
   text: string;
 }
 
-/** Ayni fatura numarasi: buyuk/kucuk harf ve bosluklar gozetilmez. */
-const invoiceKey = (no: string | undefined) => (no ?? "").replace(/\s+/g, "").toLocaleUpperCase("tr-TR");
+/**
+ * Ayni fatura numarasi: buyuk/kucuk harf ve bosluklar gozetilmez. Turkce
+ * buyutme kullanilmaz ("gib" → "GİB" olur, "GIB" ile eslesmezdi; kod
+ * incelemesi 4.3); İ de I sayilir.
+ */
+const invoiceKey = (no: string | undefined) => (no ?? "").replace(/\s+/g, "").toUpperCase().replace(/İ/g, "I");
 
 /**
  * Sistemin kendiliginden isaretledikleri (karar yine kontrol edenindir):
@@ -155,9 +159,9 @@ export const isInvoiceCheckFilter = (value: unknown): value is InvoiceCheckFilte
 export function invoiceCheckList(warranties: readonly WarrantyRecord[], filter: InvoiceCheckFilter, priority?: ReadonlySet<string>): WarrantyRecord[] {
   const rows = warranties.filter((w) => w.proof === "invoice" && (filter === "all" || w.check === filter));
   const urgent = (w: WarrantyRecord) => (priority?.has(normalizeSerial(w.serialNumber)) ? 0 : 1);
-  if (filter === "pending") return rows.sort((a, b) => urgent(a) - urgent(b) || a.registeredAt.localeCompare(b.registeredAt) || a.id.localeCompare(b.id));
+  if (filter === "pending") return rows.sort((a, b) => urgent(a) - urgent(b) || newestFirst(b.registeredAt, a.registeredAt) || a.id.localeCompare(b.id));
   const when = (w: WarrantyRecord) => w.checkedAt ?? w.registeredAt;
-  return rows.sort((a, b) => when(b).localeCompare(when(a)) || b.id.localeCompare(a.id));
+  return rows.sort((a, b) => newestFirst(when(a), when(b)) || b.id.localeCompare(a.id));
 }
 
 /* ------------------------------ Yeni fatura ------------------------------ */

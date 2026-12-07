@@ -16,7 +16,7 @@ import type {
 } from "../types";
 import { salePriceExVat } from "../discount";
 import { DEFAULT_WARRANTY_MONTHS, warrantyExpiryDate } from "../forms";
-import { forceDealerTaxNumbers, isForceSeries } from "../warranty";
+import { forceDealerTaxNumbers, isForceSeries, turkeyDateKey } from "../warranty";
 import { dealers as seedDealers } from "./dealers.seed";
 import { isQuotable } from "../catalog";
 import { productOptionsView } from "../variants";
@@ -28,7 +28,7 @@ import { defaultSettings } from "./settings.seed";
 import { dealers } from "./dealers.seed";
 import { users as demoUsers } from "./users.seed";
 import { SERVICE_STATUS_LIST, pointFields, serviceCandidates, servicePoints } from "../service";
-import { SYSTEM_ACTOR, CUSTOMER_ACTOR } from "../service-flow";
+import { SYSTEM_ACTOR, CUSTOMER_ACTOR, serialWarranty } from "../service-flow";
 import { partLine } from "../spare-parts";
 import { chargeLine, serviceCosts } from "../service-work";
 import { approvalLines } from "../service-approval";
@@ -416,6 +416,9 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
   const points = servicePoints(dealers, serviceAccounts);
   const thirdNewest = newestFirst[2];
   const sampleWork = sampleWorkWriter();
+  // Is kayitlari makinelerin seri numarasi belli olunca yazilir (garanti
+  // karari makinenin garantisine bagli; K-153); rastgele sayi kullanmazlar.
+  const closedWork: [ServiceRequest, number, ServicePointRef, (plus: number) => string][] = [];
   for (const [i, r] of serviceRequests.entries()) {
     const candidates = serviceCandidates(r, points);
     const rejected = r === thirdNewest && candidates.length > 1 ? candidates[0].point : undefined;
@@ -439,7 +442,7 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
     if (r.status === "cancelled") events.push({ at: stamp(3 * DAY), actor: by, action: "cancelled", status: "cancelled", point: point.id, note: "Müşteri makineyi kendisi tamir ettirdi." });
     Object.assign(r, pointFields(point.id), { assignedAt, origin: "site", events, updatedAt: events.at(-1)!.at });
     // Uye olmayan musterinin kapanan isleri: is kaydi, maliyet listesi, ucret onayi.
-    if (!r.userId) sampleWork(r, i, point, stamp);
+    if (!r.userId) closedWork.push([r, i, point, stamp]);
   }
 
   /* ---------------- Garanti kayitlari ---------------- */
@@ -481,6 +484,11 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
     if (w) used.add(w.serialNumber);
     sr.serialNumber = w?.serialNumber ?? `ZW-${sr.createdAt.slice(0, 4)}-${String(700001 + i)}`;
   });
+  // Garantisi gecerli olmayan makinenin isi "Garanti disi" kapanir (K-153).
+  const today = turkeyDateKey(new Date(nowMs));
+  for (const [r, i, point, stamp] of closedWork) {
+    sampleWork(r, i, point, stamp, serialWarranty(r.serialNumber, warranties, today).state === "valid");
+  }
 
   return { users, orders, quotes, serviceRequests, warranties };
 }
@@ -499,8 +507,11 @@ const FINDINGS: Record<ServiceReason, string> = {
 };
 const HOUR = 3_600_000;
 
+type ServicePointRef = { id: string; name: string; center: boolean };
+
 /**
  * Tamamlanan islerin is kaydi ve maliyet listesi; garanti disi iste
+ * (her dorduncu is ve garantisi gecerli olmayan makinenin isi; K-153)
  * musterinin onayladigi ucret listesi. Rastgele sayi kullanilmaz (oteki
  * ornekler degismesin); dagilim talebin sirasina gore. Panelin ana
  * sayfasindaki Teknik Servis sekmesi bos gorunmesin diye.
@@ -509,11 +520,11 @@ function sampleWorkWriter() {
   let seq = 0;
   const lineId = (prefix: string) => `${prefix}-ornek-${++seq}`;
 
-  return (r: ServiceRequest, i: number, point: { id: string; name: string; center: boolean }, stamp: (plus: number) => string) => {
+  return (r: ServiceRequest, i: number, point: ServicePointRef, stamp: (plus: number) => string, warrantyValid: boolean) => {
     if (r.status !== "done") return;
     const actor = `${point.name} · Servis`;
     const reason = r.reasons[0];
-    const paid = i % 4 === 3;
+    const paid = i % 4 === 3 || !warrantyValid;
     const technicians = serviceTechnicians.filter((t) => (point.center ? !t.dealerId : t.dealerId === point.id));
     const minutes = { onarim: 60 + ((i * 23) % 120), bakim: 45 + ((i * 11) % 45), kurulum: 90, egitim: 60 }[reason];
     r.work = {

@@ -1,3 +1,4 @@
+import { TURKEY_OFFSET_MS } from "@zenweld/utils";
 import type { Order } from "./types";
 
 /**
@@ -8,7 +9,6 @@ import type { Order } from "./types";
  * kullanir; ikisi ayni sonucu versin diye saat dilimi burada sabittir.
  */
 
-const TURKEY_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 /** Verilen anin Turkiye'deki gunu + addDays gunun sonu (23:59:59.999). */
 export function turkeyDayEnd(at: Date, addDays = 0): Date {

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import type { SapStockLine } from "@zenweld/data";
+import { readSapStock, type SapStockLine } from "@zenweld/data";
 import * as schema from "../../packages/db/src/schema";
 import {
   fileStockSource,
@@ -154,14 +154,21 @@ describe("yarım okuma koruması (K-93)", () => {
 describe("deneme dosyası", () => {
   it("başlıklı CSV: noktalı virgül, virgül ya da sekme; tırnak; Excel'in BOM'u", () => {
     expect(parseStockCsv('﻿Kod;Kalem Adı;Miktar\r\nZW1;"Makine; 220V";4\r\n\r\nZW2;;1,5\r\n')).toEqual([
-      { code: "ZW1", name: "Makine; 220V", quantity: "4" },
-      { code: "ZW2", name: "", quantity: "1,5" },
+      { code: "ZW1", name: "Makine; 220V", quantity: 4 },
+      { code: "ZW2", name: "", quantity: 1.5 },
     ]);
     expect(parseStockCsv('ItemCode,ItemName,Available\nZW1,"Tel ""1,0 mm""",12')).toEqual([
-      { code: "ZW1", name: 'Tel "1,0 mm"', quantity: "12" },
+      { code: "ZW1", name: 'Tel "1,0 mm"', quantity: 12 },
     ]);
-    expect(parseStockCsv("kod\tmiktar\nZW1\t3")).toEqual([{ code: "ZW1", name: undefined, quantity: "3" }]);
+    expect(parseStockCsv("kod\tmiktar\nZW1\t3")).toEqual([{ code: "ZW1", name: undefined, quantity: 3 }]);
     expect(() => parseStockCsv("ZW1;4")).toThrow("Deneme dosyasının ilk satırı başlık olmalı: kod;ad;miktar");
+  });
+
+  it("miktar Türkçe yazımla okunur; okunamayan hücre okumayı geçersiz kılar", () => {
+    const lines = parseStockCsv("kod;miktar\nZW1;1.250\nZW2;12,5\nZW3;yok\nZW4");
+    expect(lines.map((l) => l.quantity)).toEqual([1250, 12.5, "yok", undefined]);
+    expect(() => readSapStock(lines.slice(0, 3))).toThrow("ZW3: miktar okunamadı (yok).");
+    expect(() => readSapStock([lines[3]])).toThrow("ZW4: miktar okunamadı (boş).");
   });
 
   it("dosyadan okunur; dosya yoksa anlaşılır hata; ayar yoksa kaynak yok", async () => {
@@ -169,7 +176,7 @@ describe("deneme dosyası", () => {
     try {
       const file = join(dir, "stok.csv");
       await writeFile(file, "kod;ad;miktar\nZW1;Makine 1;4\n");
-      expect(await fileStockSource(file).read()).toEqual([{ code: "ZW1", name: "Makine 1", quantity: "4" }]);
+      expect(await fileStockSource(file).read()).toEqual([{ code: "ZW1", name: "Makine 1", quantity: 4 }]);
       await expect(fileStockSource(join(dir, "yok.csv")).read()).rejects.toThrow(/Deneme dosyası okunamadı: .*yok\.csv \(ENOENT\)\./);
       expect(stockSourceFromEnv({})).toBeNull();
       expect(await stockSourceFromEnv({ SAP_STOK_DOSYASI: file })?.read()).toHaveLength(1);

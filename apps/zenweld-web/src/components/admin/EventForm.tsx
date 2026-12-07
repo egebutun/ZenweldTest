@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { eventDraftError, eventSlugTakenText, type ZenweldEvent } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { Alert, Checkbox, FormRow, Input } from "@zenweld/ui";
-import { localDateKey, logoAlternates, slugify } from "@zenweld/utils";
+import { turkeyDateKey, logoAlternates, slugify } from "@zenweld/utils";
 import {
   ContentFormShell,
   FormPanel,
@@ -60,7 +60,7 @@ export function EventForm({ event }: { event?: ZenweldEvent }) {
   const router = useRouter();
   const actions = useContentActions();
   const isNew = !event;
-  const today = localDateKey();
+  const today = turkeyDateKey();
   const form = useContentForm<ZenweldEvent>(
     event ?? { ...EMPTY, startDate: today, endDate: today },
   );

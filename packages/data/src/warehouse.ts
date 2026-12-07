@@ -1,4 +1,4 @@
-import { normalizeCode, parseNumber } from "./stock";
+import { normalizeCode } from "./stock";
 import type { Product, WarehouseStockRow } from "./types";
 
 /**
@@ -64,8 +64,19 @@ export function isInWarehouse(
 export interface SapStockLine {
   code: string;
   name?: string;
-  /** Kullanilabilir miktar: sayi ya da metin ("12", "12,5") */
+  /**
+   * Kullanilabilir miktar: sayi ya da veritabaninin yazdigi metin ("12",
+   * "0.500"; nokta her zaman ondalik ayiracidir). Turkce yazimi ("12,5",
+   * "1.250") deneme dosyasinin okuyucusu sayiya cevirir.
+   */
   quantity: unknown;
+}
+
+/** SAP miktari: sayi ya da "12", "-3", "0.500" gibi metin; baska yazim okunamaz (null). */
+function sapQuantity(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value !== "string" || !/^-?\d+(?:\.\d+)?$/.test(value.trim())) return null;
+  return Number(value.trim());
 }
 
 export type SapStockRow = Pick<WarehouseStockRow, "sapItemCode" | "itemName" | "quantity">;
@@ -77,7 +88,8 @@ export type SapStockRow = Pick<WarehouseStockRow, "sapItemCode" | "itemName" | "
  * - Kodlar bosluksuz, buyuk harf.
  * - Ayni kalem birden fazla satirda gelirse (orn. depo basina) miktarlar
  *   toplanir; toplam eksiyse 0 sayilir (siparise ayrilan eldekini asmis).
- * - Miktar en fazla 3 ondalik (kg ile satilan kalemler).
+ * - Miktar en fazla 3 ondalik (kg ile satilan kalemler); nokta ondalik
+ *   ayiracidir ("0.500" yarim, 500 degil).
  */
 export function readSapStock(lines: readonly SapStockLine[]): SapStockRow[] {
   if (lines.length === 0) throw new Error("SAP'tan hiç kalem gelmedi.");
@@ -85,7 +97,7 @@ export function readSapStock(lines: readonly SapStockLine[]): SapStockRow[] {
   lines.forEach((line, index) => {
     const code = normalizeCode(String(line.code ?? ""));
     if (!code) throw new Error(`${index + 1}. satırda kalem kodu boş.`);
-    const quantity = parseNumber(line.quantity);
+    const quantity = sapQuantity(line.quantity);
     if (quantity === null) throw new Error(`${code}: miktar okunamadı (${String(line.quantity ?? "") || "boş"}).`);
     const row = rows.get(code) ?? { sapItemCode: code, quantity: 0 };
     row.quantity += quantity;

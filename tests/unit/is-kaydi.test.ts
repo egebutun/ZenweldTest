@@ -4,12 +4,16 @@ import {
   SPARE_PART_ERRORS,
   chargeLine,
   chargeLineError,
+  completionError,
+  createSeedDatabase,
   formatMinutes,
   laborMinutesOf,
   partLineError,
   removeChargeError,
   requestDurations,
+  serialWarranty,
   serviceCosts,
+  turkeyDateKey,
   warrantyBlockers,
   workDraftError,
   workRecord,
@@ -177,5 +181,24 @@ describe("tutarlar", () => {
       customerPays: 0,
       zenweldPays: 3206.97,
     });
+  });
+});
+
+describe("örnek veri kurallara uyar (kod incelemesi 4.10)", () => {
+  const db = createSeedDatabase();
+  const today = turkeyDateKey();
+  const worked = db.serviceRequests.filter((r) => r.work);
+
+  it("garantili işin makinesinin garantisi geçerli ve bütün parçalar garanti kapsamında (K-153)", () => {
+    const warranty = worked.filter((r) => r.work?.coverage === "warranty");
+    expect(warranty.length).toBeGreaterThan(0);
+    for (const r of warranty) expect([r.code, warrantyBlockers(r, serialWarranty(r.serialNumber, db.warranties, today).state)]).toEqual([r.code, []]);
+  });
+
+  it("garantisi olmayan makinenin işi garanti dışı; tamamlanan her iş tamamlanabilir (K-154)", () => {
+    const noWarranty = worked.filter((r) => serialWarranty(r.serialNumber, db.warranties, today).state !== "valid");
+    expect(noWarranty.length).toBeGreaterThan(0);
+    for (const r of noWarranty) expect([r.code, r.work?.coverage]).toEqual([r.code, "paid"]);
+    for (const r of db.serviceRequests.filter((x) => x.status === "done")) expect([r.code, completionError(r)]).toEqual([r.code, null]);
   });
 });

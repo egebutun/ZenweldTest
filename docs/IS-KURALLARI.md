@@ -109,6 +109,11 @@ bitiş.
 - Oran **1 ile 90 arasında tam sayı** olmalıdır.
 - Bitiş, başlangıçtan sonra olmalıdır.
 - Başlangıç boşsa kampanya hemen başlar; bitiş boşsa süresizdir.
+- Panelde başlangıç ve bitiş **Türkiye saatiyle** girilir ve gösterilir;
+  yöneticinin bilgisayarının saat dilimi önemsizdir (kupon tarihleri ile
+  blog ve haber yayın tarihi de böyledir).
+  - **Örnek:** New York'taki bilgisayardan başlangıç 09:00 girilir →
+    kampanya Türkiye saatiyle 09:00'da başlar.
 - Normal fiyat üründe kalır; indirim yalnızca kampanya süresi içinde
   uygulanır. Başlangıç ve bitiş saati gelince fiyat **kendiliğinden**
   değişir, ürünü elle düzenlemeye gerek yoktur.
@@ -125,7 +130,9 @@ bitiş.
 **Hesap:**
 
 - Kampanya fiyatı (KDV hariç) = normal fiyat × (1 − oran / 100), **tam
-  liraya yuvarlanır.**
+  liraya yuvarlanır** (yarım lira yukarı: 1.075 ₺, %6 → 1.010,5 → 1.011 ₺).
+- Kampanyanın başlangıç ya da bitiş tarihi okunamıyorsa kampanya geçerli
+  sayılmaz; panelde böyle tarih kaydedilmez ("Kampanya tarihi okunamadı.").
 - Sonra KDV eklenir ve yine tam liraya yuvarlanır.
 
 **Örnek:** Normal 1.000 ₺ + KDV, kampanya %15 → 850 ₺ + KDV → KDV dahil
@@ -986,7 +993,9 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
 - Panelde "+12 ay" düğmesi (K-40) kalır: yönetici elle verebilir ya da
   kaldırabilir.
 - Günler **Türkiye saatine** göredir (sunucu UTC'de çalışsa da gece 00:00–
-  03:00 arasındaki kayıtta gün kaymaz).
+  03:00 arasındaki kayıtta gün kaymaz). Ekranlar da (garanti sorgulama,
+  Garantilerim, servis talebi formu, servis paneli, panel) "bugün"ü Türkiye
+  gününe göre alır; bilgisayarın saat dilimi sonucu değiştirmez.
 - **Bitiş günü dahil** garanti geçerlidir; ertesi gün "Süresi Doldu".
 - **Faturası reddedilen** kaydın garantisi bitiş tarihinden önce de
   geçersizdir (K-142): sorgulamada "Geçersiz", panelde "Geçersiz"; panelin
@@ -1022,7 +1031,8 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
   - Satıcı VKN, makinenin SAP'ta satıldığı bayininki değil ("Alt satıcı
     olabilir."); son kullanıcıya satışta bakılmaz.
   - Aynı satıcının (aynı VKN) aynı fatura numarası başka kayıtta var
-    (büyük/küçük harf ve boşluk önemsiz).
+    (büyük/küçük harf, Türkçe i/İ ve boşluk önemsiz: "gib2026…" ile
+    "GIB2026…" aynı).
 - **Satıcı satırı** (K-166): faturadaki VKN panelde Force Bayi işaretli
   bir bayinin ise "Force bayisi: <bayinin adı>", değilse "Force bayisi
   değil". Uyarı değildir; Force serisinin +1 yılını kontrol eden görsün
@@ -1040,7 +1050,8 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
     değişmez.
 - **Liste:** varsayılan "Kontrol bekleyenler", en eski kayıttan; öteki
   süzgeçler (Yeni fatura beklenenler, Reddedilenler, Onaylananlar, Tümü)
-  son karardan geriye.
+  son karardan geriye. Sıra kaydın saatine göredir (tarihin yazılışına
+  göre değil).
 - **Yeni fatura** (müşteri, garanti sorgulamadan; üyelik gerekmez):
   - Seri numarası ve **kayıttaki e-posta** tutmalı (büyük/küçük harf
     önemsiz); tutmazsa "Seri numarası ve e-posta adresi eşleşen bir
@@ -1054,7 +1065,11 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
     faturadaki satıcı VKN'ye göre: Force bayisininse ve 30 gün içindeyse
     verilir, değilse düşer; panelde elle verilmiş +12 ay da bu hesaba
     göre değişir); karar notu silinir; kayıt yeniden "Kontrol bekliyor"
-    olur.
+    olur. Yeni faturanın tarihi kayıt gününden sonraysa garanti fatura
+    tarihinden başlar, faturadan önce başlamaz (kod incelemesi 4.5).
+    - **Örnek:** Kayıt 01.11, 20.11 tarihli yeni fatura: 24 aylık
+      garanti 20.11'de başlar (önce 01.11'de başlayıp 19 gün erken
+      bitiyordu).
 - **Müşterinin gördüğü:** sorgulamada ve Garantilerim'de kontrol durumu
   (eski kayıtta yok); ret ve yeni fatura isteminde Zenweld'in notu.
   Kararı veren yöneticinin adı ve kararın zamanı müşteriye gitmez (iki
@@ -1199,6 +1214,9 @@ yönlenir. Site yalnızca zenweld.com'da arama motorlarına açıktır.
   ö→o, ü→u, ç→c), küçük harf, harf ve rakam dışındaki her şey tek tireye
   döner, baştaki ve sondaki tire silinir.
   **Örnek:** "İmatech 2026 Fuarı" → `imatech-2026-fuari`.
+- Şapkalı ve işaretli harfler de sadeleşir (â→a, î→i, û→u, é→e); Mac'ten
+  kopyalanan, harfi ve işareti ayrı yazılmış metin de aynı sonucu verir.
+  **Örnek:** "Hakkâri Kâğıt" → `hakkari-kagit`.
 - Adda hiç Latin harf ya da rakam yoksa link üretilemez; kayıt yapılmaz.
 
 **Adresler:**
@@ -1311,7 +1329,7 @@ benzersizdir.
   sayfaları, yayındaki ürünler (seçeneksiz tek adres), blog, haber ve
   etkinlikler yer alır.
 
-Kod: `packages/utils/src/images.ts` › `slugify`,
+Kod: `packages/utils/src/format.ts` › `slugify`,
 `apps/zenweld-web/src/lib/seo.ts`, `apps/zenweld-web/src/lib/page-meta.ts`,
 `packages/store/src/repo/shared.ts` › `withPreviousSlugs`; sunucuda 301:
 `apps/zenweld-web/src/proxy.ts`, `apps/zenweld-web/src/lib/server/moved.ts`
@@ -1585,7 +1603,7 @@ gönderir), Şifre Sıfırlama (müşteriye) ve Bülten (bugün e-posta yok).
 - **Hesabım › Mesajlarım:** üye, kendi hesabına bağlı mesajları (giriş
   yapmışken gönderdikleri) görür. Mesajın yanıtları: o mesaja bağlı,
   panelden yazılmış (yazanı belli), müşteriye giden ve "Gönderilemedi"
-  olmayan e-postalar; eskiden yeniye. Zenweld'e giden bildirim ve gelen
+  olmayan e-postalar; eskiden yeniye (gönderildiği saate göre). Zenweld'e giden bildirim ve gelen
   e-posta yanıt sayılmaz.
 - Üyeye giden bilgide iç not, iletişim bilgileri (ad, e-posta, telefon),
   sayfa adresi, ürün kodu ve yanıtı yazan yöneticinin adı yoktur. Durum
@@ -1795,7 +1813,12 @@ okuma).
 - Aynı kalem birden fazla satırda gelirse (ör. depo başına) miktarlar
   toplanır. Toplam eksiyse (siparişe ayrılan eldekini aşmış) 0 sayılır.
 - Miktar ondalıklı olabilir (kg ile satılan kalemler); en fazla 3 basamak.
-  "12", "12,5", "1.250" (bin iki yüz elli) gibi yazımlar okunur.
+  SAP'tan gelen miktar sayıdır ya da veritabanının yazımıyla gelir: nokta
+  her zaman ondalık ayıracıdır. Başka yazım okunamaz sayılır.
+  - **Örnek:** `0.500` → 0,5 (500 değil); `1.250` → 1,25; `12,5` →
+    "miktar okunamadı (12,5)".
+  - Deneme dosyasında (SAP bağlanana kadar) miktar Türkçe yazılır: "12",
+    "12,5", "1.250" (bin iki yüz elli).
 - Okuma bütün olarak kabul ya da reddedilir. Hiç satır gelmezse, bir
   satırın kodu boşsa ya da miktarı okunamıyorsa okuma geçersizdir ve
   **son iyi stok olduğu gibi kalır**; hata okuma kaydına yazılır. SAP'a
@@ -1881,7 +1904,8 @@ anda verilen iki sipariş toplam ya da kişi başı sınırı aşamaz; ikincisi
 - **Tür ve değer:** Yüzde (1–100) ya da sabit TL (en az 1, KDV dahil);
   ikisi de tam sayı.
 - **En az sepet tutarı** (isteğe bağlı), **başlangıç ve bitiş** (isteğe
-  bağlı; bitiş başlangıçtan sonra), **toplam kullanım sınırı** ve **kişi
+  bağlı; bitiş başlangıçtan sonra; okunamayan tarih kaydedilmez, kayıtta
+  varsa kupon geçerli sayılmaz), **toplam kullanım sınırı** ve **kişi
   başı kullanım sınırı** (isteğe bağlı, en az 1).
 - **Kapsam:** Bütün ürünler ya da seçilen ürün ve kategoriler (en az bir
   seçim). Kategori seçilince kategorideki bütün ürünler kapsama girer.

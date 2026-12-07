@@ -16,7 +16,7 @@ import { accountRequest } from "@/lib/account-api";
 import { useT } from "@/lib/i18n-client";
 import { readInvoiceFile } from "@/lib/stored-file";
 import { CHECK_TONE } from "./check-tone";
-import { formatDate, localDateKey, optimizeImageFile } from "@zenweld/utils";
+import { formatDate, turkeyDateKey, optimizeImageFile } from "@zenweld/utils";
 
 /**
  * GARANTI SORGULAMA
@@ -50,8 +50,8 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
 
   const product = result ? findProductById(result.productId, db) : undefined;
   // Bitis gunu dahil gecerli; faturasi reddedilen kayit gecersiz (panelle ayni kural).
-  const expired = result ? result.expiresAt < localDateKey() : false;
-  const valid = result ? isWarrantyValid(result, localDateKey()) : false;
+  const expired = result ? result.expiresAt < turkeyDateKey() : false;
+  const valid = result ? isWarrantyValid(result, turkeyDateKey()) : false;
 
   return (
     <div className="max-w-xl">
@@ -251,7 +251,7 @@ function NewInvoiceForm({
           <Input required maxLength={40} value={form.invoiceNo} onChange={(e) => set("invoiceNo", e.target.value)} />
         </FormRow>
         <FormRow label={t.warranty.invoiceDate} required>
-          <Input type="date" required max={localDateKey()} value={form.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />
+          <Input type="date" required max={turkeyDateKey()} value={form.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />
         </FormRow>
       </div>
       <FormRow label={t.warranty.sellerTaxNumber} required hint={t.warranty.sellerTaxNumberHint}>

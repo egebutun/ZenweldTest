@@ -1,4 +1,4 @@
-import { addMonthsToDate } from "@zenweld/utils";
+import { addMonthsToDate, turkeyDateKey } from "@zenweld/utils";
 import { DEFAULT_WARRANTY_MONTHS, isValidDateKey, isValidPostalCode, isValidSellerTaxNumber, normalizeSerial } from "./forms";
 import type { Dealer, MachineSerial, Order, Product, WarrantyCheck, WarrantyRecord } from "./types";
 
@@ -86,13 +86,10 @@ export const warrantyCheckOf = (w: Pick<WarrantyRecord, "check">): WarrantyCheck
 export const isWarrantyValid = (w: Pick<WarrantyRecord, "expiresAt" | "check">, today: string): boolean =>
   w.check !== "rejected" && w.expiresAt >= today;
 
-const TURKEY_OFFSET_MS = 3 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Anin Turkiye gunu (YYYY-AA-GG). */
-export function turkeyDateKey(at: Date): string {
-  return new Date(at.getTime() + TURKEY_OFFSET_MS).toISOString().slice(0, 10);
-}
+/** Anin Turkiye gunu (YYYY-AA-GG); kurallar ve ekranlar ayni fonksiyonu kullanir. */
+export { turkeyDateKey };
 
 /** Iki gun arasindaki gun sayisi (to - from). */
 export function daysBetween(from: string, to: string): number {
@@ -137,7 +134,10 @@ export interface WarrantyTerms {
 export function warrantyTerms(input: { registeredDay: string; purchaseDate?: string; months: number; forceBonus: boolean }): WarrantyTerms {
   const days = input.purchaseDate ? daysBetween(input.purchaseDate, input.registeredDay) : undefined;
   const late = days !== undefined && days > WARRANTY_REGISTRATION_DAYS;
-  const startsAt = late ? input.purchaseDate! : input.registeredDay;
+  // Fatura kayit gununden sonra tarihliyse (Fatura Kontrol'de istenen yeni
+  // fatura) garanti faturadan once baslamaz (kod incelemesi 4.5).
+  const invoiceLater = days !== undefined && days < 0;
+  const startsAt = late || invoiceLater ? input.purchaseDate! : input.registeredDay;
   const extended = input.forceBonus && !late;
   return {
     startsAt,

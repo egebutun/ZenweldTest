@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { diffWarehouseStock, looksLikePartialSapRead, readSapStock, type SapStockLine } from "@zenweld/data";
+import { diffWarehouseStock, looksLikePartialSapRead, parseNumber, readSapStock, type SapStockLine } from "@zenweld/data";
 import * as s from "./schema";
 
 /**
@@ -118,7 +118,9 @@ export async function syncWarehouseStock(
  * Deneme dosyasi (SAP baglanmadan once): ilk satir baslik (kod, ad, miktar;
  * "ad" istege bagli), sonra kalem basina bir satir. Ayirac noktali virgul,
  * virgul ya da sekme; tirnak icindeki ayirac hucreye aittir. Excel'in
- * "CSV" olarak kaydettigi dosya okunur.
+ * "CSV" olarak kaydettigi dosya okunur. Miktar Turkce yazilir ("12",
+ * "12,5", "1.250" bin iki yuz elli) ve burada sayiya cevrilir; okunamayan
+ * hucre oldugu gibi kalir, okuma readSapStock'ta reddedilir.
  */
 export function parseStockCsv(text: string): SapStockLine[] {
   const lines = text
@@ -141,7 +143,7 @@ export function parseStockCsv(text: string): SapStockLine[] {
   if (code < 0 || quantity < 0) throw new Error("Deneme dosyasının ilk satırı başlık olmalı: kod;ad;miktar");
   return lines.slice(1).map((line) => {
     const cells = splitCsvLine(line, delimiter);
-    return { code: cells[code] ?? "", name: name >= 0 ? cells[name] : undefined, quantity: cells[quantity] };
+    return { code: cells[code] ?? "", name: name >= 0 ? cells[name] : undefined, quantity: parseNumber(cells[quantity]) ?? cells[quantity] };
   });
 }
 

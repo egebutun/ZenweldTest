@@ -55,9 +55,13 @@ export function couponUsageCount(couponId: string, redemptions: CouponRedemption
 /** Kuponun verilen andaki durumu; used: gecerli kullanim sayisi. */
 export function couponStatus(coupon: Coupon, used: number, at: Date = new Date()): CouponStatus {
   if (!coupon.active) return "inactive";
+  const start = coupon.startsAt ? new Date(coupon.startsAt).getTime() : undefined;
+  const end = coupon.endsAt ? new Date(coupon.endsAt).getTime() : undefined;
+  // Okunamayan tarihli kupon gecerli sayilmaz (kod incelemesi 4.11).
+  if (Number.isNaN(start) || Number.isNaN(end)) return "inactive";
   const now = at.getTime();
-  if (coupon.endsAt && now > new Date(coupon.endsAt).getTime()) return "expired";
-  if (coupon.startsAt && now < new Date(coupon.startsAt).getTime()) return "scheduled";
+  if (end !== undefined && now > end) return "expired";
+  if (start !== undefined && now < start) return "scheduled";
   if (coupon.totalUsageLimit && used >= coupon.totalUsageLimit) return "exhausted";
   return "active";
 }
@@ -100,6 +104,9 @@ export function validateCoupon(c: CouponDraft): string | null {
   }
   if (c.minCartTotal !== undefined && !(Number.isFinite(c.minCartTotal) && c.minCartTotal >= 0)) {
     return "En az sepet tutarı 0 ya da daha büyük olmalıdır.";
+  }
+  if ((c.startsAt && Number.isNaN(Date.parse(c.startsAt))) || (c.endsAt && Number.isNaN(Date.parse(c.endsAt)))) {
+    return "Kupon tarihi okunamadı.";
   }
   if (c.startsAt && c.endsAt && new Date(c.endsAt) <= new Date(c.startsAt)) {
     return "Bitiş, başlangıçtan sonra olmalıdır.";

@@ -10,7 +10,7 @@ import { WARRANTY_CHECK_LABELS, isWarrantyValid } from "@zenweld/data";
 import { CHECK_TONE } from "@/components/warranty/check-tone";
 import { useMemberRecords } from "@/lib/member-records";
 import { openStoredFile } from "@/lib/stored-file";
-import { formatDate, localDateKey } from "@zenweld/utils";
+import { formatDate, turkeyDateKey } from "@zenweld/utils";
 
 export default function MyWarrantiesPage() {
   const t = useT();
@@ -74,7 +74,7 @@ export default function MyWarrantiesPage() {
               )}
               <div>
                 <dt className="text-zw-grey-500">{t.warranty.expiresAt}</dt>
-                <dd className={`font-semibold ${isWarrantyValid(w, localDateKey()) ? "text-zw-red-600" : "text-zw-grey-500 line-through"}`}>
+                <dd className={`font-semibold ${isWarrantyValid(w, turkeyDateKey()) ? "text-zw-red-600" : "text-zw-grey-500 line-through"}`}>
                   {formatDate(w.expiresAt)}
                 </dd>
               </div>

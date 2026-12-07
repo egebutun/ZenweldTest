@@ -73,7 +73,7 @@ describe("SAP okuması (IS-KURALLARI › 20 › SAP okuması)", () => {
         { code: "ZW30100000001", quantity: 2 },
         { code: "ZW30100000027", quantity: "3" },
         { code: "ZW30100000027", quantity: "-5" },
-        { code: "ZW40100000001", name: " Tel ", quantity: "12,3456" },
+        { code: "ZW40100000001", name: " Tel ", quantity: "12.3456" },
       ]),
     ).toEqual([
       { sapItemCode: "ZW30100000001", itemName: "Ultimate 255", quantity: 6 },
@@ -87,6 +87,19 @@ describe("SAP okuması (IS-KURALLARI › 20 › SAP okuması)", () => {
     expect(() => readSapStock([{ code: "A", quantity: 1 }, { code: " ", quantity: 1 }])).toThrow("2. satırda kalem kodu boş.");
     expect(() => readSapStock([{ code: "A", quantity: "yok" }])).toThrow("A: miktar okunamadı (yok).");
     expect(() => readSapStock([{ code: "A", quantity: "" }])).toThrow("A: miktar okunamadı (boş).");
+  });
+
+  it("SAP'ın miktarında nokta ondalık ayıracıdır; Türkçe yazım okunmaz (deneme dosyası kendisi çevirir)", () => {
+    expect(
+      readSapStock([
+        { code: "A", quantity: "0.500" },
+        { code: "B", quantity: " 1.250 " },
+        { code: "C", quantity: 7.25 },
+      ]).map((r) => r.quantity),
+    ).toEqual([0.5, 1.25, 7.25]);
+    expect(() => readSapStock([{ code: "A", quantity: "12,5" }])).toThrow("A: miktar okunamadı (12,5).");
+    expect(() => readSapStock([{ code: "A", quantity: "1.234,50" }])).toThrow("A: miktar okunamadı (1.234,50).");
+    expect(() => readSapStock([{ code: "A", quantity: Number.NaN }])).toThrow("A: miktar okunamadı (NaN).");
   });
 
   it("iki okuma arasındaki fark: yeni gelen, okumadan çıkan, miktarı değişen", () => {

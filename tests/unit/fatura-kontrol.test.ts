@@ -82,6 +82,11 @@ describe("sistemin uyarıları", () => {
   it("aynı satıcının aynı fatura numarası başka kayıtta (büyük/küçük harf ve boşluk önemsiz)", () => {
     const other = { ...base, id: "w-b", serialNumber: "ZW-2", invoiceNo: " bh-147 " };
     expect(codes(base, serial, [base, other])).toEqual(["duplicate-invoice"]);
+    // Turkce i/I farki da gozetilmez: "gib…" ile "GIB…" ve "GİB…" ayni (kod incelemesi 4.3).
+    const gib = { ...base, invoiceNo: "GIB2026000000123" };
+    for (const no of ["gib2026000000123", "GİB2026000000123"]) {
+      expect(codes(gib, serial, [gib, { ...other, invoiceNo: no }]), no).toEqual(["duplicate-invoice"]);
+    }
     // Baska saticinin ayni numarasi ayni fatura degildir.
     expect(codes(base, serial, [base, { ...other, sellerTaxNumber: "4800000777" }])).toEqual([]);
   });
@@ -132,6 +137,18 @@ describe("liste", () => {
     expect(invoiceCheckList(rows, "rejected").map((w) => w.id)).toEqual(["w-4"]);
   });
 
+  it("tarihler yazılışa göre değil zamana göre sıralanır (örnek veride +03:00, yenilerde Z)", () => {
+    // 21:38 Z = 00:38 (+03:00) ertesi gün: metin sırasında yanlış yere düşerdi.
+    const mixed: WarrantyRecord[] = [
+      { ...base, id: "w-eski", registeredAt: "2026-11-13T00:33:00+03:00" },
+      { ...base, id: "w-yeni", registeredAt: "2026-11-12T21:38:12.000Z" },
+      { ...base, id: "w-k1", check: "approved", checkedAt: "2026-11-13T00:33:00+03:00" },
+      { ...base, id: "w-k2", check: "approved", checkedAt: "2026-11-12T21:38:12.000Z" },
+    ];
+    expect(invoiceCheckList(mixed, "pending").map((w) => w.id)).toEqual(["w-eski", "w-yeni"]);
+    expect(invoiceCheckList(mixed, "approved").map((w) => w.id)).toEqual(["w-k2", "w-k1"]);
+  });
+
   it("açık servis talebi olan makine bekleyenlerde en üstte (K-143)", () => {
     const urgent = [{ ...rows[0], serialNumber: "zw-2026-555555" }, ...rows.slice(1)];
     expect(invoiceCheckList(urgent, "pending", new Set(["ZW-2026-555555"])).map((w) => w.id)).toEqual(["w-1", "w-2"]);
@@ -169,6 +186,9 @@ describe("yeni fatura", () => {
     // Yeni fatura kayittan 30 gunden eskiyse garanti fatura tarihinden baslar.
     const late = newInvoiceFields(requested, { ...form, invoiceDate: "2026-09-01" }, { product: { warrantyMonths: 24 }, forceTaxNumbers: [], at });
     expect(late.ok && [late.fields.startsAt, late.fields.expiresAt]).toEqual(["2026-09-01", "2028-09-01"]);
+    // Yeni fatura kayit gununden sonra tarihliyse garanti faturadan once baslamaz (kod incelemesi 4.5).
+    const after = newInvoiceFields(requested, { ...form, invoiceDate: "2026-11-25" }, { product: { warrantyMonths: 24 }, forceTaxNumbers: [], at });
+    expect(after.ok && [after.fields.startsAt, after.fields.expiresAt]).toEqual(["2026-11-25", "2028-11-25"]);
   });
 
   it("Force +1 yıl yeni faturaya göre yeniden hesaplanır (K-166): Force serisi, Force bayisinin faturası, 30 gün içinde", () => {

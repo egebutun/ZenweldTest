@@ -1,4 +1,4 @@
-import { addMonthsToDate } from "@zenweld/utils";
+import { addMonthsToDate, TURKEY_OFFSET_MS } from "@zenweld/utils";
 import { isEmailAddress } from "./email";
 import { turkeyYear } from "./orders";
 import { isValidBusinessTaxNumber } from "./payment";
@@ -29,7 +29,6 @@ export const isValidPostalCode = (value: string) => /^\d{5}$/.test(value);
 /** Satici firmanin VKN'si (10 hane) ya da sahis firmasinda T.C. kimlik no (11 hane); saglamasi tutmali. */
 export const isValidSellerTaxNumber = (value: string) => isValidBusinessTaxNumber(value);
 
-const TURKEY_OFFSET_MS = 3 * 60 * 60 * 1000;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**

@@ -623,7 +623,7 @@ sayısı, **← Tüm kuponlar**):
   - İndirim Türü: Yüzde (%) ya da Sabit tutar (₺, KDV dahil).
   - İndirim Oranı (%) ya da İndirim Tutarı (₺) (zorunlu, tam sayı).
   - En Az Sepet Tutarı (₺): ürünlerin KDV dahil toplamı; boşsa sınır yok.
-  - Başlangıç ve Bitiş (tarih-saat): boşsa hemen geçerli / süresiz.
+  - Başlangıç ve Bitiş (tarih-saat, Türkiye saatiyle): boşsa hemen geçerli / süresiz.
   - Toplam Kullanım Sınırı ve Kişi Başı Kullanım Sınırı: boşsa sınırsız.
   - Aktif (pasif kupon sepette kabul edilmez).
 - **Kapsam:** Bütün ürünler ya da Yalnızca seçilen ürün ve kategoriler.
@@ -1031,7 +1031,8 @@ Adres: `/yonetim/urunler`. Açıklama: "<N> ürün listeleniyor".
     (başlangıç %10).
   - **İndirim oranı (%)** (zorunlu): "%1–%90. %25 ve üzeri "Flaş İndirim"
     olarak gösterilir."
-  - **Başlangıç:** "Boş bırakılırsa hemen başlar".
+  - **Başlangıç:** "Boş bırakılırsa hemen başlar". Başlangıç ve bitiş
+    Türkiye saatiyle girilir (bilgisayarın saat dilimi önemsiz).
   - **Bitiş:** "Boş bırakılırsa süresiz".
   - Canlı önizleme: Normal fiyat (üstü çizili), Kampanya fiyatı (KDV dahil)
     ve kampanya rozeti.

@@ -2109,7 +2109,9 @@ toplanması, eksi miktar, geçersiz okuma):
   (uçta `{"zorla": true}`, `npm run sap:stok zorla`) ile uygulanır.
 - **Kaynak:** Bugün deneme dosyası (`SAP_STOK_DOSYASI`; başlık satırı
   `kod;ad;miktar`, ayraç noktalı virgül, virgül ya da sekme; Excel'in CSV'si
-  okunur). SAP bağlantı bilgileri gelince SAP'tan okuyan kaynak eklenir:
+  okunur; miktar Türkçe yazılır: `12,5`, `1.250` bin iki yüz elli). SAP
+  bağlantı bilgileri gelince SAP'tan okuyan kaynak eklenir (miktarı sayı ya
+  da noktalı ondalıkla verir: `0.500` yarım; IS-KURALLARI › 20):
   SAP ekibinin hazırladığı "kullanılabilir stok" görünümü (`AVAILABLE_STOCK`,
   ad kesinleşmedi), Service Layer ya da veritabanına salt okunur kullanıcı
   ile; okuma kuralları ve yazma değişmez. Kaynak tanımlı değilse iş

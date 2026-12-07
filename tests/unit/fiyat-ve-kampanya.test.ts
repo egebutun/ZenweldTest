@@ -70,6 +70,15 @@ describe("Kampanya", () => {
     expect(applyDiscount(999, 15)).toBe(849); // 849,15
     // Yarim lira yukari yuvarlanir; asagi kesilseydi 841 olurdu (kod incelemesi 11.3).
     expect(applyDiscount(990, 15)).toBe(842); // 841,50
+    // Ondalik kesir hatasi yarim lirayi asagi yuvarlamaz (kod incelemesi 4.4): 1 - 0,06 = 0,9399999…
+    expect(applyDiscount(1075, 6)).toBe(1011); // 1010,50
+    expect(applyDiscount(1150, 33)).toBe(771); // 770,50
+  });
+
+  it("okunamayan tarihli kampanya geçerli sayılmaz ve kaydedilmez (kod incelemesi 4.11)", () => {
+    expect(discountStatusOf({ percent: 10, startsAt: "tarih-degil" }, at)).toBe("none");
+    expect(discountStatusOf({ percent: 10, endsAt: "2026-13-45" }, at)).toBe("none");
+    expect(validateDiscount({ percent: 10, endsAt: "tarih-degil" })).toBe("Kampanya tarihi okunamadı.");
   });
 
   it("başlangıç anında geçerli olur, bitiş anına kadar sürer; bir an sonra biter", () => {

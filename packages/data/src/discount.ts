@@ -41,9 +41,13 @@ export function discountStatusOf(
   at: Date = new Date(),
 ): CampaignStatus {
   if (!d || !(d.percent > 0)) return "none";
+  const start = d.startsAt ? new Date(d.startsAt).getTime() : undefined;
+  const end = d.endsAt ? new Date(d.endsAt).getTime() : undefined;
+  // Okunamayan tarihli kampanya gecerli sayilmaz (kod incelemesi 4.11).
+  if (Number.isNaN(start) || Number.isNaN(end)) return "none";
   const now = at.getTime();
-  if (d.startsAt && now < new Date(d.startsAt).getTime()) return "scheduled";
-  if (d.endsAt && now > new Date(d.endsAt).getTime()) return "ended";
+  if (start !== undefined && now < start) return "scheduled";
+  if (end !== undefined && now > end) return "ended";
   return "active";
 }
 
@@ -64,6 +68,9 @@ export function validateDiscount(d: ProductDiscount): string | null {
     d.percent > MAX_DISCOUNT_PERCENT
   ) {
     return `İndirim oranı %${MIN_DISCOUNT_PERCENT} ile %${MAX_DISCOUNT_PERCENT} arasında tam sayı olmalıdır.`;
+  }
+  if ((d.startsAt && Number.isNaN(Date.parse(d.startsAt))) || (d.endsAt && Number.isNaN(Date.parse(d.endsAt)))) {
+    return "Kampanya tarihi okunamadı.";
   }
   if (d.startsAt && d.endsAt && new Date(d.endsAt) <= new Date(d.startsAt)) {
     return "Kampanya bitişi, başlangıçtan sonra olmalıdır.";
@@ -90,7 +97,10 @@ export function discountPercent(product: Product, at?: Date): number {
  */
 export function applyDiscount(priceExVat: number, percent: number): number {
   if (!(percent > 0)) return priceExVat;
-  return Math.round(priceExVat * (1 - percent / 100));
+  // Once carpilir, sonra bolunur: 1 - 0,06 gibi ondalik kesir hatasi yarim
+  // liralari 1 ₺ asagi yuvarliyordu (1.075 ₺ %6 → 1.010; dogrusu 1.011;
+  // kod incelemesi 4.4).
+  return Math.round((priceExVat * (100 - percent)) / 100);
 }
 
 /** Musterinin odeyecegi fiyat (KDV haric). */

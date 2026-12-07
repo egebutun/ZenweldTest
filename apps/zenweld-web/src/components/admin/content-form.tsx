@@ -7,7 +7,7 @@ import { EMPTY_SLUG_ERROR } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { useWriteFailed } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, ProductImage, Tabs, Textarea } from "@zenweld/ui";
-import { slugify } from "@zenweld/utils";
+import { fromDateTimeLocal, slugify, toDateTimeLocal } from "@zenweld/utils";
 import { useUploads } from "@/lib/admin-files";
 import { siteUrl } from "@/lib/admin-links";
 import { AdminPageHeader } from "./AdminShell";
@@ -161,14 +161,6 @@ export function FormPanel({ children }: { children: ReactNode }) {
 /* Alanlar                                                             */
 /* ------------------------------------------------------------------ */
 
-/** "2026-08-12T09:00:00+03:00" -> "2026-08-12T09:00" (datetime-local girdisi) */
-const toLocalInput = (iso: string) => {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
 export function PublishedAtField({
   value,
   onChange,
@@ -180,10 +172,10 @@ export function PublishedAtField({
     <FormRow label="Yayın Tarihi">
       <Input
         type="datetime-local"
-        value={toLocalInput(value)}
+        value={toDateTimeLocal(value)}
         onChange={(e) => {
-          const d = new Date(e.target.value);
-          if (!Number.isNaN(d.getTime())) onChange(d.toISOString());
+          const iso = fromDateTimeLocal(e.target.value);
+          if (iso) onChange(iso);
         }}
       />
     </FormRow>
