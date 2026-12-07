@@ -10,7 +10,7 @@ import { sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
 import { sendNotification } from "@/lib/server/notify";
 import { paymentProvider } from "@/lib/server/payment";
-import { clearSessionCookie, json, notFound, sameOrigin } from "@/lib/server/session-cookie";
+import { SESSION_COOKIES, clearSessionCookie, json, notFound, sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
 
 /**
  * SIPARISLER (veritabani modu; Asama 5.2, KARARLAR K-97)
@@ -36,7 +36,7 @@ type Context = { params: Promise<{ islem: string }> };
 
 
 const sessionEnded = (request: NextRequest) =>
-  clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, "site");
+  clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SESSION_COOKIES.site);
 
 function orderFailure(result: OrderFailure) {
   const error = result.coupon ? result.error.replace("{reason}", couponProblemText(result.coupon, tr)) : result.error;
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest, context: Context) {
   const { islem } = await context.params;
   if (!usesDatabase() || !["kupon", "ver", "iade"].includes(islem)) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
-  const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  const body = (await readJsonObject(request)) ?? {};
   const member = await siteMember(request);
 
   if (islem === "kupon") {

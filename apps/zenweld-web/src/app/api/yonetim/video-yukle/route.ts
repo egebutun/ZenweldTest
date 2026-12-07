@@ -3,10 +3,10 @@ import type { NextRequest } from "next/server";
 import { checkUpload, fileExtension, uploadKey, UPLOAD_RULES, uploadSizeError, uploadTypeError, VIDEO_TOOL_MISSING } from "@zenweld/data";
 import { FileTooLargeError, writeAudit } from "@zenweld/db";
 import { tr } from "@zenweld/i18n";
-import { panelAdmin } from "@/lib/server/admin";
+import { panelWriter } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { fileStorage } from "@/lib/server/files";
-import { json, notFound, sameOrigin } from "@/lib/server/session-cookie";
+import { json, notFound } from "@/lib/server/session-cookie";
 import { videoToolsAvailable } from "@/lib/server/video-worker";
 
 /**
@@ -30,9 +30,8 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   if (!usesDatabase()) return notFound();
-  if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
-  const actor = await panelAdmin(request);
-  if (!actor) return json({ ok: false, error: tr.panel.sessionEnded }, 401);
+  const actor = await panelWriter(request);
+  if (actor instanceof Response) return actor;
   const storage = fileStorage();
   if (!storage) return json({ ok: false, error: tr.panel.uploadDisabled }, 503);
   if (!(await videoToolsAvailable())) return json({ ok: false, error: VIDEO_TOOL_MISSING }, 503);

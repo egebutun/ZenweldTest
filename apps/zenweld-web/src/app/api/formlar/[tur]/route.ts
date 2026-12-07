@@ -35,7 +35,7 @@ import { isBot, recordBot, sendCustomerMail, sourcePath } from "@/lib/server/mai
 import { sendNotification } from "@/lib/server/notify";
 import { siteMember } from "@/lib/server/member";
 import { notifyServiceAssigned } from "@/lib/server/service-mail";
-import { clientInfo, json, notFound, sameOrigin } from "@/lib/server/session-cookie";
+import { clientInfo, json, notFound, sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
 import { statusQueryBlocked, statusQueryFailed } from "@/lib/server/attempts";
 
 /**
@@ -145,7 +145,7 @@ export async function POST(request: NextRequest, context: Context) {
   if (!usesDatabase() || !Object.hasOwn(TYPES, tur)) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
   const type = TYPES[tur as keyof typeof TYPES];
-  const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  const body = (await readJsonObject(request)) ?? {};
   const page = sourcePath(request);
   if (isBot(body)) {
     await recordBot({ type, sourcePath: page });
@@ -244,7 +244,7 @@ async function serviceApproval(request: NextRequest) {
   if (!usesDatabase()) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
   const ip = clientInfo(request).ip;
-  const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  const body = (await readJsonObject(request)) ?? {};
   if (statusQueryBlocked(ip, body.code)) return json({ ok: false, error: tr.service.statusTooMany }, 429);
   const member = await siteMember(request);
   const result = await database().transaction((tx) => decideServiceApprovalAsCustomer(tx, member?.id ?? null, body, new Date(), ip));

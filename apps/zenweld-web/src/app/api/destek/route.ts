@@ -2,10 +2,10 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { SUPPORT_QUESTION_LIMITS, sitePath, supportQuestionProblem } from "@zenweld/data";
 import { saveSupportMessage } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
-import { botResult, isBot, readFields, readJsonObject, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
+import { botResult, isBot, readFields, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
 import { getSiteUrl } from "@/lib/seo";
 import { siteMember } from "@/lib/server/member";
-import { sameOrigin } from "@/lib/server/session-cookie";
+import { sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
 
 /**
  * URUN DESTEK TALEBI — E-POSTA GONDERIMI

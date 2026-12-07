@@ -77,16 +77,6 @@ function fieldText(value: unknown, maxLength = MAX_FIELD): string | null {
   return null;
 }
 
-/** Istek govdesi nesne degilse null. */
-export async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
-  try {
-    const body: unknown = await request.json();
-    return body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Verilen alanlari metne cevirir; biri gecersizse null. limits verilirse
  * alan en fazla o kadar karakter alinir (fazlasi kesilir).

@@ -3,10 +3,10 @@ import type { NextRequest } from "next/server";
 import { checkUpload, uploadAddress, uploadKey, UPLOAD_RULES, uploadSizeError, type UploadKind } from "@zenweld/data";
 import { writeAudit } from "@zenweld/db";
 import { tr } from "@zenweld/i18n";
-import { panelAdmin } from "@/lib/server/admin";
+import { panelWriter } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { fileStorage } from "@/lib/server/files";
-import { json, notFound, sameOrigin } from "@/lib/server/session-cookie";
+import { json, notFound } from "@/lib/server/session-cookie";
 
 /**
  * PANELDEN DOSYA YUKLEME (veritabani modu; KARARLAR K-108;
@@ -29,9 +29,8 @@ const KINDS: UploadKind[] = ["gorsel", "belge"];
 
 export async function POST(request: NextRequest) {
   if (!usesDatabase()) return notFound();
-  if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
-  const actor = await panelAdmin(request);
-  if (!actor) return json({ ok: false, error: tr.panel.sessionEnded }, 401);
+  const actor = await panelWriter(request);
+  if (actor instanceof Response) return actor;
 
   const kind = request.nextUrl.searchParams.get("tur") as UploadKind;
   if (!KINDS.includes(kind)) return json({ ok: false, error: tr.panel.invalidRequest }, 400);

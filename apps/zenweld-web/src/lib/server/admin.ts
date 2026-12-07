@@ -6,7 +6,7 @@ import { tr } from "@zenweld/i18n";
 import type { CatalogData } from "@zenweld/store";
 import { getDatabaseCatalog } from "./catalog";
 import { database, usesDatabase } from "./db";
-import { clientInfo, json, notFound, sameOrigin, SESSION_COOKIES } from "./session-cookie";
+import { clientInfo, json, notFound, readJsonObject, sameOrigin, SESSION_COOKIES } from "./session-cookie";
 
 /**
  * PANELDEKI YONETICI (veritabani modu; Asama 5, KARARLAR K-99)
@@ -41,6 +41,16 @@ export async function panelCatalog(): Promise<Pick<CatalogData, "products" | "ca
   return catalog && { products: catalog.products, categories: catalog.categories, categoryGroups: catalog.categoryGroups };
 }
 
+/**
+ * Panelin yazma ucunun kapisi (runPanelAction; dosya, video ve e-posta
+ * uclari): baska siteden gelen istek 403, gecerli panel oturumu yoksa 401
+ * yaniti; gecerse yonetici.
+ */
+export async function panelWriter(request: NextRequest): Promise<Actor | Response> {
+  if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
+  return (await panelAdmin(request)) ?? json({ ok: false, error: tr.panel.sessionEnded }, 401);
+}
+
 /** Panelin yazan islemi: islem (transaction) icinde, yonetici ve istekle. */
 export type PanelAction = (
   db: Parameters<Parameters<ReturnType<typeof database>["transaction"]>[0]>[0],
@@ -65,14 +75,11 @@ export async function runPanelAction(
 ) {
   const action = Object.hasOwn(actions, name) ? actions[name] : undefined;
   if (!usesDatabase() || !action) return notFound();
-  if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
-  const actor = await panelAdmin(request);
-  if (!actor) return json({ ok: false, error: tr.panel.sessionEnded }, 401);
-  const body = await request.json().catch(() => null);
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return json({ ok: false, error: tr.panel.invalidRequest }, 400);
-  }
-  const run = () => database().transaction((tx) => action(tx, actor, body as Record<string, unknown>, new Date()));
+  const actor = await panelWriter(request);
+  if (actor instanceof Response) return actor;
+  const body = await readJsonObject(request);
+  if (!body) return json({ ok: false, error: tr.panel.invalidRequest }, 400);
+  const run = () => database().transaction((tx) => action(tx, actor, body, new Date()));
   const result = retryOnDeadlockFor.includes(name) ? await retryOnDeadlock(run) : await run();
   if (!result.ok) return json({ ok: false, error: result.error }, result.status);
   afterSuccess?.(name, result as { ok: true } & Record<string, unknown>);

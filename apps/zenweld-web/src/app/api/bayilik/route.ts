@@ -2,9 +2,9 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { DEALER_FORM_LIMITS, dealerApplicationProblem } from "@zenweld/data";
 import { saveDealerApplication } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
-import { botResult, isBot, readFields, readJsonObject, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
+import { botResult, isBot, readFields, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
-import { sameOrigin } from "@/lib/server/session-cookie";
+import { sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
 
 /**
  * BAYILIK BASVURUSU — E-POSTA GONDERIMI

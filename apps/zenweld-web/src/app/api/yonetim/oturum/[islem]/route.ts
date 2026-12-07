@@ -4,16 +4,7 @@ import { writeAudit, writeFailedLogin } from "@zenweld/db";
 import { actorName } from "@/lib/server/admin";
 import { countPanelLogin, panelLoginBlocked, panelLoginSucceeded } from "@/lib/server/attempts";
 import { database, usesDatabase } from "@/lib/server/db";
-import {
-  SESSION_COOKIES,
-  clearSessionCookie,
-  clientInfo,
-  failure,
-  json,
-  notFound,
-  sameOrigin,
-  setSessionCookie,
-} from "@/lib/server/session-cookie";
+import { SESSION_COOKIES, clearSessionCookie, clientInfo, failure, json, notFound, sameOrigin, setSessionCookie, readJsonObject } from "@/lib/server/session-cookie";
 
 /**
  * PANEL OTURUMU (Asama 4.3; IS-KURALLARI › 16, KARARLAR K-94)
@@ -41,7 +32,7 @@ export async function GET(request: NextRequest, context: Context) {
   const session = await readSession(database(), token, SCOPE);
   if (!session) {
     const response = json({ ok: true, user: null });
-    return token ? clearSessionCookie(response, request, SCOPE) : response;
+    return token ? clearSessionCookie(response, request, SESSION_COOKIES[SCOPE]) : response;
   }
   return json({ ok: true, user: publicUser(session.user) });
 }
@@ -64,7 +55,7 @@ export async function POST(request: NextRequest, context: Context) {
   const token = request.cookies.get(SESSION_COOKIES[SCOPE])?.value;
 
   if (islem === "giris") {
-    const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+    const body = (await readJsonObject(request)) ?? {};
     const client = clientInfo(request);
     // Ayni adresten cok basarisiz deneme: adres bir sure kapanir (K-94; attempts.ts).
     // Kapaliyken gelen deneme denetlenmez ve kayda yazilmaz (Islem Kaydi dolmasin).
@@ -94,7 +85,7 @@ export async function POST(request: NextRequest, context: Context) {
     if (!result.ok) return failure(result);
     panelLoginSucceeded(client.ip);
     await deleteSession(db, token);
-    return setSessionCookie(json({ ok: true, user: result.user }), request, SCOPE, result.session);
+    return setSessionCookie(json({ ok: true, user: result.user }), request, SESSION_COOKIES[SCOPE], result.session);
   }
   if (islem === "cikis") {
     await db.transaction(async (tx) => {
@@ -110,7 +101,7 @@ export async function POST(request: NextRequest, context: Context) {
       }
       await deleteSession(tx, token);
     });
-    return clearSessionCookie(json({ ok: true }), request, SCOPE);
+    return clearSessionCookie(json({ ok: true }), request, SESSION_COOKIES[SCOPE]);
   }
   return notFound();
 }

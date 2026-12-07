@@ -23,16 +23,7 @@ import { tr } from "@zenweld/i18n";
 import { getSiteUrl } from "@/lib/seo";
 import { database, usesDatabase } from "@/lib/server/db";
 import { sendCustomerMail, sourcePath } from "@/lib/server/mail";
-import {
-  SESSION_COOKIES,
-  clearSessionCookie,
-  clientInfo,
-  failure,
-  json,
-  notFound,
-  sameOrigin,
-  setSessionCookie,
-} from "@/lib/server/session-cookie";
+import { SESSION_COOKIES, clearSessionCookie, clientInfo, failure, json, notFound, sameOrigin, setSessionCookie, readJsonObject } from "@/lib/server/session-cookie";
 
 /**
  * SITE UYELIGI (Asama 4.2; IS-KURALLARI › 16, KARARLAR K-94)
@@ -71,17 +62,17 @@ export async function GET(request: NextRequest, context: Context) {
   const token = request.cookies.get(SESSION_COOKIES[SCOPE])?.value;
   const session = await readSession(database(), token, SCOPE);
   if (islem !== "ben") {
-    if (!session) return clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SCOPE);
+    if (!session) return clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SESSION_COOKIES[SCOPE]);
     return islem === "adresler"
       ? json({ ok: true, addresses: await listAddresses(database(), session.user.id) })
       : json({ ok: true, ids: await listFavourites(database(), session.user.id) });
   }
   if (!session) {
     const response = json({ ok: true, user: null });
-    return token ? clearSessionCookie(response, request, SCOPE) : response;
+    return token ? clearSessionCookie(response, request, SESSION_COOKIES[SCOPE]) : response;
   }
   // Kayan oturum: cerezin suresi de oturumla birlikte uzar.
-  return setSessionCookie(json({ ok: true, user: publicUser(session.user) }), request, SCOPE, {
+  return setSessionCookie(json({ ok: true, user: publicUser(session.user) }), request, SESSION_COOKIES[SCOPE], {
     token: token!,
     expiresAt: session.expiresAt,
   });
@@ -91,7 +82,7 @@ export async function POST(request: NextRequest, context: Context) {
   const { islem } = await context.params;
   if (!usesDatabase()) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
-  const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  const body = (await readJsonObject(request)) ?? {};
   const db = database();
   const token = request.cookies.get(SESSION_COOKIES[SCOPE])?.value;
 
@@ -101,11 +92,11 @@ export async function POST(request: NextRequest, context: Context) {
     );
     if (!result.ok) return failure(result);
     await deleteSession(db, token);
-    return setSessionCookie(json({ ok: true, user: result.user }), request, SCOPE, result.session);
+    return setSessionCookie(json({ ok: true, user: result.user }), request, SESSION_COOKIES[SCOPE], result.session);
   }
   if (islem === "cikis") {
     await deleteSession(db, token);
-    return clearSessionCookie(json({ ok: true }), request, SCOPE);
+    return clearSessionCookie(json({ ok: true }), request, SESSION_COOKIES[SCOPE]);
   }
   if (islem === "sifre-unuttum") {
     const reset = await db.transaction((tx) => requestPasswordReset(tx, body.email));
@@ -134,11 +125,11 @@ export async function POST(request: NextRequest, context: Context) {
   }
   if (islem === "sifre-sifirla") {
     const result = await db.transaction((tx) => resetPassword(tx, { token: body.token, password: body.password }));
-    return result.ok ? clearSessionCookie(json({ ok: true }), request, SCOPE) : failure(result);
+    return result.ok ? clearSessionCookie(json({ ok: true }), request, SESSION_COOKIES[SCOPE]) : failure(result);
   }
 
   const session = await readSession(db, token, SCOPE);
-  if (!session) return clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SCOPE);
+  if (!session) return clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SESSION_COOKIES[SCOPE]);
   const userId = session.user.id;
   switch (islem) {
     case "profil": {
@@ -151,7 +142,7 @@ export async function POST(request: NextRequest, context: Context) {
     }
     case "hesap-sil": {
       const result = await db.transaction((tx) => deleteAccount(tx, userId, body));
-      return result.ok ? clearSessionCookie(json({ ok: true }), request, SCOPE) : failure(result);
+      return result.ok ? clearSessionCookie(json({ ok: true }), request, SESSION_COOKIES[SCOPE]) : failure(result);
     }
     case "adres-kaydet":
     case "adres-sil":

@@ -58,6 +58,7 @@ import { ChargeList, CostSummary } from "./ChargeList";
 import { CostList } from "./CostList";
 import { ServiceHistory, ServiceStatusBadge, WarrantyState } from "./RequestParts";
 import { ServiceButton, ServiceField, ServiceNotice, ServicePanel } from "./ui";
+import { tr } from "@zenweld/i18n";
 import { WorkRecord } from "./WorkRecord";
 
 /**
@@ -111,7 +112,7 @@ function useServiceDesk(serverPoints?: ServicePoint[]) {
   const requests = SERVER_DATA ? db.serviceRequests : db.serviceRequests.filter((r) => visibleToService(r, point)).map((r) => serviceView(r, point));
 
   const act = async (id: string, action: ServiceAction): Promise<Answer> => {
-    if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
+    if (!point) return { ok: false, error: tr.servicePanel.sessionEnded };
     if (!SERVER_DATA) {
       const before = db.serviceRequests.find((r) => r.id === id);
       const result = runServiceAction(id, action, { point, actor });
@@ -130,7 +131,7 @@ function useServiceDesk(serverPoints?: ServicePoint[]) {
   };
 
   const walkIn = async (fields: Omit<ServiceRequest, "id" | "code" | "status" | "createdAt" | "updatedAt" | "events" | "serviceDealerId" | "serviceCenter" | "assignedAt" | "origin">): Promise<Answer> => {
-    if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
+    if (!point) return { ok: false, error: tr.servicePanel.sessionEnded };
     if (!SERVER_DATA) {
       const saved = createServiceRequest(fields, { point, actor });
       if (saved === "open") return { ok: false, error: SERVICE_FLOW_ERRORS.openRequest };
@@ -148,7 +149,7 @@ function useServiceDesk(serverPoints?: ServicePoint[]) {
     body: Record<string, unknown>,
     local: () => ServiceRequest | string,
   ): Promise<Answer> => {
-    if (!point) return { ok: false, error: "Oturumunuz sona erdi." };
+    if (!point) return { ok: false, error: tr.servicePanel.sessionEnded };
     if (!SERVER_DATA) {
       const result = local();
       return typeof result === "string" ? { ok: false, error: result } : { ok: true };

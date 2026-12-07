@@ -392,24 +392,10 @@ bu parçadan.
 
 **Sadeleştirme ve kod kalitesi (2. parça)**
 
-- Gövde okuma kalıbı `((await request.json().catch(() => null)) ?? {}) as
-  Record<string, unknown>` 7 uçta tekrar ediyor ve nesne olup olmadığına
-  bakmıyor; `lib/server/mail.ts:72`'deki `readJsonObject` ortak yere
-  alınıp hepsinde kullanılsın (2.7'yi de kapatır).
-- "Köken + yönetici oturumu" denetimi `runPanelAction` dışında üç kez elle
-  yazılmış (`yonetim/dosya`, `yonetim/video-yukle`, `yonetim/eposta`);
-  tek ortak fonksiyon olsun.
-- Servis oturumu denetimi ve Türkçe hata metinleri rotanın içinde
-  (`teknik-servis/talep/[islem]/route.ts:49,52`,
-  `teknik-servis/fatura-kontrol/route.ts:22-30`); metinler `tr.ts`'ye,
-  denetim ortak fonksiyona.
 - Üye ve servis hesabının giriş/kilit/sıfırlama kodu iki kopya
   (`accounts.ts` ↔ `service.ts`, `password-reset.ts` ↔ `service.ts:200-266`);
   özet fonksiyonu üç kopya (`session.ts:38`, `password-reset.ts:26`,
   `service.ts:50`). Tek uygulama olsun; 2.4 tek yerde düzelir.
-- Çerez yazma/silme dört fonksiyon (`session-cookie.ts:34-57`) → çerez adı
-  parametreli iki fonksiyon. Tarayıcıdaki istek fonksiyonu üç kopya
-  (`auth-context.tsx:124`, `service-context.tsx:65`, `lib/account-api.ts:7`).
 - Eski demo şifre özeti (`zw1$`) veritabanı modunda da kabul ediliyor
   (`packages/auth/src/server/password.ts:24-27`); canlıya üye yüklenmediği
   için (K-91) kullanılmayan yol, kapatılsın.

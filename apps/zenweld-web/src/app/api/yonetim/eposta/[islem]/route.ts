@@ -2,11 +2,11 @@ import type { NextRequest } from "next/server";
 import { answeredMessageId, isEmailType, parseOutgoingEmail } from "@zenweld/data";
 import { adminSaveEmailSettings, findEmailMessage, markMessageAnswered, readEntityEmails, writeAudit } from "@zenweld/db";
 import { tr } from "@zenweld/i18n";
-import { panelAdmin, runPanelAction } from "@/lib/server/admin";
+import { panelAdmin, panelWriter, runPanelAction } from "@/lib/server/admin";
 import { database, usesDatabase } from "@/lib/server/db";
 import { addressesFor, sendPanelMail } from "@/lib/server/mail";
 import { readSiteMailboxes } from "@/lib/server/mailbox";
-import { json, notFound, sameOrigin } from "@/lib/server/session-cookie";
+import { json, notFound } from "@/lib/server/session-cookie";
 
 /**
  * PANEL › E-POSTA (veritabani modu; KARARLAR K-116)
@@ -38,9 +38,8 @@ export async function POST(request: NextRequest, context: Context) {
   const action = (await context.params).islem;
   if (action === "adresler") return runPanelAction(request, { adresler: adminSaveEmailSettings }, action);
   if (!usesDatabase() || (action !== "gonder" && action !== "oku")) return notFound();
-  if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
-  const actor = await panelAdmin(request);
-  if (!actor) return json({ ok: false, error: tr.panel.sessionEnded }, 401);
+  const actor = await panelWriter(request);
+  if (actor instanceof Response) return actor;
 
   if (action === "oku") {
     const runs = await readSiteMailboxes();

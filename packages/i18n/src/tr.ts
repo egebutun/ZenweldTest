@@ -1217,12 +1217,16 @@ export const tr = {
     loading: "Yükleniyor…",
     redirecting: "Giriş sayfasına yönlendiriliyor…",
     logout: "Çıkış",
+    /** Servis oturumu yokken yapilan islem (sunucu ve servis paneli) */
+    sessionEnded: "Oturumunuz sona erdi. Lütfen yeniden giriş yapın.",
     nav: { overview: "Genel Bakış", requests: "Talepler", invoiceCheck: "Fatura Kontrol", account: "Hesabım" },
     invoiceCheck: {
       title: "Fatura Kontrol",
       intro:
         "Faturayla yapılan garanti kayıtları. Fatura, müşterinin yazdıkları ve SAP satış kaydı yan yana; kararınız onay, ret ya da yeni fatura isteme. Ret ve yeni fatura isteminde yazdığınız notu müşteri görür.",
       centerOnly: "Fatura Kontrol yalnızca merkez servis içindir.",
+      /** Yetkili servis hesabinin karar istegi (sunucu) */
+      centerOnlyDecision: "Fatura Kontrol kararını yalnızca merkez servis verir.",
       failed: "Karar kaydedilemedi. Lütfen tekrar deneyin.",
     },
     overview: {

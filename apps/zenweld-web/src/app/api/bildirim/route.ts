@@ -1,9 +1,9 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { saveSupportMessage } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
-import { botResult, isBot, isEmail, readFields, readJsonObject, recordBot, savedResult, sourcePath } from "@/lib/server/mail";
+import { botResult, isBot, isEmail, readFields, recordBot, savedResult, sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
-import { sameOrigin } from "@/lib/server/session-cookie";
+import { sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
 import { isNotificationType, prepareNotification } from "@/lib/server/notify";
 
 /**

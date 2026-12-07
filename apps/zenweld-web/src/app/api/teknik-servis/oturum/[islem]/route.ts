@@ -12,16 +12,7 @@ import { tr } from "@zenweld/i18n";
 import { getSiteUrl } from "@/lib/seo";
 import { database, usesDatabase } from "@/lib/server/db";
 import { sendCustomerMail, sourcePath } from "@/lib/server/mail";
-import {
-  SERVICE_SESSION_COOKIE,
-  clearServiceCookie,
-  clientInfo,
-  failure,
-  json,
-  notFound,
-  sameOrigin,
-  setServiceCookie,
-} from "@/lib/server/session-cookie";
+import { SERVICE_SESSION_COOKIE, clearSessionCookie, clientInfo, failure, json, notFound, readJsonObject, sameOrigin, setSessionCookie } from "@/lib/server/session-cookie";
 
 /**
  * TEKNIK SERVIS PANELI OTURUMU (KARARLAR K-131; IS-KURALLARI › 28)
@@ -51,7 +42,7 @@ export async function GET(request: NextRequest, context: Context) {
   const session = await readServiceSession(database(), token);
   if (!session) {
     const response = json({ ok: true, account: null });
-    return token ? clearServiceCookie(response, request) : response;
+    return token ? clearSessionCookie(response, request, SERVICE_SESSION_COOKIE) : response;
   }
   return json({ ok: true, account: session.account });
 }
@@ -60,7 +51,7 @@ export async function POST(request: NextRequest, context: Context) {
   const { islem } = await context.params;
   if (!usesDatabase()) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
-  const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  const body = (await readJsonObject(request)) ?? {};
   const db = database();
   const token = request.cookies.get(SERVICE_SESSION_COOKIE)?.value;
 
@@ -68,11 +59,11 @@ export async function POST(request: NextRequest, context: Context) {
     const result = await db.transaction((tx) => serviceLogin(tx, body, clientInfo(request)));
     if (!result.ok) return failure(result);
     await deleteServiceSession(db, token);
-    return setServiceCookie(json({ ok: true, account: result.account }), request, result.session);
+    return setSessionCookie(json({ ok: true, account: result.account }), request, SERVICE_SESSION_COOKIE, result.session);
   }
   if (islem === "cikis") {
     await deleteServiceSession(db, token);
-    return clearServiceCookie(json({ ok: true }), request);
+    return clearSessionCookie(json({ ok: true }), request, SERVICE_SESSION_COOKIE);
   }
   if (islem === "sifre-unuttum") {
     const reset = await db.transaction((tx) => requestServicePasswordReset(tx, body.username));
@@ -98,11 +89,11 @@ export async function POST(request: NextRequest, context: Context) {
   }
   if (islem === "sifre-sifirla") {
     const result = await db.transaction((tx) => resetServicePassword(tx, { token: body.token, password: body.password }));
-    return result.ok ? clearServiceCookie(json({ ok: true }), request) : failure(result);
+    return result.ok ? clearSessionCookie(json({ ok: true }), request, SERVICE_SESSION_COOKIE) : failure(result);
   }
   if (islem === "sifre") {
     const session = await readServiceSession(db, token);
-    if (!session) return clearServiceCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request);
+    if (!session) return clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SERVICE_SESSION_COOKIE);
     const result = await db.transaction((tx) => changeServicePassword(tx, session.account.id, session.sessionId, body));
     return result.ok ? json({ ok: true }) : failure(result);
   }

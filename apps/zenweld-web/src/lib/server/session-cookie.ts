@@ -21,6 +21,19 @@ export const json = (body: unknown, status = 200) =>
 export const failure = (result: AccountFailure) => json({ ok: false, error: result.error }, result.status);
 export const notFound = () => json({ ok: false, error: "bulunamadi" }, 404);
 
+/**
+ * Istek govdesi (JSON) nesne degilse (bozuk, dizi, sayi, null) null. Butun
+ * yazma uclari govdeyi bununla okur (kod incelemesi 2. parca).
+ */
+export async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const body: unknown = await request.json();
+    return body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Bilgisayardaki adres (http) disinda cerez yalnizca HTTPS ile gider. */
 function cookieOptions(request: NextRequest) {
   return {
@@ -31,28 +44,20 @@ function cookieOptions(request: NextRequest) {
   };
 }
 
+/** Oturum cerezi (cookie: SESSION_COOKIES.site / .admin ya da SERVICE_SESSION_COOKIE); suresi oturumun bitisi. */
 export function setSessionCookie(
   response: NextResponse,
   request: NextRequest,
-  scope: SessionScope,
+  cookie: string,
   session: Pick<NewSession, "token" | "expiresAt">,
 ) {
-  response.cookies.set(SESSION_COOKIES[scope], session.token, { ...cookieOptions(request), expires: session.expiresAt });
+  response.cookies.set(cookie, session.token, { ...cookieOptions(request), expires: session.expiresAt });
   return response;
 }
 
-export function clearSessionCookie(response: NextResponse, request: NextRequest, scope: SessionScope) {
-  response.cookies.set(SESSION_COOKIES[scope], "", { ...cookieOptions(request), maxAge: 0 });
-  return response;
-}
-
-export function setServiceCookie(response: NextResponse, request: NextRequest, session: Pick<NewSession, "token" | "expiresAt">) {
-  response.cookies.set(SERVICE_SESSION_COOKIE, session.token, { ...cookieOptions(request), expires: session.expiresAt });
-  return response;
-}
-
-export function clearServiceCookie(response: NextResponse, request: NextRequest) {
-  response.cookies.set(SERVICE_SESSION_COOKIE, "", { ...cookieOptions(request), maxAge: 0 });
+/** Oturum cerezini siler (cikis, oturum bitmis ya da sifre degismis). */
+export function clearSessionCookie(response: NextResponse, request: NextRequest, cookie: string) {
+  response.cookies.set(cookie, "", { ...cookieOptions(request), maxAge: 0 });
   return response;
 }
 

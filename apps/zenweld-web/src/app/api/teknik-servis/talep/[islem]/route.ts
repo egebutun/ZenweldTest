@@ -1,5 +1,4 @@
 import { after, type NextRequest } from "next/server";
-import { readServiceSession } from "@zenweld/auth/server";
 import {
   addServiceCharge,
   addServicePart,
@@ -15,7 +14,8 @@ import {
 import { getDatabaseCatalog } from "@/lib/server/catalog";
 import { database, usesDatabase } from "@/lib/server/db";
 import { notifyCustomerDone, notifyCustomerPrice, notifyServiceAssigned } from "@/lib/server/service-mail";
-import { SERVICE_SESSION_COOKIE, clientInfo, json, notFound, sameOrigin } from "@/lib/server/session-cookie";
+import { serviceWriter } from "@/lib/server/service-session";
+import { clientInfo, json, notFound, readJsonObject } from "@/lib/server/session-cookie";
 
 /**
  * TEKNIK SERVIS PANELI › TALEPLER (veritabani modu; 3. asama; KARARLAR K-134)
@@ -46,11 +46,10 @@ type Context = { params: Promise<{ islem: string }> };
 export async function POST(request: NextRequest, context: Context) {
   const { islem } = await context.params;
   if (!usesDatabase() || !["islem", "yeni", "parca", "parca-sil", "is-kaydi", "ucret", "ucret-sil", "onaya-gonder", "musteri-karari", "onarmadan-kapat"].includes(islem)) return notFound();
-  if (!sameOrigin(request)) return json({ ok: false, error: "İzin verilmeyen istek." }, 403);
   const db = database();
-  const session = await readServiceSession(db, request.cookies.get(SERVICE_SESSION_COOKIE)?.value);
-  if (!session) return json({ ok: false, error: "Oturumunuz sona erdi. Lütfen yeniden giriş yapın." }, 401);
-  const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  const session = await serviceWriter(request, db);
+  if (session instanceof Response) return session;
+  const body = (await readJsonObject(request)) ?? {};
   const at = new Date();
 
   if (islem === "yeni") {

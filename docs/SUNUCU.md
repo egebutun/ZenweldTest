@@ -1247,7 +1247,10 @@ yazılır. Kuralların yöneticinin gördüğü hali:
   oturumu olan yönetici yazar (yoksa 401); başka siteden gelen istek
   reddedilir (403). Her işlem tek işlemdir (transaction). Ortak kurallar:
   `src/panel.ts`; ortak uç akışı: `apps/zenweld-web/src/lib/server/admin.ts`
-  (`runPanelAction`); tarayıcı: `apps/zenweld-web/src/lib/admin-panel.ts`.
+  (`runPanelAction`; dosya, video ve e-posta uçları da aynı kapıyı
+  kullanır: `panelWriter`); tarayıcı: `apps/zenweld-web/src/lib/admin-panel.ts`.
+  Uçlar istek gövdesini tek yardımcıyla okur (`readJsonObject`,
+  `lib/server/session-cookie.ts`): nesne olmayan gövde boş istek sayılır.
   Ürün kaydı ile stok dosyası aynı anda çalışınca veritabanı birini
   kilitlenme (deadlock) yüzünden durdurabilir; bu iki işlem o durumda bir
   kez yeniden denenir (`retryOnDeadlock`; dışarıya etkisi olmayan, e-posta
@@ -1569,7 +1572,9 @@ K-132).
   (`serviceWarrantyView`).
 - `POST /api/teknik-servis/talep/islem` (`serviceRequestAct`): `{id,
   action: accept | reject | status | cancel | transfer, status?, note?}`.
-  Servis oturumu (401), aynı site (403). Talep kilitlenir; servis yalnızca
+  Servis oturumu (401), aynı site (403); bu iki denetim talep uçlarında ve
+  Fatura Kontrol kararında ortak (`lib/server/service-session.ts` ›
+  `serviceWriter`; yanıtlar diğer uçlarla aynı). Talep kilitlenir; servis yalnızca
   kendisine atanmış talepte işlem yapar (400). Reddedilen talep sıradaki
   noktaya, devredilen talep merkeze atanır; talep, değişiklik kaydı ve
   işlem kaydı ("<nokta> · <yetkili kişi>", adres) yazılır; yeni atanan
