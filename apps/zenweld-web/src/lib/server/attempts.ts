@@ -21,8 +21,9 @@
  * bilinmeyenler tek sayacta toplanip birinin yanlislari herkesi kilitlemesin.
  *
  * Sayaclar bu sunucunun belleginde tutulur; birden cok sunucu calisirsa her
- * biri ayri sayar (canlidan once web sunucusunun istek siniri da acilacak:
- * docs/SUNUCU.md › 9). Bellek buyumesin diye her sayacta en cok
+ * biri ayri sayar (canlidan once paylasilan depoda istek siniri kurulacak:
+ * docs/YAPILACAKLAR.md › Formlar — güvenlik; sayaclarin anlatimi
+ * docs/SUNUCU.md › 7 Uyelik ve › 9 Formlar). Bellek buyumesin diye her sayacta en cok
  * MAX_ENTRIES kayit durur; dolarsa en eski kayit atilir.
  */
 

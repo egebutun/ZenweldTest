@@ -34,6 +34,7 @@ export * from "./service-flow";
 export * from "./spare-parts";
 export * from "./service-prices";
 export * from "./csv";
+export * from "./demo-hash";
 export * from "./spare-parts-import";
 export * from "./schematics";
 export * from "./service-work";

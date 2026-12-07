@@ -25,7 +25,8 @@ import {
  *
  * Yalnizca yonetici girer; oturum girisinden 8 saat sonra biter, uzamaz.
  * Cerez sitenin uyelik cerezinden ayridir (zw_panel). Basarili giris ve
- * cikis islem kaydina (audit_log) yazilir (KARARLAR K-99).
+ * cikis islem kaydina (audit_log) yazilir (KARARLAR K-99); basarisiz giris
+ * de (writeFailedLogin; kod incelemesi 2.3).
  */
 
 export const runtime = "nodejs";

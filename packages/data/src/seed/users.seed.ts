@@ -1,28 +1,12 @@
+import { demoHash } from "../demo-hash";
 import type { Address, User } from "../types";
 
 /**
  * DEMO hesaplar.
  *
- * !! UYARI !! Sifreler tarayicida basit bir hash ile saklanir; bu yapi
- * yalnizca sunum/demo icindir, gercek kimlik dogrulama degildir.
- * Sifreler README.md'de yazilidir; yonetici sifresi ayrica panelin
- * giris ekraninda (/yonetim/giris) gosterilir.
+ * Sifreler demo ozetiyle (demo-hash.ts) yazilir; demo modunda giris gercek
+ * guvenlik degildir. Sifreler yalnizca README.md'de yazar.
  */
-
-/** demoHash("admin123") gibi — packages/auth/src/hash.ts ile ayni algoritma. */
-export function demoHash(input: string): string {
-  let h1 = 0x811c9dc5;
-  for (let i = 0; i < input.length; i++) {
-    h1 ^= input.charCodeAt(i);
-    h1 = Math.imul(h1, 0x01000193) >>> 0;
-  }
-  let h2 = 0x0;
-  for (let i = input.length - 1; i >= 0; i--) {
-    h2 ^= input.charCodeAt(i);
-    h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
-  }
-  return `zw1$${h1.toString(16)}${h2.toString(16)}`;
-}
 
 export const users: User[] = [
   {

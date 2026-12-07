@@ -151,7 +151,8 @@ herkes görür, tarayıcıya örnek veri gönderilmez. Tablolar:
 Bilgisayarda PostgreSQL 18 kurup siteyi veritabanı modunda açmak için:
 
 ```bash
-# 1. PostgreSQL 18'i başlatın. Docker ile:
+# 1. PostgreSQL 18'i başlatın. Docker ile (yalnızca bu bilgisayardan
+#    bağlanılır; ağdaki başka cihazlara açık değildir):
 docker compose up -d
 #    PostgreSQL 18 bilgisayarda zaten kuruluysa (Postgres.app, Homebrew)
 #    Docker yerine bir kez:

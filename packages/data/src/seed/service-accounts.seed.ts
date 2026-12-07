@@ -1,5 +1,5 @@
 import type { ServiceAccount, ServiceTechnician } from "../types";
-import { demoHash } from "./users.seed";
+import { demoHash } from "../demo-hash";
 
 /**
  * DEMO teknik servis hesaplari ve teknisyenleri (KARARLAR K-131).

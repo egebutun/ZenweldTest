@@ -240,6 +240,10 @@ açılınca çalışır), işlem kaydının 2 yıldan eskisini silme
 | `Referrer-Policy` | Dış sitelere yalnızca alan adı gider, sayfa yolu gitmez |
 | `Permissions-Policy` | Kamera, mikrofon, ödeme ve USB kapalı; konum yalnızca sitenin kendisine açık (bayi ağı sayfasındaki **Konumumu Kullan**) |
 
+Next.js'in kendiliğinden eklediği `X-Powered-By: Next.js` başlığı
+gönderilmez (`poweredByHeader: false`): sitenin hangi yazılımla çalıştığı
+söylenmez.
+
 Güvenlik politikasının (CSP) bugün izin verdiği dış adresler:
 
 - **Görseller:** her `https` adresi (panelden herhangi bir görsel adresi
@@ -1263,7 +1267,8 @@ yazılır. Kuralların yöneticinin gördüğü hali:
   `changes`. Güncellemede yalnızca değişen alanlar (`{ alan: [eski, yeni] }`;
   `changedFields`), oluşturmada kaydın ilk hali, silmede son hali.
   Değişiklik yoksa hiçbir şey yazılmaz. Panel girişi ve çıkışı da yazılır
-  (`login`/`logout`, `users`, okunur ad yöneticinin e-postası). Sistemin
+  (`login`/`logout`, `users`, okunur ad yöneticinin e-postası); başarısız
+  panel girişi de (`login_failed`; ayrıntı: [7](#7-üyelik) › Panel girişi). Sistemin
   yaptığı iptal (süresi dolan havale) yazılmaz.
 - **Sıra okları** `position`'ı 1, 2, 3… yapar; `updated_at` değişmez (sıra
   kaydın içeriği sayılmaz). Değişen her satır işlem kaydına yazılır.

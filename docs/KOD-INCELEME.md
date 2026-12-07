@@ -410,8 +410,6 @@ bu parçadan.
 - Çerez yazma/silme dört fonksiyon (`session-cookie.ts:34-57`) → çerez adı
   parametreli iki fonksiyon. Tarayıcıdaki istek fonksiyonu üç kopya
   (`auth-context.tsx:124`, `service-context.tsx:65`, `lib/account-api.ts:7`).
-- Eski yorumlar: `packages/auth/src/hash.ts:1-8` ("canlıdan önce
-  Supabase/Auth0"; argon2 zaten var).
 - Eski demo şifre özeti (`zw1$`) veritabanı modunda da kabul ediliyor
   (`packages/auth/src/server/password.ts:24-27`); canlıya üye yüklenmediği
   için (K-91) kullanılmayan yol, kapatılsın.
@@ -421,12 +419,6 @@ garantiyi görmesi (`garanti-kaydi.spec.ts:101` yorumu "başka üye açamaz"
 diyor ama denemiyor); `clientInfo` ve deneme sayacı; olmayan hesapta aynı
 yanıt; servis hesabının `/api/yonetim/*`, üyenin `/api/teknik-servis/*`
 çağırması; `yonetici:olustur` komutu.
-
-**Belge–kod uyuşmazlıkları (2. parça):** SUNUCU › 10 "işlem kaydına
-yöneticinin IP'si yazılır" (IP sahte olabilir; web sunucusu şartı
-yazmıyor); `attempts.ts:8-9` "SUNUCU › 9" diyor, öyle bir bölüm yok
-(konu YAPILACAKLAR › Formlar — güvenlik'te); SUNUCU › 7 "panel girişi ve
-çıkışı kayda yazılır" (yalnızca başarılı giriş).
 
 ### 3. Veritabanı katmanı
 
@@ -964,9 +956,6 @@ yazılı (yanıt süresindeki fark 2.2'yle düzeltildi). K-47: güven şeridi sa
 
 **Sadeleştirme ve kod kalitesi (10. parça)**
 
-- Demo şifre özeti (`demoHash`) iki kopya: `packages/auth/src/hash.ts:9-21`
-  ve `packages/data/src/seed/users.seed.ts:13-25`; biri değişirse örnek
-  hesaplara girilemez. Tek yerden alınsın.
 - E-posta deseni 12 yerde ayrı yazılı (`auth/src/rules.ts:25`,
   `data/src/coupon.ts:31`, `email.ts:73`, `settings-rules.ts:43`,
   `network-rules.ts:40, 57`, `service-accounts.ts:64`, `db/src/forms.ts:87`,
@@ -1074,8 +1063,6 @@ YAPILACAKLAR › Canlı sunucu ve Vercel temizliği'ne taşındı.
 
 12.5 **Kullanılmayan görsel küçültme ucu (`/_next/image`) açık** (hız ve
    sunucu yükü): SEO.md › 18 › madde 47'ye taşındı.
-12.6 **`X-Powered-By: Next.js` başlığı gidiyor.** Düşük. `poweredByHeader:
-   false`.
 12.7 **Node sürümü sınırı gerçeği yansıtmıyor.** Düşük.
    - `package.json:33` `>=20.9` diyor; `next.config.mjs` 20.10, betikler
      20.12, e-posta okuyucu ve test araçları 20.19 / 22.12 istiyor. Node
@@ -1087,10 +1074,6 @@ YAPILACAKLAR › Canlı sunucu ve Vercel temizliği'ne taşındı.
      derleme (`eslint`, `typescript`, `tailwindcss`) ve `db:migrate`,
      `db:yukle`, `yonetici:olustur` (`tsx`) kırılır. Düzeltme: SUNUCU.md › 3
      ve README'ye "sunucuda `npm ci` geliştirme paketleriyle".
-12.10 **`.gitignore` eksikleri ve geliştirme veritabanının portu.** Düşük.
-   - `.env.production`, `.env.development`, `.claude/settings.local.json`
-     yok sayılmıyor; `docker-compose.yml` veritabanını bütün ağ
-     arayüzlerine açıyor (`127.0.0.1:5432:5432` yeterli).
 
 **Güvenlik başlıkları (12. parça):** site, panel, servis paneli, API ve
 dosyalarda aynı temel başlıklar var (güvenlik politikası, çerçeve yasağı,

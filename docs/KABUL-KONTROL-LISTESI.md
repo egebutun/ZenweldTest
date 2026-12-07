@@ -177,7 +177,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       araçları › Ağ ya da `curl -I`): `Content-Security-Policy`,
       `Strict-Transport-Security`, `X-Frame-Options: DENY`,
       `X-Content-Type-Options: nosniff`, `Referrer-Policy`,
-      `Permissions-Policy`.
+      `Permissions-Policy`. `X-Powered-By` başlığı yoktur.
 - [ ] Sitede ve panelde gezinirken tarayıcı konsolunda "Content Security
       Policy" uyarısı çıkmaz; bayi haritası, iletişim sayfasındaki Google
       Haritalar, blog/haber görselleri ve panelde açılan PDF belgeler
@@ -1206,7 +1206,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Panel oturumu kapanmışken (ör. başka sekmede çıkış) yapılan işlem
       kaydedilmez: "Panel oturumunuz kapanmış. Lütfen yeniden giriş yapın."
 - [ ] `npm run db:studio` › `audit_log`: her işlem, panel girişi ve çıkışı
-      yöneticinin adıyla, değişen alanların eski ve yeni haliyle yazılmıştır.
+      yöneticinin adıyla, değişen alanların eski ve yeni haliyle yazılmıştır;
+      başarısız panel girişi `login_failed` olarak (yazılan e-posta ve sonuç).
 
 **Veritabanı modunda Talepler ekranları (KARARLAR K-99, K-100):**
 

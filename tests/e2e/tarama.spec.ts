@@ -60,6 +60,8 @@ test.describe("ziyaretçi", () => {
       expect(headers["x-content-type-options"], path).toBe("nosniff");
       expect(headers["referrer-policy"], path).toBeTruthy();
       expect(headers["permissions-policy"], path).toBeTruthy();
+      // Sitenin hangi yazilimla calistigi soylenmez (kod incelemesi 12.6).
+      expect(headers["x-powered-by"], path).toBeUndefined();
     }
     expect((await request.get("/yonetim/giris")).headers()["x-robots-tag"]).toContain("noindex");
     // Teknik servis paneli ve B2B girisi de arama motorlarina her zaman kapali (K-131, K-165).

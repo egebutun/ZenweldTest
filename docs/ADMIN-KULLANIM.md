@@ -132,7 +132,8 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
       ve **İşlem Kaydı** ([24](#i̇şlem-kaydı-veritabanı-modu)).
     - **Panel ana sayfası** (Ana site ve Teknik Servis özetleri;
       [3](#3-panel-ana-sayfa)).
-  - Panele her giriş ve çıkış işlem kaydına (`audit_log`) yazılır.
+  - Panele her giriş ve çıkış işlem kaydına (`audit_log`) yazılır;
+    başarısız giriş de (yazılan e-posta, ziyaretçinin adresi ve sonuç).
 
 **Giriş ekranı:**
 

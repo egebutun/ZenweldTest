@@ -73,6 +73,8 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // Yanitlarda "X-Powered-By: Next.js" basligi gitmez (kod incelemesi 12.6).
+  poweredByHeader: false,
   // Derleme klasoru. Veritabani modunun tarayici testleri (npm run
   // test:e2e:db) ayri klasore derler; demo derlemesi (.next) bozulmaz.
   distDir: process.env.NEXT_DIST_DIR || ".next",

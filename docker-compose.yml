@@ -13,8 +13,9 @@ services:
       POSTGRES_USER: zenweld
       POSTGRES_PASSWORD: zenweld
       POSTGRES_DB: zenweld
+    # Yalnizca bu bilgisayardan baglanilir (agdaki baska cihazlardan degil).
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       # PostgreSQL 18 görüntüsünde veri klasörü bu klasörün altındadır.
       - zenweld-db:/var/lib/postgresql
