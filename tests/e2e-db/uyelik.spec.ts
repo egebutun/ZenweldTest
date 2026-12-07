@@ -217,6 +217,8 @@ test("şifre sıfırlama: aynı mesaj; bağlantıyla yeni şifre, tek kullanım,
     const [logged] = await mailLog();
     expect(logged.body).toContain(tr.auth.reset.linkHidden);
     expect(logged.body).not.toContain("anahtar=");
+    // Uyenin yazdigi ad e-postaya girmez (kod incelemesi 2.5): ad alanina yazilan metin baskasina gitmesin.
+    expect(logged.body.startsWith("Merhaba,\n")).toBe(true);
 
     // E-posta bu ortamda gitmez: bilinen bir anahtar dogrudan yazilir.
     const token = `e2e-${Date.now()}`;

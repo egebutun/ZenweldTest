@@ -1088,7 +1088,9 @@ Veritabanı modunda üyelik, panel girişi ve şifre sıfırlama sunucuda
      "Zenweld şifre sıfırlama" konulu düz metin e-posta gider. Gönderen
      Panel › E-posta › Şifre Sıfırlama › Adresler'deki adrestir (yoksa
      info@zenweld.com; K-116). Metin kodda sabittir
-     (`packages/i18n/src/tr.ts`).
+     (`packages/i18n/src/tr.ts`); "Merhaba," ile başlar, üyenin adı
+     yazılmaz (ad alanına yazılan metin başkasına gitmesin; kod incelemesi
+     2.5).
    - Bağlantı 1 saat geçerli ve tek kullanımlık; aynı hesap için 15
      dakikada bir. Gönderim `email_log`'a bağlantısız yazılır.
    - E-posta servisi kurulmadığı için bugün hiçbir e-posta gitmez.

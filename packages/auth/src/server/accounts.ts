@@ -189,24 +189,43 @@ export async function updateProfile(
   return { ok: true, user: publicUser(user) };
 }
 
-/** Sifre degistirme: mevcut sifre dogru olmali; uyenin diger oturumlari kapanir, bu oturum acik kalir. */
+/**
+ * Oturum acikken mevcut sifre denemesi (sifre degistirme, hesap silme; kod
+ * incelemesi 2.4): giristeki sayac ve kilit burada da gecerlidir (K-94).
+ * Hesap kilitliyse 429; yanlis sifre sayilir, 15 dakikada 10. yanlista
+ * hesap 15 dakika kilitlenir (giris de kapanir). Dogruysa null. Cagiran
+ * uye satirini kilitleyerek okur ve islem (transaction) icinde cagirir.
+ */
+async function currentPasswordProblem(db: AuthDb, user: UserRow, plain: unknown, wrong: string, now: Date): Promise<AccountFailure | null> {
+  if (isLoginLocked(attemptsOf(user), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
+  if ((await checkPassword(typeof plain === "string" ? plain : "", user.passwordHash)).ok) return null;
+  const next = afterFailedLogin(attemptsOf(user), now);
+  await db.update(schema.users).set(attemptColumns(next)).where(eq(schema.users.id, user.id));
+  return next.lockedUntil ? fail(429, AUTH_ERRORS.tooManyAttempts) : fail(400, wrong);
+}
+
+/**
+ * Sifre degistirme: mevcut sifre dogru olmali (yanlis denemeler girisle
+ * ayni sayacta); uyenin diger oturumlari kapanir, bu oturum acik kalir.
+ * Islem icinde cagrilir.
+ */
 export async function changePassword(
   db: AuthDb,
   userId: string,
   sessionId: string,
   input: { current?: unknown; next?: unknown },
+  now = new Date(),
 ): Promise<{ ok: true } | AccountFailure> {
-  const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId));
+  const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId)).for("update");
   if (!user) return fail(401, AUTH_ERRORS.sessionEnded);
-  const current = typeof input.current === "string" ? input.current : "";
-  if (!(await checkPassword(current, user.passwordHash)).ok) return fail(400, AUTH_ERRORS.wrongCurrentPassword);
+  const wrong = await currentPasswordProblem(db, user, input.current, AUTH_ERRORS.wrongCurrentPassword, now);
+  if (wrong) return wrong;
   const next = typeof input.next === "string" ? input.next : "";
   const problem = passwordProblem(next);
   if (problem) return fail(400, problem);
-  const now = new Date();
   await db
     .update(schema.users)
-    .set({ passwordHash: await hashPassword(next), passwordChangedAt: now, updatedAt: now })
+    .set({ ...attemptColumns(NO_FAILED_LOGINS), passwordHash: await hashPassword(next), passwordChangedAt: now, updatedAt: now })
     .where(eq(schema.users.id, userId));
   await deleteUserSessions(db, userId, sessionId);
   return { ok: true };
@@ -215,17 +234,19 @@ export async function changePassword(
 /**
  * Uye kendi hesabini siler (sifresiyle). Adresleri, oturumlari ve
  * favorileri silinir; siparis, teklif, servis, iade, garanti ve
- * yorumlardaki bag bosalir (VERITABANI.md › users).
+ * yorumlardaki bag bosalir (VERITABANI.md › users). Yanlis sifre denemeleri
+ * girisle ayni sayacta. Islem icinde cagrilir.
  */
 export async function deleteAccount(
   db: AuthDb,
   userId: string,
   input: { password?: unknown },
+  now = new Date(),
 ): Promise<{ ok: true } | AccountFailure> {
-  const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId));
+  const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId)).for("update");
   if (!user) return fail(401, AUTH_ERRORS.sessionEnded);
-  const password = typeof input.password === "string" ? input.password : "";
-  if (!(await checkPassword(password, user.passwordHash)).ok) return fail(400, AUTH_ERRORS.wrongPassword);
+  const wrong = await currentPasswordProblem(db, user, input.password, AUTH_ERRORS.wrongPassword, now);
+  if (wrong) return wrong;
   await db.delete(schema.users).where(eq(schema.users.id, userId));
   return { ok: true };
 }

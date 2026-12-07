@@ -171,7 +171,12 @@ export async function deleteServiceSession(db: AuthDb, token: string | undefined
   if (token) await db.delete(schema.serviceSessions).where(eq(schema.serviceSessions.id, digest(token)));
 }
 
-/** Sifre degistirme: mevcut sifre dogru olmali; hesabin diger oturumlari kapanir, bu oturum acik kalir. */
+/**
+ * Sifre degistirme: mevcut sifre dogru olmali; hesabin diger oturumlari
+ * kapanir, bu oturum acik kalir. Yanlis mevcut sifre girisle ayni sayacta:
+ * 15 dakikada 10. yanlista hesap 15 dakika kilitlenir (kod incelemesi
+ * 2.4). Islem icinde cagrilir.
+ */
 export async function changeServicePassword(
   db: AuthDb,
   accountId: string,
@@ -179,16 +184,21 @@ export async function changeServicePassword(
   input: { current?: unknown; next?: unknown },
   now = new Date(),
 ): Promise<{ ok: true } | AccountFailure> {
-  const [account] = await db.select().from(schema.serviceAccounts).where(eq(schema.serviceAccounts.id, accountId));
+  const [account] = await db.select().from(schema.serviceAccounts).where(eq(schema.serviceAccounts.id, accountId)).for("update");
   if (!account) return fail(401, AUTH_ERRORS.sessionEnded);
+  if (isLoginLocked(attemptsOf(account), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
   const current = typeof input.current === "string" ? input.current : "";
-  if (!(await checkPassword(current, account.passwordHash)).ok) return fail(400, AUTH_ERRORS.wrongCurrentPassword);
+  if (!(await checkPassword(current, account.passwordHash)).ok) {
+    const failed = afterFailedLogin(attemptsOf(account), now);
+    await db.update(schema.serviceAccounts).set(attemptColumns(failed)).where(eq(schema.serviceAccounts.id, accountId));
+    return failed.lockedUntil ? fail(429, AUTH_ERRORS.tooManyAttempts) : fail(400, AUTH_ERRORS.wrongCurrentPassword);
+  }
   const next = typeof input.next === "string" ? input.next : "";
   const problem = passwordProblem(next);
   if (problem) return fail(400, problem);
   await db
     .update(schema.serviceAccounts)
-    .set({ passwordHash: await hashPassword(next), passwordChangedAt: now, updatedAt: now })
+    .set({ ...attemptColumns(NO_FAILED_LOGINS), passwordHash: await hashPassword(next), passwordChangedAt: now, updatedAt: now })
     .where(eq(schema.serviceAccounts.id, accountId));
   await db
     .delete(schema.serviceSessions)

@@ -16,8 +16,6 @@ import { expect, test } from "./yardimci";
  * - Herkese acik uc (PUBLIC; giris, kayit, formlar): baska siteden gelen
  *   istek 403. Cerezsiz istek kayit yapabileceginden gonderilmez.
  * - Zamanlanmis is ucu (BEARER): anahtarsiz ve yanlis anahtarla 401.
- * - Bilinen eksik (KNOWN_GAPS): baska siteden gelen istek bugun reddedilmiyor;
- *   duzeltilince test duser ve uc listeden cikarilir.
  *
  * Herkese acik bir uc eklenince bu listelere nedeniyle yazilir; yazilmazsa
  * test onu oturum isteyen uc sayar ve duser. Okuma uclari (GET) burada
@@ -48,6 +46,10 @@ const PUBLIC: Record<string, string> = {
   "POST /api/teknik-servis/oturum/cikis": "servis paneli çıkışı (oturum yoksa bir şey yapmaz)",
   "POST /api/teknik-servis/oturum/sifre-unuttum": "servis hesabı şifre sıfırlama isteği",
   "POST /api/teknik-servis/oturum/sifre-sifirla": "e-postadaki anahtarla yeni servis şifresi",
+  // Baska siteden gelen istek denetimi kod incelemesi 2.6 ile eklendi.
+  "POST /api/bayilik": "bayilik başvurusu formu",
+  "POST /api/destek": "destek sorusu formu",
+  "POST /api/bildirim": "iletişim formu ve bildirimler",
 };
 
 /** Gizli anahtarla (Authorization: Bearer) acilan zamanlanmis is uclari; tarayici cerezi kullanmaz. */
@@ -59,16 +61,6 @@ const BEARER: Record<string, string> = {
   "POST /api/posta/oku": "posta kutusu okuma (CRON_SECRET)",
 };
 
-/**
- * Bilinen eksik: herkese acik ama baska siteden gelen istek denetimi yok
- * (kod incelemesi 2.6; düzeltilince listeden çıkar ve PUBLIC'e yaz).
- */
-const KNOWN_GAPS: Record<string, string> = {
-  "POST /api/bayilik": "bayilik başvurusu formu",
-  "POST /api/destek": "destek sorusu formu",
-  "POST /api/bildirim": "iletişim formu ve bildirimler",
-};
-
 type Endpoint = { method: (typeof WRITE_METHODS)[number]; path: string; key: string };
 
 test("uçların listesi koddan çıkarılır; istisna listelerindeki her uç gerçekten var", () => {
@@ -77,13 +69,13 @@ test("uçların listesi koddan çıkarılır; istisna listelerindeki her uç ger
   for (const known of ["POST /api/yonetim/katalog/urun", "POST /api/teknik-servis/talep/islem", "POST /api/uyelik/profil", "POST /api/siparis/ver"]) {
     expect(keys, known).toContain(known);
   }
-  for (const listed of [...Object.keys(PUBLIC), ...Object.keys(BEARER), ...Object.keys(KNOWN_GAPS)]) {
+  for (const listed of [...Object.keys(PUBLIC), ...Object.keys(BEARER)]) {
     expect(keys, `${listed} listede ama kodda yok; listeden çıkarın`).toContain(listed);
   }
 });
 
 test("oturum isteyen her yazma ucu: çerezsiz istek 401, başka siteden gelen istek 403", async ({ request }) => {
-  const guarded = writeEndpoints().filter((e) => !(e.key in PUBLIC || e.key in BEARER || e.key in KNOWN_GAPS));
+  const guarded = writeEndpoints().filter((e) => !(e.key in PUBLIC || e.key in BEARER));
   expect(guarded.length).toBeGreaterThan(100);
   for (const endpoint of guarded) {
     expect.soft(await status(request, endpoint), `${endpoint.key}: çerezsiz (oturum isteyen uç; herkese açıksa PUBLIC'e yazın)`).toBe(401);
@@ -101,14 +93,6 @@ test("zamanlanmış iş uçları: anahtarsız ve yanlış anahtarla 401", async 
   for (const endpoint of writeEndpoints().filter((e) => e.key in BEARER)) {
     expect.soft(await status(request, endpoint), `${endpoint.key}: anahtarsız`).toBe(401);
     expect.soft(await status(request, endpoint, { authorization: "Bearer yanlis-anahtar" }), `${endpoint.key}: yanlış anahtar`).toBe(401);
-  }
-});
-
-test("bilinen eksik (kod incelemesi 2.6): üç form ucu başka siteden gelen isteği bugün reddetmiyor", async ({ request }) => {
-  for (const endpoint of writeEndpoints().filter((e) => e.key in KNOWN_GAPS)) {
-    expect
-      .soft(await status(request, endpoint, OTHER_SITE), `${endpoint.key}: 2.6 düzeltildiyse KNOWN_GAPS'ten çıkarıp PUBLIC'e yazın`)
-      .not.toBe(403);
   }
 });
 

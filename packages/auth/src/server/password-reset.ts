@@ -34,7 +34,7 @@ export async function requestPasswordReset(
   db: AuthDb,
   email: unknown,
   now = new Date(),
-): Promise<{ token: string; email: string; firstName: string; expiresAt: Date } | null> {
+): Promise<{ token: string; email: string; expiresAt: Date } | null> {
   const wanted = typeof email === "string" ? email.trim().toLowerCase() : "";
   if (!wanted) return null;
   // Uye satiri kilitlenir: ayni anda gelen iki istek iki baglanti uretmesin.
@@ -57,7 +57,7 @@ export async function requestPasswordReset(
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now.getTime() + RESET_RULES.lifetimeMs);
   await db.insert(schema.passwordResetTokens).values({ tokenHash: digest(token), userId: found.id, createdAt: now, expiresAt });
-  return { token, email: found.email, firstName: found.firstName, expiresAt };
+  return { token, email: found.email, expiresAt };
 }
 
 /** Baglantidaki anahtarla yeni sifre. Cagiran bir islem (transaction) icinde cagirir. */

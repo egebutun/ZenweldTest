@@ -4,6 +4,7 @@ import { saveDealerApplication } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
 import { botResult, isBot, readFields, readJsonObject, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
+import { sameOrigin } from "@/lib/server/session-cookie";
 
 /**
  * BAYILIK BASVURUSU — E-POSTA GONDERIMI
@@ -36,6 +37,8 @@ const FIELDS: [string, string][] = [
 ];
 
 export async function POST(request: NextRequest) {
+  // Baska siteden gelen istek reddedilir (kod incelemesi 2.6; diger formlardaki gibi).
+  if (!sameOrigin(request)) return NextResponse.json({ ok: false, error: "baska-site" }, { status: 403 });
   const body = await readJsonObject(request);
   const page = sourcePath(request);
   if (body && isBot(body)) {

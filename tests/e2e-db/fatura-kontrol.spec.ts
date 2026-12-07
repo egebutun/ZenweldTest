@@ -132,6 +132,8 @@ test("merkez servis kendi panelinden onaylar; yetkili servis ve ziyaretçi karar
   await expect(detail).toContainText("Karar kaydedildi: Onaylı.");
   await expect.poll(async () => (await row()).check_status).toBe("approved");
   expect((await row()).checked_by).toMatch(/^Merkez servis · /);
+  // Nesne olmayan govde 400 (kod incelemesi 2.7; once 500 veriyordu).
+  expect((await center.request.post("/api/teknik-servis/fatura-kontrol", { data: [id, "approve"] })).status()).toBe(400);
   await signOut(center);
 
   // Garanti sorgulamada onayli; not donmez.

@@ -3,6 +3,7 @@ import { saveSupportMessage } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
 import { botResult, isBot, isEmail, readFields, readJsonObject, recordBot, savedResult, sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
+import { sameOrigin } from "@/lib/server/session-cookie";
 import { isNotificationType, prepareNotification } from "@/lib/server/notify";
 
 /**
@@ -21,6 +22,8 @@ import { isNotificationType, prepareNotification } from "@/lib/server/notify";
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
+  // Baska siteden gelen istek reddedilir (kod incelemesi 2.6; diger formlardaki gibi).
+  if (!sameOrigin(request)) return NextResponse.json({ ok: false, error: "baska-site" }, { status: 403 });
   const body = await readJsonObject(request);
   const page = sourcePath(request);
   if (body && isBot(body)) {

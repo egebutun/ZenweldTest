@@ -112,7 +112,9 @@ export async function POST(request: NextRequest, context: Context) {
     if (reset) {
       // Baglanti sitenin tanimli adresiyle kurulur (istegin Host basligiyla degil).
       const link = `${getSiteUrl()}/sifre-sifirla?anahtar=${reset.token}`;
-      const body = tr.auth.reset.mailBody.replace("{name}", reset.firstName);
+      // Uyenin adi yazilmaz: ad alanina yazilan serbest metin Zenweld'in
+      // adresinden baskasina gitmesin (kod incelemesi 2.5).
+      const body = tr.auth.reset.mailBody;
       const page = sourcePath(request);
       // E-posta yanittan sonra gider: hesap varken yanit gecikmesin (kimin
       // uye oldugu yanit suresinden anlasilmasin; kod incelemesi 2.2).
@@ -144,11 +146,11 @@ export async function POST(request: NextRequest, context: Context) {
       return result.ok ? json({ ok: true, user: result.user }) : failure(result);
     }
     case "sifre": {
-      const result = await changePassword(db, userId, session.sessionId, body);
+      const result = await db.transaction((tx) => changePassword(tx, userId, session.sessionId, body));
       return result.ok ? json({ ok: true }) : failure(result);
     }
     case "hesap-sil": {
-      const result = await deleteAccount(db, userId, body);
+      const result = await db.transaction((tx) => deleteAccount(tx, userId, body));
       return result.ok ? clearSessionCookie(json({ ok: true }), request, SCOPE) : failure(result);
     }
     case "adres-kaydet":

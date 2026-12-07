@@ -202,6 +202,22 @@ describe("şifre", () => {
     });
   });
 
+  it("şifre değiştirmede yanlış mevcut şifre girişle aynı sayaçta: 10. yanlışta 15 dakika kilit, giriş de kapanır (kod incelemesi 2.4)", async () => {
+    await withService(async (db) => {
+      const login = await serviceLogin(db, { username: "ostim", password: "servis123" }, {}, T0);
+      if (!login.ok) throw new Error(login.error);
+      const session = (await readServiceSession(db, login.session.token, T0))!;
+      const change = (current: string, minute: number) =>
+        changeServicePassword(db, "sa-ostim", session.sessionId, { current, next: "yenisifre2" }, later(minute * MIN));
+      for (let i = 0; i < 9; i++) expect(await change("yanlis", i)).toMatchObject({ status: 400, error: AUTH_ERRORS.wrongCurrentPassword });
+      expect(await change("yanlis", 9)).toMatchObject({ status: 429, error: AUTH_ERRORS.tooManyAttempts });
+      expect(await change("servis123", 10)).toMatchObject({ status: 429 });
+      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, {}, later(10 * MIN))).toMatchObject({ status: 429 });
+      expect(await change("servis123", 25)).toEqual({ ok: true });
+      expect(await serviceLogin(db, { username: "ostim", password: "yenisifre2" }, {}, later(26 * MIN))).toMatchObject({ ok: true });
+    });
+  });
+
   it("sıfırlama: bağlantı hesabın e-postası için üretilir; tek kullanımlık, 1 saat geçerli, 15 dakikada bir", async () => {
     await withService(async (db, client) => {
       const login = await serviceLogin(db, { username: "ostim", password: "servis123" }, {}, T0);

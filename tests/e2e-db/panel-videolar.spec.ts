@@ -127,6 +127,9 @@ test("boş ya da video olmayan yükleme 400 döner; depoda dosya kalmaz", async 
 
   const empty = await upload("bos.mp4", Buffer.alloc(0));
   expect([empty.status(), (await empty.json()).error]).toEqual([400, tr.panel.invalidRequest]);
+  // Bozuk kodlanmis dosya adi 400 (kod incelemesi 2.7; once 500 veriyordu).
+  const badName = await upload("%E0%A4%A.mp4", Buffer.from("x"));
+  expect([badName.status(), (await badName.json()).error]).toEqual([400, tr.panel.invalidRequest]);
   const text = await upload("yazi.mp4", Buffer.from("video degil, duz yazi"));
   expect([text.status(), (await text.json()).error]).toEqual([400, uploadTypeError("video")]);
   expect(stored()).toEqual(before);

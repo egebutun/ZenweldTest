@@ -210,6 +210,31 @@ describe("üyelik işlemleri (site)", () => {
     });
   });
 
+  it("şifre değiştirme ve hesap silmede de yanlış mevcut şifre girişle aynı sayaçta: 10. yanlışta 15 dakika kilit, giriş de kapanır (kod incelemesi 2.4)", async () => {
+    await withUsers(async (db, client) => {
+      await client.query("UPDATE users SET password_hash = $1 WHERE id = 'u-uye'", [await hashPassword("dogru-sifre")]);
+      const at = (minute: number) => new Date(start.getTime() + minute * 60_000);
+      const here = await createSession(db, "u-uye", "site", {}, start);
+      const sessionId = (await readSession(db, here.token, "site", start))!.sessionId;
+      const change = (current: string, minute: number) => changePassword(db, "u-uye", sessionId, { current, next: "yeni-sifre-1" }, at(minute));
+      const remove = (password: string, minute: number) => deleteAccount(db, "u-uye", { password }, at(minute));
+
+      for (let i = 0; i < 5; i++) expect(await change("yanlis", i)).toMatchObject({ status: 400, error: AUTH_ERRORS.wrongCurrentPassword });
+      for (let i = 5; i < 9; i++) expect(await remove("yanlis", i)).toMatchObject({ status: 400, error: AUTH_ERRORS.wrongPassword });
+      expect(await remove("yanlis", 9)).toMatchObject({ status: 429, error: AUTH_ERRORS.tooManyAttempts });
+      // Kilitliyken dogru sifre de gecmez; hesap silinmez, giris de kapali.
+      expect(await change("dogru-sifre", 10)).toMatchObject({ status: 429 });
+      expect(await remove("dogru-sifre", 10)).toMatchObject({ status: 429 });
+      expect(await login(db, { email: "uye@ornek.com", password: "dogru-sifre" }, "site", {}, at(10))).toMatchObject({ status: 429 });
+      expect((await client.query("SELECT count(*)::int AS n FROM users WHERE id = 'u-uye'")).rows[0].n).toBe(1);
+
+      // Sure dolunca dogru sifreyle degisir; sayac sifirlanir.
+      expect(await change("dogru-sifre", 25)).toEqual({ ok: true });
+      const [row] = (await client.query("SELECT failed_login_count, failed_login_since, login_locked_until FROM users WHERE id = 'u-uye'")).rows;
+      expect(row).toEqual({ failed_login_count: 0, failed_login_since: null, login_locked_until: null });
+    });
+  });
+
   it("yonetici:olustur şifreyi değiştirince kilit açılır, açık oturumlar kapanır (kod incelemesi 2.3)", async () => {
     await withUsers(async (db, client) => {
       await client.query("UPDATE users SET password_hash = $1", [await hashPassword("eski-uzun-sifre")]);

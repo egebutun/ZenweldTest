@@ -465,7 +465,7 @@ export const tr = {
       newRequest: "Yeni bağlantı iste",
       mailSubject: "Zenweld şifre sıfırlama",
       mailBody:
-        "Merhaba {name},\n\nZenweld hesabınız için şifre sıfırlama istendi. Yeni şifre belirlemek için aşağıdaki bağlantıyı açın. Bağlantı 1 saat geçerlidir ve bir kez kullanılabilir.\n\n{link}\n\nBu isteği siz yapmadıysanız bu e-postayı dikkate almayın; şifreniz değişmez.",
+        "Merhaba,\n\nZenweld hesabınız için şifre sıfırlama istendi. Yeni şifre belirlemek için aşağıdaki bağlantıyı açın. Bağlantı 1 saat geçerlidir ve bir kez kullanılabilir.\n\n{link}\n\nBu isteği siz yapmadıysanız bu e-postayı dikkate almayın; şifreniz değişmez.",
       /** Yazismalarda baglantinin yerine (baglanti saklanmaz) */
       linkHidden: "(sıfırlama bağlantısı; güvenlik için saklanmaz)",
     },

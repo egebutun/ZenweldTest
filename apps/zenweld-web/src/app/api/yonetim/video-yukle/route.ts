@@ -40,7 +40,13 @@ export async function POST(request: NextRequest) {
   const { maxBytes } = UPLOAD_RULES.video;
   if (Number(request.headers.get("content-length") ?? 0) > maxBytes) return json({ ok: false, error: uploadSizeError("video") }, 413);
   if (!request.body) return json({ ok: false, error: tr.panel.invalidRequest }, 400);
-  const name = decodeURIComponent(request.headers.get("x-dosya-adi") ?? "video").slice(0, 200);
+  // Bozuk kodlanmis ad (ornegin "%E0%A4%A") 400 verir, 500 degil (kod incelemesi 2.7).
+  let name: string;
+  try {
+    name = decodeURIComponent(request.headers.get("x-dosya-adi") ?? "video").slice(0, 200);
+  } catch {
+    return json({ ok: false, error: tr.panel.invalidRequest }, 400);
+  }
   const declared = fileExtension(name);
   if (!UPLOAD_RULES.video.extensions.includes(declared)) return json({ ok: false, error: uploadTypeError("video") }, 400);
 

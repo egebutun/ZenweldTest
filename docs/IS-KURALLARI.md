@@ -1392,6 +1392,11 @@ hesap 15 dakika kilitlenir. Site oturumu 30 gün, panel oturumu 8 saat.
   (doğru şifreyle de): "Çok fazla deneme yapıldı. 15 dakika sonra tekrar
   deneyin." 15 dakikalık pencere ilk yanlış denemeyle başlar; doğru girişte
   sayaç sıfırlanır.
+  - **Şifre değiştirme ve hesap silme:** Hesabım'da istenen mevcut şifrenin
+    yanlış denemeleri de aynı sayaçta sayılır; 10. yanlışta hesap 15 dakika
+    kilitlenir, giriş de kapanır. Doğru şifreyle değiştirince sayaç
+    sıfırlanır (veritabanı modu; kod incelemesi 2.4). Teknik servis
+    panelinde şifre değiştirmede de aynı kural.
   - **Örnek:** 09:00–09:09 arası 9 yanlış, 09:10'da 10. yanlış → 09:25'e
     kadar giriş yok. 09:00–09:08 arası 9 yanlış, 09:15'te yanlış → sayaç
     baştan (1).

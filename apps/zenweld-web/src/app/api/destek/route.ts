@@ -5,6 +5,7 @@ import { database, usesDatabase } from "@/lib/server/db";
 import { botResult, isBot, readFields, readJsonObject, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
 import { getSiteUrl } from "@/lib/seo";
 import { siteMember } from "@/lib/server/member";
+import { sameOrigin } from "@/lib/server/session-cookie";
 
 /**
  * URUN DESTEK TALEBI — E-POSTA GONDERIMI
@@ -29,6 +30,8 @@ export const runtime = "nodejs";
 const KEYS = ["productName", "productSku", "productUrl", "message", "name", "email", "phone", "isMember"];
 
 export async function POST(request: NextRequest) {
+  // Baska siteden gelen istek reddedilir (kod incelemesi 2.6; diger formlardaki gibi).
+  if (!sameOrigin(request)) return NextResponse.json({ ok: false, error: "baska-site" }, { status: 403 });
   const body = await readJsonObject(request);
   const page = sourcePath(request);
   if (body && isBot(body)) {

@@ -524,40 +524,6 @@ toplu atama yok; şifre özeti tarayıcıya gitmiyor; sunucunun istemcinin
 verdiği adrese istek attığı uç yok. Kararınızı bekleyen 5, 6 ve 7. maddeler
 bu parçadan.
 
-2.4 **Şifre değiştirme ve hesap silmede "mevcut şifre" denemesi
-   sınırsız.** Düşük · veritabanı modu.
-   - Yer: `accounts.ts:175-213` (`changePassword`, `deleteAccount`),
-     `service.ts:171-193`.
-   - Sorun: açık kalmış bir oturumu ele geçiren, şifreyi sınırsız deneyip
-     değiştirebilir ya da hesabı silebilir; girişteki 10 deneme sınırı
-     burada yok.
-   - Düzeltme: bu üç yerde de giriş sayacı kullanılsın.
-2.5 **Şifre sıfırlama e-postasına başkası serbest metin koyabiliyor.**
-   Düşük · veritabanı modu.
-   - Yer: `accounts.ts:107` (ad 200 karaktere kadar serbest),
-     `app/api/uyelik/[islem]/route.ts:115` (ad e-postanın başına yazılır).
-   - Sorun: biri kurbanın e-postasıyla kayıt olup ada "Hesabınız askıya
-     alındı, şu adrese girin…" yazar, sonra şifre sıfırlama ister; kurbana
-     Zenweld'in adresinden bu metinle başlayan e-posta gider.
-   - Düzeltme: e-postada ad kullanılmasın ya da harf ve boşluk dışı
-     ayıklanıp kısaltılsın (asıl çözüm madde 5).
-2.6 **Üç form ucunda "başka siteden gelen istek" denetimi yok.** Düşük ·
-   iki mod.
-   - Yer: `app/api/bayilik/route.ts`, `app/api/destek/route.ts`,
-     `app/api/bildirim/route.ts` (`sameOrigin` çağrılmıyor; diğer
-     uçlarda var).
-   - Sorun: başka bir site, ziyaretçilerinin tarayıcısından bu uçlara form
-     göndertebilir (kayıt ve info@ e-postası).
-   - Düzeltme: üçüne de denetim; yabancı köken → 403. Test hazır:
-     `tests/e2e-db/api-yetki.spec.ts` bu üç ucu bilinen eksik listesinde
-     tutuyor; düzeltilince oradan herkese açık listesine taşınır.
-2.7 **Beklenmeyen istek gövdesinde 500 hatası.** Düşük · veritabanı modu
-   (yalnızca merkez servis ve yönetici çağırabilir).
-   - Yer: `app/api/teknik-servis/fatura-kontrol/route.ts:26-31` (gövde
-     nesne değilse çöker); `app/api/yonetim/video-yukle/route.ts:43`
-     (bozuk dosya adında `decodeURIComponent` hatası).
-   - Düzeltme: gövde nesne değilse ve ad çözülemezse 400.
-
 **Sadeleştirme ve kod kalitesi (2. parça)**
 
 - Gövde okuma kalıbı `((await request.json().catch(() => null)) ?? {}) as
@@ -587,10 +553,8 @@ bu parçadan.
 **Test boşlukları (2. parça):** sonradan aynı e-postayla açılan hesabın
 garantiyi görmesi (`garanti-kaydi.spec.ts:101` yorumu "başka üye açamaz"
 diyor ama denemiyor); `clientInfo` ve deneme sayacı; olmayan hesapta aynı
-yanıt; şifre değiştirme ve hesap silmede deneme sınırı; servis hesabının
-`/api/yonetim/*`, üyenin `/api/teknik-servis/*` çağırması; üç form ucunda
-yabancı köken; `/api/yenile`, `/api/posta/oku`, `/api/sap/stok` için
-anahtarsız istek; `yonetici:olustur` komutu.
+yanıt; servis hesabının `/api/yonetim/*`, üyenin `/api/teknik-servis/*`
+çağırması; `yonetici:olustur` komutu.
 
 **Belge–kod uyuşmazlıkları (2. parça):** SUNUCU › 10 "işlem kaydına
 yöneticinin IP'si yazılır" (IP sahte olabilir; web sunucusu şartı

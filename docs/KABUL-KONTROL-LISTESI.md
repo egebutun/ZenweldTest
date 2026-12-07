@@ -1992,6 +1992,11 @@ Servis).
       hatalı.", farklı tekrar için "Şifreler eşleşmiyor.", kısa şifrede
       "Şifre en az 8 karakter olmalıdır."; doğru girişte "Şifreniz
       değiştirildi." Çıkıp eski şifreyle girilemez, yenisiyle girilir.
+- [ ] Veritabanı modunda şifre değiştirme ve hesap silmede mevcut şifre 15
+      dakikada 10 kez yanlış girilince "Çok fazla deneme yapıldı. 15 dakika
+      sonra tekrar deneyin." çıkar; bu sürede doğru şifre de geçmez, giriş
+      de yapılamaz (teknik servis panelinde şifre değiştirmede de aynı).
+- [ ] Şifre sıfırlama e-postası "Merhaba," ile başlar; üyenin adı yazılmaz.
 - [ ] Şifremi unuttum'da kullanıcı adı sorulur (e-posta değil); hesap olsa
       da olmasa da aynı mesaj çıkar.
 - [ ] Veritabanı modunda: sıfırlama isteği yazışmalara "Şifre Sıfırlama"
