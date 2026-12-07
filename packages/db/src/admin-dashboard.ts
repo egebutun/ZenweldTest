@@ -1,31 +1,10 @@
-import type { DealerApplication, ProductReview, ReturnRequest, SupportMessage, WarrantyCheck, ZenweldDatabase } from "@zenweld/data";
+import type { DealerApplication, ReturnRequest, SiteDashboardData, SupportMessage, WarrantyCheck, ZenweldDatabase } from "@zenweld/data";
 import type { AuditDb } from "./audit";
 import { readRetailersPanel } from "./admin-network";
 import { cancelExpiredTransfers } from "./orders";
 import { readCatalog, readContent, readOrders, readQuotes, readServiceRequests, readUsers } from "./read";
 import * as s from "./schema";
 
-type DashboardRecords = Pick<
-  ZenweldDatabase,
-  | "products"
-  | "categories"
-  | "categoryGroups"
-  | "retailers"
-  | "dealers"
-  | "retailerStock"
-  | "dealerStock"
-  | "settings"
-  | "orders"
-  | "quotes"
-  | "users"
-  | "events"
-  | "news"
-> & {
-  returnRequests: Pick<ReturnRequest, "status" | "createdAt">[];
-  reviews: Pick<ProductReview, "approved">[];
-  supportMessages: Pick<SupportMessage, "status">[];
-  dealerApplications: Pick<DealerApplication, "status">[];
-};
 
 /**
  * PANEL ANA SAYFASI SUNUCUDA — ANA SITE SEKMESI (veritabani modu; KARARLAR K-99, K-157)
@@ -38,7 +17,7 @@ type DashboardRecords = Pick<
  * iptal edilir (ciroda ve "islem bekliyor"da sayilmasin); bu yuzden bir
  * islem (transaction) icinde cagrilir.
  */
-export async function readDashboardPanel(db: AuditDb, at: Date): Promise<DashboardRecords> {
+export async function readDashboardPanel(db: AuditDb, at: Date): Promise<SiteDashboardData> {
   await cancelExpiredTransfers(db, at);
   const catalog = await readCatalog(db);
   const network = await readRetailersPanel(db);

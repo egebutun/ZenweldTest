@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { defaultSettings, type Order, type Quote, type User } from "@zenweld/data";
-import { makeRange, parseRange, parseTab, siteDashboard, type SiteDashboardData } from "@/lib/admin-stats";
+import { defaultSettings, type Order, type Quote, type SiteDashboardData, type User } from "@zenweld/data";
+import { makeRange, parseRange, parseTab, siteDashboard } from "@/lib/admin-stats";
 import { product } from "./ornek";
 
 /*

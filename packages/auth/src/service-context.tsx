@@ -8,6 +8,7 @@ import {
   type ServiceSessionAccount,
 } from "@zenweld/data";
 import { getSnapshot, saveServiceAccount, useDatabase } from "@zenweld/store";
+import { callAuthApi } from "./api-call";
 import { demoHash, verifyPassword } from "./hash";
 import { AUTH_ERRORS, SERVICE_AUTH_ERRORS, passwordProblem } from "./rules";
 
@@ -56,26 +57,8 @@ export function ServiceAuthProvider({ children, api }: { children: ReactNode; ap
 /* Sunucu (veritabani modu)                                            */
 /* ------------------------------------------------------------------ */
 
-interface ApiAnswer {
-  ok: boolean;
-  account?: ServiceSessionAccount | null;
-  error?: string;
-}
-
-async function call(api: string, action: string, body?: unknown): Promise<ApiAnswer> {
-  try {
-    const response = await fetch(`${api}/${action}`, {
-      method: body === undefined ? "GET" : "POST",
-      headers: body === undefined ? undefined : { "content-type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      cache: "no-store",
-    });
-    const answer = (await response.json().catch(() => ({}))) as ApiAnswer;
-    return response.ok ? { ...answer, ok: true } : { ok: false, error: answer.error ?? AUTH_ERRORS.failed };
-  } catch {
-    return { ok: false, error: AUTH_ERRORS.unreachable };
-  }
-}
+const call = (api: string, action: string, body?: unknown) =>
+  callAuthApi<{ account: ServiceSessionAccount | null }>(api, action, body);
 
 function ServerServiceAuth({ children, api }: { children: ReactNode; api: string }) {
   const [account, setAccount] = useState<ServiceSessionAccount | null>(null);
@@ -94,7 +77,7 @@ function ServerServiceAuth({ children, api }: { children: ReactNode; api: string
   }, [api]);
 
   const value = useMemo<ServiceAuthValue>(() => {
-    const plain = (answer: ApiAnswer): ServiceAuthResult => (answer.ok ? { ok: true } : { ok: false, error: answer.error });
+    const plain = (answer: { ok: boolean; error?: string }): ServiceAuthResult => (answer.ok ? { ok: true } : { ok: false, error: answer.error });
     return {
       account,
       ready,

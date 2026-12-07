@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { diffWarehouseStock, looksLikePartialSapRead, parseNumber, readSapStock, type SapStockLine } from "@zenweld/data";
+import { csvRows, diffWarehouseStock, looksLikePartialSapRead, parseNumber, readSapStock, type SapStockLine } from "@zenweld/data";
 import * as s from "./schema";
 
 /**
@@ -123,13 +123,9 @@ export async function syncWarehouseStock(
  * hucre oldugu gibi kalir, okuma readSapStock'ta reddedilir.
  */
 export function parseStockCsv(text: string): SapStockLine[] {
-  const lines = text
-    .replace(/^﻿/, "")
-    .split(/\r?\n/)
-    .filter((line) => line.trim() !== "");
-  if (lines.length === 0) return [];
-  const delimiter = [";", "\t", ","].find((d) => lines[0].includes(d)) ?? ";";
-  const header = splitCsvLine(lines[0], delimiter).map((h) =>
+  const rows = csvRows(text);
+  if (rows.length === 0) return [];
+  const header = rows[0].map((h) =>
     h
       .toLocaleLowerCase("tr")
       .replace(/ı/g, "i")
@@ -141,32 +137,9 @@ export function parseStockCsv(text: string): SapStockLine[] {
   const name = column(["ad", "kalem adi", "itemname"]);
   const quantity = column(["miktar", "kullanilabilir", "available", "quantity"]);
   if (code < 0 || quantity < 0) throw new Error("Deneme dosyasının ilk satırı başlık olmalı: kod;ad;miktar");
-  return lines.slice(1).map((line) => {
-    const cells = splitCsvLine(line, delimiter);
+  return rows.slice(1).map((cells) => {
     return { code: cells[code] ?? "", name: name >= 0 ? cells[name] : undefined, quantity: parseNumber(cells[quantity]) ?? cells[quantity] };
   });
-}
-
-function splitCsvLine(line: string, delimiter: string): string[] {
-  const cells: string[] = [];
-  let cell = "";
-  let quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (quoted && ch === '"' && line[i + 1] === '"') {
-      cell += '"';
-      i++;
-    } else if (ch === '"') {
-      quoted = !quoted;
-    } else if (!quoted && ch === delimiter) {
-      cells.push(cell.trim());
-      cell = "";
-    } else {
-      cell += ch;
-    }
-  }
-  cells.push(cell.trim());
-  return cells;
 }
 
 export function fileStockSource(path: string): StockSource {

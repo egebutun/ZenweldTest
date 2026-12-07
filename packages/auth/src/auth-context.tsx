@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { User, UserRole } from "@zenweld/data";
 import { addUser, deleteUser, findUserById, getSnapshot, saveUser, useDatabase } from "@zenweld/store";
+import { callAuthApi } from "./api-call";
 import { demoHash, verifyPassword } from "./hash";
 import { AUTH_ERRORS, passwordProblem } from "./rules";
 
@@ -115,26 +116,7 @@ export function AuthProvider({
 /* Sunucu (veritabani modu)                                            */
 /* ------------------------------------------------------------------ */
 
-interface ApiAnswer {
-  ok: boolean;
-  user?: User | null;
-  error?: string;
-}
-
-async function call(api: string, action: string, body?: unknown): Promise<ApiAnswer> {
-  try {
-    const response = await fetch(`${api}/${action}`, {
-      method: body === undefined ? "GET" : "POST",
-      headers: body === undefined ? undefined : { "content-type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      cache: "no-store",
-    });
-    const answer = (await response.json().catch(() => ({}))) as ApiAnswer;
-    return response.ok ? { ...answer, ok: true } : { ok: false, error: answer.error ?? AUTH_ERRORS.failed };
-  } catch {
-    return { ok: false, error: AUTH_ERRORS.unreachable };
-  }
-}
+const call = (api: string, action: string, body?: unknown) => callAuthApi<{ user: User | null }>(api, action, body);
 
 function ServerAuth({ children, api }: { children: ReactNode; api: string }) {
   const [user, setUser] = useState<User | null>(null);

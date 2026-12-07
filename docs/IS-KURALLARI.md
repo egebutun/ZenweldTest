@@ -2676,7 +2676,9 @@ bu kayıtları sonraki adımlarda kullanacak. Modülün bütünü:
   stoğundaki gibi, [20](#20-zenweld-depo-stoğu)). Aşağıdaki kurallar ikisi
   için de aynıdır.
 - Deneme dosyası: ilk satır başlık, sonra makine başına bir satır. Ayraç
-  noktalı virgül, virgül ya da sekme. Başlık:
+  noktalı virgül, virgül ya da sekme: ilk satırda en çok geçen işaret.
+  Tırnak içindeki ayraç ve satır sonu hücreye aittir. Bayi stok dosyası ve
+  depo stoğu deneme dosyası da aynı kuralla okunur. Başlık:
   `seri;kod;ad;tarih;belge;alici;vkn;siparis;tur`. **Seri**, **kod** ve
   **tur** zorunludur; sütunların sırası serbesttir. Başlıkta büyük/küçük
   harf, Türkçe harf ve boşluk farkı gözetilmez ("Seri No", "Kalem Kodu",

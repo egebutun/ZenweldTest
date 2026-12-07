@@ -338,12 +338,10 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 --omit=dev`). Not: dosyaların %42'si (672'de 283) tarayıcı bileşeni;
 8. parçada incelenir.
 
-0.5 **Tekrar eden kod.** Düşük (ilki Orta: aynı kuralın kopyası).
-   - CSV satırı ayrıştırıcı birebir kopya: `packages/data/src/serials.ts:128-147`
-     ve `packages/db/src/sap-stock.ts:148-167`; benzerleri
-     `apps/zenweld-web/src/lib/stock-file.ts` (`parseCsv`),
-     `packages/data/src/spare-parts-import.ts:29-40` ile
-     `packages/data/src/stock.ts:165-181`. Tek ortak fonksiyon olsun.
+0.5 **Tekrar eden kod.** Düşük. CSV okuyucu ve başlık sadeleştirici tek
+   yerde (`packages/data/src/csv.ts`); iki oturum bağlamının istek yardımcısı
+   (`packages/auth/src/api-call.ts`) ve panel özetinin veri tipi
+   (`SiteDashboardData`, `@zenweld/data`) tek; 7 Aralık 2026. Kalanlar:
    - Panel ekranlarında tekrar eden liste ve filtre parçaları:
      `DealerApplicationsClient.tsx:166-194` = `MessagesClient.tsx:194-222`
      = `ReturnRequestsClient.tsx:197-220`; `BlogListClient` = `NewsListClient`;
@@ -351,12 +349,11 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
      `SalesRepsClient` = `ServiceAccountsClient`; `ServiceDashboard` =
      `SiteDashboard`; `CompanySettingsForm` = `ShopSettingsClient`;
      `content-form.tsx:277-289` = `355-367`. Ortak bileşene alınır.
-   - Diğer: `packages/auth/src/auth-context.tsx:121-135` =
-     `service-context.tsx:62-76`; `packages/db/src/read.ts:1237-1248` =
-     `seed.ts:753-764`; `lib/admin-stats.ts` `SiteDashboardData` =
-     `packages/db/src/admin-dashboard.ts` `DashboardRecords` (tek tip);
-     `WarrantyCheck.tsx:254-264` = `WarrantyRegister.tsx:312-322`;
+   - Diğer: `WarrantyCheck.tsx:254-264` = `WarrantyRegister.tsx:312-322`;
      `teknik-servis/giris` = `sifremi-unuttum` sayfası.
+     `packages/db/src/read.ts` ile `seed.ts`'teki haber ve etkinlik alan
+     listesi birleştirilmedi: biri veritabanından okur, öteki yazar; alan
+     dönüşümleri farklı (tarih, boş alan, eski adresler).
    - Testlerde: `tests/e2e-db/panel-ayarlar`, `panel-bayi-agi`,
      `panel-icerik`, `panel-sayfalar`, `panel-sirket` aynı 13-14 satırlık
      hazırlığı tekrar ediyor (`tests/e2e-db/yardimci.ts`'e alınır);

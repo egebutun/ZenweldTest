@@ -1,6 +1,7 @@
 import { uploadKeyOf } from "./file-rules";
 import { schematicsForProduct } from "./spare-parts";
-import { findProductByCell, partCodeKey, simplifyCell, toCsv } from "./spare-parts-import";
+import { simplifyCell } from "./csv";
+import { findProductByCell, partCodeKey, toCsv } from "./spare-parts-import";
 import type { Product, Schematic, SchematicPart, SparePart } from "./types";
 
 /**

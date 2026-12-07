@@ -11,6 +11,7 @@ import type {
   StockSourceType,
   ZenweldDatabase,
 } from "./types";
+import { simplifyCell } from "./csv";
 import { productOptionsView } from "./variants";
 import { newestFirst } from "@zenweld/utils";
 
@@ -163,18 +164,6 @@ export function parseNumber(value: unknown): number | null {
 const asText = (value: unknown) =>
   value == null ? "" : value instanceof Date ? value.toISOString() : String(value).trim();
 
-/** Baslik karsilastirmasi: kucuk harf, Turkce karakterler sadelestirilmis */
-const simplify = (s: string) =>
-  s
-    .toLocaleLowerCase("tr")
-    .replace(/[ıi̇]/g, "i")
-    .replace(/ş/g, "s")
-    .replace(/ğ/g, "g")
-    .replace(/ü/g, "u")
-    .replace(/ö/g, "o")
-    .replace(/ç/g, "c")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
 
 /* ------------------------------------------------------------------ */
 /* 1. Dosyayi okuma                                                    */
@@ -203,7 +192,7 @@ export interface StockColumns {
  */
 function detectStockColumns(rows: unknown[][]): StockColumns | null {
   for (let r = 0; r < Math.min(rows.length, 10); r++) {
-    const cells = rows[r].map((c) => simplify(asText(c)));
+    const cells = rows[r].map((c) => simplifyCell(asText(c)));
     const find = (names: string[]) => cells.findIndex((c) => names.includes(c));
     const code = find(HEADERS.code);
     const quantity = find(HEADERS.quantity);

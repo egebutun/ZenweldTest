@@ -71,7 +71,9 @@ okurdu).
 - **Sayılar:** `12`, `1.234`, `1.234,50`, `12,5`, `₺ 2.450`, `2.450 TL`, `2.450 TRY` okunur.
   Tarih biçimli hücre ve harf içeren değer (`1E3`, `12 adet`) okunamaz; o
   satır "Adet okunamadı" hatası verir. Adet en fazla 1.000.000'dur.
-- **CSV:** `;`, `,` ya da sekme ayırıcı otomatik bulunur. UTF-8 değilse Türkçe Windows
+- **CSV:** `;`, `,` ya da sekme ayırıcı otomatik bulunur (ilk satırda en çok
+  geçen işaret; tırnak içindeki ayırıcı ve satır sonu hücreye aittir; SAP
+  deneme dosyaları da aynı kuralla okunur). UTF-8 değilse Türkçe Windows
   kodlaması (Excel'in eski CSV kaydı) denenir; Türkçe karakterler bozulmaz.
 - **Excel:** `.xlsx` okunur (ilk sayfa). Eski `.xls` okunmaz; Excel'de `.xlsx` ya da
   `.csv` olarak kaydedilmesi istenir. `.txt` uzantılı CSV de olur. En fazla 5 MB

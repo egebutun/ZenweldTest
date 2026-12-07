@@ -1,3 +1,4 @@
+import { csvRows } from "./csv";
 import { isValidDateKey, normalizeSerial } from "./forms";
 import { normalizeCode } from "./stock";
 import type { Dealer, MachineSerial, Product, SerialBuyerKind } from "./types";
@@ -125,28 +126,6 @@ export function readSapSerials(lines: readonly SapSerialLine[]): SerialDraft[] {
 
 /* ------------------------------ Dosya ------------------------------ */
 
-function splitCsvLine(line: string, delimiter: string): string[] {
-  const cells: string[] = [];
-  let cell = "";
-  let quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (quoted && ch === '"' && line[i + 1] === '"') {
-      cell += '"';
-      i++;
-    } else if (ch === '"') {
-      quoted = !quoted;
-    } else if (!quoted && ch === delimiter) {
-      cells.push(cell.trim());
-      cell = "";
-    } else {
-      cell += ch;
-    }
-  }
-  cells.push(cell.trim());
-  return cells;
-}
-
 /**
  * Deneme dosyasi (SAP baglanana kadar okuma isinin kaynagi; Excel'in "CSV"
  * olarak kaydettigi dosya): ilk satir baslik, sonra makine basina bir satir.
@@ -154,13 +133,9 @@ function splitCsvLine(line: string, delimiter: string): string[] {
  * tur; digerleri istege bagli (ad, tarih, belge, alici, vkn, siparis).
  */
 export function parseSerialCsv(text: string): SapSerialLine[] {
-  const lines = text
-    .replace(/^﻿/, "")
-    .split(/\r?\n/)
-    .filter((line) => line.trim() !== "");
-  if (lines.length === 0) return [];
-  const delimiter = [";", "\t", ","].find((d) => lines[0].includes(d)) ?? ";";
-  const header = splitCsvLine(lines[0], delimiter).map(fold);
+  const rows = csvRows(text);
+  if (rows.length === 0) return [];
+  const header = rows[0].map(fold);
   const column = (names: string[]) => header.findIndex((h) => names.includes(h));
   const at = {
     serial: column(["seri", "serino", "serinumarasi", "serialnumber", "serial"]),
@@ -174,8 +149,7 @@ export function parseSerialCsv(text: string): SapSerialLine[] {
     buyerKind: column(["tur", "alicituru", "caritipi"]),
   };
   if (at.serial < 0 || at.code < 0 || at.buyerKind < 0) throw new Error(SERIAL_ERRORS.header);
-  return lines.slice(1).map((line) => {
-    const cells = splitCsvLine(line, delimiter);
+  return rows.slice(1).map((cells) => {
     const cell = (index: number) => (index >= 0 ? cells[index] : undefined);
     return {
       serial: cells[at.serial] ?? "",

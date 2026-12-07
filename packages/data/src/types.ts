@@ -1761,6 +1761,33 @@ export interface ZenweldDatabase {
   settings: SiteSettings;
 }
 
+/**
+ * Panel ana sayfasi › Ana site sekmesinin hesabinda kullanilan kayitlar
+ * (demo modunda tarayicidaki veri, veritabani modunda readDashboardPanel;
+ * kod incelemesi 0.5: iki modda tek tip).
+ */
+export type SiteDashboardData = Pick<
+  ZenweldDatabase,
+  | "products"
+  | "categories"
+  | "categoryGroups"
+  | "retailers"
+  | "dealers"
+  | "retailerStock"
+  | "dealerStock"
+  | "settings"
+  | "orders"
+  | "quotes"
+  | "users"
+  | "events"
+  | "news"
+> & {
+  returnRequests: Pick<ReturnRequest, "status" | "createdAt">[];
+  reviews: Pick<ProductReview, "approved">[];
+  supportMessages: Pick<SupportMessage, "status">[];
+  dealerApplications: Pick<DealerApplication, "status">[];
+};
+
 /* ------------------------------------------------------------------ */
 /* Yedek parca, patlak sema ve maliyet listesi (KARARLAR K-140, K-147)  */
 /* ------------------------------------------------------------------ */

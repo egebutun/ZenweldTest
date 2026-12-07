@@ -1,3 +1,4 @@
+import { simplifyCell } from "./csv";
 import { isValidPrice, parsePrice } from "./service-prices";
 import type { Product, SparePart } from "./types";
 
@@ -24,18 +25,6 @@ const NAME_MAX = 200;
 const CODE_MAX = 60;
 
 const text = (value: unknown) => (value == null ? "" : String(value).trim());
-/** Hucre karsilastirmasi: kucuk harf, Turkce karakterler sadelesir, isaretler bosluk olur. */
-export const simplifyCell = (s: string) =>
-  s
-    .toLocaleLowerCase("tr")
-    .replace(/[ıi̇]/g, "i")
-    .replace(/ş/g, "s")
-    .replace(/ğ/g, "g")
-    .replace(/ü/g, "u")
-    .replace(/ö/g, "o")
-    .replace(/ç/g, "c")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
 
 const HEADERS = {
   code: ["parca kodu", "kod", "parca kod", "kodu", "code"],

@@ -1,12 +1,4 @@
-import {
-  productsWithoutOnlineStock,
-  type DealerApplication,
-  type Order,
-  type ProductReview,
-  type ReturnRequest,
-  type SupportMessage,
-  type ZenweldDatabase,
-} from "@zenweld/data";
+import { productsWithoutOnlineStock, type Order, type SiteDashboardData } from "@zenweld/data";
 import { newestFirst as byNewest } from "@zenweld/utils";
 
 /**
@@ -258,27 +250,6 @@ export const metricOf = (b: { cur: number[]; prev: number[] }): Metric => ({
 /* ------------------------------------------------------------------ */
 
 /** Ana site sekmesinin hesabinda kullanilan kayitlar. Form kayitlarindan yalnizca durum gerekir. */
-export type SiteDashboardData = Pick<
-  ZenweldDatabase,
-  | "products"
-  | "categories"
-  | "categoryGroups"
-  | "retailers"
-  | "dealers"
-  | "retailerStock"
-  | "dealerStock"
-  | "settings"
-  | "orders"
-  | "quotes"
-  | "users"
-  | "events"
-  | "news"
-> & {
-  returnRequests: Pick<ReturnRequest, "status" | "createdAt">[];
-  reviews: Pick<ProductReview, "approved">[];
-  supportMessages: Pick<SupportMessage, "status">[];
-  dealerApplications: Pick<DealerApplication, "status">[];
-};
 
 const newestFirst = <T extends { createdAt: string }>(xs: readonly T[]) => [...xs].sort((a, b) => byNewest(a.createdAt, b.createdAt));
 const isSold = (o: Pick<Order, "status">) => o.status !== "cancelled";
