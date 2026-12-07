@@ -313,9 +313,10 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    site, veritabanı, formlar, demo modu ve küçük paketler, testler,
    yapılandırma, altyapı; en son 0.6). Parçaların sonundaki numarasız
    notlar (sadeleştirme, test boşlukları, belge–kod uyuşmazlıkları,
-   erişilebilirlik vb.) ilgili grupla birlikte yapılır. **Hız konuları en
-   sona** kalır: bütün parçaların "Hız" notları, "Dizin ve sorgu maliyeti"
-   (3. parça), 3.9 ve 9.7.
+   erişilebilirlik vb.) ilgili grupla birlikte yapılır. **Hız konuları**
+   (bütün parçaların "Hız" notları, "Dizin ve sorgu maliyeti", 3.9, 9.7 ve
+   12.5) SEO.md › 18'e (madde 21–50) taşındı; sahibinin kararıyla (7
+   Aralık 2026) SEO sohbetinde yapılır.
 
 1. **GitHub'da otomatik kontrol (CI) kurulmaz** (sahibinin kararı: tek
    kişi çalışıyor, her gönderimden önce bütün testler çalıştırılıyor;
@@ -422,21 +423,7 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
   "bireysel üye" diyor (K-65: kurumsal da); `lib/server/bearer.ts:4` iki
   uç sayıyor (beş uç kullanıyor).
 
-**Hız (1. parça)**
-
-- `orders.ts:149` → `read.ts:852-866`: her kupon denetiminde kuponun
-  bütün kullanımları okunuyor; iki sayım yeter.
-- `orders.ts:148-149`: kupon kodu aramasında `upper(code)` dizini
-  kullanılamıyor (`eq(coupons.code, code)`).
-- Kuponlar paneli bütün kuponları ve kullanımları sayfasız okuyor;
-  düzenleme ekranı bütün üyeleri telefon ve vergi numarasıyla tarayıcıya
-  gönderiyor (e-posta ve ad yeter) — `admin-sales.ts:118-135`.
-- `orders.ts:418-428`: Siparişlerim ve tek sipariş her açılışta üyenin
-  bütün siparişlerini okuyor; `return_requests.user_id` için dizin yok.
-- `admin-sales.ts:71, 95`: her panel sipariş açılışında kilitli iptal
-  sorgusu çalışıyor.
-- `orders.ts:112-117`: her siparişte bütün katalog okunuyor (bugün
-  katalog küçük).
+**Hız (1. parça):** SEO.md › 18 › madde 21–25'e taşındı (sahibinin kararı, 7 Aralık 2026: hız işleri SEO sohbetinde yapılır).
 
 **Test boşlukları (1. parça):** aynı anda gelen iki siparişin farklı
 numara aldığını deneyen veritabanı testi yok.
@@ -507,53 +494,17 @@ kaydına yazılıyor; para `numeric`, zamanlar saat dilimli; durum
 kolonlarında denetim (CHECK) var; işlem kaydı silinemiyor. Kararınızı
 bekleyen 8 ve 9. maddeler bu parçadan.
 
-3.9 **Kayıt numarası (sipariş, teklif, servis, iade) her kayıtta bütün
-   tabloyu tarıyor.** Düşük · veritabanı modu (50.000 satırda ölçüldü).
-   - Yer: `packages/db/src/codes.ts:11-26`.
-   - Düzeltme: önce sayaç satırı artırılsın; satır yoksa (yılın ilk
-     kaydı) bugünkü yol çalışsın.
+3.9 **Kayıt numarası her kayıtta bütün tabloyu tarıyor** (hız): SEO.md ›
+   18 › madde 26'ya taşındı.
+
 **Belgede zaten yazılı (3. parça):** kart tahsilatının siparişin
 kaydından önce ve işlem içinde yapılması (`orders.ts:289-296`): gerçek POS
 bağlanırken iki adımlı akışa geçilecek (SUNUCU.md › Kartla ödeme › Canlı
 için 6). Ek bilgi: o zamana kadar tahsilattan sonra bir kayıt hatası
 olursa (ör. ürün o arada silindiyse) tahsilatın izi kalmaz.
 
-**Dizin ve sorgu maliyeti (3. parça)** — büyüyen tablolar: siparişler,
-işlem kaydı, e-posta kaydı, servis talepleri, garantiler, seri numaraları,
-oturumlar, stok yüklemeleri.
-
-- Teknik servis paneli (`service-flow.ts:248-251` `readServicePanel`):
-  merkez servis her açılışta bütün talepleri ayrıntılarıyla okuyor,
-  sayfalama yok; çok sayıda talepte `inArray` parametre sınırına takılır.
-- Herkese açık servis sorgusu `upper(code) = $1` ile arıyor
-  (`service-flow.ts:286`, `service-approval.ts:149`); dizin `code`
-  üzerinde. Kodlar zaten büyük harf saklanıyor: `eq(code, …)` yeter.
-- E-posta kaydı: gelen her e-postada alıcı listesinde arama dizinsiz
-  (`emails.ts:198`); panel araması gövdede `ILIKE '%q%'`
-  (`admin-logs.ts`). `recipients` için GIN, `created_at` için dizin (yeni
-  geçiş betiği).
-- İşlem kaydı ekranı her açılışta bütün tabloda tür ve yönetici
-  listesini çıkarıyor (`admin-logs.ts:131` `auditLogFacets`).
-- Panel listelerinde arama `LIKE '%q%'` (`panel-lists.ts:28`); büyüyünce
-  `pg_trgm`.
-- Sıralama dizini eksik: `warranties.registered_at`, `users.created_at`,
-  `return_requests.created_at`, `reviews.created_at`,
-  `sessions.expires_at`.
-- Üye silinince boşalan kolonlarda dizin yok (`return_requests.user_id`,
-  `reviews.user_id`, `dealer_applications.user_id`,
-  `coupon_redemptions.user_id`, `order_status_history.changed_by`,
-  `email_log.actor_user_id`); ürün silinince boşalanlarda da
-  (`quote_items`, `return_request_items`, `service_requests`,
-  `warranties`, `documents`, `support_messages`, `videos`,
-  `sku_aliases`).
-- Yedek parça: tek parçayı bulmak için bütün parçalar okunuyor
-  (`spare-parts.ts:56`); Excel yüklemesi satır başına 2-3 sorgu.
-- Seri numaraları: her SAP okumasında bütün tablo belleğe alınıyor
-  (`serials.ts:111`).
-- Fatura Kontrol: onaylanmışlar dahil bütün faturalı garantiler her
-  açılışta okunuyor (`invoice-check.ts:41`).
-- `sap_sync_runs` 15 dakikada bir satır, temizlenmiyor; süresi dolan
-  oturum ve şifre sıfırlama anahtarları için genel temizlik yok.
+**Dizin ve sorgu maliyeti (3. parça):** SEO.md › 18 › madde 27'ye
+taşındı (sahibinin kararı, 7 Aralık 2026: hız işleri SEO sohbetinde yapılır).
 
 **Sadeleştirme ve kod kalitesi (3. parça)**
 
@@ -633,16 +584,7 @@ kesiyor; › 5 tahmini komisyon kuralı `packages/data`'da değil, ekranda
 - `laborMinutesOf("1e2")` → 6000 ve şema numarasında `"0x10"` → 16 kabul
   ediliyor; yalnızca rakam denetimi yeterli.
 
-**Hız (4. parça)**
-
-- Yedek parça Excel'i (belgedeki üst sınır 5.000 parça):
-  `readSparePartTable` 9,7–22 sn, `applySparePartImport` 8,5 sn (ölçüldü);
-  ekran donuyor, sunucuda aynı iş işlem içinde. Neden her satırda bütün
-  listeyi aramak (`spare-parts-import.ts:71, 148, 163`). Başta bir kez
-  sözlük (Map) kurulsun. `schematics.ts` › `readSchematicTable` aynı
-  kalıpta; `applySchematicImport` her satırda sıralıyor.
-- `InvoiceCheckBoard.tsx:77` her çizimde 5 süzgeç için ayrı sıralama
-  yapıyor (yalnızca sayı için).
+**Hız (4. parça):** SEO.md › 18 › madde 28 ve 29'a taşındı.
 
 **Test boşlukları (4. parça):** `slugify`; `isValidTcKimlikNo`,
 `isValidTaxNumber`, `isValidSellerTaxNumber`, `isValidPostalCode`;
@@ -691,11 +633,7 @@ tuzağına düşen her istek e-posta kaydına satır yazıyor (`mail.ts:185-191`
 - `api/yenile/route.ts:19`: gövde anahtar denetiminden önce okunuyor;
   sıra değişsin.
 
-**Hız (5. parça):** `api/yonetim/icerik/[islem]/route.ts:111-116` Videolar
-ekranının her açılışında hiçbir şey değişmediği halde bütün içerik
-sayfalarını yeniden hazırlatıyor; `app/dosya/[...yol]/route.ts:34,54`
-her istekte dosyaya iki kez bakıyor; `emails.ts:192-204` eşleştirmede
-e-postaları gövdeleriyle çekiyor (yalnızca birkaç kolon yeter).
+**Hız (5. parça):** SEO.md › 18 › madde 30'a taşındı.
 
 **Test boşlukları (5. parça):** `lib/server/mail.ts` (süre aşımı, servis
 hatası, alan okuma, HTML kaçışı); `bearer.ts` doğrudan;
@@ -748,10 +686,7 @@ fonksiyonla. Kararınızı bekleyen 13, 14 ve 15. maddeler bu parçadan.
 yardımcı); `app/api/teknik-servis/talep/[islem]/route.ts:59` "yeni"
 işleminde IP işlem kaydına verilmiyor.
 
-**Hız (6. parça):** `packages/db/src/spare-parts.ts` `addServicePart`
-tek parça için bütün yedek parça listesini okuyor; her servis işleminde
-bütün bayiler ve hesaplar okunuyor, ad için ikinci kez okunuyor; durum
-sorgusu yanlış denemede de bütün alt tabloları okuyor.
+**Hız (6. parça):** SEO.md › 18 › madde 31'e taşındı.
 
 **Test boşlukları (6. parça):** hesapsız ya da askıdaki noktaya atama;
 merkezin devralınan talebi reddi; yöneticinin ücret onayına
@@ -811,13 +746,7 @@ Aktarımı, posta kutusu satırı ve İşlem Kaydı tablosu yalnızca veritaban�
 - `StockUpload.tsx` `colLetter` 26'dan sonraki sütunda yanlış harf.
 - `DocumentsClient.tsx` "Sayfayı aç" `siteUrl()` kullanmıyor.
 
-**Hız (7. parça):** içerik ekranları tek kayıt için bütün içeriği okuyup
-tarayıcıya gönderiyor (`readContentPanel`, `readPagesPanel`; Videolar
-yalnızca videolar için hepsini okuyor); ürün, kategori ve seçenek
-ekranları her açılışta ve kayıttan sonra kataloğun tamamını gönderiyor;
-Ürünler listesi sayfasız ve aramada her tuşta bütün satırlar yeniden
-hesaplanıyor (`ProductsClient.tsx`); Haberler, Etkinlikler, Blog, Bayiler,
-SSS, Belgeler listeleri sayfasız.
+**Hız (7. parça):** SEO.md › 18 › madde 32'ye taşındı.
 
 **Erişilebilirlik (7. parça)**
 
@@ -844,8 +773,8 @@ eksik).
 ### 8. Site sayfaları ve bileşenleri
 
 Bu parçada kritik ya da yüksek önemli bulgu yok. En büyük kazanç hızda:
-veritabanı modunda her sayfanın HTML'ine kataloğun tamamı gömülüyor (aşağıda
-Hız › 1). Önceki
+veritabanı modunda her sayfanın HTML'ine kataloğun tamamı gömülüyor (SEO.md
+› 18 › madde 33). Önceki
 incelemenin iki maddesi (görsel boyutları, Lorem ipsum) burada doğrulandı
 ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
 12. ve 16. madde genişledi.
@@ -870,57 +799,9 @@ ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
    - Düzeltme: sepetteki gibi denetimli okuma (`parseStored`), sekme
      eşitlemesi ve adet sınırı (`lib/cart.tsx:106-124`).
 
-**Hız (8. parça; ölçümler bugünkü derlemelerden, ilk dört madde en büyük
-kazanç)**
-
-1. **Veritabanı modunda her sayfanın HTML'ine katalog ve içerik
-   gömülüyor:** `/sss` 36 → 200 KB (gzip 8 → 33 KB), `/hakkimizda` 59 →
-   232 KB, anasayfa 434 → 617 KB (gzip 31 → 59 KB); sayfa başına yaklaşık
-   +165 KB. En ağır alanlar ürünlerin seçenekleri, açıklaması ve teknik
-   özellikleri, `settings.shop`. Yer: `lib/server/catalog.ts:62-73`,
-   `app/(site)/layout.tsx:50`. Düzeltme: layout'a ince katalog (menü, kart
-   ve sepetin kullandığı alanlar); tam ürün yalnızca ürün sayfasına;
-   arama dizini arama açılınca.
-2. **Metin sözlüğü her sayfada iki kez iniyor:** iki parça (49 KB, gzip
-   17 KB) `tr`'nin tamamını içeriyor; ikincisi genel hata sayfasının
-   (`app/global-error.tsx:3`). Düzeltme: genel hata sayfası dört metnini
-   küçük ayrı bir modülden alsın; sayfa başına ~17 KB gzip.
-3. **Anasayfa çok büyük: 3.700 öğe, 434 KB HTML.** Üç ürün şeridi listeyi
-   iki kez (az ürün varsa 8'e tamamlayıp iki kez) basıyor
-   (`ProductMarquee.tsx:99-100`). Düzeltme: ikinci kopya sayfa
-   canlandıktan ve şerit ekrana yaklaştıktan sonra eklensin. SEO.md › 18
-   madde 7'deki "React'in iki ~280 ms'lik işi" ile doğrudan ilgili.
-4. **Her ürün kartı sepetin bütün değerine bağlı:** sepete her eklemede ve
-   dakikada bir (`useNow`) sayfadaki bütün kartlar (anasayfada 48+) ve
-   başlık yeniden çiziliyor (`ProductCard.tsx:196`). Düzeltme: sepet
-   bağlamı değişmeyen işlemler ve değişen durum olarak ikiye bölünsün;
-   kart `memo` olsun.
-5. **Veritabanı modunda tarayıcı deposunun kayıt kodu her sayfada iniyor**
-   (95 KB, gzip 32 KB; sipariş, servis talebi, servis fiyatı kodu):
-   `@zenweld/store` okuma ve yazmayı tek kapıdan veriyor (ör.
-   `lib/cart.tsx:28`). Nedeni ve düzeltmesi: 9.7.
-6. **Karşılama penceresi ve animasyonu her sayfanın temel paketinde**
-   (`WelcomeGate.tsx:4`); pencere gösterilecekse yüklensin.
-7. **Mega menü ve menü simgeleri başlıkta baştan yükleniyor**
-   (`Header.tsx:21`, `MenuIcons.tsx` 370 satır); arama penceresi gibi ilk
-   açılışta yüklensin.
-8. **Gereksiz tarayıcı bileşenleri:** `HomeSections.tsx` içinde
-   `FinderBand`, `WhyZenweld`, `CtaCards`; `TrustStrip`, `Breadcrumbs`,
-   `PageShell`, `CatalogAbout`; `Footer`'ın bülten formu dışı. `useT()`
-   gerçek bir hook değil; bunlar sunucu bileşeni olabilir.
-9. **`/force` açılışında 5 görsel birden yüksek öncelikli**
-   (`ForcePage.tsx:151,166`); yalnızca usta öncelikli olmalı (SEO.md › 18
-   madde 8'e ek).
-10. **Yorumlardaki videolar sayfa açılırken iniyor**
-    (`packages/ui/src/components/ProductReviews.tsx:240,299`);
-    `preload="none"`.
-11. **Görsellerde `width`/`height` yok:** 7 `<img>`'nin hiçbirinde
-    (`ProductImage` dahil); sayfa kayması (SEO.md › 18'de anasayfa 0,30).
-    Görsel optimizasyonu YAPILACAKLAR › Hız'da da var.
-12. Ödeme sayfası sözleşme metninin bağlamını her tuşta yeniden kuruyor
-    (`odeme/page.tsx:232`); yalnızca pencere açıkken.
-13. Yalnızca demo: örnek veri parçası 248 KB (gzip 76 KB); canlıyı
-    etkilemez.
+**Hız (8. parça):** SEO.md › 18 › madde 33–45'e taşındı (8. parçanın
+Hız notlarındaki 1 → 33, 2 → 34, 3 → 35, 4 → 36, 5 → 37, 6 → 38, 7 → 39,
+8 → 40, 9 → 41, 10 → 42, 11 → 43, 12 → 44, 13 → 45).
 
 **SEO (teknik; 8. parça)**
 
@@ -1056,21 +937,8 @@ CSV dışa aktarımında formül etkisizleştirme doğru.
      reddediyor (`packages/db/src/orders.ts:465`).
    - Düzeltme: denetim `packages/data/src/returns.ts`'e tek fonksiyon olarak
      alınsın, iki mod onu çağırsın. Test: `tests/unit/iade.test.ts`.
-9.7 **Veritabanı modunda demo yazma kodu her sayfanın paketinde** (8.
-   parça Hız › 5'in nedeni). Düşük · veritabanı modu (hız; veri sızıntısı
-   yok).
-   - Yer: 95 KB (gzip 32 KB) parça, anasayfa ve İletişim dahil her sayfada;
-     içinde `database.ts`, `files.ts`, servis, sipariş, iade, kupon, üye ve
-     belge kayıt kodu.
-   - Neden: mod tarayıcıda çalışırken seçiliyor (`const server = api !==
-     null`: `lib/cart.tsx:133`, `lib/member-orders.ts:34`,
-     `lib/admin-files.ts:49`, `lib/admin-panel.ts:45-46`); derleyici demo
-     yolunu atamıyor. `@zenweld/store` tek kapıdan (`export *`) her şeyi
-     veriyor.
-   - Düzeltme: bu yerlerde mod derleme sabitinden okunsun
-     (`NEXT_PUBLIC_DATA_SOURCE`, `ServiceDesk.tsx:74`'teki gibi); gerekirse
-     paket okuma ve demo yazma olarak iki girişe bölünsün. Sonra paket
-     yeniden ölçülür, SEO.md › 18'e yazılır.
+9.7 **Veritabanı modunda demo yazma kodu her sayfanın paketinde** (hız):
+   SEO.md › 18 › madde 37'ye taşındı.
 
 **Demo ile veritabanı modu farkları (K-110; 9. parça; ekranda görünmeyenler
 dahil):** bayi silme (9.3), ürün silme (9.4), tekrarlı iade satırı (9.6);
@@ -1080,15 +948,7 @@ kargo, üye silme ve rol, değişmeyen stok satırı: demo
 denetimi daha gevşek ama ekran ikisinde de engellediği için kullanıcı fark
 görmüyor (`commerce.ts:147-152`, `users.ts:40-56`, `stock.ts:366-409`).
 
-**Hız (9. parça; yalnızca demo):** her kayıtta bütün veri kopyalanıp (≈6 ms)
-metne çevriliyor (≈4 ms) ve 1,2 MB depoya yazılıyor; bütün listelerin
-kimliği değiştiği için veriyi kullanan her bileşen baştan hesaplıyor
-(`database.ts:161-179`). Her sayfa yüklemesinde örnek veri yalnızca ilk
-çizim için bir kez daha üretiliyor (≈25 ms; `:104-108`). Başka sekmedeki her
-kayıtta 1,2 MB yeniden okunuyor. Örnek verinin %43'ü bayi stoğu (521 bin
-karakter). Demo modunda yorum videosu ve fatura sınırı 2 MB (K-128): metne
-çevrilince ≈2,7 milyon karakter; örnek veriyle birlikte tarayıcının ~5 MB
-sınırına yaklaşıyor (muhtemel: ikinci dosya sığmaz; tarayıcıda denenmedi).
+**Hız (9. parça; yalnızca demo):** SEO.md › 18 › madde 45'e taşındı.
 
 **Sadeleştirme ve kod kalitesi (9. parça)**
 
@@ -1149,17 +1009,7 @@ eşleşiyor. Kararınızı bekleyen 19. ve 20. madde bu parçadan; 16 genişledi
    - Düzeltme: `@zenweld/utils`'e tek geçişte dolduran `fill(şablon,
      değerler)`; kullanım yerleri ona geçer. Test: birim testi.
 
-**Hız (10. parça)**
-
-- **Biçimleyiciler her çağrıda yeniden kuruluyor**
-  (`packages/utils/src/format.ts:2, 17, 31, 42`): 20.000 çağrıda
-  `formatPrice` 643 ms → bir kez kurulunca 10 ms; `formatDateTime` 1.205 ms
-  → 22 ms (ölçüldü). Fiyat ve tarih her listede, her kartta yüzlerce kez
-  çağrılıyor. Düzeltme: dört biçimleyici modülde bir kez kurulsun.
-- `ProductImage.tsx:59`: yer tutucu SVG her görsel için her çizimde
-  üretiliyor; yalnızca görsel yüklenemezse gerekir.
-- `Modal.tsx:35`: Esc dinleyicisi her çizimde söküp takılıyor (çağıranlar
-  satır içi `onClose` veriyor).
+**Hız (10. parça):** SEO.md › 18 › madde 46'ya taşındı.
 
 **Metinler (`tr.ts`; 10. parça)**
 
@@ -1278,10 +1128,7 @@ aynı iskeletin kopyası; testlerde örnek veriye bağlı sabitler
 `vitest*.mts` hiçbir TypeScript denetiminde değil. `DB_VERSION` artışı
 testleri bozmuyor.
 
-**Hız (11. parça):** birim testleri 6 sn, veritabanı testleri 40 sn; kalan
-süre iki derleme ve iki tarayıcı turu. Site haritası taraması 3-4 parçaya
-bölünebilir. `npm run build` ESLint'i yeniden çalıştırıyor (ayrı lint
-adımıyla iki kez).
+**Hız (11. parça):** SEO.md › 18 › madde 49'a taşındı.
 
 **Betikler (11. parça):** `db:reset`, `db:seed`, `db:yukle`,
 `yonetici:olustur` korumalı ve doğru (yalnızca localhost / terminal onayı /
@@ -1303,10 +1150,8 @@ ve arama motoru başlıkları doğru. Kararınızı bekleyen 21. ve 22. madde bu
 parçadan. Yalnızca canlı sunucuda ortaya çıkan 12.1, 12.2 ve 12.4
 YAPILACAKLAR › Canlı sunucu ve Vercel temizliği'ne taşındı.
 
-12.5 **Kullanılmayan görsel küçültme ucu (`/_next/image`) açık.** Düşük.
-   - Kodda `next/image` hiç yok; uç herkese açık, sunucuya görsel küçültme
-     işi yaptırılabilir ve önbelleği doldurulabilir. Düzeltme:
-     `images: { unoptimized: true }`.
+12.5 **Kullanılmayan görsel küçültme ucu (`/_next/image`) açık** (hız ve
+   sunucu yükü): SEO.md › 18 › madde 47'ye taşındı.
 12.6 **`X-Powered-By: Next.js` başlığı gidiyor.** Düşük. `poweredByHeader:
    false`.
 12.7 **Node sürümü sınırı gerçeği yansıtmıyor.** Düşük.

@@ -723,6 +723,33 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
   - koyu zemindeki silik büyük süs yazıları: 1,3;
   - anasayfa video şeridinde soluk gösterilen yan kartlar.
 
+**Kod incelemesinden (21–50; ileride, SEO sohbetinde; sahibinin kararı 7
+Aralık 2026).** Ayrıntı, yer ve ölçümler: [SEO.md](SEO.md) › 18 › Kod
+incelemesinden gelen hız maddeleri.
+
+- **Veritabanı ve sunucu:** 21 kupon denetimi ve kupon kodu araması ·
+  22 Kuponlar paneli ve kupon düzenleme ekranı · 23 Siparişlerim bütün
+  siparişleri okuyor · 24 panelde sipariş açılışındaki kilitli sorgu ·
+  25 her siparişte bütün katalog · 26 kayıt numarası bütün tabloyu tarıyor
+  (`next_record_number` kararıyla birlikte) · 27 büyüyen tablolarda dizin
+  ve sorgu maliyeti · 28 yedek parça ve şema Excel'i yavaş · 29 Fatura
+  Kontrol'de fazla sıralama · 30 Videolar ekranı, dosya ucu, e-posta
+  eşleştirmesi · 31 teknik serviste fazla okuma · 32 panel ekranları
+  bütün veriyi gönderiyor, sayfasız listeler.
+- **Site (ilk dördü en büyük kazanç):** 33 veritabanı modunda her sayfaya
+  gömülen katalog · 34 metin sözlüğü iki kez · 35 anasayfa şeritlerinin
+  ikinci kopyası (erişilebilirlikle birlikte) · 36 ürün kartları sepete
+  bağlı · 37 demo yazma kodu her sayfada · 38 karşılama penceresi temel
+  pakette · 39 mega menü baştan yükleniyor (B8.3 ile karar) · 40 gereksiz
+  tarayıcı bileşenleri · 41 Force'ta 5 öncelikli görsel · 42 yorum
+  videoları · 43 görsellerde genişlik ve yükseklik · 44 ödemede her tuşta
+  sözleşme hesabı · 45 yalnızca demo: örnek veri ve kayıt maliyeti ·
+  46 biçimleyiciler her çağrıda kuruluyor.
+- **Sunucu ve geliştirme:** 47 kullanılmayan görsel küçültme ucu
+  (`images: { unoptimized: true }`) · 48 nginx önbelleği ve çerezli
+  yanıtlar (14 ile) · 49 test ve derleme süresi · 50 hız testlerindeki
+  beklemeler.
+
 ## Güvenlik başlıkları — canlıya çıkarken
 
 Başlıklar `apps/zenweld-web/next.config.mjs`'de; ne yaptıkları
@@ -1597,6 +1624,19 @@ K-124) yapıldı.
    kodda var (K-55); H1 ve ara başlık sırası denetlenmedi. Biçimli
    metinlerde (`packages/ui/src/components/RichText.tsx`) yalnızca `## `
    ara başlığı (H2) yazılabilir; H3 bugün yazılamaz, gerekirse eklenir.
+4. **B8 · Kod incelemesinden gelen teknik SEO işleri** (7 Aralık 2026;
+   ileride, SEO sohbetinde; ayrıntı [SEO.md](SEO.md) › 16 › 11):
+   - **B8.1 · "https://" olmadan yazılan site adresi (öncelikli, canlıdan
+     önce):** sayfalar ve derleme çöküyor; şema yoksa "https://" eklenir.
+   - **B8.2 · Bulunamayan ürün, grup ve kategori sayfası:** önce 404
+     döndüğü denenir; değilse noindex.
+   - **B8.3 · Menü bağlantıları sayfanın HTML'inde değil:** bağlantıların
+     nerede duracağı sahibinin kararı; hız 39 ile birlikte.
+   - **B8.4 · Kapaksız video site haritasında:** tek satırlık önlem.
+   - **B8.5 · Ürün yapısal verisinde elle KDV:** `priceWithVat`
+     kullanılsın.
+   - **B8.6 · SEO.md'deki eski bilgiler:** 18 › 1'in ayrıntısı, örnek veri
+     ve katalog boyutları.
 
 **A — Sayfa sayfa SEO düzenlemesi (anahtar kelime haritasına göre)**
 
