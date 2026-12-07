@@ -116,7 +116,8 @@ export function slugifyDraft(value: string): string {
 
 /** "YYYY-AA-GG" tarihine ay ekler (eksi deger cikarir). */
 export function addMonthsToDate(date: string, months: number): string {
-  const [y, m, d] = date.split("-").map(Number);
+  // Eksik parca NaN: bozuk tarih bugunku gibi "NaN-NaN-NaN" verir.
+  const [y = NaN, m = NaN, d = NaN] = date.split("-").map(Number);
   const end = new Date(Date.UTC(y, m - 1 + months, d));
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${end.getUTCFullYear()}-${pad(end.getUTCMonth() + 1)}-${pad(end.getUTCDate())}`;

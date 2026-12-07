@@ -140,6 +140,8 @@ export async function serviceLogin(
     })
     .where(eq(schema.serviceAccounts.id, found.id))
     .returning();
+  // Hesap bu arada silindiyse.
+  if (!row) return fail(401, SERVICE_AUTH_ERRORS.invalidLogin);
   return {
     ok: true,
     account: await sessionAccount(db, row, dealer),

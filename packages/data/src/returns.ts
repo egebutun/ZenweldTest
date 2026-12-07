@@ -33,10 +33,12 @@ export function returnableQuantities(order: Order, requests: ReturnRequest[]): n
     .filter((r) => r.orderId === order.id && r.status !== "rejected")
     .forEach((r) =>
       r.items.forEach((item) => {
-        if (used[item.line] !== undefined) used[item.line] += item.quantity;
+        const sum = used[item.line];
+        if (sum !== undefined) used[item.line] = sum + item.quantity;
       }),
     );
-  return order.items.map((item, i) => Math.max(0, item.quantity - used[i]));
+  // used siparis satirlariyla ayni uzunlukta.
+  return order.items.map((item, i) => Math.max(0, item.quantity - (used[i] ?? 0)));
 }
 
 /**
@@ -48,9 +50,11 @@ export function canReopenReturnRequest(order: Order, requests: ReturnRequest[], 
   const left = returnableQuantities(order, requests.filter((r) => r.id !== request.id));
   const wanted = order.items.map(() => 0);
   request.items.forEach((item) => {
-    if (wanted[item.line] !== undefined) wanted[item.line] += item.quantity;
+    const sum = wanted[item.line];
+    if (sum !== undefined) wanted[item.line] = sum + item.quantity;
   });
-  return wanted.every((quantity, line) => quantity <= left[line]);
+  // wanted ve left siparis satirlariyla ayni uzunlukta.
+  return wanted.every((quantity, line) => quantity <= (left[line] ?? 0));
 }
 
 /**

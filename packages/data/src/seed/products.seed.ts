@@ -2,6 +2,7 @@ import { DEFAULT_WARRANTY_MONTHS } from "../forms";
 import type { Product, ProductImage, ProductOptions, ProductVariant } from "../types";
 import { categories } from "./categories.seed";
 import { machineContent } from "./machine-content.seed";
+import { itemAt } from "./list";
 
 const now = "2026-09-16T08:00:00+03:00";
 
@@ -147,7 +148,7 @@ function machinePhotos(seed: MachineSeed): { images: ProductImage[]; byCooling?:
   }
   const halves = (["hava", "su"] as const).map((c) => ({ c, url: photo(`${seed.slug}-${c}-sogutmali`) }));
   if (halves.every((h) => !h.url)) return { images: [{ url: drawing, alt: seed.name }] };
-  const byCooling = { hava: halves[0].url ?? drawing, su: halves[1].url ?? drawing };
+  const byCooling = { hava: itemAt(halves, 0).url ?? drawing, su: itemAt(halves, 1).url ?? drawing };
   // Kart ilk fotografi gosterir; gercek fotograf cizimden once gelir.
   const ordered = [...halves].sort((a, b) => Number(!a.url) - Number(!b.url));
   return {
@@ -236,7 +237,7 @@ const machineSeeds: MachineSeed[] = [
 function variant(optionIds: string[], valueIds: string[], sku: string): ProductVariant {
   return {
     id: valueIds.join("_"),
-    values: Object.fromEntries(optionIds.map((o, i) => [o, valueIds[i]])),
+    values: Object.fromEntries(optionIds.map((o, i) => [o, itemAt(valueIds, i)])),
     sku,
     priceDeltaExVat: 0,
   };
@@ -306,10 +307,11 @@ machineSeeds.forEach((seed) => {
   // Birden cok SAP kalemli urunun sayfa kodu SAP'ta yoktur (KARARLAR K-72).
   const sku = seed.sap ?? `ZW-${seed.slug.toUpperCase()}`;
   const type = TYPE_BY_CATEGORY[seed.categorySlug];
+  if (!type) throw new Error(`Örnek veri: ${seed.categorySlug} kategorisinin ürün türü yazılmamış.`);
   const phrases = optionPhrases(seed.options);
   // Sahibinin gonderdigi icerik varsa o; yoksa ORNEK icerik (gercekleri gelince degistirilecek).
   const content = machineContent[seed.slug];
-  const series = SERIES_BY_PREFIX[seed.slug.split("-")[0]];
+  const series = SERIES_BY_PREFIX[itemAt(seed.slug.split("-"), 0)];
   const short = content?.short ?? `${brand} ${type}.${phrases.length ? ` ${phrases.join("; ")}.` : ""}`;
   products.push({
     id: `p-${seed.slug}`,

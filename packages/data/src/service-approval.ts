@@ -119,7 +119,10 @@ export function applyApprovalDecision<T extends Approvable>(
   at: Date,
 ): T {
   const approvals = [...(r.approvals ?? [])];
-  approvals[approvals.length - 1] = { ...approvals[approvals.length - 1], decision, decidedAt: at.toISOString(), decidedBy: by.actor, channel: by.channel };
+  const last = approvals.at(-1);
+  // decideApprovalError bekleyen listeyi denetler; liste yoksa karar yazilacak yer de yok.
+  if (!last) return r;
+  approvals[approvals.length - 1] = { ...last, decision, decidedAt: at.toISOString(), decidedBy: by.actor, channel: by.channel };
   const status = decision === "approved" ? "in-progress" : "inspecting";
   const extra = { ...(by.point ? { point: by.point } : {}), ...(by.channel !== "site" ? { note: APPROVAL_CHANNEL_LABELS[by.channel] } : {}) };
   return {

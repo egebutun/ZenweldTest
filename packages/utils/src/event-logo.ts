@@ -9,8 +9,7 @@ const EXTENSIONS = ["svg", "png", "jpg", "jpeg", "webp"];
  */
 export function logoAlternates(logoUrl?: string): string[] {
   if (!logoUrl || logoUrl.startsWith("data:")) return [];
-  const match = logoUrl.match(/^(.*)\.([a-z0-9]+)$/i);
-  if (!match) return [];
-  const [, base, ext] = match;
+  const [, base, ext] = logoUrl.match(/^(.*)\.([a-z0-9]+)$/i) ?? [];
+  if (base === undefined || ext === undefined) return [];
   return EXTENSIONS.filter((e) => e !== ext.toLowerCase()).map((e) => `${base}.${e}`);
 }

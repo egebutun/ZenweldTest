@@ -191,8 +191,8 @@ export interface StockColumns {
  * edilmez (sablonda 2. sutun urun adi; tahmin adet yerine adi okurdu).
  */
 function detectStockColumns(rows: unknown[][]): StockColumns | null {
-  for (let r = 0; r < Math.min(rows.length, 10); r++) {
-    const cells = rows[r].map((c) => simplifyCell(asText(c)));
+  for (const [r, row] of rows.slice(0, 10).entries()) {
+    const cells = row.map((c) => simplifyCell(asText(c)));
     const find = (names: string[]) => cells.findIndex((c) => names.includes(c));
     const code = find(HEADERS.code);
     const quantity = find(HEADERS.quantity);

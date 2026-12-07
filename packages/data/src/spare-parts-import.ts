@@ -68,8 +68,8 @@ export function findProductByCell(value: string, products: readonly Pick<Product
 
 /** Tablonun basligi; bulunamazsa null. */
 function detectColumns(table: unknown[][]) {
-  for (let r = 0; r < Math.min(table.length, 10); r++) {
-    const cells = table[r].map((c) => simplifyCell(text(c)));
+  for (const [r, row] of table.slice(0, 10).entries()) {
+    const cells = row.map((c) => simplifyCell(text(c)));
     const find = (names: string[]) => cells.findIndex((c) => names.includes(c));
     const columns = { headerRow: r, code: find(HEADERS.code), name: find(HEADERS.name), price: find(HEADERS.price), models: find(HEADERS.models) };
     if (columns.code >= 0 && columns.name >= 0 && columns.price >= 0 && columns.models >= 0) return columns;

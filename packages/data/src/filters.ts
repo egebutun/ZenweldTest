@@ -101,7 +101,8 @@ export function writeSelectionToQuery(params: URLSearchParams, selection: Filter
   const next = new URLSearchParams(params);
   const clean = cleanSelection(selection, filters);
   for (const f of filters) {
-    if (clean[f.id]) next.set(f.id, clean[f.id].join(","));
+    const values = clean[f.id];
+    if (values) next.set(f.id, values.join(","));
     else next.delete(f.id);
   }
   return next;

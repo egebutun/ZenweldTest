@@ -190,7 +190,8 @@ export function tidyOptions(draft: Product): ProductOptions | undefined {
       const box = (inTheBox ?? []).map((x) => x.trim()).filter(Boolean);
       return {
         id,
-        values: Object.fromEntries(own.optionIds.map((o) => [o, values[o]])),
+        // Kayit once optionsError'dan gecer: her secenegin degeri vardir; olmayan anahtar yazilmaz.
+        values: Object.fromEntries(own.optionIds.flatMap((o) => (values[o] === undefined ? [] : [[o, values[o]] as const]))),
         sku: sku.trim(),
         priceDeltaExVat,
         ...(specs.length ? { specOverrides: specs } : {}),

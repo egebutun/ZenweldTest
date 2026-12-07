@@ -1,6 +1,7 @@
 "use client";
 
 import type { SiteVideo } from "@zenweld/data";
+import { swapItems } from "@zenweld/utils";
 import { mutate, uid } from "../database";
 
 /* ------------------------------------------------------------------ */
@@ -33,8 +34,6 @@ export function moveVideo(id: string, direction: -1 | 1): void {
   mutate((db) => {
     const list = db.videos ?? [];
     const i = list.findIndex((v) => v.id === id);
-    const j = i + direction;
-    if (i < 0 || j < 0 || j >= list.length) return;
-    [list[i], list[j]] = [list[j], list[i]];
+    swapItems(list, i, i + direction);
   });
 }

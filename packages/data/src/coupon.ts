@@ -232,19 +232,22 @@ function spread(discount: number, lines: CouponCartLine[], eligible: boolean[]):
   const totalKurus = kurus(discount);
   const lineKurus = lines.map((l, i) => (eligible[i] ? kurus(l.totalIncVat) : 0n));
   const eligibleKurus = lineKurus.reduce((sum, k) => sum + k, 0n);
-  const shares = lineKurus.map((k) => (totalKurus * k) / eligibleKurus);
-  const remainders = lineKurus.map((k) => (totalKurus * k) % eligibleKurus);
-  let left = totalKurus - shares.reduce((sum, k) => sum + k, 0n);
-  const order = lines
-    .map((_, i) => i)
-    .filter((i) => eligible[i] && remainders[i] > 0n)
-    .sort((a, b) => (remainders[b] === remainders[a] ? b - a : remainders[b] > remainders[a] ? 1 : -1));
-  for (const i of order) {
+  const parts = lineKurus.map((k, i) => ({
+    line: i,
+    share: (totalKurus * k) / eligibleKurus,
+    remainder: (totalKurus * k) % eligibleKurus,
+    eligible: Boolean(eligible[i]),
+  }));
+  let left = totalKurus - parts.reduce((sum, p) => sum + p.share, 0n);
+  const order = parts
+    .filter((p) => p.eligible && p.remainder > 0n)
+    .sort((a, b) => (b.remainder === a.remainder ? b.line - a.line : b.remainder > a.remainder ? 1 : -1));
+  for (const p of order) {
     if (left === 0n) break;
-    shares[i] += 1n;
+    p.share += 1n;
     left -= 1n;
   }
-  return shares.map((k) => Number(k) / 100);
+  return parts.map((p) => Number(p.share) / 100);
 }
 
 /**

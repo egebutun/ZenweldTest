@@ -44,7 +44,7 @@ export function youtubeIdFrom(input: string): string | null {
   if (host === "youtu.be") id = url.pathname.split("/")[1];
   else if (host === "youtube.com" || host === "youtube-nocookie.com") {
     const [, first, second] = url.pathname.split("/");
-    id = first === "watch" ? url.searchParams.get("v") : ["shorts", "embed", "live"].includes(first) ? second : null;
+    id = first === "watch" ? url.searchParams.get("v") : first && ["shorts", "embed", "live"].includes(first) ? second : null;
   }
   return id && YOUTUBE_ID.test(id) ? id : null;
 }
@@ -266,7 +266,7 @@ export function groupVideosByCategory(
   categories: Category[],
   groups: CategoryGroup[],
 ): VideoGroup[] {
-  const rank = (c: Category) => {
+  const rank = (c: Category): [number, number, number] => {
     const g = groups.find((x) => x.slug === c.group && x.section === c.section);
     return [SECTION_ORDER.indexOf(c.section), g?.order ?? 999, c.order];
   };

@@ -199,8 +199,8 @@ export function reviewMediaKey(at: Date, random: string, ext: string): string {
 
 /** Tarayicinin okudugu dosya (data:<tur>;base64,<icerik>): tur ve base64 icerik; degilse null. */
 export function parseDataUrl(url: string): { mime: string; base64: string } | null {
-  const match = /^data:([a-z]+\/[a-z0-9.+-]+)(?:;[a-z0-9=.-]+)*;base64,([A-Za-z0-9+/]*={0,2})$/i.exec(url);
-  return match ? { mime: match[1].toLowerCase(), base64: match[2] } : null;
+  const [, mime, base64] = /^data:([a-z]+\/[a-z0-9.+-]+)(?:;[a-z0-9=.-]+)*;base64,([A-Za-z0-9+/]*={0,2})$/i.exec(url) ?? [];
+  return mime !== undefined && base64 !== undefined ? { mime: mime.toLowerCase(), base64 } : null;
 }
 
 /* ------------------------------------------------------------------ */

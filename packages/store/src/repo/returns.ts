@@ -67,9 +67,10 @@ export function saveReturnRequest(request: ReturnRequest): "ok" | "adet" | "depo
   let tooMany = false;
   const written = mutate((db) => {
     const i = db.returnRequests.findIndex((r) => r.id === request.id);
-    if (i < 0) return;
+    const stored = db.returnRequests[i];
+    if (!stored) return;
     const order = db.orders.find((o) => o.id === request.orderId);
-    if (db.returnRequests[i].status === "rejected" && request.status !== "rejected" && order) {
+    if (stored.status === "rejected" && request.status !== "rejected" && order) {
       tooMany = !canReopenReturnRequest(order, db.returnRequests, request);
       if (tooMany) return;
     }

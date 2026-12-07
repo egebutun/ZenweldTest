@@ -1,12 +1,13 @@
 import type { CardProgram } from "../checkout";
 import type { PaymentPos, SiteSettings } from "../types";
+import { itemAt } from "./list";
 
 /** [taksit sayisi, vade farki %] — null: o taksit sunulmuyor */
 const customerRates = (rates: [number, number | null][]) =>
   rates.map(([count, rate]) => ({ count, ratePercent: rate ?? 0, enabled: rate !== null }));
 
 /** Firma taksit oranlari: tek cekim, 2, 3, 6, 9, 12 taksit icin komisyon % */
-const firmRates = (rates: number[]) => [1, 2, 3, 6, 9, 12].map((count, i) => ({ count, ratePercent: rates[i] }));
+const firmRates = (rates: number[]) => [1, 2, 3, 6, 9, 12].map((count, i) => ({ count, ratePercent: itemAt(rates, i) }));
 
 const bank = (
   id: string,

@@ -1,6 +1,7 @@
 import { productOfSapCode } from "../serials";
 import type { Dealer, MachineSerial, Product, WarrantyRecord } from "../types";
 import { productSapCodes } from "../warehouse";
+import { itemAt } from "./list";
 
 /**
  * ORNEK seri numaralari (KARARLAR K-132): SAP satis kayitlarindan okunmus
@@ -50,8 +51,8 @@ export function createSampleSerials(
   const add = (serialNumber: string, productId: string, soldMs: number, buyer: SampleBuyer, index: number, orderCode?: string) => {
     const product = products.get(productId);
     if (!product) return;
-    const dealer = dealers[index % dealers.length];
-    const sapItemCode = productSapCodes(product)[0];
+    const dealer = itemAt(dealers, index % dealers.length);
+    const sapItemCode = itemAt(productSapCodes(product), 0);
     rows.push({
       id: `ms-${rows.length + 1}`,
       serialNumber,

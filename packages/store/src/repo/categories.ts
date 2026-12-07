@@ -9,6 +9,7 @@ import {
   type ProductFilterValues,
   type ZenweldDatabase,
 } from "@zenweld/data";
+import { swapItems } from "@zenweld/utils";
 import { getSnapshot, mutate, uid } from "../database";
 
 /* ------------------------------------------------------------------ */
@@ -212,7 +213,7 @@ export function moveGroup(id: string, direction: -1 | 1): void {
 function reorder(list: { order: number }[], index: number, direction: -1 | 1): void {
   const target = index + direction;
   if (index < 0 || target < 0 || target >= list.length) return;
-  [list[index], list[target]] = [list[target], list[index]];
+  swapItems(list, index, target);
   list.forEach((row, i) => {
     row.order = i + 1;
   });

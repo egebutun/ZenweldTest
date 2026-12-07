@@ -204,10 +204,11 @@ export const MAX_RECORD_CODES = 20;
 /** Metindeki kayit numaralari, gecis sirasiyla (buyuk harfle, her biri bir kez, en fazla `max`). */
 export function findRecordCodes(text: string, max = MAX_RECORD_CODES): { code: string; prefix: RecordCodePrefix }[] {
   const found = new Map<string, RecordCodePrefix>();
-  for (const m of text.matchAll(/\b(SIP|IAD|TKL|SRV)-(\d{4})-(\d{4,})\b/gi)) {
+  for (const [, word, year, number] of text.matchAll(/\b(SIP|IAD|TKL|SRV)-(\d{4})-(\d{4,})\b/gi)) {
     if (found.size >= max) break;
-    const prefix = m[1].toUpperCase() as RecordCodePrefix;
-    found.set(`${prefix}-${m[2]}-${m[3]}`, prefix);
+    if (!word || !year || !number) continue;
+    const prefix = word.toUpperCase() as RecordCodePrefix;
+    found.set(`${prefix}-${year}-${number}`, prefix);
   }
   return [...found].map(([code, prefix]) => ({ code, prefix }));
 }

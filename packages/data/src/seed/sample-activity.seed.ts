@@ -21,6 +21,7 @@ import { dealers as seedDealers } from "./dealers.seed";
 import { isQuotable } from "../catalog";
 import { productOptionsView } from "../variants";
 import { CARD_PROGRAMS, cardInstallments, installmentQuote, posCommission } from "../checkout";
+import { itemAt } from "./list";
 import { products } from "./products.seed";
 import { categories } from "./categories.seed";
 import { optionDefinitions } from "./options.seed";
@@ -104,13 +105,13 @@ interface SampleActivity {
 
 export function createSampleActivity(nowMs: number = Date.now()): SampleActivity {
   const r = rng(20261018);
-  const pick = <T>(list: T[]) => list[Math.floor(r() * list.length)];
+  const pick = <T>(list: readonly T[]): T => itemAt(list, Math.floor(r() * list.length));
   const between = (min: number, max: number) => min + Math.floor(r() * (max - min + 1));
   const weighted = <T>(list: [T, number][]): T => {
     const total = list.reduce((s, [, w]) => s + w, 0);
     let x = r() * total;
     for (const [v, w] of list) if ((x -= w) < 0) return v;
-    return list[list.length - 1][0];
+    return itemAt(list, list.length - 1)[0];
   };
   const city = () => weighted(CITIES.map(([c, d, w]) => [[c, d] as [string, string], w]));
   const phone = () => `+90 5${between(30, 59)} ${between(100, 999)} ${between(10, 99)} ${between(10, 99)}`;
@@ -167,7 +168,7 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
   const orders: Order[] = orderSeeds.map(({ daysAgo, ms: createdMs }, i) => {
     const created = isoTR(createdMs);
     const eligible = users.filter((u) => u.createdAt <= created);
-    const user = eligible.length ? pick(eligible) : users[0];
+    const user = eligible.length ? pick(eligible) : itemAt(users, 0);
     const [c, district] = [user.city ?? "İstanbul", pick(CITIES.filter(([x]) => x === user.city).map(([, d]) => d).concat("Merkez"))];
     const address: OrderAddress = {
       fullName: `${user.firstName} ${user.lastName}`,
@@ -256,7 +257,7 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
         }
       }
     }
-    const last = history[history.length - 1].at;
+    const last = itemAt(history, history.length - 1).at;
     const year = created.slice(0, 4);
 
     return {
@@ -345,7 +346,7 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
     .map((daysAgo, i) => {
       const createdMs = at(daysAgo);
       const p = pick(machines.length ? machines : sellable);
-      const category = machineCategories.find((c) => c.slug === p.categorySlug) ?? machineCategories[0];
+      const category = machineCategories.find((c) => c.slug === p.categorySlug) ?? itemAt(machineCategories, 0);
       const reason = weighted<ServiceReason>([["onarim", 45], ["bakim", 30], ["kurulum", 15], ["egitim", 10]]);
       // Rastgele sayi cagrilarinin sayisi eskisiyle ayni (oteki ornekler degismesin);
       // yeni durumlar siraya gore dagitilir (KARARLAR K-134).
@@ -359,7 +360,7 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
           : drawn === "done"
             ? "done"
             : daysAgo < 12
-              ? (["accepted", "inspecting", "in-progress"] as const)[i % 3]
+              ? itemAt(["accepted", "inspecting", "in-progress"] as const, i % 3)
               : i % 2 === 0
                 ? "cancelled"
                 : "in-progress";
@@ -421,8 +422,8 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
   const closedWork: [ServiceRequest, number, ServicePointRef, (plus: number) => string][] = [];
   for (const [i, r] of serviceRequests.entries()) {
     const candidates = serviceCandidates(r, points);
-    const rejected = r === thirdNewest && candidates.length > 1 ? candidates[0].point : undefined;
-    const point = rejected ? candidates[1].point : candidates[0].point;
+    const rejected = r === thirdNewest && candidates.length > 1 ? itemAt(candidates, 0).point : undefined;
+    const point = itemAt(candidates, rejected ? 1 : 0).point;
     const created = Date.parse(r.createdAt);
     const end = nowMs - 60_000;
     const pace = 0.5 + ((i * 7) % 10) / 6;
@@ -469,7 +470,7 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
         city: c,
         postalCode: String(between(1000, 81999)).padStart(5, "0"),
         address: `Örnek Mah. ${between(1, 90)}. Sok. No:${between(1, 50)} ${district}`,
-        sellerTaxNumber: ((vkn) => (extended ? forceVkns[i % forceVkns.length] : vkn))(String(between(1_000_000_000, 9_999_999_999))),
+        sellerTaxNumber: ((vkn) => (extended ? itemAt(forceVkns, i % forceVkns.length) : vkn))(String(between(1_000_000_000, 9_999_999_999))),
         registeredAt: isoTR(ms),
         expiresAt,
         extended,
@@ -496,7 +497,7 @@ export function createSampleActivity(nowMs: number = Date.now()): SampleActivity
 /* ---------------- Ornek is kayitlari (teknik servis 5. asama) ---------------- */
 
 const SAMPLE_PRICES = createSampleServicePrices(products);
-const SAMPLE_PART = createSampleSpareParts(products)[0];
+const SAMPLE_PART = itemAt(createSampleSpareParts(products), 0);
 const COVERED_REASONS: PartChangeReason[] = ["uretim-hatasi", "baska-parca", "uretim-hatasi"];
 const PAID_REASONS: PartChangeReason[] = ["asiri-yuk", "sebeke", "darbe", "nem"];
 const FINDINGS: Record<ServiceReason, string> = {
@@ -523,18 +524,18 @@ function sampleWorkWriter() {
   return (r: ServiceRequest, i: number, point: ServicePointRef, stamp: (plus: number) => string, warrantyValid: boolean) => {
     if (r.status !== "done") return;
     const actor = `${point.name} · Servis`;
-    const reason = r.reasons[0];
+    const reason = itemAt(r.reasons, 0);
     const paid = i % 4 === 3 || !warrantyValid;
     const technicians = serviceTechnicians.filter((t) => (point.center ? !t.dealerId : t.dealerId === point.id));
     const minutes = { onarim: 60 + ((i * 23) % 120), bakim: 45 + ((i * 11) % 45), kurulum: 90, egitim: 60 }[reason];
     r.work = {
-      ...(technicians.length ? { technician: technicians[i % technicians.length].name } : {}),
+      ...(technicians.length ? { technician: itemAt(technicians, i % technicians.length).name } : {}),
       finding: FINDINGS[reason],
       laborMinutes: minutes,
       coverage: paid ? "paid" : "warranty",
     };
     const at = new Date(stamp(26 * HOUR));
-    const partReason = paid ? PAID_REASONS[i % PAID_REASONS.length] : COVERED_REASONS[i % COVERED_REASONS.length];
+    const partReason = paid ? itemAt(PAID_REASONS, i % PAID_REASONS.length) : itemAt(COVERED_REASONS, i % COVERED_REASONS.length);
     if (reason === "onarim" && i % 6 !== 1) {
       r.parts = [partLine(SAMPLE_PART, { partId: SAMPLE_PART.id, quantity: i % 5 === 0 ? 2 : 1, reason: partReason }, actor, at, lineId("yp"))];
     }

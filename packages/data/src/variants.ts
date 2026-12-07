@@ -82,12 +82,11 @@ export function productOptionsView(
 
   const variants = valid
     .map((v): VariantView => {
-      const parts = used.map((d) => ({
-        groupId: d.id,
-        group: d.name,
-        valueId: v.values[d.id],
-        value: d.values.find((x) => x.id === v.values[d.id])!.label,
-      }));
+      // valid: her secenegin degeri tanimda var.
+      const parts = used.map((d) => {
+        const value = d.values.find((x) => x.id === v.values[d.id])!;
+        return { groupId: d.id, group: d.name, valueId: value.id, value: value.label };
+      });
       return {
         ...v,
         parts,
@@ -96,10 +95,13 @@ export function productOptionsView(
       };
     })
     .sort((a, b) => {
-      const ra = rank(a);
+      // Iki sira da ayni secenek sayisinda.
       const rb = rank(b);
-      const i = ra.findIndex((x, n) => x !== rb[n]);
-      return i < 0 ? 0 : ra[i] - rb[i];
+      for (const [n, x] of rank(a).entries()) {
+        const y = rb[n] ?? 0;
+        if (x !== y) return x - y;
+      }
+      return 0;
     });
 
   return { groups, variants };

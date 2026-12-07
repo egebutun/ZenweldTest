@@ -18,8 +18,9 @@ const csvCell = (s: string) => {
 
 /** Secili tabloyu CSV olarak indirir. */
 export function downloadCsv(rows: Record<string, unknown>[], filename: string): void {
-  if (rows.length === 0) return;
-  const headers = Object.keys(rows[0]);
+  const [first] = rows;
+  if (!first) return;
+  const headers = Object.keys(first);
   const escape = (v: unknown) => csvCell(v === undefined || v === null ? "" : String(v));
   const csv = [
     headers.join(";"),

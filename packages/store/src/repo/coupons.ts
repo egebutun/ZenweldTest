@@ -79,7 +79,8 @@ export function saveCoupon(
   const id = inputId ?? uid("cpn");
   mutate((db) => {
     const i = db.coupons.findIndex((c) => c.id === id);
-    if (i >= 0) db.coupons[i] = { ...draft, id, createdAt: db.coupons[i].createdAt, updatedAt: at };
+    const old = db.coupons[i];
+    if (old) db.coupons[i] = { ...draft, id, createdAt: old.createdAt, updatedAt: at };
     else db.coupons.unshift({ ...draft, id, createdAt: at, updatedAt: at });
   });
   return { ok: true, id };

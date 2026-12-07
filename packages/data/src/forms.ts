@@ -66,7 +66,7 @@ export function toggledWarrantyExpiry(expiresAt: string, extended: boolean): str
 /** Bitis tarihi bicimi: gecerli bir YYYY-AA-GG. */
 export function isValidDateKey(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [y, m, d] = value.split("-").map(Number);
+  const [y = NaN, m = NaN, d = NaN] = value.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1, d));
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }

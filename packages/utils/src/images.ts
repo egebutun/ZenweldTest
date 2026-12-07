@@ -5,7 +5,7 @@ const MAX_UPLOAD_BYTES = 1_500_000;
 const KEEP_ORIGINAL_UNDER = 300_000;
 
 /** Uzun kenar icin sirayla denenecek olculer. */
-const WIDTHS = [1600, 1200, 900, 700];
+const WIDTHS = [1600, 1200, 900, 700] as const;
 
 /** Her olcude sirayla denenecek kaliteler. */
 const QUALITIES = [0.85, 0.75, 0.62];
@@ -74,8 +74,9 @@ function trimBlankEdges(canvas: HTMLCanvasElement): HTMLCanvasElement {
   const d = pixels.data;
 
   const at = (x: number, y: number) => (y * width + x) * 4;
-  const isBlank = (i: number) =>
-    d[i + 3] < 10 || (d[i] > 240 && d[i + 1] > 240 && d[i + 2] > 240);
+  // Bakilan pikseller hep gorselin icinde (at: 0..width-1, 0..height-1).
+  const v = (i: number) => d[i] ?? 0;
+  const isBlank = (i: number) => v(i + 3) < 10 || (v(i) > 240 && v(i + 1) > 240 && v(i + 2) > 240);
 
   // Dort kose de bos degilse dokunma.
   const corners = [at(0, 0), at(width - 1, 0), at(0, height - 1), at(width - 1, height - 1)];

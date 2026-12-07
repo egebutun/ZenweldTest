@@ -60,8 +60,8 @@ export interface SerialDraft {
 export function parseSerialDate(value: string | undefined): string | undefined | null {
   const text = (value ?? "").trim();
   if (!text) return undefined;
-  const local = /^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(text);
-  const key = local ? `${local[3]}-${local[2].padStart(2, "0")}-${local[1].padStart(2, "0")}` : text.slice(0, 10);
+  const [, day, month, year] = /^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(text) ?? [];
+  const key = day && month && year ? `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` : text.slice(0, 10);
   return isValidDateKey(key) ? key : null;
 }
 
@@ -72,7 +72,7 @@ const TR_LETTERS: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o",
 const fold = (value: string) =>
   value
     .toLocaleLowerCase("tr")
-    .replace(/[çğıöşü]/g, (ch) => TR_LETTERS[ch])
+    .replace(/[çğıöşü]/g, (ch) => TR_LETTERS[ch] ?? ch)
     .replace(/[^a-z0-9]/g, "");
 
 /** Kaynaktaki alici turu yazisi: "Bayi", "Son Kullanıcı", "müşteri" ...; okunamazsa undefined. */
@@ -134,8 +134,9 @@ export function readSapSerials(lines: readonly SapSerialLine[]): SerialDraft[] {
  */
 export function parseSerialCsv(text: string): SapSerialLine[] {
   const rows = csvRows(text);
-  if (rows.length === 0) return [];
-  const header = rows[0].map(fold);
+  const [first] = rows;
+  if (!first) return [];
+  const header = first.map(fold);
   const column = (names: string[]) => header.findIndex((h) => names.includes(h));
   const at = {
     serial: column(["seri", "serino", "serinumarasi", "serialnumber", "serial"]),
@@ -184,7 +185,7 @@ export function productOfSapCode(code: string, products: readonly CatalogProduct
       continue;
     }
     const matching = variants.filter((v) => sapItemCode(v.sku) === wanted);
-    if (matching.length > 0) return { productId: product.id, variantId: matching.length === 1 ? matching[0].id : undefined };
+    if (matching.length > 0) return { productId: product.id, variantId: matching.length === 1 ? matching[0]?.id : undefined };
   }
   return undefined;
 }
@@ -198,7 +199,7 @@ export interface SerialMatchContext {
 function dealerOfTaxNumber(taxNumber: string | undefined, dealers: SerialMatchContext["dealers"]): string | undefined {
   if (!taxNumber) return undefined;
   const sameTax = dealers.filter((d) => d.taxNumber === taxNumber);
-  return sameTax.length === 1 ? sameTax[0].id : undefined;
+  return sameTax.length === 1 ? sameTax[0]?.id : undefined;
 }
 
 /**

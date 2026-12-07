@@ -95,6 +95,8 @@ export async function login(
     })
     .where(eq(schema.users.id, found.id))
     .returning();
+  // Hesap bu arada silindiyse.
+  if (!user) return fail(401, AUTH_ERRORS.invalidLogin);
   return { ok: true, user: publicUser(user), session: await createSession(db, user.id, scope, client, now) };
 }
 
@@ -157,6 +159,7 @@ export async function register(
       lastLoginAt: now,
     })
     .returning();
+  if (!user) return fail(400, AUTH_ERRORS.failed);
   return { ok: true, user: publicUser(user), session: await createSession(db, user.id, "site", client, now) };
 }
 
@@ -186,6 +189,7 @@ export async function updateProfile(
     .set({ ...fields, updatedAt: new Date() })
     .where(eq(schema.users.id, userId))
     .returning();
+  if (!user) return fail(401, AUTH_ERRORS.sessionEnded);
   return { ok: true, user: publicUser(user) };
 }
 

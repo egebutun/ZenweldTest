@@ -67,10 +67,13 @@ export async function saveAddress(db: AuthDb, userId: string, input: Record<stri
     return { ok: true, addresses: await listAddresses(db, userId) };
   }
 
-  const [{ n, last }] = await db
+  // Sayim sorgusu hep tek satir doner.
+  const [totals] = await db
     .select({ n: count(), last: max(schema.addresses.createdAt) })
     .from(schema.addresses)
     .where(eq(schema.addresses.userId, userId));
+  const n = totals?.n ?? 0;
+  const last = totals?.last ?? null;
   if (n >= ACCOUNT_LIMITS.addresses) return fail(400, ERRORS.addressLimit.replace("{max}", String(ACCOUNT_LIMITS.addresses)));
   // Siralama eklenme anina gore: ayni milisaniyede eklense de yeni adres sonda.
   const createdAt = last && last >= now ? new Date(last.getTime() + 1) : now;

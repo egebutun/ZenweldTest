@@ -1,6 +1,7 @@
 "use client";
 
 import type { DocumentFile, DocumentPage, DocumentSection, ZenweldDatabase } from "@zenweld/data";
+import { swapItems } from "@zenweld/utils";
 import { getSnapshot, mutate, uid } from "../database";
 import { deleteFile, getFile, putFile } from "../files";
 import { nowIso } from "./shared";
@@ -140,7 +141,7 @@ export function moveDocument(id: string, direction: -1 | 1): void {
     if (!other) return;
     const i = db.documents.indexOf(doc);
     const j = db.documents.indexOf(other);
-    [db.documents[i], db.documents[j]] = [db.documents[j], db.documents[i]];
+    swapItems(db.documents, i, j);
   });
 }
 

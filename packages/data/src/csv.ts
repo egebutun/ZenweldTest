@@ -13,7 +13,8 @@ export function parseCsv(text: string): string[][] {
   const body = text.replace(/^﻿/, "");
   const firstLine = body.split(/\r?\n/).find((l) => l.trim()) ?? "";
   const counts = [";", ",", "\t"].map((d) => [d, firstLine.split(d).length - 1] as const);
-  const best = [...counts].sort((a, b) => b[1] - a[1])[0];
+  // En cok gecen ayirac; esitlikte listedeki ilki.
+  const best = counts.reduce((a, b) => (b[1] > a[1] ? b : a));
   const delimiter = best[1] > 0 ? best[0] : ";";
 
   const rows: string[][] = [];

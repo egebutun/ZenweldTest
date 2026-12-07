@@ -152,7 +152,7 @@ const DOCUMENT_MIME: Record<string, string> = {
  * Boyutu bilinmez (0).
  */
 export function documentFileFromAddress(address: string, title: string): Pick<DocumentFile, "fileName" | "mimeType" | "size"> {
-  const path = address.trim().split(/[?#]/)[0];
+  const path = address.trim().split(/[?#]/)[0] ?? "";
   let last = path.slice(path.lastIndexOf("/") + 1);
   try {
     last = decodeURIComponent(last);

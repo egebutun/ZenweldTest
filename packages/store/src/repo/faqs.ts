@@ -1,6 +1,7 @@
 "use client";
 
 import type { FaqItem } from "@zenweld/data";
+import { swapItems } from "@zenweld/utils";
 import { mutate, uid } from "../database";
 
 /* ------------------------------------------------------------------ */
@@ -27,8 +28,6 @@ export function deleteFaq(id: string): void {
 export function moveFaq(id: string, direction: -1 | 1): void {
   mutate((db) => {
     const i = db.faqs.findIndex((f) => f.id === id);
-    const j = i + direction;
-    if (i < 0 || j < 0 || j >= db.faqs.length) return;
-    [db.faqs[i], db.faqs[j]] = [db.faqs[j], db.faqs[i]];
+    swapItems(db.faqs, i, i + direction);
   });
 }

@@ -183,8 +183,8 @@ export interface SchematicImportResult {
 const cellText = (value: unknown) => (value == null ? "" : String(value).trim());
 
 function detectColumns(table: unknown[][]) {
-  for (let r = 0; r < Math.min(table.length, 10); r++) {
-    const cells = table[r].map((c) => simplifyCell(cellText(c)));
+  for (const [r, row] of table.slice(0, 10).entries()) {
+    const cells = row.map((c) => simplifyCell(cellText(c)));
     const find = (names: string[]) => cells.findIndex((c) => names.includes(c));
     const columns = { headerRow: r, model: find(HEADERS.model), title: find(HEADERS.title), number: find(HEADERS.number), code: find(HEADERS.code) };
     if (columns.model >= 0 && columns.title >= 0 && columns.number >= 0 && columns.code >= 0) return columns;

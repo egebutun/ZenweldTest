@@ -62,7 +62,7 @@ export function findProductById(
 export function saveProduct(product: Product): void {
   mutate((db) => {
     const idx = db.products.findIndex((p) => p.id === product.id);
-    const before = idx >= 0 ? db.products[idx].options : undefined;
+    const before = db.products[idx]?.options;
     const next = { ...withPreviousSlugs(db.products, product), updatedAt: nowIso() };
     if (idx >= 0) db.products[idx] = next;
     else db.products.unshift({ ...next, createdAt: nowIso() });

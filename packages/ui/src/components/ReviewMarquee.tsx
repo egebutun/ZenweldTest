@@ -109,7 +109,7 @@ export function ReviewMarquee({
       ([entry]) => {
         cancelAnimationFrame(frame);
         frame = 0;
-        if (entry.isIntersecting) {
+        if (entry?.isIntersecting) {
           last = performance.now();
           frame = requestAnimationFrame(tick);
         }
