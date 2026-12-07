@@ -13,7 +13,7 @@ import type { Coupon, CouponRedemption } from "./types";
  * - Indirim tam liraya yuvarlanir.
  */
 
-export const COUPON_CODE_PATTERN = /^[A-Z0-9-]{3,30}$/;
+const COUPON_CODE_PATTERN = /^[A-Z0-9-]{3,30}$/;
 
 /**
  * Kodu karsilastirma bicimine cevirir: bosluksuz, buyuk harf. Turkce
@@ -35,7 +35,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Iki taraf da karsilastirma bicimine cevrilir; kayittaki adres buyuk harfle
  * girilmis olsa da eslesir.
  */
-export function couponAllowsEmail(coupon: Pick<Coupon, "audience" | "customerEmails">, email: string): boolean {
+function couponAllowsEmail(coupon: Pick<Coupon, "audience" | "customerEmails">, email: string): boolean {
   const key = normalizeEmail(email);
   return coupon.audience === "all" || coupon.customerEmails.some((e) => normalizeEmail(e) === key);
 }
@@ -140,7 +140,7 @@ export interface CouponCartLine {
  * unavailable: yalnizca tarayicida, kupon sunucuda denetlenemedi (baglanti
  * ya da sunucu hatasi; gecici, yeniden sorulur; kod incelemesi 1.6).
  */
-export type CouponProblem =
+type CouponProblem =
   | "invalid"
   | "scheduled"
   | "expired"
@@ -163,7 +163,7 @@ export type CouponResult =
   | { ok: false; coupon?: Coupon; problem: CouponProblem };
 
 /** Satir kupona uyuyor mu (kapsam: butun urunler ya da secilen urun/kategoriler). */
-export function couponAppliesTo(coupon: Coupon, line: Pick<CouponCartLine, "productId" | "categoryId">): boolean {
+function couponAppliesTo(coupon: Coupon, line: Pick<CouponCartLine, "productId" | "categoryId">): boolean {
   if (coupon.scope === "all") return true;
   return (
     coupon.productIds.includes(line.productId) ||

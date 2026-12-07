@@ -62,7 +62,7 @@ export function invoiceDecisionFields(
 
 /* ------------------------------ Uyarilar ------------------------------ */
 
-export type InvoiceWarningCode =
+type InvoiceWarningCode =
   | "serial-not-found"
   | "item-not-matched"
   | "model-mismatch"
@@ -70,7 +70,7 @@ export type InvoiceWarningCode =
   | "seller-mismatch"
   | "duplicate-invoice";
 
-export interface InvoiceWarning {
+interface InvoiceWarning {
   code: InvoiceWarningCode;
   text: string;
 }
@@ -146,9 +146,6 @@ export const INVOICE_CHECK_FILTERS: Record<InvoiceCheckFilter, string> = {
   approved: "Onaylananlar",
   all: "Tümü",
 };
-
-export const isInvoiceCheckFilter = (value: unknown): value is InvoiceCheckFilter =>
-  typeof value === "string" && Object.hasOwn(INVOICE_CHECK_FILTERS, value);
 
 /**
  * Fatura Kontrol listesi: yalnizca faturayla yapilmis kayitlar. Bekleyenler

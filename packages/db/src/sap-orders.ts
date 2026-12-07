@@ -94,7 +94,7 @@ export interface SapOrderPayload {
   customerNote?: string;
 }
 
-export function sapOrderPayload(order: Order): SapOrderPayload {
+function sapOrderPayload(order: Order): SapOrderPayload {
   return {
     orderCode: order.code,
     orderedAt: order.createdAt,
@@ -171,7 +171,7 @@ export function orderExporterFromEnv(env: Record<string, string | undefined> = p
   return null;
 }
 
-export interface SapExportRun {
+interface SapExportRun {
   sent: string[];
   retrying: string[];
   failed: string[];

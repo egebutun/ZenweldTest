@@ -94,7 +94,7 @@ const COMPLAINTS: Record<ServiceReason, string> = {
   egitim: "Operatörlerimiz için kullanım eğitimi talep ediyoruz.",
 };
 
-export interface SampleActivity {
+interface SampleActivity {
   users: User[];
   orders: Order[];
   quotes: Quote[];

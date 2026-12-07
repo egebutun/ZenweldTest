@@ -14,10 +14,6 @@ export function listServiceAccounts(db: ZenweldDatabase = getSnapshot()): Servic
   );
 }
 
-export function findServiceAccount(id: string, db: ZenweldDatabase = getSnapshot()): ServiceAccount | undefined {
-  return db.serviceAccounts.find((a) => a.id === id);
-}
-
 /** Tarayici deposuna yazilamazsa (depo dolu) false doner. */
 export function saveServiceAccount(account: ServiceAccount): boolean {
   return mutate((db) => {

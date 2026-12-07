@@ -387,7 +387,7 @@ export const stockImportRow = (i: typeof s.stockImports.$inferSelect): StockImpo
 });
 
 /** Bayi ve online satici stoklari ile stok islemleri. */
-export async function readStock(db: ReadDb): Promise<{
+async function readStock(db: ReadDb): Promise<{
   dealerStock: DealerStock[];
   retailerStock: RetailerStock[];
   stockImports: StockImport[];
@@ -716,7 +716,7 @@ export async function readQuotes(db: ReadDb, where?: SQL, window?: RowWindow): P
  * onlarin satirlari (or. bir uyenin siparisleri; Asama 5.2).
  */
 /** Sayfali okuma: yalnizca bu kadar kayit (panel listeleri). */
-export interface RowWindow {
+interface RowWindow {
   limit: number;
   offset: number;
 }
@@ -905,7 +905,7 @@ export async function readCoupons(
 
 /* --------------------- Servis, garanti ve yorumlar --------------------- */
 
-export async function readSupport(
+async function readSupport(
   db: ReadDb,
 ): Promise<Pick<ZenweldDatabase, "serviceRequests" | "warranties" | "reviews">> {
   const reviews = await db.select().from(s.reviews).orderBy(desc(s.reviews.createdAt));
@@ -1161,7 +1161,7 @@ export type Content = Pick<
 >;
 
 /** Video satiri -> sitenin video kaydi (KARARLAR K-125). */
-export function videoRecord(v: typeof s.videos.$inferSelect): ZenweldDatabase["videos"][number] {
+function videoRecord(v: typeof s.videos.$inferSelect): ZenweldDatabase["videos"][number] {
   return {
     id: v.id,
     source: v.source as ZenweldDatabase["videos"][number]["source"],
@@ -1300,7 +1300,7 @@ export async function readContent(db: ReadDb): Promise<Content> {
 }
 
 /** Son verilen kayit numaralari. */
-export async function readRecordCounters(db: ReadDb): Promise<Record<string, number>> {
+async function readRecordCounters(db: ReadDb): Promise<Record<string, number>> {
   const rows = await db.select().from(s.recordCounters);
   return Object.fromEntries(rows.map((r) => [r.prefix, r.lastNumber]));
 }

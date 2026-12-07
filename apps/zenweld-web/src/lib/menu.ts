@@ -14,7 +14,7 @@ export { headOfficeAddress, mapDirectionsUrl, mapEmbedUrl, officeQuery, socialLi
 export const useCompany = () => getCompany(useDatabase());
 
 /** Mega menudeki kucuk urun onizleme karti. */
-export interface MenuProduct {
+interface MenuProduct {
   id: string;
   name: string;
   href: string;
@@ -23,7 +23,7 @@ export interface MenuProduct {
   highlights: string[];
 }
 
-export interface MenuLink {
+interface MenuLink {
   label: string;
   description?: string;
   href: string;
@@ -40,7 +40,7 @@ export interface MenuLink {
 /** Mega menude gosterilecek en fazla urun sayisi (3 sutun x 2 satir). */
 const MENU_PRODUCT_LIMIT = 6;
 
-export interface MenuColumn {
+interface MenuColumn {
   /**
    * Sol kolondaki grup ("Kaynak Makineleri" gibi). Ustune gelince kategorileri
    * acar. Kesfet'te kolon basligidir; Destek ve Garanti'nin kolonlarinda

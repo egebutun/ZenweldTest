@@ -33,7 +33,7 @@ export const FLASH_DISCOUNT_THRESHOLD = 25;
 export const MIN_DISCOUNT_PERCENT = 1;
 export const MAX_DISCOUNT_PERCENT = 90;
 
-export type CampaignStatus = "none" | "scheduled" | "active" | "ended";
+type CampaignStatus = "none" | "scheduled" | "active" | "ended";
 
 /** Bir kampanya kaydinin verilen andaki durumu (urun ya da bayi). */
 export function discountStatusOf(
@@ -52,7 +52,7 @@ export function discountStatusOf(
 }
 
 /** Kampanya kaydinin gecerli indirim yuzdesi; suresi disindaysa 0. */
-export function discountPercentOf(d: ProductDiscount | undefined, at?: Date): number {
+function discountPercentOf(d: ProductDiscount | undefined, at?: Date): number {
   return discountStatusOf(d, at) === "active" ? d!.percent : 0;
 }
 

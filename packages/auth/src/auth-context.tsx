@@ -32,14 +32,14 @@ export interface RegisterInput {
   newsletter?: boolean;
 }
 
-export interface AuthResult {
+interface AuthResult {
   ok: boolean;
   error?: string;
   user?: User;
 }
 
 /** Profilde degisebilen alanlar (e-posta degismez). */
-export type ProfilePatch = Partial<
+type ProfilePatch = Partial<
   Pick<User, "firstName" | "lastName" | "phone" | "city" | "companyName" | "taxOffice" | "taxNumber">
 >;
 

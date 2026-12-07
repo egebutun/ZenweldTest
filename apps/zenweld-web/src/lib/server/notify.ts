@@ -139,7 +139,7 @@ const TEMPLATES = {
   },
 } satisfies Record<string, Template>;
 
-export type NotificationType = keyof typeof TEMPLATES;
+type NotificationType = keyof typeof TEMPLATES;
 
 export const isNotificationType = (type: unknown): type is NotificationType =>
   typeof type === "string" && Object.hasOwn(TEMPLATES, type);

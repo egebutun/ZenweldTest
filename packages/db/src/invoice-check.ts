@@ -25,7 +25,7 @@ import * as s from "./schema";
  * kaydina yazar.
  */
 
-export interface InvoiceCheckData {
+interface InvoiceCheckData {
   /** Faturayla yapilmis kayitlar (son degisiklik anlariyla) */
   warranties: WarrantyRecord[];
   /** Bu kayitlarin makinelerinin satis kayitlari */

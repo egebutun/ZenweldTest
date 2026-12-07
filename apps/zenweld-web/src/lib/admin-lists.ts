@@ -231,16 +231,16 @@ export function dealerApplicationListPage(applications: DealerApplicationRecord[
 /* ------------------------------ Seri numaralari ------------------------------ */
 
 /** Seri Numaralari ekrani yalnizca demo modunda vardir (salt okunur; KARARLAR K-132). */
-export type SerialListState = "unmatched" | MachineSerial["buyerKind"];
+type SerialListState = "unmatched" | MachineSerial["buyerKind"];
 
-export interface SerialListFilter {
+interface SerialListFilter {
   /** Seri no, kalem kodu ve adi, alici, VKN, belge no */
   q?: string;
   state?: SerialListState;
   page: number;
 }
 
-export interface SerialListPage extends ListPage<MachineSerial> {
+interface SerialListPage extends ListPage<MachineSerial> {
   all: number;
   /** Urunu sitede bulunamayan kayitlar */
   unmatched: number;

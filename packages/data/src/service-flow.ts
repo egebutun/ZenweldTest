@@ -53,11 +53,11 @@ export const SERVICE_FLOW_ERRORS = {
   adminTaken: "Talep servis tarafından üstlenildi: yönetici yalnızca Tamamlandı ya da İptal yapabilir; servis talebi bırakmak isterse talebi başka bir servis noktasına atayın.",
 };
 
-export const SERVICE_NOTE_MAX = 500;
+const SERVICE_NOTE_MAX = 500;
 
 /** Servisin ustlendikten sonra ilerletebildigi durumlar. */
 export const SERVICE_WORK_STATUSES = ["inspecting", "in-progress", "done"] as const;
-export type ServiceWorkStatus = (typeof SERVICE_WORK_STATUSES)[number];
+type ServiceWorkStatus = (typeof SERVICE_WORK_STATUSES)[number];
 
 /** Ustlenilmis ve bitmemis: servis is yapabilir. */
 const WORKING: readonly ServiceRequestStatus[] = ["accepted", "inspecting", "in-progress"];
@@ -73,7 +73,7 @@ export function isUnanswered(r: Pick<ServiceRequest, "status" | "assignedAt">, n
 }
 
 /** Talebi reddetmis noktalar (sira bir daha onlara gelmez). */
-export const rejectedPoints = (r: Pick<ServiceRequest, "events">): Set<string> =>
+const rejectedPoints = (r: Pick<ServiceRequest, "events">): Set<string> =>
   new Set((r.events ?? []).filter((e) => e.action === "rejected" && e.point).map((e) => e.point!));
 
 /** Olay kaydindaki kisi: "Yönetici · Ad", "<nokta> · Ad". */

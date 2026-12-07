@@ -35,7 +35,7 @@ export function createSampleSchematics(products: readonly Product[]): Schematic[
  * ORNEK FIYAT LISTELERI (K-150): sahibi gercek fiyatlari panelden girene
  * kadar sistemi denemek icin. Tutarlar TL, KDV dahil.
  */
-export const SAMPLE_OPERATIONS: ServiceOperation[] = [
+const SAMPLE_OPERATIONS: ServiceOperation[] = [
   { id: "islem-ariza-tespiti", name: "Arıza tespiti", customerPrice: 750, servicePay: 600, active: true },
   { id: "islem-kart-degisimi", name: "Kart değişimi işçiliği", customerPrice: 1500, servicePay: 1200, active: true },
   { id: "islem-periyodik-bakim", name: "Periyodik bakım", customerPrice: 1250, servicePay: 1000, active: true },

@@ -554,7 +554,7 @@ export interface Address {
 export type QuoteStatus = "new" | "reviewing" | "sent" | "won" | "lost";
 export type PaymentPreference = "vadeli" | "cek" | "havale" | "belirsiz";
 
-export interface QuoteItem {
+interface QuoteItem {
   productId: string;
   productName: string;
   /** Teklif anindaki urun kodu (secenekli urunde secenegin kodu) */
@@ -675,7 +675,7 @@ export interface OrderShipment {
 }
 
 /** Sipariste kullanilan kupon (siparis anindaki kopya). */
-export interface OrderCoupon {
+interface OrderCoupon {
   couponId: string;
   code: string;
   /** Uygulanan indirim (KDV dahil) */
@@ -912,7 +912,7 @@ export interface NewsItem {
  * Garantinin dayanagi (KARARLAR K-133): Zenweld'in dogrudan sattigi
  * makinede SAP satis kaydi, bayiden alinan makinede musterinin faturasi.
  */
-export type WarrantyProof = "sap" | "invoice";
+type WarrantyProof = "sap" | "invoice";
 /**
  * Fatura Kontrol durumu (adim 2.3; KARARLAR K-133, K-142): onayli, kontrol
  * bekliyor, reddedildi (garanti gecersiz) ya da musteriden yeni fatura
@@ -984,13 +984,13 @@ export interface WarrantyRecord {
  */
 
 /** Dugme ya da kart baglantisi; adres sitenin icindedir ("/" ile baslar). */
-export interface AboutLink {
+interface AboutLink {
   label: string;
   href: string;
 }
 
 /** Rakam kutusu ("25+" / "yıllık sektör deneyimi"). */
-export interface AboutStat {
+interface AboutStat {
   id: string;
   value: string;
   label: string;
@@ -1004,19 +1004,19 @@ export interface AboutItem {
 }
 
 /** "Ne sunuyoruz" karti; baglantisi istege bagli. */
-export interface AboutCard extends AboutItem {
+interface AboutCard extends AboutItem {
   href?: string;
 }
 
 /** Zaman cizelgesinde bir yil. */
-export interface AboutMilestone {
+interface AboutMilestone {
   id: string;
   year: string;
   text: string;
 }
 
 /** Tesis karti (Istanbul merkez, Izmir fabrika). */
-export interface AboutSite {
+interface AboutSite {
   id: string;
   label: string;
   title: string;
@@ -1025,7 +1025,7 @@ export interface AboutSite {
 }
 
 /** Aciklamali fotograf (tesislerin altindaki fotograflar). */
-export interface AboutPhoto {
+interface AboutPhoto {
   id: string;
   url: string;
   caption: string;
@@ -1141,7 +1141,7 @@ export type ReturnRequestStatus = "new" | "reviewing" | "approved" | "rejected";
 export type ReturnReason = "changed_mind" | "defective" | "wrong_item" | "other";
 
 /** Iade edilen siparis satiri; siparis anindaki bilgilerin kopyasi. */
-export interface ReturnRequestItem {
+interface ReturnRequestItem {
   /** Siparisin items dizisindeki sirasi (0'dan) */
   line: number;
   productId: string;
@@ -1187,7 +1187,7 @@ export type ServiceReason = "kurulum" | "bakim" | "onarim" | "egitim";
 export type ServiceRequestStatus = "received" | "assigned" | "accepted" | "inspecting" | "price-pending" | "in-progress" | "done" | "cancelled";
 
 /** Talebi acan: musteri (site formu) ya da servis (elden getirilen makine). */
-export type ServiceRequestOrigin = "site" | "service";
+type ServiceRequestOrigin = "site" | "service";
 
 /** Talepteki bir degisiklik: kim, ne zaman, ne yapti (KARARLAR K-134). */
 export interface ServiceRequestEvent {
@@ -1623,13 +1623,13 @@ export interface HomeHeroSettings {
  * eklenir: bagli urunun sayfasinda, "Anasayfada goster" isaretliyse
  * anasayfada ve Videolar sayfasinda gorunur. Kurallar: video-rules.ts.
  */
-export type VideoSource = "youtube" | "file";
+type VideoSource = "youtube" | "file";
 
 /**
  * Kendi videomuzun sunucuda hazirlanan dosyalari (KARARLAR K-125). Orijinal
  * dosya hazirlanana kadar dosya deposunda durur, sonra silinir.
  */
-export interface VideoFile {
+interface VideoFile {
   /** Hazirlanma durumu */
   status: "processing" | "ready" | "failed";
   /** 1080p surumun adresi (/dosya/video/…) */
@@ -1886,7 +1886,7 @@ export interface ServiceApproval {
 }
 
 /** Ucret satirinin turu: iscilik islemi, kurulum, yol. */
-export type ServiceChargeKind = "operation" | "installation" | "travel";
+type ServiceChargeKind = "operation" | "installation" | "travel";
 
 /**
  * Maliyet listesindeki ucret satiri (K-146, K-153). Birim tutarlar eklendigi

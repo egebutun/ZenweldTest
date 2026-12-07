@@ -10,7 +10,7 @@ import type { SpecRow } from "../types";
  * (sahibinin karari).
  */
 
-export interface MachineContent {
+interface MachineContent {
   /** Basligin altinda ve arama motorunda gorunen kisa aciklama */
   short: string;
   description: string;

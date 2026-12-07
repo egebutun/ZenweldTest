@@ -20,7 +20,7 @@ import { accountRequest } from "./account-api";
  * (memberWarranty). Demo modunda tarayicidaki veriden, ayni kurallarla.
  */
 /** Uyenin garantisi; veritabani modunda sunucu urunun adini da verir (yayindan kalkmis urun dahil). */
-export type MemberWarranty = MemberWarrantyRecord & { productName?: string };
+type MemberWarranty = MemberWarrantyRecord & { productName?: string };
 
 export function useMemberRecords() {
   const { user, api } = useAuth();

@@ -287,7 +287,7 @@ function useRecordEmails(emailType: EmailType, entity: { type: string; id: strin
 
 /** Kayit ekranindaki yazismalar ve "E-posta gönder" (servis talebi, mesaj). */
 /** Kaydin hazir metni: dugmeye basinca taslak acilir; disabled varsa dugme kapali, nedeni yazilir. */
-export interface EmailTemplate {
+interface EmailTemplate {
   label: string;
   draft: Omit<Draft, "entity" | "parentId">;
   disabled?: string;

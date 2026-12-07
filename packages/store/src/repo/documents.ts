@@ -15,7 +15,7 @@ import { nowIso } from "./shared";
  */
 
 /** Dosya basina en fazla boyut */
-export const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
+const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
 
 /** Yuklenebilecek dosya turleri */
 export const DOCUMENT_EXTENSIONS = ["pdf", "doc", "docx", "xls", "xlsx", "jpg", "jpeg", "png", "zip"];

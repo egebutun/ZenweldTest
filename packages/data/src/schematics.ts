@@ -21,8 +21,8 @@ import type { Product, Schematic, SchematicPart, SparePart } from "./types";
 export const SCHEMATIC_TITLE_MAX = 120;
 export const SCHEMATIC_NUMBER_MAX = 999;
 /** Bir semada en fazla numara */
-export const SCHEMATIC_NUMBERS_MAX = 300;
-export const SCHEMATIC_IMPORT_MAX_ROWS = 5000;
+const SCHEMATIC_NUMBERS_MAX = 300;
+const SCHEMATIC_IMPORT_MAX_ROWS = 5000;
 
 export const SCHEMATIC_ERRORS = {
   model: "Model bulunamadı.",
@@ -36,13 +36,13 @@ export const SCHEMATIC_ERRORS = {
   place: "Numaranın yeri görselin içinde olmalı.",
 };
 
-export const schematicNumberTaken = (n: number) => `${n} numarası bu şemada zaten var.`;
-export const schematicPartNotForModel = (code: string) => `${code} bu modelin parça listesinde yok; önce parça listesinde modele ekleyin.`;
+const schematicNumberTaken = (n: number) => `${n} numarası bu şemada zaten var.`;
+const schematicPartNotForModel = (code: string) => `${code} bu modelin parça listesinde yok; önce parça listesinde modele ekleyin.`;
 
 /** Sema adi karsilastirmasi: buyuk/kucuk harf ve fazla bosluk gozetilmez. */
 export const schematicTitleKey = (title: string) => title.trim().replace(/\s+/g, " ").toLocaleLowerCase("tr");
 
-export const isSchematicNumber = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= SCHEMATIC_NUMBER_MAX;
+const isSchematicNumber = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= SCHEMATIC_NUMBER_MAX;
 
 const inImage = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 100;
 
@@ -150,7 +150,7 @@ export function pointOnImage(box: { left: number; top: number; width: number; he
 
 /* ------------------------- Excel'le numara yukleme ------------------------- */
 
-export const SCHEMATIC_TEMPLATE_HEADERS = ["Model", "Şema Adı", "Numara", "Parça Kodu"] as const;
+const SCHEMATIC_TEMPLATE_HEADERS = ["Model", "Şema Adı", "Numara", "Parça Kodu"] as const;
 
 const HEADERS = {
   model: ["model", "urun", "urun kodu", "model kodu", "makine"],

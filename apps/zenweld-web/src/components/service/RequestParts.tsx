@@ -18,7 +18,7 @@ import { formatDate, formatDateTime, turkeyDateKey } from "@zenweld/utils";
  * kaydi. Yonetim paneli, teknik servis paneli ve musteri tarafi kullanir.
  */
 
-export const SERVICE_STATUS_TONE: Record<ServiceRequestStatus, "amber" | "grey" | "green" | "red" | "outline" | "dark"> = {
+const SERVICE_STATUS_TONE: Record<ServiceRequestStatus, "amber" | "grey" | "green" | "red" | "outline" | "dark"> = {
   received: "red",
   assigned: "amber",
   accepted: "dark",

@@ -18,8 +18,8 @@ import type { Product, SparePart } from "./types";
  * - Hatali satir varsa hicbir satir yazilmaz (yarim yukleme olmaz).
  */
 
-export const SPARE_PART_TEMPLATE_HEADERS = ["Parça Kodu", "Parça Adı", "Fiyat (KDV dahil)", "Modeller"] as const;
-export const SPARE_PART_IMPORT_MAX_ROWS = 5000;
+const SPARE_PART_TEMPLATE_HEADERS = ["Parça Kodu", "Parça Adı", "Fiyat (KDV dahil)", "Modeller"] as const;
+const SPARE_PART_IMPORT_MAX_ROWS = 5000;
 const NAME_MAX = 200;
 const CODE_MAX = 60;
 

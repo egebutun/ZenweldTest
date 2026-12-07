@@ -16,7 +16,7 @@ import * as s from "./schema";
  * yonetici / durum, tarih araligi (Turkiye gunu), metin.
  */
 
-export const LOG_PAGE_SIZE = 50;
+const LOG_PAGE_SIZE = 50;
 
 export interface AuditLogRow {
   id: number;
@@ -48,13 +48,13 @@ interface CommonFilter {
   before?: number;
 }
 
-export interface AuditLogFilter extends CommonFilter {
+interface AuditLogFilter extends CommonFilter {
   entityType?: string;
   actorUserId?: string;
   action?: string;
 }
 
-export interface EmailLogFilter extends CommonFilter {
+interface EmailLogFilter extends CommonFilter {
   type?: string;
   status?: string;
   /** out: giden; in: gelen */
@@ -63,7 +63,7 @@ export interface EmailLogFilter extends CommonFilter {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** Turkiye gununun basi (UTC+3; Turkiye'de yaz saati yok). */
-export const turkeyDayStart = (day: string) => new Date(`${day}T00:00:00+03:00`);
+const turkeyDayStart = (day: string) => new Date(`${day}T00:00:00+03:00`);
 const nextDay = (day: string) => new Date(turkeyDayStart(day).getTime() + 24 * 60 * 60 * 1000);
 const validDay = (day?: string) => (day && DAY.test(day) && !Number.isNaN(turkeyDayStart(day).getTime()) ? day : undefined);
 

@@ -19,12 +19,12 @@ export interface Actor {
   ip?: string;
 }
 
-export type AuditAction = "create" | "update" | "delete" | "login" | "logout" | "login_failed";
+type AuditAction = "create" | "update" | "delete" | "login" | "logout" | "login_failed";
 
 /** Degisen alanlar: { alan: [eski, yeni] }. */
 export type AuditChanges = Record<string, [unknown, unknown]>;
 
-export interface AuditEntry {
+interface AuditEntry {
   action: AuditAction;
   /** Tablo adi (orders, coupons...); giris/cikista users */
   entityType: string;

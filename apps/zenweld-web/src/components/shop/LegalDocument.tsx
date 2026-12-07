@@ -25,7 +25,7 @@ import { addressComplete } from "./AddressFields";
 
 export type { LegalDocumentKind } from "@/lib/legal-documents";
 
-export interface LegalContext {
+interface LegalContext {
   buyer: { name: string; email: string; phone: string };
   deliveryAddress: string;
   invoice: string;
@@ -43,7 +43,7 @@ export interface LegalContext {
 export { paymentSummary };
 
 /** Sozlesmeye giren siparis bilgileri (odeme sayfasindaki taslak ya da kayitli siparis). */
-export type LegalOrder = Pick<
+type LegalOrder = Pick<
   Order,
   "customerName" | "email" | "phone" | "shippingAddress" | "invoice" | "items" | "subtotal" | "coupon" | "shipping" | "installmentFee" | "total" | "payment"
 >;

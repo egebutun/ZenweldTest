@@ -16,7 +16,7 @@ const F_LETTER = "M10.24 7.3 15.7 7.3 15.27 9.23 11.91 9.23 11.58 10.74 14.01 10
  * bayisi beyaz halkada F'li biraz buyuk igne; secili olan siyah ve buyuk.
  * Genislik (px) verilirse o boyda (haritanin aciklama kutusu).
  */
-export function dealerPinSvg(force: boolean, active = false, width?: number): string {
+function dealerPinSvg(force: boolean, active = false, width?: number): string {
   const color = active ? "#141619" : "#b82429";
   const w = width ?? (force ? (active ? 28 : 24) : active ? 24 : 20);
   const h = Math.round((w * 32) / 24);

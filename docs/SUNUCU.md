@@ -1763,7 +1763,7 @@ eşleşme kuralları: [STOK.md](STOK.md).
     (okuma: `listStockSources`, `stockOfSource`, `stockHistory`,
     `retailersInStockFor`, `dealersWithProduct`, `sourceStatus`,
     `onlineProductCount`; yazma: `applyStockImport`, `revertStockImport`,
-    `setStockLevel`, `deleteStockLevel`, `saveSkuAlias`, `deleteSkuAlias`,
+    `setStockLevel`, `deleteStockLevel`, `saveSkuAlias`,
     `saveStockSettings`).
   - Dosya okuma (tarayıcıda): `apps/zenweld-web/src/lib/stock-file.ts`
     (`.csv` / `.xlsx` / `.txt` → satır × hücre tablosu; `read-excel-file`

@@ -31,7 +31,7 @@ export interface StockSource {
   read(): Promise<SapStockLine[]>;
 }
 
-export type StockSyncResult =
+type StockSyncResult =
   | { status: "success"; runId: number; rowsRead: number; added: string[]; removed: string[]; changed: string[] }
   | { status: "failed"; runId: number; error: string };
 

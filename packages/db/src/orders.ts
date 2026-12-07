@@ -123,7 +123,7 @@ export async function readPricingData(db: OrderDb): Promise<PricingData> {
 }
 
 /** Tarayicidan gelen sepet satirlari; bicim bozuksa null. */
-export function parseCartLines(input: unknown): CartStoredLine[] | null {
+function parseCartLines(input: unknown): CartStoredLine[] | null {
   if (!Array.isArray(input) || input.length > MAX_LINES) return null;
   const lines: CartStoredLine[] = [];
   for (const item of input) {

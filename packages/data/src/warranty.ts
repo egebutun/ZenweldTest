@@ -24,9 +24,9 @@ import type { Dealer, MachineSerial, Order, Product, WarrantyCheck, WarrantyReco
  */
 
 /** Fatura tarihinden sonra garantinin kayit gununden basladigi en fazla gun. */
-export const WARRANTY_REGISTRATION_DAYS = 30;
+const WARRANTY_REGISTRATION_DAYS = 30;
 /** Force serisine eklenen +1 yil (ay; K-166). Panelde elle de verilebilir (K-40). */
-export const WARRANTY_EXTENSION_MONTHS = 12;
+const WARRANTY_EXTENSION_MONTHS = 12;
 
 /** Force serisi: urunun Model Serisi filtresinde Force (anasayfadaki Force Serisi seridiyle ayni olcut). */
 export const isForceSeries = (product: Pick<Product, "filterValues"> | undefined): boolean =>
@@ -114,7 +114,7 @@ export function warrantyBasis(serial: Pick<MachineSerial, "buyerKind" | "product
   return { found: true, direct, productId: serial.productId, saleDate: direct ? serial.soldAt : undefined };
 }
 
-export interface WarrantyTerms {
+interface WarrantyTerms {
   startsAt: string;
   expiresAt: string;
   /** +1 yil eklendi (hakki var ve kayit 30 gun icinde) */
@@ -191,13 +191,13 @@ export function isServiceableProduct(product: Pick<Product, "active" | "disconti
 }
 
 /** Kayda yazilacak alanlar (kimlik, kayit ani ve fatura dosyasi haric). */
-export type WarrantyPlan = Omit<WarrantyRecord, "id" | "registeredAt" | "invoiceFile">;
+type WarrantyPlan = Omit<WarrantyRecord, "id" | "registeredAt" | "invoiceFile">;
 
 /**
  * Satis kaydindan bulunan urun (yayinda ya da satistan kalkmis olmali);
  * yoksa formda secilen model (kategorisiyle).
  */
-export function warrantyProduct<P extends CatalogProduct>(form: Pick<WarrantyForm, "categorySlug" | "productId">, basis: WarrantyBasis, products: readonly P[]): P | undefined {
+function warrantyProduct<P extends CatalogProduct>(form: Pick<WarrantyForm, "categorySlug" | "productId">, basis: WarrantyBasis, products: readonly P[]): P | undefined {
   const fromSale = basis.productId ? products.find((p) => p.id === basis.productId && isServiceableProduct(p)) : undefined;
   return fromSale ?? products.find((p) => p.id === form.productId && p.categorySlug === form.categorySlug && isServiceableProduct(p));
 }

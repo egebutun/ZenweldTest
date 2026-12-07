@@ -67,7 +67,7 @@ export interface MailResult {
  * Formdan gelen degeri metne cevirir: metin, sayi, evet/hayir ve metin
  * listesi kabul edilir; baska bir sey gelirse null (gecersiz istek).
  */
-export function fieldText(value: unknown, maxLength = MAX_FIELD): string | null {
+function fieldText(value: unknown, maxLength = MAX_FIELD): string | null {
   if (value === undefined || value === null) return "";
   if (typeof value === "string") return value.trim().slice(0, maxLength);
   if (typeof value === "number" || typeof value === "boolean") return String(value).slice(0, maxLength);

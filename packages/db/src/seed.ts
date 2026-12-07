@@ -24,7 +24,7 @@ import * as s from "./schema";
 type Insert<T extends PgTable> = T["$inferInsert"];
 
 /** Tablo ve satirlari; tablolar yabanci anahtar sirasiyla yazilir. */
-export interface SeedTable<T extends PgTable = PgTable> {
+interface SeedTable<T extends PgTable = PgTable> {
   table: T;
   rows: Insert<T>[];
 }

@@ -43,7 +43,7 @@ export type ServiceAccountDraft = Pick<ServiceAccount, "username" | "kind" | "de
   Partial<Pick<ServiceAccount, "address" | "city" | "district" | "phone" | "lat" | "lng">>;
 
 /** Konum: enlem -90..90, boylam -180..180; ikisi birlikte girilir. */
-export const validLocation = (lat: number | undefined, lng: number | undefined): boolean =>
+const validLocation = (lat: number | undefined, lng: number | undefined): boolean =>
   (lat === undefined && lng === undefined) ||
   (lat !== undefined && lng !== undefined && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180);
 

@@ -32,9 +32,9 @@ import type {
 
 export const WORK_FINDING_MAX = 1000;
 /** Iscilik suresi en fazla (dakika): 100 saat */
-export const LABOR_MINUTES_MAX = 6000;
+const LABOR_MINUTES_MAX = 6000;
 /** Servis noktasindan musteriye tek yon mesafe en fazla (km) */
-export const TRAVEL_KM_MAX = 2000;
+const TRAVEL_KM_MAX = 2000;
 export const CHARGE_QUANTITY_MAX = 99;
 
 export const COVERAGE_LABELS: Record<ServiceCoverage, string> = {
@@ -60,7 +60,7 @@ export const SERVICE_WORK_ERRORS = {
 };
 
 /** Garantili secimine engel olan parca satiri: "<parca>: <neden> garanti kapsami disinda" (K-153). */
-export const partBlocksWarranty = (name: string, reason: PartChangeReason) =>
+const partBlocksWarranty = (name: string, reason: PartChangeReason) =>
   `${name} (${PART_CHANGE_REASON_LABELS[reason]}): ${PART_REASON_WARRANTY[reason] === "voids" ? "garantiyi bozar" : "garanti kapsamı dışında"}; iş garantili seçilemez.`;
 
 type Workable = Pick<ServiceRequest, "status" | "serviceCenter" | "serviceDealerId">;
@@ -215,7 +215,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 export const chargeCustomerTotal = (l: Pick<ServiceChargeLine, "customerUnit" | "quantity">) => round(l.customerUnit * l.quantity);
 export const chargeServiceTotal = (l: Pick<ServiceChargeLine, "serviceUnit" | "quantity">) => round(l.serviceUnit * l.quantity);
 
-export interface ServiceCosts {
+interface ServiceCosts {
   /** Parcalarin toplami (eklendigi andaki fiyat) */
   parts: number;
   /** Ucret satirlarinin musteriye yansiyan ve servis hakedisi toplamlari */
@@ -248,7 +248,7 @@ export function serviceCosts(r: Pick<ServiceRequest, "parts" | "charges" | "work
 
 /* ------------------------------ Sureler ------------------------------ */
 
-export interface RequestDurations {
+interface RequestDurations {
   /** Talepten servisin ustlenmesine (dakika) */
   toAccept?: number;
   /** Ustlenmeden tamamlanmaya (dakika) */

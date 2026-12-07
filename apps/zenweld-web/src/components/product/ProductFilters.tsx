@@ -12,7 +12,7 @@ export type SortKey = "featured" | "priceAsc" | "priceDesc" | "nameAsc" | "newes
  * degisince, link paylasilinca ve geri donulunce korunur (kod incelemesi
  * 8.5). "Onerilen" (varsayilan) adrese yazilmaz.
  */
-export const SORT_PARAM = "siralama";
+const SORT_PARAM = "siralama";
 const SORT_SLUGS: Record<Exclude<SortKey, "featured">, string> = {
   priceAsc: "fiyat-artan",
   priceDesc: "fiyat-azalan",

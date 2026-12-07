@@ -146,7 +146,7 @@ export interface IncomingEmail {
   attachments: string[];
 }
 
-export type ImportResult =
+type ImportResult =
   | { status: "imported"; id: number; type: EmailType; entity?: { type: string; id: string } }
   | { status: "duplicate" | "own" | "unmatched" };
 

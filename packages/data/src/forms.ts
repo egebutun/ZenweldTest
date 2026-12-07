@@ -86,7 +86,7 @@ export const featuredReviewLimitText = () =>
 /* ------------------------------------------------------------------ */
 
 /** Bayilik formundaki "sektordeki yil" secenekleri. */
-export const DEALER_YEARS = ["0-2", "3-5", "6-10", "10+"];
+const DEALER_YEARS = ["0-2", "3-5", "6-10", "10+"];
 
 /**
  * Bayilik formunun alanlari ve en fazla uzunluklari (karakter): teklif ve

@@ -139,7 +139,7 @@ export function uploadKey(kind: UploadKind, at: Date, random: string, name: stri
 }
 
 /** Hazirlanan video dosyalari: 1080p, 720p ve kapak karesi. */
-export type VideoOutput = "1080.mp4" | "720.mp4" | "kapak.webp" | "kapak.jpg";
+type VideoOutput = "1080.mp4" | "720.mp4" | "kapak.webp" | "kapak.jpg";
 
 /** Orijinalin klasorundeki hazirlanan dosyanin anahtari. */
 export const videoFileKey = (originalKey: string, output: VideoOutput) => `${originalKey.slice(0, originalKey.lastIndexOf("/"))}/${output}`;
@@ -175,7 +175,7 @@ export const REVIEW_MEDIA = {
   demoVideoBytes: 2 * MB,
 } as const;
 
-export type ReviewMediaKind = "image" | "video";
+type ReviewMediaKind = "image" | "video";
 
 export const reviewMediaSizeError = (kind: ReviewMediaKind) =>
   `${kind === "video" ? "Video" : "Fotoğraf"} en fazla ${REVIEW_MEDIA[kind].maxBytes / MB} MB olabilir.`;
@@ -248,7 +248,7 @@ export const warrantyInvoiceAddress = (warrantyId: string) => `/api/garanti/fatu
 export const isInvoiceKey = (key: string) => /^fatura\/\d{4}\/\d{2}\/[0-9a-f]{16}\.(jpg|png|webp|pdf)$/.test(key);
 
 /** Sitedeki adres on eki. */
-export const UPLOAD_PREFIX = "/dosya/";
+const UPLOAD_PREFIX = "/dosya/";
 
 export const uploadAddress = (key: string) => `${UPLOAD_PREFIX}${key}`;
 

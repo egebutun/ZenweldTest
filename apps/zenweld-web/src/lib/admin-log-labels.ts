@@ -5,7 +5,7 @@
  * adlarini gosterir. Listede olmayan ad oldugu gibi gosterilir.
  */
 
-export const ENTITY_LABELS: Record<string, string> = {
+const ENTITY_LABELS: Record<string, string> = {
   orders: "Sipariş",
   return_requests: "İade talebi",
   coupons: "Kupon",

@@ -64,7 +64,7 @@ export type ServiceDashboardData = {
 type Request = ServiceRequest;
 
 /** Acik islerin hatti: kapanmamis durumlar, akis sirasiyla. */
-export const OPEN_STAGES: { status: ServiceRequestStatus; label: string }[] = [
+const OPEN_STAGES: { status: ServiceRequestStatus; label: string }[] = [
   { status: "received", label: "Servis atanmadı" },
   { status: "assigned", label: "Servisin yanıtı bekleniyor" },
   { status: "accepted", label: "Servis üstlendi" },

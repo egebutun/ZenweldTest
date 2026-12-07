@@ -9,7 +9,7 @@ import { Button } from "./Button";
  * Kaydin sonucu: true kaydedildi; false genel hata (errorSave); metin o hata;
  * { notice } kaydedildi ama musteriye ek bilgi (or. video alinamadi).
  */
-export type SubmitResult = boolean | string | { notice: string };
+type SubmitResult = boolean | string | { notice: string };
 
 /**
  * URUN DEGERLENDIRMELERI

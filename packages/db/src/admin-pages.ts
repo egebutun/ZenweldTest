@@ -187,7 +187,7 @@ function fileOf(address: string, title: string, size = 0) {
 }
 
 /** Depodaki dosyanin boyutu (yoksa null); dosya deposu ayarli degilse verilmez. */
-export type StoredFileSize = (key: string) => Promise<number | null>;
+type StoredFileSize = (key: string) => Promise<number | null>;
 
 export const UPLOADED_FILE_MISSING = "Yüklenen dosya bulunamadı; dosyayı yeniden seçin.";
 

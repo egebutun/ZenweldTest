@@ -229,7 +229,7 @@ export function videoEncodeArgs(input: string, output: string, preset: keyof typ
 const SECTION_ORDER: TopLevelSection[] = ["ekipmanlar", "guvenlik", "aksesuarlar", "dolgu-metalleri"];
 
 /** Urunu olmayan (ya da urunu yayinda olmayan) videolarin grubu: en sonda. */
-export const VIDEO_GENERAL_GROUP = { key: "genel", label: "Genel", name: "Genel" } as const;
+const VIDEO_GENERAL_GROUP = { key: "genel", label: "Genel", name: "Genel" } as const;
 
 export type VideoGroup = {
   /** Kategorinin linki (slug) ya da "genel" */

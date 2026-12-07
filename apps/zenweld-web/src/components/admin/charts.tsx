@@ -34,7 +34,7 @@ export const VIZ = {
 };
 
 const compact = new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 });
-export const formatCompact = (n: number) => compact.format(n);
+const formatCompact = (n: number) => compact.format(n);
 export const formatMoneyCompact = (n: number) => `₺${compact.format(n)}`;
 const percent = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 0 });
 export const formatPercent = (n: number) => percent.format(n);
@@ -89,7 +89,7 @@ const tabular = { fontVariantNumeric: "tabular-nums" } as const;
 /* Ipucu                                                               */
 /* ------------------------------------------------------------------ */
 
-export interface TipRow {
+interface TipRow {
   value: string;
   label: string;
   color?: string;
@@ -190,7 +190,7 @@ export function Legend({ items }: { items: { label: string; color: string; value
 /* ------------------------------------------------------------------ */
 
 /** Kucuk cizgi: donem dilimlerindeki degerler; son nokta isaretli. */
-export function Sparkline({ values, width = 84, height = 26 }: { values: number[]; width?: number; height?: number }) {
+function Sparkline({ values, width = 84, height = 26 }: { values: number[]; width?: number; height?: number }) {
   if (values.length < 2) return null;
   const max = Math.max(...values, 0);
   const pad = 3;
@@ -212,7 +212,7 @@ export function Sparkline({ values, width = 84, height = 26 }: { values: number[
   );
 }
 
-export type DeltaMode = "percent" | "points";
+type DeltaMode = "percent" | "points";
 
 /**
  * Onceki doneme gore degisim. percent: yuzde degisim (onceki 0 ya da yoksa
@@ -220,7 +220,7 @@ export type DeltaMode = "percent" | "points";
  * mi kotu mu (sure, iade orani gibi degerlerde artis kotudur; maliyet gibi
  * degerlerde ikisi de degil).
  */
-export function Delta({
+function Delta({
   value,
   prev,
   mode = "percent",
@@ -263,7 +263,7 @@ export function Delta({
   );
 }
 
-export interface KpiProps {
+interface KpiProps {
   /** Testler icin (data-kpi) */
   id: string;
   label: string;
@@ -330,7 +330,7 @@ export function KpiStrip({ children, columns }: { children: ReactNode; columns: 
 /* Zaman grafigi: sutun (yigilmis olabilir) veya cizgi; onceki donem    */
 /* ------------------------------------------------------------------ */
 
-export interface TimeSeries {
+interface TimeSeries {
   key: string;
   label: string;
   color: string;
@@ -528,7 +528,7 @@ export function TimeTable({ bins, columns }: { bins: Bin[]; columns: { label: st
 /* Yatay cubuk listesi                                                 */
 /* ------------------------------------------------------------------ */
 
-export interface BarRow {
+interface BarRow {
   key: string;
   label: string;
   value: number;
@@ -582,7 +582,7 @@ export function BarList({ rows, empty = "Bu dönemde kayıt yok.", id }: { rows:
   );
 }
 
-export function Empty({ text }: { text: string }) {
+function Empty({ text }: { text: string }) {
   return <p className="py-6 text-center text-sm text-zw-grey-500">{text}</p>;
 }
 
@@ -645,7 +645,7 @@ export function ShareBar({
 /* Tablo                                                               */
 /* ------------------------------------------------------------------ */
 
-export interface Column<T> {
+interface Column<T> {
   key: string;
   label: string;
   align?: "left" | "right";

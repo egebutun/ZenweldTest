@@ -188,7 +188,7 @@ export const memberQuotes = async (db: OrderDb, userId: string) => (await readQu
  * kayitlarinda varsa model oradan gelir (urun yayindaysa), yoksa formda
  * secilen model (KARARLAR K-134).
  */
-export async function serviceRequestFields(
+async function serviceRequestFields(
   db: OrderDb,
   input: Record<string, unknown>,
   catalog: FormCatalog,
@@ -560,7 +560,7 @@ export async function warrantyInvoiceFile(db: OrderDb, warrantyId: string): Prom
  * Garanti sorgulamada gorunenler: kontrol durumu (K-142) ve ret ya da yeni
  * fatura isteminde Zenweld'in notu. Fatura, e-posta ve adres donmez.
  */
-export type WarrantyLookup = Pick<
+type WarrantyLookup = Pick<
   WarrantyRecord,
   "serialNumber" | "productId" | "ownerName" | "registeredAt" | "expiresAt" | "extended" | "check" | "checkNote"
 >;

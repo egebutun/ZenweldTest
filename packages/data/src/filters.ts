@@ -17,7 +17,7 @@ import type { CategoryFilter, Product, ProductFilterValues } from "./types";
 /** Ziyaretcinin secimi: filtre kimligi -> secili deger kimlikleri. */
 export type FilterSelection = Record<string, string[]>;
 
-export interface FilterFacetValue {
+interface FilterFacetValue {
   id: string;
   label: string;
   /** Secilirse kac urun kalir (diger filtrelerdeki secimle); eslenmemis filtrede null */
@@ -36,7 +36,7 @@ export interface FilterFacet {
 const own = (product: Product, filterId: string) => product.filterValues?.[filterId] ?? [];
 
 /** Listedeki en az bir urunde degeri isaretli filtreler. */
-export function mappedFilterIds(filters: CategoryFilter[], products: Product[]): Set<string> {
+function mappedFilterIds(filters: CategoryFilter[], products: Product[]): Set<string> {
   return new Set(filters.filter((f) => products.some((p) => own(p, f.id).length > 0)).map((f) => f.id));
 }
 
@@ -77,7 +77,7 @@ export function filterFacets(filters: CategoryFilter[], products: Product[], sel
 }
 
 /** Gecerli filtre ve degerlere indirger: bilinmeyen atilir, bos secim silinir, sira tanimdaki gibi. */
-export function cleanSelection(selection: FilterSelection, filters: CategoryFilter[]): FilterSelection {
+function cleanSelection(selection: FilterSelection, filters: CategoryFilter[]): FilterSelection {
   const out: FilterSelection = {};
   for (const f of filters) {
     const picked = f.values.filter((v) => selection[f.id]?.includes(v.id)).map((v) => v.id);

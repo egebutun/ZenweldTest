@@ -36,7 +36,7 @@ export const HERO_LIMITS = {
 };
 
 export const HERO_NO_SLIDE = "En az bir sayfa olmalı.";
-export const HERO_TOO_MANY = `En fazla ${HERO_LIMITS.maxSlides} sayfa eklenebilir.`;
+const HERO_TOO_MANY = `En fazla ${HERO_LIMITS.maxSlides} sayfa eklenebilir.`;
 export const HERO_NONE_ACTIVE = "En az bir sayfa yayında olmalı.";
 
 const LOOKS: readonly string[] = HERO_LOOKS.map((l) => l.look);
@@ -47,7 +47,7 @@ const str = (v: unknown, max: number) => (typeof v === "string" && v.trim().leng
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Site ici adres (/...) ya da https:// adres. */
-export const isHeroLink = (href: string) => /^\/(?!\/)\S*$/.test(href) || /^https:\/\/\S+$/i.test(href);
+const isHeroLink = (href: string) => /^\/(?!\/)\S*$/.test(href) || /^https:\/\/\S+$/i.test(href);
 
 /** Gecerli bir takvim gunu (YYYY-AA-GG). */
 function isDay(value: string): boolean {

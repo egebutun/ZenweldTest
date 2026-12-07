@@ -11,7 +11,7 @@ import type { OptionDefinition, Product, ProductVariant } from "./types";
 /** Bir urunde en fazla kac secenek (Soğutma, Torç Uzunluğu ...) kullanilir. */
 export const MAX_PRODUCT_OPTIONS = 3;
 
-export interface OptionGroupView {
+interface OptionGroupView {
   /** Tanimin kimligi */
   id: string;
   /** Tanimin adi: "Torç Uzunluğu" */

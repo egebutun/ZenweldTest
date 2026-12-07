@@ -183,7 +183,7 @@ export const RICH_TEXT_COLORS = {
 } as const satisfies Partial<Record<keyof RichTextStyle, string>>;
 
 /** Renk: #RRGGBB (renk seçicinin verdigi bicim). */
-export const isHexColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
+const isHexColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
 
 /** Görünüm ayarlari: renkler #RRGGBB, puntolar sinirlar icinde tam sayi. Sorun yoksa null. */
 export function richTextStyleError(style: RichTextStyle): string | null {

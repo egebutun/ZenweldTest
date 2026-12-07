@@ -246,7 +246,7 @@ export function revertableImport(type: StockSourceType, id: string, db: ZenweldD
   return last && last.kind === "file" && !last.revertedAt && last.previous ? last : undefined;
 }
 
-export interface SourcedStockRow extends StockRow {
+interface SourcedStockRow extends StockRow {
   sourceType: StockSourceType;
   sourceId: string;
 }
@@ -444,10 +444,6 @@ export function deleteStockLevel(args: {
 /* Kod eslestirme                                                      */
 /* ------------------------------------------------------------------ */
 
-export function skuAliasesOf(sourceId: string, db: ZenweldDatabase = getSnapshot()): SkuAlias[] {
-  return db.skuAliases.filter((a) => a.sourceId === sourceId);
-}
-
 /** Bayinin kendi kodunu bizim urunumuze baglar; bir sonraki dosyada kendiliginden eslesir. */
 export function saveSkuAlias(alias: SkuAlias): void {
   const code = normalizeCode(alias.code);
@@ -456,12 +452,6 @@ export function saveSkuAlias(alias: SkuAlias): void {
       ...db.skuAliases.filter((a) => !(a.sourceId === alias.sourceId && a.code === code)),
       { ...alias, code },
     ];
-  });
-}
-
-export function deleteSkuAlias(sourceId: string, code: string): void {
-  mutate((db) => {
-    db.skuAliases = db.skuAliases.filter((a) => !(a.sourceId === sourceId && a.code === code));
   });
 }
 

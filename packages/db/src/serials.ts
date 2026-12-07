@@ -121,11 +121,11 @@ export async function importSerials(
 /* ------------------------------ SAP okumasi ------------------------------ */
 
 /** Seri numaralarinin okundugu yer. */
-export interface SerialReadSource {
+interface SerialReadSource {
   read(): Promise<SapSerialLine[]>;
 }
 
-export type SerialSyncResult =
+type SerialSyncResult =
   | { status: "success"; runId: number; rowsRead: number; added: number; updated: number }
   | { status: "failed"; runId: number; error: string };
 

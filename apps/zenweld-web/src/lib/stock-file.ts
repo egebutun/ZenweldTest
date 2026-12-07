@@ -12,7 +12,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 export class StockFileError extends Error {}
 
 /** CSV metnini tabloya cevirir: ; , ya da sekme ayiraci, tirnakli hucreler. */
-export function parseCsv(text: string): string[][] {
+function parseCsv(text: string): string[][] {
   const firstLine = text.split(/\r?\n/).find((l) => l.trim()) ?? "";
   const counts = [";", ",", "\t"].map((d) => [d, firstLine.split(d).length - 1] as const);
   const delimiter = counts.sort((a, b) => b[1] - a[1])[0][1] > 0 ? counts[0][0] : ";";

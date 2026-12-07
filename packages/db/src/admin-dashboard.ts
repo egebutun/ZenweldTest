@@ -5,7 +5,7 @@ import { cancelExpiredTransfers } from "./orders";
 import { readCatalog, readContent, readOrders, readQuotes, readServiceRequests, readUsers } from "./read";
 import * as s from "./schema";
 
-export type DashboardRecords = Pick<
+type DashboardRecords = Pick<
   ZenweldDatabase,
   | "products"
   | "categories"
@@ -73,7 +73,7 @@ export async function readDashboardPanel(db: AuditDb, at: Date): Promise<Dashboa
   };
 }
 
-export type ServiceDashboardRecords = {
+type ServiceDashboardRecords = {
   serviceRequests: ZenweldDatabase["serviceRequests"];
   warranties: { registeredAt: string; check?: WarrantyCheck; checkedAt?: string }[];
   machineSerials: { productId?: string }[];

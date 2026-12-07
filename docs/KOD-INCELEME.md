@@ -338,17 +338,6 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 --omit=dev`). Not: dosyaların %42'si (672'de 283) tarayıcı bileşeni;
 8. parçada incelenir.
 
-0.3 **Ölü kod (5).** Düşük.
-   - Hiç kullanılmayan: `RateMetric` (`apps/zenweld-web/src/lib/admin-stats.ts:229`),
-     `isInvoiceCheckFilter` (`packages/data/src/invoice-check.ts:146`),
-     `findServiceAccount` (`packages/store/src/repo/service-accounts.ts:17`),
-     `skuAliasesOf` ve `deleteSkuAlias` (`packages/store/src/repo/stock.ts:447, 462`;
-     iki modda da tek eşleştirmeyi silen ekran yok, eşleştirme yenisiyle
-     değişiyor). Silinir; SUNUCU.md:1637'deki ad listesi düzeltilir.
-0.4 **Gereksiz dışarı açılmış adlar (172).** Düşük. Yalnızca kendi
-   dosyasında kullanılan fonksiyon ve tiplerde `export` kaldırılır (en
-   çok: `components/admin/charts.tsx` 10, `packages/data/src/email.ts` 7).
-   Tam liste düzeltme sırasında yeniden çıkarılır.
 0.5 **Tekrar eden kod.** Düşük (ilki Orta: aynı kuralın kopyası).
    - CSV satırı ayrıştırıcı birebir kopya: `packages/data/src/serials.ts:128-147`
      ve `packages/db/src/sap-stock.ts:148-167`; benzerleri

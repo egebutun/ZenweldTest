@@ -97,7 +97,7 @@ async function post(action: string, body: unknown): Promise<Answer & { id?: stri
 }
 
 /** Servisin talepleri ve islemleri (iki modda ayni arayuz). */
-export function useServiceDesk(serverPoints?: ServicePoint[]) {
+function useServiceDesk(serverPoints?: ServicePoint[]) {
   const db = useDatabase();
   const { account } = useServiceAuth();
   const router = useRouter();

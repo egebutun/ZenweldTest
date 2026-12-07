@@ -27,7 +27,7 @@ import { AUTH_ERRORS, SERVICE_AUTH_ERRORS, passwordProblem } from "./rules";
 /** Demo modunda servis oturumu, tarayicida. */
 const SESSION_KEY = "zenweld.service.session.v1";
 
-export interface ServiceAuthResult {
+interface ServiceAuthResult {
   ok: boolean;
   error?: string;
 }

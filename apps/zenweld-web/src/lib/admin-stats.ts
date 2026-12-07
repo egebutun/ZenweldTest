@@ -202,7 +202,7 @@ export function makeRange(key: RangeKey, now: Date): DateRange {
 /* ------------------------------------------------------------------ */
 
 const time = (iso: string) => Date.parse(iso);
-export const within = (iso: string | undefined, a: number, b: number) => {
+const within = (iso: string | undefined, a: number, b: number) => {
   if (!iso) return false;
   const t = time(iso);
   return t >= a && t < b;
@@ -219,16 +219,10 @@ export const top = <T>(entries: [string, T][], by: (v: T) => number, n: number) 
   entries.sort((a, b) => by(b[1]) - by(a[1]) || a[0].localeCompare(b[0], "tr")).slice(0, n);
 
 /** Bir sayi: bu donem, onceki donem ve donem dilimlerindeki degerler (kucuk cizgi). */
-export interface Metric {
+interface Metric {
   value: number;
   prev: number;
   spark: number[];
-}
-
-/** Oran ya da ortalama: kayit yoksa null. */
-export interface RateMetric {
-  value: number | null;
-  prev: number | null;
 }
 
 /**

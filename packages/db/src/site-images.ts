@@ -24,14 +24,14 @@ import type { FileStorage } from "./file-storage";
  */
 
 /** Depoya tasinan icerik gorsellerinin sitedeki klasorleri. */
-export const CONTENT_IMAGE_FOLDERS = ["/images/products/", "/images/news/", "/images/events/", "/images/hero/", "/images/home/", "/images/about/"] as const;
+const CONTENT_IMAGE_FOLDERS = ["/images/products/", "/images/news/", "/images/events/", "/images/hero/", "/images/home/", "/images/about/"] as const;
 
 export const isContentImage = (url: string) => CONTENT_IMAGE_FOLDERS.some((folder) => url.startsWith(folder));
 
 /** Sitenin dosyalarindan gelen gorsellerin depodaki klasoru (anahtar her yuklemede ayni kalsin). */
 const SITE_IMAGES_MONTH = new Date("2026-11-01T00:00:00Z");
 
-export interface StoredImages {
+interface StoredImages {
   data: ZenweldDatabase;
   /** Depoya yeni yazilan dosya */
   copied: number;

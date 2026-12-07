@@ -10,7 +10,7 @@ import type { Pool } from "pg";
  * tutulur (drizzle.__drizzle_migrations). Ayni betikler her ortamda
  * (bilgisayar, test, deneme, canli) ayni sonucu verir.
  */
-export const MIGRATIONS_FOLDER = fileURLToPath(new URL("../migrations", import.meta.url));
+const MIGRATIONS_FOLDER = fileURLToPath(new URL("../migrations", import.meta.url));
 
 /** Henuz calismamis betikleri calistirir. */
 export async function runMigrations(pool: Pool): Promise<void> {

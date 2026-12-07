@@ -29,7 +29,7 @@ export function returnRequestsForOrder(orderId: string, db: ZenweldDatabase = ge
     .map(memberReturnRequest);
 }
 
-export type NewReturnRequest = Omit<ReturnRequest, "id" | "code" | "status" | "createdAt" | "updatedAt">;
+type NewReturnRequest = Omit<ReturnRequest, "id" | "code" | "status" | "createdAt" | "updatedAt">;
 
 /**
  * Iade talebi acar. Kurallar (packages/data/src/returns.ts) kayit aninda

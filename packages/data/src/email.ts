@@ -47,10 +47,10 @@ export const EMAIL_KINDS = [
   },
 ] as const;
 
-export type EmailKind = (typeof EMAIL_KINDS)[number];
+type EmailKind = (typeof EMAIL_KINDS)[number];
 export type EmailType = EmailKind["type"];
 
-export const EMAIL_TYPE_LIST: readonly string[] = EMAIL_KINDS.map((k) => k.type);
+const EMAIL_TYPE_LIST: readonly string[] = EMAIL_KINDS.map((k) => k.type);
 export const isEmailType = (value: unknown): value is EmailType => typeof value === "string" && EMAIL_TYPE_LIST.includes(value);
 export const emailKind = (type: string) => EMAIL_KINDS.find((k) => k.type === type);
 export const emailTypeLabel = (type: string) => emailKind(type)?.label ?? type;
@@ -71,9 +71,9 @@ export const EMAIL_STATUS_LABELS: Record<EmailMessage["status"], string> = {
 export const emailSubject = (value: string) => value.replace(/\s+/g, " ").trim();
 
 /** Bir turde en fazla kac alici; panelden yazilan e-postada da en fazla bu kadar alici. */
-export const MAX_RECIPIENTS = 10;
-export const EMAIL_SUBJECT_MAX = 200;
-export const EMAIL_BODY_MAX = 20000;
+const MAX_RECIPIENTS = 10;
+const EMAIL_SUBJECT_MAX = 200;
+const EMAIL_BODY_MAX = 20000;
 
 /** error null: istek bozuk (ekran boyle bir sey gondermez). */
 type Parsed<T> = { ok: true; value: T } | { ok: false; error: string | null };
@@ -196,7 +196,7 @@ export const RECORD_CODE_KINDS = {
   SRV: { entityType: "service_requests", emailType: "servis" },
 } as const satisfies Record<string, { entityType: string; emailType: EmailType }>;
 
-export type RecordCodePrefix = keyof typeof RECORD_CODE_KINDS;
+type RecordCodePrefix = keyof typeof RECORD_CODE_KINDS;
 
 /** Bir e-postada bakilan en fazla farkli kayit numarasi (disaridan gelen metin siteyi yormasin). */
 export const MAX_RECORD_CODES = 20;

@@ -182,7 +182,7 @@ export function createIndex(docs: SearchDoc[]): MiniSearch<SearchDoc> {
   return mini;
 }
 
-export interface SearchOptions {
+interface SearchOptions {
   limit?: number;
   types?: SearchDocType[];
 }

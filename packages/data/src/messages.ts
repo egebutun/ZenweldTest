@@ -31,7 +31,7 @@ export function isMessageReply(email: EmailMessage, messageId: string): boolean 
   );
 }
 
-export interface MemberMessageReply {
+interface MemberMessageReply {
   at: string;
   subject: string;
   body: string;

@@ -40,7 +40,7 @@ export const stockKey = (row: { productId: string; variantId?: string }) =>
   `${row.productId}|${row.variantId ?? ""}`;
 
 /** Kayit sitede gosterilecek kadar yeni mi? staleDays 0 ise sinir yok. */
-export function isStockFresh(updatedAt: string, staleDays: number, now: number = Date.now()): boolean {
+function isStockFresh(updatedAt: string, staleDays: number, now: number = Date.now()): boolean {
   if (!staleDays) return true;
   return now - new Date(updatedAt).getTime() <= staleDays * 86_400_000;
 }
@@ -91,7 +91,7 @@ export interface RetailerInStock {
   stock: StockRow;
 }
 
-export type OnlineStockData = Pick<ZenweldDatabase, "retailers" | "dealers" | "retailerStock" | "dealerStock" | "settings">;
+type OnlineStockData = Pick<ZenweldDatabase, "retailers" | "dealers" | "retailerStock" | "dealerStock" | "settings">;
 
 /**
  * Sitede gosterilen online satici satirlari: aktif satici, adet > 0, guncel,
@@ -201,7 +201,7 @@ export interface StockColumns {
  * Ilk 10 satirda basligi arar. Bulunamazsa null: sutun sirasi tahmin
  * edilmez (sablonda 2. sutun urun adi; tahmin adet yerine adi okurdu).
  */
-export function detectStockColumns(rows: unknown[][]): StockColumns | null {
+function detectStockColumns(rows: unknown[][]): StockColumns | null {
   for (let r = 0; r < Math.min(rows.length, 10); r++) {
     const cells = rows[r].map((c) => simplify(asText(c)));
     const find = (names: string[]) => cells.findIndex((c) => names.includes(c));
@@ -216,7 +216,7 @@ export function detectStockColumns(rows: unknown[][]): StockColumns | null {
   return null;
 }
 
-export interface StockFileRow {
+interface StockFileRow {
   /** Dosyadaki satir numarasi (1'den, Excel'deki gibi) */
   line: number;
   code: string;
@@ -229,7 +229,7 @@ export interface StockFileRow {
   warning?: string;
 }
 
-export interface StockSheet {
+interface StockSheet {
   /** Baslik satiri bulunamadiysa null; satir okunmaz, dosya uygulanamaz. */
   columns: StockColumns | null;
   rows: StockFileRow[];
@@ -284,7 +284,7 @@ export function readStockSheet(table: unknown[][], options: { withUrl: boolean }
 /* 2. Eslestirme                                                       */
 /* ------------------------------------------------------------------ */
 
-export interface StockMatch {
+interface StockMatch {
   productId: string;
   variantId?: string;
   /** Eslestirme tablosundan mi bulundu */
@@ -306,7 +306,7 @@ export function buildCodeIndex(products: Product[], aliases: SkuAlias[], sourceI
   return index;
 }
 
-export interface MatchedStockRow extends StockFileRow {
+interface MatchedStockRow extends StockFileRow {
   match?: StockMatch;
   /** Ayni urun dosyada birden fazla kez geciyorsa ilk satirlar devre disi kalir */
   duplicateOf?: number;
@@ -377,7 +377,7 @@ export interface StockChange {
   after?: StockRow;
 }
 
-export interface StockDiff {
+interface StockDiff {
   /** 0 -> adet (ya da yeni satir) */
   added: StockChange[];
   /** Adet, fiyat ya da link degisti (stokta kalmaya devam) */

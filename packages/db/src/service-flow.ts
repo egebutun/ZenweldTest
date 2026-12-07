@@ -63,7 +63,7 @@ export async function readServicePoints(db: AuditDb): Promise<ServicePoint[]> {
 }
 
 /** Noktanin aktif servis hesaplarinin e-postalari (yeni talep bildirimi). */
-export async function pointEmails(db: AuditDb, point: string): Promise<string[]> {
+async function pointEmails(db: AuditDb, point: string): Promise<string[]> {
   const t = s.serviceAccounts;
   const rows = await db
     .select({ email: t.email })
@@ -116,7 +116,7 @@ export async function assignedPoint(db: AuditDb, next: Request, points: ServiceP
   return { point, name: points.find((p) => p.id === point)?.name ?? point, emails: await pointEmails(db, point) };
 }
 
-export type ServiceActResult = PanelResult<{ request: Request; assigned?: AssignedPoint; updatedAt?: string; completed?: boolean }>;
+type ServiceActResult = PanelResult<{ request: Request; assigned?: AssignedPoint; updatedAt?: string; completed?: boolean }>;
 
 /* ------------------------------ Servisin islemi ------------------------------ */
 

@@ -16,7 +16,7 @@ import { localAnswer, recordRef, usePanelCall, type PanelAnswer } from "./admin-
 export type { PanelAnswer };
 
 /** Satirin anahtari: kaynak, urun ve secenek. label: gecmiste gorunecek urun adi. */
-export interface StockTarget {
+interface StockTarget {
   source: StockSource;
   productId: string;
   variantId?: string;

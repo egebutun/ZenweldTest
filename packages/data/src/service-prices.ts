@@ -16,10 +16,10 @@ const nameKey = (name: string) => name.trim().toLocaleLowerCase("tr");
  * - Fiyatlarin iste kullanimi (maliyet listesi, hakedis) 5. asamada.
  */
 
-export const PRICE_MAX = 10_000_000;
+const PRICE_MAX = 10_000_000;
 export const OPERATION_NAME_MAX = 120;
 
-export const SERVICE_PRICE_ERRORS = {
+const SERVICE_PRICE_ERRORS = {
   name: "İşlemin adını yazın.",
   nameLength: `İşlemin adı en fazla ${OPERATION_NAME_MAX} karakter olabilir.`,
   duplicate: "Bu adla bir işlem var.",

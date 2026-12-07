@@ -79,7 +79,7 @@ function sapQuantity(value: unknown): number | null {
   return Number(value.trim());
 }
 
-export type SapStockRow = Pick<WarehouseStockRow, "sapItemCode" | "itemName" | "quantity">;
+type SapStockRow = Pick<WarehouseStockRow, "sapItemCode" | "itemName" | "quantity">;
 
 /**
  * SAP okumasini depo stoguna cevirir. Okuma butun olarak kabul ya da

@@ -60,7 +60,7 @@ type StoredLine = CartStoredLine;
 export type CartLine = PricedCartLine;
 
 /** Sepete yazilmis kupon ve guncel sepete gore sonucu. */
-export interface CartCoupon {
+interface CartCoupon {
   code: string;
   result: CouponView;
 }

@@ -55,7 +55,7 @@ export function runTool(command: string, args: string[], timeLimitMs: number): P
 const available = new Map<string, Promise<boolean>>();
 
 /** Komut sunucuda var mi (komut basina bir kez denetlenir). */
-export function toolAvailable(command: string): Promise<boolean> {
+function toolAvailable(command: string): Promise<boolean> {
   let answer = available.get(command);
   if (!answer) {
     answer = runTool(command, ["-version"], 10_000).then(

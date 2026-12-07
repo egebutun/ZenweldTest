@@ -13,7 +13,7 @@ import * as schema from "./schema";
  */
 
 /** Sitenin baglanti sinirlari (saniye; 0 = sinirsiz). */
-export interface DbLimits {
+interface DbLimits {
   /** Havuzdan baglanti alirken en cok bekleme; dolunca istek hata verir */
   connectSeconds: number;
   /** Tek sorgunun en uzun suresi (PostgreSQL statement_timeout) */

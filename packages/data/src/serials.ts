@@ -289,7 +289,7 @@ export function rematchSerial(existing: MachineSerial, context: SerialMatchConte
   return MATCH_FIELDS.every((key) => (existing[key] ?? null) === (next[key] ?? null)) ? null : next;
 }
 
-export interface SerialImportResult {
+interface SerialImportResult {
   /** Yazilacak kayitlar (yeni ve degisen) */
   rows: MachineSerial[];
   added: number;

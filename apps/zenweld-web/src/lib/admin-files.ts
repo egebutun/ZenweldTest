@@ -21,10 +21,10 @@ import { toPanelLogin } from "./admin-panel";
  * - Depo ayarli degilse yukleme kapalidir; adres girilir (imageNote).
  */
 
-export type UploadAnswer = { ok: true; address: string; fileName: string; size: number } | { ok: false; error: string };
+type UploadAnswer = { ok: true; address: string; fileName: string; size: number } | { ok: false; error: string };
 
 /** Dosyayi sunucunun deposuna yukler. */
-export async function uploadFile(kind: UploadKind, file: Blob, name: string): Promise<UploadAnswer> {
+async function uploadFile(kind: UploadKind, file: Blob, name: string): Promise<UploadAnswer> {
   const form = new FormData();
   form.append("dosya", file, name);
   try {
@@ -131,7 +131,7 @@ export function useUploads() {
 }
 
 /** Kendi videomuzun yuklenmesinin sonucu: depodaki orijinalin anahtari. */
-export type VideoUploadAnswer = { ok: true; upload: string; size: number } | { ok: false; error: string };
+type VideoUploadAnswer = { ok: true; upload: string; size: number } | { ok: false; error: string };
 
 /**
  * Kendi videomuzun orijinalini sunucuya yukler (veritabani modu; en fazla

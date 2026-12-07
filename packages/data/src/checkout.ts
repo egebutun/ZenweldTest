@@ -8,7 +8,7 @@ import type { InstallmentOption, PaymentPos, ShopSettings } from "./types";
  * tutar ile kaydedilen tutar hep aynidir.
  */
 
-export interface CartTotalsInput {
+interface CartTotalsInput {
   /** Satir bazinda KDV dahil ve KDV haric tutarlar */
   lines: { totalIncVat: number; totalExVat: number }[];
   /** Kupon indiriminin satirlara dusen payi (KDV dahil; lines ile ayni sirada) */

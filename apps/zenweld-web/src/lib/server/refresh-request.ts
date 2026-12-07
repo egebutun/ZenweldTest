@@ -12,7 +12,7 @@ import { CACHE_KINDS, type CacheKind } from "./tags";
  *
  * Next'e bagli degildir; birim testi tests/unit/yenileme.test.ts.
  */
-export type RefreshRequest =
+type RefreshRequest =
   | { ok: true; kinds: CacheKind[] }
   | { ok: false; status: 400 | 401 | 404; error: string };
 

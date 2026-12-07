@@ -24,10 +24,10 @@ const STORAGE_KEY = "zenweld.cookie-consent.v1";
 /** Bantta secim yapilinca acik sayfadaki bilesenler haber alir. */
 const CONSENT_EVENT = "zenweld:cookie-consent";
 
-export type CookieChoice = "all" | "necessary";
+type CookieChoice = "all" | "necessary";
 
 /** Ziyaretcinin secimi; henuz secmediyse null. */
-export function getCookieConsent(): CookieChoice | null {
+function getCookieConsent(): CookieChoice | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     return raw ? (JSON.parse(raw) as { choice: CookieChoice }).choice : null;

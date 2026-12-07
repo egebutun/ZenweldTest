@@ -42,12 +42,12 @@ const BATCH = 200;
 const FIRST_DAYS = 7;
 
 /** Kutunun okunma bilgisi: kutudaki sira numarasinin gecerliligi ve okunan son sira. */
-export interface MailboxPosition {
+interface MailboxPosition {
   uidValidity?: number;
   lastUid: number;
 }
 
-export interface MailboxSource {
+interface MailboxSource {
   /** mailbox_state anahtari: "imap:info@zenweld.com/INBOX" */
   key: string;
   /**

@@ -154,7 +154,7 @@ export const SERVICE_REASON_LABELS: Record<ServiceReason, string> = {
   egitim: "Kullanım/Bakım Eğitimi",
 };
 
-export const isServicePoint = (d: Pick<Dealer, "active" | "badges">) => d.active && d.badges.includes("yetkili-servis");
+const isServicePoint = (d: Pick<Dealer, "active" | "badges">) => d.active && d.badges.includes("yetkili-servis");
 
 /* ---------------------------- Servis noktalari ---------------------------- */
 
@@ -257,9 +257,9 @@ export function tookOver(r: Pick<ServiceRequest, "events" | "serviceCenter" | "s
 export const pointFields = (point: string | undefined): Pick<ServiceRequest, "serviceCenter" | "serviceDealerId"> =>
   point === CENTER_POINT ? { serviceCenter: true, serviceDealerId: undefined } : { serviceCenter: false, serviceDealerId: point };
 
-export type ServiceMatch = "district" | "city" | "distance";
+type ServiceMatch = "district" | "city" | "distance";
 
-export interface ServiceCandidate {
+interface ServiceCandidate {
   point: ServicePoint;
   match: ServiceMatch;
   /** Musterinin il merkezinden noktaya kus ucusu (km); il ya da noktanin konumu bilinmiyorsa null */
@@ -380,7 +380,7 @@ export function serviceAssignedMail(r: RequestFields, point: Pick<ServicePoint, 
 /* ------------------------- Hesabim › Servis Taleplerim ------------------------- */
 
 /** Musterinin gordugu servis: yalnizca servis ustlendikten sonra (K-134). */
-export type CustomerServiceInfo = Pick<ServicePoint, "name" | "address" | "phone" | "city" | "district">;
+type CustomerServiceInfo = Pick<ServicePoint, "name" | "address" | "phone" | "city" | "district">;
 
 /**
  * Musterinin gordugu alanlar (Hesabim › Servis Taleplerim, durum

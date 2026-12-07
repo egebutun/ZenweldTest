@@ -38,7 +38,7 @@ export function findCoupon(id: string, db: ZenweldDatabase = getSnapshot()): Cou
 }
 
 /** Kodla arar; buyuk/kucuk harf ve bosluk fark etmez. */
-export function findCouponByCode(code: string, db: ZenweldDatabase = getSnapshot()): Coupon | undefined {
+function findCouponByCode(code: string, db: ZenweldDatabase = getSnapshot()): Coupon | undefined {
   const key = normalizeCouponCode(code);
   return key ? db.coupons.find((c) => c.code === key) : undefined;
 }

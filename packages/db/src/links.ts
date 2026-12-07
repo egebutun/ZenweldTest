@@ -14,7 +14,7 @@ import * as s from "./schema";
  */
 
 /** Yonlendirmenin hedef turu (redirects.target_type). */
-export type RedirectTarget = "product" | "category" | "group" | "blog" | "news" | "event";
+type RedirectTarget = "product" | "category" | "group" | "blog" | "news" | "event";
 
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};

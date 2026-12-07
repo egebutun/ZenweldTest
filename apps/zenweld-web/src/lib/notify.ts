@@ -10,7 +10,7 @@
  * (reached).
  */
 
-export type NotifyType =
+type NotifyType =
   | "iletisim"
   | "teklif"
   | "servis"
@@ -20,7 +20,7 @@ export type NotifyType =
   | "siparis"
   | "iade";
 
-export interface SendResult {
+interface SendResult {
   ok: boolean;
   delivered: boolean;
   demo: boolean;

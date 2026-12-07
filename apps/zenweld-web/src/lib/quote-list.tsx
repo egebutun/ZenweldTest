@@ -30,7 +30,7 @@ import { resolveVariant } from "./variants";
  * sinirla ayni; kod incelemesi 8.9).
  */
 
-export interface QuoteLineItem {
+interface QuoteLineItem {
   productId: string;
   /** Secenekli urunde secilen varyantin kimligi */
   variantId?: string;
@@ -39,7 +39,7 @@ export interface QuoteLineItem {
 }
 
 /** Listedeki satir: kayitli bilgiler ve urunden okunan kod ve secenek adi. */
-export interface QuoteListLine extends QuoteLineItem {
+interface QuoteListLine extends QuoteLineItem {
   key: string;
   sku: string;
   /** "Soğutma: Su Soğutmalı · Torç Uzunluğu: 8 m" */
