@@ -15,7 +15,7 @@ import {
 } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, ProductImage, Select } from "@zenweld/ui";
-import { formatPrice, priceWithVat } from "@zenweld/utils";
+import { formatPrice, priceWithVat, swapItems } from "@zenweld/utils";
 import type { ProductTabProps } from "./types";
 
 /**
@@ -42,7 +42,7 @@ function combinations(optionIds: string[], chosen: Record<string, string[]>): Re
 /** Varyantlardaki degerler (secenek -> isaretli degerler). */
 function chosenOf(own: ProductOptions): Record<string, string[]> {
   return Object.fromEntries(
-    own.optionIds.map((o) => [o, [...new Set(own.variants.map((v) => v.values[o]).filter(Boolean))]]),
+    own.optionIds.map((o) => [o, [...new Set(own.variants.map((v) => v.values[o]).filter((x): x is string => Boolean(x)))]]),
   );
 }
 
@@ -173,7 +173,7 @@ export function OptionsTab({ draft, set }: ProductTabProps) {
 
   const moveUp = (index: number) => {
     const ids = [...own.optionIds];
-    [ids[index - 1], ids[index]] = [ids[index], ids[index - 1]];
+    swapItems(ids, index - 1, index);
     set("options", { ...own, optionIds: ids });
   };
 
@@ -182,10 +182,13 @@ export function OptionsTab({ draft, set }: ProductTabProps) {
   const rank = (values: Record<string, string>) =>
     defs.map((d) => d.values.findIndex((x) => x.id === values[d.id]));
   const byRank = (a: Record<string, string>, b: Record<string, string>) => {
-    const ra = rank(a);
+    // Iki sira da ayni secenek sayisinda.
     const rb = rank(b);
-    const i = ra.findIndex((x, n) => x !== rb[n]);
-    return i < 0 ? 0 : ra[i] - rb[i];
+    for (const [n, x] of rank(a).entries()) {
+      const y = rb[n] ?? 0;
+      if (x !== y) return x - y;
+    }
+    return 0;
   };
 
   const pending = defs.filter((d) => (chosen[d.id] ?? []).length === 0);

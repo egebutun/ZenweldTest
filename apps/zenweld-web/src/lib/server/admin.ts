@@ -63,7 +63,8 @@ export async function runPanelAction(
   /** Kilitlenmede bir kez yeniden denenecek islemler (disariya etkisi olmayanlar; kod incelemesi 3.10). */
   retryOnDeadlockFor: readonly string[] = [],
 ) {
-  if (!usesDatabase() || !Object.hasOwn(actions, name)) return notFound();
+  const action = Object.hasOwn(actions, name) ? actions[name] : undefined;
+  if (!usesDatabase() || !action) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
   const actor = await panelAdmin(request);
   if (!actor) return json({ ok: false, error: tr.panel.sessionEnded }, 401);
@@ -71,7 +72,7 @@ export async function runPanelAction(
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return json({ ok: false, error: tr.panel.invalidRequest }, 400);
   }
-  const run = () => database().transaction((tx) => actions[name](tx, actor, body as Record<string, unknown>, new Date()));
+  const run = () => database().transaction((tx) => action(tx, actor, body as Record<string, unknown>, new Date()));
   const result = retryOnDeadlockFor.includes(name) ? await retryOnDeadlock(run) : await run();
   if (!result.ok) return json({ ok: false, error: result.error }, result.status);
   afterSuccess?.(name, result as { ok: true } & Record<string, unknown>);

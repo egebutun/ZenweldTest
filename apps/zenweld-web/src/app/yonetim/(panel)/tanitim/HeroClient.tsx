@@ -80,6 +80,7 @@ export function HeroClient() {
     if (to < 0 || to >= draft.slides.length || from === to) return;
     const slides = [...draft.slides];
     const [item] = slides.splice(from, 1);
+    if (!item) return;
     slides.splice(to, 0, item);
     setSlides(slides);
     setSelected(to);
@@ -258,192 +259,194 @@ export function HeroClient() {
           </AdminCard>
         </div>
 
-        {/* Secili sayfanin duzenlenmesi */}
-        <AdminCard>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-zw-grey-200 pb-3">
-            <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-wide text-zw-grey-500">0{index + 1} · Düzenleniyor</div>
-              <div className="truncate font-display text-2xl font-bold uppercase">{slide.tab || "Adsız sayfa"}</div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Checkbox label="Yayında" checked={slide.active} onChange={(e) => update({ active: e.target.checked })} />
-              <Button
-                variant="outline"
-                size="sm"
-                leftIcon={<Trash2 size={14} />}
-                disabled={draft.slides.length <= HERO_LIMITS.minSlides}
-                onClick={() => {
-                  setSlides(draft.slides.filter((_, i) => i !== index));
-                  setSelected(Math.max(0, index - 1));
-                }}
-              >
-                Sayfayı sil
-              </Button>
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            <Group title="Yazılar">
-              <FormRow
-                label="Sekme adı"
-                required
-                hint={`Alttaki sekmede yazar; telefonda başlığın üstünde görünür. ${slide.tab.length} / ${HERO_LIMITS.tab}`}
-              >
-                <Input value={slide.tab} maxLength={HERO_LIMITS.tab} onChange={(e) => update({ tab: e.target.value })} />
-              </FormRow>
-              <FormRow label="Başlık" required hint={`${slide.title.length} / ${HERO_LIMITS.title} karakter`}>
-                <Input value={slide.title} maxLength={HERO_LIMITS.title} onChange={(e) => update({ title: e.target.value })} />
-              </FormRow>
-              <FormRow label="Metin" hint={`${slide.text.length} / ${HERO_LIMITS.text} karakter`}>
-                <Textarea
-                  rows={3}
-                  className="min-h-0"
-                  value={slide.text}
-                  maxLength={HERO_LIMITS.text}
-                  onChange={(e) => update({ text: e.target.value })}
-                />
-              </FormRow>
-              <ListEditor
-                label={`Maddeler (isteğe bağlı, en fazla ${HERO_LIMITS.points})`}
-                hint="Başında onay işaretiyle yan yana gösterilir (Zenweld sayfasındaki gibi)."
-                add="Madde ekle"
-                items={slide.points}
-                max={HERO_LIMITS.points}
-                maxLength={HERO_LIMITS.point}
-                onChange={(points) => update({ points })}
-              />
-              <ListEditor
-                label={`Etiketler (isteğe bağlı, en fazla ${HERO_LIMITS.chips})`}
-                hint="Kutucuk şeklinde gösterilir (Jasic Lazer sayfasındaki Lazer Kaynak, Lazer Temizleme, Lazer Markalama gibi); telefonda gösterilmez."
-                add="Etiket ekle"
-                items={slide.chips}
-                max={HERO_LIMITS.chips}
-                maxLength={HERO_LIMITS.chip}
-                onChange={(chips) => update({ chips })}
-              />
-            </Group>
-
-            <Group title="Düğmeler">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <FormRow label="1. düğme (kırmızı) — yazı" required>
-                  <Input
-                    value={slide.primary.label}
-                    maxLength={HERO_LIMITS.buttonLabel}
-                    onChange={(e) => update({ primary: { ...slide.primary, label: e.target.value } })}
-                  />
-                </FormRow>
-                <FormRow label="1. düğme — bağlantı" required hint="Site içi adres (/teklif-al) ya da https://…">
-                  <Input
-                    value={slide.primary.href}
-                    maxLength={HERO_LIMITS.href}
-                    onChange={(e) => update({ primary: { ...slide.primary, href: e.target.value } })}
-                  />
-                </FormRow>
-                <FormRow label="2. düğme (çerçeveli) — yazı" hint="Boş bırakılırsa gösterilmez.">
-                  <Input
-                    value={slide.secondary?.label ?? ""}
-                    maxLength={HERO_LIMITS.buttonLabel}
-                    onChange={(e) => update({ secondary: { href: slide.secondary?.href ?? "", label: e.target.value } })}
-                  />
-                </FormRow>
-                <FormRow label="2. düğme — bağlantı">
-                  <Input
-                    value={slide.secondary?.href ?? ""}
-                    maxLength={HERO_LIMITS.href}
-                    onChange={(e) => update({ secondary: { label: slide.secondary?.label ?? "", href: e.target.value } })}
-                  />
-                </FormRow>
+        {/* Secili sayfanin duzenlenmesi (en az bir sayfa olur; HERO_LIMITS.minSlides) */}
+        {slide && (
+          <AdminCard>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-zw-grey-200 pb-3">
+              <div className="min-w-0">
+                <div className="text-xs font-semibold uppercase tracking-wide text-zw-grey-500">0{index + 1} · Düzenleniyor</div>
+                <div className="truncate font-display text-2xl font-bold uppercase">{slide.tab || "Adsız sayfa"}</div>
               </div>
-            </Group>
-
-            <Group title="Görünüm">
-              <div role="radiogroup" aria-label="Görünüm" className="grid gap-2 sm:grid-cols-3">
-                {HERO_LOOKS.map((look) => {
-                  const on = slide.look === look.look;
-                  return (
-                    <button
-                      key={look.look}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => update({ look: look.look })}
-                      className={`rounded-[4px] border p-2 text-left zw-focus ${
-                        on ? "border-zw-red-600 ring-1 ring-zw-red-600" : "border-zw-grey-200 hover:border-zw-grey-400"
-                      }`}
-                    >
-                      <span
-                        className={`block h-12 rounded-[3px] ${
-                          look.look === "photo"
-                            ? "bg-gradient-to-r from-zw-ink via-zw-ink/70 to-zw-grey-500"
-                            : look.look === "product-dark"
-                              ? "zw-steel bg-zw-grey-900"
-                              : "zw-blueprint bg-[#14202c]"
-                        }`}
-                      />
-                      <span className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold">
-                        <span
-                          className={`h-3 w-3 shrink-0 rounded-full border ${on ? "border-[4px] border-zw-red-600" : "border-zw-grey-400"}`}
-                        />
-                        {look.label}
-                      </span>
-                      <span className="mt-0.5 block text-[11px] leading-tight text-zw-grey-500">{look.note}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </Group>
-
-            <Group title="Görsel">
-              <FormRow
-                label={slide.look === "photo" ? "Arka plan fotoğrafı" : "Ürün fotoğrafı"}
-                required
-                hint={
-                  slide.look === "photo"
-                    ? "Yatay, geniş bir fotoğraf; yazının arkasında koyulaştırılır."
-                    : "Arka planı saydam PNG ya da WebP; en az 900 px genişlik."
-                }
-              >
-                <ImageField
-                  value={slide.image || undefined}
-                  onChange={(url) => update({ image: url ?? "" })}
-                  onError={setError}
-                  uploadNote={uploads.imageNote}
-                />
-              </FormRow>
-              {slide.look !== "photo" && (
-                <FormRow
-                  label="Arka plandaki büyük yazı"
-                  hint={`İçi boş dev harfler; yalnızca geniş ekranda. Boş bırakılırsa gösterilmez. En fazla ${HERO_LIMITS.bigWord} harf.`}
+              <div className="flex items-center gap-3">
+                <Checkbox label="Yayında" checked={slide.active} onChange={(e) => update({ active: e.target.checked })} />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<Trash2 size={14} />}
+                  disabled={draft.slides.length <= HERO_LIMITS.minSlides}
+                  onClick={() => {
+                    setSlides(draft.slides.filter((_, i) => i !== index));
+                    setSelected(Math.max(0, index - 1));
+                  }}
                 >
-                  <Input
-                    value={slide.bigWord}
-                    maxLength={HERO_LIMITS.bigWord}
-                    onChange={(e) => update({ bigWord: e.target.value })}
-                  />
-                </FormRow>
-              )}
-            </Group>
-
-            <Group title="Yayın tarihi (isteğe bağlı)">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <FormRow label="Başlangıç">
-                  <Input
-                    type="date"
-                    value={slide.startsOn ?? ""}
-                    onChange={(e) => update({ startsOn: e.target.value || undefined })}
-                  />
-                </FormRow>
-                <FormRow label="Bitiş">
-                  <Input type="date" value={slide.endsOn ?? ""} onChange={(e) => update({ endsOn: e.target.value || undefined })} />
-                </FormRow>
+                  Sayfayı sil
+                </Button>
               </div>
-              <p className="text-xs text-zw-grey-500">
-                Kampanya sayfaları için: tarih aralığı dışında sayfa kendiliğinden gizlenir (başlangıç günü 00:00 – bitiş günü 23:59).
-                Boşsa her zaman görünür.
-              </p>
-            </Group>
-          </div>
-        </AdminCard>
+            </div>
+
+            <div className="space-y-6">
+              <Group title="Yazılar">
+                <FormRow
+                  label="Sekme adı"
+                  required
+                  hint={`Alttaki sekmede yazar; telefonda başlığın üstünde görünür. ${slide.tab.length} / ${HERO_LIMITS.tab}`}
+                >
+                  <Input value={slide.tab} maxLength={HERO_LIMITS.tab} onChange={(e) => update({ tab: e.target.value })} />
+                </FormRow>
+                <FormRow label="Başlık" required hint={`${slide.title.length} / ${HERO_LIMITS.title} karakter`}>
+                  <Input value={slide.title} maxLength={HERO_LIMITS.title} onChange={(e) => update({ title: e.target.value })} />
+                </FormRow>
+                <FormRow label="Metin" hint={`${slide.text.length} / ${HERO_LIMITS.text} karakter`}>
+                  <Textarea
+                    rows={3}
+                    className="min-h-0"
+                    value={slide.text}
+                    maxLength={HERO_LIMITS.text}
+                    onChange={(e) => update({ text: e.target.value })}
+                  />
+                </FormRow>
+                <ListEditor
+                  label={`Maddeler (isteğe bağlı, en fazla ${HERO_LIMITS.points})`}
+                  hint="Başında onay işaretiyle yan yana gösterilir (Zenweld sayfasındaki gibi)."
+                  add="Madde ekle"
+                  items={slide.points}
+                  max={HERO_LIMITS.points}
+                  maxLength={HERO_LIMITS.point}
+                  onChange={(points) => update({ points })}
+                />
+                <ListEditor
+                  label={`Etiketler (isteğe bağlı, en fazla ${HERO_LIMITS.chips})`}
+                  hint="Kutucuk şeklinde gösterilir (Jasic Lazer sayfasındaki Lazer Kaynak, Lazer Temizleme, Lazer Markalama gibi); telefonda gösterilmez."
+                  add="Etiket ekle"
+                  items={slide.chips}
+                  max={HERO_LIMITS.chips}
+                  maxLength={HERO_LIMITS.chip}
+                  onChange={(chips) => update({ chips })}
+                />
+              </Group>
+
+              <Group title="Düğmeler">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <FormRow label="1. düğme (kırmızı) — yazı" required>
+                    <Input
+                      value={slide.primary.label}
+                      maxLength={HERO_LIMITS.buttonLabel}
+                      onChange={(e) => update({ primary: { ...slide.primary, label: e.target.value } })}
+                    />
+                  </FormRow>
+                  <FormRow label="1. düğme — bağlantı" required hint="Site içi adres (/teklif-al) ya da https://…">
+                    <Input
+                      value={slide.primary.href}
+                      maxLength={HERO_LIMITS.href}
+                      onChange={(e) => update({ primary: { ...slide.primary, href: e.target.value } })}
+                    />
+                  </FormRow>
+                  <FormRow label="2. düğme (çerçeveli) — yazı" hint="Boş bırakılırsa gösterilmez.">
+                    <Input
+                      value={slide.secondary?.label ?? ""}
+                      maxLength={HERO_LIMITS.buttonLabel}
+                      onChange={(e) => update({ secondary: { href: slide.secondary?.href ?? "", label: e.target.value } })}
+                    />
+                  </FormRow>
+                  <FormRow label="2. düğme — bağlantı">
+                    <Input
+                      value={slide.secondary?.href ?? ""}
+                      maxLength={HERO_LIMITS.href}
+                      onChange={(e) => update({ secondary: { label: slide.secondary?.label ?? "", href: e.target.value } })}
+                    />
+                  </FormRow>
+                </div>
+              </Group>
+
+              <Group title="Görünüm">
+                <div role="radiogroup" aria-label="Görünüm" className="grid gap-2 sm:grid-cols-3">
+                  {HERO_LOOKS.map((look) => {
+                    const on = slide.look === look.look;
+                    return (
+                      <button
+                        key={look.look}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => update({ look: look.look })}
+                        className={`rounded-[4px] border p-2 text-left zw-focus ${
+                          on ? "border-zw-red-600 ring-1 ring-zw-red-600" : "border-zw-grey-200 hover:border-zw-grey-400"
+                        }`}
+                      >
+                        <span
+                          className={`block h-12 rounded-[3px] ${
+                            look.look === "photo"
+                              ? "bg-gradient-to-r from-zw-ink via-zw-ink/70 to-zw-grey-500"
+                              : look.look === "product-dark"
+                                ? "zw-steel bg-zw-grey-900"
+                                : "zw-blueprint bg-[#14202c]"
+                          }`}
+                        />
+                        <span className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold">
+                          <span
+                            className={`h-3 w-3 shrink-0 rounded-full border ${on ? "border-[4px] border-zw-red-600" : "border-zw-grey-400"}`}
+                          />
+                          {look.label}
+                        </span>
+                        <span className="mt-0.5 block text-[11px] leading-tight text-zw-grey-500">{look.note}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </Group>
+
+              <Group title="Görsel">
+                <FormRow
+                  label={slide.look === "photo" ? "Arka plan fotoğrafı" : "Ürün fotoğrafı"}
+                  required
+                  hint={
+                    slide.look === "photo"
+                      ? "Yatay, geniş bir fotoğraf; yazının arkasında koyulaştırılır."
+                      : "Arka planı saydam PNG ya da WebP; en az 900 px genişlik."
+                  }
+                >
+                  <ImageField
+                    value={slide.image || undefined}
+                    onChange={(url) => update({ image: url ?? "" })}
+                    onError={setError}
+                    uploadNote={uploads.imageNote}
+                  />
+                </FormRow>
+                {slide.look !== "photo" && (
+                  <FormRow
+                    label="Arka plandaki büyük yazı"
+                    hint={`İçi boş dev harfler; yalnızca geniş ekranda. Boş bırakılırsa gösterilmez. En fazla ${HERO_LIMITS.bigWord} harf.`}
+                  >
+                    <Input
+                      value={slide.bigWord}
+                      maxLength={HERO_LIMITS.bigWord}
+                      onChange={(e) => update({ bigWord: e.target.value })}
+                    />
+                  </FormRow>
+                )}
+              </Group>
+
+              <Group title="Yayın tarihi (isteğe bağlı)">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <FormRow label="Başlangıç">
+                    <Input
+                      type="date"
+                      value={slide.startsOn ?? ""}
+                      onChange={(e) => update({ startsOn: e.target.value || undefined })}
+                    />
+                  </FormRow>
+                  <FormRow label="Bitiş">
+                    <Input type="date" value={slide.endsOn ?? ""} onChange={(e) => update({ endsOn: e.target.value || undefined })} />
+                  </FormRow>
+                </div>
+                <p className="text-xs text-zw-grey-500">
+                  Kampanya sayfaları için: tarih aralığı dışında sayfa kendiliğinden gizlenir (başlangıç günü 00:00 – bitiş günü 23:59).
+                  Boşsa her zaman görünür.
+                </p>
+              </Group>
+            </div>
+          </AdminCard>
+        )}
       </div>
 
       <Preview draft={draft} active={index} />

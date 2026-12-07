@@ -132,6 +132,7 @@ function DashboardView({
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const i = TABS.findIndex((t) => t.key === tab);
     const next = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+    if (!next) return;
     onTab(next.key);
     document.getElementById(`pano-sekme-${next.key}`)?.focus();
   };

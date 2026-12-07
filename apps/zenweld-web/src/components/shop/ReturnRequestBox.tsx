@@ -119,7 +119,8 @@ export function ReturnRequestBox({
             <div className="mb-2 text-sm font-semibold">{t.returns.selectItems}</div>
             <ul className="space-y-2 text-sm">
               {order.items.map((item, line) =>
-                left[line] > 0 ? (
+                // left siparis satirlariyla ayni uzunlukta (returnableQuantities).
+                (left[line] ?? 0) > 0 ? (
                   <li key={line} className="flex items-center justify-between gap-4">
                     <span>
                       {item.productName}
@@ -136,7 +137,7 @@ export function ReturnRequestBox({
                         setQuantities(next);
                       }}
                     >
-                      {Array.from({ length: left[line] + 1 }, (_, n) => (
+                      {Array.from({ length: (left[line] ?? 0) + 1 }, (_, n) => (
                         <option key={n} value={n}>
                           {n}
                         </option>

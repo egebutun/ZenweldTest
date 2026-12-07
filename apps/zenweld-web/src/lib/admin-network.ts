@@ -4,6 +4,7 @@ import { DEALER_STORE_TAKEN, type Dealer, type Retailer, type SalesRep } from "@
 import { deleteDealer, deleteRetailer, deleteSalesRep, saveDealer, saveRetailer, saveSalesRep } from "@zenweld/store";
 import { useUploads } from "./admin-files";
 import { localAnswer, recordRef, usePanelCall, type PanelAnswer } from "./admin-panel";
+import { swapItems } from "@zenweld/utils";
 
 export type { PanelAnswer };
 
@@ -95,10 +96,10 @@ export function useNetworkActions() {
       server ? call("temsilci-durum", { ...rep(r), active }, "sales_reps") : (saveSalesRep({ ...r, active }), localAnswer()),
     /** reps: ekrandaki sirali liste. Demo modunda siralar 1, 2, 3... olarak yeniden yazilir. */
     moveSalesRep: (reps: SalesRep[], index: number, direction: -1 | 1): Promise<PanelAnswer> => {
-      if (server) return call("temsilci-sira", { id: reps[index].id, direction });
+      // Sunucu kaydi bulamazsa "kayit yok" der.
+      if (server) return call("temsilci-sira", { id: reps[index]?.id, direction });
       const next = [...reps];
-      const [item] = next.splice(index, 1);
-      next.splice(index + direction, 0, item);
+      swapItems(next, index, index + direction);
       next.forEach((r, i) => {
         if (r.order !== i + 1) saveSalesRep({ ...r, order: i + 1 });
       });

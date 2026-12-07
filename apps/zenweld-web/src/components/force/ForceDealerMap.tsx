@@ -61,7 +61,8 @@ export function ForceDealerMap() {
   const pickCity = (value: string) => {
     setCity(value);
     const inCity = dealers.filter((d) => d.city === value);
-    if (inCity.length === 1) setSelectedId(inCity[0].id);
+    const [only, ...others] = inCity;
+    if (only && others.length === 0) setSelectedId(only.id);
     else if (value && selected?.city !== value) setSelectedId(null);
   };
 

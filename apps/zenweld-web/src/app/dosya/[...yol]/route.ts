@@ -37,7 +37,7 @@ async function serve(request: Request, context: Context, head: boolean) {
   const ext = fileExtension(key);
   const name = key.slice(key.lastIndexOf("/") + 1);
   const headers: Record<string, string> = {
-    "content-type": MIME_TYPES[ext],
+    "content-type": MIME_TYPES[ext] ?? "application/octet-stream",
     "cache-control": "public, max-age=31536000, immutable",
     "content-disposition": `${INLINE.has(ext) ? "inline" : "attachment"}; filename="${name}"`,
     "accept-ranges": "bytes",

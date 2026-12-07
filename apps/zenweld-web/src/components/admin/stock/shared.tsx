@@ -78,6 +78,7 @@ export function productChoices(db: ZenweldDatabase) {
 
 /** productChoices() degerini ayirir */
 export const splitChoice = (value: string) => {
-  const [productId, variantId] = value.split("|");
+  // split hep en az bir parca verir.
+  const [productId = "", variantId] = value.split("|");
   return { productId, variantId: variantId || undefined };
 };

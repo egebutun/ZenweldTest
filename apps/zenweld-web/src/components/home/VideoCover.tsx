@@ -21,7 +21,7 @@ export function VideoCover({ youtubeId, cover, className = "" }: { youtubeId: st
   const img = useRef<HTMLImageElement>(null);
   const check = (el: HTMLImageElement) => {
     if (cover) return;
-    if (el.naturalWidth === 0 || !videoCoverFits(src, el.naturalWidth, el.naturalHeight)) next();
+    if (el.naturalWidth === 0 || !src || !videoCoverFits(src, el.naturalWidth, el.naturalHeight)) next();
   };
 
   useEffect(() => {

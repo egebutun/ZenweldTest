@@ -56,8 +56,9 @@ export function HomeVideos() {
   const groups = groupVideosByCategory(homeVideos(listVideos(db), db.products), db.categories, db.categoryGroups);
   const [selected, setSelected] = useState<string | null>(null);
 
-  if (groups.length === 0) return null;
+  // Gosterilecek video yoksa bolum gorunmez.
   const group = groups.find((g) => g.key === selected) ?? groups[0];
+  if (!group) return null;
 
   return (
     <section className="bg-white" aria-labelledby="ana-sayfa-videolar">
@@ -152,11 +153,13 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
         aria-label={t.home.videos.label}
         className="overflow-hidden"
         style={{ containerType: "inline-size" }}
-        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
         onTouchEnd={(e) => {
-          if (touchX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchX.current;
+          const start = touchX.current;
+          const end = e.changedTouches[0]?.clientX;
           touchX.current = null;
+          if (start === null || end === undefined) return;
+          const dx = end - start;
           if (Math.abs(dx) > 40) go(pos + (dx < 0 ? 1 : -1));
         }}
       >
@@ -172,7 +175,9 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
           {slots.map((slotNo) => {
             const d = slotNo - pos;
             const n = mod(slotNo, count);
-            const { video, product } = items[n];
+            const item = items[n];
+            if (!item) return null;
+            const { video, product } = item;
             const center = d === 0;
             const reachable = Math.abs(d) <= 2;
             // Tek videoda yanlardakiler kisa; ciftte urun karti ayni boyda kalsin diye boy degismez.

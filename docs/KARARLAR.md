@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-172; yeni karar K-173'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-173; yeni karar K-174'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -39,7 +39,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170
-13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168
+13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168, K-173
 
 ---
 
@@ -2229,3 +2229,13 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kaçmıştı. Sonra bazı düzeltmelerin (2.2, 2.3 ve başkaları) beceri
   çalıştırılmadan, adımları elle uygulanarak ya da hiç taranmadan
   gönderildiği görüldü.
+
+### K-173 · Dizide olmayan öğe denetimi sitede ve paketlerde açık, testlerde kapalı
+- TypeScript'in `noUncheckedIndexedAccess` ayarı site ve paketlerde
+  açıktır (`tsconfig.base.json`): listede ya da sözlükte olmayabilecek
+  öğeye erişen kod derlenmez; ya gerçek bir denetim ya da öğenin var
+  olduğunu gösteren bir yazım gerekir.
+- Testlerde kapalıdır (`tests/tsconfig.json`).
+- **Neden:** Sahibinin kararı (kod incelemesi 0.6): sitede bu hatalar
+  gerçek çökme riskidir. Testte öğe yoksa test zaten hata verip kırmızı
+  olur; testlerdeki 620 yere işaret eklemek yeni bir hata yakalamaz.

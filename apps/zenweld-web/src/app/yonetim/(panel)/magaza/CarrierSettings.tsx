@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { TRACKING_PLACEHOLDER, type Carrier } from "@zenweld/data";
 import { Button, FormRow, Input } from "@zenweld/ui";
+import { swapItems } from "@zenweld/utils";
 
 /**
  * KARGO FIRMALARI (Magaza Ayarlari > Kargo ve Odeme)
@@ -16,7 +17,7 @@ export function CarrierSettings({ carriers, onChange }: { carriers: Carrier[]; o
   const update = (i: number, patch: Partial<Carrier>) => onChange(carriers.map((c, j) => (j === i ? { ...c, ...patch } : c)));
   const move = (i: number, step: -1 | 1) => {
     const list = [...carriers];
-    [list[i], list[i + step]] = [list[i + step], list[i]];
+    swapItems(list, i, i + step);
     onChange(list);
   };
 

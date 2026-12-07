@@ -27,7 +27,7 @@ import { sameOrigin } from "@/lib/server/session-cookie";
 
 export const runtime = "nodejs";
 
-const KEYS = ["productName", "productSku", "productUrl", "message", "name", "email", "phone", "isMember"];
+const KEYS = ["productName", "productSku", "productUrl", "message", "name", "email", "phone", "isMember"] as const;
 
 export async function POST(request: NextRequest) {
   // Baska siteden gelen istek reddedilir (kod incelemesi 2.6; diger formlardaki gibi).

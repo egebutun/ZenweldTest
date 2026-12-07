@@ -81,7 +81,7 @@ function useReveal<T extends HTMLElement>() {
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry?.isIntersecting) return;
         el.dataset.shown = "true";
         observer.disconnect();
       },
@@ -467,6 +467,7 @@ function Dna() {
         <div className="grid gap-px overflow-hidden rounded-[6px] border border-zw-grey-200 bg-zw-grey-200 sm:grid-cols-2 lg:grid-cols-3">
           {f.dna.map((item, i) => {
             const Icon = DNA_ICONS[i % DNA_ICONS.length];
+            if (!Icon) return null;
             return (
               <div
                 key={item.title}

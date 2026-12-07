@@ -78,7 +78,7 @@ export function ProductMarquee({
       ([entry]) => {
         cancelAnimationFrame(frame);
         frame = 0;
-        if (entry.isIntersecting) {
+        if (entry?.isIntersecting) {
           last = performance.now();
           offset = track.scrollLeft;
           frame = requestAnimationFrame(step);

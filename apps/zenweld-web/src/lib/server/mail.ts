@@ -91,8 +91,12 @@ export async function readJsonObject(request: Request): Promise<Record<string, u
  * Verilen alanlari metne cevirir; biri gecersizse null. limits verilirse
  * alan en fazla o kadar karakter alinir (fazlasi kesilir).
  */
-export function readFields(body: Record<string, unknown>, keys: string[], limits: Record<string, number> = {}): Record<string, string> | null {
-  const out: Record<string, string> = {};
+export function readFields<K extends string>(
+  body: Record<string, unknown>,
+  keys: readonly K[],
+  limits: Record<string, number> = {},
+): Record<K, string> | null {
+  const out = {} as Record<K, string>;
   for (const key of keys) {
     const text = fieldText(body[key], limits[key]);
     if (text === null) return null;

@@ -54,6 +54,8 @@ export function CostList({
   const modelSchematics = schematicsForService(request.productId, schematics);
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState(0);
+  // Gosterilen sayfa; modelin semasi yoksa undefined.
+  const shownSheet = modelSchematics[Math.min(sheet, modelSchematics.length - 1)];
   const [picked, setPicked] = useState<{ part: SparePart; number?: number } | null>(null);
   const [quantity, setQuantity] = useState("1");
   const [reason, setReason] = useState<PartChangeReason | "">("");
@@ -160,7 +162,7 @@ export function CostList({
 
       {editable && open && (
         <div className="space-y-3 rounded-md border border-zw-grey-200 bg-zw-grey-50 p-3" data-parca-secimi>
-          {modelSchematics.length === 0 ? (
+          {!shownSheet ? (
             <p className="text-sm text-zw-grey-600">Bu modelin patlak şeması yok; parçayı aşağıdaki listeden seçin.</p>
           ) : (
             <>
@@ -175,7 +177,7 @@ export function CostList({
               )}
               <p className="text-xs text-zw-grey-600">Parçanın numarasının üzerine gelin (telefonda dokunun); seçmek için tıklayın.</p>
               <SchematicView
-                schematic={modelSchematics[Math.min(sheet, modelSchematics.length - 1)]}
+                schematic={shownSheet}
                 parts={spareParts}
                 selected={picked?.number}
                 onSelect={(part, number) => {

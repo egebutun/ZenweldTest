@@ -338,13 +338,6 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 --omit=dev`). Not: dosyaların %42'si (672'de 283) tarayıcı bileşeni;
 8. parçada incelenir.
 
-0.6 **TypeScript'in ek sıkılık ayarı kapalı.** Düşük.
-   `noUncheckedIndexedAccess` açılırsa dizi ve sözlükte olmayan öğeye
-   erişim derlemede yakalanır. Bugün açılırsa yaklaşık 360 yerde düzeltme
-   gerekir (en çok `packages/db/src` 98, örnek veri 65,
-   `packages/data/src` 43). Her yer ya gerçek bir denetimle ya da
-   gerekçeli olarak düzeltilir; en sona bırakılır.
-
 ### 1. Ödeme ve sipariş
 
 **Sadeleştirme ve kod kalitesi (1. parça)**

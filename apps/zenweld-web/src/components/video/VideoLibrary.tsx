@@ -64,11 +64,11 @@ export function VideoLibrary() {
                 key={g.key}
                 type="button"
                 role="tab"
-                aria-selected={g.key === current.key}
+                aria-selected={g.key === current?.key}
                 aria-controls={`videolar-${categoryParam(g)}`}
                 onClick={() => choose(g)}
                 className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors zw-focus ${
-                  g.key === current.key ? "border-zw-ink bg-zw-ink text-white" : "border-zw-grey-300 text-zw-grey-700 hover:border-zw-ink hover:text-zw-ink"
+                  g.key === current?.key ? "border-zw-ink bg-zw-ink text-white" : "border-zw-grey-300 text-zw-grey-700 hover:border-zw-ink hover:text-zw-ink"
                 }`}
               >
                 {g.label}
@@ -81,7 +81,7 @@ export function VideoLibrary() {
             key={group.key}
             id={`videolar-${categoryParam(group)}`}
             role={groups.length > 1 ? "tabpanel" : undefined}
-            hidden={group.key !== current.key}
+            hidden={group.key !== current?.key}
             aria-labelledby={`videolar-baslik-${categoryParam(group)}`}
           >
             <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-zw-grey-200 pb-3">

@@ -34,20 +34,12 @@ export function SpecsTab({ draft, set }: ProductTabProps) {
             <Input
               placeholder="Özellik"
               value={row.label}
-              onChange={(e) => {
-                const next = [...draft.specs];
-                next[i] = { ...next[i], label: e.target.value };
-                set("specs", next);
-              }}
+              onChange={(e) => set("specs", draft.specs.map((r, j) => (j === i ? { ...r, label: e.target.value } : r)))}
             />
             <Input
               placeholder="Değer"
               value={row.value}
-              onChange={(e) => {
-                const next = [...draft.specs];
-                next[i] = { ...next[i], value: e.target.value };
-                set("specs", next);
-              }}
+              onChange={(e) => set("specs", draft.specs.map((r, j) => (j === i ? { ...r, value: e.target.value } : r)))}
             />
             <button
               type="button"

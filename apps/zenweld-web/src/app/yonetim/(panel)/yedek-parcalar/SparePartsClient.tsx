@@ -103,8 +103,9 @@ export function SparePartsClient() {
   const sheetTemplate = () => {
     const sample = db.schematics.find((s) => s.parts.length);
     const product = sample && products.find((p) => p.id === sample.productId);
-    const code = sample && db.spareParts.find((p) => p.id === sample.parts[0].partId)?.code;
-    download(schematicTemplateCsv(product && code ? { model: product.sku, title: "Gövde", number: sample.parts[0].number, code } : undefined), "sema-numaralari-sablonu.csv");
+    const first = sample?.parts[0];
+    const code = first && db.spareParts.find((p) => p.id === first.partId)?.code;
+    download(schematicTemplateCsv(product && first && code ? { model: product.sku, title: "Gövde", number: first.number, code } : undefined), "sema-numaralari-sablonu.csv");
   };
 
   // Semasi eklenebilecek modeller: makineler ve parcasi ya da semasi olan urunler.

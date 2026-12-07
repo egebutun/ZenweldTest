@@ -9,6 +9,7 @@ import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { ImageField } from "@/components/admin/ImageField";
 import { useImagesUploading } from "@/lib/admin-files";
 import { useNetworkActions } from "@/lib/admin-network";
+import { swapItems } from "@zenweld/utils";
 
 const EMPTY: Dealer = {
   id: "",
@@ -393,7 +394,7 @@ function ForceContactsEditor({
   const move = (i: number, step: -1 | 1) =>
     onChange((list) => {
       const next = [...list];
-      [next[i], next[i + step]] = [next[i + step], next[i]];
+      swapItems(next, i, i + step);
       return next;
     });
   return (

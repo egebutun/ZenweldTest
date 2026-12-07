@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { Button, FormRow, Input, Textarea } from "@zenweld/ui";
 import type { ProductTabProps } from "./types";
+import { swapItems } from "@zenweld/utils";
 
 /** Aciklamalar sekmesi: kisa ve detayli aciklama, one cikan ozellikler. */
 export function DescriptionTab({ draft, set }: ProductTabProps) {
@@ -52,7 +53,7 @@ export function DescriptionTab({ draft, set }: ProductTabProps) {
             const move = (to: number) => {
               if (to < 0 || to >= draft.highlights.length) return;
               const next = [...draft.highlights];
-              [next[i], next[to]] = [next[to], next[i]];
+              swapItems(next, i, to);
               set("highlights", next);
             };
             return (

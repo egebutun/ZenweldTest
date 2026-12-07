@@ -58,7 +58,7 @@ function useWidth<T extends HTMLElement>() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    const ro = new ResizeObserver(([entry]) => entry && setWidth(entry.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -84,6 +84,9 @@ function columnPath(x: number, y: number, w: number, h: number, round: boolean) 
 }
 
 const tabular = { fontVariantNumeric: "tabular-nums" } as const;
+
+/** Serinin bir kutudaki degeri: seriler kutu (gun, hafta...) sayisi kadar deger tasir. */
+const valueAt = (values: readonly number[], i: number) => values[i] ?? 0;
 
 /* ------------------------------------------------------------------ */
 /* Ipucu                                                               */
@@ -207,7 +210,7 @@ function Sparkline({ values, width = 84, height = 26 }: { values: number[]; widt
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      <circle cx={x(last)} cy={y(values[last])} r={2.5} fill={VIZ.s1} />
+      <circle cx={x(last)} cy={y(valueAt(values, last))} r={2.5} fill={VIZ.s1} />
     </svg>
   );
 }
@@ -369,7 +372,7 @@ export function TimeChart({
 
   const n = bins.length;
   const totals = bins.map((_, i) =>
-    kind === "columns" ? series.reduce((s, x) => s + x.values[i], 0) : Math.max(...series.map((x) => x.values[i])),
+    kind === "columns" ? series.reduce((s, x) => s + valueAt(x.values, i), 0) : Math.max(...series.map((x) => valueAt(x.values, i))),
   );
   const ticks = niceTicks(Math.max(...totals, ...(compare?.values ?? []), 0), integer);
   const max = ticks[ticks.length - 1] || 1;
@@ -389,12 +392,12 @@ export function TimeChart({
 
   const tipRows = (i: number): TipRow[] => [
     ...series.map((s) => ({
-      value: format(s.values[i]),
+      value: format(valueAt(s.values, i)),
       label: s.label,
       color: s.color,
       mark: kind === "lines" ? ("line" as const) : ("box" as const),
     })),
-    ...(compare ? [{ value: format(compare.values[i]), label: compare.label, color: VIZ.prev, mark: "line" as const }] : []),
+    ...(compare ? [{ value: format(valueAt(compare.values, i)), label: compare.label, color: VIZ.prev, mark: "line" as const }] : []),
     ...(extraTip ? extraTip(i) : []),
   ];
   const line = (values: number[]) => values.map((v, i) => `${cx(i)},${y(v)}`).join(" ");
@@ -422,11 +425,11 @@ export function TimeChart({
           {kind === "columns" &&
             bins.map((_, i) => {
               let acc = 0;
-              const visible = series.filter((s) => s.values[i] > 0);
+              const visible = series.filter((s) => valueAt(s.values, i) > 0);
               return (
                 <g key={i}>
                   {visible.map((s, k) => {
-                    const v = s.values[i];
+                    const v = valueAt(s.values, i);
                     const y0 = y(acc);
                     acc += v;
                     const y1 = y(acc);
@@ -441,7 +444,7 @@ export function TimeChart({
           {compare && (
             <g>
               <polyline points={line(compare.values)} fill="none" stroke={VIZ.prev} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-              {hover !== null && <circle cx={cx(hover)} cy={y(compare.values[hover])} r={4} fill={VIZ.prev} stroke={VIZ.surface} strokeWidth={2} />}
+              {hover !== null && <circle cx={cx(hover)} cy={y(valueAt(compare.values, hover))} r={4} fill={VIZ.prev} stroke={VIZ.surface} strokeWidth={2} />}
             </g>
           )}
 
@@ -450,7 +453,7 @@ export function TimeChart({
               <g key={s.key}>
                 <polyline points={line(s.values)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
                 {[hover ?? n - 1].map((i) => (
-                  <circle key={i} cx={cx(i)} cy={y(s.values[i])} r={4} fill={s.color} stroke={VIZ.surface} strokeWidth={2} />
+                  <circle key={i} cx={cx(i)} cy={y(valueAt(s.values, i))} r={4} fill={s.color} stroke={VIZ.surface} strokeWidth={2} />
                 ))}
               </g>
             ))}
@@ -484,7 +487,7 @@ export function TimeChart({
           ))}
         </svg>
       )}
-      {hover !== null && <Tooltip title={bins[hover].longLabel} rows={tipRows(hover)} x={cx(hover)} y={top + plotH / 2} containerWidth={width} />}
+      {hover !== null && <Tooltip title={bins[hover]?.longLabel ?? ""} rows={tipRows(hover)} x={cx(hover)} y={top + plotH / 2} containerWidth={width} />}
     </div>
   );
 }

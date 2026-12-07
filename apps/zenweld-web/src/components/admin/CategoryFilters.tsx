@@ -5,7 +5,7 @@ import Link from "@/components/common/Link";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import type { CategoryFilter, Product, ProductFilterValues } from "@zenweld/data";
 import { Button, Input } from "@zenweld/ui";
-import { slugify } from "@zenweld/utils";
+import { slugify, swapItems } from "@zenweld/utils";
 import { ValueListEditor } from "./OptionEditor";
 
 /**
@@ -64,7 +64,7 @@ export function CategoryFiltersPanel({
 
   const move = (index: number, dir: -1 | 1) => {
     const next = [...filters];
-    [next[index], next[index + dir]] = [next[index + dir], next[index]];
+    swapItems(next, index, index + dir);
     onChange(next);
   };
 

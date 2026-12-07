@@ -46,7 +46,7 @@ export async function GET(request: NextRequest, context: Context) {
   const ext = fileExtension(invoice.key);
   return new Response(file.stream, {
     headers: {
-      "content-type": MIME_TYPES[ext],
+      "content-type": MIME_TYPES[ext] ?? "application/octet-stream",
       "content-length": String(file.size),
       "cache-control": "private, no-store",
       "content-disposition": `inline; filename="fatura.${ext}"`,

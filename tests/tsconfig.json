@@ -1,6 +1,9 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
+    // Testlerde kapali (KARARLAR K-173): listede olmayan ogeye erisen test
+    // zaten hata verip kirmizi olur; site ve paketlerde acik.
+    "noUncheckedIndexedAccess": false,
     "paths": {
       "@/*": ["../apps/zenweld-web/src/*"]
     }

@@ -66,7 +66,7 @@ export function useImagesUploading(): boolean {
 
 /** data: adresindeki dosya (tarayicida kucultulmus gorsel). */
 function dataUrlFile(dataUrl: string): { blob: Blob; name: string } {
-  const [head, data = ""] = dataUrl.split(",", 2);
+  const [head = "", data = ""] = dataUrl.split(",", 2);
   const mime = /^data:([^;,]+)/.exec(head)?.[1] ?? "application/octet-stream";
   const text = head.endsWith(";base64") ? atob(data) : decodeURIComponent(data);
   const bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));

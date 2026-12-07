@@ -5,6 +5,7 @@ import { GripVertical, ImagePlus, Trash2, Upload } from "lucide-react";
 import { Alert, Badge, Button, Input, ProductImage } from "@zenweld/ui";
 import { useUploads } from "@/lib/admin-files";
 import type { ProductTabProps } from "./types";
+import { swapItems } from "@zenweld/utils";
 
 /**
  * Gorseller sekmesi: URL veya dosya ile ekleme, siralama, silme. Ilk gorsel
@@ -109,7 +110,7 @@ export function ImagesTab({
                 disabled={i === 0}
                 onClick={() => {
                   const next = [...draft.images];
-                  [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                  swapItems(next, i - 1, i);
                   set("images", next);
                 }}
                 className="flex-1 rounded-[3px] border border-zw-grey-300 py-1 text-xs disabled:opacity-40"

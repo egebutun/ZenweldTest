@@ -21,7 +21,7 @@ import { sameOrigin } from "@/lib/server/session-cookie";
 
 export const runtime = "nodejs";
 
-const FIELDS: [string, string][] = [
+const FIELDS = [
   ["company", "Firma unvanı"],
   ["taxOffice", "Vergi dairesi / no"],
   ["city", "Şehir"],
@@ -34,7 +34,7 @@ const FIELDS: [string, string][] = [
   ["email", "E-posta"],
   ["phone", "Telefon"],
   ["message", "Not"],
-];
+] as const;
 
 export async function POST(request: NextRequest) {
   // Baska siteden gelen istek reddedilir (kod incelemesi 2.6; diger formlardaki gibi).

@@ -9,6 +9,7 @@ import { Button, FormRow, Input, Textarea } from "@zenweld/ui";
 import { AdminCard } from "@/components/admin/AdminShell";
 import { useSettingsActions } from "@/lib/admin-settings";
 import { SaveBar } from "./SaveBar";
+import { swapItems } from "@zenweld/utils";
 
 const SOCIAL: { key: keyof CompanySocial; label: string }[] = [
   { key: "instagram", label: "Instagram" },
@@ -51,7 +52,7 @@ export function CompanySettingsForm() {
     set("offices", draft.offices.map((o) => (o.id === id ? { ...o, ...patch } : o)));
   const moveOffice = (i: number, step: -1 | 1) => {
     const list = [...draft.offices];
-    [list[i], list[i + step]] = [list[i + step], list[i]];
+    swapItems(list, i, i + step);
     set("offices", list);
   };
 

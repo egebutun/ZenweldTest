@@ -78,9 +78,10 @@ export function useMemberOrders() {
             customerName: order.customerName,
             email: order.email,
             phone: order.phone,
-            items: items.map(({ line, quantity }) => {
+            // Siparisde olmayan satir alinmaz.
+            items: items.flatMap(({ line, quantity }) => {
               const item = order.items[line];
-              return { line, quantity, productId: item.productId, productName: item.productName, sku: item.sku, variantLabel: item.variantLabel };
+              return item ? [{ line, quantity, productId: item.productId, productName: item.productName, sku: item.sku, variantLabel: item.variantLabel }] : [];
             }),
             reason,
             note,

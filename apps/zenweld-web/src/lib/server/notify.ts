@@ -161,8 +161,9 @@ export function prepareNotification(
     sendMail({
       subject: template.subject(values),
       title: template.title,
-      rows: template.fields.map(([key, label]) => [label, values[key]]),
-      note: template.note && [template.note[1], values[template.note[0]]],
+      // readFields alanlarin hepsini okudu (biri eksikse null donerdi).
+      rows: template.fields.map(([key, label]) => [label, values[key] ?? ""]),
+      note: template.note && [template.note[1], values[template.note[0]] ?? ""],
       replyTo: template.replyTo ? values[template.replyTo] : undefined,
       log: { type, ...log },
     });

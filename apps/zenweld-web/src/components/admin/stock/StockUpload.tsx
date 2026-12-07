@@ -93,7 +93,10 @@ export function StockUpload({
   };
   const link = async (code: string) => {
     setFailed(null);
-    const answer = await actions.saveSkuAlias(source, code, splitChoice(mapping[code]));
+    // Dugme urun secilmeden kapali.
+    const choice = mapping[code];
+    if (!choice) return;
+    const answer = await actions.saveSkuAlias(source, code, splitChoice(choice));
     if (!answer.ok) setFailed(answer.error);
   };
 

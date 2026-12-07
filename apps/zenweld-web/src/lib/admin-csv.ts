@@ -1,5 +1,5 @@
 import { ROLE_LABELS } from "@zenweld/auth";
-import { WARRANTY_CHECK_LABELS, warrantyCheckOf, type Quote, type User, type UserStatus, type WarrantyRecord } from "@zenweld/data";
+import { WARRANTY_CHECK_LABELS, warrantyCheckOf, type PaymentPreference, type Quote, type User, type UserStatus, type WarrantyRecord } from "@zenweld/data";
 
 /**
  * PANEL › CSV INDIR — SATIRLAR
@@ -20,7 +20,7 @@ export const QUOTE_STATUS_LABEL: Record<Quote["status"], string> = {
   lost: "Kapandı",
 };
 
-export const PAYMENT_LABEL: Record<string, string> = {
+export const PAYMENT_LABEL: Record<PaymentPreference, string> = {
   vadeli: "Vadeli",
   cek: "Çek",
   havale: "Havale/EFT",

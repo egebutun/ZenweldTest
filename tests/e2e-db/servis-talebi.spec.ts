@@ -128,6 +128,10 @@ test("yönetici: Fatura Kontrol'de talebi olan makine önce; Servis Kayıtları'
   await page.locator(`[data-servis-detay="${code}"]`).getByLabel("Servis noktası").selectOption("d-ostim-kaynak");
   await page.locator(`[data-servis-detay="${code}"]`).getByRole("button", { name: "Bu noktaya ata" }).click();
   await expect(page.getByText("Ostim Kaynak Ekipmanları noktasına atandı.")).toBeVisible();
+  // Ikinci atamadan sonra da panel yenilenip yeniden kurulur; iç not ondan sonra
+  // yazilir (yoksa yenileme yazilan notu siler). Gecmisteki "Yonetici ·" ilk
+  // atamadan beri var, yenilemeyi beklemez.
+  await expect(page.locator(`[data-servis-detay="${code}"] [data-servis-atama]`)).toContainText("Şu anda: Ostim Kaynak Ekipmanları");
   await expect(page.locator(`[data-servis-detay="${code}"] [data-talep-gecmisi]`)).toContainText("Yönetici ·");
   const [entry] = await sql<{ actor_name: string; changes: Record<string, unknown> }>(
     "SELECT actor_name, changes FROM audit_log WHERE entity_type = 'service_requests' AND entity_label = $1 ORDER BY id DESC LIMIT 1",

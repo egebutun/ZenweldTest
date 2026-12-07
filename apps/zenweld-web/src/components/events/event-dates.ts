@@ -5,7 +5,8 @@ import type { ZenweldEvent } from "@zenweld/data";
  * yarisi olur (Turkiye'de 03:00); son gun sabahi etkinlik bitmis sayilirdi.
  */
 function localDay(iso: string): Date {
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  // Eksik parca NaN: gecersiz tarih (onceki gibi).
+  const [y = NaN, m = NaN, d = NaN] = iso.slice(0, 10).split("-").map(Number);
   return new Date(y, m - 1, d);
 }
 

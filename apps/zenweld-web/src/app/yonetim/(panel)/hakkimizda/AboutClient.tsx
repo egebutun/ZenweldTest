@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { ABOUT_LIMITS, aboutDraftError, type AboutContent, type AboutHeading, type AboutItem } from "@zenweld/data";
 import { uid, useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Textarea } from "@zenweld/ui";
-import { formatDateTime } from "@zenweld/utils";
+import { formatDateTime, swapItems } from "@zenweld/utils";
 import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
 import { ImageField } from "@/components/admin/ImageField";
 import { useImagesUploading } from "@/lib/admin-files";
@@ -127,8 +127,7 @@ function ListEditor<T extends { id: string }>({
   const move = (index: number, dir: -1 | 1) =>
     onChange((list) => {
       const next = [...list];
-      const [item] = next.splice(index, 1);
-      next.splice(index + dir, 0, item);
+      swapItems(next, index, index + dir);
       return next;
     });
   return (

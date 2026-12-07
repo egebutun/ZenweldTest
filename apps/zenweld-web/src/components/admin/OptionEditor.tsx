@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { optionDefinitionError, optionValueInUseText, type OptionDefinition, type OptionValue } from "@zenweld/data";
 import { listOptionDefinitions, productsUsingOption, useDatabase } from "@zenweld/store";
 import { Button, FormRow, Input, Modal } from "@zenweld/ui";
-import { slugify } from "@zenweld/utils";
+import { slugify, swapItems } from "@zenweld/utils";
 import { useCatalogActions } from "@/lib/admin-catalog";
 
 /**
@@ -117,7 +117,7 @@ export function ValueListEditor({
 
   const move = (index: number, dir: -1 | 1) => {
     const next = [...values];
-    [next[index], next[index + dir]] = [next[index + dir], next[index]];
+    swapItems(next, index, index + dir);
     onChange(next);
   };
 

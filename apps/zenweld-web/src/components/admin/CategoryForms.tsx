@@ -46,11 +46,12 @@ import { useCatalogActions } from "@/lib/admin-catalog";
 
 const SECTIONS = Object.keys(SECTION_TITLES) as TopLevelSection[];
 
-const TABS = [
+const TEXT_TABS = [
   { id: "temel", label: "Temel Bilgiler" },
   { id: "tanitim", label: "Tanıtım Metni" },
-  { id: "seo", label: "SEO" },
 ];
+const SEO_TAB = { id: "seo", label: "SEO" };
+const TABS = [...TEXT_TABS, SEO_TAB];
 
 /** Sunucunun reddettigi kaydin hangi sekmede duzeltilecegi. */
 const errorTab = (error: string) =>
@@ -135,10 +136,10 @@ export function CategoryForm({ category, groupId }: { category?: Category; group
       savedText="Kategori kaydedildi."
       submitLabel={isNew ? "Kategoriyi Oluştur" : "Değişiklikleri Kaydet"}
       tabs={[
-        ...TABS.slice(0, 2),
+        ...TEXT_TABS,
         { id: "secenekler", label: "Seçenekler", badge: draft.optionIds?.length || undefined },
         { id: "filtreler", label: "Filtreler", badge: draft.filters?.length || undefined },
-        TABS[2],
+        SEO_TAB,
       ]}
     >
       {form.tab === "temel" && (

@@ -144,8 +144,12 @@ export function makeRange(key: RangeKey, now: Date): DateRange {
     };
   }
 
-  const start = spans[0][0];
-  const end = spans[spans.length - 1][1];
+  // Her aralik turunde en az bir dilim kurulur.
+  const [first] = spans;
+  const final = spans.at(-1);
+  if (!first || !final) throw new Error("Rapor aralığı boş.");
+  const start = first[0];
+  const end = final[1];
   const prevStart = shift(start);
   const prevEnd = shift(Math.min(t, end));
   const bins: Bin[] = spans.map(([s, e]) => ({
@@ -230,10 +234,12 @@ export function binned<T>(range: DateRange, items: readonly T[], at: (x: T) => s
     const ms = time(iso);
     if (ms >= range.start && ms < range.end) {
       const i = range.bins.findIndex((b) => ms >= b.start && ms < b.end);
-      if (i >= 0) cur[i] += value(x);
+      const sum = cur[i];
+      if (sum !== undefined) cur[i] = sum + value(x);
     } else if (ms >= range.prevStart && ms < range.prevEnd) {
       const i = range.bins.findIndex((b) => ms >= b.prevStart && ms < b.prevEnd);
-      if (i >= 0) prev[i] += value(x);
+      const sum = prev[i];
+      if (sum !== undefined) prev[i] = sum + value(x);
     }
   }
   return { cur, prev };

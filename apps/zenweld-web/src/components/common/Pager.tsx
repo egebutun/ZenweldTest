@@ -85,7 +85,10 @@ export function Pager({
 function visiblePages(page: number, pageCount: number): (number | null)[] {
   const shown = new Set([1, pageCount, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pageCount));
   const sorted = [...shown].sort((a, b) => a - b);
-  return sorted.flatMap((n, i) => (i > 0 && n - sorted[i - 1] > 1 ? [null, n] : [n]));
+  return sorted.flatMap((n, i) => {
+    const prev = sorted[i - 1];
+    return prev !== undefined && n - prev > 1 ? [null, n] : [n];
+  });
 }
 
 /** Sinirin disindaki sayfa (tarayicidaki veriyle): bos durum ve 1. sayfaya baglanti. */

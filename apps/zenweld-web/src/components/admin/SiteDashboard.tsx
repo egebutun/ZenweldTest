@@ -39,6 +39,8 @@ const money = (n: number) => formatPrice(Math.round(n));
 const pct = (n: number | null) => (n === null ? "—" : formatPercent(n));
 
 export function SiteDashboard({ s }: { s: SiteSummary }) {
+  // Hunide ilk asamanin sayisi: oranlar ona gore.
+  const funnelTop = s.funnel.stages[0]?.count ?? 0;
   const { range, kpis } = s;
   const [productsBy, setProductsBy] = useState<"revenue" | "qty">("revenue");
   const products = productsBy === "revenue" ? s.topByRevenue : s.topByQty;
@@ -216,7 +218,8 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
               key: x.key,
               label: x.label,
               value: x.count,
-              color: [VIZ.s1, VIZ.s2, VIZ.s3][i],
+              // Odeme parcasi uc tane (tek cekim, taksitli, havale; admin-stats).
+              color: [VIZ.s1, VIZ.s2, VIZ.s3][i] ?? VIZ.s3,
               detail: `${x.count} sipariş, ${formatMoneyCompact(x.revenue)}`,
             }))}
           />
@@ -261,7 +264,7 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
               label: st.label,
               value: st.count,
               display: String(st.count),
-              detail: s.funnel.stages[0].count ? formatPercent(st.count / s.funnel.stages[0].count) : undefined,
+              detail: funnelTop ? formatPercent(st.count / funnelTop) : undefined,
             }))}
           />
           <div className="mt-5 grid grid-cols-2 gap-3 border-t border-zw-grey-100 pt-4">
