@@ -121,8 +121,7 @@ export async function serviceLogin(
   }
   if (isLoginLocked(attemptsOf(found), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
 
-  const password = await checkPassword(typeof input.password === "string" ? input.password : "", found.passwordHash);
-  if (!password.ok) {
+  if (!(await checkPassword(typeof input.password === "string" ? input.password : "", found.passwordHash))) {
     const next = afterFailedLogin(attemptsOf(found), now);
     await db.update(schema.serviceAccounts).set(attemptColumns(next)).where(eq(schema.serviceAccounts.id, found.id));
     return next.lockedUntil ? fail(429, AUTH_ERRORS.tooManyAttempts) : fail(401, SERVICE_AUTH_ERRORS.invalidLogin);
@@ -135,8 +134,6 @@ export async function serviceLogin(
     .set({
       ...attemptColumns(NO_FAILED_LOGINS),
       lastLoginAt: now,
-      // Eski demo ozeti guclu ozete cevrilir.
-      ...(password.upgraded ? { passwordHash: password.upgraded } : {}),
     })
     .where(eq(schema.serviceAccounts.id, found.id))
     .returning();
@@ -190,7 +187,7 @@ export async function changeServicePassword(
   if (!account) return fail(401, AUTH_ERRORS.sessionEnded);
   if (isLoginLocked(attemptsOf(account), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
   const current = typeof input.current === "string" ? input.current : "";
-  if (!(await checkPassword(current, account.passwordHash)).ok) {
+  if (!(await checkPassword(current, account.passwordHash))) {
     const failed = afterFailedLogin(attemptsOf(account), now);
     await db.update(schema.serviceAccounts).set(attemptColumns(failed)).where(eq(schema.serviceAccounts.id, accountId));
     return failed.lockedUntil ? fail(429, AUTH_ERRORS.tooManyAttempts) : fail(400, AUTH_ERRORS.wrongCurrentPassword);

@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import { createSeedDatabase, type ZenweldDatabase } from "@zenweld/data";
+import { SAMPLE_PASSWORDS, createSeedDatabase, type ZenweldDatabase } from "@zenweld/data";
+import { checkPassword, hashPassword } from "../../packages/auth/src/server/password";
 import * as schema from "../../packages/db/src/schema";
 import { seedDatabase } from "../../packages/db/src/seed";
 import { closePool, inTransaction } from "./ortak";
@@ -18,7 +19,7 @@ const data: ZenweldDatabase = createSeedDatabase(Date.parse("2026-11-02T09:00:00
 
 async function seeded(run: (db: PoolClient, counts: Record<string, number>) => Promise<void>): Promise<void> {
   await inTransaction(async (db) => {
-    const counts = await seedDatabase(drizzle(db, { schema }), data);
+    const counts = await seedDatabase(drizzle(db, { schema }), data, hashPassword);
     await run(db, counts);
   });
 }
@@ -62,6 +63,24 @@ describe("örnek veri (db:seed)", () => {
         expect(await count(db, table), table).toBe(n);
         expect(counts[table], table).toBe(n);
       }
+    });
+  });
+
+  it("örnek hesapların şifresi tabloya güçlü özetle (argon2id) yazılır; README'deki şifreyle girilir", async () => {
+    await seeded(async (db) => {
+      const { rows } = await db.query(
+        "SELECT password_hash FROM users WHERE password_hash <> '' UNION ALL SELECT password_hash FROM service_accounts",
+      );
+      expect(rows.length).toBe(
+        data.users.filter((u) => u.passwordHash).length + (await count(db, "service_accounts")),
+      );
+      for (const row of rows) expect(row.password_hash).toMatch(/^\$argon2id\$/);
+      const hashOf = async (sql: string, key: string) => (await db.query(sql, [key])).rows[0].password_hash as string;
+      const user = (email: string) => hashOf("SELECT password_hash FROM users WHERE email = $1", email);
+      expect(await checkPassword(SAMPLE_PASSWORDS.admin, await user("admin@zenweld.com"))).toBe(true);
+      expect(await checkPassword(SAMPLE_PASSWORDS.member, await user("bireysel@demo.com"))).toBe(true);
+      const service = await hashOf("SELECT password_hash FROM service_accounts WHERE username = $1", "merkez");
+      expect(await checkPassword(SAMPLE_PASSWORDS.service, service)).toBe(true);
     });
   });
 

@@ -1,6 +1,6 @@
 import { getTableName } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT, PgTable } from "drizzle-orm/pg-core";
-import type { Product, ZenweldDatabase } from "@zenweld/data";
+import { SAMPLE_PASSWORDS, demoHash, type Product, type ZenweldDatabase } from "@zenweld/data";
 import { logEmail } from "./email-log";
 import * as s from "./schema";
 import { single } from "./rows";
@@ -903,13 +903,40 @@ type Database = PgDatabase<PgQueryResultHKT, any>;
 /** Bir seferde yazilan satir (PostgreSQL'in parametre sinirinin altinda kalir). */
 const BATCH = 500;
 
+/** Sifreyi guclu ozete (argon2id) ceviren islev; cagiran verir (@zenweld/auth › hashPassword). */
+export type PasswordHasher = (plain: string) => Promise<string>;
+
+/**
+ * Ornek hesaplarin sifresi tabloya guclu ozetle yazilir: ornek verideki demo
+ * ozeti ("zw1$..."; demo modu icin) bilinen ornek sifreden (SAMPLE_PASSWORDS)
+ * yeniden ozetlenir. Veritabani modunda demo ozetiyle giris yapilamaz
+ * (docs/SUNUCU.md › Sifre ve oturum). Sifresiz ornek uyenin bos ozeti bos
+ * kalir.
+ */
+async function withStrongPasswords(data: ZenweldDatabase, hashPassword: PasswordHasher): Promise<ZenweldDatabase> {
+  const plainOf = new Map<string, string>(Object.values(SAMPLE_PASSWORDS).map((plain) => [demoHash(plain), plain]));
+  const strong = async <T extends { passwordHash: string }>(row: T): Promise<T> => {
+    const plain = plainOf.get(row.passwordHash);
+    return plain === undefined ? row : { ...row, passwordHash: await hashPassword(plain) };
+  };
+  return {
+    ...data,
+    users: await Promise.all(data.users.map(strong)),
+    serviceAccounts: await Promise.all(data.serviceAccounts.map(strong)),
+  };
+}
+
 /**
  * Ornek veriyi yazar; tablo basina yazilan satir sayisini dondurur. Islemi
  * (transaction) cagiran yonetir: yarida kalan yukleme geri alinsin.
  */
-export async function seedDatabase(db: Database, data: ZenweldDatabase): Promise<Record<string, number>> {
+export async function seedDatabase(
+  db: Database,
+  data: ZenweldDatabase,
+  hashPassword: PasswordHasher,
+): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
-  for (const { table, rows } of seedTables(data)) {
+  for (const { table, rows } of seedTables(await withStrongPasswords(data, hashPassword))) {
     for (let i = 0; i < rows.length; i += BATCH) {
       await db.insert(table).values(rows.slice(i, i + BATCH));
     }

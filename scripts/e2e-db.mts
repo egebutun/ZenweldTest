@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { escapeIdentifier, Pool } from "pg";
 import { createSeedDatabase } from "@zenweld/data";
+import { hashPassword } from "../packages/auth/src/server/password";
 import { resetDatabase } from "../packages/db/src/migrate";
 import * as schema from "../packages/db/src/schema";
 import { seedDatabase } from "../packages/db/src/seed";
@@ -48,7 +49,7 @@ await createIfMissing(url);
 const pool = new Pool({ connectionString: url });
 try {
   await resetDatabase(pool);
-  await drizzle(pool, { schema }).transaction((tx) => seedDatabase(tx, createSeedDatabase()));
+  await drizzle(pool, { schema }).transaction((tx) => seedDatabase(tx, createSeedDatabase(), hashPassword));
 } finally {
   await pool.end();
 }

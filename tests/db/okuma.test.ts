@@ -10,6 +10,7 @@ import {
   readPublishedReviews,
   readSettings,
 } from "../../packages/db/src/read";
+import { hashPassword } from "../../packages/auth/src/server/password";
 import { seedDatabase } from "../../packages/db/src/seed";
 import { category, closePool, expected, group, inTransaction, normalize, optionDefinition, product, sorted, variant } from "./ortak";
 
@@ -23,14 +24,21 @@ afterAll(closePool);
 
 const data: ZenweldDatabase = createSeedDatabase(Date.parse("2026-11-02T09:00:00Z"));
 
+/** Ornek hesaplarin sifresi tabloya guclu ozetle yazilir (ornek-veri.test.ts); burada ozet karsilastirilmaz. */
+const withoutPasswords = (db: ZenweldDatabase): ZenweldDatabase => ({
+  ...db,
+  users: db.users.map((u) => ({ ...u, passwordHash: "" })),
+  serviceAccounts: db.serviceAccounts.map((a) => ({ ...a, passwordHash: "" })),
+});
+
 describe("okuma katmanı (gidiş-dönüş)", () => {
   it("tablolara yazılan örnek veri geri okununca birebir aynı", async () => {
     await inTransaction(async (client) => {
       const db = drizzle(client, { schema });
-      await seedDatabase(db, data);
+      await seedDatabase(db, data, hashPassword);
       const read = await readDatabase(db);
-      const actual = normalize(sorted(read)) as Record<string, unknown>;
-      const want = normalize(sorted(expected(data))) as Record<string, unknown>;
+      const actual = normalize(sorted(withoutPasswords(read))) as Record<string, unknown>;
+      const want = normalize(sorted(withoutPasswords(expected(data)))) as Record<string, unknown>;
       // Kayit turu basina karsilastirilir: fark varsa hangi turde oldugu gorunur.
       for (const key of Object.keys(want)) expect(actual[key], key).toEqual(want[key]);
       expect(Object.keys(actual).sort()).toEqual(Object.keys(want).sort());
@@ -40,7 +48,7 @@ describe("okuma katmanı (gidiş-dönüş)", () => {
   it("katalog tek başına okunabilir: ürün kategorisi, bölümü, seçenekleri ve filtreleri yerinde", async () => {
     await inTransaction(async (client) => {
       const db = drizzle(client, { schema });
-      await seedDatabase(db, data);
+      await seedDatabase(db, data, hashPassword);
       const catalog = await readCatalog(db);
       const withOptions = data.products.find((p) => (p.options?.optionIds.length ?? 0) > 1)!;
       const read = catalog.products.find((p) => p.id === withOptions.id)!;
@@ -55,7 +63,7 @@ describe("okuma katmanı (gidiş-dönüş)", () => {
   it("ürün sayfasının stoğu: yalnızca o ürünün adedi 0'dan büyük bayi ve satıcı satırları", async () => {
     await inTransaction(async (client) => {
       const db = drizzle(client, { schema });
-      await seedDatabase(db, data);
+      await seedDatabase(db, data, hashPassword);
       const product = data.products.find(
         (p) =>
           data.dealerStock.some((r) => r.productId === p.id && r.quantity === 0) &&
@@ -77,7 +85,7 @@ describe("okuma katmanı (gidiş-dönüş)", () => {
   it("yorumlar: ürünün yayındaki yorumları ve anasayfada öne çıkanlar; onay bekleyen gitmez", async () => {
     await inTransaction(async (client) => {
       const db = drizzle(client, { schema });
-      await seedDatabase(db, data);
+      await seedDatabase(db, data, hashPassword);
       const ids = (rows: { id: string }[]) => rows.map((r) => r.id).sort();
       const product = data.reviews.find((r) => r.approved)!.productId;
       expect(ids(await readPublishedReviews(db, { productId: product }))).toEqual(
@@ -95,7 +103,7 @@ describe("okuma katmanı (gidiş-dönüş)", () => {
   it("mağaza ayarları: POS sırası, taksitler, havale hesapları ve kargo firmaları", async () => {
     await inTransaction(async (client) => {
       const db = drizzle(client, { schema });
-      await seedDatabase(db, data);
+      await seedDatabase(db, data, hashPassword);
       expect(await readSettings(db)).toEqual(normalize(data.settings));
     });
   });

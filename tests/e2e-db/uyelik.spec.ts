@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { demoHash } from "../../packages/auth/src/hash";
 import { demoAccount, field } from "../e2e/yardimci";
-import { closeDatabase, expect, memberLogin, newVisitor, sql, test } from "./yardimci";
+import { closeDatabase, expect, newVisitor, sql, test } from "./yardimci";
 
 /**
  * SITE UYELIGI SUNUCUDA (Asama 4.2; IS-KURALLARI › 16, KARARLAR K-94)
@@ -173,14 +172,6 @@ test("profil kaydedilir; hesap silinince üye veritabanından gider", async ({ p
   expect(await sql("SELECT 1 FROM users WHERE email = $1", [email])).toHaveLength(0);
   await loginViaForm(page, email, "uzun-sifre-1");
   await expect(page.locator("main")).toContainText(INVALID);
-});
-
-test("demo üyenin eski şifresi ilk girişte güçlü özete çevrilir", async ({ page }) => {
-  const { email, password } = demoAccount("Bireysel");
-  await sql("UPDATE users SET password_hash = $2 WHERE email = $1", [email, demoHash(password)]);
-  await memberLogin(page);
-  const [row] = await sql<{ password_hash: string }>("SELECT password_hash FROM users WHERE email = $1", [email]);
-  expect(row.password_hash).toMatch(/^\$argon2id\$/);
 });
 
 test("başka bir siteden gelen istek ve oturumsuz işlem reddedilir", async ({ request }) => {

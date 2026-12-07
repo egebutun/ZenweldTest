@@ -34,7 +34,8 @@ export * from "./service-flow";
 export * from "./spare-parts";
 export * from "./service-prices";
 export * from "./csv";
-export * from "./demo-hash";
+// Adiyla verilir: tsx ile calisan ESM betikleri (npm run db:seed) "export *" ile gelen adi goremez.
+export { demoHash } from "./demo-hash";
 export * from "./spare-parts-import";
 export * from "./schematics";
 export * from "./service-work";
@@ -45,6 +46,7 @@ export { products } from "./seed/products.seed";
 export { dealers } from "./seed/dealers.seed";
 export { retailers } from "./seed/retailers.seed";
 export { users, addresses } from "./seed/users.seed";
+export { SAMPLE_PASSWORDS } from "./seed/sample-passwords";
 export { serviceAccounts, serviceTechnicians } from "./seed/service-accounts.seed";
 export { blogPosts, faqs, quotes, warranties } from "./seed/content.seed";
 export { orders } from "./seed/orders.seed";

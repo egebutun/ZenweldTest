@@ -3,7 +3,6 @@ import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
 import { SERVICE_ACCOUNT_ERRORS } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { demoHash } from "../../packages/auth/src/hash";
 import {
   AUTH_ERRORS,
   SERVICE_AUTH_ERRORS,
@@ -48,7 +47,10 @@ const T0 = new Date("2026-11-30T09:00:00.000Z");
 const later = (ms: number) => new Date(T0.getTime() + ms);
 const ref = (id: string, at = T0) => ({ id, updatedAt: at.toISOString() });
 
-/** d1 yetkili servis, d2 yalnizca bayi; hesaplar: merkez (merkez servis), ostim (d1). Sifre "servis123" (demo ozeti). */
+/** Ornek hesaplarin sifre ozeti; bir kez hesaplanir. */
+const SERVICE_PASSWORD_HASH = hashPassword("servis123");
+
+/** d1 yetkili servis, d2 yalnizca bayi; hesaplar: merkez (merkez servis), ostim (d1). Sifre "servis123". */
 async function withService(run: (db: Db, client: PoolClient) => Promise<void>) {
   await inTransaction(async (client) => {
     await client.query(
@@ -61,7 +63,7 @@ async function withService(run: (db: Db, client: PoolClient) => Promise<void>) {
       `INSERT INTO service_accounts (id, username, password_hash, kind, dealer_id, contact_name, email, created_at, updated_at)
        VALUES ('sa-merkez', 'merkez', $1, 'center', NULL, 'Murat Kaya', 'merkez@ornek.com', $2, $2),
               ('sa-ostim', 'ostim', $1, 'authorized', 'd1', 'Hakan Aydın', 'servis@ornek.com', $2, $2)`,
-      [demoHash("servis123"), T0],
+      [await SERVICE_PASSWORD_HASH, T0],
     );
     await client.query(
       `INSERT INTO service_technicians (id, dealer_id, name, active, updated_at)
@@ -91,9 +93,7 @@ describe("giriş", () => {
         technicians: ["Tolga Polat"],
       });
       expect(result.ok && result.session.expiresAt).toEqual(later(SERVICE_SESSION_MS));
-      const [row] = (await client.query("SELECT password_hash, last_login_at FROM service_accounts WHERE id = 'sa-ostim'")).rows;
-      // Eski demo ozeti ilk giriste guclu ozete cevrilir.
-      expect(row.password_hash).toMatch(/^\$argon2id\$/);
+      const [row] = (await client.query("SELECT last_login_at FROM service_accounts WHERE id = 'sa-ostim'")).rows;
       expect(row.last_login_at).toEqual(T0);
       // Oturum anahtarinin kendisi saklanmaz.
       const [session] = (await client.query("SELECT id FROM service_sessions")).rows;
@@ -112,8 +112,7 @@ describe("giriş", () => {
   });
 
   it("yanıt süresi hesabın olup olmadığını ele vermez (kod incelemesi 2.2)", async () => {
-    await withService(async (db, client) => {
-      await client.query("UPDATE service_accounts SET password_hash = $1", [await hashPassword("servis123")]);
+    await withService(async (db) => {
       const median = async (username: string) => {
         const times: number[] = [];
         for (let i = 0; i < 5; i++) {
@@ -289,7 +288,7 @@ describe("panel › Servis Hesapları", () => {
       if (!result.ok) throw new Error(result.error);
       const [row] = (await client.query("SELECT * FROM service_accounts WHERE id = $1", [result.id])).rows;
       expect([row.username, row.email, row.kind, row.dealer_id, row.status]).toEqual(["ege.servis", "servis@ege.ornek", "authorized", "d1", "active"]);
-      expect(await checkPassword("ilksifre1", row.password_hash)).toEqual({ ok: true });
+      expect(await checkPassword("ilksifre1", row.password_hash)).toBe(true);
       expect(await serviceLogin(db, { username: "ege.servis", password: "ilksifre1" }, {}, later(2 * MIN))).toMatchObject({ ok: true });
 
       const [audit] = (await client.query("SELECT * FROM audit_log WHERE entity_type = 'service_accounts'")).rows;

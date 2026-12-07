@@ -179,8 +179,10 @@ npm run build
 npm run start --workspace apps/zenweld-web
 ```
 
-- **Giriş:** `db:seed` demo hesaplarını da yükler; yukarıdaki tablodaki
-  bilgilerle girilir (ilk girişte şifre güçlü özete çevrilir).
+- **Giriş:** `db:seed` demo hesaplarını da yükler (şifreler güçlü özetle);
+  yukarıdaki tablodaki bilgilerle girilir. Örnek veri bu sürümden önce
+  yüklendiyse demo hesaplara girilemez; veritabanı baştan yüklenir
+  (aşağıda: Baştan yüklemek).
 - **Tablolara bakmak:** `npm run db:studio` tabloları tarayıcıda Excel gibi
   gösterir (https://local.drizzle.studio; veri bilgisayardan çıkmaz).
   TablePlus, Postico ya da DBeaver ile de bağlanılabilir (`DATABASE_URL`'deki

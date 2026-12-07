@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { demoHash } from "../../packages/auth/src/hash";
+import { hashPassword } from "../../packages/auth/src/server/password";
 import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
 import { closeDatabase, expect, sql, test } from "./yardimci";
 
@@ -25,7 +25,7 @@ const TECHNICIAN = `Deneme Usta ${stamp}`;
 test.afterAll(async () => {
   await sql("DELETE FROM service_accounts WHERE username = $1", [NEW_USER]);
   await sql("DELETE FROM service_technicians WHERE name = $1", [TECHNICIAN]);
-  await sql("UPDATE service_accounts SET password_hash = $1, status = 'active' WHERE username = 'ege'", [demoHash(authorized.password)]);
+  await sql("UPDATE service_accounts SET password_hash = $1, status = 'active' WHERE username = 'ege'", [await hashPassword(authorized.password)]);
   await closeDatabase();
 });
 

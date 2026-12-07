@@ -413,8 +413,11 @@ ayarlar) tablolara yazılır. Ne yazıldığı tablo tablo ekrana basılır.
     `yurtici-kargo`); siparişin kargo bilgisi `shipments`'a gider.
   - Zenweld depo stoğu tek bir başarılı SAP okuması (`sap_sync_runs`)
     olarak yazılır.
-  - Örnek üyelerin şifre özeti demodaki basit özettir (`zw1$…`); ilk
-    girişte güçlü özete (argon2id) çevrilir ([Şifre ve oturum](#şifre-ve-oturum)).
+  - Örnek hesapların şifresi tabloya güçlü özetle (argon2id) yazılır:
+    demodaki basit özetin (`zw1$…`) yerine örnek şifre
+    (`packages/data` › `seed/sample-passwords.ts`) yeniden özetlenir
+    ([Şifre ve oturum](#şifre-ve-oturum)). Şifresiz örnek üyenin özeti boş
+    kalır (giriş yapamaz).
   - Örnek teknik servis hesapları ve teknisyenleri de yüklenir (şifre
     özeti aynı şekilde); bayisi örnek veride olmayan kayıt yazılmaz.
   - Örnek seri numaraları (65 makine) `machine_serials`'a SAP'tan okunmuş
@@ -621,9 +624,9 @@ dosyaları derlemede atılır.
 `packages/auth/src/server`; KARARLAR K-94.
 
 - **Şifre özeti:** argon2id (`@node-rs/argon2`; 19 MB bellek, 2 tur, 1 iş
-  parçacığı). Özet tuzu ve ayarları içinde taşır. Eski demo özeti
-  (`zw1$…`) de doğrulanır; doğruysa yeni özet döner ve kaydedilir (ilk
-  girişte güçlü özete geçilir). Yeni şifre en az 8 karakter
+  parçacığı). Özet tuzu ve ayarları içinde taşır. Demo modunun basit
+  özeti (`zw1$…`) kabul edilmez; bu özetle kayıtlı hesaba girilemez.
+  Yeni şifre en az 8 karakter
   (`packages/auth/src/rules.ts`).
 - **Oturum:** 32 rastgele baytlık anahtar tarayıcıya yalnızca sunucunun
   okuyabildiği çerezle verilir; `sessions.id` anahtarın sha256 özetidir
@@ -687,13 +690,14 @@ dosyaları derlemede atılır.
   yöneticinin açık oturumları kapanır; kilitlenen yönetici böylece hemen
   girer); bir üyeye aitse hesap açmaz. Terminal dışından
   çalışmaz.
-- Test: `tests/db/oturum.test.ts` (özet, eski özetin çevrilmesi, oturumun
+- Test: `tests/db/oturum.test.ts` (özet, demo özetinin reddi, oturumun
   türü ve rolü, süreler, askı, çıkış ve diğer oturumların kapanması; kayıt,
   giriş, deneme sınırı, profil, şifre değiştirme, hesap silme, şifre
   sıfırlama); `tests/unit/uyelik.test.ts` (şifre kuralı, deneme sınırı);
   `tests/e2e-db/uyelik.spec.ts` (tarayıcıda: kayıt, çerez, çıkış, giriş,
   tek mesaj, deneme sınırı, diğer cihazın oturumu, profil, hesap silme,
-  eski özetin çevrilmesi, başka siteden istek, şifre sıfırlama);
+  başka siteden istek, şifre sıfırlama); `tests/db/ornek-veri.test.ts`
+  (örnek hesapların güçlü özetle yüklenmesi);
   `tests/e2e-db/panel.spec.ts` (oturumsuz panelin gönderilmemesi, 8 saatlik
   oturum, üyenin panele girememesi, çıkış, askı, süre dolması, deneme
   sınırı).

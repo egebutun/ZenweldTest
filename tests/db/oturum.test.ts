@@ -49,17 +49,13 @@ describe("şifre özeti", () => {
     const stored = await hashPassword("uzun-sifre-1");
     expect(stored).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
     expect(await hashPassword("uzun-sifre-1")).not.toBe(stored);
-    expect(await checkPassword("uzun-sifre-1", stored)).toEqual({ ok: true });
-    expect(await checkPassword("uzun-sifre-2", stored)).toEqual({ ok: false });
-    expect(await checkPassword("uzun-sifre-1", "bozuk-ozet")).toEqual({ ok: false });
+    expect(await checkPassword("uzun-sifre-1", stored)).toBe(true);
+    expect(await checkPassword("uzun-sifre-2", stored)).toBe(false);
+    expect(await checkPassword("uzun-sifre-1", "bozuk-ozet")).toBe(false);
   });
 
-  it("eski demo özeti doğrulanır ve güçlü özete çevrilir", async () => {
-    const result = await checkPassword("admin123", demoHash("admin123"));
-    expect(result.ok).toBe(true);
-    expect(result.upgraded).toMatch(/^\$argon2id\$/);
-    expect(await checkPassword("admin123", result.upgraded!)).toEqual({ ok: true });
-    expect(await checkPassword("yanlis", demoHash("admin123"))).toEqual({ ok: false });
+  it("demo modunun basit özeti (zw1$) kabul edilmez", async () => {
+    expect(await checkPassword("admin123", demoHash("admin123"))).toBe(false);
   });
 });
 
@@ -255,13 +251,16 @@ describe("üyelik işlemleri (site)", () => {
     });
   });
 
-  it("eski demo özetiyle girişte şifre güçlü özete çevrilir", async () => {
+  it("şifresi demo özetiyle (zw1$) kayıtlı üye giremez; özet değişmez", async () => {
     await withUsers(async (db, client) => {
       await client.query("UPDATE users SET password_hash = $1 WHERE id = 'u-uye'", [demoHash("eski-sifre")]);
-      expect((await login(db, { email: "uye@ornek.com", password: "eski-sifre" }, "site", {}, start)).ok).toBe(true);
+      expect(await login(db, { email: "uye@ornek.com", password: "eski-sifre" }, "site", {}, start)).toEqual({
+        ok: false,
+        status: 401,
+        error: AUTH_ERRORS.invalidLogin,
+      });
       const [row] = (await client.query("SELECT password_hash FROM users WHERE id = 'u-uye'")).rows;
-      expect(row.password_hash).toMatch(/^\$argon2id\$/);
-      expect((await login(db, { email: "uye@ornek.com", password: "eski-sifre" }, "site", {}, start)).ok).toBe(true);
+      expect(row.password_hash).toBe(demoHash("eski-sifre"));
     });
   });
 

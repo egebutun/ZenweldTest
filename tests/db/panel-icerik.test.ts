@@ -95,7 +95,8 @@ describe("okuma", () => {
   it("blog, haber, etkinlik ve SSS son değişiklik anlarıyla; Hakkımızda", async () => {
     await withContent(async (db) => {
       const data = await readContentPanel(db);
-      expect(data.news?.map((n) => [n.id, n.updatedAt])).toEqual([
+      // Iki haberin yayin tarihi ayni; sirasi belirsiz oldugu icin kimlige gore karsilastirilir.
+      expect(data.news?.map((n) => [n.id, n.updatedAt]).sort()).toEqual([
         ["n1", T0.toISOString()],
         ["n2", T0.toISOString()],
       ]);

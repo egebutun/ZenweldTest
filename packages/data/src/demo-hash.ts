@@ -4,8 +4,9 @@
  * Demo modunda hesaplar tarayicidadir ve bu basit ozetle saklanir; gercek
  * bir sifre guvenligi saglamaz (demo modunda giris zaten gercek guvenlik
  * degildir). Veritabani modunda sifreler sunucuda argon2id ile ozetlenir
- * (packages/auth/src/server/password.ts). Ornek verinin hesaplari da bu
- * ozetle yazilir.
+ * (packages/auth/src/server/password.ts); bu ozetle giris yapilamaz.
+ * Ornek verinin hesaplari da bu ozetle yazilir; veritabanina yuklenirken
+ * guclu ozete cevrilir (packages/db › seed.ts).
  */
 export function demoHash(input: string): string {
   let h1 = 0x811c9dc5;

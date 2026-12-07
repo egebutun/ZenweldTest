@@ -396,9 +396,6 @@ bu parçadan.
   (`accounts.ts` ↔ `service.ts`, `password-reset.ts` ↔ `service.ts:200-266`);
   özet fonksiyonu üç kopya (`session.ts:38`, `password-reset.ts:26`,
   `service.ts:50`). Tek uygulama olsun; 2.4 tek yerde düzelir.
-- Eski demo şifre özeti (`zw1$`) veritabanı modunda da kabul ediliyor
-  (`packages/auth/src/server/password.ts:24-27`); canlıya üye yüklenmediği
-  için (K-91) kullanılmayan yol, kapatılsın.
 
 ### 3. Veritabanı katmanı
 

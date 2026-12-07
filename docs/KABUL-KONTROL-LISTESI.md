@@ -707,8 +707,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       Bir hesaba 10 kez yanlış şifre girilince "Çok fazla deneme yapıldı. 15
       dakika sonra tekrar deneyin." çıkar, doğru şifreyle de girilmez. İki
       tarayıcıda aynı üyeyle girilip birinde şifre değiştirilince diğerinde
-      Hesabım "Giriş Yap" kutusunu gösterir. README'deki Bireysel demo
-      hesabın eski şifresi ilk girişte güçlü özete çevrilir.
+      Hesabım "Giriş Yap" kutusunu gösterir. `db:seed` ile yüklenen örnek
+      hesapların `password_hash`'i `$argon2id$` ile başlar (`zw1$` yok).
 - [ ] Şifre sıfırlama (veritabanı modu, K-95): Şifremi Unuttum'da kayıtlı ve
       kayıtsız e-postayla aynı mesaj çıkar; kayıtlı üye için
       `password_reset_tokens`'a bir satır yazılır, 15 dakika içinde tekrar

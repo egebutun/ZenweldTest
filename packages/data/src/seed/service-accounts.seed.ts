@@ -1,10 +1,12 @@
 import type { ServiceAccount, ServiceTechnician } from "../types";
 import { demoHash } from "../demo-hash";
+import { SAMPLE_PASSWORDS } from "./sample-passwords";
 
 /**
  * DEMO teknik servis hesaplari ve teknisyenleri (KARARLAR K-131).
  *
- * Giris bilgileri yalnizca README.md'de yazar (Demo Hesaplar). Bu hesaplar
+ * Giris bilgileri belgelerde yalnizca README.md'de yazar (Demo Hesaplar);
+ * sifre sample-passwords.ts'de. Bu hesaplar
  * canli ve deneme veritabanina yuklenmez (K-91); gercek hesaplar yonetim
  * panelinden acilir.
  */
@@ -12,7 +14,7 @@ export const serviceAccounts: ServiceAccount[] = [
   {
     id: "sa-merkez",
     username: "merkez",
-    passwordHash: demoHash("servis123"),
+    passwordHash: demoHash(SAMPLE_PASSWORDS.service),
     kind: "center",
     contactName: "Murat Kaya",
     email: "merkez.servis@zenweld.example.com",
@@ -29,7 +31,7 @@ export const serviceAccounts: ServiceAccount[] = [
   {
     id: "sa-ostim",
     username: "ostim",
-    passwordHash: demoHash("servis123"),
+    passwordHash: demoHash(SAMPLE_PASSWORDS.service),
     kind: "authorized",
     dealerId: "d-ostim-kaynak",
     contactName: "Hakan Aydın",
@@ -40,7 +42,7 @@ export const serviceAccounts: ServiceAccount[] = [
   {
     id: "sa-ege",
     username: "ege",
-    passwordHash: demoHash("servis123"),
+    passwordHash: demoHash(SAMPLE_PASSWORDS.service),
     kind: "authorized",
     dealerId: "d-ege-kaynak",
     contactName: "Selin Arslan",

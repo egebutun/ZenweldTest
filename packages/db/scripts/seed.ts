@@ -1,6 +1,8 @@
 import "./env";
 import { sql } from "drizzle-orm";
 import { createSeedDatabase } from "@zenweld/data";
+// Dosyasindan alinir: ESM betigi paketin "export *" ile verdigi adi goremez.
+import { hashPassword } from "../../auth/src/server/password";
 import { createDb } from "../src/client";
 import { seedDatabase } from "../src/seed";
 import { single } from "../src/rows";
@@ -22,7 +24,7 @@ try {
     console.error("Veritabanında kayıt var; örnek veri yalnızca boş veritabanına yüklenir. Önce: npm run db:reset");
     process.exit(1);
   }
-  const counts = await db.transaction((tx) => seedDatabase(tx, createSeedDatabase()));
+  const counts = await db.transaction((tx) => seedDatabase(tx, createSeedDatabase(), hashPassword));
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
   console.log(`Örnek veri yüklendi: ${total} satır, ${Object.keys(counts).length} tablo.`);
   for (const [table, n] of Object.entries(counts)) if (n > 0) console.log(`  ${table}: ${n}`);

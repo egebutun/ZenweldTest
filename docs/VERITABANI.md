@@ -699,7 +699,7 @@ siparişleri bulması için.
 | `role` | text | zorunlu; `individual` (Bireysel), `business` (Kurumsal), `admin` (Yönetici) | |
 | `status` | text | zorunlu; `active` (Aktif), `suspended` (Askıda) | Yeni üye Aktif başlar; onay durumu yoktur (K-34) |
 | `email` | text | zorunlu; benzersiz (harf duyarsız) | Küçük harfle saklanır |
-| `password_hash` | text | zorunlu | Güçlü özet (argon2id). Demo modunda tarayıcıda basit bir özet (`zw1$…`); bilgisayardaki ve denemedeki örnek hesaplarda bu eski özet ilk girişte argon2id'ye çevrilir ([SUNUCU.md › Şifre ve oturum](SUNUCU.md#şifre-ve-oturum)) |
+| `password_hash` | text | zorunlu | Güçlü özet (argon2id). Demo modunda tarayıcıda basit bir özet (`zw1$…`); veritabanında bu özet kabul edilmez, örnek veri (`db:seed`) argon2id ile yazılır ([SUNUCU.md › Şifre ve oturum](SUNUCU.md#şifre-ve-oturum)) |
 | `first_name`, `last_name`, `phone` | text | zorunlu | |
 | `company_name`, `tax_office`, `tax_number`, `sector`, `city` | text | | Kurumsal üyede firma bilgileri |
 | `newsletter` | boolean | zorunlu | Kayıtta "haber ve kampanya e-postaları" izni |
