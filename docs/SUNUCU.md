@@ -623,6 +623,11 @@ dosyaları derlemede atılır.
 
 `packages/auth/src/server`; KARARLAR K-94.
 
+- **Ortak kurallar:** Site üyesi ve teknik servis hesabı aynı kodu
+  kullanır (`credentials.ts`): anahtar üretimi ve özeti, yanlış deneme
+  sayacı ve kilit (giriş, şifre değiştirme, hesap silme), yeni şifrenin
+  yazılması (sayaç ve kilit sıfırlanır), sıfırlama bağlantısının üretilmesi
+  (15 dakikada bir, 1 saat geçerli).
 - **Şifre özeti:** argon2id (`@node-rs/argon2`; 19 MB bellek, 2 tur, 1 iş
   parçacığı). Özet tuzu ve ayarları içinde taşır. Demo modunun basit
   özeti (`zw1$…`) kabul edilmez; bu özetle kayıtlı hesaba girilemez.
@@ -711,7 +716,8 @@ dosyaları derlemede atılır.
   oturumları (`service_sessions`) ve şifre sıfırlama anahtarları
   (`service_password_reset_tokens`) da ayrıdır. Şifre özeti, anahtarların
   özetle saklanması, yanlış deneme sınırı ve sıfırlama süreleri üyelikle
-  aynı kodu ve kuralları kullanır ([Şifre ve oturum](#şifre-ve-oturum)).
+  aynı kodu (`credentials.ts`) ve kuralları kullanır
+  ([Şifre ve oturum](#şifre-ve-oturum)).
 - **Uç:** `apps/zenweld-web/src/app/api/teknik-servis/oturum/[islem]/route.ts`
   (yalnızca veritabanı modunda): `ben`, `giris` (`{username, password}`),
   `cikis`, `sifre` (`{current, next}`), `sifre-unuttum` (`{username}`),

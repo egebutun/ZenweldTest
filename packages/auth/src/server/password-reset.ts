@@ -1,14 +1,13 @@
-import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { schema } from "@zenweld/db";
-import { AUTH_ERRORS, NO_FAILED_LOGINS, passwordProblem } from "../rules";
-import type { AccountFailure } from "./accounts";
-import { hashPassword } from "./password";
+import { AUTH_ERRORS, passwordProblem } from "../rules";
+import { fail, issueResetToken, newPasswordColumns, tokenDigest, type AccountFailure, type ResetTokens } from "./credentials";
 import { SESSION_RULES, deleteUserSessions, type AuthDb } from "./session";
 
 /**
  * SIFRE SIFIRLAMA (yalnizca sunucu; Asama 4.4, KARARLAR K-95)
  *
+ * - Kurallar servis hesabiyla ayni yerden gelir (credentials.ts).
  * - Baglanti tek kullanimliktir ve 1 saat gecerlidir. Veritabaninda
  *   anahtarin kendisi degil ozeti (sha256) durur.
  * - Ayni hesap icin 15 dakikada en fazla bir baglanti uretilir; yeni
@@ -21,9 +20,27 @@ import { SESSION_RULES, deleteUserSessions, type AuthDb } from "./session";
  *   kilit sifirlanir.
  */
 
-export const RESET_RULES = { lifetimeMs: 60 * 60_000, cooldownMs: 15 * 60_000 };
+export { RESET_RULES } from "./credentials";
 
-const digest = (token: string) => createHash("sha256").update(token).digest("hex");
+/** Uyelerin sifirlama baglantilari (password_reset_tokens). */
+const resetTokens = (db: AuthDb): ResetTokens => {
+  const tokens = schema.passwordResetTokens;
+  return {
+    latestCreatedAt: async (userId) => {
+      const [latest] = await db
+        .select({ createdAt: tokens.createdAt })
+        .from(tokens)
+        .where(eq(tokens.userId, userId))
+        .orderBy(desc(tokens.createdAt))
+        .limit(1);
+      return latest?.createdAt;
+    },
+    replace: async (userId, token) => {
+      await db.delete(tokens).where(eq(tokens.userId, userId));
+      await db.insert(tokens).values({ ...token, userId });
+    },
+  };
+};
 
 /**
  * Baglanti uretilebiliyorsa anahtar ve uyenin e-postasi; yoksa null (hesap
@@ -44,20 +61,8 @@ export async function requestPasswordReset(
     .where(sql`lower(${schema.users.email}) = ${wanted}`)
     .for("update");
   if (!found || found.status !== "active" || !SESSION_RULES.site.roles.includes(found.role)) return null;
-
-  const [latest] = await db
-    .select({ createdAt: schema.passwordResetTokens.createdAt })
-    .from(schema.passwordResetTokens)
-    .where(eq(schema.passwordResetTokens.userId, found.id))
-    .orderBy(desc(schema.passwordResetTokens.createdAt))
-    .limit(1);
-  if (latest && now.getTime() - latest.createdAt.getTime() < RESET_RULES.cooldownMs) return null;
-
-  await db.delete(schema.passwordResetTokens).where(eq(schema.passwordResetTokens.userId, found.id));
-  const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(now.getTime() + RESET_RULES.lifetimeMs);
-  await db.insert(schema.passwordResetTokens).values({ tokenHash: digest(token), userId: found.id, createdAt: now, expiresAt });
-  return { token, email: found.email, expiresAt };
+  const issued = await issueResetToken(resetTokens(db), found.id, now);
+  return issued && { ...issued, email: found.email };
 }
 
 /** Baglantidaki anahtarla yeni sifre. Cagiran bir islem (transaction) icinde cagirir. */
@@ -74,7 +79,7 @@ export async function resetPassword(
         .innerJoin(schema.users, eq(schema.users.id, schema.passwordResetTokens.userId))
         .where(
           and(
-            eq(schema.passwordResetTokens.tokenHash, digest(token)),
+            eq(schema.passwordResetTokens.tokenHash, tokenDigest(token)),
             isNull(schema.passwordResetTokens.usedAt),
             gt(schema.passwordResetTokens.expiresAt, now),
           ),
@@ -82,22 +87,15 @@ export async function resetPassword(
         .for("update")
     : [];
   if (!row || row.user.status !== "active" || !SESSION_RULES.site.roles.includes(row.user.role)) {
-    return { ok: false, status: 400, error: AUTH_ERRORS.resetLinkInvalid };
+    return fail(400, AUTH_ERRORS.resetLinkInvalid);
   }
   const password = typeof input.password === "string" ? input.password : "";
   const problem = passwordProblem(password);
-  if (problem) return { ok: false, status: 400, error: problem };
+  if (problem) return fail(400, problem);
 
   await db
     .update(schema.users)
-    .set({
-      passwordHash: await hashPassword(password),
-      passwordChangedAt: now,
-      updatedAt: now,
-      failedLoginCount: NO_FAILED_LOGINS.failedCount,
-      failedLoginSince: NO_FAILED_LOGINS.failedSince,
-      loginLockedUntil: NO_FAILED_LOGINS.lockedUntil,
-    })
+    .set(await newPasswordColumns(password, now))
     .where(eq(schema.users.id, row.user.id));
   await db
     .update(schema.passwordResetTokens)

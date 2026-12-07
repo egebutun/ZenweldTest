@@ -1,8 +1,8 @@
-import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, lt, ne } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import { schema } from "@zenweld/db";
+import { newToken, tokenDigest } from "./credentials";
 
 /**
  * OTURUMLAR (yalnizca sunucu; KARARLAR K-94, docs/SUNUCU.md › 7 ›
@@ -35,8 +35,6 @@ export const SESSION_RULES: Record<SessionScope, { lifetimeMs: number; sliding: 
 /** Kayan oturumun suresi en fazla bu siklikla uzatilir (her istekte yazilmasin). */
 const EXTEND_EVERY_MS = HOUR;
 
-const digest = (token: string) => createHash("sha256").update(token).digest("hex");
-
 export interface NewSession {
   /** Cereze yazilacak anahtar; baska yerde saklanmaz. */
   token: string;
@@ -50,14 +48,14 @@ export async function createSession(
   client: { ip?: string; userAgent?: string } = {},
   now = new Date(),
 ): Promise<NewSession> {
-  const token = randomBytes(32).toString("base64url");
+  const { token, digest } = newToken();
   const expiresAt = new Date(now.getTime() + SESSION_RULES[scope].lifetimeMs);
   // Uyenin suresi dolmus eski oturumlari temizlenir.
   await db
     .delete(schema.sessions)
     .where(and(eq(schema.sessions.userId, userId), lt(schema.sessions.expiresAt, now)));
   await db.insert(schema.sessions).values({
-    id: digest(token),
+    id: digest,
     userId,
     scope,
     createdAt: now,
@@ -82,7 +80,7 @@ export async function readSession(
   now = new Date(),
 ): Promise<{ user: SessionUser; sessionId: string; expiresAt: Date } | null> {
   if (!token) return null;
-  const id = digest(token);
+  const id = tokenDigest(token);
   const [row] = await db
     .select({ session: schema.sessions, user: schema.users })
     .from(schema.sessions)
@@ -103,7 +101,7 @@ export async function readSession(
 
 /** Cikis: bu oturum kapanir. */
 export async function deleteSession(db: Database, token: string | undefined): Promise<void> {
-  if (token) await db.delete(schema.sessions).where(eq(schema.sessions.id, digest(token)));
+  if (token) await db.delete(schema.sessions).where(eq(schema.sessions.id, tokenDigest(token)));
 }
 
 /**

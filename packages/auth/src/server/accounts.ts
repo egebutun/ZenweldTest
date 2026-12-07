@@ -2,16 +2,16 @@ import { randomBytes } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import type { User } from "@zenweld/data";
 import { schema, userRecord } from "@zenweld/db";
+import { AUTH_ERRORS, isValidEmail, passwordProblem } from "../rules";
 import {
-  AUTH_ERRORS,
-  NO_FAILED_LOGINS,
-  afterFailedLogin,
-  isLoginLocked,
-  isValidEmail,
-  passwordProblem,
-  type LoginAttempts,
-} from "../rules";
-import { checkPassword, checkPasswordWithoutAccount, hashPassword } from "./password";
+  clearedAttempts,
+  fail,
+  newPasswordColumns,
+  passwordAttempt,
+  type AccountFailure,
+  type AttemptColumns,
+} from "./credentials";
+import { checkPasswordWithoutAccount, hashPassword } from "./password";
 import { SESSION_RULES, createSession, deleteUserSessions, type AuthDb, type NewSession, type SessionScope } from "./session";
 
 /**
@@ -24,8 +24,7 @@ import { SESSION_RULES, createSession, deleteUserSessions, type AuthDb, type New
  */
 
 type UserRow = typeof schema.users.$inferSelect;
-export type AccountFailure = { ok: false; status: 400 | 401 | 403 | 409 | 429; error: string };
-const fail = (status: AccountFailure["status"], error: string): AccountFailure => ({ ok: false, status, error });
+export type { AccountFailure };
 
 export interface ClientInfo {
   ip?: string;
@@ -44,16 +43,9 @@ const optional = (value: unknown) => text(value) || null;
 
 const byEmail = (email: string) => sql`lower(${schema.users.email}) = ${email.trim().toLowerCase()}`;
 
-const attemptsOf = (u: UserRow): LoginAttempts => ({
-  failedCount: u.failedLoginCount,
-  failedSince: u.failedLoginSince,
-  lockedUntil: u.loginLockedUntil,
-});
-const attemptColumns = (a: LoginAttempts) => ({
-  failedLoginCount: a.failedCount,
-  failedLoginSince: a.failedSince,
-  loginLockedUntil: a.lockedUntil,
-});
+/** Uyenin yanlis deneme sayacini yazar (credentials.ts › passwordAttempt). */
+const saveAttempts = (db: AuthDb, userId: string) => (columns: AttemptColumns) =>
+  db.update(schema.users).set(columns).where(eq(schema.users.id, userId));
 
 /**
  * Giris. Hesap yoksa, bu bolume ait degilse (siteye yonetici, panele uye)
@@ -75,21 +67,13 @@ export async function login(
     await checkPasswordWithoutAccount(typeof input.password === "string" ? input.password : "");
     return fail(401, AUTH_ERRORS.invalidLogin);
   }
-  if (isLoginLocked(attemptsOf(found), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
-
-  if (!(await checkPassword(typeof input.password === "string" ? input.password : "", found.passwordHash))) {
-    const next = afterFailedLogin(attemptsOf(found), now);
-    await db.update(schema.users).set(attemptColumns(next)).where(eq(schema.users.id, found.id));
-    return next.lockedUntil ? fail(429, AUTH_ERRORS.tooManyAttempts) : fail(401, AUTH_ERRORS.invalidLogin);
-  }
+  const wrong = await passwordAttempt(found, input.password, fail(401, AUTH_ERRORS.invalidLogin), saveAttempts(db, found.id), now);
+  if (wrong) return wrong;
   if (found.status !== "active") return fail(403, AUTH_ERRORS.suspended);
 
   const [user] = await db
     .update(schema.users)
-    .set({
-      ...attemptColumns(NO_FAILED_LOGINS),
-      lastLoginAt: now,
-    })
+    .set({ ...clearedAttempts(), lastLoginAt: now })
     .where(eq(schema.users.id, found.id))
     .returning();
   // Hesap bu arada silindiyse.
@@ -106,7 +90,7 @@ export async function login(
 export async function setAdminPassword(db: AuthDb, userId: string, password: string, now = new Date()): Promise<void> {
   await db
     .update(schema.users)
-    .set({ passwordHash: await hashPassword(password), passwordChangedAt: now, updatedAt: now, ...attemptColumns(NO_FAILED_LOGINS) })
+    .set(await newPasswordColumns(password, now))
     .where(eq(schema.users.id, userId));
   await deleteUserSessions(db, userId);
 }
@@ -191,21 +175,6 @@ export async function updateProfile(
 }
 
 /**
- * Oturum acikken mevcut sifre denemesi (sifre degistirme, hesap silme; kod
- * incelemesi 2.4): giristeki sayac ve kilit burada da gecerlidir (K-94).
- * Hesap kilitliyse 429; yanlis sifre sayilir, 15 dakikada 10. yanlista
- * hesap 15 dakika kilitlenir (giris de kapanir). Dogruysa null. Cagiran
- * uye satirini kilitleyerek okur ve islem (transaction) icinde cagirir.
- */
-async function currentPasswordProblem(db: AuthDb, user: UserRow, plain: unknown, wrong: string, now: Date): Promise<AccountFailure | null> {
-  if (isLoginLocked(attemptsOf(user), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
-  if (await checkPassword(typeof plain === "string" ? plain : "", user.passwordHash)) return null;
-  const next = afterFailedLogin(attemptsOf(user), now);
-  await db.update(schema.users).set(attemptColumns(next)).where(eq(schema.users.id, user.id));
-  return next.lockedUntil ? fail(429, AUTH_ERRORS.tooManyAttempts) : fail(400, wrong);
-}
-
-/**
  * Sifre degistirme: mevcut sifre dogru olmali (yanlis denemeler girisle
  * ayni sayacta); uyenin diger oturumlari kapanir, bu oturum acik kalir.
  * Islem icinde cagrilir.
@@ -219,14 +188,14 @@ export async function changePassword(
 ): Promise<{ ok: true } | AccountFailure> {
   const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId)).for("update");
   if (!user) return fail(401, AUTH_ERRORS.sessionEnded);
-  const wrong = await currentPasswordProblem(db, user, input.current, AUTH_ERRORS.wrongCurrentPassword, now);
+  const wrong = await passwordAttempt(user, input.current, fail(400, AUTH_ERRORS.wrongCurrentPassword), saveAttempts(db, userId), now);
   if (wrong) return wrong;
   const next = typeof input.next === "string" ? input.next : "";
   const problem = passwordProblem(next);
   if (problem) return fail(400, problem);
   await db
     .update(schema.users)
-    .set({ ...attemptColumns(NO_FAILED_LOGINS), passwordHash: await hashPassword(next), passwordChangedAt: now, updatedAt: now })
+    .set(await newPasswordColumns(next, now))
     .where(eq(schema.users.id, userId));
   await deleteUserSessions(db, userId, sessionId);
   return { ok: true };
@@ -246,7 +215,7 @@ export async function deleteAccount(
 ): Promise<{ ok: true } | AccountFailure> {
   const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId)).for("update");
   if (!user) return fail(401, AUTH_ERRORS.sessionEnded);
-  const wrong = await currentPasswordProblem(db, user, input.password, AUTH_ERRORS.wrongPassword, now);
+  const wrong = await passwordAttempt(user, input.password, fail(400, AUTH_ERRORS.wrongPassword), saveAttempts(db, userId), now);
   if (wrong) return wrong;
   await db.delete(schema.users).where(eq(schema.users.id, userId));
   return { ok: true };

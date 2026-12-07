@@ -1,4 +1,3 @@
-import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, isNull, lt, ne, sql } from "drizzle-orm";
 import {
   canServiceAccountSignIn,
@@ -9,18 +8,21 @@ import {
   type ServiceSessionAccount,
 } from "@zenweld/data";
 import { schema, serviceAccountRecord, serviceTechnicianRecord, type PasswordMaker } from "@zenweld/db";
+import { AUTH_ERRORS, SERVICE_AUTH_ERRORS, passwordProblem } from "../rules";
+import type { ClientInfo } from "./accounts";
 import {
-  AUTH_ERRORS,
-  NO_FAILED_LOGINS,
-  SERVICE_AUTH_ERRORS,
-  afterFailedLogin,
-  isLoginLocked,
-  passwordProblem,
-  type LoginAttempts,
-} from "../rules";
-import type { AccountFailure, ClientInfo } from "./accounts";
-import { checkPassword, checkPasswordWithoutAccount, hashPassword } from "./password";
-import { RESET_RULES } from "./password-reset";
+  clearedAttempts,
+  fail,
+  issueResetToken,
+  newPasswordColumns,
+  newToken,
+  passwordAttempt,
+  tokenDigest,
+  type AccountFailure,
+  type AttemptColumns,
+  type ResetTokens,
+} from "./credentials";
+import { checkPasswordWithoutAccount, hashPassword } from "./password";
 import type { AuthDb, NewSession } from "./session";
 
 /**
@@ -29,7 +31,7 @@ import type { AuthDb, NewSession } from "./session";
  *
  * Servis hesaplari site uyelerinden ve yoneticilerden ayridir
  * (service_accounts); oturumlari da ayri tablodadir (service_sessions).
- * Kurallar uyelikle aynidir (K-94, K-95):
+ * Kurallar uyelikle aynidir ve ayni yerden gelir (credentials.ts; K-94, K-95):
  * - Giris kullanici adiyla yapilir. Hesap yoksa da sifre yanlissa da ayni
  *   mesaj doner; 15 dakikada 10 yanlis denemeden sonra hesap 15 dakika
  *   kilitlenir.
@@ -47,19 +49,29 @@ type AccountRow = typeof schema.serviceAccounts.$inferSelect;
 /** Oturum girisinden 12 saat sonra biter; kullanildikca uzamaz. */
 export const SERVICE_SESSION_MS = 12 * 3_600_000;
 
-const digest = (token: string) => createHash("sha256").update(token).digest("hex");
-const fail = (status: AccountFailure["status"], error: string): AccountFailure => ({ ok: false, status, error });
+/** Hesabin yanlis deneme sayacini yazar (credentials.ts › passwordAttempt). */
+const saveAttempts = (db: AuthDb, accountId: string) => (columns: AttemptColumns) =>
+  db.update(schema.serviceAccounts).set(columns).where(eq(schema.serviceAccounts.id, accountId));
 
-const attemptsOf = (a: AccountRow): LoginAttempts => ({
-  failedCount: a.failedLoginCount,
-  failedSince: a.failedLoginSince,
-  lockedUntil: a.loginLockedUntil,
-});
-const attemptColumns = (a: LoginAttempts) => ({
-  failedLoginCount: a.failedCount,
-  failedLoginSince: a.failedSince,
-  loginLockedUntil: a.lockedUntil,
-});
+/** Servis hesaplarinin sifirlama baglantilari (service_password_reset_tokens). */
+const resetTokens = (db: AuthDb): ResetTokens => {
+  const tokens = schema.servicePasswordResetTokens;
+  return {
+    latestCreatedAt: async (accountId) => {
+      const [latest] = await db
+        .select({ createdAt: tokens.createdAt })
+        .from(tokens)
+        .where(eq(tokens.accountId, accountId))
+        .orderBy(desc(tokens.createdAt))
+        .limit(1);
+      return latest?.createdAt;
+    },
+    replace: async (accountId, token) => {
+      await db.delete(tokens).where(eq(tokens.accountId, accountId));
+      await db.insert(tokens).values({ ...token, accountId });
+    },
+  };
+};
 
 /** Hesabin bagli oldugu bayi (yetkili serviste); yoksa undefined. */
 async function dealerOf(db: AuthDb, account: AccountRow) {
@@ -83,14 +95,14 @@ async function sessionAccount(db: AuthDb, row: AccountRow, dealer: Awaited<Retur
 }
 
 async function createServiceSession(db: AuthDb, accountId: string, client: ClientInfo, now: Date): Promise<NewSession> {
-  const token = randomBytes(32).toString("base64url");
+  const { token, digest } = newToken();
   const expiresAt = new Date(now.getTime() + SERVICE_SESSION_MS);
   // Hesabin suresi dolmus eski oturumlari temizlenir.
   await db
     .delete(schema.serviceSessions)
     .where(and(eq(schema.serviceSessions.accountId, accountId), lt(schema.serviceSessions.expiresAt, now)));
   await db.insert(schema.serviceSessions).values({
-    id: digest(token),
+    id: digest,
     accountId,
     createdAt: now,
     expiresAt,
@@ -119,22 +131,14 @@ export async function serviceLogin(
     await checkPasswordWithoutAccount(typeof input.password === "string" ? input.password : "");
     return fail(401, SERVICE_AUTH_ERRORS.invalidLogin);
   }
-  if (isLoginLocked(attemptsOf(found), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
-
-  if (!(await checkPassword(typeof input.password === "string" ? input.password : "", found.passwordHash))) {
-    const next = afterFailedLogin(attemptsOf(found), now);
-    await db.update(schema.serviceAccounts).set(attemptColumns(next)).where(eq(schema.serviceAccounts.id, found.id));
-    return next.lockedUntil ? fail(429, AUTH_ERRORS.tooManyAttempts) : fail(401, SERVICE_AUTH_ERRORS.invalidLogin);
-  }
+  const wrong = await passwordAttempt(found, input.password, fail(401, SERVICE_AUTH_ERRORS.invalidLogin), saveAttempts(db, found.id), now);
+  if (wrong) return wrong;
   const dealer = await dealerOf(db, found);
   if (!canServiceAccountSignIn(serviceAccountRecord(found), dealer)) return fail(403, SERVICE_AUTH_ERRORS.closed);
 
   const [row] = await db
     .update(schema.serviceAccounts)
-    .set({
-      ...attemptColumns(NO_FAILED_LOGINS),
-      lastLoginAt: now,
-    })
+    .set({ ...clearedAttempts(), lastLoginAt: now })
     .where(eq(schema.serviceAccounts.id, found.id))
     .returning();
   // Hesap bu arada silindiyse.
@@ -153,7 +157,7 @@ export async function readServiceSession(
   now = new Date(),
 ): Promise<{ account: ServiceSessionAccount; sessionId: string; expiresAt: Date } | null> {
   if (!token) return null;
-  const id = digest(token);
+  const id = tokenDigest(token);
   const [row] = await db
     .select({ session: schema.serviceSessions, account: schema.serviceAccounts })
     .from(schema.serviceSessions)
@@ -167,7 +171,7 @@ export async function readServiceSession(
 
 /** Cikis: bu oturum kapanir. */
 export async function deleteServiceSession(db: AuthDb, token: string | undefined): Promise<void> {
-  if (token) await db.delete(schema.serviceSessions).where(eq(schema.serviceSessions.id, digest(token)));
+  if (token) await db.delete(schema.serviceSessions).where(eq(schema.serviceSessions.id, tokenDigest(token)));
 }
 
 /**
@@ -185,19 +189,14 @@ export async function changeServicePassword(
 ): Promise<{ ok: true } | AccountFailure> {
   const [account] = await db.select().from(schema.serviceAccounts).where(eq(schema.serviceAccounts.id, accountId)).for("update");
   if (!account) return fail(401, AUTH_ERRORS.sessionEnded);
-  if (isLoginLocked(attemptsOf(account), now)) return fail(429, AUTH_ERRORS.tooManyAttempts);
-  const current = typeof input.current === "string" ? input.current : "";
-  if (!(await checkPassword(current, account.passwordHash))) {
-    const failed = afterFailedLogin(attemptsOf(account), now);
-    await db.update(schema.serviceAccounts).set(attemptColumns(failed)).where(eq(schema.serviceAccounts.id, accountId));
-    return failed.lockedUntil ? fail(429, AUTH_ERRORS.tooManyAttempts) : fail(400, AUTH_ERRORS.wrongCurrentPassword);
-  }
+  const wrong = await passwordAttempt(account, input.current, fail(400, AUTH_ERRORS.wrongCurrentPassword), saveAttempts(db, accountId), now);
+  if (wrong) return wrong;
   const next = typeof input.next === "string" ? input.next : "";
   const problem = passwordProblem(next);
   if (problem) return fail(400, problem);
   await db
     .update(schema.serviceAccounts)
-    .set({ ...attemptColumns(NO_FAILED_LOGINS), passwordHash: await hashPassword(next), passwordChangedAt: now, updatedAt: now })
+    .set(await newPasswordColumns(next, now))
     .where(eq(schema.serviceAccounts.id, accountId));
   await db
     .delete(schema.serviceSessions)
@@ -224,21 +223,8 @@ export async function requestServicePasswordReset(
     .where(sql`lower(${schema.serviceAccounts.username}) = ${wanted}`)
     .for("update");
   if (!found || !canServiceAccountSignIn(serviceAccountRecord(found), await dealerOf(db, found))) return null;
-
-  const tokens = schema.servicePasswordResetTokens;
-  const [latest] = await db
-    .select({ createdAt: tokens.createdAt })
-    .from(tokens)
-    .where(eq(tokens.accountId, found.id))
-    .orderBy(desc(tokens.createdAt))
-    .limit(1);
-  if (latest && now.getTime() - latest.createdAt.getTime() < RESET_RULES.cooldownMs) return null;
-
-  await db.delete(tokens).where(eq(tokens.accountId, found.id));
-  const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(now.getTime() + RESET_RULES.lifetimeMs);
-  await db.insert(tokens).values({ tokenHash: digest(token), accountId: found.id, createdAt: now, expiresAt });
-  return { token, email: found.email, contactName: found.contactName, username: found.username, expiresAt };
+  const issued = await issueResetToken(resetTokens(db), found.id, now);
+  return issued && { ...issued, email: found.email, contactName: found.contactName, username: found.username };
 }
 
 /** Baglantidaki anahtarla yeni sifre. Cagiran bir islem (transaction) icinde cagirir. */
@@ -254,7 +240,7 @@ export async function resetServicePassword(
         .select({ reset: tokens, account: schema.serviceAccounts })
         .from(tokens)
         .innerJoin(schema.serviceAccounts, eq(schema.serviceAccounts.id, tokens.accountId))
-        .where(and(eq(tokens.tokenHash, digest(token)), isNull(tokens.usedAt), gt(tokens.expiresAt, now)))
+        .where(and(eq(tokens.tokenHash, tokenDigest(token)), isNull(tokens.usedAt), gt(tokens.expiresAt, now)))
         .for("update")
     : [];
   if (!row || !canServiceAccountSignIn(serviceAccountRecord(row.account), await dealerOf(db, row.account))) {
@@ -266,12 +252,7 @@ export async function resetServicePassword(
 
   await db
     .update(schema.serviceAccounts)
-    .set({
-      passwordHash: await hashPassword(password),
-      passwordChangedAt: now,
-      updatedAt: now,
-      ...attemptColumns(NO_FAILED_LOGINS),
-    })
+    .set(await newPasswordColumns(password, now))
     .where(eq(schema.serviceAccounts.id, row.account.id));
   await db.update(tokens).set({ usedAt: now }).where(eq(tokens.tokenHash, row.reset.tokenHash));
   await db.delete(schema.serviceSessions).where(eq(schema.serviceSessions.accountId, row.account.id));

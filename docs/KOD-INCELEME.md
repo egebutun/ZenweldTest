@@ -390,13 +390,6 @@ toplu atama yok; şifre özeti tarayıcıya gitmiyor; sunucunun istemcinin
 verdiği adrese istek attığı uç yok. Kararınızı bekleyen 5, 6 ve 7. maddeler
 bu parçadan.
 
-**Sadeleştirme ve kod kalitesi (2. parça)**
-
-- Üye ve servis hesabının giriş/kilit/sıfırlama kodu iki kopya
-  (`accounts.ts` ↔ `service.ts`, `password-reset.ts` ↔ `service.ts:200-266`);
-  özet fonksiyonu üç kopya (`session.ts:38`, `password-reset.ts:26`,
-  `service.ts:50`). Tek uygulama olsun; 2.4 tek yerde düzelir.
-
 ### 3. Veritabanı katmanı
 
 Genel durum iyi: şema geçiş betikleriyle birebir uyumlu; bekleyen geçişler
