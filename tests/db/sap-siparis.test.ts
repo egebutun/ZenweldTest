@@ -226,6 +226,30 @@ describe("SAP sipariş aktarımı", () => {
     expect(sap.sent).toHaveLength(SAP_ORDER_MAX_ATTEMPTS);
   });
 
+  it("aktarıcı hata fırlatırsa sipariş yeniden denenecek sayılır; sıradaki siparişler gider (kod incelemesi 1.9)", async () => {
+    prefix = `sap9-${Date.now()}-`;
+    const first = await queued("o1");
+    const second = await queued("o2");
+    let calls = 0;
+    const throwing: SapOrderExporter = {
+      id: "deneme",
+      send: async () => {
+        calls += 1;
+        if (calls === 1) throw new Error("ECONNRESET");
+        return ok("SAP-2");
+      },
+    };
+    const run = await exportSapOrders(db, throwing, T0);
+    expect(run).toEqual({ sent: [`SIP-${second}`], retrying: [`SIP-${first}`], failed: [], skipped: [] });
+    expect(await row(first)).toMatchObject({
+      status: "pending",
+      attempts: 1,
+      next_attempt_at: minutes(T0, sapRetryDelayMinutes(1)),
+      last_error: "Aktarıcı hata verdi: ECONNRESET",
+    });
+    expect(await row(second)).toMatchObject({ status: "sent", attempts: 1, sap_doc_no: "SAP-2" });
+  });
+
   it("aktarıcı 'yeniden deneme' demezse ilk denemede başarısız olur", async () => {
     prefix = `sap4-${Date.now()}-`;
     const id = await queued("o1");

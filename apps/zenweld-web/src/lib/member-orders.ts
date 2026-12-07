@@ -34,6 +34,8 @@ export function useMemberOrders() {
   const server = api !== null;
   const userId = user?.id ?? null;
   const [remote, setRemote] = useState<{ orders: MemberOrder[]; returnRequests: MemberReturnRequest[] } | null>(null);
+  // Liste okunamadiysa "siparis yok" gosterilmez (kod incelemesi 1.8): sayfa hata ve "Tekrar Dene" gosterir.
+  const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -47,7 +49,9 @@ export function useMemberOrders() {
     }
     let active = true;
     void accountRequest<{ orders: MemberOrder[]; returnRequests: MemberReturnRequest[] }>(ORDERS_API, "liste").then((answer) => {
-      if (active) setRemote(answer.ok ? { orders: answer.orders, returnRequests: answer.returnRequests } : { orders: [], returnRequests: [] });
+      if (!active) return;
+      setFailed(!answer.ok);
+      setRemote(answer.ok ? { orders: answer.orders, returnRequests: answer.returnRequests } : null);
     });
     return () => {
       active = false;
@@ -90,5 +94,11 @@ export function useMemberOrders() {
     [server, userId, t],
   );
 
-  return { orders, returnsFor, requestReturn, ready: !server || !userId || remote !== null };
+  /** Okunamayan listeyi yeniden ister. */
+  const retry = useCallback(() => {
+    setFailed(false);
+    setVersion((v) => v + 1);
+  }, []);
+
+  return { orders, returnsFor, requestReturn, ready: !server || !userId || remote !== null || failed, failed, retry };
 }

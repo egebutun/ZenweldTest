@@ -98,7 +98,8 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
   - Ürün destek sohbeti hata göstermez: soru her durumda kaydedilir;
     e-posta gitmezse "Mesajınız alındı. Acele bir durumsa…" notu çıkar.
   - **Demo notu:** Tarayıcının deposu doluysa Teklif Al, servis talebi,
-    garanti kaydı ve Üye Ol kaydedilmez ve e-posta gitmez; formda
+    garanti kaydı, Üye Ol ve sipariş kaydedilmez ve e-posta gitmez (siparişte
+    sepet boşalmaz, ödeme sayfasında hata yazar); formda
     "Gönderilemedi: tarayıcınızın deposu dolu, kayıt yapılmadı…" (Üye Ol'da
     "Üyelik oluşturulamadı: tarayıcınızın deposu dolu…") yazar.
     Değerlendirme formunun kendi mesajı vardır ([6](#6-ürün-sayfası)).
@@ -1053,7 +1054,10 @@ Adres: `/sepet`. Sepet için giriş gerekmez; ödeme adımında istenir.
       silinir. Hesap kuralları: [IS-KURALLARI.md](IS-KURALLARI.md#21-kuponlar).
     - Veritabanı modunda kupon sunucuda denetlenir; sepet
       değişince (adet, satır) sonuç sunucudan yeniden alınır. Kuponların
-      kendisi tarayıcıya gelmez.
+      kendisi tarayıcıya gelmez. Sunucuya ulaşılamazsa kupon "geçersiz"
+      sayılmaz: "Kupon şu an doğrulanamadı; birkaç saniye içinde yeniden
+      denenecek." yazar ve 5 saniyede bir yeniden sorulur; cevap gelince
+      kupon kendiliğinden uygulanır.
   - Tutarlar: Ara Toplam (KDV dahil), kupon (varsa), "KDV (fiyatlara dahil)"
     (kupondan sonraki tutarın KDV'si), Kargo ("Ücretsiz" ya da ücret), Toplam.
   - Kargo durumu: Kargo bedavaya kalan tutar varsa "<tutar> daha ekleyin, kargo
@@ -1431,6 +1435,10 @@ gelir; gelene kadar "…" yazar.
   "kargo firması · takip no", tutar.
 - Karta tıklayınca detay açılır.
 - **Boşsa:** "Henüz siparişiniz yok." ve **Alışverişe Devam Et**.
+- **Okunamazsa** (veritabanı modu; bağlantı ya da sunucu hatası): "Sipariş
+  yok" yazmaz; "Siparişleriniz şu an okunamadı. Bağlantınızı kontrol edip
+  tekrar deneyin." ve **Tekrar Dene**. Sipariş detayında da aynı; Genel
+  Bakış'taki sipariş sayısı "—" görünür.
 
 **Detay** (`/hesabim/siparislerim/<sipariş-no>`):
 

@@ -6,7 +6,7 @@ import { CheckCircle2, ExternalLink, Truck } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import { trackingLink, type Order, type OrderAddress } from "@zenweld/data";
 import { getShopSettings, useDatabase } from "@zenweld/store";
-import { Alert, EmptyState, Modal } from "@zenweld/ui";
+import { Alert, Button, EmptyState, Modal } from "@zenweld/ui";
 import { formatDate, formatDateTime, formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { BankAccounts, CopyButton } from "@/components/shop/BankAccounts";
@@ -32,10 +32,11 @@ function OrderDetail() {
   const isNew = useSearchParams().get("yeni") === "1";
   const [doc, setDoc] = useState<LegalDocumentKind | null>(null);
   const docTitle = useDocumentTitle();
-  const { orders, returnsFor, requestReturn, ready } = useMemberOrders();
+  const { orders, returnsFor, requestReturn, ready, failed, retry } = useMemberOrders();
 
   if (!user) return null;
   if (!ready) return <div className="py-10 text-center text-zw-grey-500">{t.common.loading}</div>;
+  if (failed) return <EmptyState title={t.orders.loadFailed} action={<Button onClick={retry}>{t.errorPage.retry}</Button>} />;
   // Musteri yalnizca kendi siparisini gorebilir.
   const order = orders.find((o) => o.code === decodeURIComponent(params.code));
   if (!order) {

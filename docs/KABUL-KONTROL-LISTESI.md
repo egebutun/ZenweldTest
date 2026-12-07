@@ -616,6 +616,18 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       kendiliğinden yeni tutarı gösterir (yüzdelik kuponlu sepette indirim
       de yeni fiyatla), formdaki bilgiler kalır; yeniden basınca sipariş
       yeni tutarla verilir.
+- [ ] Kupon indirimi satırlara dağıtılırken hiçbir satıra eksi pay düşmez
+      (ör. 18 satırlı sepete 1 ₺ kupon); sipariş hatasız verilir.
+- [ ] (Veritabanı modu) Kupon denetimi sunucuya ulaşamazsa "Bu kupon kodu
+      geçerli değil." yazmaz; "Kupon şu an doğrulanamadı…" yazar ve sunucu
+      cevap verince kupon kendiliğinden uygulanır.
+- [ ] (Veritabanı modu) Siparişlerim okunamazsa "Henüz siparişiniz yok."
+      yazmaz; "Siparişleriniz şu an okunamadı…" ve **Tekrar Dene** çıkar.
+- [ ] (Demo modu) Tarayıcının deposu doluyken sipariş verilmez: ödeme
+      sayfasında hata yazar, sepet boşalmaz.
+- [ ] Panelde reddedilmiş iade talebi, siparişin diğer talepleriyle
+      birlikte sipariş adedini aşıyorsa yeniden açılmaz ("Bu talep yeniden
+      açılamaz…").
 
 ---
 

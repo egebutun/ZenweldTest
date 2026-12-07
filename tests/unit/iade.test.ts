@@ -8,7 +8,7 @@ import {
   type ReturnRequest,
   type User,
 } from "@zenweld/data";
-import { createReturnRequest, mutate, saveReturnRequest } from "@zenweld/store";
+import { createReturnRequest, getSnapshot, mutate, saveReturnRequest } from "@zenweld/store";
 
 /* docs/IS-KURALLARI.md › İade (cayma) talebi, KARARLAR K-65 */
 
@@ -140,5 +140,21 @@ describe("İade talebi kaydı", () => {
     expect(createReturnRequest({ ...input, items: [] })).toBe(false);
     expect(createReturnRequest({ ...input, userId: "u-firma" })).toBe(false);
     expect(createReturnRequest({ ...input, orderId: "o-firma", userId: "u-firma" })).not.toBe(false);
+  });
+
+  it("reddedilmiş talep, diğer taleplerle birlikte sipariş adedini aşıyorsa panelde yeniden açılmaz (kod incelemesi 1.5)", () => {
+    mutate((db) => {
+      db.returnRequests = db.returnRequests.filter((r) => r.orderId !== "o-iade");
+    });
+    const two = { ...input, items: [{ ...input.items[0], quantity: 2 }] };
+    const a = createReturnRequest(two);
+    if (!a) throw new Error("A açılamadı");
+    expect(saveReturnRequest({ ...a, status: "rejected" })).toBe("ok");
+    const b = createReturnRequest(two);
+    if (!b) throw new Error("B açılamadı");
+    expect(saveReturnRequest({ ...a, status: "approved" })).toBe("adet");
+    expect(getSnapshot().returnRequests.find((r) => r.id === a.id)?.status).toBe("rejected");
+    expect(saveReturnRequest({ ...b, status: "rejected" })).toBe("ok");
+    expect(saveReturnRequest({ ...a, status: "approved" })).toBe("ok");
   });
 });

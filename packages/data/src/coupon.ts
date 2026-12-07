@@ -129,7 +129,9 @@ export interface CouponCartLine {
 
 /**
  * Kuponun neden uygulanmadigi. invalid: kod yok ya da kupon pasif;
- * notForYou: kisiye ozel kupon giris yapan uyenin e-postasina tanimli degil.
+ * notForYou: kisiye ozel kupon giris yapan uyenin e-postasina tanimli degil;
+ * unavailable: yalnizca tarayicida, kupon sunucuda denetlenemedi (baglanti
+ * ya da sunucu hatasi; gecici, yeniden sorulur; kod incelemesi 1.6).
  */
 export type CouponProblem =
   | "invalid"
@@ -139,7 +141,8 @@ export type CouponProblem =
   | "notForYou"
   | "userLimit"
   | "minTotal"
-  | "noEligible";
+  | "noEligible"
+  | "unavailable";
 
 export type CouponResult =
   | {
@@ -206,23 +209,35 @@ export function evaluateCoupon(
       : coupon.discountValue;
   const discount = Math.min(eligibleTotal, Math.max(1, raw));
 
-  return { ok: true, coupon, discount, lineDiscounts: spread(discount, lines, eligible, eligibleTotal) };
+  return { ok: true, coupon, discount, lineDiscounts: spread(discount, lines, eligible) };
 }
 
 /**
- * Indirimi uyan satirlara tutarlariyla orantili dagitir (kurusa yuvarlanir);
- * yuvarlama farki son uyan satira yazilir, toplam indirime esit kalir.
+ * Indirimi uyan satirlara tutarlariyla orantili dagitir (kurusa). Her satir
+ * once payinin asagi yuvarlanmisini alir; kalan kuruslar kusurati en buyuk
+ * satirlara birer birer verilir (esitlikte sondaki satir once). Toplam
+ * indirime esit kalir, hicbir pay eksi olmaz ve satirin tutarini asmaz
+ * (kod incelemesi 1.4: onceden fark son satira yazilir, eksi olabilirdi).
+ * Carpim buyuk olabilecegi icin hesap tam sayi (BigInt) ile yapilir.
  */
-function spread(discount: number, lines: CouponCartLine[], eligible: boolean[], eligibleTotal: number): number[] {
-  const totalKurus = Math.round(discount * 100);
-  const last = eligible.lastIndexOf(true);
-  let given = 0;
-  return lines.map((l, i) => {
-    if (!eligible[i]) return 0;
-    const share = i === last ? totalKurus - given : Math.round((totalKurus * l.totalIncVat) / eligibleTotal);
-    given += share;
-    return share / 100;
-  });
+function spread(discount: number, lines: CouponCartLine[], eligible: boolean[]): number[] {
+  const kurus = (value: number) => BigInt(Math.round(value * 100));
+  const totalKurus = kurus(discount);
+  const lineKurus = lines.map((l, i) => (eligible[i] ? kurus(l.totalIncVat) : 0n));
+  const eligibleKurus = lineKurus.reduce((sum, k) => sum + k, 0n);
+  const shares = lineKurus.map((k) => (totalKurus * k) / eligibleKurus);
+  const remainders = lineKurus.map((k) => (totalKurus * k) % eligibleKurus);
+  let left = totalKurus - shares.reduce((sum, k) => sum + k, 0n);
+  const order = lines
+    .map((_, i) => i)
+    .filter((i) => eligible[i] && remainders[i] > 0n)
+    .sort((a, b) => (remainders[b] === remainders[a] ? b - a : remainders[b] > remainders[a] ? 1 : -1));
+  for (const i of order) {
+    if (left === 0n) break;
+    shares[i] += 1n;
+    left -= 1n;
+  }
+  return shares.map((k) => Number(k) / 100);
 }
 
 /**

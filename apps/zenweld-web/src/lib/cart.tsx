@@ -89,6 +89,8 @@ interface CartValue {
 
 const STORAGE_KEY = "zenweld.cart.v1";
 const COUPON_KEY = "zenweld.cart.coupon.v1";
+/** Sunucuda dogrulanamayan kuponun yeniden sorulma araligi (kod incelemesi 1.6). */
+const COUPON_RETRY_MS = 5_000;
 
 /**
  * Varyant kimligi. Eski sepet satiri secimi "secenek -> deger" olarak
@@ -250,7 +252,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       } catch {
         /* asagida */
       }
-      return { ok: false, problem: "invalid" };
+      // Baglanti ya da sunucu hatasi: kupon "gecersiz" sayilmaz, gecici
+      // olarak "dogrulanamadi"dir ve yeniden sorulur (kod incelemesi 1.6).
+      return { ok: false, problem: "unavailable" };
     },
     [lines],
   );
@@ -258,15 +262,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!server || !couponCode) return;
     const key = requestKey(couponCode);
-    if (remote?.key === key) return;
+    const retry = remote?.key === key && !remote.result.ok && remote.result.problem === "unavailable";
+    if (remote?.key === key && !retry) return;
     let active = true;
-    void askServer(couponCode).then((result) => {
-      if (active) setRemote({ key, code: couponCode, result });
-    });
+    const ask = () =>
+      void askServer(couponCode).then((result) => {
+        if (active) setRemote({ key, code: couponCode, result });
+      });
+    // Dogrulanamayan kupon birkac saniye sonra yeniden sorulur (her seferinde tek istek).
+    const timer = retry ? setTimeout(ask, COUPON_RETRY_MS) : undefined;
+    if (!retry) ask();
     return () => {
       active = false;
+      if (timer) clearTimeout(timer);
     };
-  }, [server, couponCode, requestKey, remote?.key, askServer]);
+  }, [server, couponCode, requestKey, remote, askServer]);
 
   const couponPending = server && couponCode !== null && remote?.key !== requestKey(couponCode);
   const coupon = useMemo<CartCoupon | null>(() => {
@@ -280,7 +290,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     async (code) => {
       const normalized = normalizeCouponCode(code);
       const result = server ? await askServer(normalized) : evaluate(normalized);
-      if (result.ok) {
+      // Dogrulanamayan kupon da saklanir: birkac saniye sonra yeniden sorulur (kod incelemesi 1.6).
+      if (result.ok || result.problem === "unavailable") {
         if (server) setRemote({ key: requestKey(normalized), code: normalized, result });
         storeCoupon(normalized);
       }

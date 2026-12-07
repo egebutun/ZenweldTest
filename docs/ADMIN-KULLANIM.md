@@ -578,6 +578,9 @@ temsilidir; para çekilmez (KARARLAR K-97).
     da ödeme kuruluşu üzerinden ayrıca yapın."
   - Durum (Yeni, İnceleniyor, Onaylandı, Reddedildi) ve iç not; **Kaydet** →
     "Kaydedildi". Müşteri durumu sipariş detayında görür.
+  - Reddedilmiş talep, siparişin diğer talepleriyle birlikte sipariş
+    adedini aşıyorsa yeniden açılmaz: "Bu talep yeniden açılamaz: siparişin
+    diğer iade talepleriyle birlikte iade adedi sipariş adedini aşıyor."
 - Talep silinmez.
 
 ### Kuponlar (`/yonetim/kuponlar`)

@@ -12,7 +12,7 @@ export default function AccountHome() {
   const t = useT();
   const { user } = useAuth();
   const favourites = useFavourites();
-  const { orders, ready } = useMemberOrders();
+  const { orders, ready, failed } = useMemberOrders();
   const records = useMemberRecords();
 
   if (!user) return null;
@@ -24,7 +24,7 @@ export default function AccountHome() {
 
   const cards = [
     { href: "/hesabim/tekliflerim", label: t.account.myQuotes, value: quotes, Icon: FileText, show: user.role !== "admin" },
-    { href: "/hesabim/siparislerim", label: t.account.myOrders, value: ready ? orders.length : "…", Icon: Package, show: user.role !== "admin" },
+    { href: "/hesabim/siparislerim", label: t.account.myOrders, value: failed ? "—" : ready ? orders.length : "…", Icon: Package, show: user.role !== "admin" },
     { href: "/hesabim/favorilerim", label: t.account.favourites, value: favourites.ids.length, Icon: Heart, show: true },
     { href: "/hesabim/garantilerim", label: t.account.warranties, value: warranties, Icon: ShieldCheck, show: user.role !== "admin" },
     { href: "/hesabim/servis-taleplerim", label: t.account.myServiceRequests, value: services, Icon: Wrench, show: user.role !== "admin" },

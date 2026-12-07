@@ -158,7 +158,7 @@ describe("Kuponun sepete uygulanması", () => {
     expect(evaluateCoupon(coupon({ discountValue: 7 }), [line("a", 3009)], at)).toMatchObject({ ok: true, discount: 211 }); // 210,63
   });
 
-  it("yuvarlama farkı son uyan satıra yazılır; satır payları toplamı indirime eşittir", () => {
+  it("kalan kuruş küsuratı en büyük satıra yazılır (eşitlikte sondaki); satır payları toplamı indirime eşittir", () => {
     // 100 ₺ üç eşit satıra: 33,33 + 33,33 + 33,34.
     const even = evaluateCoupon(
       coupon({ discountType: "amount", discountValue: 100 }),
@@ -173,6 +173,29 @@ describe("Kuponun sepete uygulanması", () => {
       at,
     );
     expect(targeted).toMatchObject({ ok: true, discount: 100, lineDiscounts: [33.33, 33.33, 33.34, 0] });
+  });
+
+  it("hiçbir satırın payı eksi olmaz ve satır tutarını aşmaz; toplam her zaman indirime eşit (kod incelemesi 1.4)", () => {
+    // 18 esit satir + 1 TL kupon: onceden son satira -0,02 TL yaziliyordu (veritabani kisitina takiliyordu).
+    const eighteen = evaluateCoupon(
+      coupon({ discountType: "amount", discountValue: 1 }),
+      Array.from({ length: 18 }, (_, i) => line(`p${i}`, 10)),
+      at,
+    );
+    if (!eighteen.ok) throw new Error();
+    expect(eighteen.lineDiscounts).toEqual([...Array(8).fill(0.05), ...Array(10).fill(0.06)]);
+    // Farkli tutarlar ve indirimler: her pay 0 ile satir tutari arasinda, toplam kurusu kurusuna indirim.
+    const kurus = (n: number) => Math.round(n * 100);
+    for (const [count, value] of [[3, 7], [7, 1], [12, 999], [25, 3], [40, 120]] as const) {
+      const lines = Array.from({ length: count }, (_, i) => line(`q${i}`, 0.37 + i * 13.11));
+      const r = evaluateCoupon(coupon({ discountType: "amount", discountValue: value }), lines, at);
+      if (!r.ok) throw new Error();
+      r.lineDiscounts.forEach((d, i) => {
+        expect(d, `${count} satır, ${value} ₺, satır ${i}`).toBeGreaterThanOrEqual(0);
+        expect(kurus(d)).toBeLessThanOrEqual(kurus(lines[i].totalIncVat));
+      });
+      expect(r.lineDiscounts.reduce((sum, d) => sum + kurus(d), 0)).toBe(kurus(r.discount));
+    }
   });
 
   it("yüzdelik indirim 1 ₺'nin altına yuvarlansa da en az 1 ₺ düşülür; uyan ürünlerin toplamını geçemez", () => {

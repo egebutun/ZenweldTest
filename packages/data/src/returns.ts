@@ -40,6 +40,20 @@ export function returnableQuantities(order: Order, requests: ReturnRequest[]): n
 }
 
 /**
+ * Reddedilmis talep "Reddedildi"den baska bir duruma alinabilir mi (panel;
+ * kod incelemesi 1.5): talepteki adetler, siparisin diger reddedilmemis
+ * talepleriyle birlikte siparis adedini asmamali. Asarsa kayit yapilmaz.
+ */
+export function canReopenReturnRequest(order: Order, requests: ReturnRequest[], request: ReturnRequest): boolean {
+  const left = returnableQuantities(order, requests.filter((r) => r.id !== request.id));
+  const wanted = order.items.map(() => 0);
+  request.items.forEach((item) => {
+    if (wanted[item.line] !== undefined) wanted[item.line] += item.quantity;
+  });
+  return wanted.every((quantity, line) => quantity <= left[line]);
+}
+
+/**
  * Bu siparise su an iade talebi acilabilir mi: siparis teslim edilmis, sure
  * dolmamis, acik talep yok ve iade edilecek urun kalmis. Uye turu fark
  * etmez (bireysel ve kurumsal; K-65).

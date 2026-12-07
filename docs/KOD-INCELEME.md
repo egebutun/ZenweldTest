@@ -398,67 +398,6 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 
 ### 1. Ödeme ve sipariş
 
-1.4 **Kupon payı son satıra eksi yazılabiliyor.** Düşük · iki mod.
-   - Yer: `packages/data/src/coupon.ts:216-226` (`spread`).
-   - Sorun: her satırın payı yukarı yuvarlanınca toplam kuponu aşıyor,
-     fark son satıra eksi yazılıyor. 18 eşit satır + 1 ₺ kupon → son
-     satır −0,02 ₺ (denendi). Veritabanında `order_items_coupon_discount
-     >= 0` kısıtına takılır, müşteri hata alır; demo modunda eksi pay
-     kaydedilir.
-   - Düzeltme: her pay kalan tutarla sınırlansın; son uygun satıra kalan.
-     Test: `tests/unit/kupon.test.ts`.
-1.5 **Reddedilmiş iade talebi sonradan onaylanınca iade adedi sipariş
-   adedini aşabiliyor.** Düşük · iki mod.
-   - Yer: `packages/db/src/admin-sales.ts:342-366`
-     (`adminSaveReturnRequest`), `packages/store/src/repo/returns.ts:60-65`.
-   - Sorun: A talebi (2/2 adet) reddedilir, müşteri aynı 2 adet için B
-     talebini açar; yönetici A'yı yeniden "Onaylandı" yaparsa açık
-     taleplerde 4 adet olur. Durum değişirken adet kuralı denetlenmiyor.
-   - Düzeltme: "Reddedildi"den başka duruma geçişte diğer talepler
-     okunup adet denetlensin; aşarsa kaydedilmesin. Test:
-     `tests/db/panel-satis.test.ts`, `tests/unit/iade.test.ts`.
-1.6 **Kupon denetimi geçici hata verince geçerli kupon "geçersiz"
-   görünüyor.** Düşük · veritabanı modu.
-   - Yer: `apps/zenweld-web/src/lib/cart.tsx:235-267` (`askServer`).
-   - Sorun: ağ hatası ya da sunucu hatasında sonuç "geçersiz" sayılıp o
-     sepet için saklanıyor; müşteri kuponu kaldırmadan ya da sepeti
-     değiştirmeden sipariş veremiyor.
-   - Düzeltme: hata ayrı tutulsun ("Kupon şu an doğrulanamadı, tekrar
-     deneyin"), saklanmasın, yeniden sorulsun.
-1.7 **Demo modunda sipariş kaydedilemese de "sipariş alındı" deniyor.**
-   Düşük · demo modu.
-   - Yer: `packages/store/src/repo/commerce.ts:90-109` (`placeOrder`
-     `mutate` sonucunu yok sayıyor; `createQuote` denetliyor).
-   - Sorun: tarayıcı deposu doluysa sipariş kaydedilmez ama sepet
-     boşalır, bildirim gider, müşteri olmayan siparişin sayfasına gider.
-   - Düzeltme: kaydedilemezse `null` dönsün; sayfa "Sipariş
-     kaydedilemedi" göstersin, sepeti silmesin.
-1.8 **Üyenin sipariş listesi okunamazsa "sipariş yok" gösteriliyor.**
-   Düşük · veritabanı modu.
-   - Yer: `apps/zenweld-web/src/lib/member-orders.ts:49-51`.
-   - Sorun: sipariş verildikten hemen sonra liste isteği hata verirse
-     müşteri "Sipariş bulunamadı" görür, siparişi yeniden verebilir.
-   - Düzeltme: hata ayrı gösterilsin ("Siparişler şu an okunamadı",
-     yeniden dene).
-1.9 **SAP aktarımında hata fırlatan tek sipariş bütün sırayı durdurur.**
-   Düşük · veritabanı modu (bugünkü deneme aktarıcısı hata fırlatmıyor;
-   gerçek aktarıcı ağ hatasında fırlatabilir).
-   - Yer: `packages/db/src/sap-orders.ts:166-205`.
-   - Sorun: `exporter.send` hata fırlatırsa işlem geri alınır, deneme
-     sayısı artmaz; her çalışmada aynı sipariş başa gelir, arkasındakiler
-     hiç gitmez. Ağ çağrısı da açık işlem ve satır kilidi içinde.
-   - Düzeltme: `send` hatası yakalanıp "yeniden denenecek" sayılsın.
-     Test: hata fırlatan aktarıcıyla `tests/db/sap-siparis.test.ts`.
-1.10 **Süresi dolan havaleleri iptal eden sorgu kilitleri sırasız
-   alıyor.** Düşük · veritabanı modu (yalnızca süresi dolmuş havale
-   varken, aynı anda iki okumada).
-   - Yer: `packages/db/src/orders.ts:385-396` (`cancelExpiredTransfers`).
-   - Sorun: panel listesi, sipariş detayı ve üyenin listesi aynı anda
-     açılırsa PostgreSQL birini "deadlock" ile kesebilir; sayfa hata
-     verir.
-   - Düzeltme: sorguya sipariş kimliğine göre sıralama (ya da kilitli
-     satırı atlama) eklensin.
-
 **Sadeleştirme ve kod kalitesi (1. parça)**
 
 - `packages/db/src/orders.ts:99-108`: `fail`, `text`, `record`, `newId`
@@ -500,9 +439,8 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 - `orders.ts:112-117`: her siparişte bütün katalog okunuyor (bugün
   katalog küçük).
 
-**Test boşlukları (1. parça):** 1.4, 1.5, 1.9 ve 1.7 için test
-yok; aynı anda gelen iki siparişin farklı numara aldığını deneyen
-veritabanı testi yok.
+**Test boşlukları (1. parça):** aynı anda gelen iki siparişin farklı
+numara aldığını deneyen veritabanı testi yok.
 
 **Belge–kod uyuşmazlıkları (1. parça):** K-65 ↔ yukarıdaki eski yorumlar;
 SUNUCU › 2 (`CRON_SECRET` beş uçta) ↔ `bearer.ts:4` yorumu.

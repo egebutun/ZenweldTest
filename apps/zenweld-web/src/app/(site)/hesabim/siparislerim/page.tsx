@@ -13,10 +13,11 @@ export default function MyOrdersPage() {
   const t = useT();
   const { user } = useAuth();
   // Odeme suresi dolan havale siparisleri okunurken iptal edilir.
-  const { orders, ready } = useMemberOrders();
+  const { orders, ready, failed, retry } = useMemberOrders();
 
   if (!user) return null;
   if (!ready) return <div className="py-10 text-center text-zw-grey-500">{t.common.loading}</div>;
+  if (failed) return <EmptyState icon={<Package size={38} />} title={t.orders.loadFailed} action={<Button onClick={retry}>{t.errorPage.retry}</Button>} />;
 
   if (orders.length === 0) {
     return (

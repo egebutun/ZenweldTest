@@ -85,9 +85,10 @@ export type NewOrder = Omit<
 /**
  * Siparisi kaydeder. Kartla odenen siparis dogrudan "Hazirlaniyor"a,
  * havale/EFT siparisi "Odeme Bekleniyor"a duser. Kupon varsa kullanimi
- * ayni anda yazilir.
+ * ayni anda yazilir. Tarayici deposuna yazilamazsa (dolu) null: sipariş
+ * yoktur (kod incelemesi 1.7).
  */
-export function placeOrder(order: NewOrder): Order {
+export function placeOrder(order: NewOrder): Order | null {
   const at = nowIso();
   const status: OrderStatus = order.payment.method === "card" ? "preparing" : "awaiting_payment";
   const record: Order = {
@@ -99,13 +100,13 @@ export function placeOrder(order: NewOrder): Order {
     createdAt: at,
     updatedAt: at,
   };
-  mutate((draft) => {
+  const written = mutate((draft) => {
     // Numara kayit aninda en guncel listeden verilir.
     record.code = nextCode(draft, draft.orders.map((o) => o.code), `SIP-${turkeyYear(new Date())}-`, 5);
     draft.orders.unshift({ ...record });
     addRedemption(draft, record);
   });
-  return record;
+  return written ? record : null;
 }
 
 function updateOrder(id: string, update: (order: Order, at: string, db: ZenweldDatabase) => void): boolean {

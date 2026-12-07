@@ -142,6 +142,45 @@ test("kartla sipariş sunucuda; sepette kupon sunucuda denetlenir; başka cihazd
   expect(problems).toEqual([]);
 });
 
+test("kupon sunucuda denetlenemezse “geçersiz” denmez; birkaç saniye sonra yeniden sorulur ve uygulanır (kod incelemesi 1.6)", async ({ page }) => {
+  const { product } = await plainProductInStock();
+  await sql("INSERT INTO coupons (id, code, discount_type, discount_value) VALUES ('e2e-kupon', 'E2E100', 'amount', 100) ON CONFLICT DO NOTHING");
+  await addToCart(page, product.slug);
+  let failing = true;
+  await page.route("**/api/siparis/kupon", (route) => (failing ? route.fulfill({ status: 500, body: "{}" }) : route.continue()));
+  const main = page.locator("main");
+
+  // Uygula'ya basildiginda sunucu cevap veremiyor: kupon saklanir, yeniden sorulur.
+  await page.goto("/sepet");
+  await page.fill("#coupon-code", "e2e100");
+  await page.getByRole("button", { name: "Uygula" }).click();
+  await expect(main).toContainText("Kupon şu an doğrulanamadı");
+  await expect(main).not.toContainText("Bu kupon kodu geçerli değil.");
+  failing = false;
+  await expect(page.getByTestId("coupon-applied")).toContainText("E2E100 kuponu uygulandı.", { timeout: 15_000 });
+
+  // Sayfa yenilenirken de: sepetteki kupon dogrulanamazsa gecersiz sayilmaz.
+  failing = true;
+  await page.reload();
+  await expect(main).toContainText("Kupon şu an doğrulanamadı");
+  failing = false;
+  await expect(page.getByTestId("coupon-applied")).toContainText("E2E100 kuponu uygulandı.", { timeout: 15_000 });
+});
+
+test("Siparişlerim okunamazsa “sipariş yok” denmez; hata ve Tekrar Dene gösterilir (kod incelemesi 1.8)", async ({ page }) => {
+  // registerMember sayfanin cerez kavanozuyla oturum acar.
+  await registerMember(page.request, newEmail("liste-hata"), PASSWORD);
+  let failing = true;
+  await page.route("**/api/siparis/liste", (route) => (failing ? route.fulfill({ status: 500, body: "{}" }) : route.continue()));
+  await page.goto("/hesabim/siparislerim");
+  const main = page.locator("main");
+  await expect(main).toContainText("Siparişleriniz şu an okunamadı.");
+  await expect(main).not.toContainText("Henüz siparişiniz yok.");
+  failing = false;
+  await main.getByRole("button", { name: "Tekrar Dene" }).click();
+  await expect(main).toContainText("Henüz siparişiniz yok.");
+});
+
 test("fiyat değiştiyse sipariş alınmaz ve yeni tutar söylenir", async ({ page }) => {
   const { product, offer } = await plainProductInStock();
   const email = newEmail("fiyat");

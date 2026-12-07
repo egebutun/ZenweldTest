@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, isNull, lt, max, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, lt, max, sql } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import {
@@ -414,6 +414,9 @@ export async function cancelExpiredTransfers(db: OrderDb, at: Date, userId?: str
         userId ? eq(s.orders.userId, userId) : undefined,
       ),
     )
+    // Kilitler hep ayni sirayla alinir: ayni anda calisan iki okuma
+    // birbirini beklerken kilitlenmesin (deadlock; kod incelemesi 1.10).
+    .orderBy(asc(s.orders.id))
     .for("update");
   const expired = candidates.filter((o) =>
     isTransferExpired({ status: "awaiting_payment", payment: { method: "transfer", dueAt: o.dueAt?.toISOString() } }, at),

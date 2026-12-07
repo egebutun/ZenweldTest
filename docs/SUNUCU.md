@@ -2216,7 +2216,10 @@ Kurallar (dosyanın biçimi, geçersiz okuma, ürün ve alıcı eşleşmesi):
   hatada deneme sayısı artar, sıradaki deneme 5, 10, 20, 40… dakika sonra
   (en fazla 6 saat); 8. denemede de olmazsa `failed`. Aktarıcı hatanın
   geçici olmadığını söylerse (ör. SAP'ta cari yok) ilk denemede `failed`.
-  Gönderilmeden iptal edilen sipariş gönderilmez, `skipped` olur.
+  Aktarıcı cevap vermek yerine hata fırlatırsa (ör. ağ bağlantısı koptu)
+  geçici hata sayılır ("Aktarıcı hata verdi: …"); sıra durmaz, arkadaki
+  siparişler gider. Gönderilmeden iptal edilen sipariş gönderilmez,
+  `skipped` olur.
 - **Panel:** Sipariş detayında **SAP Aktarımı** kutusu (yalnızca veritabanı
   modunda, sırada olan siparişte). `failed` sipariş **Yeniden sıraya al**
   ile `pending`'e döner (deneme sayısı sıfır, hemen); değişiklik kaydına

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  canReopenReturnRequest,
   canRequestReturn,
   memberReturnRequest,
   turkeyYear,
@@ -57,10 +58,22 @@ export function createReturnRequest(input: NewReturnRequest): ReturnRequest | fa
   return created ? record : false;
 }
 
-/** Panelden durum ve ic not. Tarayici deposuna yazilamazsa false. */
-export function saveReturnRequest(request: ReturnRequest): boolean {
-  return mutate((db) => {
+/**
+ * Panelden durum ve ic not. Reddedilmis talep yeniden acilirken adetler
+ * diger taleplerle birlikte siparis adedini asiyorsa kaydedilmez ("adet";
+ * kod incelemesi 1.5). Tarayici deposuna yazilamazsa "depo".
+ */
+export function saveReturnRequest(request: ReturnRequest): "ok" | "adet" | "depo" {
+  let tooMany = false;
+  const written = mutate((db) => {
     const i = db.returnRequests.findIndex((r) => r.id === request.id);
-    if (i >= 0) db.returnRequests[i] = { ...request, updatedAt: nowIso() };
+    if (i < 0) return;
+    const order = db.orders.find((o) => o.id === request.orderId);
+    if (db.returnRequests[i].status === "rejected" && request.status !== "rejected" && order) {
+      tooMany = !canReopenReturnRequest(order, db.returnRequests, request);
+      if (tooMany) return;
+    }
+    db.returnRequests[i] = { ...request, updatedAt: nowIso() };
   });
+  return tooMany ? "adet" : written ? "ok" : "depo";
 }

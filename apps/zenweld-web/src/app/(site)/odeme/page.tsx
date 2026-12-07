@@ -334,6 +334,12 @@ export default function CheckoutPage() {
 
     const finish = () => {
       const record = order();
+      // Tarayici deposu doluysa siparis yazilmadi: sepet kalir, hata gosterilir (kod incelemesi 1.7).
+      if (!record) {
+        setProcessing(false);
+        setError(t.common.storageFull);
+        return;
+      }
       // Siparis panelde Siparisler'de; info@zenweld.com'a da haber verilir.
       // T.C. kimlik no ve kart bilgisi e-postaya yazilmaz.
       void notifyZenweld("siparis", orderNotice(record, t), bot.website);

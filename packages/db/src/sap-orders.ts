@@ -204,7 +204,14 @@ export async function exportSapOrders(db: Database, exporter: SapOrderExporter, 
         run.skipped.push(order.code);
         return true;
       }
-      const result = await exporter.send(sapOrderPayload(order));
+      // Aktarici hata firlatirsa (ag hatasi vb.) siparis "yeniden denenecek"
+      // sayilir; sira durmaz, arkadaki siparisler gider (kod incelemesi 1.9).
+      let result: SapSendResult;
+      try {
+        result = await exporter.send(sapOrderPayload(order));
+      } catch (error) {
+        result = { ok: false, retry: true, error: `Aktarıcı hata verdi: ${error instanceof Error ? error.message : String(error)}` };
+      }
       const attempts = row.attempts + 1;
       if (result.ok) {
         await update({ status: "sent", attempts, sapDocNo: result.docNo, sentAt: at, lastError: null });

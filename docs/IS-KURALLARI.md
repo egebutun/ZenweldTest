@@ -525,6 +525,14 @@ Kod: `packages/db/src/sap-orders.ts`.
 - **Durumlar:** Yeni → İnceleniyor → Onaylandı ya da Reddedildi; panelde
   istenen duruma geçilir. Müşteri durumu sipariş detayında görür; e-posta
   gitmez.
+- **Reddedilmiş talebi yeniden açma:** Panelde "Reddedildi"den başka bir
+  duruma alınan talebin adetleri, siparişin diğer reddedilmemiş
+  talepleriyle birlikte sipariş adedini aşamaz; aşarsa kaydedilmez: "Bu
+  talep yeniden açılamaz: siparişin diğer iade talepleriyle birlikte iade
+  adedi sipariş adedini aşıyor." (iki mod; kod incelemesi 1.5).
+  - **Örnek:** 2 adetlik siparişte A (2 adet) reddedildi, müşteri aynı 2
+    adet için B'yi açtı. A "Onaylandı" yapılamaz; önce B reddedilirse
+    yapılır.
 - Para iadesi panelden yapılmaz; banka ya da ödeme kuruluşu üzerinden
   ayrıca yapılır (K-27).
 - Numara `IAD-<yıl>-<4 hane>` ([17](#17-kayıt-numaraları)).
@@ -1924,8 +1932,12 @@ saymaz.
    - Kupon, kampanya gibi başka indirimlerle birleşir: kampanyalı fiyatın
      üstüne uygulanır.
 7. **Satırlara dağıtım:** İndirim uyan satırlara tutarlarıyla orantılı
-   dağıtılır (kuruşa yuvarlanır; yuvarlama farkı son uyan satıra yazılır,
-   toplam indirime eşit kalır). Bu pay siparişin her satırında saklanır.
+   dağıtılır. Her satır payının kuruşa aşağı yuvarlanmışını alır; kalan
+   kuruşlar küsuratı en büyük satırlara birer birer verilir (eşitlikte
+   sondaki satır önce). Toplam indirime eşit kalır; hiçbir pay eksi olmaz
+   ve satırın tutarını aşmaz. Bu pay siparişin her satırında saklanır.
+   - **Örnek:** 100 ₺ üç eşit satıra: 33,33 + 33,33 + 33,34. 1 ₺ on sekiz
+     eşit satıra: sekiz satıra 0,05, on satıra 0,06.
 
 - Siparişte tek kupon kullanılır. Teklifte kupon yoktur.
 - Kupon kargo ücretine uygulanmaz. Ücretsiz kargo sınırı, kupon

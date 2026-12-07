@@ -270,6 +270,43 @@ describe("iade talepleri", () => {
   });
 });
 
+describe("iade talebi yeniden açılırken adet (kod incelemesi 1.5)", () => {
+  it("reddedilmiş talep, diğer açık taleplerle birlikte sipariş adedini aşıyorsa yeniden açılmaz", async () => {
+    await withPanel(async (db, client) => {
+      await order(client, "o1", "delivered");
+      await client.query(
+        `INSERT INTO order_items (order_id, line, product_name, sku, quantity, unit_price_ex_vat, vat_rate, unit_price)
+         VALUES ('o1', 0, 'Torç', 'ZW-TORC', 2, 1000, 20, 1200)`,
+      );
+      // A (2/2) reddedildi; musteri ayni 2 adet icin B'yi acti.
+      for (const [id, status] of [["rA", "rejected"], ["rB", "new"]]) {
+        await client.query(
+          `INSERT INTO return_requests (id, code, order_id, order_code, user_id, customer_name, email, phone, reason, status, created_at, updated_at)
+           VALUES ($1, $1, 'o1', 'SIP-o1', 'u-a', 'Ad Soyad', 'a@ornek.com', '0555', 'defective', $2, $3, $3)`,
+          [id, status, T0],
+        );
+        await client.query(
+          "INSERT INTO return_request_items (return_request_id, order_line, product_name, sku, quantity) VALUES ($1, 0, 'Torç', 'ZW-TORC', 2)",
+          [id],
+        );
+      }
+      const at = new Date("2026-03-11T09:00:00.000Z");
+      expect(await adminSaveReturnRequest(db, admin, { ...ref("rA"), status: "approved" }, at)).toEqual({
+        ok: false,
+        status: 409,
+        error: tr.panel.returnReopenTooMany,
+      });
+      expect((await client.query("SELECT status FROM return_requests WHERE id = 'rA'")).rows[0].status).toBe("rejected");
+      // Reddedilmis talebin yalnizca notu degisebilir.
+      expect(await adminSaveReturnRequest(db, admin, { ...ref("rA"), status: "rejected", adminNote: "Mükerrer" }, at)).toEqual(saved(at));
+      // B reddedilince A yeniden onaylanabilir.
+      expect(await adminSaveReturnRequest(db, admin, { ...ref("rB"), status: "rejected" }, at)).toEqual(saved(at));
+      const later = new Date("2026-03-11T10:00:00.000Z");
+      expect(await adminSaveReturnRequest(db, admin, { id: "rA", updatedAt: at.toISOString(), status: "approved" }, later)).toEqual(saved(later));
+    });
+  });
+});
+
 describe("kuponlar", () => {
   const draft = (extra: Record<string, unknown> = {}) => ({
     code: " yaz-25 ",

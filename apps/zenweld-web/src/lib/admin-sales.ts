@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@zenweld/auth";
 import type { Coupon, CouponDraft, Order, ReturnRequest, ReturnRequestStatus } from "@zenweld/data";
+import { tr } from "@zenweld/i18n";
 import {
   cancelExpiredTransfers,
   cancelOrder,
@@ -55,7 +56,10 @@ export function useSalesActions() {
     saveReturnRequest: (r: ReturnRequest, status: ReturnRequestStatus, adminNote: string) =>
       server
         ? call("iade-talebi", { ...request(r), status, adminNote }, "return_requests")
-        : localAnswer(saveReturnRequest({ ...r, status, adminNote: adminNote || undefined })),
+        : (() => {
+            const result = saveReturnRequest({ ...r, status, adminNote: adminNote || undefined });
+            return result === "adet" ? Promise.resolve<PanelAnswer>({ ok: false, error: tr.panel.returnReopenTooMany }) : localAnswer(result === "ok");
+          })(),
 
     /** Yeni kupon (c yok) ya da duzenleme; basarida id doner. */
     saveCoupon: (draft: CouponDraft, c?: Coupon): Promise<PanelAnswer> => {

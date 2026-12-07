@@ -1,5 +1,6 @@
 import { and, count, eq, inArray, isNull, max, ne, sql } from "drizzle-orm";
 import {
+  canReopenReturnRequest,
   couponCodeTaken,
   isTransferExpired,
   normalizeCouponDraft,
@@ -355,6 +356,17 @@ export async function adminSaveReturnRequest(
 
   const changes = changedFields(row, { ...row, status, adminNote }, ["status", "adminNote"]);
   if (Object.keys(changes).length === 0) return unchanged(row);
+  if (row.status === "rejected" && status !== "rejected") {
+    // Reddedilmis talep yeniden aciliyor: adetler diger taleplerle birlikte
+    // siparis adedini asmamali (kod incelemesi 1.5). Siparis satiri
+    // kilitlenir: uyenin ayni anda actigi talep (createReturnRequest de
+    // siparisi kilitler) denetimi atlatmasin.
+    await db.select({ id: s.orders.id }).from(s.orders).where(eq(s.orders.id, row.orderId)).for("update");
+    const [order] = await readOrders(db, eq(s.orders.id, row.orderId));
+    const requests = await readReturnRequests(db, eq(s.returnRequests.orderId, row.orderId));
+    const self = requests.find((r) => r.id === row.id);
+    if (order && self && !canReopenReturnRequest(order, requests, self)) return fail(409, tr.panel.returnReopenTooMany);
+  }
   await db.update(s.returnRequests).set({ status, adminNote, updatedAt: at }).where(eq(s.returnRequests.id, row.id));
   await writeAudit(
     db,
