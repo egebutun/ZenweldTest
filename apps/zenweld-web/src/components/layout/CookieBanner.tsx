@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Cookie } from "lucide-react";
 import { Button, Modal } from "@zenweld/ui";
 import Link from "@/components/common/Link";
@@ -16,10 +16,13 @@ import { useT } from "@/lib/i18n-client";
  * yeniden sorulur.
  *
  * Analiz veya reklam kodu (Google Analytics, Meta Pixel ...) eklendiginde
- * yalnizca getCookieConsent() === "all" iken yuklenmelidir.
+ * yalnizca getCookieConsent() === "all" iken yuklenmelidir. Iletisim
+ * sayfasindaki Google haritasi da boyledir (useCookieConsent).
  */
 
 const STORAGE_KEY = "zenweld.cookie-consent.v1";
+/** Bantta secim yapilinca acik sayfadaki bilesenler haber alir. */
+const CONSENT_EVENT = "zenweld:cookie-consent";
 
 export type CookieChoice = "all" | "necessary";
 
@@ -31,6 +34,28 @@ export function getCookieConsent(): CookieChoice | null {
   } catch {
     return null;
   }
+}
+
+/** Bozuk kayit (secim alani yok) "secim yok" sayilir; undefined yalnizca sunucuda. */
+const readConsent = () => getCookieConsent() ?? null;
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(CONSENT_EVENT, onChange);
+  // Baska sekmede yapilan secim de gelir.
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(CONSENT_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/**
+ * Ziyaretcinin secimi; secim degisince yeniden cizer. Sunucuda ve sayfa
+ * canlanana kadar undefined (secim tarayicida durur; o ana kadar ne
+ * izinli ne izinsiz sayilir).
+ */
+export function useCookieConsent(): CookieChoice | null | undefined {
+  return useSyncExternalStore(subscribe, readConsent, () => undefined);
 }
 
 export function CookieBanner() {
@@ -48,6 +73,7 @@ export function CookieBanner() {
     } catch {
       /* depolama kapali: bant bu ziyaret boyunca kapanir */
     }
+    window.dispatchEvent(new Event(CONSENT_EVENT));
     setOpen(false);
   };
 

@@ -229,6 +229,9 @@ gösterilmez.
   verisi silinince yeniden sorulur.
 - **Analiz ve reklam kodları:** Bugün sitede yok. Eklenirse yalnızca
   "Tümünü Kabul Et" seçilmişse yüklenmelidir.
+- **Google haritası:** İletişim sayfasındaki ofis haritaları yalnızca
+  "Tümünü Kabul Et" seçilmişse kendiliğinden yüklenir; diğer durumda
+  ziyaretçi **Haritayı göster**'e basınca (K-172; İletişim).
 
 ---
 
@@ -1725,8 +1728,15 @@ gelinir.
   (örnek veride İstanbul ve İzmir).
   - Kartta şehir, başlık (merkezde ticari unvan, diğerlerinde "Zenweld
     <şehir>"), adres, telefonlar (tıklayınca arar) ve e-posta yer alır.
-  - Gömülü Google haritası vardır; haritaya tıklamak ya da **Yol tarifi al**
-    Google Haritalar'da yol tarifini açar.
+  - Google haritası çerez seçimine göre gelir (KARARLAR K-172):
+    - Çerez bandında **Tümünü Kabul Et** seçilmişse harita hemen yüklenir.
+      Bantta bu sayfadayken kabul edilirse harita sayfa yenilenmeden açılır.
+    - **Tümünü Reddet** seçilmişse ya da henüz seçim yapılmamışsa harita
+      yüklenmez; yerinde **Haritayı göster** düğmesi ve "Harita Google
+      Haritalar'dan yüklenir." notu durur. Düğme o ofisin haritasını açar,
+      çerez seçimini değiştirmez; sayfa yenilenince yine düğme gelir.
+  - **Yol tarifi al** her durumda vardır ve Google Haritalar'da yol
+    tarifini açar.
 
 ### Bayilik Başvurusu (`/bayilik-basvurusu`)
 

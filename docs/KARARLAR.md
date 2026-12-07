@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-171; yeni karar K-172'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-172; yeni karar K-173'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -35,7 +35,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160
-9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171
+9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170
@@ -1691,6 +1691,20 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   başkasının e-postasıyla doldurup ad ya da şikayet alanına oltalama
   metni yazınca, bu metin Zenweld'in doğrulanmış adresinden gidiyordu;
   alan adının itibarı ve e-posta hesabı riske giriyordu.
+
+### K-172 · İletişim haritası çerez seçimine göre
+- Çerez bandında **Tümünü Kabul Et** diyen ziyaretçi İletişim sayfasında
+  ofislerin Google haritasını hemen görür. Bantta o sayfadayken kabul
+  ederse harita sayfa yenilenmeden açılır.
+- **Tümünü Reddet** diyen ya da henüz seçim yapmamış ziyaretçide harita
+  yüklenmez; yerinde **Haritayı göster** düğmesi ve "Harita Google
+  Haritalar'dan yüklenir." notu durur. Düğme yalnızca o ofisin haritasını
+  o sayfa için açar; çerez seçimini değiştirmez.
+- **Yol tarifi al** bağlantısı her durumda durur.
+- **Neden:** Sahibinin kararı (kod incelemesi 8.12). Google haritası
+  kendi çerezini yazabilir; çerezleri reddeden ziyaretçide izinsiz
+  yüklenmesin (YouTube videolarındaki gibi, K-125). Kabul edene de fazladan
+  tıklama yaptırılmasın.
 
 ---
 

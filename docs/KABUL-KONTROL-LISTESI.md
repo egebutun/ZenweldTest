@@ -315,6 +315,14 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] İlk ziyarette çerez bandı çıkar (Tümünü Kabul Et / Tümünü Reddet /
       Tanımlama Bilgisi Ayarları); seçim yapılınca aynı tarayıcıda bir daha
       sorulmaz.
+- [ ] İletişim haritası (K-172): çerezleri kabul eden tarayıcıda iki ofis
+      haritası hemen görünür. "Tümünü Reddet" denmiş ya da seçim yapılmamış
+      tarayıcıda harita yerine "Haritayı göster" düğmesi çıkar ve Google'a
+      istek gitmez (geliştirici araçları › Ağ); düğmeye basınca o ofisin
+      haritası açılır. Seçim yapılmamışken bantta "Tümünü Kabul Et"e
+      basınca iki harita sayfa yenilenmeden açılır.
+- [ ] Alt bilgideki yıl tarayıcının saatinden gelir: yıl değiştikten sonra
+      eski sayfa açılınca yeni yıl yazar, konsolda hata çıkmaz.
 - [ ] Anasayfa sırası: tanıtım alanı → güven şeridi → Ne arıyorsunuz?
       (kategori kartları) → Force Serisi → Jasic Lazer Ürünleri →
       Kampanyalı Ürünler → Ürün Seçici bandı → bayi haritası → videolar

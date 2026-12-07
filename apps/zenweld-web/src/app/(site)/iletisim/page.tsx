@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Navigation } from "lucide-react";
+import { ExternalLink, MapPin, Navigation } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import { addSupportMessage } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Textarea } from "@zenweld/ui";
 import { useBotTrap } from "@/components/common/BotTrap";
 import Link from "@/components/common/Link";
 import { PageHero } from "@/components/common/PageShell";
+import { useCookieConsent } from "@/components/layout/CookieBanner";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useT } from "@/lib/i18n-client";
 import { mapDirectionsUrl, mapEmbedUrl, useCompany, type Office } from "@/lib/menu";
@@ -125,6 +126,8 @@ export default function ContactPage() {
 /** Ofis karti: adres, telefonlar, harita ve yol tarifi baglantisi. */
 function OfficeCard({ office, title, email }: { office: Office; title: string; email: string }) {
   const t = useT();
+  const [mapShown, setMapShown] = useState(false);
+  const consent = useCookieConsent();
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white">
@@ -161,16 +164,27 @@ function OfficeCard({ office, title, email }: { office: Office; title: string; e
         </a>
       </div>
 
-      {/* Harita gec yuklenir. Uzerine tiklamak da alttaki buton da
-          Google Haritalar'da yol tarifini acar. */}
+      {/* Google haritasi cerezleri kabul eden ziyaretcide hemen, digerlerinde
+          "Haritayi goster"e basinca yuklenir: Google'in cerezi izinsiz
+          yazilmasin (kod incelemesi 8.12). Secim okunana kadar kutu bos. */}
       <div className="relative aspect-[16/10] w-full border-t border-zw-grey-200 bg-zw-grey-100">
-        <iframe
-          src={mapEmbedUrl(office)}
-          title={`${office.city} harita`}
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          className="absolute inset-0 h-full w-full border-0"
-        />
+        {consent === undefined ? null : mapShown || consent === "all" ? (
+          <iframe
+            src={mapEmbedUrl(office)}
+            title={`${office.city} harita`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="absolute inset-0 h-full w-full border-0"
+          />
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
+            <MapPin size={28} className="text-zw-red-600" aria-hidden />
+            <Button type="button" variant="outline" size="sm" onClick={() => setMapShown(true)}>
+              {t.support.showMap}
+            </Button>
+            <p className="max-w-[260px] text-xs text-zw-grey-500">{t.support.mapNote}</p>
+          </div>
+        )}
       </div>
 
       <a

@@ -269,3 +269,12 @@ test("sayfa kayması 0,1 altında: yorum şeridi kayan halkaya geçerken kartlar
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
   expect(problems).toEqual([]);
 });
+
+test("alt bilgideki yıl tarayıcının saatinden gelir; yıl dönünce eski sayfa hata vermez (kod incelemesi 8.7)", async ({ page, problems }) => {
+  // Sayfa bu yil hazirlandi; ziyaretci gelecek yilin 1 Ocak'inda aciyor.
+  const next = new Date().getFullYear() + 1;
+  await page.clock.setFixedTime(new Date(`${next}-01-01T00:30:00+03:00`));
+  await page.goto("/");
+  await expect(page.locator("footer")).toContainText(`© ${next} ZENWELD`);
+  expect(problems).toEqual([]);
+});

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Instagram, Linkedin, Youtube } from "lucide-react";
+import { turkeyYear } from "@zenweld/data";
+import { useNow } from "@zenweld/store";
 import { ZenweldLogo } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { TikTokIcon } from "@/components/common/TikTokIcon";
@@ -21,6 +23,7 @@ export function Footer() {
   const t = useT();
   const columns = useFooterMenu();
   const company = useCompany();
+  const now = useNow();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   // Ticari ileti onayi bos gelir; isaretlenmeden kayit yapilmaz.
@@ -134,8 +137,11 @@ export function Footer() {
 
       <div className="bg-zw-grey-100">
         <div className="zw-container flex flex-col gap-3 py-5 text-xs text-zw-grey-600 sm:flex-row sm:items-center sm:justify-between">
-          {/* Yil elle yazilmaz; her 1 Ocak'ta kendiliginden guncellenir. */}
-          <span>{t.footer.rights.replace("{year}", String(new Date().getFullYear()))}</span>
+          {/* Yil elle yazilmaz; her 1 Ocak'ta kendiliginden guncellenir. Ilk
+              cizimde sayfanin hazirlandigi anin yili (sunucu ciktisiyla ayni),
+              hemen ardindan tarayicinin saati: yil donunce eski sayfa hata
+              vermez (kod incelemesi 8.7). Yil Turkiye saatine gore. */}
+          <span>{t.footer.rights.replace("{year}", String(turkeyYear(now)))}</span>
         </div>
       </div>
     </footer>

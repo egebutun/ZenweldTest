@@ -315,8 +315,7 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
    notlar (sadeleştirme, test boşlukları, belge–kod uyuşmazlıkları,
    erişilebilirlik vb.) ilgili grupla birlikte yapılır. **Hız konuları en
    sona** kalır: bütün parçaların "Hız" notları, "Dizin ve sorgu maliyeti"
-   (3. parça), 3.9 ve 9.7. 8.12'de sahibinin seçimi: harita yerine kapak ve
-   "Haritayı göster" düğmesi (YouTube'daki gibi).
+   (3. parça), 3.9 ve 9.7.
 
 1. **GitHub'da otomatik kontrol (CI) kurulmaz** (sahibinin kararı: tek
    kişi çalışıyor, her gönderimden önce bütün testler çalıştırılıyor;
@@ -869,15 +868,6 @@ ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
      kalır.
    - Düzeltme: bekleme sayfadan çıkınca iptal edilsin; demo yolunda hata
      yakalansın. Gerçek POS bağlanınca bu taklit zaten kalkar (K-97).
-8.7 **Alt bilgideki yıl 1 Ocak'ta sayfa hatası verecek.** Düşük · demo
-   modunda yeniden derlenene kadar her sayfa; veritabanı modunda sayfa
-   yeniden hazırlanana kadar.
-   - Yer: `components/layout/Footer.tsx:138` (`new Date().getFullYear()`
-     tarayıcı bileşeninde).
-   - Sorun: 2026'da hazırlanmış HTML 2027'de açılınca metin tutmaz; React
-     hata verip sayfayı tarayıcıda baştan çizer (yavaşlama, konsol hatası).
-     Dört hafta sonra demo adresinde her sayfada görülür.
-   - Düzeltme: yıl sunucuda üretilsin ya da `useNow` kullanılsın.
 8.8 **Aramada sabit sayfaların başlığı anahtar kelime kırpıntısı.** Düşük ·
    iki mod.
    - Yer: `lib/search/search-client.ts:47-60, 148`.
@@ -908,16 +898,6 @@ ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
    - Sorun: adres formunda çift tıklama iki adres ekler; kayıtta ikinci
      istek, ilki başarılı olduğu halde "e-posta kayıtlı" hatası gösterir.
    - Düzeltme: istek sürerken düğme kapalı (iletişim formundaki gibi).
-8.12 **Çerezler reddedilse de Google Haritalar yükleniyor.** Düşük · iki mod
-   (muhtemel: deneme sunucusunda `/iletisim` açılıp çerez listesine
-   bakılarak kesinleşir).
-   - Yer: `app/(site)/iletisim/page.tsx:167-173`, `CookieBanner.tsx`.
-   - Sorun: "Tümünü Reddet" diyen ziyaretçinin İletişim sayfasında iki
-     Google Haritalar çerçevesi yükleniyor; Google kendi çerezini
-     yazabilir. YouTube'da tıklamadan yüklememe kuralı var (K-125).
-   - Düzeltme: harita yerine kapak ve "Haritayı göster" düğmesi (YouTube
-     gibi) ya da yalnızca "Yol tarifi" bağlantısı. WEBSITE-KULLANIM ›
-     İletişim, çerez politikası.
 
 **Hız (8. parça; ölçümler bugünkü derlemelerden, ilk dört madde en büyük
 kazanç)**

@@ -643,8 +643,10 @@ export const tr = {
     emailNote: "E-posta adresimiz iki ofis için ortaktır.",
     officesTitle: "Ofislerimiz",
     officesSubtitle:
-      "İstanbul ve İzmir ofislerimizi ziyaret edebilirsiniz. Harita üzerine tıklayarak yol tarifi alabilirsiniz.",
+      "İstanbul ve İzmir ofislerimizi ziyaret edebilirsiniz. Haritayı açabilir ya da yol tarifi alabilirsiniz.",
     directions: "Yol tarifi al",
+    showMap: "Haritayı göster",
+    mapNote: "Harita Google Haritalar'dan yüklenir.",
   },
   /**
    * /force: Force serisinin tanitim sayfasi (KARARLAR K-114). Makinelerin
