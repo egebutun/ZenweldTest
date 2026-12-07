@@ -1655,7 +1655,8 @@ değişikliği bugün Google'da bir şey kaybettirmez.
    panelden; Hakkımızda, SSS, belge sayfaları ve yasal metinlerin metni
    panelden (K-45), diğer sabit sayfaların metni kodda (`tr.ts`).
 6. **A6 · Sitedeki mevcut yazılar:** 6 blog yazısı (metinleri yer
-   tutucu), 4 haber, 9 etkinlik, SSS (iki cevap yer tutucu), belge
+   tutucu), 4 haber, 9 etkinlik, SSS (iki cevap yer tutucu; gerçek soru
+   ve cevapları sahibi verecek, Claude veriye koyacak), belge
    sayfaları ve yasal metinler tek tek incelenir: başlık, özet, metin,
    ara başlıklar, SEO alanları, görsel alt metni, iç bağlantılar. Bilinen
    sorunlar: Konya Makine 2024 ve İmatech 2024 etkinliklerinde aynı

@@ -1159,8 +1159,12 @@ En büyük etken: Google, aramaya en iyi cevabı veren sayfayı üste koyar.
       İmatech 2024 etkinliklerinde aynı paragraf (A6). Unsplash
       fotoğrafları örnek veriden kaldırıldı; gerçekleri panelden yüklenecek.
       **Panel**
-- [ ] SSS'deki yer tutucu cevaplar (şebeke, jeneratör). **Panel** ("Zenweld
-      hangi ülkenin markası?" sorusu eklendi, 2 Aralık 2026.)
+- [ ] SSS'deki yer tutucu cevaplar (şebeke, jeneratör). Sahibi gerçek
+      soruları ve cevapları verecek, Claude veriye koyacak (sahibinin
+      kararı, 7 Aralık 2026). Cevaplar sayfa metninde ve Google'a giden
+      soru-cevap bilgisinde olduğu için canlıdan önce yapılmalı.
+      **Sahibi**, sonra **Kod** ("Zenweld hangi ülkenin markası?" sorusu
+      eklendi, 2 Aralık 2026.)
 - [x] Hakkımızda'ya ek paragraf ve soru-cevap
       ([11. bölüm](#11-hakkımızda); A5). 2 Aralık 2026, sayfanın yeni
       tasarımıyla (K-160). 7 Aralık 2026: soru-cevap sahibinin kararıyla
