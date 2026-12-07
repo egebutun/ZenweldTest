@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { turkeyDateKey } from "@zenweld/data";
 import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, memberLogin, newVisitor, sql, test } from "./yardimci";
+import { closeDatabase, expect, memberLogin, newVisitor, registerMember, sql, test } from "./yardimci";
 
 /**
  * GARANTI KAYDI SUNUCUDA, ADIM 2.2 (KARARLAR K-133, K-139; IS-KURALLARI › 10)
@@ -21,10 +21,12 @@ const FORCE_SERIAL = "ZW-2026-900003";
 // Sitede satilan makineler: 900008 bireysel uyenin, 900007 kurumsal uyenin siparisinde (K-152).
 const DIRECT_SERIAL = "ZW-2026-900008";
 const OTHERS_SERIAL = "ZW-2026-900007";
+// Uye olmayan musterinin kaydi; sonradan ayni e-postayla uye olur (kod incelemesi 8b).
+const LATER_SERIAL = "ZW-E2E-SONRA-UYE";
 const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
 
 test.afterAll(async () => {
-  await sql("DELETE FROM warranties WHERE serial_number = ANY($1)", [[DEALER_SERIAL, FORCE_SERIAL, DIRECT_SERIAL, OTHERS_SERIAL]]);
+  await sql("DELETE FROM warranties WHERE serial_number = ANY($1)", [[DEALER_SERIAL, FORCE_SERIAL, DIRECT_SERIAL, OTHERS_SERIAL, LATER_SERIAL]]);
   await closeDatabase();
 });
 
@@ -101,6 +103,11 @@ test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Ko
   const visitor = await newVisitor(browser);
   expect((await visitor.request.get(address)).status()).toBe(404);
   await visitor.close();
+  const otherMember = await newVisitor(browser);
+  const otherPage = await otherMember.newPage();
+  await memberLogin(otherPage, "Kurumsal");
+  expect((await otherPage.request.get(address)).status()).toBe(404);
+  await otherMember.close();
 
   // Yonetici acar.
   const admin = await newVisitor(browser);
@@ -167,4 +174,32 @@ test("Zenweld'in doğrudan sattığı makine: fatura istenmez; başkasının sip
   expect(await sql("SELECT check_status, proof, seller_tax_number, invoice_file_key FROM warranties WHERE serial_number = $1", [DIRECT_SERIAL])).toEqual([
     { check_status: "approved", proof: "sap", seller_tax_number: "", invoice_file_key: null },
   ]);
+});
+
+test("üye olmadan kaydedilen garanti, sonradan aynı e-postayla açılan hesabın Garantilerim'inde görünür; başka üye görmez (kod incelemesi 8b)", async ({ page, browser }) => {
+  const stamp = Date.now();
+  const email = `sonra-uye-${stamp}@ornek.com`;
+  // Uye olmayan musterinin kaydi (formdan kayit yukaridaki testlerde); e-posta
+  // buyuk harfle yazilmis: uyeyle eslesme buyuk/kucuk harfe bakmaz.
+  const [product] = await sql<{ id: string; name: string; category_id: string }>("SELECT id, name, category_id FROM products WHERE active ORDER BY id LIMIT 1");
+  await sql(
+    `INSERT INTO warranties (id, serial_number, category_id, product_id, product_name, owner_name, email, phone, city, postal_code, address,
+                             seller_tax_number, registered_at, expires_at, proof, check_status)
+     VALUES ($1, $2, $3, $4, $5, 'Deneme Müşteri', $6, '05551112233', 'Ankara', '06370', 'Deneme Mah.', '1234567890', now(), '2028-12-31', 'invoice', 'approved')`,
+    [`w-sonra-uye-${stamp}`, LATER_SERIAL, product.category_id, product.id, product.name, email.toUpperCase()],
+  );
+
+  // Ayni e-postayla yeni uyelik: kayit Hesabim › Garantilerim'de.
+  await registerMember(page.request, email, "uzun-sifre-1");
+  await page.goto("/hesabim/garantilerim");
+  await expect(page.locator(`[data-garanti="${LATER_SERIAL}"]`)).toBeVisible();
+
+  // Baska e-postayla acilan uye gormez: listesi bos.
+  const other = await newVisitor(browser);
+  const otherPage = await other.newPage();
+  await registerMember(otherPage.request, `baska-uye-${stamp}@ornek.com`, "uzun-sifre-1");
+  await otherPage.goto("/hesabim/garantilerim");
+  await expect(otherPage.getByText("Kayıtlı garanti bulunamadı.")).toBeVisible();
+  await expect(otherPage.locator(`[data-garanti="${LATER_SERIAL}"]`)).toHaveCount(0);
+  await other.close();
 });

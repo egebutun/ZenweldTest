@@ -179,9 +179,9 @@ export async function serviceLogin(page: Page, account: { username: string; pass
   await expect(page).toHaveURL(/\/teknik-servis\/?$/);
 }
 
-/** Bireysel demo uyesiyle giris (hesap README'deki tablodan). */
-export async function memberLogin(page: Page): Promise<void> {
-  const { email, password } = demoAccount("Bireysel");
+/** Demo uyesiyle giris (hesap README'deki tablodan); verilmezse bireysel uye. */
+export async function memberLogin(page: Page, role: "Bireysel" | "Kurumsal" = "Bireysel"): Promise<void> {
+  const { email, password } = demoAccount(role);
   await page.goto("/giris");
   // Yalnizca sayfanin formu: alt bilgideki bulten kutusu da e-posta alanidir.
   const form = page.locator("main form").filter({ has: page.locator("input[type=password]") });

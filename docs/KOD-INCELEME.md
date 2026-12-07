@@ -414,12 +414,6 @@ bu parçadan.
   (`packages/auth/src/server/password.ts:24-27`); canlıya üye yüklenmediği
   için (K-91) kullanılmayan yol, kapatılsın.
 
-**Test boşlukları (2. parça):** sonradan aynı e-postayla açılan hesabın
-garantiyi görmesi (`garanti-kaydi.spec.ts:101` yorumu "başka üye açamaz"
-diyor ama denemiyor); `clientInfo` ve deneme sayacı; olmayan hesapta aynı
-yanıt; servis hesabının `/api/yonetim/*`, üyenin `/api/teknik-servis/*`
-çağırması; `yonetici:olustur` komutu.
-
 ### 3. Veritabanı katmanı
 
 Genel durum iyi: şema geçiş betikleriyle birebir uyumlu; bekleyen geçişler

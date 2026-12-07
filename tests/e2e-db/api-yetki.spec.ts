@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
-import type { APIRequestContext } from "@playwright/test";
-import { expect, test } from "./yardimci";
+import type { APIRequestContext, Browser } from "@playwright/test";
+import { demoAccount, serviceAccount } from "../e2e/yardimci";
+import { expect, newVisitor, test } from "./yardimci";
 
 /**
  * SUNUCU UCLARININ YETKI DENETIMI, VERITABANI MODU (kod incelemesi 11.6)
@@ -16,6 +17,8 @@ import { expect, test } from "./yardimci";
  * - Herkese acik uc (PUBLIC; giris, kayit, formlar): baska siteden gelen
  *   istek 403. Cerezsiz istek kayit yapabileceginden gonderilmez.
  * - Zamanlanmis is ucu (BEARER): anahtarsiz ve yanlis anahtarla 401.
+ * - Baska turden oturum gecmez (kod incelemesi 8c): servis hesabi panel
+ *   uclarini, uye servis ve panel uclarini cagiramaz (401).
  *
  * Herkese acik bir uc eklenince bu listelere nedeniyle yazilir; yazilmazsa
  * test onu oturum isteyen uc sayar ve duser. Okuma uclari (GET) burada
@@ -89,12 +92,39 @@ test("herkese açık uçlar: başka siteden gelen istek 403", async ({ request }
   }
 });
 
+test("başka türden oturum geçmez: servis hesabı panel uçlarını, üye servis ve panel uçlarını çağıramaz (401)", async ({ browser }) => {
+  const guarded = writeEndpoints().filter((e) => !(e.key in PUBLIC || e.key in BEARER));
+  const panel = guarded.filter((e) => e.path.startsWith("/api/yonetim/"));
+  const service = guarded.filter((e) => e.path.startsWith("/api/teknik-servis/"));
+  expect(panel.length).toBeGreaterThan(50);
+  expect(service.length).toBeGreaterThan(5);
+
+  const serviceSession = await signedIn(browser, "/api/teknik-servis/oturum/giris", serviceAccount("Merkez Servis"));
+  for (const endpoint of panel) {
+    expect.soft(await status(serviceSession.request, endpoint), `${endpoint.key}: servis hesabının oturumuyla`).toBe(401);
+  }
+  await serviceSession.close();
+
+  const memberSession = await signedIn(browser, "/api/uyelik/giris", demoAccount("Bireysel"));
+  for (const endpoint of [...panel, ...service]) {
+    expect.soft(await status(memberSession.request, endpoint), `${endpoint.key}: üye oturumuyla`).toBe(401);
+  }
+  await memberSession.close();
+});
+
 test("zamanlanmış iş uçları: anahtarsız ve yanlış anahtarla 401", async ({ request }) => {
   for (const endpoint of writeEndpoints().filter((e) => e.key in BEARER)) {
     expect.soft(await status(request, endpoint), `${endpoint.key}: anahtarsız`).toBe(401);
     expect.soft(await status(request, endpoint, { authorization: "Bearer yanlis-anahtar" }), `${endpoint.key}: yanlış anahtar`).toBe(401);
   }
 });
+
+/** Verilen giris ucuyla oturum acilmis yeni tarayici baglami. */
+async function signedIn(browser: Browser, path: string, data: Record<string, string>) {
+  const context = await newVisitor(browser);
+  expect((await context.request.post(path, { data })).status(), `${path} girişi`).toBe(200);
+  return context;
+}
 
 /** Ucun cevap kodu; govde bos nesne (gecersiz istek: hicbir kayit yazilmaz). */
 async function status(request: APIRequestContext, endpoint: Endpoint, headers: Record<string, string> = {}): Promise<number> {
