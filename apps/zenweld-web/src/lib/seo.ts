@@ -3,7 +3,6 @@ import {
   RETURN_WINDOW_DAYS,
   pagePath,
   pagedTitle,
-  HOME_FAQ_COUNT,
   isDiscountActive,
   isInWarehouse,
   productBrand,
@@ -510,16 +509,15 @@ export function placeholderPageMetadata(opts: { path: string; title: string; des
 }
 
 /**
- * Anasayfadaki sik sorulan sorular icin FAQPage yapisal verisi.
- * Google bu sorulari arama sonucunda dogrudan gosterebiliyor.
+ * SSS sayfasinin sorulari icin FAQPage yapisal verisi (KARARLAR K-123):
+ * sitenin soru-cevaplari Google'a yalnizca SSS sayfasindan gider
+ * (anasayfadan ve Hakkimizda'dan gitmez; ayni soru-cevap sitede tek yerde
+ * isaretlenir). Bos soru ya da cevap gitmez; soru
+ * kalmazsa null.
  */
-/** Anasayfadaki sorular (sitede gorunenlerle ayni, HOME_FAQ_COUNT). */
-export function faqJsonLd(faqs: FaqItem[]): Record<string, unknown> {
-  return faqPageJsonLd(faqs.slice(0, HOME_FAQ_COUNT));
-}
-
-/** Soru-cevap listesi (anasayfanin SSS'si, Hakkimizda'nin sonundaki soru; K-160). */
-export function faqPageJsonLd(items: { question: string; answer: string }[]): Record<string, unknown> {
+export function sssFaqJsonLd(faqs: FaqItem[]): Record<string, unknown> | null {
+  const items = faqs.filter((f) => f.question.trim() && f.answer.trim());
+  if (items.length === 0) return null;
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",

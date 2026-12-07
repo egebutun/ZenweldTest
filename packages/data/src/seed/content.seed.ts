@@ -1,5 +1,4 @@
 import type { BlogPost, FaqItem, Quote, WarrantyRecord } from "../types";
-import { ABOUT_FAQ_ANSWER, ABOUT_FAQ_QUESTION } from "./company.seed";
 
 const lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.";
 
@@ -24,7 +23,14 @@ export const faqs: FaqItem[] = [
   { id: "f7", topic: "siparis", question: "Teklifim ne kadar sürede yanıtlanır?", answer: "Teklif talepleriniz iş günlerinde ortalama 24 saat içinde yanıtlanır." },
   { id: "f8", topic: "genel", question: "Bayi olmak için ne yapmalıyım?", answer: "Keşfet > Bayilik Başvurusu sayfasındaki formu doldurun; ekibimiz başvurunuzu inceleyip sizinle iletişime geçer." },
   // docs/SEO.md › 11: Hakkimizda'nin sonundaki soru-cevapla ayni (K-160).
-  { id: "f9", topic: "genel", question: ABOUT_FAQ_QUESTION, answer: ABOUT_FAQ_ANSWER },
+  // docs/SEO.md › 11: "hangi ülkenin markası" aramaları; Google'a SSS sayfasından soru-cevap olarak gider (KARARLAR K-160, K-123).
+  {
+    id: "f9",
+    topic: "genel",
+    question: "Zenweld hangi ülkenin markası?",
+    answer:
+      "Zenweld, İstanbul merkezli bir Türk markasıdır. 2012’den bu yana Shenzhen Jasic’in Türkiye’deki yetkili distribütörü ve OEM çözüm ortağıyız; 2016’da İstanbul İkitelli OSB’de ilk üretim hattımızı kurduk, 2026’da resmî açılışını yaptığımız İzmir fabrikamızla küresel teknolojiyi Türkiye’de üretiyoruz.",
+  },
 ];
 
 export const quotes: Quote[] = [

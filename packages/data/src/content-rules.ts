@@ -72,13 +72,12 @@ export function emptyAboutContent(): AboutContent {
     vision: { eyebrow: "", text: "" },
     mission: { eyebrow: "", text: "" },
     values: { ...heading, items: [] },
-    faq: { ...heading, items: [] },
     updatedAt: "",
   };
 }
 
 /** Hakkimizda listelerinin en fazla oge sayisi (panel ve sunucu ayni). */
-export const ABOUT_LIMITS = { stats: 8, cards: 12, journey: 20, partnership: 8, sites: 4, photos: 6, values: 8, faq: 10 } as const;
+export const ABOUT_LIMITS = { stats: 8, cards: 12, journey: 20, partnership: 8, sites: 4, photos: 6, values: 8 } as const;
 
 /** Bağlantı adresi sitenin icinde olmali: "/" ile baslar, bosluk ve "//" yok; bos olabilir. */
 export const isSiteLink = (href: string) => href === "" || (/^\/[^\s]*$/.test(href) && !href.startsWith("//"));

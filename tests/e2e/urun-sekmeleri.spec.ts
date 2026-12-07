@@ -27,7 +27,9 @@ test("bütün sekmelerin içeriği sunucunun HTML'inde; seçili olmayan gizli", 
     await expect(panel(page, "description")).toContainText(product.description.slice(0, 120));
     await expect(panel(page, "box")).toContainText(product.inTheBox[0]);
     await expect(panel(page, "warranty")).toContainText(tr.product.warrantyMonths.replace("{months}", String(product.warrantyMonths)));
-    await expect(panel(page, "faq")).toContainText(seed.faqs[0].question);
+    // SSS sekmesi: sitenin butun sorulari (SSS sayfasiyla ayni sira); cevaplar yalnizca soru acilinca eklenir.
+    expect(await panel(page, "faq").locator("button").allTextContents()).toEqual(seed.faqs.map((f) => f.question));
+    await expect(panel(page, "faq")).not.toContainText(seed.faqs[0].answer.slice(0, 40));
   } finally {
     await context.close();
   }

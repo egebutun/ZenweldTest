@@ -13,11 +13,11 @@ import Link from "@/components/common/Link";
  * Icerik yonetim panelinden (/yonetim/hakkimizda) gelir. Bolumler ve
  * sirasi sabittir: ust bolum, rakamlar, biz kimiz (vurgu kutusuyla), ne
  * sunuyoruz (kartlar ilgili sayfaya gider), yolculugumuz, cozum ortakligi,
- * tesislerimiz, vizyon ve misyon, degerlerimiz, soru-cevap. Bos birakilan
- * bolum gosterilmez. Sayfanin tek H1'i ust bolumun basligidir; her bolumun
- * basligi H2. Ilk ekrandaki fotograf hemen, digerleri ekrana yaklasinca
- * yuklenir (docs/SEO.md › 18, madde 16); kutular olculu oldugu icin sayfa
- * kaymaz.
+ * tesislerimiz, vizyon ve misyon, degerlerimiz (soru-cevap bolumu yok:
+ * sorular SSS sayfasinda). Bos birakilan bolum gosterilmez. Sayfanin tek
+ * H1'i ust bolumun basligidir; her bolumun basligi H2. Ilk ekrandaki
+ * fotograf hemen, digerleri ekrana yaklasinca yuklenir (docs/SEO.md › 18,
+ * madde 16); kutular olculu oldugu icin sayfa kaymaz.
  */
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -314,30 +314,6 @@ function Values({ values }: { values: AboutContent["values"] }) {
   );
 }
 
-function Faq({ faq }: { faq: AboutContent["faq"] }) {
-  const items = faq.items.filter((q) => q.question && q.answer);
-  if (items.length === 0) return null;
-  // Bolum basligi varsa sorular H3, yoksa her soru kendi H2'si.
-  const Question = faq.title ? "h3" : "h2";
-  return (
-    <section className="bg-white py-16 lg:py-20">
-      <div className="zw-container">
-        <div className="max-w-4xl">
-          <SectionHeading heading={faq} />
-          <div className="mt-6 divide-y divide-zw-grey-200 border-y border-zw-grey-200">
-            {items.map((q) => (
-              <div key={q.id} className="py-6">
-                <Question className="font-display text-2xl font-bold uppercase leading-tight">{q.question}</Question>
-                <p className="mt-3 leading-relaxed text-zw-grey-700">{q.answer}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function AboutPage() {
   const { about } = useDatabase();
   return (
@@ -351,7 +327,6 @@ export default function AboutPage() {
       <Facilities facilities={about.facilities} />
       <VisionMission vision={about.vision} mission={about.mission} />
       <Values values={about.values} />
-      <Faq faq={about.faq} />
     </>
   );
 }

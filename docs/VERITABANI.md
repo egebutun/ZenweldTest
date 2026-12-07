@@ -1512,10 +1512,11 @@ açıklaması) durur. Bağlantı adresleri sitenin içindedir (`/` ile başlar).
 | `facilities` | Tesislerimiz: `eyebrow`, `title`, `image`, `imageAlt`, `sites [{ id, label, title, text, address }]`, `photos [{ id, url, caption }]` (görseli olmayan fotoğraf kaydedilmez) | 4 tesis, 6 fotoğraf |
 | `vision`, `mission` | `eyebrow`, `text` | — |
 | `values` | Değerlerimiz: `eyebrow`, `title`, `items [{ id, title, text }]` | 8 |
-| `faq` | Soru-cevap: `eyebrow`, `title` (isteğe bağlı), `items [{ id, question, answer }]` | 10 |
 
 Kayıt yoksa (0035 geçişinden sonra, `db:yukle` çalışmadan) site boş
-içerik okur ve Hakkımızda'nın bölümleri gösterilmez.
+içerik okur ve Hakkımızda'nın bölümleri gösterilmez. Soru-cevap (`faq`)
+alanı yoktur (KARARLAR K-160); eski bir kayıtta kalmışsa sitede
+kullanılmaz ve panelden ilk kayıtta silinir.
 
 ### `page_seo` — sabit sayfaların arama bilgileri
 
@@ -2117,7 +2118,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 120).
+- `packages/data/src/index.ts`'tedir (bugün 121).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur. Tutarsa kayıt sonraki açılışlarda da
   kullanılır; yalnızca panelde dokunulmamış örnek bayi ve satıcıların stok
@@ -2160,7 +2161,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Yorum | 11 | 10'u onaylı, 1'i onay bekliyor; hepsi ekipmanlarda |
 | Video | 5 | Sahibinin YouTube Shorts videoları; hepsi Y300 QCW'ye bağlı, anasayfada; ürün sayfasında değil (K-125) |
 | Blog / haber / etkinlik | 6 / 4 / 9 | Eski sitenin İzmir tesisi ve Hırdavat Fuarı 2026 haberleri ile WIN EURASIA 2026 etkinliği dahil (K-121) |
-| SSS / temsilci / yasal metin | 9 / 11 / 11 | SSS'nin sonuncusu "Zenweld hangi ülkenin markası?" (Hakkımızda'daki soru-cevapla aynı; SEO.md › 11) |
+| SSS / temsilci / yasal metin | 9 / 11 / 11 | SSS'nin sonuncusu "Zenweld hangi ülkenin markası?" (SEO.md › 11; Hakkımızda'da soru-cevap yok, K-160) |
 | Belge | 0 | Panelden yüklenir |
 | Mağaza ayarları | — | 9 POS, 2 havale hesabı, 6 kargo firması; kargo ücretsiz sınırı 5.000 ₺, kargo 250 ₺, stok geçerlilik süresi 3 gün |
 

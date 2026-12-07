@@ -1758,18 +1758,21 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       pasifleşir (ör. rakam 8).
 - [ ] Sitede Hakkımızda: metin sahibinin taslağıyla aynı; tek H1 (üst
       bölümün başlığı); 5 rakam, 6 kart, 8 yıl, 4 madde, 2 tesis ve 2
-      açıklamalı fotoğraf, vizyon ve misyon, 5 değer ve "Zenweld hangi
-      ülkenin markası?" soru-cevabı; altta ayrı iletişim bandı yok. Kartlar
+      açıklamalı fotoğraf, vizyon ve misyon ve 5 değer; soru-cevap bölümü
+      yok; altta ayrı iletişim bandı yok. Kartlar
       ilgili sayfaya gider (Kişisel koruyucu ekipman → `/guvenlik`). Sekme
       başlığı "Hakkımızda: Türk Kaynak Makinesi Markası | ZENWELD";
-      sayfa kaynağında soru-cevap `FAQPage` olarak var. Telefonda yana
+      sayfa kaynağında soru-cevap (`FAQPage`) yok. Telefonda yana
       taşmaz; açılırken kaymaz; ilk fotoğraf dışındakiler aşağı inildikçe
       yüklenir (`tests/e2e/hakkimizda.spec.ts`).
-- [ ] SSS sayfasının sonunda "Zenweld hangi ülkenin markası?" sorusu,
-      Hakkımızda'dakiyle aynı cevapla.
-- [ ] SSS sırası sitedeki SSS sayfasında, ürün sekmesinde ve anasayfada (ilk
-      6) aynıdır; anasayfanın Google'a giden SSS bilgisinde de aynı 6 soru
-      vardır.
+- [ ] SSS sayfasının sonunda "Zenweld hangi ülkenin markası?" sorusu (bu
+      soru Hakkımızda'da yok).
+- [ ] SSS sırası sitedeki SSS sayfasında, ürün sekmesinde (bütün sorular,
+      bugün 9) ve anasayfada (ilk 6) aynıdır.
+- [ ] Google'a giden soru-cevap bilgisi (`FAQPage`) yalnızca SSS sayfasının
+      kaynağında var ve bütün soruları taşır; anasayfanın ve Hakkımızda'nın
+      kaynağında yok. Hiçbir soru iki kez işaretli değil (iki mod;
+      `tests/e2e/sss.spec.ts`, `tests/e2e-db/sss.spec.ts`).
 - [ ] JavaScript kapalı açılan anasayfada ilk 6 sorunun, SSS sayfasında
       bütün soruların cevabı sayfada var; kapalı soruların cevabı gizli,
       SSS sayfasında ilk soru açık. Soruya basınca cevabı açılır, açık

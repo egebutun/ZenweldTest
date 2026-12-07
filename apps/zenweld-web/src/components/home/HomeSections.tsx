@@ -325,9 +325,9 @@ function CtaCard({
 /**
  * Sik sorulan sorular (ilk 6) ve blog (en yeni 3) yan yana.
  *
- * SEO icin onemli: sorular sayfanin HTML'inde duz metin olarak bulunur
- * ve ayrica FAQPage yapisal verisi olarak arama motoruna bildirilir
- * (bkz. app/(site)/page.tsx).
+ * SEO icin onemli: sorular ve cevaplari sayfanin HTML'inde bulunur.
+ * FAQPage yapisal verisi anasayfadan degil, SSS sayfasindan gider
+ * (app/(site)/sss/layout.tsx; KARARLAR K-123).
  */
 export function FaqAndBlog() {
   const t = useT();

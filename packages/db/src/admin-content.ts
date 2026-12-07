@@ -728,7 +728,6 @@ function parseAbout(value: unknown): Omit<AboutContent, "updatedAt"> | PanelFail
   const partnership = record(input.partnership);
   const facilities = record(input.facilities);
   const values = record(input.values);
-  const faq = record(input.faq);
 
   const stats = list(input.stats, ABOUT_LIMITS.stats, (r) => ({ id: text(r.id, 100), value: text(r.value, 100), label: text(r.label, SHORT) }));
   const cards = list(offer.cards, ABOUT_LIMITS.cards, (r) => {
@@ -746,8 +745,7 @@ function parseAbout(value: unknown): Omit<AboutContent, "updatedAt"> | PanelFail
   }));
   const photos = list(facilities.photos, ABOUT_LIMITS.photos, (r) => ({ id: text(r.id, 100), url: image(r.url), caption: text(r.caption, SHORT) }));
   const principles = list(values.items, ABOUT_LIMITS.values, item);
-  const questions = list(faq.items, ABOUT_LIMITS.faq, (r) => ({ id: text(r.id, 100), question: text(r.question, SHORT), answer: text(r.answer, MEDIUM) }));
-  if (!stats || !cards || !milestones || !partners || !sites || !photos || !principles || !questions) return invalid();
+  if (!stats || !cards || !milestones || !partners || !sites || !photos || !principles) return invalid();
 
   const heroImage = image(hero.image);
   const storyImage = image(story.image);
@@ -788,11 +786,10 @@ function parseAbout(value: unknown): Omit<AboutContent, "updatedAt"> | PanelFail
     vision: { eyebrow: text(vision.eyebrow, SHORT), text: text(vision.text, MEDIUM) },
     mission: { eyebrow: text(mission.eyebrow, SHORT), text: text(mission.text, MEDIUM) },
     values: { ...heading(values), items: principles },
-    faq: { ...heading(faq), items: questions },
   };
 }
 
-const ABOUT_KEYS = ["hero", "stats", "story", "offer", "journey", "partnership", "facilities", "vision", "mission", "values", "faq"] as const;
+const ABOUT_KEYS = ["hero", "stats", "story", "offer", "journey", "partnership", "facilities", "vision", "mission", "values"] as const;
 
 /** Hakkımızda sayfasini kaydeder (tek kayit). input: { about, updatedAt }. */
 export async function adminSaveAbout(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult<Saved>> {

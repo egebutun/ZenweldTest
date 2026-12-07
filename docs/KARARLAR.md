@@ -1522,8 +1522,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   ve alttaki iletişim bandı kullanılmaz.
 - Bölümler ve sırası sabittir: üst bölüm, rakamlar, biz kimiz, ne
   sunuyoruz, yolculuğumuz, çözüm ortaklığı, tesislerimiz, vizyon ve
-  misyon, değerlerimiz, soru-cevap. Her yazı, liste ve fotoğraf panelden
-  değişir (K-45); boş bölüm gösterilmez.
+  misyon, değerlerimiz. Her yazı, liste ve fotoğraf panelden değişir
+  (K-45); boş bölüm gösterilmez. (İlk hali: en sonda soru-cevap bölümü
+  vardı. **Değişti:** sahibinin kararıyla kalktı; sorular yalnızca SSS'de.)
 - Sayfanın sonunda kapanış cümlesi ve iletişim düğmesi yoktur.
 - "Ne sunuyoruz" kartları ilgili sayfaya bağlanır. Kişisel koruyucu ekipman
   kartı Güvenlik bölümünde ürün olmasa da `/guvenlik`'e gider; Cobot
@@ -1531,8 +1532,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Fotoğraflar sahibinin seçtikleridir; Çözüm ortaklığı bölümü fotoğrafsızdır.
 - SEO önerisi uygulandı (SEO.md › 11): sayfa başlığı, Google açıklaması,
   "Ne sunuyoruz"un giriş paragrafı ve "Zenweld hangi ülkenin markası?"
-  soru-cevabı (sayfanın sonunda ve SSS'de; Google'a soru-cevap olarak
-  gider).
+  soru-cevabı. Soru-cevap yalnızca SSS'dedir ve Google'a SSS sayfasından
+  soru-cevap olarak gider (K-123). (İlk hali: Hakkımızda'nın sonunda da
+  vardı ve Google'a oradan gidiyordu. **Değişti:** sahibinin kararı.)
 - **Neden:** Sahibinin kararı. Kurumsal metin bir yerde, eksiksiz dursun;
   sabit bölümler tasarımın panelden bozulmasını önler.
 
@@ -1781,6 +1783,14 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   için ayrı bir filtre kalmadı; sahibinin onayıyla.)
 - Teslim süresi, iade kargo ücreti ve barkod (GTIN) sahibinden
   öğrenilince eklenir.
+- **Soru-cevap (`FAQPage`) yalnızca SSS sayfasından gider (sahibinin
+  kararı):** SSS'nin bütün soruları; anasayfadan ve Hakkımızda'dan
+  gitmez; her soru sitede tek yerde işaretlidir (Google'ın soru-cevap
+  kuralı buydu; Google bu görünümü 7 Mayıs 2026'dan beri hiç
+  göstermiyor, veri yine geçerli). Sayfa metni ayrıdır: anasayfanın SSS bölümünde ve SSS
+  sayfasında cevaplar da sayfadadır, ürün sayfasının SSS sekmesinde
+  yalnızca sorular. (İlk hali: anasayfadan ilk 6 soru, Hakkımızda'dan
+  kendi sorusu. **Değişti.**)
 - **Neden:** Google Alışveriş ve arama sonuçlarında fiyatın yanında kargo,
   iade ve yıldız görünmesi tıklanmayı artırır; uydurma yorumla yıldız
   göstermek Google'ın kurallarına aykırıdır.

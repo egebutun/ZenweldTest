@@ -677,8 +677,10 @@ alıcının kullandığı **halk arası adlar** ve Google'da gerçekten sorulan
 > Türkiye genelindeki yetkili bayi ve servis ağımızla yerinde destek
 > veriyoruz.
 
-- **Soru-cevap** (uygulandı: Hakkımızda'nın sonunda ve SSS'nin sonunda;
-  Hakkımızda'da Google'a `FAQPage` olarak gider). İlk taslak "2016'da
+- **Soru-cevap** (uygulandı; 7 Aralık 2026'dan beri yalnızca SSS'nin
+  sonunda ve Google'a SSS sayfasından `FAQPage` olarak gider. Önce
+  Hakkımızda'nın sonunda da vardı; sahibinin kararıyla oradan kalktı,
+  KARARLAR K-160, K-123). İlk taslak "2016'da
   açtığımız İzmir fabrikamızda" diyordu; sahibinin yeni metnine göre
   2016'da İkitelli'de ilk üretim hattı kuruldu, İzmir fabrikası 2026'da
   açıldı. Düzeltilmiş hali:
@@ -959,7 +961,7 @@ Google'da üst sıralara çıkmak için yapılacakların tam listesi. İşaretli
 maddeler bugün hazır; işaretsizler sırayla yapılıp işaretlenir. Her
 maddenin sonunda kimin yapacağı yazar: **Panel** (sahibi, yönetim
 panelinden), **Kod** (sahibinin onayıyla, kod değişikliği), **Sahibi**
-(site dışı işler). SEO işlerinin sırası ve numarası (B1–B7, A1–A8, C1–C7):
+(site dışı işler). SEO işlerinin sırası ve numarası (B1–B7, A1–A8, C1–C8):
 [YAPILACAKLAR.md](YAPILACAKLAR.md) › SEO — anahtar kelime çalışmasından
 kalan işler.
 
@@ -1101,8 +1103,9 @@ tasarımını yaptıktan sonra.
       sayfasının SSS sekmesinde yalnızca sorular kalır: aynı genel sorular
       her üründe tekrar eder, Google için değeri düşük (sahibinin kararı).
       SSS'deki iki yer tutucu cevap (şebeke, jeneratör) da artık HTML'de;
-      gerçek metinleri [4. bölümde](#4-içerik). Yapısal verinin yeri C7'de
-      (6. bölüm). **Kod**
+      gerçek metinleri [4. bölümde](#4-içerik). Yapısal veri 7 Aralık'tan
+      beri yalnızca SSS sayfasından gider (C7; 6. bölüm). Ürün sayfasının
+      SSS sekmesi sitenin bütün sorularını gösterir (bugün 9). **Kod**
 - [ ] **Sayfa sayfa düzenleme** (her sayfa, anahtar kelime haritasındaki
       [6. bölüm](#6-anahtar-kelime-haritası) hedef terimine göre aynı
       kontrol listesiyle: ad ve H1, link, meta title, meta description,
@@ -1160,7 +1163,8 @@ En büyük etken: Google, aramaya en iyi cevabı veren sayfayı üste koyar.
       hangi ülkenin markası?" sorusu eklendi, 2 Aralık 2026.)
 - [x] Hakkımızda'ya ek paragraf ve soru-cevap
       ([11. bölüm](#11-hakkımızda); A5). 2 Aralık 2026, sayfanın yeni
-      tasarımıyla (K-160).
+      tasarımıyla (K-160). 7 Aralık 2026: soru-cevap sahibinin kararıyla
+      Hakkımızda'dan kalktı, yalnızca SSS'de (C7).
 - [ ] Kullanım kılavuzu PDF'leri; bugün bütün ürünlerde kılavuz linki yer
       tutucu (`#`). **Panel**
 - [ ] Ürün kullanım ve ayar videoları (YouTube ya da kendi çektiğimiz
@@ -1194,8 +1198,9 @@ gerçek olup olmadığına bakar.
 
 ### 6. Yapısal veri (zengin sonuçlar)
 
-Google sonuçlarında fiyat, stok, yıldız ve soru-cevap görünmesini sağlar;
-tıklanma oranını artırır.
+Google sonuçlarında fiyat, stok ve yıldız görünmesini sağlar; tıklanma
+oranını artırır. (Soru-cevap görünümü Google'da 7 Mayıs 2026'dan beri
+hiçbir sitede çıkmıyor; aşağıda, C7.)
 
 - [x] Ürün yapısal verisi (altyapı): fiyat, stok, marka, teknik
       özellikler. Bugün fiyatlar temsili, 31 üründe açıklama ve teknik
@@ -1206,6 +1211,17 @@ tıklanma oranını artırır.
 - [x] Videolar (`VideoObject`): ürün sayfasında o ürünün, Videolar
       sayfasında (`/videolar`) bütün videolar; site haritasında video
       bilgisi (K-123, K-125). İçerik: başlıklar A2'de, yeni videolar A7'de.
+- [ ] **Bulgu (7 Aralık 2026): videolar Google'ın video sonuçlarında
+      büyük olasılıkla çıkmaz** (C8). Google Aralık 2023'ten beri video
+      sonucunu yalnızca videonun ana içerik olduğu sayfada gösteriyor;
+      örnek olarak saydığı sayfalar tam olarak bizimkiler: videonun
+      ürünü tamamladığı ürün sayfası ve eşit önemde birçok videonun
+      listelendiği sayfa (Videolar). K-123 ve K-125'teki "video
+      sonuçlarında çıkabilsin" beklentisi bu yüzden bugünkü haliyle
+      karşılanmıyor; veri kurala aykırı değil, yalnızca bu görünümü
+      sağlamıyor. Öneri: her videoya kendi sayfası (video ana içerik;
+      ürün sayfası ve Videolar o sayfaya bağlanır). **Sahibi**, sonra
+      **Kod**
 - [x] Ürünün onaylı yorumları varsa yıldız (`AggregateRating`);
       yalnızca gerçek yorumlarla, veritabanı modunda (B3; K-123).
 - [x] Ürüne kargo ve iade bilgisi (`shippingDetails`,
@@ -1221,15 +1237,25 @@ tıklanma oranını artırır.
 - [ ] Barkod (GTIN): ürünlerin barkodu varsa eklenecek (C6). **Sahibi**,
       sonra **Kod**
 - [x] Hakkımızda'nın sonundaki soru-cevap (`FAQPage`) (2 Aralık 2026;
-      K-160).
-- [ ] SSS yapısal verisinin (`FAQPage`) yeri (C7; 6 Aralık 2026 bulgusu).
-      Bugün anasayfada ilk 6 soru için gidiyor, SSS sayfasında yok.
-      Google aynı soru-cevabın sitede tek sayfada işaretlenmesini istiyor.
-      Öneri: veri SSS sayfasına (bütün sorular) taşınır, anasayfadan
-      kalkar; cevaplar iki sayfanın HTML'inde zaten var (3. bölüm). Google
-      soru-cevap zengin sonucunu 2023'ten beri yalnızca devlet ve sağlık
-      sitelerinde gösteriyor; veri yine de soruların ve cevapların
-      anlaşılmasına yardım eder. **Sahibi**, sonra **Kod**
+      K-160). 7 Aralık 2026'da kalktı: bölüm Hakkımızda'dan çıktı, soru
+      SSS'de ve SSS sayfasının verisinde (aşağıda, C7).
+- [x] SSS yapısal verisinin (`FAQPage`) yeri (C7; bulgu 6 Aralık, iş 7
+      Aralık 2026; sahibinin kararı, KARARLAR K-123). Önce anasayfada ilk 6
+      soru için gidiyordu, SSS sayfasında yoktu; Hakkımızda kendi sorusunu
+      ("Zenweld hangi ülkenin markası?") ayrıca gönderiyordu. Google'ın
+      soru-cevap kuralı aynı soru-cevabın sitede tek sayfada
+      işaretlenmesiydi. Şimdi
+      yalnızca SSS sayfasından, bütün sorularla (bugün 9) gidiyor;
+      anasayfadan ve Hakkımızda'dan gitmiyor (Hakkımızda'daki soru-cevap
+      bölümü sahibinin kararıyla kalktı, K-160). Cevaplar anasayfanın ve
+      SSS sayfasının HTML'inde durmaya devam ediyor (3. bölüm). Sonuç: üç
+      sayfada denendi, hiçbir soru iki kez işaretli değil (iki mod;
+      `tests/e2e/sss.spec.ts`, `tests/e2e-db/sss.spec.ts`). Not (7 Aralık
+      2026'da öğrenildi): Google soru-cevap görünümünü 2023'te devlet ve
+      sağlık siteleriyle sınırlamıştı; 7 Mayıs 2026'dan beri hiçbir sitede
+      göstermiyor, belgesini de Haziran 2026'da kaldırdı. `FAQPage` geçerli
+      bir veri olarak kalıyor ama Google'da görünüm sağlamıyor; asıl
+      değer cevapların sayfa metninde olması (3. bölüm). **Kod**
 - [ ] Search Console › Geliştirmeler raporunda hata kontrolü. **Sahibi**
 
 ### 7. Site dışı: bağlantılar ve marka

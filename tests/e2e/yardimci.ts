@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { test as base, expect, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { test as base, expect, type APIRequestContext, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import type { ZenweldDatabase } from "@zenweld/data";
 
 /**
@@ -223,4 +223,25 @@ export async function expectFaqAnswersInHtml(
     if (i === open) await expect(answer).toBeVisible();
     else await expect(answer).toBeHidden();
   }
+}
+
+/** Sayfanin Google'a soru-cevap (FAQPage yapisal verisi) olarak bildirdigi sorular; yoksa bos. */
+export async function markedFaqQuestions(request: APIRequestContext, path: string): Promise<string[]> {
+  const html = await (await request.get(path)).text();
+  return [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+    .map((m) => JSON.parse(m[1]) as { "@type"?: string; mainEntity?: { name: string }[] })
+    .filter((d) => d["@type"] === "FAQPage")
+    .flatMap((d) => (d.mainEntity ?? []).map((q) => q.name));
+}
+
+/**
+ * Soru-cevap bilgisi yalnizca SSS sayfasindan gider (butun sorular,
+ * sirasiyla); anasayfadan ve Hakkimizda'dan gitmez: hicbir soru sitede iki
+ * kez isaretlenmez (KARARLAR K-123). questions: SSS'nin sorulari.
+ */
+export async function expectFaqMarkedOnlyOnSss(request: APIRequestContext, questions: string[]): Promise<void> {
+  const [home, sss, about] = await Promise.all(["/", "/sss", "/hakkimizda"].map((path) => markedFaqQuestions(request, path)));
+  expect(home, "anasayfa").toEqual([]);
+  expect(about, "Hakkımızda").toEqual([]);
+  expect(sss, "SSS sayfası").toEqual(questions);
 }

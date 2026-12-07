@@ -6,8 +6,9 @@ import { SESSION, expect, test } from "./yardimci";
  *
  * Bolumler sabit sirayla ve ornek icerikle gorunur; kartlar ilgili sayfaya
  * gider; sayfanin tek H1'i var, her bolum H2; ilk ekrandaki fotograf
- * oncelikli, digerleri ekrana yaklasinca yuklenir; soru-cevap Google'a
- * gider. Panelden degisen kart sitede gorunur; site disina baglanti ve
+ * oncelikli, digerleri ekrana yaklasinca yuklenir; soru-cevap bolumu ve
+ * Google'a giden soru-cevap bilgisi yok (sorular SSS sayfasinda; K-160,
+ * K-123; tests/e2e/sss.spec.ts). Panelden degisen kart sitede gorunur; site disina baglanti ve
  * basliksiz sayfa kaydedilmez. (Veritabani modu:
  * tests/e2e-db/panel-icerik.spec.ts.)
  */
@@ -20,7 +21,7 @@ test("bütün bölümler sırayla; kartlar ilgili sayfaya; başlıklar ve görse
   await expect(page).toHaveTitle("Hakkımızda: Türk Kaynak Makinesi Markası | ZENWELD");
   await expect(main.locator("h1")).toHaveCount(1);
   await expect(main.locator("h1")).toHaveText(about.hero.title);
-  // Bolum basliklari sirayla (vizyon ve misyonun etiketleri de H2; soru kendi H2'si).
+  // Bolum basliklari sirayla (vizyon ve misyonun etiketleri de H2); soru-cevap bolumu yok.
   await expect(main.locator("h2")).toHaveText([
     about.story.title,
     about.offer.title,
@@ -30,7 +31,6 @@ test("bütün bölümler sırayla; kartlar ilgili sayfaya; başlıklar ve görse
     about.vision.eyebrow,
     about.mission.eyebrow,
     about.values.title,
-    about.faq.items[0].question,
   ]);
 
   await expect(main.getByRole("link", { name: about.hero.primary.label })).toHaveAttribute("href", "/ekipmanlar");
@@ -52,10 +52,10 @@ test("bütün bölümler sırayla; kartlar ilgili sayfaya; başlıklar ve görse
   for (let i = 1; i < 6; i++) await expect(images.nth(i)).toHaveAttribute("loading", "lazy");
   for (const alt of await images.evaluateAll((list) => list.map((img) => img.getAttribute("alt") ?? ""))) expect(alt.length).toBeGreaterThan(5);
 
-  // Soru-cevap Google'a gider.
+  // Soru-cevap bolumu ve Google'a giden soru-cevap bilgisi yok (sorular SSS sayfasinda).
+  await expect(main.getByText("Zenweld hangi ülkenin markası?")).toHaveCount(0);
   const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents();
-  const faq = jsonLd.map((t) => JSON.parse(t)).find((d) => d["@type"] === "FAQPage");
-  expect(faq.mainEntity[0]).toMatchObject({ name: about.faq.items[0].question, acceptedAnswer: { text: about.faq.items[0].answer } });
+  expect(jsonLd.map((t) => (JSON.parse(t) as { "@type"?: string })["@type"])).not.toContain("FAQPage");
 
   // Kartin baglantisi calisir.
   await main.getByRole("link", { name: /Kişisel koruyucu ekipman/ }).click();

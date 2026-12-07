@@ -17,7 +17,7 @@ import { useContentActions } from "@/lib/admin-content";
  *
  * Sitedeki sayfanin bolumleri sabit sirayla: ust bolum, rakamlar, biz
  * kimiz, ne sunuyoruz, yolculugumuz, cozum ortakligi, tesislerimiz, vizyon
- * ve misyon, degerlerimiz, soru-cevap. Her yazi, liste ve gorsel buradan
+ * ve misyon, degerlerimiz. Her yazi, liste ve gorsel buradan
  * degisir; bos birakilan bolum sitede gosterilmez. "Kaydet" denince sitedeki
  * /hakkimizda sayfasi guncellenir. Veritabani modunda kayit sunucuya
  * yazilir (lib/admin-content.ts).
@@ -69,11 +69,11 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 }
 
 /** Bolumun ustundeki kucuk etiket ve baslik. */
-function HeadingFields({ value, onChange, titleLabel = "Başlık" }: { value: AboutHeading; onChange: (v: AboutHeading) => void; titleLabel?: string }) {
+function HeadingFields({ value, onChange }: { value: AboutHeading; onChange: (v: AboutHeading) => void }) {
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
       <Field label="Etiket" hint="Başlığın üstündeki küçük yazı; sitede büyük harfle görünür." value={value.eyebrow} onChange={(eyebrow) => onChange({ ...value, eyebrow })} />
-      <Field label={titleLabel} value={value.title} onChange={(title) => onChange({ ...value, title })} />
+      <Field label="Başlık" value={value.title} onChange={(title) => onChange({ ...value, title })} />
     </div>
   );
 }
@@ -200,7 +200,7 @@ export function AboutClient() {
     setDirty(true);
     setSaved(false);
   };
-  const patch = <K extends "hero" | "story" | "offer" | "journey" | "partnership" | "facilities" | "vision" | "mission" | "values" | "faq">(
+  const patch = <K extends "hero" | "story" | "offer" | "journey" | "partnership" | "facilities" | "vision" | "mission" | "values">(
     key: K,
     value: Partial<AboutContent[K]>,
   ) => {
@@ -226,7 +226,7 @@ export function AboutClient() {
     setSaved(true);
   };
 
-  const { hero, story, offer, journey, partnership, facilities, vision, mission, values, faq } = draft;
+  const { hero, story, offer, journey, partnership, facilities, vision, mission, values } = draft;
   const images = { onError: setError, uploadNote: actions.uploadNote };
 
   return (
@@ -439,24 +439,6 @@ export function AboutClient() {
             onChange={(list) => change((d) => ({ ...d, values: { ...d.values, items: list(d.values.items) } }))}
             make={() => newItem("dg")}
             render={(item, p) => <ItemFields item={item} patch={p} />}
-          />
-        </Section>
-
-        <Section title="10. Soru-cevap" note="Sayfanın sonunda görünür ve Google'a soru-cevap olarak bildirilir.">
-          <HeadingFields value={faq} titleLabel="Başlık (isteğe bağlı)" onChange={(v) => patch("faq", v)} />
-          <ListEditor
-            title="Sorular"
-            itemLabel="Soru"
-            max={ABOUT_LIMITS.faq}
-            items={faq.items}
-            onChange={(list) => change((d) => ({ ...d, faq: { ...d.faq, items: list(d.faq.items) } }))}
-            make={() => ({ id: uid("sss"), question: "", answer: "" })}
-            render={(q, p) => (
-              <div className="grid gap-3">
-                <Field label="Soru" value={q.question} onChange={(question) => p({ question })} />
-                <Field label="Cevap" multiline rows={3} value={q.answer} onChange={(answer) => p({ answer })} />
-              </div>
-            )}
           />
         </Section>
 

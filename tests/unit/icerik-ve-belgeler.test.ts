@@ -97,7 +97,7 @@ describe("Hakkımızda", () => {
     expect([isSiteLink("/guvenlik"), isSiteLink("/ara?q=lazer"), isSiteLink("guvenlik"), isSiteLink("/a b")]).toEqual([true, true, false, false]);
   });
 
-  it("örnek içerik: bölümler dolu, kartların hepsi bağlantılı, listeler sınırın içinde; soru SSS'de de aynı", () => {
+  it("örnek içerik: bölümler dolu, kartların hepsi bağlantılı, listeler sınırın içinde; soru-cevap bölümü yok (sorular SSS'de)", () => {
     expect(about.stats).toHaveLength(5);
     expect(about.offer.cards.map((c) => c.href)).toEqual([
       "/ekipmanlar/kaynak-makineleri",
@@ -110,9 +110,10 @@ describe("Hakkımızda", () => {
     expect([about.journey.items.length, about.partnership.items.length, about.values.items.length]).toEqual([8, 4, 5]);
     expect(about.stats.length).toBeLessThanOrEqual(ABOUT_LIMITS.stats);
     expect(about.journey.items.length).toBeLessThanOrEqual(ABOUT_LIMITS.journey);
-    const [qa] = about.faq.items;
-    expect(faqs.find((f) => f.question === qa.question)?.answer).toBe(qa.answer);
+    // Hakkimizda'da soru-cevap yok; "hangi ülkenin markası" sorusu SSS'de (KARARLAR K-160).
+    expect(about).not.toHaveProperty("faq");
+    expect(faqs.map((f) => f.question)).toContain("Zenweld hangi ülkenin markası?");
     // Bos icerikte butun bolumler bos: sitede hicbiri gosterilmez.
-    expect(emptyAboutContent()).toMatchObject({ stats: [], offer: { cards: [] }, journey: { items: [] }, faq: { items: [] } });
+    expect(emptyAboutContent()).toMatchObject({ stats: [], offer: { cards: [] }, journey: { items: [] }, values: { items: [] } });
   });
 });

@@ -1,10 +1,9 @@
 import { JsonLd } from "@/components/common/JsonLd";
-import { faqJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { ReviewMarquee } from "@/components/home/ReviewMarquee";
 import { PageData } from "@/components/common/PageData";
 import { defaultSettings } from "@zenweld/data";
 import { getHomePageData, getServerCatalog } from "@/lib/server/catalog";
-import { getServerContent } from "@/lib/server/content";
 import { pageMetadataFor } from "@/lib/server/page-metadata";
 import { CategoryShowcase } from "@/components/home/CategoryShowcase";
 import { HomeHeroSection } from "@/components/home/HomeHero";
@@ -30,7 +29,6 @@ export default async function HomePage() {
   // Veritabani modunda bayi bulucunun bayileri ve one cikan yorumlar
   // sunucudan; demo modunda null.
   const pageData = await getHomePageData();
-  const { faqs } = await getServerContent();
   // Sirket satiri yoksa baslangic degerleri (Magaza Ayarlari > Sirket ve Iletisim).
   const { settings } = await getServerCatalog();
   const company = { ...defaultSettings.company, ...settings.company };
@@ -39,8 +37,6 @@ export default async function HomePage() {
     <PageData data={pageData}>
       <JsonLd data={websiteJsonLd()} />
       <JsonLd data={organizationJsonLd(company)} />
-      {/* Sorular arama sonuclarinda acilir baslik olarak cikabilsin */}
-      <JsonLd data={faqJsonLd(faqs)} />
       <HomeHeroSection />
       <TrustStrip />
       <CategoryShowcase />

@@ -2046,8 +2046,9 @@ harfle görünür.
    adres) ve altında açıklamalı fotoğraflar.
 8. **Vizyonumuz / Misyonumuz:** Yan yana iki kutu (telefonda alt alta).
 9. **Değerlerimiz:** Numaralı maddeler.
-10. **Soru-cevap:** Örnekte "Zenweld hangi ülkenin markası?" ve cevabı;
-    Google'a soru-cevap olarak bildirilir (SEO.md › 11).
+
+Sayfada soru-cevap bölümü yoktur; "Zenweld hangi ülkenin markası?" sorusu
+SSS'dedir (KARARLAR K-160).
 
 - Fotoğraflar ölçülü kutularda durur (sayfa yüklenirken kaymaz); ilk
   fotoğraf dışındakiler ekrana yaklaşınca yüklenir.
@@ -2093,8 +2094,11 @@ sayfayı açar.
   açık olan kapanır. Sorular panelden yönetilir.
 - **Cevaplar sayfada:** Kapalı soruların cevapları da sayfada (HTML'de)
   durur, yalnızca gizlidir; Google bütün cevapları tıklamadan okur (iki
-  mod). Ürün sayfasının SSS sekmesinde ise yalnızca sorular sayfadadır;
-  cevap soru açılınca eklenir.
+  mod). Ürün sayfasının SSS sekmesinde ise yalnızca sorular sayfadadır
+  (sitenin bütün soruları, bu sayfayla aynı sıra); cevap soru açılınca
+  eklenir.
+- **Google'a soru-cevap bilgisi:** Bütün sorular bu sayfadan `FAQPage`
+  olarak gider; anasayfadan ve Hakkımızda'dan gitmez (KARARLAR K-123).
 
 ---
 
@@ -2281,7 +2285,8 @@ yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kal
   olarak bildirir. WhatsApp, LinkedIn ve X'te paylaşınca başlık, açıklama ve
   görselle önizleme çıkar.
 - **Yapısal veri:** Anasayfada şirket bilgisi (marka adı ZENWELD; ticari
-  unvan Mağaza Ayarları › Şirket ve İletişim'den) ve sık sorulan sorular; ürün
+  unvan Mağaza Ayarları › Şirket ve İletişim'den); SSS sayfasında bütün sık
+  sorulan sorular (yalnızca orada; K-123); ürün
   sayfasında ürün (fiyat, stok, kargo, iade, onaylı yorum varsa yıldız;
   seçenekli üründe her seçenek ayrı); anasayfada site adı (ZENWELD); blog,
   haber ve etkinlik sayfalarında yazı, haber ve etkinlik (ülke kodla;

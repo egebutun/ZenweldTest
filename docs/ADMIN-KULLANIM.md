@@ -2358,9 +2358,8 @@ görünür; sıraları değişmez. Boş bırakılan bölüm sitede gösterilmez.
   8. **Vizyon ve misyon:** her biri için etiket ve metin.
   9. **Değerlerimiz:** Etiket, Başlık; **Değerler** (başlık, metin; en
      fazla 8).
-  10. **Soru-cevap:** "Sayfanın sonunda görünür ve Google'a soru-cevap
-      olarak bildirilir." Etiket, Başlık (isteğe bağlı); **Sorular** (soru,
-      cevap; en fazla 10).
+- Soru-cevap kartı yoktur: sorular Panel › SSS'den yönetilir (KARARLAR
+  K-160).
 
 ---
 
@@ -2368,7 +2367,8 @@ görünür; sıraları değişmez. Boş bırakılan bölüm sitede gösterilmez.
 
 Adres: `/yonetim/sss`. Açıklama: "SSS sayfasında, ürün sayfalarındaki SSS
 sekmesinde ve anasayfada (ilk 6 soru) bu sırayla görünür." Google'a
-giden SSS bilgisine de anasayfadaki aynı 6 soru girer.
+giden soru-cevap bilgisine bütün sorular girer; yalnızca SSS sayfasından
+gider (KARARLAR K-123).
 
 - **Yeni Soru** düğmesi.
 - **Tablo:** Sıra (yukarı/aşağı okları, anında), Soru (altında cevabın

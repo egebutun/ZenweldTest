@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createSeedDatabase, defaultSettings, HOME_FAQ_COUNT, productBrand } from "@zenweld/data";
-import { blogPostingJsonLd, countryCode, faqJsonLd, videoJsonLd, eventJsonLd, organizationJsonLd, productJsonLd, productSeo, websiteJsonLd } from "@/lib/seo";
+import { createSeedDatabase, defaultSettings, productBrand } from "@zenweld/data";
+import { blogPostingJsonLd, countryCode, sssFaqJsonLd, videoJsonLd, eventJsonLd, organizationJsonLd, productJsonLd, productSeo, websiteJsonLd } from "@/lib/seo";
 import { cooling, options, product } from "./ornek";
 
 const AT = { now: new Date("2026-11-02T09:00:00Z"), inStock: true };
@@ -188,12 +188,21 @@ describe("Şirket bilgisi: marka adı ve ticari unvan", () => {
   });
 });
 
-describe("anasayfanin SSS bilgisi", () => {
-  it("Google'a anasayfada gorunen sorularin aynisi gider (6 soru)", () => {
-    const faqs = createSeedDatabase(Date.now()).faqs;
-    expect(HOME_FAQ_COUNT).toBe(6);
-    const sent = faqJsonLd(faqs).mainEntity as { name: string }[];
-    expect(sent.map((q) => q.name)).toEqual(faqs.slice(0, 6).map((f) => f.question));
+describe("SSS sayfasinin soru-cevap bilgisi (FAQPage; KARARLAR K-123)", () => {
+  const names = (data: Record<string, unknown> | null) => (data?.mainEntity as { name: string }[]).map((q) => q.name);
+
+  it("SSS'nin butun sorulari sirasiyla gider; bos soru ya da cevap gitmez; soru kalmazsa veri gitmez", () => {
+    const { faqs } = createSeedDatabase(Date.now());
+    expect(names(sssFaqJsonLd(faqs))).toEqual(faqs.map((f) => f.question));
+    expect(names(sssFaqJsonLd(faqs))).toContain("Zenweld hangi ülkenin markası?");
+    const blank = [
+      { id: "a", question: "Garanti ne kadar?", answer: "24 ay.", topic: "garanti" as const },
+      { id: "b", question: "Boş cevap?", answer: " ", topic: "genel" as const },
+      { id: "c", question: " ", answer: "Sorusuz cevap.", topic: "genel" as const },
+    ];
+    expect(names(sssFaqJsonLd(blank))).toEqual(["Garanti ne kadar?"]);
+    expect(sssFaqJsonLd(blank.slice(1))).toBeNull();
+    expect(sssFaqJsonLd([])).toBeNull();
   });
 });
 

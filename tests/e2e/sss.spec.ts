@@ -1,5 +1,5 @@
 import { HOME_FAQ_COUNT, createSeedDatabase } from "@zenweld/data";
-import { expect, expectFaqAnswersInHtml, test } from "./yardimci";
+import { expect, expectFaqAnswersInHtml, expectFaqMarkedOnlyOnSss, test } from "./yardimci";
 
 /**
  * SSS CEVAPLARI SAYFANIN HTML'INDE (docs/SEO.md › 16; docs/WEBSITE-KULLANIM.md)
@@ -8,6 +8,7 @@ import { expect, expectFaqAnswersInHtml, test } from "./yardimci";
  * gonderdigi sayfada bulunur, kapali sorunun cevabi yalnizca gizlidir:
  * Google sorulara tiklamadan cevaplari okur. Ziyaretci icin gorunus ayni.
  * (Urun sayfasindaki SSS sekmesinde yalnizca sorular sayfadadir.)
+ * Soru-cevap yapisal verisi (FAQPage) yalnizca SSS sayfasindan gider (K-123, K-160).
  * Veritabani modu: tests/e2e-db/sss.spec.ts.
  */
 const { faqs } = createSeedDatabase(Date.now());
@@ -37,4 +38,8 @@ test("SSS'de soruya basınca cevabı açılır, açık olanınki kapanır", asyn
   const secondId = await second.getAttribute("aria-controls");
   await expect(page.locator(`[id="${secondId}"]`)).toBeVisible();
   await expect(page.locator(`[id="${firstId}"]`)).toBeHidden();
+});
+
+test("soru-cevap bilgisi (FAQPage) yalnızca SSS sayfasından, bütün sorularla gider; anasayfadan ve Hakkımızda'dan gitmez", async ({ request }) => {
+  await expectFaqMarkedOnlyOnSss(request, faqs.map((f) => f.question));
 });

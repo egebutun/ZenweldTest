@@ -1,14 +1,6 @@
 import type { AboutContent, SalesRep } from "../types";
 
 /**
- * "Zenweld hangi ulkenin markasi?" (docs/SEO.md › 11): Hakkimizda'nin sonunda
- * ve Sik Sorulan Sorular'da ayni metin.
- */
-export const ABOUT_FAQ_QUESTION = "Zenweld hangi ülkenin markası?";
-export const ABOUT_FAQ_ANSWER =
-  "Zenweld, İstanbul merkezli bir Türk markasıdır. 2012’den bu yana Shenzhen Jasic’in Türkiye’deki yetkili distribütörü ve OEM çözüm ortağıyız; 2016’da İstanbul İkitelli OSB’de ilk üretim hattımızı kurduk, 2026’da resmî açılışını yaptığımız İzmir fabrikamızla küresel teknolojiyi Türkiye’de üretiyoruz.";
-
-/**
  * HAKKIMIZDA SAYFASI — baslangic icerigi (KARARLAR K-160)
  *
  * Yonetim panelinden (/yonetim/hakkimizda) duzenlenir. Metinler sahibinin
@@ -130,11 +122,6 @@ export const about: AboutContent = {
       { id: "dg4", title: "Güven", text: "Verdiğimiz sözün arkasında durur; şeffaflık, dürüstlük ve uzun vadeli iş birliği anlayışıyla güveni esas alırız." },
       { id: "dg5", title: "Süreklilik", text: "Güçlü satış sonrası hizmet ağımız ve yedek parça altyapımızla ürünlerimizin ömür boyu performansını güvence altına alırız." },
     ],
-  },
-  faq: {
-    eyebrow: "Sık sorulan sorular",
-    title: "",
-    items: [{ id: "sss1", question: ABOUT_FAQ_QUESTION, answer: ABOUT_FAQ_ANSWER }],
   },
   updatedAt: "2026-12-02T09:00:00+03:00",
 };

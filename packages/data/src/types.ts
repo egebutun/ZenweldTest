@@ -1031,13 +1031,6 @@ export interface AboutPhoto {
   caption: string;
 }
 
-/** Sayfanin sonundaki soru-cevap (SEO.md › 11). */
-export interface AboutFaq {
-  id: string;
-  question: string;
-  answer: string;
-}
-
 /** Bolum basligi: ustteki kucuk etiket ve baslik. */
 export interface AboutHeading {
   eyebrow: string;
@@ -1058,7 +1051,6 @@ export interface AboutContent {
   vision: { eyebrow: string; text: string };
   mission: { eyebrow: string; text: string };
   values: AboutHeading & { items: AboutItem[] };
-  faq: AboutHeading & { items: AboutFaq[] };
   updatedAt: string;
 }
 
