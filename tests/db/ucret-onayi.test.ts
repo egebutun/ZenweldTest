@@ -1,7 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import type { ServiceSessionAccount } from "@zenweld/data";
 import {
   addServiceCharge,
   closeServiceUnrepaired,
@@ -14,7 +13,7 @@ import {
   serviceRequestAct,
 } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
-import { category, closePool, expectFailure, group, inTransaction, product } from "./ortak";
+import { category, closePool, expectFailure, group, inTransaction, product, serviceAccounts, serviceDealers } from "./ortak";
 
 /*
  * UCRET ONAYI SUNUCUDA (packages/db/src/service-approval.ts; teknik servis
@@ -29,26 +28,14 @@ const T0 = new Date("2026-12-01T09:00:00.000Z");
 const T1 = new Date("2026-12-01T10:00:00.000Z");
 const T2 = new Date("2026-12-01T11:00:00.000Z");
 
-const konya: ServiceSessionAccount = {
-  id: "sa-konya",
-  username: "konya",
-  kind: "authorized",
-  dealerId: "d-konya",
-  contactName: "Usta",
-  email: "konya@ornek.com",
-  serviceName: "Konya Servis",
-  technicians: [],
-};
+const { konya } = serviceAccounts();
 
 async function withPaidJob(run: (db: Db, client: PoolClient) => Promise<void>) {
   await inTransaction(async (client) => {
     await group(client);
     await category(client, "c1", "g1", "mig");
     await product(client, "m1", "ZW-M1");
-    await client.query(
-      `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, active)
-       VALUES ('d-konya', 'Konya Servis', 'Konya', 'Selçuklu', 'Adres', '0332', 37.9, 32.5, '{yetkili-servis}', '', true)`,
-    );
+    await serviceDealers(client, ["d-konya"]);
     await client.query("INSERT INTO service_operations (id, name, customer_price, service_pay, active) VALUES ('o1', 'Arıza tespiti', 750, 600, true)");
     await client.query("INSERT INTO service_rates (key, price) VALUES ('km', 15)");
     await client.query("INSERT INTO users (id, role, email, password_hash, first_name, last_name, phone) VALUES ('u1', 'individual', 'uye@ornek.com', 'x', 'Ü', 'Y', '1')");

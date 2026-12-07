@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import type { APIRequestContext, Cookie, Page } from "@playwright/test";
+import type { APIRequestContext, Cookie, Locator, Page } from "@playwright/test";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { isInWarehouse, salePriceExVat, warehouseStockMap, type Product, type WarehouseStockRow } from "@zenweld/data";
@@ -153,6 +153,21 @@ export async function panelLogin(page: Page, options: { fresh?: boolean } = {}):
   }
   await page.goto("/yonetim");
   await expect(page.getByRole("button", { name: "Çıkış" })).toBeVisible();
+}
+
+/**
+ * Panel formundaki alan, etiketin durdugu satirdan: etiketi alana bagli
+ * olmayan formlar icin (etiket metni icerir; tam eslesme gerekmez).
+ * Etiketi bagli alanlar icin e2e/yardimci › field.
+ */
+export function rowField(scope: Page | Locator, label: string): Locator {
+  const page = "goto" in scope ? scope : scope.page();
+  return scope
+    .locator("div")
+    .filter({ has: page.locator("label", { hasText: label }) })
+    .last()
+    .locator("input, textarea, select")
+    .first();
 }
 
 /** Teknik servis paneline giris (hesap README'deki tablodan; serviceAccount). */

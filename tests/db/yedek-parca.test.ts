@@ -1,7 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import type { ServiceSessionAccount } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import {
   addServicePart,
@@ -14,7 +13,7 @@ import {
   removeServicePart,
 } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
-import { category, closePool, expectFailure, group, inTransaction, product } from "./ortak";
+import { category, closePool, expectFailure, group, inTransaction, product, serviceAccounts, serviceDealers } from "./ortak";
 
 /*
  * YEDEK PARCA, PATLAK SEMA VE MALIYET LISTESI SUNUCUDA
@@ -30,17 +29,7 @@ type Db = NodePgDatabase<typeof schema>;
 const T0 = new Date("2026-12-01T09:00:00.000Z");
 const T1 = new Date("2026-12-01T10:00:00.000Z");
 
-const konya: ServiceSessionAccount = {
-  id: "sa-konya",
-  username: "konya",
-  kind: "authorized",
-  dealerId: "d-konya",
-  contactName: "Usta",
-  email: "konya@ornek.com",
-  serviceName: "Konya Servis",
-  technicians: [],
-};
-const other: ServiceSessionAccount = { ...konya, id: "sa-diger", username: "diger", dealerId: "d-diger", serviceName: "Diğer Servis" };
+const { konya, other } = serviceAccounts();
 
 async function withParts(run: (db: Db, client: PoolClient) => Promise<void>) {
   await inTransaction(async (client) => {
@@ -48,11 +37,7 @@ async function withParts(run: (db: Db, client: PoolClient) => Promise<void>) {
     await category(client, "c1", "g1", "mig");
     await product(client, "m1", "ZW-M1");
     await product(client, "m2", "ZW-M2");
-    await client.query(
-      `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, active) VALUES
-       ('d-konya', 'Konya Servis', 'Konya', 'Selçuklu', 'Adres', '0332', 37.9, 32.5, '{yetkili-servis}', '', true),
-       ('d-diger', 'Diğer Servis', 'Ankara', 'Çankaya', 'Adres', '0312', 39.9, 32.8, '{yetkili-servis}', '', true)`,
-    );
+    await serviceDealers(client);
     await client.query("INSERT INTO spare_parts (id, code, name, price) VALUES ('p1', 'YP-0001', 'Dijital panel', 1000), ('p2', 'YP-0002', 'Fan', 350.5)");
     await client.query("INSERT INTO spare_part_models (part_id, product_id) VALUES ('p1', 'm1'), ('p1', 'm2'), ('p2', 'm2')");
     await client.query("INSERT INTO schematics (id, product_id, title, image_url) VALUES ('s1', 'm1', 'Gövde', '/images/sema/ornek-patlak-sema.svg')");

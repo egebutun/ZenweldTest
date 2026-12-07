@@ -1,7 +1,6 @@
-import type { Locator } from "@playwright/test";
 import { uploadTypeError } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, rowField, sql, test } from "./yardimci";
 
 /**
  * PANEL › YASAL METINLER, BELGELER, SAYFA SEO VE GÖRÜNÜM VERITABANINDA,
@@ -17,15 +16,6 @@ const stamp = Date.now();
 const DOC = { title: `Deneme MSDS ${stamp}`, file: `Deneme MSDS ${stamp}.pdf` };
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n");
 
-/** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
-const field = (scope: Locator, label: string) =>
-  scope
-    .locator("div")
-    .filter({ has: scope.page().locator("label", { hasText: label }) })
-    .last()
-    .locator("input, textarea, select")
-    .first();
-
 test.afterAll(async () => {
   await sql("DELETE FROM documents WHERE title LIKE $1", [`Deneme MSDS ${stamp}%`]);
   await closeDatabase();
@@ -37,7 +27,7 @@ test("yasal metin: başlık kaydedilir ve sitede görünür; hemen ardından esk
   await panelLogin(page);
   await page.goto("/yonetim/yasal-metinler/kvkk");
   await page.getByRole("tab", { name: "Başlık", exact: true }).click();
-  const title = field(page.locator("body"), "Başlık");
+  const title = rowField(page.locator("body"), "Başlık");
   await title.fill(changed);
   await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
   await expect(page.getByText("Metin kaydedildi.")).toBeVisible();
@@ -62,7 +52,7 @@ test("Sayfa SEO: başlık sayfada görünür; Varsayılana dön ile satır silin
   await page.goto("/yonetim/sayfa-seo");
   await page.getByRole("button", { name: "MSDS düzenle" }).click();
   const dialog = page.getByRole("dialog");
-  await field(dialog, "Sayfa Başlığı").fill(changed);
+  await rowField(dialog, "Sayfa Başlığı").fill(changed);
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toHaveCount(0);
   expect(await sql("SELECT title FROM page_seo WHERE path = '/msds'")).toEqual([{ title: changed }]);
@@ -85,16 +75,16 @@ test("belgeler: dosya depoya yüklenir; eklenen belge sitede görünür ve açı
   await expect(dialog.getByText(tr.panel.documentUploadDisabled)).toHaveCount(0);
 
   // Dosya secilmeden kaydedilmez; secilince (baslik bossa) baslik dosya adindan dolar.
-  await field(dialog, "Başlık").fill("Geçici");
+  await rowField(dialog, "Başlık").fill("Geçici");
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog.getByText("Dosya seçin.")).toBeVisible();
-  await field(dialog, "Başlık").fill("");
+  await rowField(dialog, "Başlık").fill("");
   // Kabul edilmeyen dosya: icerigi PDF degil.
   await dialog.locator("input[type=file]").setInputFiles({ name: "sahte.pdf", mimeType: "application/pdf", buffer: Buffer.from("<html></html>") });
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog.getByText(uploadTypeError("belge"))).toBeVisible();
   await dialog.locator("input[type=file]").setInputFiles({ name: DOC.file, mimeType: "application/pdf", buffer: PDF });
-  await expect(field(dialog, "Başlık")).toHaveValue(DOC.title);
+  await expect(rowField(dialog, "Başlık")).toHaveValue(DOC.title);
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toHaveCount(0);
 
@@ -153,7 +143,7 @@ test("belgeler: ürün seçimi veritabanındaki ürünlerden gelir", async ({ pa
     await panelLogin(page);
     await page.goto("/yonetim/belgeler");
     await page.getByRole("button", { name: "Belge Ekle" }).click();
-    await expect(field(page.getByRole("dialog"), "Ürün").locator(`option[value="${product.id}"]`)).toHaveText(`${name} · ${product.sku}`);
+    await expect(rowField(page.getByRole("dialog"), "Ürün").locator(`option[value="${product.id}"]`)).toHaveText(`${name} · ${product.sku}`);
   } finally {
     await sql("UPDATE products SET name = $2 WHERE id = $1", [product.id, product.name]);
   }
@@ -164,7 +154,7 @@ test("belge sayfası: açıklama kaydedilir ve sitede görünür; eski haline d�
   const changed = `MSDS açıklama ${stamp}`;
   await panelLogin(page);
   await page.goto("/yonetim/belgeler");
-  const text = field(page.locator("body"), "Açıklama");
+  const text = rowField(page.locator("body"), "Açıklama");
   await text.fill(changed);
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(page.getByText("Kaydedildi", { exact: true })).toBeVisible();
@@ -182,7 +172,7 @@ test("Görünüm: yanlış renk kaydedilmez; punto kaydedilir ve eski haline dö
   await panelLogin(page);
   await page.goto("/yonetim/gorunum");
   const body = page.locator("body");
-  const color = field(body, "Gövde rengi").locator("xpath=..").locator("input:not([type=color])");
+  const color = rowField(body, "Gövde rengi").locator("xpath=..").locator("input:not([type=color])");
   await color.fill("kırmızı");
   await page.getByRole("button", { name: "Ayarları Kaydet" }).click();
   await expect(page.getByText("Gövde rengi #RRGGBB biçiminde olmalı (örnek: #141619).")).toBeVisible();

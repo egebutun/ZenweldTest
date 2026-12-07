@@ -338,33 +338,6 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 --omit=dev`). Not: dosyaların %42'si (672'de 283) tarayıcı bileşeni;
 8. parçada incelenir.
 
-0.5 **Tekrar eden kod.** Düşük. CSV okuyucu ve başlık sadeleştirici tek
-   yerde (`packages/data/src/csv.ts`); iki oturum bağlamının istek yardımcısı
-   (`packages/auth/src/api-call.ts`) ve panel özetinin veri tipi
-   (`SiteDashboardData`, `@zenweld/data`) tek. Panelde durum ve iç not
-   düzenleyicisi (`components/admin/StatusNoteEditor.tsx`; bayilik
-   başvuruları, mesajlar, iade talepleri), blog, haber ve etkinlik
-   listelerinin satır düğmeleri (`PublishRowActions.tsx`), liste hata kutusu
-   ve "kayıt yok" satırı (`PanelParts.tsx`; 9 ekran) tek; garanti kaydı ile
-   sorgulamadaki yeni fatura formunun fatura alanları
-   (`components/warranty/InvoiceFields.tsx`) ve teknik servis girişi ile
-   şifremi unuttum sayfasının kullanıcı adı alanı (`ServiceUsernameField`)
-   tek; 7 Aralık 2026. Birleştirilmeyenler (gerçek kopya değil):
-   - `packages/db/src/read.ts` ile `seed.ts`'teki haber ve etkinlik alan
-     listesi: biri veritabanından okur, öteki yazar; alan dönüşümleri
-     farklı (tarih, boş alan, eski adresler).
-   - `ServiceDashboard` ile `SiteDashboard`: yalnızca içe aktarma listesi
-     benzer; ekranlar farklı.
-   - `CompanySettingsForm` ile `ShopSettingsClient`: kaydet çubuğu zaten
-     ortak (`magaza/SaveBar.tsx`); kalan birkaç satır.
-   - `content-form.tsx:277-289` ile `355-367`: biri tek adres, öteki adres
-     listesi düzenler; davranış farklı.
-   Kalanlar:
-   - Testlerde: `tests/e2e-db/panel-ayarlar`, `panel-bayi-agi`,
-     `panel-icerik`, `panel-sayfalar`, `panel-sirket` aynı 13-14 satırlık
-     hazırlığı tekrar ediyor (`tests/e2e-db/yardimci.ts`'e alınır);
-     `tests/unit/servis-talebi.test.ts:342-355` = `387-400`;
-     `tests/db/is-kaydi.test.ts:15-29` = `yedek-parca.test.ts:26-40`.
 0.6 **TypeScript'in ek sıkılık ayarı kapalı.** Düşük.
    `noUncheckedIndexedAccess` açılırsa dizi ve sözlükte olmayan öğeye
    erişim derlemede yakalanır. Bugün açılırsa yaklaşık 360 yerde düzeltme

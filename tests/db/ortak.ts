@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Pool, type PoolClient } from "pg";
-import type { ZenweldDatabase } from "@zenweld/data";
+import type { ServiceSessionAccount, ZenweldDatabase } from "@zenweld/data";
 import { testDatabaseProblem } from "../test-veritabani";
 
 /**
@@ -79,6 +79,33 @@ export async function product(db: PoolClient, id: string, sku: string, categoryI
      VALUES ($1, $1, $2, 'Ürün ' || $1, $3, 1000, 20, 24)`,
     [id, sku, categoryId],
   );
+}
+
+const SERVICE_DEALERS = {
+  "d-konya": "('d-konya', 'Konya Servis', 'Konya', 'Selçuklu', 'Adres', '0332', 37.9, 32.5, '{yetkili-servis}', '', true)",
+  "d-diger": "('d-diger', 'Diğer Servis', 'Ankara', 'Çankaya', 'Adres', '0312', 39.9, 32.8, '{yetkili-servis}', '', true)",
+};
+
+/** Yetkili servis bayileri: Konya (talebi ustlenen) ve Diger (baska servis). */
+export async function serviceDealers(db: PoolClient, ids: (keyof typeof SERVICE_DEALERS)[] = ["d-konya", "d-diger"]): Promise<void> {
+  await db.query(
+    `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, active) VALUES ${ids.map((id) => SERVICE_DEALERS[id]).join(", ")}`,
+  );
+}
+
+/** Bu bayilerin servis hesaplari, oturumdaki halleriyle. */
+export function serviceAccounts(technicians: string[] = []): { konya: ServiceSessionAccount; other: ServiceSessionAccount } {
+  const konya: ServiceSessionAccount = {
+    id: "sa-konya",
+    username: "konya",
+    kind: "authorized",
+    dealerId: "d-konya",
+    contactName: "Usta",
+    email: "konya@ornek.com",
+    serviceName: "Konya Servis",
+    technicians,
+  };
+  return { konya, other: { ...konya, id: "sa-diger", username: "diger", dealerId: "d-diger", serviceName: "Diğer Servis" } };
 }
 
 /** Tek secenekli urun: "Uzunluk" tanimi (3 m / 5 m) ve verilen varyantlar. */

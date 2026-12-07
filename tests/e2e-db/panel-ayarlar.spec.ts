@@ -1,6 +1,5 @@
-import type { Locator } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, rowField, sql, test } from "./yardimci";
 
 /**
  * PANEL › MAGAZA AYARLARI VERITABANINDA, ADIM 5.1 (Asama 5, 5. alan;
@@ -10,15 +9,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * E-posta adresleri: eposta.spec.ts.
  */
 test.describe.configure({ mode: "serial" });
-
-/** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
-const field = (scope: Locator, label: string) =>
-  scope
-    .locator("div")
-    .filter({ has: scope.page().locator("label", { hasText: label }) })
-    .last()
-    .locator("input, textarea, select")
-    .first();
 
 const shippingFee = async () =>
   (await sql<{ value: { shippingFee: number } }>("SELECT value FROM settings WHERE key = 'shop'"))[0].value.shippingFee;
@@ -32,7 +22,7 @@ test("Kargo ve Ödeme: kargo ücreti kaydedilir ve sitede hemen geçerli olur; h
   const original = await shippingFee();
   await panelLogin(page);
   await page.goto("/yonetim/magaza");
-  const fee = field(page.locator("body"), "Kargo ücreti (₺, KDV dahil)");
+  const fee = rowField(page.locator("body"), "Kargo ücreti (₺, KDV dahil)");
   await fee.fill("151.37");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(page.getByText("Mağaza ayarları kaydedildi.")).toBeVisible();

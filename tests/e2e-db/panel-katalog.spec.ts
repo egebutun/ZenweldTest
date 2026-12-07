@@ -1,6 +1,5 @@
-import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { closeDatabase, expect, firstAnswer, offerOnPage, panelLogin, sql, test } from "./yardimci";
+import { closeDatabase, expect, firstAnswer, offerOnPage, panelLogin, rowField, sql, test } from "./yardimci";
 
 /**
  * PANEL › KATALOG VERITABANINDA, ADIM 3.1 VE 3.2 (Asama 5, 3. alan; KARARLAR K-99, K-101)
@@ -22,15 +21,6 @@ const CATEGORY = { id: `c-e2e-${stamp}`, slug: `deneme-kategori-${stamp}`, name:
 const NEW = { slug: `yeni-kategori-${stamp}`, name: `Yeni Kategori ${stamp}` };
 const NEW_GROUP = `Yeni Grup ${stamp}`;
 const PRODUCT = { name: `Deneme Ürün ${stamp}`, sku: `ZW-E2E-${stamp}`, slug: `deneme-urun-${stamp}`, newSlug: `deneme-urun-yeni-${stamp}` };
-
-/** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
-const field = (page: Page, label: string) =>
-  page
-    .locator("div")
-    .filter({ has: page.locator("label", { hasText: label }) })
-    .last()
-    .locator("input, textarea, select")
-    .first();
 
 test.beforeAll(async () => {
   await sql("INSERT INTO category_groups (id, section, slug, name, position) VALUES ($1, 'ekipmanlar', $2, $3, 999)", [
@@ -93,9 +83,9 @@ test("kategori: link değişince sitedeki eski adres yeni adrese yönlenir, yeni
   // Dosya deposu ayarli: yukleme acik, "adres girin" notu yok.
   await expect(page.getByText("Dosya Yükle").first()).toBeVisible();
   await expect(page.getByText(tr.panel.uploadDisabled)).toHaveCount(0);
-  await field(page, "Kategori Adı").fill(NEW.name);
+  await rowField(page, "Kategori Adı").fill(NEW.name);
   await page.getByRole("tab", { name: "SEO", exact: true }).click();
-  await field(page, "Kategori Linki").fill(NEW.slug);
+  await rowField(page, "Kategori Linki").fill(NEW.slug);
   await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
   await expect(page.getByText("Kategori kaydedildi.")).toBeVisible();
 
@@ -144,7 +134,7 @@ test("kategori formundaki Yeni Seçenek penceresi kategori formunu göndermez: V
 test("grup eklenir ve silinir; kategorisi olan grup silinemez; kategori silinir", async ({ page }) => {
   await panelLogin(page);
   await page.goto("/yonetim/kategoriler/grup/yeni?bolum=ekipmanlar");
-  await field(page, "Grup Adı").fill(NEW_GROUP);
+  await rowField(page, "Grup Adı").fill(NEW_GROUP);
   await page.getByRole("button", { name: "Grubu Oluştur" }).click();
   await expect(page).toHaveURL(/\/yonetim\/kategoriler\/grup\/[^/]+$/);
   await expect(page.getByRole("heading", { name: NEW_GROUP })).toBeVisible();
@@ -170,17 +160,17 @@ test("ürün: görseli yüklenerek oluşturulur; fiyatı ve linki değişince si
 }) => {
   await panelLogin(page);
   await page.goto("/yonetim/urunler/yeni");
-  await field(page, "Ürün Adı").fill(PRODUCT.name);
-  await field(page, "Ürün Kodu (SKU)").fill(PRODUCT.sku);
+  await rowField(page, "Ürün Adı").fill(PRODUCT.name);
+  await rowField(page, "Ürün Kodu (SKU)").fill(PRODUCT.sku);
   // Bos fiyat kutusu 0 sayilmaz; KDV 150 kaydedilmez: alanin adiyla uyari (kod incelemesi 7.7).
-  await field(page, "Normal fiyat (KDV hariç, ₺)").fill("");
+  await rowField(page, "Normal fiyat (KDV hariç, ₺)").fill("");
   await page.getByRole("button", { name: "Ürünü Oluştur" }).click();
   await expect(page.getByText("Normal fiyatı (KDV hariç, ₺) yazın.")).toBeVisible();
-  await field(page, "Normal fiyat (KDV hariç, ₺)").fill("1000");
-  await field(page, "KDV (%)").fill("150");
+  await rowField(page, "Normal fiyat (KDV hariç, ₺)").fill("1000");
+  await rowField(page, "KDV (%)").fill("150");
   await page.getByRole("button", { name: "Ürünü Oluştur" }).click();
   await expect(page.getByText("KDV (%) 0 ile 100 arasında olmalı.")).toBeVisible();
-  await field(page, "KDV (%)").fill("20");
+  await rowField(page, "KDV (%)").fill("20");
   expect(await sql("SELECT 1 FROM products WHERE sku = $1", [PRODUCT.sku])).toEqual([]);
   await page.getByRole("tab", { name: /^Görseller/ }).click();
   await expect(page.getByText(tr.panel.uploadDisabled)).toHaveCount(0);
@@ -206,9 +196,9 @@ test("ürün: görseli yüklenerek oluşturulur; fiyatı ve linki değişince si
   expect(Buffer.from(await image.body()).equals(PNG)).toBe(true);
 
   // Hemen ardindan fiyat ve link degisir (kendi kaydi uyari vermez).
-  await field(page, "Normal fiyat (KDV hariç, ₺)").fill("2000");
+  await rowField(page, "Normal fiyat (KDV hariç, ₺)").fill("2000");
   await page.getByRole("tab", { name: "SEO", exact: true }).click();
-  await field(page, "Ürün Linki").fill(PRODUCT.newSlug);
+  await rowField(page, "Ürün Linki").fill(PRODUCT.newSlug);
   await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
   await expect(page.getByText("Ürün kaydedildi.")).toBeVisible();
   await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);

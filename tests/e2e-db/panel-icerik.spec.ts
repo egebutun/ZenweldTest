@@ -1,6 +1,5 @@
-import type { Locator } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { closeDatabase, expect, firstAnswer, panelLogin, sql, test } from "./yardimci";
+import { closeDatabase, expect, firstAnswer, panelLogin, rowField, sql, test } from "./yardimci";
 
 /**
  * PANEL › ICERIK VERITABANINDA, ADIM 5.2 (Asama 5, 5. alan; KARARLAR K-99, K-101)
@@ -16,15 +15,6 @@ const stamp = Date.now();
 const NEWS = { title: `Deneme Haber ${stamp}`, slug: `deneme-haber-${stamp}`, renamed: `deneme-haber-yeni-${stamp}` };
 const FAQ = `Deneme sorusu ${stamp}?`;
 
-/** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
-const field = (scope: Locator, label: string) =>
-  scope
-    .locator("div")
-    .filter({ has: scope.page().locator("label", { hasText: label }) })
-    .last()
-    .locator("input, textarea, select")
-    .first();
-
 test.afterAll(async () => {
   await sql("DELETE FROM news WHERE slug LIKE $1", [`deneme-haber-%${stamp}`]);
   await sql("DELETE FROM faqs WHERE question = $1", [FAQ]);
@@ -35,7 +25,7 @@ test("haber: eklenir ve sitede görünür; görsel yükleme açık; linki deği�
   const body = page.locator("body");
   await panelLogin(page);
   await page.goto("/yonetim/haberler/yeni");
-  await field(body, "Haber Başlığı").fill(NEWS.title);
+  await rowField(body, "Haber Başlığı").fill(NEWS.title);
   await page.getByRole("tab", { name: "Görseller", exact: true }).click();
   // Dosya deposu ayarli (K-108): yukleme acik, "adres girin" notu yok.
   await expect(page.getByText("Dosya Yükle").first()).toBeVisible();
@@ -49,7 +39,7 @@ test("haber: eklenir ve sitede görünür; görsel yükleme açık; linki deği�
   await expect(site.getByText(NEWS.title).first()).toBeVisible();
 
   await page.getByRole("tab", { name: "SEO", exact: true }).click();
-  await field(body, "Haber Linki").fill(NEWS.renamed);
+  await rowField(body, "Haber Linki").fill(NEWS.renamed);
   await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
   await expect(page.getByText("Haber kaydedildi.")).toBeVisible();
   await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);
@@ -74,8 +64,8 @@ test("SSS: soru eklenir ve SSS sayfasında görünür; yukarı taşınır; silin
   await page.goto("/yonetim/sss");
   await page.getByRole("button", { name: "Yeni Soru" }).click();
   const dialog = page.getByRole("dialog");
-  await field(dialog, "Soru").fill(FAQ);
-  await field(dialog, "Cevap").fill("Deneme cevabı.");
+  await rowField(dialog, "Soru").fill(FAQ);
+  await rowField(dialog, "Cevap").fill("Deneme cevabı.");
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toHaveCount(0);
   const [faq] = await sql<{ id: string }>("SELECT id FROM faqs WHERE question = $1", [FAQ]);

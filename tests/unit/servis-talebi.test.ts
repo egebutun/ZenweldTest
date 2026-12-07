@@ -103,6 +103,25 @@ const request: ServiceRequest = {
   updatedAt: "2026-11-10T10:00:00+03:00",
 };
 
+/** Demo modunda acilan talebin form alanlari; seri numarasi her testte ayri. */
+const demoFields = (serialNumber: string) =>
+  ({
+    categorySlug: "mig-mag",
+    productId: "p1",
+    productName: "Ürün",
+    reasons: ["onarim"],
+    complaint: "Ark kesiliyor",
+    companyName: "Firma",
+    address: "Adres",
+    city: "Konya",
+    district: "Selçuklu",
+    email: "a@ornek.com",
+    phone: "05551112233",
+    contactName: "Ad",
+    contactGsm: "05551112233",
+    serialNumber,
+  }) as Parameters<typeof createServiceRequest>[0];
+
 const personal = [request.email, request.phone, request.contactName, request.contactGsm, request.companyName, request.address];
 const at = new Date("2026-11-10T08:00:00.000Z");
 
@@ -298,25 +317,7 @@ describe("servisin işlemleri", () => {
   it("demo: merkez servis hesabı askıdayken devir hata verir; talep yetkili serviste kalır", () => {
     const dealer = servicePointsOf().find((p) => !p.center);
     if (!dealer) throw new Error("örnek veride yetkili servis yok");
-    const walkIn = createServiceRequest(
-      {
-        categorySlug: "mig-mag",
-        productId: "p1",
-        productName: "Ürün",
-        reasons: ["onarim"],
-        complaint: "Ark kesiliyor",
-        companyName: "Firma",
-        address: "Adres",
-        city: "Konya",
-        district: "Selçuklu",
-        email: "a@ornek.com",
-        phone: "05551112233",
-        contactName: "Ad",
-        contactGsm: "05551112233",
-        serialNumber: "ZW-DEVIR-MERKEZ-1",
-      } as Parameters<typeof createServiceRequest>[0],
-      { point: dealer.id, actor: `${dealer.name} · Usta` },
-    );
+    const walkIn = createServiceRequest(demoFields("ZW-DEVIR-MERKEZ-1"), { point: dealer.id, actor: `${dealer.name} · Usta` });
     if (!walkIn || walkIn === "open") throw new Error("elden kayıt açılamadı");
     const centers = getSnapshot().serviceAccounts.filter((a) => a.kind === "center" && a.status === "active").map((a) => a.id);
     expect(centers.length).toBeGreaterThan(0);
@@ -552,22 +553,7 @@ describe("aynı makinede tek açık talep (K-159)", () => {
   });
 
   it("demo: açık talebi olan makineye site talebi de servisin elden kaydı da açılmaz; talep kapanınca açılır", () => {
-    const fields = {
-      categorySlug: "mig-mag",
-      productId: "p1",
-      productName: "Ürün",
-      reasons: ["onarim"],
-      complaint: "Ark kesiliyor",
-      companyName: "Firma",
-      address: "Adres",
-      city: "Konya",
-      district: "Selçuklu",
-      email: "a@ornek.com",
-      phone: "05551112233",
-      contactName: "Ad",
-      contactGsm: "05551112233",
-      serialNumber: "ZW-TEK-ACIK-1",
-    } as Parameters<typeof createServiceRequest>[0];
+    const fields = demoFields("ZW-TEK-ACIK-1");
     const first = createServiceRequest(fields);
     if (!first || first === "open") throw new Error("ilk talep açılamadı");
     expect(createServiceRequest({ ...fields, serialNumber: " zw-tek-acik-1 " })).toBe("open");
@@ -597,22 +583,7 @@ describe("yönetici kapanmış talebi yeniden açamaz (K-159)", () => {
   });
 
   it("demo: yönetici işlemi aynı kuralla reddedilir, talep kapalı kalır", () => {
-    const fields = {
-      categorySlug: "mig-mag",
-      productId: "p1",
-      productName: "Ürün",
-      reasons: ["onarim"],
-      complaint: "Ark kesiliyor",
-      companyName: "Firma",
-      address: "Adres",
-      city: "Konya",
-      district: "Selçuklu",
-      email: "a@ornek.com",
-      phone: "05551112233",
-      contactName: "Ad",
-      contactGsm: "05551112233",
-      serialNumber: "ZW-YENIDEN-1",
-    } as Parameters<typeof createServiceRequest>[0];
+    const fields = demoFields("ZW-YENIDEN-1");
     const first = createServiceRequest(fields);
     if (!first || first === "open") throw new Error("ilk talep açılamadı");
     mutate((db) => {

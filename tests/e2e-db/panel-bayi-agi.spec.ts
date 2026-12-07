@@ -1,6 +1,5 @@
-import type { Locator } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
+import { closeDatabase, expect, panelLogin, rowField, sql, test } from "./yardimci";
 
 /**
  * PANEL › BAYI AGI VERITABANINDA, ADIM 4.1 (Asama 5, 4. alan; KARARLAR K-99, K-103)
@@ -17,15 +16,6 @@ const DEALER = { name: `Deneme Bayi ${stamp}`, renamed: `Deneme Bayi Yeni ${stam
 const RETAILER = `Deneme Satıcı ${stamp}`;
 const REP = { name: `Deneme Temsilci ${stamp}`, email: `temsilci-${stamp}@ornek.com` };
 
-/** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
-const field = (scope: Locator, label: string) =>
-  scope
-    .locator("div")
-    .filter({ has: scope.page().locator("label", { hasText: label }) })
-    .last()
-    .locator("input, textarea, select")
-    .first();
-
 test.afterAll(async () => {
   await sql("DELETE FROM dealers WHERE name LIKE $1", [`Deneme Bayi%${stamp}`]);
   await sql("DELETE FROM retailers WHERE name = $1", [RETAILER]);
@@ -37,9 +27,9 @@ test("bayi: eklenir ve Bayi Bul'da hemen görünür; adı değişir (kendi kayd�
   await page.goto("/yonetim/bayiler");
   await page.getByRole("button", { name: "Yeni Bayi" }).click();
   const dialog = page.getByRole("dialog");
-  await field(dialog, "Bayi Adı").fill(DEALER.name);
-  await field(dialog, "Şehir").fill("Konya");
-  await field(dialog, "İlçe").fill("Selçuklu");
+  await rowField(dialog, "Bayi Adı").fill(DEALER.name);
+  await rowField(dialog, "Şehir").fill("Konya");
+  await rowField(dialog, "İlçe").fill("Selçuklu");
   await dialog.getByRole("checkbox", { name: /Force Bayi/ }).check();
   // Force yetkilisi (K-164): bayinin kaydinda, force_contacts kolonunda
   await dialog.getByRole("button", { name: "Yetkili Ekle" }).click();
@@ -66,7 +56,7 @@ test("bayi: eklenir ve Bayi Bul'da hemen görünür; adı değişir (kendi kayd�
   await finder.goto("/yetkili-bayi-ve-servis-agi");
 
   await page.locator("tr", { hasText: DEALER.name }).getByRole("button", { name: "Düzenle" }).click();
-  await field(dialog, "Bayi Adı").fill(DEALER.renamed);
+  await rowField(dialog, "Bayi Adı").fill(DEALER.renamed);
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);
@@ -87,8 +77,8 @@ test("online satıcı: eklenir (logo metni addan), silinir", async ({ page }) =>
   await page.goto("/yonetim/saticilar");
   await page.getByRole("button", { name: "Yeni Satıcı" }).click();
   const dialog = page.getByRole("dialog");
-  await field(dialog, "Satıcı Adı").fill(RETAILER);
-  await field(dialog, "Site Adresi").fill("https://deneme-satici.ornek");
+  await rowField(dialog, "Satıcı Adı").fill(RETAILER);
+  await rowField(dialog, "Site Adresi").fill("https://deneme-satici.ornek");
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText(RETAILER.toLocaleUpperCase("tr"))).toBeVisible();
@@ -108,10 +98,10 @@ test("satış temsilcisi: fotoğraf yükleme açık; eklenince sitede görünür
   // Dosya deposu ayarli (K-108): yukleme acik, "adres girin" notu yok.
   await expect(dialog.getByText("Dosya yükle")).toBeVisible();
   await expect(dialog.getByText(tr.panel.uploadDisabled)).toHaveCount(0);
-  await field(dialog, "Ad Soyad").fill(REP.name);
-  await field(dialog, "Bölge / Görev").fill("Deneme Bölgesi");
-  await field(dialog, "Telefon").fill("+90 532 000 00 99");
-  await field(dialog, "E-posta").fill(REP.email);
+  await rowField(dialog, "Ad Soyad").fill(REP.name);
+  await rowField(dialog, "Bölge / Görev").fill("Deneme Bölgesi");
+  await rowField(dialog, "Telefon").fill("+90 532 000 00 99");
+  await rowField(dialog, "E-posta").fill(REP.email);
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toHaveCount(0);
   expect(await repsPage()).toContain(REP.name);
@@ -140,15 +130,15 @@ test("satış temsilcisi: fotoğraf yüklenirken yazılan bilgi silinmez, Kaydet
   try {
     await dialog.locator('input[type="file"]').setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: PNG });
     // Yukleme surerken yazilanlar.
-    await field(dialog, "Ad Soyad").fill(rep.name);
-    await field(dialog, "Bölge / Görev").fill("Deneme Bölgesi");
-    await field(dialog, "Telefon").fill("+90 532 000 00 98");
-    await field(dialog, "E-posta").fill(rep.email);
+    await rowField(dialog, "Ad Soyad").fill(rep.name);
+    await rowField(dialog, "Bölge / Görev").fill("Deneme Bölgesi");
+    await rowField(dialog, "Telefon").fill("+90 532 000 00 98");
+    await rowField(dialog, "E-posta").fill(rep.email);
     await expect(dialog.getByRole("button", { name: "Kaydet" })).toBeDisabled();
     // Gorsel gelince yazilanlar yerinde, Kaydet acik.
     await expect(dialog.getByRole("button", { name: "Kaydet" })).toBeEnabled({ timeout: 10_000 });
-    await expect(field(dialog, "Ad Soyad")).toHaveValue(rep.name);
-    await expect(field(dialog, "E-posta")).toHaveValue(rep.email);
+    await expect(rowField(dialog, "Ad Soyad")).toHaveValue(rep.name);
+    await expect(rowField(dialog, "E-posta")).toHaveValue(rep.email);
     await dialog.getByRole("button", { name: "Kaydet" }).click();
     await expect(dialog).toHaveCount(0);
     const [row] = await sql<{ name: string; photo_url: string | null }>("SELECT name, photo_url FROM sales_reps WHERE email = $1", [rep.email]);

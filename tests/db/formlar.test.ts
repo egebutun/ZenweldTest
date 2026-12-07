@@ -27,7 +27,7 @@ import {
   type Member,
 } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
-import { category, closePool, expectFailure, group, inTransaction, optionDefinition, product, user, variant } from "./ortak";
+import { category, closePool, expectFailure, group, inTransaction, optionDefinition, product, serviceDealers, user, variant } from "./ortak";
 
 /*
  * FORMLAR SUNUCUDA (packages/db/src/forms.ts; Asama 5.3). Her test kendi
@@ -160,10 +160,7 @@ describe("Servis talebi", () => {
     consent: true,
   };
   const servicePoint = async (client: PoolClient) => {
-    await client.query(
-      `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, active)
-       VALUES ('d-konya', 'Konya Servis', 'Konya', 'Selçuklu', 'Adres', '0332', 37.9, 32.5, '{yetkili-servis}', '', true)`,
-    );
+    await serviceDealers(client, ["d-konya"]);
     await client.query(
       `INSERT INTO service_accounts (id, username, password_hash, kind, dealer_id, contact_name, email)
        VALUES ('sa-konya', 'konya', 'ozet', 'authorized', 'd-konya', 'Usta', 'konya-servis@ornek.com')`,

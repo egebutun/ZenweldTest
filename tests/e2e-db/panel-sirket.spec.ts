@@ -1,7 +1,6 @@
-import type { Locator } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
 import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, newVisitor, panelLogin, sql, test } from "./yardimci";
+import { closeDatabase, expect, newVisitor, panelLogin, rowField, sql, test } from "./yardimci";
 
 /**
  * PANEL › SIRKET VE ILETISIM, KARGO TAKIP BAGLANTISI (Asama 5, 5. alan,
@@ -17,15 +16,6 @@ test.describe.configure({ mode: "serial" });
 const member = demoAccount("Kurumsal");
 const MERSIS = "0123456789012345";
 const TRACKING = "https://kargo.ornek/sorgula?no={takip}";
-
-/** Formdaki alan: etiketi verilen satirin girisi (etiketler girise bagli degil). */
-const field = (scope: Locator, label: string) =>
-  scope
-    .locator("div")
-    .filter({ has: scope.page().locator("label", { hasText: label }) })
-    .last()
-    .locator("input, textarea, select")
-    .first();
 
 type Company = { mersisNo: string; phone: string };
 const companyRow = async () => (await sql<{ value: Company }>("SELECT value FROM settings WHERE key = 'company'"))[0]?.value;
@@ -46,12 +36,12 @@ test("Şirket ve İletişim: MERSİS no sözleşmede, telefon alt bilgide hemen 
   const save = page.getByRole("button", { name: "Kaydet", exact: true });
 
   // Kurala uymayan MERSIS kaydedilmez.
-  await field(card, "MERSİS no").fill("123");
+  await rowField(card, "MERSİS no").fill("123");
   await save.click();
   await expect(page.getByText("MERSİS numarası 16 rakamdan oluşur (boş bırakılabilir).")).toBeVisible();
 
-  await field(card, "MERSİS no").fill(MERSIS);
-  const phoneInput = field(card, "Telefon");
+  await rowField(card, "MERSİS no").fill(MERSIS);
+  const phoneInput = rowField(card, "Telefon");
   const oldPhone = await phoneInput.inputValue();
   await phoneInput.fill(phone);
   await save.click();
@@ -63,7 +53,7 @@ test("Şirket ve İletişim: MERSİS no sözleşmede, telefon alt bilgide hemen 
   expect(await (await request.get("/")).text()).toContain(phone);
 
   // Kendi kaydi uyari vermez; eski haline doner.
-  await field(card, "MERSİS no").fill(original?.mersisNo ?? "");
+  await rowField(card, "MERSİS no").fill(original?.mersisNo ?? "");
   await phoneInput.fill(oldPhone);
   await save.click();
   await expect(page.getByText("Şirket ve iletişim bilgileri kaydedildi.")).toBeVisible();
