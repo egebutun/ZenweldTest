@@ -9,6 +9,7 @@ import { Alert, Badge, Button, Input } from "@zenweld/ui";
 import { useStockActions } from "@/lib/admin-stock";
 import { formatDateTime } from "@zenweld/utils";
 import { FreshnessBadge, SOURCE_TYPE_LABEL, ageText, sourceParam } from "./shared";
+import { EmptyRow } from "@/components/admin/PanelParts";
 
 /**
  * Stok Matrisi > Bayi ve Satıcılar: her kaynagin durumu. Veritabani modunda
@@ -127,13 +128,7 @@ export function StockSources({ summaries }: { summaries?: StockSourceSummary[] }
                 </td>
               </tr>
             ))}
-            {rows.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-zw-grey-500">
-                  Kayıt bulunamadı.
-                </td>
-              </tr>
-            )}
+            {rows.length === 0 && <EmptyRow colSpan={6} />}
           </tbody>
         </table>
       </div>

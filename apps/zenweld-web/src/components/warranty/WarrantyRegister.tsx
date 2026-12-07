@@ -5,21 +5,18 @@ import { Check } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import {
   DEFAULT_WARRANTY_MONTHS,
-  INVOICE_FILE,
-  INVOICE_FILE_ERRORS,
   isForceSeries,
   normalizeSerial,
   turkeyDateKey,
   warrantyBasis,
   warrantyTerms,
   type User,
-  type WarrantyInvoiceFile,
   type WarrantyProblem,
   isServiceableProduct,
 } from "@zenweld/data";
 import { registerWarranty, useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
-import { formatDate, optimizeImageFile } from "@zenweld/utils";
+import { formatDate } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
 import { KvkkNotice } from "@/components/legal/LegalLink";
@@ -28,7 +25,7 @@ import { accountRequest } from "@/lib/account-api";
 import { warrantyNotice } from "@/lib/form-text";
 import { notifyZenweld } from "@/lib/notify";
 import { useMemberPrefill } from "@/lib/member-prefill";
-import { readInvoiceFile } from "@/lib/stored-file";
+import { InvoiceFields, useInvoiceFile } from "./InvoiceFields";
 
 /** Uye girisliyse forma gelen bilgiler (ilk cizimde ve uye sonradan gelince). */
 const memberValues = (u: User) => ({
@@ -95,8 +92,9 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
     sellerTaxNumber: "",
   });
   useMemberPrefill(user, memberValues, setForm);
-  const [invoice, setInvoice] = useState<(WarrantyInvoiceFile & { dataUrl: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const invoiceFile = useInvoiceFile(server, setError);
+  const invoice = invoiceFile.file;
   const bot = useBotTrap();
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
@@ -176,16 +174,6 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
       </div>
     );
   }
-
-  const pickInvoice = async (file: File | undefined) => {
-    setError(null);
-    if (!file) return setInvoice(null);
-    if (!file.type.startsWith("image/") && file.type !== "application/pdf") return setError(INVOICE_FILE_ERRORS.type);
-    const read = await readInvoiceFile(file, (f) => optimizeImageFile(f));
-    const max = server ? INVOICE_FILE.maxBytes : INVOICE_FILE.demoMaxBytes;
-    if (read.size > max) return setError(server ? INVOICE_FILE_ERRORS.size : INVOICE_FILE_ERRORS.demoSize);
-    setInvoice({ url: read.dataUrl, dataUrl: read.dataUrl, name: file.name, size: read.size });
-  };
 
   const problemText = (problem: WarrantyProblem | "duplicate") => (problem === "duplicate" ? t.warranty.duplicateSerial : t.warranty[problem]);
 
@@ -305,31 +293,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
         <fieldset className="space-y-4 rounded-[4px] border border-zw-grey-200 p-4" data-fatura>
           <legend className="px-1 text-sm font-semibold">{t.warranty.invoiceTitle}</legend>
           <p className="text-sm text-zw-grey-600">{t.warranty.invoiceIntro}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormRow label={t.warranty.invoiceNo} required>
-              <Input required maxLength={40} value={form.invoiceNo} onChange={(e) => set("invoiceNo", e.target.value)} />
-            </FormRow>
-            <FormRow label={t.warranty.invoiceDate} required>
-              <Input type="date" required max={today} value={form.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />
-            </FormRow>
-          </div>
-          <FormRow label={t.warranty.sellerTaxNumber} required hint={t.warranty.sellerTaxNumberHint}>
-            <Input
-              required
-              inputMode="numeric"
-              maxLength={11}
-              value={form.sellerTaxNumber}
-              onChange={(e) => set("sellerTaxNumber", e.target.value.replace(/\D/g, ""))}
-            />
-          </FormRow>
-          <FormRow
-            label={t.warranty.invoiceFile}
-            required
-            hint={t.warranty.invoiceFileHint.replace("{max}", String((server ? INVOICE_FILE.maxBytes : INVOICE_FILE.demoMaxBytes) / (1024 * 1024)))}
-          >
-            <Input type="file" accept="image/*,application/pdf" onChange={(e) => void pickInvoice(e.target.files?.[0])} />
-          </FormRow>
-          {invoice && <p className="text-xs text-zw-grey-600">{t.warranty.invoiceFileChosen.replace("{name}", invoice.name)}</p>}
+          <InvoiceFields values={form} set={set} invoice={invoiceFile} />
         </fieldset>
       )}
 

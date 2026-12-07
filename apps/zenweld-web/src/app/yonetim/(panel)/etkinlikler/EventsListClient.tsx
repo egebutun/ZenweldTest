@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { useDatabase } from "@zenweld/store";
-import { Alert, Badge, Button, Input, ProductImage, Select } from "@zenweld/ui";
+import { Badge, Button, Input, ProductImage, Select } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { EmptyRow, ListError } from "@/components/admin/PanelParts";
+import { PublishRowActions } from "@/components/admin/PublishRowActions";
 import { useContentActions, type PanelAnswer } from "@/lib/admin-content";
 import Link from "@/components/common/Link";
 import { formatDate, turkeyDateKey, logoAlternates } from "@zenweld/utils";
@@ -51,11 +53,7 @@ export function EventsListClient() {
         }
       />
 
-      {listError && (
-        <div className="mb-4">
-          <Alert tone="danger">{listError}</Alert>
-        </div>
-      )}
+      <ListError error={listError} />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -122,43 +120,18 @@ export function EventsListClient() {
                   </div>
                 </td>
                 <td className="px-4 py-2.5">
-                  <div className="flex items-center justify-end gap-1">
-                    <button
-                      title={e.active ? "Yayından kaldır" : "Yayına al"}
-                      onClick={() => void run(actions.events.setActive(e, !e.active))}
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
-                    >
-                      {e.active ? <Eye size={16} /> : <EyeOff size={16} />}
-                    </button>
-                    <Link
-                      href={`/yonetim/etkinlikler/${e.id}`}
-                      title="Düzenle"
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
-                    >
-                      <Pencil size={16} />
-                    </Link>
-                    <button
-                      title="Sil"
-                      onClick={() => {
-                        if (confirm(`"${e.title}" silinsin mi? Bu işlem geri alınamaz.`)) {
-                          void run(actions.events.remove(e));
-                        }
-                      }}
-                      className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
+                  <PublishRowActions
+                    title={e.title}
+                    live={e.active}
+                    editHref={`/yonetim/etkinlikler/${e.id}`}
+                    pending={actions.pending}
+                    onToggle={() => void run(actions.events.setActive(e, !e.active))}
+                    onDelete={() => void run(actions.events.remove(e))}
+                  />
                 </td>
               </tr>
             ))}
-            {events.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-zw-grey-500">
-                  Kayıt bulunamadı.
-                </td>
-              </tr>
-            )}
+            {events.length === 0 && <EmptyRow colSpan={5} />}
           </tbody>
         </table>
       </div>

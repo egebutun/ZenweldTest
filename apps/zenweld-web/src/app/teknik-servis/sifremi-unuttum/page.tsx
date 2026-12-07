@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useServiceAuth } from "@zenweld/auth";
 import Link from "@/components/common/Link";
 import { ServiceAuthFrame } from "@/components/service/AuthFrame";
-import { ServiceButton, ServiceField, ServiceNotice } from "@/components/service/ui";
+import { ServiceButton, ServiceNotice, ServiceUsernameField } from "@/components/service/ui";
 import { useT } from "@/lib/i18n-client";
 
 /**
@@ -40,16 +40,7 @@ export default function ServiceForgotPasswordPage() {
           className="space-y-5"
         >
           {error && <ServiceNotice tone="danger">{error}</ServiceNotice>}
-          <ServiceField
-            label={t.username}
-            name="username"
-            required
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
+          <ServiceUsernameField label={t.username} value={username} onValue={setUsername} />
           <ServiceButton type="submit" disabled={busy} className="w-full">
             {t.reset.requestSubmit}
           </ServiceButton>

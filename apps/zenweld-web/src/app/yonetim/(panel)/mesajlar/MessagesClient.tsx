@@ -5,9 +5,10 @@ import { ChevronDown } from "lucide-react";
 import { sitePath } from "@zenweld/data";
 import type { CountedListPage, SupportMessageRecord } from "@zenweld/db";
 import { listSupportMessages, useDatabase } from "@zenweld/store";
-import { Alert, Badge, Button, Select, Textarea } from "@zenweld/ui";
+import { Badge, Select } from "@zenweld/ui";
 import { formatDateTime } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { StatusNoteEditor } from "@/components/admin/StatusNoteEditor";
 import { RecordEmails } from "@/components/admin/EmailParts";
 import { ListPager, useListQuery } from "@/components/admin/ListControls";
 import { messageListFilter, messageListPage } from "@/lib/admin-lists";
@@ -186,38 +187,18 @@ function MessageDetail({
         </dl>
       </div>
       <div className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
-          <Select
-            aria-label="Durum"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as Status);
-              onEdit();
-            }}
-          >
-            {(Object.keys(STATUS) as Status[]).map((s) => (
-              <option key={s} value={s}>
-                {STATUS[s].label}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <Textarea
-          value={note}
-          onChange={(e) => {
-            setNote(e.target.value);
-            onEdit();
-          }}
-          placeholder="İç not (yalnızca panelde görünür)"
-          className="min-h-20 bg-white"
+        <StatusNoteEditor
+          statuses={STATUS}
+          status={status}
+          onStatus={setStatus}
+          note={note}
+          onNote={setNote}
+          onEdit={onEdit}
+          onSave={() => void save()}
+          pending={actions.pending}
+          saved={saved}
+          error={error}
         />
-        <div className="flex items-center gap-3">
-          <Button size="sm" disabled={actions.pending} onClick={() => void save()}>
-            Kaydet
-          </Button>
-          {saved && <span className="text-xs text-emerald-700">Kaydedildi</span>}
-        </div>
-        {error && <Alert tone="danger">{error}</Alert>}
       </div>
     </div>
   );

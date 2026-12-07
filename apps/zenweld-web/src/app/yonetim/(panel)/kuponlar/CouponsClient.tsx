@@ -9,6 +9,7 @@ import { Alert, Badge, Button, Input, Select } from "@zenweld/ui";
 import { formatDate, formatPrice } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useSalesActions, type PanelAnswer } from "@/lib/admin-sales";
+import { EmptyRow } from "@/components/admin/PanelParts";
 
 /**
  * KUPONLAR (Satis > Kuponlar; KARARLAR K-85)
@@ -143,13 +144,7 @@ export function CouponsClient() {
                 </td>
               </tr>
             ))}
-            {rows.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-zw-grey-500">
-                  Kayıt bulunamadı.
-                </td>
-              </tr>
-            )}
+            {rows.length === 0 && <EmptyRow colSpan={6} />}
           </tbody>
         </table>
       </div>

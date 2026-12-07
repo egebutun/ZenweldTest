@@ -341,19 +341,25 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 0.5 **Tekrar eden kod.** Düşük. CSV okuyucu ve başlık sadeleştirici tek
    yerde (`packages/data/src/csv.ts`); iki oturum bağlamının istek yardımcısı
    (`packages/auth/src/api-call.ts`) ve panel özetinin veri tipi
-   (`SiteDashboardData`, `@zenweld/data`) tek; 7 Aralık 2026. Kalanlar:
-   - Panel ekranlarında tekrar eden liste ve filtre parçaları:
-     `DealerApplicationsClient.tsx:166-194` = `MessagesClient.tsx:194-222`
-     = `ReturnRequestsClient.tsx:197-220`; `BlogListClient` = `NewsListClient`;
-     `CouponsClient` = `stock/StockSources`; `RetailersClient` = `FaqClient`;
-     `SalesRepsClient` = `ServiceAccountsClient`; `ServiceDashboard` =
-     `SiteDashboard`; `CompanySettingsForm` = `ShopSettingsClient`;
-     `content-form.tsx:277-289` = `355-367`. Ortak bileşene alınır.
-   - Diğer: `WarrantyCheck.tsx:254-264` = `WarrantyRegister.tsx:312-322`;
-     `teknik-servis/giris` = `sifremi-unuttum` sayfası.
-     `packages/db/src/read.ts` ile `seed.ts`'teki haber ve etkinlik alan
-     listesi birleştirilmedi: biri veritabanından okur, öteki yazar; alan
-     dönüşümleri farklı (tarih, boş alan, eski adresler).
+   (`SiteDashboardData`, `@zenweld/data`) tek. Panelde durum ve iç not
+   düzenleyicisi (`components/admin/StatusNoteEditor.tsx`; bayilik
+   başvuruları, mesajlar, iade talepleri), blog, haber ve etkinlik
+   listelerinin satır düğmeleri (`PublishRowActions.tsx`), liste hata kutusu
+   ve "kayıt yok" satırı (`PanelParts.tsx`; 9 ekran) tek; garanti kaydı ile
+   sorgulamadaki yeni fatura formunun fatura alanları
+   (`components/warranty/InvoiceFields.tsx`) ve teknik servis girişi ile
+   şifremi unuttum sayfasının kullanıcı adı alanı (`ServiceUsernameField`)
+   tek; 7 Aralık 2026. Birleştirilmeyenler (gerçek kopya değil):
+   - `packages/db/src/read.ts` ile `seed.ts`'teki haber ve etkinlik alan
+     listesi: biri veritabanından okur, öteki yazar; alan dönüşümleri
+     farklı (tarih, boş alan, eski adresler).
+   - `ServiceDashboard` ile `SiteDashboard`: yalnızca içe aktarma listesi
+     benzer; ekranlar farklı.
+   - `CompanySettingsForm` ile `ShopSettingsClient`: kaydet çubuğu zaten
+     ortak (`magaza/SaveBar.tsx`); kalan birkaç satır.
+   - `content-form.tsx:277-289` ile `355-367`: biri tek adres, öteki adres
+     listesi düzenler; davranış farklı.
+   Kalanlar:
    - Testlerde: `tests/e2e-db/panel-ayarlar`, `panel-bayi-agi`,
      `panel-icerik`, `panel-sayfalar`, `panel-sirket` aynı 13-14 satırlık
      hazırlığı tekrar ediyor (`tests/e2e-db/yardimci.ts`'e alınır);

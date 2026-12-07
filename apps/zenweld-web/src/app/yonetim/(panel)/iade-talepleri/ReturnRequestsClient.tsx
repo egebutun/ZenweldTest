@@ -6,9 +6,10 @@ import { ChevronDown } from "lucide-react";
 import type { ReturnReason, ReturnRequest, ReturnRequestStatus } from "@zenweld/data";
 import type { ReturnListPage } from "@zenweld/db";
 import { listReturnRequests, useDatabase } from "@zenweld/store";
-import { Alert, Badge, Button, Select, Textarea } from "@zenweld/ui";
+import { Alert, Badge } from "@zenweld/ui";
 import { formatDateTime } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { StatusNoteEditor } from "@/components/admin/StatusNoteEditor";
 import { ListPager, useListQuery } from "@/components/admin/ListControls";
 import { pageParam, returnListPage } from "@/lib/admin-lists";
 import { useSalesActions } from "@/lib/admin-sales";
@@ -184,38 +185,18 @@ function RequestDetail({
         <Alert tone="info">
           Para iadesi panelden yapılmaz. Onaylanan talepte iadeyi banka ya da ödeme kuruluşu üzerinden ayrıca yapın.
         </Alert>
-        <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
-          <Select
-            aria-label="Durum"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as ReturnRequestStatus);
-              onEdit();
-            }}
-          >
-            {(Object.keys(STATUS) as ReturnRequestStatus[]).map((s) => (
-              <option key={s} value={s}>
-                {STATUS[s].label}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <Textarea
-          value={note}
-          onChange={(e) => {
-            setNote(e.target.value);
-            onEdit();
-          }}
-          placeholder="İç not (yalnızca panelde görünür)"
-          className="min-h-20 bg-white"
+        <StatusNoteEditor
+          statuses={STATUS}
+          status={status}
+          onStatus={setStatus}
+          note={note}
+          onNote={setNote}
+          onEdit={onEdit}
+          onSave={() => void save()}
+          pending={actions.pending}
+          saved={saved}
+          error={error}
         />
-        <div className="flex items-center gap-3">
-          <Button size="sm" disabled={actions.pending} onClick={() => void save()}>
-            Kaydet
-          </Button>
-          {saved && <span className="text-xs text-emerald-700">Kaydedildi</span>}
-        </div>
-        {error && <Alert tone="danger">{error}</Alert>}
       </div>
     </div>
   );

@@ -5,8 +5,6 @@ import { ShieldCheck, ShieldX } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import { findProductById, findWarranty, submitNewInvoice, useDatabase } from "@zenweld/store";
 import {
-  INVOICE_FILE,
-  INVOICE_FILE_ERRORS,
   WARRANTY_CHECK_LABELS,
   isWarrantyValid,
   type WarrantyRecord,
@@ -14,9 +12,9 @@ import {
 import { Alert, Badge, Button, FormRow, Input } from "@zenweld/ui";
 import { accountRequest } from "@/lib/account-api";
 import { useT } from "@/lib/i18n-client";
-import { readInvoiceFile } from "@/lib/stored-file";
 import { CHECK_TONE } from "./check-tone";
-import { formatDate, turkeyDateKey, optimizeImageFile } from "@zenweld/utils";
+import { InvoiceFields, useInvoiceFile } from "./InvoiceFields";
+import { formatDate, turkeyDateKey } from "@zenweld/utils";
 
 /**
  * GARANTI SORGULAMA
@@ -203,20 +201,11 @@ function NewInvoiceForm({
 }) {
   const t = useT();
   const [form, setForm] = useState({ email: "", invoiceNo: "", invoiceDate: "", sellerTaxNumber: "" });
-  const [file, setFile] = useState<{ dataUrl: string; name: string; size: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
-  const max = server ? INVOICE_FILE.maxBytes : INVOICE_FILE.demoMaxBytes;
-
-  const pick = async (picked: File | undefined) => {
-    setError(null);
-    if (!picked) return setFile(null);
-    if (!picked.type.startsWith("image/") && picked.type !== "application/pdf") return setError(INVOICE_FILE_ERRORS.type);
-    const read = await readInvoiceFile(picked, (f) => optimizeImageFile(f));
-    if (read.size > max) return setError(server ? INVOICE_FILE_ERRORS.size : INVOICE_FILE_ERRORS.demoSize);
-    setFile({ dataUrl: read.dataUrl, name: picked.name, size: read.size });
-  };
+  const invoice = useInvoiceFile(server, setError);
+  const file = invoice.file;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,27 +235,7 @@ function NewInvoiceForm({
       <FormRow label={t.warranty.newInvoiceEmail} required>
         <Input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} />
       </FormRow>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <FormRow label={t.warranty.invoiceNo} required>
-          <Input required maxLength={40} value={form.invoiceNo} onChange={(e) => set("invoiceNo", e.target.value)} />
-        </FormRow>
-        <FormRow label={t.warranty.invoiceDate} required>
-          <Input type="date" required max={turkeyDateKey()} value={form.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />
-        </FormRow>
-      </div>
-      <FormRow label={t.warranty.sellerTaxNumber} required hint={t.warranty.sellerTaxNumberHint}>
-        <Input
-          required
-          inputMode="numeric"
-          maxLength={11}
-          value={form.sellerTaxNumber}
-          onChange={(e) => set("sellerTaxNumber", e.target.value.replace(/\D/g, ""))}
-        />
-      </FormRow>
-      <FormRow label={t.warranty.invoiceFile} required hint={t.warranty.invoiceFileHint.replace("{max}", String(max / (1024 * 1024)))}>
-        <Input type="file" accept="image/*,application/pdf" onChange={(e) => void pick(e.target.files?.[0])} />
-      </FormRow>
-      {file && <p className="text-xs text-zw-grey-600">{t.warranty.invoiceFileChosen.replace("{name}", file.name)}</p>}
+      <InvoiceFields values={form} set={set} invoice={invoice} dense />
       {error && <Alert tone="danger">{error}</Alert>}
       <Button type="submit" disabled={sending}>
         {t.warranty.newInvoiceSubmit}

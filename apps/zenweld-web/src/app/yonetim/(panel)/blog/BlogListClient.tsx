@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { listAllBlogPosts, useDatabase } from "@zenweld/store";
-import { Alert, Badge, Button, Input, ProductImage } from "@zenweld/ui";
+import { Badge, Button, Input, ProductImage } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { EmptyRow, ListError } from "@/components/admin/PanelParts";
+import { PublishRowActions } from "@/components/admin/PublishRowActions";
 import { useContentActions, type PanelAnswer } from "@/lib/admin-content";
 import Link from "@/components/common/Link";
 import { formatDate } from "@zenweld/utils";
@@ -48,11 +50,7 @@ export function BlogListClient() {
         }
       />
 
-      {listError && (
-        <div className="mb-4">
-          <Alert tone="danger">{listError}</Alert>
-        </div>
-      )}
+      <ListError error={listError} />
 
 
       <div className="relative mb-4">
@@ -109,46 +107,19 @@ export function BlogListClient() {
                     )}
                   </td>
                   <td className="px-4 py-2.5">
-                    <div className="flex items-center justify-end gap-1">
-                      <button
-                        type="button"
-                        title={live ? "Yayından kaldır" : "Yayına al"}
-                        onClick={() => void run(actions.blog.setActive(p, !live))}
-                        className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
-                      >
-                        {live ? <Eye size={16} /> : <EyeOff size={16} />}
-                      </button>
-                      <Link
-                        href={`/yonetim/blog/${p.id}`}
-                        title="Düzenle"
-                        className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
-                      >
-                        <Pencil size={16} />
-                      </Link>
-                      <button
-                        type="button"
-                        title="Sil"
-                        onClick={() => {
-                          if (confirm(`"${p.title}" silinsin mi? Bu işlem geri alınamaz.`)) {
-                            void run(actions.blog.remove(p));
-                          }
-                        }}
-                        className="rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-red-50 hover:text-zw-red-600"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
+                    <PublishRowActions
+                      title={p.title}
+                      live={live}
+                      editHref={`/yonetim/blog/${p.id}`}
+                      pending={actions.pending}
+                      onToggle={() => void run(actions.blog.setActive(p, !live))}
+                      onDelete={() => void run(actions.blog.remove(p))}
+                    />
                   </td>
                 </tr>
               );
             })}
-            {posts.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-zw-grey-500">
-                  Kayıt bulunamadı.
-                </td>
-              </tr>
-            )}
+            {posts.length === 0 && <EmptyRow colSpan={5} />}
           </tbody>
         </table>
       </div>

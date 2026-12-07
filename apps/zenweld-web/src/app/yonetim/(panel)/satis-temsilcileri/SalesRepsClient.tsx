@@ -10,6 +10,7 @@ import { ImageField } from "@/components/admin/ImageField";
 import { useImagesUploading } from "@/lib/admin-files";
 import { siteUrl } from "@/lib/admin-links";
 import { useNetworkActions, type PanelAnswer } from "@/lib/admin-network";
+import { EmptyRow, ListError } from "@/components/admin/PanelParts";
 
 const EMPTY: SalesRep = {
   id: "",
@@ -92,11 +93,7 @@ export function SalesRepsClient() {
         }
       />
 
-      {listError && (
-        <div className="mb-4">
-          <Alert tone="danger">{listError}</Alert>
-        </div>
-      )}
+      <ListError error={listError} />
 
       <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
         <table className="w-full min-w-[860px] text-sm">
@@ -182,13 +179,7 @@ export function SalesRepsClient() {
                 </td>
               </tr>
             ))}
-            {reps.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-zw-grey-500">
-                  Henüz temsilci yok.
-                </td>
-              </tr>
-            )}
+            {reps.length === 0 && <EmptyRow colSpan={6}>Henüz temsilci yok.</EmptyRow>}
           </tbody>
         </table>
       </div>

@@ -17,6 +17,7 @@ import { formatDateTime } from "@zenweld/utils";
 import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
 import { siteUrl } from "@/lib/admin-links";
 import { useServiceAdminActions, type PanelAnswer, type ServiceAccountForm } from "@/lib/admin-service";
+import { EmptyRow, ListError } from "@/components/admin/PanelParts";
 
 const EMPTY_ACCOUNT: ServiceAccountForm = {
   username: "",
@@ -127,11 +128,7 @@ export function ServiceAccountsClient() {
         }
       />
 
-      {listError && (
-        <div className="mb-4">
-          <Alert tone="danger">{listError}</Alert>
-        </div>
-      )}
+      <ListError error={listError} />
 
       <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
         <table className="w-full min-w-[900px] text-sm">
@@ -219,13 +216,7 @@ export function ServiceAccountsClient() {
                 </tr>
               );
             })}
-            {accounts.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-zw-grey-500">
-                  Henüz servis hesabı yok.
-                </td>
-              </tr>
-            )}
+            {accounts.length === 0 && <EmptyRow colSpan={6}>Henüz servis hesabı yok.</EmptyRow>}
           </tbody>
         </table>
       </div>

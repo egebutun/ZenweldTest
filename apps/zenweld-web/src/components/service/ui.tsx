@@ -38,6 +38,22 @@ export function ServiceField({
   );
 }
 
+/** Servis hesabinin kullanici adi (giris ve sifremi unuttum): buyuk harf ve yazim denetimi kapali. */
+export function ServiceUsernameField({ label, value, onValue }: { label: string; value: string; onValue: (value: string) => void }) {
+  return (
+    <ServiceField
+      label={label}
+      name="username"
+      required
+      autoComplete="username"
+      autoCapitalize="none"
+      spellCheck={false}
+      value={value}
+      onChange={(e) => onValue(e.target.value)}
+    />
+  );
+}
+
 export function ServiceButton({
   variant = "primary",
   className = "",

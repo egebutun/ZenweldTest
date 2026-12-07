@@ -5,9 +5,10 @@ import Link from "@/components/common/Link";
 import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { retailerDraftError, type Retailer } from "@zenweld/data";
 import { onlineProductCount, useDatabase, useNow } from "@zenweld/store";
-import { Alert, Badge, Button, Checkbox, FormRow, Input, Modal } from "@zenweld/ui";
+import { Badge, Button, Checkbox, FormRow, Input, Modal } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useNetworkActions } from "@/lib/admin-network";
+import { ListError } from "@/components/admin/PanelParts";
 
 const EMPTY: Retailer = {
   id: "",
@@ -65,11 +66,7 @@ export function RetailersClient() {
         }
       />
 
-      {listError && (
-        <div className="mb-4">
-          <Alert tone="danger">{listError}</Alert>
-        </div>
-      )}
+      <ListError error={listError} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {db.retailers.map((r) => {

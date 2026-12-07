@@ -2248,7 +2248,8 @@ kullanır.
 - **Durum rozetleri:** Yayında / Yayında değil. Etkinlikte ayrıca Yaklaşan
   (bitişi bugün ya da sonra) / Geçmiş.
 - **İşlem:** göz (**Yayından kaldır** / **Yayına al**), **Düzenle**, **Sil**
-  (""<başlık>" silinsin mi? Bu işlem geri alınamaz.").
+  (""<başlık>" silinsin mi? Bu işlem geri alınamaz."). İstek sürerken göz
+  ve **Sil** düğmeleri kapanır.
 - Boşsa: "Kayıt bulunamadı."
 - **Yayına giriş:** "Yayında" işaretli kayıt kaydedildiği anda sitede
   görünür. Yayın tarihi yalnızca sıralama ve gösterim içindir; ileri bir

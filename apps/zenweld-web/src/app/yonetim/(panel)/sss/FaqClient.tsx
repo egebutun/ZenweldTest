@@ -4,9 +4,10 @@ import { useState } from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { faqDraftError, HOME_FAQ_COUNT, type FaqItem } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
-import { Alert, Badge, Button, FormRow, Input, Modal, Select, Textarea } from "@zenweld/ui";
+import { Badge, Button, FormRow, Input, Modal, Select, Textarea } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useContentActions, type PanelAnswer } from "@/lib/admin-content";
+import { EmptyRow, ListError } from "@/components/admin/PanelParts";
 
 const TOPICS: { id: FaqItem["topic"]; label: string }[] = [
   { id: "genel", label: "Genel" },
@@ -71,11 +72,7 @@ export function FaqClient() {
         }
       />
 
-      {listError && (
-        <div className="mb-4">
-          <Alert tone="danger">{listError}</Alert>
-        </div>
-      )}
+      <ListError error={listError} />
 
       <div className="overflow-x-auto rounded-[4px] border border-zw-grey-200 bg-white">
         <table className="w-full text-sm">
@@ -139,13 +136,7 @@ export function FaqClient() {
                 </td>
               </tr>
             ))}
-            {db.faqs.length === 0 && (
-              <tr>
-                <td colSpan={4} className="px-4 py-10 text-center text-zw-grey-500">
-                  Henüz soru yok.
-                </td>
-              </tr>
-            )}
+            {db.faqs.length === 0 && <EmptyRow colSpan={4}>Henüz soru yok.</EmptyRow>}
           </tbody>
         </table>
       </div>
