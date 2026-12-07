@@ -338,22 +338,6 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 --omit=dev`). Not: dosyaların %42'si (672'de 283) tarayıcı bileşeni;
 8. parçada incelenir.
 
-0.1 **Geliştirme araçlarında bilinen açıklar (12).** Düşük.
-   - 1 kritik: ESLint'in kullandığı `cross-spawn` (yalnızca Windows'ta
-     komut enjeksiyonu); 11 orta: `typescript-eslint` ve `minimatch`,
-     `drizzle-kit`'in kullandığı eski `esbuild` (yalnızca geliştirme
-     sunucusunda).
-   - Düzeltme: ESLint ve `typescript-eslint` güncellenir; `drizzle-kit`'in
-     açıksız sürümü varsa ona geçilir, yoksa nedeni yazılır.
-0.2 **Eskimiş paketler (17).** Düşük.
-   - Küçük güncellemeler: `next` 16.5.0, `eslint-config-next`,
-     `tailwindcss` ve `@tailwindcss/postcss` 4.3.5, `postcss`, `vitest`
-     5.1.2, `sharp`, `imapflow`, `mailparser`, `@types/react`,
-     `@types/leaflet`. `@playwright/test` 1.65 ortamdaki tarayıcıyla
-     uyumu denenerek.
-   - Büyük sürümler: TypeScript 7, ESLint 10, `lucide-react` 1.x,
-     `read-excel-file` 9. Tek tek denenir; uyumsuzsa nedeni yazılıp
-     bırakılır. `@types/node` Node 22 kullanıldığı için 22'de kalır.
 0.3 **Ölü kod (5).** Düşük.
    - Hiç kullanılmayan: `RateMetric` (`apps/zenweld-web/src/lib/admin-stats.ts:229`),
      `isInvoiceCheckFilter` (`packages/data/src/invoice-check.ts:146`),

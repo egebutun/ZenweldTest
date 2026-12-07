@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.1.0",
-    "@fontsource/barlow-condensed": "^5.1.0",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@zenweld/auth": "*",
     "@zenweld/data": "*",
     "@zenweld/db": "*",
@@ -20,21 +20,21 @@
     "@zenweld/ui": "*",
     "@zenweld/utils": "*",
     "leaflet": "^1.9.4",
-    "lucide-react": "^0.454.0",
+    "lucide-react": "^1.77.0",
     "minisearch": "^7.1.1",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "read-excel-file": "8.0.3"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.0.0",
-    "@types/leaflet": "^1.9.14",
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.3.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^4.0.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.0"
   }
 }

@@ -826,13 +826,34 @@ formda botlar için görünmez bir tuzak alanı var
 
 2 Kasım 2026'da Next.js 16.4.4 ve React 19.3'e geçildi (KARARLAR K-87).
 
-- **Güvenlik taraması (2026-11-02):** `npm audit --omit=dev` (siteye giden
-  kütüphaneler) 0 açık. Tamamı 20 orta düzey uyarı, hepsi geliştirme
-  araçlarında: kod denetimi (ESLint) zincirindeki `minimatch` ve
-  `drizzle-kit`'in içindeki eski `esbuild`. İkisi de yalnızca
-  geliştiricinin bilgisayarında çalışır, siteye ve sunucuya girmez,
-  dışarıdan veri almaz. Düzeltilmiş sürümleri çıkınca `npm update` ile
-  alınır; canlıdan önce tarama tekrarlanmalı.
+- **Güvenlik taraması (7 Aralık 2026; kod incelemesi 0.1):** siteye giden
+  kütüphanelerde açık yok. Geliştirme araçlarındaki 1 kritik (`cross-spawn`)
+  ve ESLint zincirindeki orta düzey açıklar güncellemeyle kapandı. Kalan 4
+  orta düzey uyarının hepsi tek bir açık: `drizzle-kit`'in içindeki eski
+  `esbuild` (0.18). Açık esbuild'in geliştirme sunucusunda (`serve`);
+  drizzle-kit o sunucuyu çalıştırmaz, yalnızca geliştiricinin
+  bilgisayarında geçiş betiği üretir, siteye ve sunucuya girmez. Bugün
+  drizzle-kit'in bunu gideren kararlı sürümü yok (yalnızca 1.0 ön
+  sürümleri); 1.0 kararlı çıkınca geçilir. Canlıdan önce tarama
+  tekrarlanmalı.
+- **Paket güncellemeleri (7 Aralık 2026; kod incelemesi 0.2):** Next.js
+  16.5, Tailwind 4.3.5, Vitest 5.1, sharp, imapflow 2.12.2, mailparser
+  3.15.2 ve küçük güncellemeler yapıldı; lucide-react 1.77'ye geçildi
+  (1.x'te kaldırılan Instagram, YouTube ve LinkedIn simgeleri aynı
+  şekilleriyle `components/common/SocialIcons.tsx`'te). Playwright 1.63.0'a
+  sabitlendi: 1.65 bu çalışma ortamında hazır olmayan yeni bir Chromium
+  istiyor (başka bilgisayarda `npx playwright install chromium` ile
+  kurulur). Geçilemeyenler ve nedeni:
+  - **TypeScript 7:** kod denetimi araçları (`typescript-eslint`,
+    `eslint-config-next`) en fazla TypeScript 6.0'ı destekliyor. 5.9'da
+    kalındı; araçlar desteklediğinde yeniden denenir.
+  - **ESLint 10:** `eslint-config-next`'in içindeki `eslint-plugin-react`
+    en fazla ESLint 9'u destekliyor. 9'da kalındı.
+  - **read-excel-file 9:** Excel'i ayrı iş parçacığında (web worker)
+    okuyor; sitenin güvenlik başlıkları (CSP) buna göre değişmeli. Son
+    sürümleri birkaç günlük. Bilerek sabitlenen 8.0.3'te kalındı (SUNUCU.md
+    › Stok); 9.x oturunca CSP ile birlikte ayrı iş olarak denenir.
+  - `@types/node` 22'de: sunucu Node 22 kullanıyor.
 - **Yeni önbellek (Cache Components) açılmadı:** Next 16'nın yeni önbellek
   yöntemi denendi (2026-11-04). Açılınca Next, gezinirken önceki sayfaları
   silmeyip gizli tutar: formdan çıkıp linkle geri dönünce eski yazılanlar,

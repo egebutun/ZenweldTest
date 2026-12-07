@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Instagram, Linkedin, Youtube } from "lucide-react";
 import { turkeyYear } from "@zenweld/data";
 import { useNow } from "@zenweld/store";
 import { ZenweldLogo } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { InstagramIcon, LinkedinIcon, YoutubeIcon } from "@/components/common/SocialIcons";
 import { TikTokIcon } from "@/components/common/TikTokIcon";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useT } from "@/lib/i18n-client";
@@ -13,9 +13,9 @@ import { headOfficeAddress, socialLinks, useCompany, useFooterMenu } from "@/lib
 
 /** Sosyal medya simgeleri; hesap adresi panelden gelir (bos olan gosterilmez). */
 const SOCIAL = {
-  instagram: { Icon: Instagram, label: "Instagram" },
-  youtube: { Icon: Youtube, label: "YouTube" },
-  linkedin: { Icon: Linkedin, label: "LinkedIn" },
+  instagram: { Icon: InstagramIcon, label: "Instagram" },
+  youtube: { Icon: YoutubeIcon, label: "YouTube" },
+  linkedin: { Icon: LinkedinIcon, label: "LinkedIn" },
   tiktok: { Icon: TikTokIcon, label: "TikTok" },
 };
 
