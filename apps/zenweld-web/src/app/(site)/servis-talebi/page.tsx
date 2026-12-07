@@ -35,7 +35,7 @@ import { useT } from "@/lib/i18n-client";
 import { notifyZenweld } from "@/lib/notify";
 import { useMemberPrefill } from "@/lib/member-prefill";
 import { readInvoiceFile } from "@/lib/stored-file";
-import { formatDate, turkeyDateKey, optimizeImageFile } from "@zenweld/utils";
+import { fill, formatDate, optimizeImageFile, turkeyDateKey } from "@zenweld/utils";
 
 /** Makine turu bu gruplardaki kategorilerden secilir (Kaynak, Lazer). */
 const MACHINE_GROUPS = ["kaynak-makineleri", "lazer-makineleri"];
@@ -253,7 +253,7 @@ export default function ServiceRequestPage() {
             <Check size={32} />
           </div>
           <h1 className="mt-6 font-display text-3xl font-bold uppercase">{t.service.successTitle}</h1>
-          <p className="mt-3 text-zw-grey-600">{t.service.successText.replace("{code}", code)}</p>
+          <p className="mt-3 text-zw-grey-600">{fill(t.service.successText, { code })}</p>
           <p className="mt-2 text-sm text-zw-grey-600">{t.service.successAssigned}</p>
           {member ? (
             <p className="mt-2 text-sm text-zw-grey-600">{t.service.successMember}</p>
@@ -322,7 +322,7 @@ export default function ServiceRequestPage() {
             </FormRow>
             {lookup && (
               <div className="space-y-2 rounded-[4px] border border-zw-grey-200 p-3 text-sm" data-servis-seri={lookup.state}>
-                {lookup.productName && <p>{t.service.serialFound.replace("{model}", lookup.productName)}</p>}
+                {lookup.productName && <p>{fill(t.service.serialFound, { model: lookup.productName })}</p>}
                 <p>
                   {t.service.warrantyStatus}: <b>{SERVICE_WARRANTY_LABELS[lookup.state]}</b>
                   {lookup.expiresAt && lookup.state !== "none" ? ` (bitiş ${formatDate(lookup.expiresAt)})` : ""}
@@ -353,7 +353,7 @@ export default function ServiceRequestPage() {
                           <FormRow label={t.warranty.invoiceFile} required>
                             <Input type="file" accept="image/*,application/pdf" onChange={(e) => void pickInvoice(e.target.files?.[0])} />
                           </FormRow>
-                          {invoiceFile && <p className="mt-1 text-xs text-zw-grey-600">{t.warranty.invoiceFileChosen.replace("{name}", invoiceFile.name)}</p>}
+                          {invoiceFile && <p className="mt-1 text-xs text-zw-grey-600">{fill(t.warranty.invoiceFileChosen, { name: invoiceFile.name })}</p>}
                         </div>
                       </>
                     )}

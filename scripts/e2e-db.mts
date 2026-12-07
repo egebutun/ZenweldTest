@@ -80,12 +80,35 @@ const env = {
 };
 mkdirSync(env.POSTA_KLASORU, { recursive: true });
 
-console.log("2/3 Site veritabanı moduyla derleniyor (.next-db)…");
 // Next ayri klasore derlerken bu iki dosyayi o klasore gore yeniden yazar;
 // derlemeden sonra eski haline dondurulur (Git'te degisiklik gorunmesin).
 const kept = ["tsconfig.json", "next-env.d.ts"].map((file) => [`${app}/${file}`, readFileSync(`${app}/${file}`, "utf8")]);
+let restored = false;
+function restoreAppFiles(): void {
+  if (restored) return;
+  restored = true;
+  for (const [file, text] of kept) writeFileSync(file, text);
+}
+/** Gecici dosya ve klasorler silinir. */
+function removeTempFiles(): void {
+  rmSync(env.SAP_STOK_DOSYASI, { force: true });
+  rmSync(env.SAP_SIPARIS_DOSYASI, { force: true });
+  rmSync(env.SAP_SERI_DOSYASI, { force: true });
+  rmSync(env.DOSYA_KLASORU, { recursive: true, force: true });
+  rmSync(env.POSTA_KLASORU, { recursive: true, force: true });
+}
+// Derleme basarisiz olsa, komut yarida kesilse (Ctrl+C) de dosyalar geri
+// yazilir, gecici klasorler silinir (kod incelemesi 11.9).
+process.on("exit", () => {
+  restoreAppFiles();
+  removeTempFiles();
+});
+process.on("SIGINT", () => process.exit(130));
+process.on("SIGTERM", () => process.exit(143));
+
+console.log("2/3 Site veritabanı moduyla derleniyor (.next-db)…");
 const build = spawnSync("npx", ["next", "build"], { cwd: app, env, stdio: "inherit" });
-for (const [file, text] of kept) writeFileSync(file, text);
+restoreAppFiles();
 if (build.status !== 0) fail("Derleme başarısız.");
 
 console.log("3/3 Tarayıcı testleri (veritabanı modu)…");
@@ -94,11 +117,6 @@ const run = spawnSync("npx", ["playwright", "test", "-c", "playwright.db.config.
   env,
   stdio: "inherit",
 });
-rmSync(env.SAP_STOK_DOSYASI, { force: true });
-rmSync(env.SAP_SIPARIS_DOSYASI, { force: true });
-rmSync(env.SAP_SERI_DOSYASI, { force: true });
-rmSync(env.DOSYA_KLASORU, { recursive: true, force: true });
-rmSync(env.POSTA_KLASORU, { recursive: true, force: true });
 process.exit(run.status ?? 1);
 
 /** Test veritabani yoksa ayni sunucuda olusturur (adres yukarida denetlendi). */

@@ -24,6 +24,7 @@ import { getSiteUrl } from "@/lib/seo";
 import { database, usesDatabase } from "@/lib/server/db";
 import { sendCustomerMail, sourcePath } from "@/lib/server/mail";
 import { SESSION_COOKIES, clearSessionCookie, clientInfo, failure, json, notFound, sameOrigin, setSessionCookie, readJsonObject } from "@/lib/server/session-cookie";
+import { fill } from "@zenweld/utils";
 
 /**
  * SITE UYELIGI (Asama 4.2; IS-KURALLARI › 16, KARARLAR K-94)
@@ -113,9 +114,9 @@ export async function POST(request: NextRequest, context: Context) {
         const mail = await sendCustomerMail({
           to: reset.email,
           subject: tr.auth.reset.mailSubject,
-          text: body.replace("{link}", link),
+          text: fill(body, { link }),
           // Yazismalara baglantisiz yazilir: kaydi goren kimse sifreyi degistiremesin.
-          logText: body.replace("{link}", tr.auth.reset.linkHidden),
+          logText: fill(body, { link: tr.auth.reset.linkHidden }),
           log: { type: "sifre-sifirlama", sourcePath: page },
         });
         if (!mail.delivered) console.warn(`Şifre sıfırlama e-postası gönderilemedi (${mail.reason}).`);

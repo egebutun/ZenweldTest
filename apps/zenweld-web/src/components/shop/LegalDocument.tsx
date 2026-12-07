@@ -5,7 +5,7 @@ import type { Order } from "@zenweld/data";
 import type { Dictionary } from "@zenweld/i18n";
 import { findLegalPage, getCompany, useDatabase } from "@zenweld/store";
 import { RichText } from "@zenweld/ui";
-import { formatDate, formatPrice } from "@zenweld/utils";
+import { fill, formatDate, formatPrice } from "@zenweld/utils";
 import { headOfficeAddress } from "@/lib/contact";
 import { DOC_ID, type LegalDocumentKind } from "@/lib/legal-documents";
 import { paymentSummary } from "@/lib/order-text";
@@ -191,7 +191,7 @@ export function LegalDocument({
               rows={[
                 [t.subtotal, formatPrice(context.subtotal)],
                 ...(context.coupon
-                  ? [[t.coupon.replace("{code}", context.coupon.code), `−${formatPrice(context.coupon.discount)}`] as [string, ReactNode]]
+                  ? [[fill(t.coupon, { code: context.coupon.code }), `−${formatPrice(context.coupon.discount)}`] as [string, ReactNode]]
                   : []),
                 [t.shipping, context.shipping === 0 ? t.free : formatPrice(context.shipping)],
                 ...(context.installmentFee > 0

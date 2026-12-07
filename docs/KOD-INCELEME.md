@@ -794,38 +794,11 @@ CSV dışa aktarımında formül etkisizleştirme doğru.
    - Düzeltme: `deleteDealer` talepteki ve başvurudaki bağı boşaltsın.
      Kararınızı bekleyen 9. maddeyle birlikte ele alınır. Test:
      `tests/unit/teknik-servis.test.ts`.
-9.4 **Demo modunda ürün silinince şeması, kurulum fiyatı, yedek parça ve
-   video bağı kalıyor.** Düşük · demo modu (K-110 farkı).
-   - Yer: `packages/store/src/repo/products.ts:131-150`; veritabanında
-     zincirle siliniyor ya da boşalıyor (`schema/service.ts:171, 183, 240`,
-     `schema/content.ts:90`).
-   - Sorun: kayıtlar ekranlarda görünmüyor ama panelden silinemiyor,
-     depoda yer tutuyor, Excel dışa aktarımına girebiliyor.
-   - Düzeltme: `deleteProduct` bu dört bağı da temizlesin. Test:
-     `tests/unit/yedek-parca.test.ts` ya da `patlak-sema.test.ts`.
-9.5 **Depo doluyken "oldu" diyen dört işlem daha** (1.7'deki `placeOrder`
-   bulgusunun devamı). Düşük · demo modu (denendi).
-   - Yer: `repo/returns.ts:39-58` (iade talebi numara veriyor, kayıt yok),
-     `users.ts:69-79` (adres), `commerce.ts:130-144` ("Ödeme alındı"),
-     `coupons.ts:67-86` (kupon).
-   - Sorun: deposu dolu tarayıcıda üye iade talebi açar ya da adres ekler;
-     site talep numarası verir, kayıt yoktur. Panelde kırmızı uyarı var,
-     Hesabım'da yok.
-   - Düzeltme: bu işlemler kaydın yazılıp yazılmadığına baksın (`mutate`'in
-     sonucu); yazılamadıysa hata dönsün. Test: aynı sahte depoyla birim
-     testi.
-9.6 **Demo modunda iade talebinde aynı satır iki kez gelirse sipariş
-   adedinden fazlası kabul ediliyor.** Düşük · demo modu (bugünkü ekran her
-   satırı bir kez gönderiyor; denendi: 1 adetlik siparişe 2 adet iade).
-   - Yer: `packages/store/src/repo/returns.ts:49-51`; veritabanı modu
-     reddediyor (`packages/db/src/orders.ts:465`).
-   - Düzeltme: denetim `packages/data/src/returns.ts`'e tek fonksiyon olarak
-     alınsın, iki mod onu çağırsın. Test: `tests/unit/iade.test.ts`.
 9.7 **Veritabanı modunda demo yazma kodu her sayfanın paketinde** (hız):
    SEO.md › 18 › madde 37'ye taşındı.
 
 **Demo ile veritabanı modu farkları (K-110; 9. parça; ekranda görünmeyenler
-dahil):** bayi silme (9.3), ürün silme (9.4), tekrarlı iade satırı (9.6);
+dahil):** bayi silme (9.3);
 garanti kaydında kayıtlı seri no ile eksik form: demo önce "kayıtlı" der,
 veritabanı önce form hatasını (`warranties.ts:41`, `db/src/forms.ts:466-476`);
 kargo, üye silme ve rol, değişmeyen stok satırı: demo
@@ -851,12 +824,13 @@ görmüyor (`commerce.ts:147-152`, `users.ts:40-56`, `stock.ts:366-409`).
 
 **Test boşlukları (9. parça):** `database.ts`'in tarayıcı yolu hiç
 denenmiyor (sürüm farkı, bozuk kayıt, depo dolu, başka sekme olayı); depo
-doluyken işlemlerin sonucu; silme temizlikleri; tekrarlı iade satırı;
-ilerletilmiş tarihle stok görünürlüğü.
+doluyken işlemlerin sonucu (sipariş, iade talebi, adres, "Ödeme alındı" ve
+kupon dışında); bayi silme temizliği; ilerletilmiş tarihle stok
+görünürlüğü.
 
 **Belge–kod uyuşmazlıkları (9. parça):** VERITABANI.md'de "ürün silinince
 silinir/boşalır" (184-185, 1249, 1256, 1368) yalnızca veritabanı modu için
-doğru; § 2'deki farklar listesinde yok (9.3, 9.4). VERITABANI › 18 ve
+doğru; § 2'deki farklar listesinde yok (bayi silme, 9.3). VERITABANI › 18 ve
 README › Demo: örnek stoğun 3 gün sonra gizlendiği ve depo kapalıyken yayın
 anının kullanıldığı yazmıyor (9.2).
 
@@ -869,29 +843,6 @@ iyi: şifre kuralı istemcide ve sunucuda aynı fonksiyonla; oturum anahtarı
 rastgele ve veritabanında özetli; Türkçe I/İ/ı/i aramada doğru; sayfalama
 sınırları doğru; `tr.ts`'teki 57 şablonun yer tutucuları kodla birebir
 eşleşiyor. Kararınızı bekleyen 19. ve 20. madde bu parçadan; 16 genişledi.
-
-10.2 **Yorum formunda üyenin adı, sayfa doğrudan açılınca gelmiyor.** Düşük
-   · iki mod.
-   - Yer: `packages/ui/src/components/ProductReviews.tsx:95`
-     (`useState(defaultName)`), `ProductReviewsSection.tsx:41`.
-   - Sorun: giriş yapmış üye ürün sayfasını doğrudan açar ya da yeniler;
-     ilk çizimde üye bilgisi henüz yok, sonradan gelen ad alana girmez.
-     Site içinden gezinerek gelince çalışıyor.
-   - Düzeltme: form açılırken ad o anki üyeden doldurulsun.
-10.3 **Demo modunda profil kaydedilemese de "Profiliniz güncellendi."
-   deniyor.** Düşük · demo modu.
-   - Yer: `packages/auth/src/auth-context.tsx:307-315` (`saveUser` sonucuna
-     bakılmıyor; aynı dosyadaki şifre değiştirme ve hesap silme bakıyor).
-   - Düzeltme: kayıt yazılamazsa "depo dolu" hatası dönsün.
-10.4 **Metindeki yer tutucular `replace` ile dolduruluyor; değerdeki `$`
-   dizileri ve `{…}` metni bozuyor.** Düşük · iki mod (denendi).
-   - Yer: `tr.ts`'teki 57 şablonun kullanım yerleri; ör.
-     `app/(site)/arama/page.tsx:74-76`, `app/api/uyelik/[islem]/route.ts:115-121`.
-   - Sorun: aramaya `$' abc` yazılınca başlık bozuk çıkar; adı "Ali {link}"
-     olan üyenin sıfırlama e-postasında bağlantı selamlama satırına girer
-     (yalnızca kendini etkiler). Güvenlik sorunu değil (React kaçırıyor).
-   - Düzeltme: `@zenweld/utils`'e tek geçişte dolduran `fill(şablon,
-     değerler)`; kullanım yerleri ona geçer. Test: birim testi.
 
 **Hız (10. parça):** SEO.md › 18 › madde 46'ya taşındı.
 
@@ -961,22 +912,6 @@ yakalandı), ama para hesabındaki yuvarlamalar, sunucu uçlarının oturum
 denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
 çalışıyor.
 
-11.9 **Geçici klasörler silinmiyor; bir betik yarıda kalınca dosya değişmiş
-   kalıyor.** Düşük.
-   - `/tmp`'de 220 klasör, 67 MB birikmiş: `tests/db/fatura-kontrol.test.ts:48`,
-     `formlar.test.ts:194, 235, 300, 473`, `seri-numaralari.test.ts:157, 180`,
-     `yukleme.test.ts:186, 228`, `tests/e2e-db/panel-videolar.spec.ts:70`;
-     `scripts/e2e-db.mts:74` derleme başarısız olunca posta klasörünü
-     silmiyor; `:71-73` `tsconfig.json` ve `next-env.d.ts` geri yazımı
-     yarıda kesilince yapılmıyor.
-11.10 **Örnek veri değişirse sessizce atlanan testler.** Düşük.
-   - `tests/e2e-db/panel-stok-dosya.spec.ts:46, 54`, `panel-stok.spec.ts:87`
-     (`test.skip`); bugün atlanmıyor. Atlamak yerine hata versin.
-11.11 **Bir test makinenin saat dilimine bağlı.** Düşük (denendi:
-   `TZ=Pacific/Kiritimati` ile düşüyor).
-   - `tests/unit/kayit-numarasi.test.ts:57` (`new Date(2099, 0, 1, 10, 0)`);
-     Türkiye saatiyle yazılsın.
-
 **Başarısız olamayan ya da yanlış şeyi deneyen testler (11. parça):**
 kartla satın alma testi tutarı hiç denetlemiyor (`tests/e2e/odeme.spec.ts:20-43`);
 `tests/e2e/tarama.spec.ts:162-170` 401 ya da 404 kabul ediyor, demo
@@ -1033,18 +968,6 @@ YAPILACAKLAR › Canlı sunucu ve Vercel temizliği'ne taşındı.
 
 12.5 **Kullanılmayan görsel küçültme ucu (`/_next/image`) açık** (hız ve
    sunucu yükü): SEO.md › 18 › madde 47'ye taşındı.
-12.7 **Node sürümü sınırı gerçeği yansıtmıyor.** Düşük.
-   - `package.json:33` `>=20.9` diyor; `next.config.mjs` 20.10, betikler
-     20.12, e-posta okuyucu ve test araçları 20.19 / 22.12 istiyor. Node
-     20.9–20.18 ile kurulum uyarısız geçip derleme kırılır. Düzeltme:
-     `>=22.12`; SUNUCU.md › 3 ve README.
-12.8 **Canlıda derleme ve komutlar geliştirme paketlerini istiyor; belgede
-   yazmıyor.** Düşük.
-   - `npm ci --omit=dev` ya da `NODE_ENV=production` ile kurulumda
-     derleme (`eslint`, `typescript`, `tailwindcss`) ve `db:migrate`,
-     `db:yukle`, `yonetici:olustur` (`tsx`) kırılır. Düzeltme: SUNUCU.md › 3
-     ve README'ye "sunucuda `npm ci` geliştirme paketleriyle".
-
 **Güvenlik başlıkları (12. parça):** site, panel, servis paneli, API ve
 dosyalarda aynı temel başlıklar var (güvenlik politikası, çerçeve yasağı,
 HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`); panel ve servis

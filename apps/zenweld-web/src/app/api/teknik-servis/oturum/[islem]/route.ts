@@ -13,6 +13,7 @@ import { getSiteUrl } from "@/lib/seo";
 import { database, usesDatabase } from "@/lib/server/db";
 import { sendCustomerMail, sourcePath } from "@/lib/server/mail";
 import { SERVICE_SESSION_COOKIE, clearSessionCookie, clientInfo, failure, json, notFound, readJsonObject, sameOrigin, setSessionCookie } from "@/lib/server/session-cookie";
+import { fill } from "@zenweld/utils";
 
 /**
  * TEKNIK SERVIS PANELI OTURUMU (KARARLAR K-131; IS-KURALLARI › 28)
@@ -70,16 +71,18 @@ export async function POST(request: NextRequest, context: Context) {
     if (reset) {
       // Baglanti sitenin tanimli adresiyle kurulur (istegin Host basligiyla degil).
       const link = `${getSiteUrl()}/teknik-servis/sifre-sifirla?anahtar=${reset.token}`;
-      const text = tr.servicePanel.reset.mailBody.replace("{name}", reset.contactName).replace("{username}", reset.username);
+      // Tek geciste doldurulur: addaki "{link}" baglanti sanilmaz (kod incelemesi 10.4).
+      const text = (link: string) =>
+        fill(tr.servicePanel.reset.mailBody, { name: reset.contactName, username: reset.username, link });
       const page = sourcePath(request);
       // E-posta yanittan sonra gider: hesap varken yanit gecikmesin (kod incelemesi 2.2).
       after(async () => {
         const mail = await sendCustomerMail({
           to: reset.email,
           subject: tr.servicePanel.reset.mailSubject,
-          text: text.replace("{link}", link),
+          text: text(link),
           // Yazismalara baglantisiz yazilir: kaydi goren kimse sifreyi degistiremesin.
-          logText: text.replace("{link}", tr.auth.reset.linkHidden),
+          logText: text(tr.auth.reset.linkHidden),
           log: { type: "sifre-sifirlama", sourcePath: page },
         });
         if (!mail.delivered) console.warn(`Teknik servis şifre sıfırlama e-postası gönderilemedi (${mail.reason}).`);

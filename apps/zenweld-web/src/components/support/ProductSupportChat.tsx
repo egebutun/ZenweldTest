@@ -11,6 +11,7 @@ import { onOpenSupportChat } from "@/lib/support-chat";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
 import Link from "@/components/common/Link";
+import { fill } from "@zenweld/utils";
 
 /**
  * URUN DESTEK SOHBETI
@@ -232,7 +233,7 @@ export function ProductSupportChat({ product }: { product: Product }) {
               {/* Uye girisi varsa bilgiler hazir; degilse en az biri sart. */}
               {user ? (
                 <p className="text-[11px] text-zw-grey-500">
-                  {t.support.chatMemberNote.replace("{contact}", email || phone)}
+                  {fill(t.support.chatMemberNote, { contact: email || phone })}
                 </p>
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2">

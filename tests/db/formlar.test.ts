@@ -2,10 +2,9 @@ import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { quoteCodePrefix, serviceCodePrefix, turkeyDateKey, uploadKeyOf } from "@zenweld/data";
 import { diskStorage, withFileRollback } from "../../packages/db/src/file-storage";
@@ -27,7 +26,7 @@ import {
   type Member,
 } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
-import { category, closePool, expectFailure, group, inTransaction, optionDefinition, product, serviceDealers, user, variant } from "./ortak";
+import { category, closePool, expectFailure, group, inTransaction, optionDefinition, product, serviceDealers, tempDir, user, variant } from "./ortak";
 
 /*
  * FORMLAR SUNUCUDA (packages/db/src/forms.ts; Asama 5.3). Her test kendi
@@ -38,7 +37,7 @@ afterAll(closePool);
 
 /** Konum, baslik ve cihaz etiketi yazilmis 1 saniyelik MOV (telefonun yazdigi gibi). */
 function locatedVideo(): Buffer {
-  const dir = mkdtempSync(join(tmpdir(), "zenweld-video-"));
+  const dir = tempDir("zenweld-video-");
   const out = join(dir, "konum.mov");
   execFileSync("ffmpeg", [
     "-v", "error", "-y",
@@ -53,7 +52,7 @@ function locatedVideo(): Buffer {
 
 /** Videonun genel etiketleri (ffprobe). */
 function videoTags(bytes: Buffer): Record<string, string> {
-  const dir = mkdtempSync(join(tmpdir(), "zenweld-video-"));
+  const dir = tempDir("zenweld-video-");
   const file = join(dir, "v.mov");
   writeFileSync(file, bytes);
   const out = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format_tags", "-of", "json", file]).toString();
@@ -227,7 +226,7 @@ describe("Servis talebi", () => {
     await withCatalog(async (db, client, catalog) => {
       const at = new Date();
       const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: turkeyDateKey(at), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
-      const files = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-talep-")));
+      const files = diskStorage(tempDir("zenweld-talep-"));
       const first = await createServiceRequest(db, null, { ...request, warranty: invoice }, at, catalog, files);
       if (!first.ok) throw new Error(first.error);
       expect(first.warranty).toMatchObject({ serialNumber: "ZW-2026-500", ownerName: "Yetkili", email: "firma@ornek.com", proof: "invoice", check: "pending" });
@@ -245,7 +244,7 @@ describe("Servis talebi", () => {
     await withCatalog(async (db, client, catalog) => {
       const at = new Date();
       const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: turkeyDateKey(at), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
-      const root = mkdtempSync(join(tmpdir(), "zenweld-talep-"));
+      const root = tempDir("zenweld-talep-");
       const files = () => readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length;
       // Talebin yazilamadigi an (garanti kaydi ve fatura ondan once yazilir): gecici tetik.
       await client.query("SAVEPOINT talep");
@@ -286,7 +285,7 @@ describe("Servis talebi", () => {
       const first = await createServiceRequest(db, null, request, at, catalog);
       if (!first.ok) throw new Error(first.error);
       const invoice = { postalCode: "42000", invoiceNo: "A-1", invoiceDate: turkeyDateKey(at), sellerTaxNumber: "1234567890", invoiceFile: { dataUrl: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", name: "fatura.pdf" } };
-      const files = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-acik-")));
+      const files = diskStorage(tempDir("zenweld-acik-"));
       // Seri numarasinin yazilisi farkli olsa da ayni makine.
       const again = await createServiceRequest(db, null, { ...request, serialNumber: "ZW-2026-500", warranty: invoice }, at, catalog, files);
       expect(again).toMatchObject({ ok: false, status: 409, error: expect.stringMatching(/^Bu makine için açık bir servis talebi var/) });
@@ -356,7 +355,7 @@ describe("Garanti", () => {
   };
   // 15.03 00:30 Turkiye = 14.03 21:30 UTC: kayit gunu 15.03.
   const at = new Date("2026-03-15T00:30:00+03:00");
-  const storage = () => diskStorage(mkdtempSync(join(tmpdir(), "zenweld-fatura-")));
+  const storage = () => diskStorage(tempDir("zenweld-fatura-"));
 
   it("faturalı kayıt: dosya depoya fatura/… anahtarıyla yazılır; Kontrol bekliyor; müşteri +1 yıl isteyemez; aynı seri ikinci kez kaydedilmez", async () => {
     await withCatalog(async (db, client, catalog) => {
@@ -537,7 +536,7 @@ describe("Ürün yorumu", () => {
   it("fotoğraf ve video dosya deposuna yazılır, kayıtta adresleri kalır; tür içerikten, boyut ve toplam denetlenir; depo yoksa yorumun yazısı kaydedilir (K-128)", async () => {
     await withCatalog(async (db, client, catalog) => {
       const at = new Date("2026-11-24T10:00:00Z");
-      const storage = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-yorum-")));
+      const storage = diskStorage(tempDir("zenweld-yorum-"));
       const photo = await readFile(new URL("../../apps/zenweld-web/public/images/news/istanbul-hirdavat-fuari-2026.webp", import.meta.url));
       // Gercek kisa video (sunucu videoyu ffmpeg ile yeniden paketler, kod incelemesi 5.5).
       const realVideo = locatedVideo();
@@ -585,7 +584,7 @@ describe("Ürün yorumu", () => {
   it("yorum yazılamazsa o sırada depoya yazılan fotoğraf ve videolar silinir; depoda sahipsiz dosya kalmaz", async () => {
     await withCatalog(async (db, client, catalog) => {
       const at = new Date("2026-11-24T10:00:00Z");
-      const root = mkdtempSync(join(tmpdir(), "zenweld-yorum-"));
+      const root = tempDir("zenweld-yorum-");
       const storage = diskStorage(root);
       const files = () => readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length;
       const photo = await readFile(new URL("../../apps/zenweld-web/public/images/news/istanbul-hirdavat-fuari-2026.webp", import.meta.url));
@@ -614,7 +613,7 @@ describe("Ürün yorumu", () => {
   it("yorum dosyalarından konum ve cihaz bilgisi silinir; fotoğraf en fazla 2000 piksel; ffmpeg yoksa video alınmaz (kod incelemesi 5.5)", async () => {
     await withCatalog(async (db, _client, catalog) => {
       const at = new Date("2026-11-24T10:00:00Z");
-      const storage = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-yorum-")));
+      const storage = diskStorage(tempDir("zenweld-yorum-"));
       const dataUrl = (mime: string, bytes: Buffer) => `data:${mime};base64,${bytes.toString("base64")}`;
       // Telefonun yazdigi gibi: cihaz ve GPS bilgili, buyuk fotograf.
       const gpsPhoto = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#c00" } })

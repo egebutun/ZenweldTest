@@ -10,6 +10,7 @@ import { Badge, Button, Checkbox, FormRow, Modal, Select, Skeleton } from "@zenw
 import { useT } from "@/lib/i18n-client";
 import { CITY_CENTERS, haversineKm } from "@/lib/geo";
 import { DealerActions, ForceContacts } from "./DealerActions";
+import { fill } from "@zenweld/utils";
 
 const DealerMap = dynamic(() => import("./DealerMap").then((m) => m.DealerMap), {
   ssr: false,
@@ -173,7 +174,7 @@ export function DealerFinder({
       {variant === "home" ? (
         <>
           <div className="mb-3 text-sm font-semibold text-zw-grey-600">
-            {t.dealers.resultCount.replace("{count}", String(dealers.length))}
+            {fill(t.dealers.resultCount, { count: dealers.length })}
           </div>
           <div className="overflow-hidden rounded-[4px] border border-zw-grey-200">
             <DealerMap
@@ -228,7 +229,7 @@ export function DealerFinder({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <div>
           <div className="mb-3 text-sm font-semibold text-zw-grey-600">
-            {t.dealers.resultCount.replace("{count}", String(dealers.length))}
+            {fill(t.dealers.resultCount, { count: dealers.length })}
           </div>
           {/* Ekranda gorunmez: bayi kartlarinin basliklari (h3) sirali olsun. */}
           <h2 className="sr-only">{t.dealers.listHeading}</h2>

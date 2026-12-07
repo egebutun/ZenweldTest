@@ -1,6 +1,4 @@
-import { mkdtempSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
@@ -12,7 +10,7 @@ import { isContentImage, storeSiteImages } from "../../packages/db/src/site-imag
 import * as schema from "../../packages/db/src/schema";
 import { loadableData, loadData, type LoadMode, type LoadResult, type LoadTarget } from "../../packages/db/src/load";
 import { readDatabase } from "../../packages/db/src/read";
-import { category, closePool, expected, group, inTransaction, normalize, product, sorted, user } from "./ortak";
+import { category, closePool, expected, group, inTransaction, normalize, product, sorted, tempDir, user } from "./ortak";
 
 /*
  * npm run db:yukle (packages/db/src/load.ts; KARARLAR K-91): bugunku veri
@@ -183,7 +181,7 @@ describe("görseller dosya deposuna (db:yukle; packages/db/src/site-images.ts)",
           : [];
 
   it("ürün, haber, etkinlik ve anasayfa görselleri depoya kopyalanır, adresleri depo adresi olur; tasarım görselleri kalır; tekrar yüklemede aynı adres", async () => {
-    const root = mkdtempSync(join(tmpdir(), "zenweld-yukleme-"));
+    const root = tempDir("zenweld-yukleme-");
     const storage = diskStorage(root);
     const before = new Set(strings(data).filter(isContentImage));
     expect(before.size).toBeGreaterThan(40);
@@ -225,7 +223,7 @@ describe("görseller dosya deposuna (db:yukle; packages/db/src/site-images.ts)",
   });
 
   it("sitede olmayan dosya yüklemeyi durdurur", async () => {
-    const storage = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-yukleme-")));
+    const storage = diskStorage(tempDir("zenweld-yukleme-"));
     const broken = { ...data, news: [{ ...data.news[0], coverUrl: "/images/news/olmayan.webp" }] };
     await expect(storeSiteImages(broken, storage, readSiteFile)).rejects.toThrow(/ENOENT/);
   });

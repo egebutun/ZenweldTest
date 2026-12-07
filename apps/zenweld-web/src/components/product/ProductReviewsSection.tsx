@@ -6,7 +6,7 @@ import { createReview, listProductReviews, reviewSummary, useDatabase } from "@z
 import { useAuth } from "@zenweld/auth";
 import { ProductReviews } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
-import { optimizeImageFile } from "@zenweld/utils";
+import { fill, optimizeImageFile } from "@zenweld/utils";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
 import { accountRequest } from "@/lib/account-api";
@@ -39,7 +39,7 @@ export function ProductReviewsSection({ product }: { product: Product }) {
       items={items}
       average={summary.average}
       defaultName={user ? `${user.firstName} ${user.lastName}`.trim() : ""}
-      texts={{ ...t.reviews, mediaHint: t.reviews.mediaHint.replace("{max}", maxVideoMb) }}
+      texts={{ ...t.reviews, mediaHint: fill(t.reviews.mediaHint, { max: maxVideoMb }) }}
       notice={
         <>
           {bot.field}
@@ -81,7 +81,7 @@ export function ProductReviewsSection({ product }: { product: Product }) {
           if (file.type.startsWith("video/")) {
             // Video tarayicida kucultulemiyor; oldugu gibi okunur.
             if (file.size > maxVideoBytes) {
-              fail(t.reviews.mediaTooLarge.replace("{name}", file.name).replace("{max}", maxVideoMb));
+              fail(fill(t.reviews.mediaTooLarge, { name: file.name, max: maxVideoMb }));
               return;
             }
             const reader = new FileReader();

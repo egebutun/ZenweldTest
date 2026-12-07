@@ -87,6 +87,7 @@ export function useMemberOrders() {
             note,
           })
         : false;
+      if (record === null) return { ok: false, error: t.common.storageFull };
       if (!record) return { ok: false, error: t.returns.failed };
       // Talep panelde Iade Talepleri'nde; info@zenweld.com'a da haber verilir.
       void notifyZenweld("iade", returnNotice(record, t), "");

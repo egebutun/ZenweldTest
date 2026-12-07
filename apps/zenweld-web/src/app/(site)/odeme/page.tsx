@@ -19,7 +19,7 @@ import {
   type NewOrder,
 } from "@zenweld/store";
 import { Alert, Button, EmptyState, FormRow, Input, Modal, Textarea } from "@zenweld/ui";
-import { formatPrice } from "@zenweld/utils";
+import { fill, formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
@@ -246,7 +246,7 @@ export default function CheckoutPage() {
     if (cart.hasOutOfStock) return t.cart.outOfStockBlock;
     // Kupon siparis aninda yeniden denetlenir (sure, sinirlar, uyenin hakki).
     if (cart.coupon && !cart.coupon.result.ok) {
-      return t.cart.couponBlock.replace("{reason}", couponProblemText(cart.coupon.result, t));
+      return fill(t.cart.couponBlock, { reason: couponProblemText(cart.coupon.result, t) });
     }
     if (!addressComplete(shipping)) return t.checkout.required;
     if (!addressComplete(billingAddress)) return t.checkout.required;
@@ -520,7 +520,7 @@ export default function CheckoutPage() {
             ) : (
               <div className="space-y-3">
                 <p className="text-sm text-zw-grey-700">
-                  {t.checkout.transferInfo.replace("{days}", String(shop.transferDueDays))}
+                  {fill(t.checkout.transferInfo, { days: shop.transferDueDays })}
                 </p>
                 <BankAccounts accounts={shop.bankAccounts} />
               </div>
@@ -579,7 +579,7 @@ export default function CheckoutPage() {
               {processing
                 ? t.checkout.processing
                 : method === "card"
-                  ? t.checkout.pay.replace("{amount}", formatPrice(quote.grandTotal))
+                  ? fill(t.checkout.pay, { amount: formatPrice(quote.grandTotal) })
                   : t.checkout.placeOrder}
             </Button>
           </OrderSummary>

@@ -10,6 +10,7 @@ import { TikTokIcon } from "@/components/common/TikTokIcon";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useT } from "@/lib/i18n-client";
 import { headOfficeAddress, socialLinks, useCompany, useFooterMenu } from "@/lib/menu";
+import { fill } from "@zenweld/utils";
 
 /** Sosyal medya simgeleri; hesap adresi panelden gelir (bos olan gosterilmez). */
 const SOCIAL = {
@@ -141,7 +142,7 @@ export function Footer() {
               cizimde sayfanin hazirlandigi anin yili (sunucu ciktisiyla ayni),
               hemen ardindan tarayicinin saati: yil donunce eski sayfa hata
               vermez (kod incelemesi 8.7). Yil Turkiye saatine gore. */}
-          <span>{t.footer.rights.replace("{year}", String(turkeyYear(now)))}</span>
+          <span>{fill(t.footer.rights, { year: turkeyYear(now) })}</span>
         </div>
       </div>
     </footer>

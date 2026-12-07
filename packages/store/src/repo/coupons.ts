@@ -62,11 +62,11 @@ export function couponStatusOf(coupon: Coupon, db: ZenweldDatabase = getSnapshot
 /**
  * Kuponu ekler ya da gunceller; sorun varsa hata metni doner. Bicim
  * (normalizeCouponDraft) ve kurallar packages/data'dadir; kod baska kuponda
- * kullanilamaz.
+ * kullanilamaz. Tarayici deposuna yazilamazsa (dolu) null (kod incelemesi 9.5).
  */
 export function saveCoupon(
   input: CouponDraft & { id?: string },
-): { ok: true; id: string } | { ok: false; error: string } {
+): { ok: true; id: string } | { ok: false; error: string } | null {
   const { id: inputId, ...rest } = input;
   const draft = normalizeCouponDraft(rest);
   const problem = validateCoupon(draft);
@@ -77,13 +77,13 @@ export function saveCoupon(
 
   const at = nowIso();
   const id = inputId ?? uid("cpn");
-  mutate((db) => {
+  const written = mutate((db) => {
     const i = db.coupons.findIndex((c) => c.id === id);
     const old = db.coupons[i];
     if (old) db.coupons[i] = { ...draft, id, createdAt: old.createdAt, updatedAt: at };
     else db.coupons.unshift({ ...draft, id, createdAt: at, updatedAt: at });
   });
-  return { ok: true, id };
+  return written ? { ok: true, id } : null;
 }
 
 /** Hic kullanilmamis kupon silinir; kullanilmis kupon silinmez, pasife alinir (false). */

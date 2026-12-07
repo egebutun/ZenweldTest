@@ -9,6 +9,7 @@ import { EmptyPage, Pager } from "@/components/common/Pager";
 import { EventCard } from "./EventCard";
 import { eventWindow } from "./event-dates";
 import { useT } from "@/lib/i18n-client";
+import { fill } from "@zenweld/utils";
 
 type StatusFilter = "" | "upcoming" | "past";
 
@@ -103,7 +104,7 @@ export function EventList({ page = 1 }: { page?: number }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <span className="rounded-[4px] bg-zw-grey-100 px-3 py-1.5 text-sm text-zw-grey-600">
-          {t.events.count.replace("{count}", String(events.length))}
+          {fill(t.events.count, { count: events.length })}
         </span>
         {hasFilter && (
           <button

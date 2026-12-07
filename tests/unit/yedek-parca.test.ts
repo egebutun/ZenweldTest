@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { deleteProduct, getSnapshot, mutate } from "@zenweld/store";
 import {
   PART_CHANGE_REASONS,
   PART_CHANGE_REASON_LABELS,
@@ -180,5 +181,32 @@ describe("Excel'le yükleme (K-147)", () => {
     expect(sparePartTemplateCsv({ code: "YP-0001", name: "Dijital panel", price: 1000.5, models: ["ZW-M1", "ZW-M2"] })).toBe(
       "﻿Parça Kodu;Parça Adı;Fiyat (KDV dahil);Modeller\r\nYP-0001;Dijital panel;1000,5;ZW-M1, ZW-M2\r\n",
     );
+  });
+});
+
+describe("demo modunda ürün silme (kod incelemesi 9.4)", () => {
+  it("modelin şeması ve kurulum fiyatı silinir; yedek parça kalır, model bağı kalkar; videonun ürün bağı boşalır", () => {
+    // Veritabanindaki gibi: schematics ve installation_prices zincirle silinir,
+    // spare_part_models'tan model kalkar, videos.product_id bosalir.
+    const product = getSnapshot().products.find((p) => p.section === "ekipmanlar");
+    if (!product) throw new Error("Örnek veride makine yok.");
+    const id = product.id;
+    mutate((db) => {
+      db.schematics.push({ id: "s-silinen", productId: id, title: "Şema", parts: [] });
+      db.servicePrices.installations.push({ productId: id, customerPrice: 500, servicePay: 300 });
+      const video = db.videos[0];
+      if (video) video.productId = id;
+    });
+    const videoId = getSnapshot().videos[0]?.id;
+    expect(getSnapshot().spareParts.find((p) => p.id === SAMPLE_PART_ID)?.productIds).toContain(id);
+
+    deleteProduct(id);
+    const db = getSnapshot();
+    expect(db.schematics.some((x) => x.productId === id)).toBe(false);
+    expect(db.servicePrices.installations.some((x) => x.productId === id)).toBe(false);
+    const part = db.spareParts.find((p) => p.id === SAMPLE_PART_ID);
+    expect(part).toBeDefined();
+    expect(part?.productIds).not.toContain(id);
+    expect(db.videos.find((v) => v.id === videoId)?.productId).toBeUndefined();
   });
 });

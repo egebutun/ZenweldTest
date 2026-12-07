@@ -349,6 +349,8 @@ describe("iade talebi", () => {
       );
       expect(await request(memberB)).toMatchObject({ ok: false, status: 404, error: "Sipariş bulunamadı." });
       expect(await request(memberA, { items: [{ line: 0, quantity: 3 }] })).toMatchObject({ ok: false, status: 400 });
+      // Ayni satir iki kez gelirse reddedilir (iki mod ayni denetim; kod incelemesi 9.6).
+      expect(await request(memberA, { items: [{ line: 0, quantity: 1 }, { line: 0, quantity: 1 }] })).toMatchObject({ ok: false, status: 400 });
       expect(await request(memberA, { items: [] })).toMatchObject({ error: "İade edilecek en az bir ürün seçin." });
 
       // Uye kurumsal olsa da talep acilir (K-65).

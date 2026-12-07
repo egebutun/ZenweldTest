@@ -4,10 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { ACCOUNT_LIMITS, useAuth } from "@zenweld/auth";
 import { tr } from "@zenweld/i18n";
 import { accountRequest } from "./account-api";
+import { fill } from "@zenweld/utils";
 
 const STORAGE_KEY = "zenweld.favourites.v1";
 const NONE: string[] = [];
-const LIMIT_ERROR = tr.account.errors.favouriteLimit.replace("{max}", String(ACCOUNT_LIMITS.favourites));
+const LIMIT_ERROR = fill(tr.account.errors.favouriteLimit, { max: ACCOUNT_LIMITS.favourites });
 
 interface FavouritesValue {
   ids: string[];

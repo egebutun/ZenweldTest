@@ -11,6 +11,7 @@ import { ProductGrid } from "@/components/product/ProductGrid";
 import { Pager } from "@/components/common/Pager";
 import { useSearch } from "@/lib/search/use-search";
 import { useT } from "@/lib/i18n-client";
+import { fill } from "@zenweld/utils";
 
 function SearchPageInner() {
   const t = useT();
@@ -71,9 +72,7 @@ function SearchPageInner() {
 
       {query.trim().length >= 2 && (
         <p className="mt-6 text-sm text-zw-grey-600">
-          {t.search.resultsFor
-            .replace("{query}", query)
-            .replace("{count}", String(hits.length))}
+          {fill(t.search.resultsFor, { query, count: hits.length })}
         </p>
       )}
 

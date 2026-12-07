@@ -1,5 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -15,7 +14,7 @@ import {
   type Actor,
 } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
-import { category, closePool, expectFailure, group, inTransaction, optionDefinition, product, testDatabaseUrl, user, variant } from "./ortak";
+import { category, closePool, expectFailure, group, inTransaction, optionDefinition, product, tempDir, testDatabaseUrl, user, variant } from "./ortak";
 
 /*
  * TEKNIK SERVIS MODULU, ADIM 2.1: MAKINE SERI NUMARALARI (KARARLAR K-132;
@@ -154,7 +153,7 @@ describe("SAP okuma işi", () => {
 
   it("deneme dosyası okunur; okuma kaydı tutulur", async () => {
     await withSync(async (db, pool) => {
-      const file = join(mkdtempSync(join(tmpdir(), "zenweld-seri-")), "seri.csv");
+      const file = join(tempDir("zenweld-seri-"), "seri.csv");
       writeFileSync(file, "seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\nsync-1;ZW-SERI-1;Ürün;30.11.2026;SF-1;Alıcı A.Ş.;4800000116;;son kullanıcı\nsync-2;ZW-SERI-1;;;;;;;bayi\n");
       expect(serialSourceFromEnv({})).toBeNull();
       const source = serialSourceFromEnv({ SAP_SERI_DOSYASI: file })!;
@@ -177,7 +176,7 @@ describe("SAP okuma işi", () => {
 
   it("geçersiz okumada ya da dosya yoksa tabloya dokunulmaz; hata okuma kaydına yazılır", async () => {
     await withSync(async (db, pool) => {
-      const dir = mkdtempSync(join(tmpdir(), "zenweld-seri-"));
+      const dir = tempDir("zenweld-seri-");
       const good = join(dir, "iyi.csv");
       writeFileSync(good, "seri;kod;tur\nSYNC-1;ZW-SERI-1;bayi\n");
       await syncMachineSerials(db, fileSerialSource(good));

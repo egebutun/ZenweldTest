@@ -156,7 +156,8 @@ test("kaynak sayfası: satır eklenir ve listeden çıkarılır", async ({ page 
       ORDER BY p.name LIMIT 1`,
     [row.dealer_id],
   );
-  test.skip(!missing, "Bayinin listesinde olmayan ürün yok.");
+  // Ornek veri degisip uygun urun kalmazsa test atlanmaz, duser (kod incelemesi 11.10).
+  if (!missing) throw new Error("Bayinin listesinde olmayan ürün yok.");
   await panelLogin(page);
   await page.goto(`/yonetim/stok?kaynak=dealer:${row.dealer_id}`);
   await page.locator("select").filter({ hasText: "Ürün seçin…" }).selectOption(`${missing.id}|`);

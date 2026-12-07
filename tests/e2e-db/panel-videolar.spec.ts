@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { uploadTypeError } from "@zenweld/data";
@@ -16,6 +16,11 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  */
 test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
+
+const tempDirs: string[] = [];
+test.afterEach(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 
 const TITLE = `Sahada ForceArc ${Date.now() % 100000}`;
 
@@ -59,6 +64,8 @@ test("kendi videomuz: panelden yüklenir, sunucuda 1080p, 720p ve kapak hazırla
   test.setTimeout(180_000);
   // 3 saniyelik dik (1080x1920) sesli deneme videosu (iPhone MOV gibi).
   const dir = mkdtempSync(join(tmpdir(), "zenweld-video-test-"));
+  // Test bitince gecici klasor silinir; /tmp'de birikmez (kod incelemesi 11.9).
+  tempDirs.push(dir);
   const source = join(dir, "Deneme Cekim.mov");
   execFileSync("ffmpeg", [
     "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30:duration=3", "-f", "lavfi", "-i", "sine=frequency=440:duration=3",

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { Truck } from "lucide-react";
 import type { CartTotals } from "@zenweld/data";
-import { formatPrice } from "@zenweld/utils";
+import { fill, formatPrice } from "@zenweld/utils";
 import { useT } from "@/lib/i18n-client";
 
 /**
@@ -39,7 +39,7 @@ export function OrderSummary({
         </div>
         {totals.couponDiscount > 0 && (
           <div className={row} data-testid="coupon-row">
-            <dt className="text-zw-grey-600">{t.cart.couponDiscount.replace("{code}", couponCode ?? "")}</dt>
+            <dt className="text-zw-grey-600">{fill(t.cart.couponDiscount, { code: couponCode ?? "" })}</dt>
             <dd className="font-semibold text-emerald-700">−{formatPrice(totals.couponDiscount)}</dd>
           </div>
         )}
@@ -77,10 +77,7 @@ export function OrderSummary({
         >
           <Truck size={15} className="shrink-0" />
           {totals.remainingForFreeShipping > 0
-            ? t.cart.freeShippingLeft.replace(
-                "{amount}",
-                formatPrice(totals.remainingForFreeShipping),
-              )
+            ? fill(t.cart.freeShippingLeft, { amount: formatPrice(totals.remainingForFreeShipping) })
             : t.cart.freeShippingReached}
         </p>
       )}

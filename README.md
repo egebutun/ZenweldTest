@@ -44,7 +44,9 @@ Canlıya çıkmadan yapılacaklar ve kimi beklediği:
 ## Hızlı başlangıç
 
 ```bash
-# Gereksinim: Node.js 20.9+ (proje Node 22 ile geliştirildi)
+# Gereksinim: Node.js 22.12+ (proje Node 22 ile geliştirildi)
+# Sunucuda da kurulum geliştirme paketleriyle yapılır (npm ci; --omit=dev değil):
+# derleme ve db:migrate, db:yukle, yonetici:olustur komutları onları kullanır.
 npm install
 
 # İsteğe bağlı ayarlar (boşken de çalışır); değişkenler .env.example'da anlatılır

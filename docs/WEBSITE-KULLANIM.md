@@ -98,10 +98,11 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
   - Ürün destek sohbeti hata göstermez: soru her durumda kaydedilir;
     e-posta gitmezse "Mesajınız alındı. Acele bir durumsa…" notu çıkar.
   - **Demo notu:** Tarayıcının deposu doluysa Teklif Al, servis talebi,
-    garanti kaydı, Üye Ol ve sipariş kaydedilmez ve e-posta gitmez (siparişte
-    sepet boşalmaz, ödeme sayfasında hata yazar); formda
-    "Gönderilemedi: tarayıcınızın deposu dolu, kayıt yapılmadı…" (Üye Ol'da
-    "Üyelik oluşturulamadı: tarayıcınızın deposu dolu…") yazar.
+    garanti kaydı, Üye Ol, sipariş, iade talebi, yeni adres ve profil
+    kaydedilmez ve e-posta gitmez (siparişte sepet boşalmaz, ödeme
+    sayfasında hata yazar); formda "Gönderilemedi: tarayıcınızın deposu
+    dolu, kayıt yapılmadı…" (Üye Ol'da "Üyelik oluşturulamadı: tarayıcınızın
+    deposu dolu…") yazar; talep numarası ya da "güncellendi" mesajı çıkmaz.
     Değerlendirme formunun kendi mesajı vardır ([6](#6-ürün-sayfası)).
   - Veritabanı modunda teklif, servis talebi, garanti kaydı ve
     değerlendirmeyi sunucu kaydeder ve kuralları yeniden denetler; gönderilen

@@ -2,7 +2,7 @@
 
 import { findLegalPage, useDatabase } from "@zenweld/store";
 import { RichText } from "@zenweld/ui";
-import { formatDate } from "@zenweld/utils";
+import { fill, formatDate } from "@zenweld/utils";
 import { PageHero } from "@/components/common/PageShell";
 import { LegalDocument, type LegalDocumentKind } from "@/components/shop/LegalDocument";
 import { useT } from "@/lib/i18n-client";
@@ -29,7 +29,7 @@ export function LegalPageView({ id }: { id: string }) {
       <div className="zw-container max-w-4xl py-10">
         {id === "iade" && <p className="mb-6 font-bold text-zw-ink">{t.legal.returnsNotice}</p>}
         <p className="mb-6 text-xs text-zw-grey-500">
-          {t.footer.lastUpdated.replace("{date}", formatDate(page.updatedAt))}
+          {fill(t.footer.lastUpdated, { date: formatDate(page.updatedAt) })}
         </p>
         {ORDER_DOCUMENTS[id] ? (
           <LegalDocument kind={ORDER_DOCUMENTS[id]} />

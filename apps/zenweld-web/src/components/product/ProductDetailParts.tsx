@@ -33,7 +33,7 @@ import { useCart } from "@/lib/cart";
 // Adet kutusu kendi dosyasinda: urun kartlari bu buyuk dosyayi yuklemesin.
 import { QuantityStepper } from "./QuantityStepper";
 import { useFavourites } from "@/lib/favourites";
-import { formatDateTime, formatPrice, priceWithVat } from "@zenweld/utils";
+import { fill, formatDateTime, formatPrice, priceWithVat } from "@zenweld/utils";
 
 /* ---------------------------------------------------------------- */
 
@@ -190,7 +190,7 @@ export function PriceBlock({ product }: { product: Product }) {
       </div>
       {endsAt && (
         <p className="mt-2 text-sm font-semibold text-zw-red-700">
-          {t.product.campaignEnds.replace("{date}", formatDateTime(endsAt))}
+          {fill(t.product.campaignEnds, { date: formatDateTime(endsAt) })}
         </p>
       )}
     </div>
@@ -385,7 +385,7 @@ export function ProductMeta({ product }: { product: Product }) {
     <div className="flex flex-wrap items-center gap-2">
       <Badge tone="grey">
         <ShieldCheck size={11} />
-        {t.product.warrantyMonths.replace("{months}", String(product.warrantyMonths))}
+        {fill(t.product.warrantyMonths, { months: product.warrantyMonths })}
       </Badge>
       <span className="text-xs text-zw-grey-500">
         {t.product.sku}: <strong className="text-zw-grey-700">{product.sku}</strong>

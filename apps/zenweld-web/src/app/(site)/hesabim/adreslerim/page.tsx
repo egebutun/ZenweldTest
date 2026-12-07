@@ -8,6 +8,7 @@ import { Alert, Badge, Button, EmptyState, FormRow, Input } from "@zenweld/ui";
 import { AddressFields, EMPTY_ADDRESS, addressComplete } from "@/components/shop/AddressFields";
 import { useAddresses, type AddressInput, type AddressResult } from "@/lib/addresses";
 import { useT } from "@/lib/i18n-client";
+import { fill } from "@zenweld/utils";
 
 export default function AddressesPage() {
   const t = useT();
@@ -88,7 +89,7 @@ export default function AddressesPage() {
               <button
                 type="button"
                 onClick={async () => {
-                  if (window.confirm(t.account.deleteAddressConfirm.replace("{title}", a.title))) report(await remove(a.id));
+                  if (window.confirm(fill(t.account.deleteAddressConfirm, { title: a.title }))) report(await remove(a.id));
                 }}
                 className={actionCls}
               >

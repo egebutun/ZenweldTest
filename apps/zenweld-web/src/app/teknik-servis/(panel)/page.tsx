@@ -4,6 +4,7 @@ import { useServiceAuth } from "@zenweld/auth";
 import { SERVICE_KIND_LABELS } from "@zenweld/data";
 import { ServicePanel } from "@/components/service/ui";
 import { useT } from "@/lib/i18n-client";
+import { fill } from "@zenweld/utils";
 
 /**
  * TEKNIK SERVIS › GENEL BAKIS (KARARLAR K-131)
@@ -27,7 +28,7 @@ export default function ServiceOverviewPage() {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <h1 className="font-display text-4xl font-semibold leading-tight">{t.overview.welcome.replace("{name}", account.contactName)}</h1>
+      <h1 className="font-display text-4xl font-semibold leading-tight">{fill(t.overview.welcome, { name: account.contactName })}</h1>
 
       <div className="grid gap-6 md:grid-cols-[3fr_2fr]">
         <ServicePanel>

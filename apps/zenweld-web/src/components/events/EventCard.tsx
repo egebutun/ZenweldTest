@@ -8,6 +8,7 @@ import { EventLogo } from "./EventLogo";
 import { useNow } from "@zenweld/store";
 import { useT } from "@/lib/i18n-client";
 import { eventWindow } from "./event-dates";
+import { fill } from "@zenweld/utils";
 
 /** Tarih bloğu: gün aralığı üstte, ay ortada, yıl altta. */
 function DateBlock({ event }: { event: ZenweldEvent }) {
@@ -68,7 +69,7 @@ export function EventCard({ event }: { event: ZenweldEvent }) {
           <Badge tone={isNow ? "red" : "green"}>
             {isNow
               ? t.events.happeningNow
-              : t.events.daysLeft.replace("{days}", String(daysLeft))}
+              : fill(t.events.daysLeft, { days: daysLeft })}
           </Badge>
         </div>
       )}

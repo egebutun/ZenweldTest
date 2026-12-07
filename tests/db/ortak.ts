@@ -1,6 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Pool, type PoolClient } from "pg";
+import { onTestFinished } from "vitest";
 import type { ServiceSessionAccount, ZenweldDatabase } from "@zenweld/data";
 import { testDatabaseProblem } from "../test-veritabani";
 
@@ -15,6 +18,17 @@ import { testDatabaseProblem } from "../test-veritabani";
 // TEST_DATABASE_URL kabukta verilse de DATABASE_URL ile karsilastirilir.
 const envFile = fileURLToPath(new URL("../../apps/zenweld-web/.env.local", import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+/**
+ * Testin gecici klasoru (dosya deposu, SAP dosyasi, video); test bitince
+ * silinir, /tmp'de birikmez (kod incelemesi 11.9). Yalnizca bir testin
+ * icinde cagrilir.
+ */
+export function tempDir(prefix: string): string {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
 
 /** Test veritabaninin adresi; silinmesi guvenli degilse hata (tests/test-veritabani.ts). */
 export function testDatabaseUrl(): string {

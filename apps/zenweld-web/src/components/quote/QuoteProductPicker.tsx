@@ -8,6 +8,7 @@ import { Button, ProductImage } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
 import { resolveVariant } from "@/lib/variants";
 import { VariantPicker } from "@/components/product/VariantPicker";
+import { fill } from "@zenweld/utils";
 
 /**
  * TEKLIF AL URUN LISTESI (Teklif Al'in 2. adimi). Ana sayfadaki "Ürün
@@ -103,7 +104,7 @@ export function QuoteProductPicker({
               }`}
             >
               <div className="font-display text-lg font-bold uppercase leading-tight">{g.name}</div>
-              <div className="mt-0.5 text-xs text-zw-grey-500">{t.quote.models.replace("{n}", String(count))}</div>
+              <div className="mt-0.5 text-xs text-zw-grey-500">{fill(t.quote.models, { n: count })}</div>
             </button>
           );
         })}

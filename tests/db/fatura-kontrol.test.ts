@@ -1,9 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { PoolClient } from "pg";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { INVOICE_DECISION_ERRORS } from "@zenweld/data";
 import { diskStorage, withFileRollback } from "../../packages/db/src/file-storage";
 import {
@@ -17,7 +14,7 @@ import {
   type FormCatalog,
 } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
-import { category, closePool, group, inTransaction, product } from "./ortak";
+import { category, closePool, group, inTransaction, product, tempDir } from "./ortak";
 
 /*
  * FATURA KONTROL SUNUCUDA (adim 2.3; packages/db/src/invoice-check.ts,
@@ -45,7 +42,7 @@ async function withWarranty(run: (db: Db, client: PoolClient, ctx: { catalog: Fo
     );
     const db = drizzle(client, { schema });
     const catalog = await readCatalog(db);
-    const files = diskStorage(mkdtempSync(join(tmpdir(), "zenweld-kontrol-")));
+    const files = diskStorage(tempDir("zenweld-kontrol-"));
     const saved = await registerWarranty(
       db,
       {

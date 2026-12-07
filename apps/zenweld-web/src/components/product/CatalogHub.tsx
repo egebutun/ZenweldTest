@@ -21,6 +21,7 @@ import {
   type Crumb,
 } from "@/lib/catalog";
 import { CatalogAbout } from "./CatalogAbout";
+import { fill } from "@zenweld/utils";
 
 /**
  * KATALOG KARTLARI
@@ -93,7 +94,7 @@ function HubPage({
                   {card.name}
                 </h2>
                 <p className="mt-1 text-sm text-zw-grey-500">
-                  {t.filters.productCount.replace("{count}", String(card.productCount))}
+                  {fill(t.filters.productCount, { count: card.productCount })}
                 </p>
                 {card.lines && (
                   <ul className="mt-4 flex-1 space-y-1.5">

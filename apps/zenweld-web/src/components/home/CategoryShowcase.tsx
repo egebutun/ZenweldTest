@@ -8,6 +8,7 @@ import { listProducts, useDatabase } from "@zenweld/store";
 import { ProductImage } from "@zenweld/ui";
 import { SECTION_TITLES, categoryHref } from "@/lib/catalog";
 import { useT } from "@/lib/i18n-client";
+import { fill } from "@zenweld/utils";
 
 /**
  * Kategori kartinda gosterilecek gorsel, kategoriye ozel (fotografi olmayan
@@ -87,7 +88,7 @@ export function CategoryShowcase() {
                 className="zw-cat-card group relative flex h-full flex-col overflow-hidden rounded-[6px] bg-zw-grey-100 p-4 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_44px_-16px_rgb(20_22_25/0.35)] sm:p-5 zw-focus"
               >
                 <div className="text-right text-xs font-semibold text-zw-grey-500">
-                  {t.home.categoryCount.replace("{count}", String(c.count))}
+                  {fill(t.home.categoryCount, { count: c.count })}
                 </div>
                 <div className="relative mx-auto my-3 aspect-[1100/942] w-[86%] sm:my-4">
                   <ProductImage
@@ -124,7 +125,7 @@ export function CategoryShowcase() {
                   <span className="block font-display text-2xl font-bold uppercase leading-none">{s.title}</span>
                   <span className="mt-1.5 block truncate text-xs text-white/60">{s.groups.join(" · ")}</span>
                   <span className="mt-1 block text-xs font-semibold text-zw-red-400">
-                    {t.home.sectionCardText.replace("{count}", String(s.count))}
+                    {fill(t.home.sectionCardText, { count: s.count })}
                   </span>
                 </span>
                 <ArrowUpRight size={20} className="shrink-0 text-white/50 transition-colors group-hover:text-white" />

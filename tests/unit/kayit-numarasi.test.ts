@@ -54,7 +54,8 @@ describe("Kayıt numaraları", () => {
 
   it("her yıl 1'den başlar", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2099, 0, 1, 10, 0));
+    // Turkiye saatiyle 1 Ocak 10:00 (makinenin saat diliminden bagimsiz).
+    vi.setSystemTime(new Date("2099-01-01T10:00:00+03:00"));
     expect(createQuote(quote)!.code).toBe("TKL-2099-0001");
     expect(createQuote(quote)!.code).toBe("TKL-2099-0002");
   });

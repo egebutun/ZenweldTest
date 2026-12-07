@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { BadgeCheck, ImagePlus, Trash2 } from "lucide-react";
 import { StarRating } from "./StarRating";
 import { Button } from "./Button";
+import { fill } from "@zenweld/utils";
 
 /**
  * Kaydin sonucu: true kaydedildi; false genel hata (errorSave); metin o hata;
@@ -140,12 +141,20 @@ export function ProductReviews({
           {items.length > 0 && (
             <span className="flex items-center gap-2 text-sm text-zw-grey-600">
               <StarRating value={average} />
-              {average.toFixed(1)} · {texts.averageOf.replace("{count}", String(items.length))}
+              {average.toFixed(1)} · {fill(texts.averageOf, { count: items.length })}
             </span>
           )}
         </div>
         {!open && (
-          <Button variant="outline" onClick={() => setOpen(true)}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              // Ad, form acilirken o anki uyeden gelir: sayfa dogrudan acilinca
+              // uye bilgisi ilk cizimden sonra gelir (kod incelemesi 10.2).
+              if (!name) setName(defaultName);
+              setOpen(true);
+            }}
+          >
             {texts.writeCta}
           </Button>
         )}

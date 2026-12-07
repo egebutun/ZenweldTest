@@ -23,6 +23,7 @@ import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { catalogTrail } from "@/lib/catalog";
 import { CatalogAbout } from "./CatalogAbout";
 import { EmptyPage, Pager } from "@/components/common/Pager";
+import { fill } from "@zenweld/utils";
 
 interface ListingProps {
   section: TopLevelSection;
@@ -191,7 +192,7 @@ export function CategoryListing({ section, categorySlug, page: initialPage = 1 }
               className="mt-6"
               onClick={() => setMobileFiltersOpen(false)}
             >
-              {t.filters.productCount.replace("{count}", String(filtered.length))}
+              {fill(t.filters.productCount, { count: filtered.length })}
             </Button>
           </div>
         </div>

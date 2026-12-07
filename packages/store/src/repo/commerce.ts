@@ -126,11 +126,12 @@ function pushStatus(order: Order, status: OrderStatus, at: string, note?: string
 
 /**
  * Havale/EFT odemesi hesaba gecti: siparis hazirlanmaya baslar. Odeme suresi
- * dolmus siparis onaylanmaz, iptal edilir (false doner).
+ * dolmus siparis onaylanmaz, iptal edilir (false doner). Tarayici deposuna
+ * yazilamazsa (dolu) null (kod incelemesi 9.5).
  */
-export function markOrderPaid(id: string): boolean {
+export function markOrderPaid(id: string): boolean | null {
   let paid = false;
-  updateOrder(id, (o, at, db) => {
+  const written = updateOrder(id, (o, at, db) => {
     if (o.status !== "awaiting_payment") return;
     if (isTransferExpired(o)) {
       pushStatus(o, "cancelled", at, PAYMENT_EXPIRED_NOTE);
@@ -141,7 +142,7 @@ export function markOrderPaid(id: string): boolean {
     pushStatus(o, "preparing", at);
     paid = true;
   });
-  return paid;
+  return written ? paid : null;
 }
 
 /** Kargoya verildi: firma ve takip numarasi musteriye gosterilir. */

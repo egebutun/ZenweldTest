@@ -6,6 +6,7 @@ import { ACCOUNT_LIMITS, useAuth } from "@zenweld/auth";
 import { tr } from "@zenweld/i18n";
 import { addAddress, addressesForUser, deleteAddress, setDefaultAddress, updateAddress, useDatabase } from "@zenweld/store";
 import { accountRequest } from "./account-api";
+import { fill } from "@zenweld/utils";
 
 /**
  * UYENIN ADRESLERI (Hesabim › Adreslerim ve odeme; KARARLAR K-96)
@@ -20,7 +21,7 @@ export interface AddressResult {
   error?: string;
 }
 
-const LIMIT_ERROR = tr.account.errors.addressLimit.replace("{max}", String(ACCOUNT_LIMITS.addresses));
+const LIMIT_ERROR = fill(tr.account.errors.addressLimit, { max: ACCOUNT_LIMITS.addresses });
 
 export function useAddresses() {
   const { user, api } = useAuth();
@@ -61,7 +62,7 @@ export function useAddresses() {
       if (!userId) return { ok: false, error: tr.auth.errors.sessionEnded };
       if (id) updateAddress(userId, id, fields);
       else if (addressesForUser(userId).length >= ACCOUNT_LIMITS.addresses) return { ok: false, error: LIMIT_ERROR };
-      else addAddress({ ...fields, userId });
+      else if (!addAddress({ ...fields, userId })) return { ok: false, error: tr.common.storageFull };
       return { ok: true };
     },
     [api, send, userId],

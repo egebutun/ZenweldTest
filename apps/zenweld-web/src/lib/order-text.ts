@@ -1,6 +1,6 @@
 import type { Order, OrderPayment, ReturnRequest } from "@zenweld/data";
 import type { Dictionary } from "@zenweld/i18n";
-import { formatPrice } from "@zenweld/utils";
+import { fill, formatPrice } from "@zenweld/utils";
 
 /**
  * SIPARIS METINLERI (sayfalar ve sunucu)
@@ -18,14 +18,11 @@ import { formatPrice } from "@zenweld/utils";
 export function paymentSummary(payment: OrderPayment, t: Dictionary): string {
   if (payment.method === "transfer") return t.orders.transfer;
   const card = payment.cardLast4
-    ? t.orders.cardPayment
-        .replace("{brand}", payment.cardBrand ?? "")
-        .replace("{last4}", payment.cardLast4)
-        .trim()
+    ? fill(t.orders.cardPayment, { brand: payment.cardBrand ?? "", last4: payment.cardLast4 }).trim()
     : t.checkout.card;
   const plan =
     (payment.installments ?? 1) > 1
-      ? t.orders.installments.replace("{count}", String(payment.installments))
+      ? fill(t.orders.installments, { count: String(payment.installments) })
       : t.orders.singlePayment;
   return `${card} · ${plan}`;
 }

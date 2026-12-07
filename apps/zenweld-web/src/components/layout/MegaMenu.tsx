@@ -7,6 +7,7 @@ import Link from "@/components/common/Link";
 import { GroupIcon, MenuIcon } from "@/components/common/MenuIcons";
 import { useT } from "@/lib/i18n-client";
 import type { TopMenu } from "@/lib/menu";
+import { fill } from "@zenweld/utils";
 
 /**
  * MENU PANELI (butun ust menuler)
@@ -211,7 +212,7 @@ function MegaMenu({ menu, onNavigate }: { menu: TopMenu; onNavigate: () => void 
                 className="flex shrink-0 items-center gap-1 text-sm font-semibold text-zw-red-600 hover:underline"
               >
                 {(link.productCount ?? 0) > (link.products?.length ?? 0)
-                  ? t.nav.seeAllCount.replace("{count}", String(link.productCount))
+                  ? fill(t.nav.seeAllCount, { count: String(link.productCount) })
                   : t.nav.seeAll}
                 <ChevronRight size={15} />
               </Link>

@@ -3,7 +3,7 @@
 import { CreditCard, Lock } from "lucide-react";
 import { installmentQuote, type InstallmentOption, type PaymentPos } from "@zenweld/data";
 import { FormRow, Input } from "@zenweld/ui";
-import { formatPrice } from "@zenweld/utils";
+import { fill, formatPrice } from "@zenweld/utils";
 import { useT } from "@/lib/i18n-client";
 import { cardBrand, cardProgram, digitsOnly, formatCardNumber, formatExpiry } from "@/lib/payment";
 
@@ -108,7 +108,7 @@ export function CardPayment({
           <h3 className="text-sm font-semibold text-zw-ink">{t.checkout.installments}</h3>
           {program && (
             <span className="text-xs text-zw-grey-500">
-              {t.checkout.cardProgram.replace("{program}", matched ? `${program} · ${pos!.name}` : program)}
+              {fill(t.checkout.cardProgram, { program: matched ? `${program} · ${pos!.name}` : program })}
             </span>
           )}
         </div>
@@ -141,13 +141,10 @@ export function CardPayment({
                   <span className="min-w-28 font-semibold">
                     {option.count === 1
                       ? t.checkout.singlePayment
-                      : t.checkout.installmentCount.replace("{count}", String(option.count))}
+                      : fill(t.checkout.installmentCount, { count: option.count })}
                   </span>
                   <span className="flex-1 text-xs text-zw-grey-600">
-                    {option.count > 1 &&
-                      t.checkout.perMonth
-                        .replace("{amount}", formatPrice(quote.monthly))
-                        .replace("{count}", String(option.count))}
+                    {option.count > 1 && fill(t.checkout.perMonth, { amount: formatPrice(quote.monthly), count: option.count })}
                     {option.count > 1 && option.ratePercent === 0 && (
                       <span className="ml-2 rounded-[3px] bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">
                         {t.checkout.noInterest}
@@ -163,10 +160,7 @@ export function CardPayment({
         {program && pos && !matched && <p className="mt-2 text-xs text-zw-grey-500">{t.checkout.singleOnly}</p>}
         {matched && total < minInstallmentAmount && (
           <p className="mt-2 text-xs text-zw-grey-500">
-            {t.checkout.installmentMin.replace(
-              "{amount}",
-              formatPrice(minInstallmentAmount),
-            )}
+            {fill(t.checkout.installmentMin, { amount: formatPrice(minInstallmentAmount) })}
           </p>
         )}
       </div>

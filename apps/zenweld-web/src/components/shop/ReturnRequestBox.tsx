@@ -10,7 +10,7 @@ import {
   type ReturnRequest,
 } from "@zenweld/data";
 import { Alert, Badge, Button, FormRow, Select, Textarea } from "@zenweld/ui";
-import { formatDate, formatDateTime } from "@zenweld/utils";
+import { fill, formatDate, formatDateTime } from "@zenweld/utils";
 import type { ReturnInput } from "@/lib/member-orders";
 import { useT } from "@/lib/i18n-client";
 
@@ -76,7 +76,7 @@ export function ReturnRequestBox({
 
       {created && (
         <div className="mb-4">
-          <Alert tone="success">{t.returns.success.replace("{code}", created)}</Alert>
+          <Alert tone="success">{fill(t.returns.success, { code: created })}</Alert>
         </div>
       )}
 
@@ -103,7 +103,7 @@ export function ReturnRequestBox({
         <div className="space-y-3">
           {deadline && (
             <p className="text-sm text-zw-grey-600">
-              {t.returns.info.replace("{date}", formatDate(deadline.toISOString()))}
+              {fill(t.returns.info, { date: formatDate(deadline.toISOString()) })}
             </p>
           )}
           <Button type="button" variant="outline" onClick={() => setOpen(true)}>

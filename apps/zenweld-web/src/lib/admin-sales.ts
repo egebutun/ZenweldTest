@@ -39,7 +39,7 @@ export function useSalesActions() {
     pending,
 
     markPaid: (o: Order) =>
-      server ? call("odeme-alindi", order(o), "orders") : (markOrderPaid(o.id), localAnswer()),
+      server ? call("odeme-alindi", order(o), "orders") : localAnswer(markOrderPaid(o.id) !== null),
     ship: (o: Order, carrier: string, trackingNumber: string) =>
       server
         ? call("kargo", { ...order(o), carrier, trackingNumber }, "orders")
@@ -65,11 +65,13 @@ export function useSalesActions() {
     saveCoupon: (draft: CouponDraft, c?: Coupon): Promise<PanelAnswer> => {
       if (server) return call("kupon", c ? { ...draft, ...coupon(c) } : draft, "coupons");
       const result = saveCoupon({ ...draft, id: c?.id });
+      if (!result) return localAnswer(false);
       return Promise.resolve(result.ok ? { ok: true, id: result.id } : result);
     },
     setCouponActive: (c: Coupon, active: boolean): Promise<PanelAnswer> => {
       if (server) return call("kupon-durum", { ...coupon(c), active }, "coupons");
       const result = saveCoupon({ ...c, active });
+      if (!result) return localAnswer(false);
       return Promise.resolve(result.ok ? { ok: true } : result);
     },
     deleteCoupon: (c: Coupon) => (server ? call("kupon-sil", coupon(c)) : localAnswer(deleteCoupon(c.id))),

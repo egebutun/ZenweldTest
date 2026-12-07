@@ -1494,7 +1494,9 @@ Ekranlar ve kurallar demo moduyla aynıdır; farklar:
     sayfayı yenileyip yeniden seçin."
   - Silinen ürünün seçenekleri, kombinasyonları, filtre değerleri, bayi ve
     satıcı stok satırları, kod eşleştirmeleri, favorilerdeki ve kuponlardaki
-    yeri, eski linkleri de silinir; belgelerdeki bağlantısı boşalır. Sipariş,
+    yeri, eski linkleri, patlak şemaları ve kurulum fiyatı da silinir;
+    belgelerdeki, videodaki ve seri numarasındaki bağlantısı boşalır, yedek
+    parçanın model listesinden çıkar (parça kalır; iki modda aynı). Sipariş,
     teklif, yorum, servis ve garanti kayıtlarındaki ad ve kod kopyası kalır.
   - Yeni ürün oluşturulunca düzenleme sayfası açılır.
 - **Filtreler sekmesindeki eşleme tablosu:** Tabloda değiştirilen bir ürün,

@@ -32,7 +32,8 @@ test("dosya: önizlenir, tanınmayan kod ürüne bağlanır, stok sunucuda günc
         AND NOT EXISTS (SELECT 1 FROM product_options o WHERE o.product_id = p.id)
       ORDER BY s.dealer_id, s.product_id LIMIT 1`,
   );
-  test.skip(!row, "Örnek veride uygun stok satırı yok.");
+  // Ornek veri degisip uygun satir kalmazsa test atlanmaz, duser (kod incelemesi 11.10).
+  if (!row) throw new Error("Örnek veride uygun stok satırı yok.");
   const [other] = await sql<{ id: string }>(
     `SELECT p.id FROM products p
       WHERE p.active AND NOT EXISTS (SELECT 1 FROM product_options o WHERE o.product_id = p.id)
@@ -40,7 +41,7 @@ test("dosya: önizlenir, tanınmayan kod ürüne bağlanır, stok sunucuda günc
       ORDER BY p.name LIMIT 1`,
     [row.dealer_id],
   );
-  test.skip(!other, "Bayinin listesinde olmayan ürün yok.");
+  if (!other) throw new Error("Bayinin listesinde olmayan ürün yok.");
   const before = await rowsOf(row.dealer_id);
 
   await panelLogin(page);

@@ -16,6 +16,7 @@ import { useAuth, ROLE_LABELS } from "@zenweld/auth";
 import { Badge, Button, EmptyState } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
+import { fill } from "@zenweld/utils";
 
 export function AccountShell({ children }: { children: React.ReactNode }) {
   const t = useT();
@@ -61,7 +62,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
       <div className="mb-8">
         <h1 className="font-display text-4xl font-bold uppercase">{t.account.title}</h1>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zw-grey-600">
-          {t.account.welcome.replace("{name}", `${user.firstName} ${user.lastName}`)}
+          {fill(t.account.welcome, { name: `${user.firstName} ${user.lastName}` })}
           <Badge tone="dark">{ROLE_LABELS[user.role]}</Badge>
         </p>
       </div>

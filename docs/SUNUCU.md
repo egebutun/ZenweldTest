@@ -123,7 +123,12 @@ her Node.js sunucusunda `npm run build` ve
 `npm run start --workspace apps/zenweld-web` (uygulama klasöründe
 `npm start`) ile çalışır.
 
-- Node.js: 22 (`.nvmrc`); en az 20.9 (`package.json` › `engines`).
+- Node.js: 22 (`.nvmrc`); en az 22.12 (`package.json` › `engines`; test
+  araçları ve e-posta okuyucu bunu istiyor).
+- **Kurulum:** sunucuda `npm ci` geliştirme paketleriyle yapılır
+  (`--omit=dev` ya da `NODE_ENV=production` ile değil): derleme (`eslint`,
+  `typescript`, `tailwindcss`) ve `db:migrate`, `db:yukle`,
+  `yonetici:olustur` komutları (`tsx`) bu paketleri kullanır.
 - Sunucunun yeri (KVKK), kurulumu ve demo Vercel'den kalkınca kaldırılacak
   parçalar: [YAPILACAKLAR.md](YAPILACAKLAR.md) › Canlı sunucu.
 - **Panel** sitenin içinde `/yonetim` adresinde çalışır; ayrı bir proje ya

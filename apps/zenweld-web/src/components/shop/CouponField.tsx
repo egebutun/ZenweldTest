@@ -7,6 +7,7 @@ import { Button, Input } from "@zenweld/ui";
 import { useCart } from "@/lib/cart";
 import { couponProblemText } from "@/lib/coupon";
 import { useT } from "@/lib/i18n-client";
+import { fill } from "@zenweld/utils";
 
 /**
  * SEPETTEKI KUPON ALANI (KARARLAR K-85)
@@ -38,7 +39,7 @@ export function CouponField() {
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 font-semibold">
             <TicketPercent size={16} className="shrink-0" />
-            {result.ok ? t.cart.couponApplied.replace("{code}", applied) : applied}
+            {result.ok ? fill(t.cart.couponApplied, { code: applied }) : applied}
           </span>
           <button
             type="button"

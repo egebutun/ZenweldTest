@@ -6,6 +6,7 @@ import { tr } from "@zenweld/i18n";
 import { ACCOUNT_LIMITS, AUTH_ERRORS } from "../rules";
 import type { AccountFailure } from "./accounts";
 import type { AuthDb } from "./session";
+import { fill } from "@zenweld/utils";
 
 /**
  * UYENIN ADRESLERI VE FAVORILERI (yalnizca sunucu; Asama 5.1, KARARLAR K-96)
@@ -74,7 +75,7 @@ export async function saveAddress(db: AuthDb, userId: string, input: Record<stri
     .where(eq(schema.addresses.userId, userId));
   const n = totals?.n ?? 0;
   const last = totals?.last ?? null;
-  if (n >= ACCOUNT_LIMITS.addresses) return fail(400, ERRORS.addressLimit.replace("{max}", String(ACCOUNT_LIMITS.addresses)));
+  if (n >= ACCOUNT_LIMITS.addresses) return fail(400, fill(ERRORS.addressLimit, { max: ACCOUNT_LIMITS.addresses }));
   // Siralama eklenme anina gore: ayni milisaniyede eklense de yeni adres sonda.
   const createdAt = last && last >= now ? new Date(last.getTime() + 1) : now;
   await db.insert(schema.addresses).values({
@@ -156,7 +157,7 @@ export async function addFavourites(db: AuthDb, userId: string, input: unknown):
   const fresh = wanted.filter((id) => existing.includes(id) && !current.includes(id));
   const room = ACCOUNT_LIMITS.favourites - current.length;
   if (fresh.length > room && wanted.length === 1) {
-    return fail(400, ERRORS.favouriteLimit.replace("{max}", String(ACCOUNT_LIMITS.favourites)));
+    return fail(400, fill(ERRORS.favouriteLimit, { max: ACCOUNT_LIMITS.favourites }));
   }
   const toAdd = fresh.slice(0, Math.max(0, room));
   if (toAdd.length > 0) {

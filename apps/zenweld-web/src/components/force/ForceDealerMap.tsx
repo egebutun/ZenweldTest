@@ -8,6 +8,7 @@ import { DealerActions, ForceContacts } from "@/components/dealers/DealerActions
 import { WhereToBuyButton } from "@/components/dealers/DealerFinder";
 import { useT } from "@/lib/i18n-client";
 import { TURKIYE_ALANI, TURKIYE_ILLERI, TURKIYE_VIEWBOX, turkiyeKonumu } from "@/lib/turkiye-haritasi";
+import { fill } from "@zenweld/utils";
 
 /** Il adlarini karsilastirmak icin: "Hakkâri" ile "Hakkari", "İstanbul" ile "istanbul" ayni il. */
 const ilAnahtari = (s: string) => s.trim().toLocaleLowerCase("tr").replace(/â/g, "a");
@@ -79,7 +80,7 @@ export function ForceDealerMap() {
           <p className="mt-2 max-w-xl text-sm text-white/60">{f.ctaText}</p>
         </div>
         <p className="text-sm font-semibold text-white/70">
-          {f.mapCount.replace("{count}", String(dealers.length)).replace("{cities}", String(groups.length))}
+          {fill(f.mapCount, { count: dealers.length, cities: groups.length })}
         </p>
       </div>
 
@@ -115,7 +116,7 @@ export function ForceDealerMap() {
                   type="button"
                   data-force-city={g.city}
                   onClick={() => pickCity(on ? "" : g.city)}
-                  aria-label={f.mapMarker.replace("{city}", g.city).replace("{count}", String(g.dealers.length))}
+                  aria-label={fill(f.mapMarker, { city: g.city, count: g.dealers.length })}
                   aria-pressed={on}
                   title={g.city}
                   className={`group absolute flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full md:h-5 md:w-5 ${

@@ -65,17 +65,20 @@ export function addressesForUser(userId: string, db: ZenweldDatabase = getSnapsh
     .sort((a, b) => Number(b.isDefault) - Number(a.isDefault));
 }
 
-/** Yeni adres ekler; kullanicinin ilk adresi varsayilan olur. */
-export function addAddress(address: Omit<Address, "id" | "isDefault">): Address {
+/**
+ * Yeni adres ekler; kullanicinin ilk adresi varsayilan olur. Tarayici
+ * deposuna yazilamazsa (dolu) null (kod incelemesi 9.5).
+ */
+export function addAddress(address: Omit<Address, "id" | "isDefault">): Address | null {
   const record: Address = {
     ...address,
     id: uid("adr"),
     isDefault: !getSnapshot().addresses.some((a) => a.userId === address.userId),
   };
-  mutate((db) => {
+  const written = mutate((db) => {
     db.addresses.push(record);
   });
-  return record;
+  return written ? record : null;
 }
 
 type AddressInput = Omit<Address, "id" | "userId" | "isDefault">;

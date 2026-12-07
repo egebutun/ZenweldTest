@@ -3,7 +3,7 @@
 import { byProductOrder, salePriceExVat, type FilterFacet, type Product } from "@zenweld/data";
 import { useT } from "@/lib/i18n-client";
 import { FormRow, Select } from "@zenweld/ui";
-import { newestFirst } from "@zenweld/utils";
+import { fill, newestFirst } from "@zenweld/utils";
 
 export type SortKey = "featured" | "priceAsc" | "priceDesc" | "nameAsc" | "newest";
 
@@ -115,7 +115,7 @@ export function ProductFilters({
 
 
       <div className="rounded-[4px] bg-zw-grey-50 px-3 py-2 text-sm text-zw-grey-600">
-        {t.filters.productCount.replace("{count}", String(resultCount))}
+        {fill(t.filters.productCount, { count: resultCount })}
       </div>
     </div>
   );

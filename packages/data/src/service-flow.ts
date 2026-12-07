@@ -2,6 +2,7 @@ import { normalizeSerial } from "./forms";
 import { CENTER_POINT, pointFields, pointOf, serviceCandidates, tookOver, type ServicePoint } from "./service";
 import type { ServiceRequest, ServiceRequestEvent, ServiceRequestStatus, WarrantyRecord } from "./types";
 import { isWarrantyValid } from "./warranty";
+import { fill } from "@zenweld/utils";
 
 /**
  * SERVIS TALEBININ AKISI (teknik servis modulu, 3. asama; KARARLAR K-134,
@@ -388,7 +389,7 @@ export function reopenConflictError(
     r.serialNumber,
     requests.filter((x) => x.id !== r.id),
   );
-  return other ? SERVICE_FLOW_ERRORS.reopenOpenRequest.replace("{code}", other.code) : null;
+  return other ? fill(SERVICE_FLOW_ERRORS.reopenOpenRequest, { code: other.code }) : null;
 }
 
 /** Talebin acik seri numaralari: Fatura Kontrol'de bu makineler once (K-143). */

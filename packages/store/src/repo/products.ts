@@ -146,5 +146,16 @@ export function deleteProduct(id: string): void {
       delete m.productId;
       delete m.variantId;
     });
+    // Veritabanindaki gibi (kod incelemesi 9.4): modelin semalari ve kurulum
+    // fiyati silinir; yedek parca kalir, model bagi kalkar; videonun urun
+    // bagi bosalir.
+    db.schematics = db.schematics.filter((s) => s.productId !== id);
+    db.servicePrices.installations = db.servicePrices.installations.filter((p) => p.productId !== id);
+    db.spareParts.forEach((part) => {
+      part.productIds = part.productIds.filter((p) => p !== id);
+    });
+    db.videos.forEach((v) => {
+      if (v.productId === id) delete v.productId;
+    });
   });
 }

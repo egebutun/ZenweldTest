@@ -16,7 +16,7 @@ import {
 } from "@zenweld/data";
 import { registerWarranty, useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
-import { formatDate } from "@zenweld/utils";
+import { fill, formatDate } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
 import { KvkkNotice } from "@/components/legal/LegalLink";
@@ -155,9 +155,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
         </div>
         <h2 className="mt-6 font-display text-3xl font-bold uppercase">{t.warranty.success}</h2>
         <p className="mt-3 text-zw-grey-700" data-garanti-sonuc>
-          {t.warranty.successTerms
-            .replace("{start}", formatDate(outcome.startsAt ?? today))
-            .replace("{end}", formatDate(outcome.expiresAt))}
+          {fill(t.warranty.successTerms, { start: formatDate(outcome.startsAt ?? today), end: formatDate(outcome.expiresAt) })}
           {outcome.extended && ` ${t.warranty.successForceBonus}`}
           {outcome.pending && ` ${t.warranty.successPending}`}
         </p>
@@ -215,10 +213,10 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
             {!lookup.found
               ? t.warranty.serialNotFound
               : lookup.productName
-                ? t.warranty.serialFound.replace("{model}", lookup.productName)
+                ? fill(t.warranty.serialFound, { model: lookup.productName })
                 : t.warranty.serialFoundNoModel}
             {lookup.direct && ` ${t.warranty.directSale}`}
-            {lookup.direct && lookup.saleDate && ` ${t.warranty.directSaleDate.replace("{date}", formatDate(lookup.saleDate))}`}
+            {lookup.direct && lookup.saleDate && ` ${fill(t.warranty.directSaleDate, { date: formatDate(lookup.saleDate) })}`}
           </span>
         </Alert>
       )}
@@ -300,7 +298,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
       {preview.late && preview.daysSincePurchase !== undefined && (
         <Alert tone="warning">
           <span data-gec-kayit>
-            {t.warranty.lateNotice.replace("{days}", String(preview.daysSincePurchase))}
+            {fill(t.warranty.lateNotice, { days: preview.daysSincePurchase })}
             {forceMachine && ` ${t.warranty.forceBonusLate}`}
           </span>
         </Alert>

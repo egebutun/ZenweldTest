@@ -25,7 +25,7 @@ import {
   posCommission,
   priceCartLines,
   RETURN_CODE_DIGITS,
-  returnableQuantities,
+  validReturnItems,
   returnCodePrefix,
   type CartCatalog,
   type CartStoredLine,
@@ -45,7 +45,7 @@ import {
   type User,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { formatPrice } from "@zenweld/utils";
+import { fill, formatPrice } from "@zenweld/utils";
 import { nextRecordCode } from "./codes";
 import { TEMSILI_ODEME, type CardPaymentResult, type PaymentProvider } from "./payment";
 import { readCatalog, readCoupons, readOrders, readReturnRequests, readSettings, readWarehouseStock } from "./read";
@@ -302,7 +302,7 @@ export async function placeOrder(
   const total = totals.total + fee;
   const expected = Number(input.expectedTotal);
   if (!Number.isFinite(expected) || Math.abs(expected - total) > 0.005) {
-    return fail(409, tr.checkout.priceChanged.replace("{amount}", formatPrice(total)));
+    return fail(409, fill(tr.checkout.priceChanged, { amount: formatPrice(total) }));
   }
 
   // Kartla tahsilat: her sey denetlendikten sonra, siparis numarasi verilmeden once.
@@ -492,27 +492,19 @@ export async function createReturnRequest(
 
   const reason = RETURN_REASONS.find((r) => r === input.reason);
   if (!reason) return fail(400, tr.returns.failed);
-  const left = returnableQuantities(order, requests);
-  const wanted = Array.isArray(input.items) ? input.items.map(record) : [];
-  const lines = new Set<number>();
-  const items: ReturnRequest["items"] = [];
-  for (const w of wanted) {
-    const line = Number(w.line);
-    const quantity = Number(w.quantity);
+  const wanted = (Array.isArray(input.items) ? input.items.map(record) : []).map((w) => ({
+    line: Number(w.line),
+    quantity: Number(w.quantity),
+  }));
+  if (wanted.length === 0) return fail(400, tr.returns.noItems);
+  // Iki mod ayni denetimi kullanir (packages/data › returns.ts; kod incelemesi 9.6).
+  if (!validReturnItems(order, requests, wanted)) return fail(400, tr.returns.failed);
+  const items: ReturnRequest["items"] = wanted.flatMap(({ line, quantity }) => {
     const item = order.items[line];
-    if (!Number.isInteger(line) || lines.has(line) || !item) return fail(400, tr.returns.failed);
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > (left[line] ?? 0)) return fail(400, tr.returns.failed);
-    lines.add(line);
-    items.push({
-      line,
-      productId: item.productId,
-      productName: item.productName,
-      sku: item.sku,
-      variantLabel: item.variantLabel,
-      quantity,
-    });
-  }
-  if (items.length === 0) return fail(400, tr.returns.noItems);
+    return item
+      ? [{ line, productId: item.productId, productName: item.productName, sku: item.sku, variantLabel: item.variantLabel, quantity }]
+      : [];
+  });
 
   const id = newId("iad");
   const code = await nextRecordCode(db, s.returnRequests, returnCodePrefix(at), RETURN_CODE_DIGITS);

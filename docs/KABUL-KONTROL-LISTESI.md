@@ -1956,10 +1956,12 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Panel bir sekmede, site başka sekmede açıkken değişiklikler birbirini
       silmez; diğer sekme güncel veriyi görür.
 - [ ] Demo modunda tarayıcı deposu doluyken (ör. geliştirici araçlarında
-      depo kotası düşürülerek) Teklif Al, servis talebi, garanti kaydı ve
-      Üye Ol "Gönderilemedi: tarayıcınızın deposu dolu…" (Üye Ol'da
-      "Üyelik oluşturulamadı…") yazar; kayıt oluşmaz, e-posta gitmez,
-      başarı ekranı açılmaz.
+      depo kotası düşürülerek) Teklif Al, servis talebi, garanti kaydı,
+      iade talebi, yeni adres, profil ve Üye Ol "Gönderilemedi: tarayıcınızın
+      deposu dolu…" (Üye Ol'da "Üyelik oluşturulamadı…") yazar; kayıt
+      oluşmaz, e-posta gitmez, başarı ekranı (talep numarası, "Profiliniz
+      güncellendi.") açılmaz. Panelde kupon kaydı ve "Ödeme Alındı"
+      "İşlem yapılamadı" der.
 - [ ] Örnek veri değiştirildiğinde `DB_VERSION` artırılmışsa tarayıcıdaki
       veri örnek veriyle yeniden kurulur.
 - [ ] Demo modunda siteyi açan tarayıcı 4 gün sonra (veri sürümü

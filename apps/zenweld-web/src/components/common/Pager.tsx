@@ -4,6 +4,7 @@ import Link from "@/components/common/Link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { pagePath } from "@zenweld/data";
 import { useT } from "@/lib/i18n-client";
+import { fill } from "@zenweld/utils";
 
 /**
  * SITEDEKI LISTELERIN SAYFA NUMARALARI (KARARLAR K-124)
@@ -61,7 +62,7 @@ export function Pager({
           <Link
             key={n}
             href={href(n)}
-            aria-label={t.pagination.page.replace("{page}", String(n))}
+            aria-label={fill(t.pagination.page, { page: n })}
             className="flex h-10 min-w-10 items-center justify-center rounded-[4px] border border-zw-grey-200 px-3 font-semibold hover:border-zw-grey-500"
           >
             {n}

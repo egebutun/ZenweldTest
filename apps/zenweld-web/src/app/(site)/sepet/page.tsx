@@ -2,7 +2,7 @@
 
 import { ShoppingCart, Trash2 } from "lucide-react";
 import { Button, EmptyState, ProductImage } from "@zenweld/ui";
-import { formatPrice } from "@zenweld/utils";
+import { fill, formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { QuantityStepper } from "@/components/product/QuantityStepper";
 import { CouponField } from "@/components/shop/CouponField";
@@ -40,14 +40,14 @@ export default function CartPage() {
   const block = cart.hasOutOfStock
     ? t.cart.outOfStockBlock
     : cart.coupon && !cart.coupon.result.ok
-      ? t.cart.couponBlock.replace("{reason}", couponProblemText(cart.coupon.result, t))
+      ? fill(t.cart.couponBlock, { reason: couponProblemText(cart.coupon.result, t) })
       : null;
 
   return (
     <div className="zw-container py-10">
       <h1 className="font-display text-4xl font-bold uppercase">{t.cart.title}</h1>
       <p className="mt-1 text-sm text-zw-grey-500">
-        {t.cart.items.replace("{count}", String(cart.count))}
+        {fill(t.cart.items, { count: cart.count })}
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">

@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { expect, field, test } from "./yardimci";
+import { tr } from "@zenweld/i18n";
+import { SESSION, expect, field, test } from "./yardimci";
 
 /**
  * HESABIM › PROFIL: SIFRE DEGISTIRME VE HESABI SILME
@@ -68,4 +69,34 @@ test("üye şifresini değiştirir ve hesabını siler", async ({ page, problems
   await login(page, email, "yenisifre2");
   await expect(main).toContainText("E-posta ya da şifre hatalı.");
   expect(problems).toEqual([]);
+});
+
+test.describe("giriş yapmış demo üye", () => {
+  test.use({ storageState: SESSION.member });
+
+  test("ürün sayfası doğrudan açılınca yorum formunda üyenin adı dolu gelir (kod incelemesi 10.2)", async ({ page, problems }) => {
+    await page.goto("/urun/forcemig-200");
+    // Uye bilgisi sayfanin ilk ciziminden sonra gelir; ust menude adi gorunene kadar beklenir.
+    await expect(page.locator("header")).toContainText("Ahmet");
+    await page.getByRole("button", { name: tr.reviews.writeCta }).click();
+    const form = page.locator("form").filter({ hasText: tr.reviews.formTitle });
+    await expect(form.getByLabel(tr.reviews.yourName)).toHaveValue("Ahmet Yılmaz");
+    expect(problems).toEqual([]);
+  });
+
+  test("tarayıcı deposu doluyken profil kaydedilmez; “güncellendi” denmez (kod incelemesi 10.3)", async ({ page }) => {
+    await page.goto("/hesabim/profil");
+    const main = page.locator("main");
+    await expect(field(main, "Ad")).toHaveValue("Ahmet");
+    // Depo dolu: bundan sonraki yazmalar hata verir.
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException("Depo dolu", "QuotaExceededError");
+      };
+    });
+    await field(main, "Ad").fill("Değişti");
+    await main.getByRole("button", { name: tr.common.save }).click();
+    await expect(main).toContainText(tr.common.storageFull);
+    await expect(main).not.toContainText(tr.account.profileSaved);
+  });
 });

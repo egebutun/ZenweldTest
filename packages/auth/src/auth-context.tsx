@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { User, UserRole } from "@zenweld/data";
+import { tr } from "@zenweld/i18n";
 import { addUser, deleteUser, findUserById, getSnapshot, saveUser, useDatabase } from "@zenweld/store";
 import { callAuthApi } from "./api-call";
 import { demoHash, verifyPassword } from "./hash";
@@ -290,7 +291,8 @@ function BrowserAuth({
     async (patch) => {
       if (!user) return { ok: false, error: AUTH_ERRORS.sessionEnded };
       const updated = { ...user, ...patch };
-      saveUser(updated);
+      // Tarayici deposuna yazilamazsa (dolu) "guncellendi" denmez (kod incelemesi 10.3).
+      if (!saveUser(updated)) return { ok: false, error: tr.common.storageFull };
       return { ok: true, user: updated };
     },
     [user],

@@ -11,6 +11,7 @@ import { siteMember } from "@/lib/server/member";
 import { sendNotification } from "@/lib/server/notify";
 import { paymentProvider } from "@/lib/server/payment";
 import { SESSION_COOKIES, clearSessionCookie, json, notFound, sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
+import { fill } from "@zenweld/utils";
 
 /**
  * SIPARISLER (veritabani modu; Asama 5.2, KARARLAR K-97)
@@ -39,7 +40,7 @@ const sessionEnded = (request: NextRequest) =>
   clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SESSION_COOKIES.site);
 
 function orderFailure(result: OrderFailure) {
-  const error = result.coupon ? result.error.replace("{reason}", couponProblemText(result.coupon, tr)) : result.error;
+  const error = result.coupon ? fill(result.error, { reason: couponProblemText(result.coupon, tr) }) : result.error;
   return json({ ok: false, error }, result.status);
 }
 

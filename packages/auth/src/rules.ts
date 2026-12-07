@@ -1,4 +1,5 @@
 import { tr } from "@zenweld/i18n";
+import { fill } from "@zenweld/utils";
 
 /**
  * UYELIK KURALLARI (IS-KURALLARI › 16; KARARLAR K-94)
@@ -17,7 +18,7 @@ export const PASSWORD_MIN_LENGTH = 8;
 /** Yeni sifre kurala uymuyorsa nedeni; uyuyorsa null. */
 export function passwordProblem(password: string): string | null {
   if (password.length < PASSWORD_MIN_LENGTH) {
-    return AUTH_ERRORS.passwordTooShort.replace("{min}", String(PASSWORD_MIN_LENGTH));
+    return fill(AUTH_ERRORS.passwordTooShort, { min: PASSWORD_MIN_LENGTH });
   }
   return null;
 }

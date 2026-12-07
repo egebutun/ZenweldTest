@@ -6,7 +6,7 @@ import type { Product } from "@zenweld/data";
 import { lastStockUpdate, retailersInStockFor, useDatabase, useNow } from "@zenweld/store";
 import { Badge } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
-import { formatDate } from "@zenweld/utils";
+import { fill, formatDate } from "@zenweld/utils";
 
 /**
  * "Ayrica online alisveris olarak surada da mevcuttur"
@@ -96,7 +96,7 @@ export function OnlineRetailers({
 
       {updatedAt && (
         <p className="mt-3 text-xs text-zw-grey-400">
-          {t.product.stockUpdated.replace("{date}", formatDate(updatedAt))}
+          {fill(t.product.stockUpdated, { date: formatDate(updatedAt) })}
         </p>
       )}
     </section>

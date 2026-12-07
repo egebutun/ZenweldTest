@@ -190,7 +190,8 @@ kişiye verilir; o kişi doğrudan sunucuya girer
 - [ ] Site hangi sunucuda çalışacak (şirketin kendi sunucusu, kiralık
       sunucu, bulut)? Sunucu Türkiye'de mi? (Müşteri verisinin yurt
       dışında tutulması KVKK açısından hukukçuya da sorulmalı.) [Karar]
-- [ ] Sunucuyu kim kuracak ve yönetecek? Kurulum: Node.js 22, önünde HTTPS
+- [ ] Sunucuyu kim kuracak ve yönetecek? Kurulum: Node.js 22.12+ (`npm ci`
+      geliştirme paketleriyle; [SUNUCU.md](SUNUCU.md) › 3), önünde HTTPS
       sağlayan web sunucusu (ör. nginx). Web sunucusu ziyaretçinin
       adresini `X-Forwarded-For`'a ekler; site yalnızca onun arkasından
       erişilebilir ([SUNUCU.md](SUNUCU.md) › 3 › Ziyaretçinin adresi).
@@ -503,8 +504,8 @@ kendi sunucumuzda ve kendi alan adımızla yayınlanır. Demo şu an Vercel'de
 - **Sunucunun yeri ve KVKK:** Müşteri verisi sunucuda tutulacak. Türk
   kullanıcıların kişisel verisinin yurt dışında tutulması KVKK kapsamında
   değerlendirilmeli; sunucunun yeri hukuk/BT ile belirlenir.
-- **Kurulum:** Site standart bir Node.js uygulamasıdır (`npm run build` +
-  `npm start`, Node.js 22). Önünde HTTPS sağlayan bir web sunucusu (ör.
+- **Kurulum:** Site standart bir Node.js uygulamasıdır (`npm ci` geliştirme
+  paketleriyle, `npm run build` + `npm start`, Node.js 22.12+). Önünde HTTPS sağlayan bir web sunucusu (ör.
   nginx), zamanlayıcı ([SUNUCU.md](SUNUCU.md) › 3), yedek ve izleme.
   `NEXT_PUBLIC_SITE_URL` = `https://zenweld.com` tanımlanır; site bu alan
   adında kendiliğinden arama motorlarına açılır. Değişken **derlemeden önce**

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { INVOICE_FILE, INVOICE_FILE_ERRORS, turkeyDateKey } from "@zenweld/data";
 import { FormRow, Input } from "@zenweld/ui";
-import { optimizeImageFile } from "@zenweld/utils";
+import { fill, optimizeImageFile } from "@zenweld/utils";
 import { useT } from "@/lib/i18n-client";
 import { readInvoiceFile } from "@/lib/stored-file";
 
@@ -73,10 +73,10 @@ export function InvoiceFields({
           onChange={(e) => set("sellerTaxNumber", e.target.value.replace(/\D/g, ""))}
         />
       </FormRow>
-      <FormRow label={t.warranty.invoiceFile} required hint={t.warranty.invoiceFileHint.replace("{max}", String(invoice.maxBytes / (1024 * 1024)))}>
+      <FormRow label={t.warranty.invoiceFile} required hint={fill(t.warranty.invoiceFileHint, { max: invoice.maxBytes / (1024 * 1024) })}>
         <Input type="file" accept="image/*,application/pdf" onChange={(e) => void invoice.pick(e.target.files?.[0])} />
       </FormRow>
-      {invoice.file && <p className="text-xs text-zw-grey-600">{t.warranty.invoiceFileChosen.replace("{name}", invoice.file.name)}</p>}
+      {invoice.file && <p className="text-xs text-zw-grey-600">{fill(t.warranty.invoiceFileChosen, { name: invoice.file.name })}</p>}
     </>
   );
 }

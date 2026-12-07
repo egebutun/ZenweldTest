@@ -4,6 +4,7 @@ import {
   returnDeadline,
   returnableQuantities,
   turkeyYear,
+  validReturnItems,
   type Order,
   type ReturnRequest,
   type User,
@@ -140,6 +141,23 @@ describe("İade talebi kaydı", () => {
     expect(createReturnRequest({ ...input, items: [] })).toBe(false);
     expect(createReturnRequest({ ...input, userId: "u-firma" })).toBe(false);
     expect(createReturnRequest({ ...input, orderId: "o-firma", userId: "u-firma" })).not.toBe(false);
+  });
+
+  it("aynı satır iki kez gelirse sipariş adedinden fazlası kabul edilmez (iki mod aynı denetim; kod incelemesi 9.6)", () => {
+    // Satir 1 (Maske) sipariste 1 adet.
+    expect(validReturnItems(order(), [], [{ line: 1, quantity: 1 }])).toBe(true);
+    expect(validReturnItems(order(), [], [{ line: 1, quantity: 1 }, { line: 1, quantity: 1 }])).toBe(false);
+    expect(validReturnItems(order(), [], [{ line: 0, quantity: 2 }, { line: 1, quantity: 1 }])).toBe(true);
+    expect(validReturnItems(order(), [], [{ line: 2, quantity: 1 }])).toBe(false);
+    expect(validReturnItems(order(), [], [{ line: 0, quantity: 1.5 }])).toBe(false);
+    expect(validReturnItems(order(), [], [])).toBe(false);
+
+    mutate((db) => {
+      db.returnRequests = db.returnRequests.filter((r) => r.orderId !== "o-iade");
+    });
+    const mask = { line: 1, productId: "p2", productName: "Maske", sku: "ZW-MASK", quantity: 1 };
+    expect(createReturnRequest({ ...input, items: [mask, mask] })).toBe(false);
+    expect(createReturnRequest({ ...input, items: [mask] })).not.toBe(false);
   });
 
   it("reddedilmiş talep, diğer taleplerle birlikte sipariş adedini aşıyorsa panelde yeniden açılmaz (kod incelemesi 1.5)", () => {

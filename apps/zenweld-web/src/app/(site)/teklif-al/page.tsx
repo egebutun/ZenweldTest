@@ -17,6 +17,7 @@ import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
 import { QuoteProductPicker } from "@/components/quote/QuoteProductPicker";
 import { resolveVariant } from "@/lib/variants";
+import { fill } from "@zenweld/utils";
 
 const STEPS = 4;
 
@@ -81,7 +82,7 @@ export default function QuotePage() {
             {t.quote.successTitle}
           </h1>
           <p className="mt-3 text-zw-grey-600">
-            {t.quote.successText.replace("{code}", code)}
+            {fill(t.quote.successText, { code })}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/">

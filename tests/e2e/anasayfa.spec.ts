@@ -163,7 +163,8 @@ test("bayi haritası yakınlaşırken sayfadan çıkılınca hata vermez", async
   // temizligi). Eskiden test acilistaki 250 ms'lik yakinlasmayi yakalamaya
   // calisiyordu; tarayici o sirada mesgulse kaciriyor, ara sira zaman asimina
   // dusuyordu. Simdi: sayfa acildiktan sonra (+) ile yakinlasilir; gecis ve
-  // zamanlayici yalnizca bu testte 2 sn'ye uzatilir; yakinlasma surerken
+  // zamanlayici yalnizca bu testte 5 sn'ye uzatilir (makine yukluyken Force'a
+  // gecis 2 sn'yi asabiliyordu); yakinlasma surerken
   // Force'a gecilir (harita kaldirilir) ve zamanlayicinin adiminin hatasiz
   // calistigi beklenir.
   type Olcum = { zoomingWhenRemoved?: boolean; leafletStepRan?: boolean };
@@ -174,12 +175,12 @@ test("bayi haritası yakınlaşırken sayfadan çıkılınca hata vermez", async
     const pane = page.locator(".leaflet-map-pane").first();
     // Acilistaki cerceveleme yakinlasmasi bitsin.
     await expect(pane).not.toHaveClass(/leaflet-zoom-anim/);
-    await page.addStyleTag({ content: ".leaflet-zoom-anim .leaflet-zoom-animated { transition-duration: 2s !important; }" });
+    await page.addStyleTag({ content: ".leaflet-zoom-anim .leaflet-zoom-animated { transition-duration: 5s !important; }" });
     await page.evaluate(() => {
       const w = window as unknown as Olcum;
       const pane = document.querySelector(".leaflet-map-pane")!;
       const original = window.setTimeout;
-      // Leaflet'in yakinlasmayi bitiren 250 ms'lik zamanlayicisi 2 sn olur.
+      // Leaflet'in yakinlasmayi bitiren 250 ms'lik zamanlayicisi 5 sn olur.
       window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => {
         if (ms === 250 && typeof fn === "function" && pane.classList.contains("leaflet-zoom-anim")) {
           window.setTimeout = original;
@@ -189,7 +190,7 @@ test("bayi haritası yakınlaşırken sayfadan çıkılınca hata vermez", async
             } finally {
               w.leafletStepRan = true;
             }
-          }, 2000);
+          }, 5000);
         }
         return original(fn, ms, ...args);
       }) as typeof window.setTimeout;

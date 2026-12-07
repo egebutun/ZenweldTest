@@ -42,6 +42,28 @@ export function returnableQuantities(order: Order, requests: ReturnRequest[]): n
 }
 
 /**
+ * Yeni talebin satirlari kurala uyuyor mu (iki mod ayni denetimi kullanir;
+ * kod incelemesi 9.6): en az bir satir; her satir sipariste var ve bir kez
+ * gelir; adet tam sayi, 1 ile iade edilebilecek adet arasinda.
+ */
+export function validReturnItems(
+  order: Order,
+  requests: ReturnRequest[],
+  items: { line: number; quantity: number }[],
+): boolean {
+  const left = returnableQuantities(order, requests);
+  const lines = new Set<number>();
+  return (
+    items.length > 0 &&
+    items.every(({ line, quantity }) => {
+      if (!Number.isInteger(line) || lines.has(line) || !order.items[line]) return false;
+      lines.add(line);
+      return Number.isInteger(quantity) && quantity >= 1 && quantity <= (left[line] ?? 0);
+    })
+  );
+}
+
+/**
  * Reddedilmis talep "Reddedildi"den baska bir duruma alinabilir mi (panel;
  * kod incelemesi 1.5): talepteki adetler, siparisin diger reddedilmemis
  * talepleriyle birlikte siparis adedini asmamali. Asarsa kayit yapilmaz.

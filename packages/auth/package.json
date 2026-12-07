@@ -16,6 +16,7 @@
     "@zenweld/data": "*",
     "@zenweld/db": "*",
     "@zenweld/i18n": "*",
-    "@zenweld/store": "*"
+    "@zenweld/store": "*",
+    "@zenweld/utils": "*"
   }
 }

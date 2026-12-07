@@ -36,6 +36,7 @@ import { checkRow, fail, isFailure, saved, text, type PanelResult } from "./pane
 import { readDealers, readSchematics, readServicePrices, readServiceRequests, readSpareParts, readWarranties, serviceAccountRecord } from "./read";
 import * as s from "./schema";
 import { single } from "./rows";
+import { fill } from "@zenweld/utils";
 
 /**
  * SERVIS TALEBININ AKISI SUNUCUDA (veritabani modu; 3. asama; KARARLAR
@@ -218,7 +219,7 @@ export async function adminServiceRequestAct(db: AuditDb, actor: Actor, input: R
       .from(s.serviceRequests)
       .where(and(sql`upper(${s.serviceRequests.serialNumber}) = ${serial}`, ne(s.serviceRequests.id, id), notInArray(s.serviceRequests.status, ["done", "cancelled"])))
       .limit(1);
-    if (other) return fail(409, SERVICE_FLOW_ERRORS.reopenOpenRequest.replace("{code}", other.code));
+    if (other) return fail(409, fill(SERVICE_FLOW_ERRORS.reopenOpenRequest, { code: other.code }));
   }
   const next = applyAdminServiceAction(current, action, adminActor(actor.name), at);
   await writeServiceRequest(db, current, next, at);

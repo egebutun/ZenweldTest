@@ -7,7 +7,7 @@ import { useAuth } from "@zenweld/auth";
 import { trackingLink, type Order, type OrderAddress } from "@zenweld/data";
 import { getShopSettings, useDatabase } from "@zenweld/store";
 import { Alert, Button, EmptyState, Modal } from "@zenweld/ui";
-import { formatDate, formatDateTime, formatPrice } from "@zenweld/utils";
+import { fill, formatDate, formatDateTime, formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { BankAccounts, CopyButton } from "@/components/shop/BankAccounts";
 import {
@@ -80,9 +80,7 @@ function OrderDetail() {
       {order.status === "awaiting_payment" && order.payment.dueAt && (
         <Box title={t.orders.transfer}>
           <Alert tone="warning">
-            {t.orders.awaitingTransfer
-              .replace("{date}", formatDate(order.payment.dueAt))
-              .replace("{code}", order.code)}
+            {fill(t.orders.awaitingTransfer, { date: formatDate(order.payment.dueAt), code: order.code })}
           </Alert>
           <div className="mt-4">
             <BankAccounts accounts={shop.bankAccounts} />
@@ -139,7 +137,7 @@ function OrderDetail() {
           <Row label={t.cart.subtotal} value={formatPrice(order.subtotal)} />
           {order.coupon && (
             <Row
-              label={t.cart.couponDiscount.replace("{code}", order.coupon.code)}
+              label={fill(t.cart.couponDiscount, { code: order.coupon.code })}
               value={<span className="text-emerald-700">−{formatPrice(order.coupon.discount)}</span>}
             />
           )}
