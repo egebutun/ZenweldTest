@@ -1412,11 +1412,6 @@ YAPILACAKLAR › Canlı sunucu ve Vercel temizliği'ne taşındı.
      derleme (`eslint`, `typescript`, `tailwindcss`) ve `db:migrate`,
      `db:yukle`, `yonetici:olustur` (`tsx`) kırılır. Düzeltme: SUNUCU.md › 3
      ve README'ye "sunucuda `npm ci` geliştirme paketleriyle".
-12.9 **`NEXT_PUBLIC_SITE_URL` derlemede de tanımlı olmalı; belgede yazmıyor.**
-   Düşük.
-   - Derlemede değişken yoksa `robots.txt` site haritasını bildirmiyor ve
-     bazı sayfalar bir sonraki derlemeye kadar aramaya kapalı kalıyor.
-     Düzeltme: SUNUCU.md › 2 ve `.env.example`'a "derlemede de okunur".
 12.10 **`.gitignore` eksikleri ve geliştirme veritabanının portu.** Düşük.
    - `.env.production`, `.env.development`, `.claude/settings.local.json`
      yok sayılmıyor; `docker-compose.yml` veritabanını bütün ağ

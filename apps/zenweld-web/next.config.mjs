@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+import { PHASE_PRODUCTION_BUILD } from "next/constants.js";
 import oldSiteRedirects from "./eski-site-yonlendirmeleri.json" with { type: "json" };
 
 const isDev = process.env.NODE_ENV === "development";
@@ -150,4 +151,29 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * SITE ADRESI DERLEMEDE DE GEREKLI (kod incelemesi 12.9)
+ *
+ * robots.txt ve onceden hazirlanan sayfalar derlemede uretilir;
+ * NEXT_PUBLIC_SITE_URL de derlemede pakete yazilir. Canli sunucu icin
+ * (veritabani modu, Vercel disi) derlenirken adres yoksa site kendini
+ * localhost sanar: robots.txt site haritasini bildirmez, sayfalar bir
+ * sonraki derlemeye kadar aramaya kapali kalir. Bu yuzden derleme durur.
+ * Vercel adresi kendisi verir (demo); kendi bilgisayarda veritabani
+ * moduyla derlerken http://localhost:3000 yazilir (README › Veritabani).
+ */
+export default function config(phase) {
+  if (
+    phase === PHASE_PRODUCTION_BUILD &&
+    process.env.DATA_SOURCE === "database" &&
+    !process.env.VERCEL &&
+    !process.env.NEXT_PUBLIC_SITE_URL?.trim()
+  ) {
+    throw new Error(
+      "NEXT_PUBLIC_SITE_URL derlemede tanımlı değil. Canlı sunucuda derlemeden önce NEXT_PUBLIC_SITE_URL=https://zenweld.com " +
+        "tanımlayın (yalnızca çalıştırırken vermek yetmez; docs/SUNUCU.md › 2). Kendi bilgisayarınızda veritabanı moduyla " +
+        "derliyorsanız NEXT_PUBLIC_SITE_URL=http://localhost:3000 yazın.",
+    );
+  }
+  return nextConfig;
+}

@@ -81,7 +81,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 
 | Değişken | Kim tanımlar | Açıklama |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Yönetici | Sitenin adresi (ör. `https://zenweld.com`). Canonical adresler, site haritası, paylaşım önizlemesi, şifre sıfırlama bağlantısı ve **arama motorlarına açıklık** buna göre belirlenir |
+| `NEXT_PUBLIC_SITE_URL` | Yönetici | Sitenin adresi (ör. `https://zenweld.com`). Canonical adresler, site haritası, paylaşım önizlemesi, şifre sıfırlama bağlantısı ve **arama motorlarına açıklık** buna göre belirlenir. **Derlemede de okunur:** `robots.txt` ve önceden hazırlanan sayfalar derlemede üretilir; canlı sunucuda `npm run build`'den önce tanımlı olmalıdır (yalnızca çalıştırırken vermek yetmez). Veritabanı modunda Vercel dışında derlenirken tanımlı değilse derleme durur. Kendi bilgisayarda `http://localhost:3000` yazılır |
 | `RESEND_API_KEY` | Yönetici (gizli) | E-posta servisi anahtarı; yoksa e-posta gönderilmez |
 | `SUPPORT_EMAIL` | Yönetici | Zenweld'e giden e-postaların varsayılan alıcısı; yoksa `info@zenweld.com`. Veritabanı modunda tür başına panelden (E-posta › Adresler) değişir; alıcısı yazılmayan tür buraya gider (K-116) |
 | `SUPPORT_FROM` | Yönetici | Varsayılan gönderici adres; yoksa `SUPPORT_EMAIL` (info@zenweld.com). Veritabanı modunda tür başına panelden değişir. E-postanın "Kimden"i `Zenweld <adres>`'tir. Adresin alan adı (zenweld.com) Resend'de doğrulanmış olmalıdır; doğrulanmamışsa Resend e-postayı reddeder (`failed`) |
@@ -109,7 +109,9 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `VERCEL_ENV`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL` | Otomatik (yalnızca demo, Vercel) | Site adresi tanımlı değilse yedek; önizleme sürümleri her zaman aramaya kapalı. Canlıda yoktur (K-92) |
 
 **Site adresi sırası:** `NEXT_PUBLIC_SITE_URL` → Vercel'in otomatik
-değişkenleri → `http://localhost:3000`.
+değişkenleri → `http://localhost:3000`. Yazılan adres `https://`'e çevrilir
+(`http://zenweld.com` → `https://zenweld.com`); yalnızca kendi bilgisayardaki
+adres (`localhost`, `127.0.0.1`) `http` kalır.
 
 ---
 

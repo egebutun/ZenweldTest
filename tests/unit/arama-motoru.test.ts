@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSeedDatabase, defaultSettings, productBrand } from "@zenweld/data";
-import { blogPostingJsonLd, countryCode, sssFaqJsonLd, videoJsonLd, eventJsonLd, organizationJsonLd, productJsonLd, productSeo, websiteJsonLd } from "@/lib/seo";
+import { blogPostingJsonLd, countryCode, getSiteUrl, isNoIndex, sssFaqJsonLd, videoJsonLd, eventJsonLd, organizationJsonLd, productJsonLd, productSeo, websiteJsonLd } from "@/lib/seo";
 import { cooling, options, product } from "./ornek";
 
 const AT = { now: new Date("2026-11-02T09:00:00Z"), inStock: true };
@@ -230,5 +230,24 @@ describe("videonun yapısal verisi (VideoObject; K-123, K-125)", () => {
     expect(data.duration).toBe("PT1M5S");
     expect((data.thumbnailUrl as string[])[0]).toMatch(/kapak\.webp$/);
     expect(data.embedUrl).toBeUndefined();
+  });
+});
+
+describe("Sitenin adresi (NEXT_PUBLIC_SITE_URL; kod incelemesi 12.9)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const site = (url: string) => {
+    vi.stubEnv("VERCEL_ENV", "");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", url);
+    return { url: getSiteUrl(), noIndex: isNoIndex() };
+  };
+
+  it("gerçek adres her zaman https; sondaki / atılır; zenweld.com aramaya açık", () => {
+    expect(site("http://zenweld.com/")).toEqual({ url: "https://zenweld.com", noIndex: false });
+    expect(site(" https://zenweld.com ")).toEqual({ url: "https://zenweld.com", noIndex: false });
+  });
+
+  it("kendi bilgisayardaki adres http kalır ve aramaya kapalı (veritabanı moduyla yerel derleme, tarayıcı testleri)", () => {
+    expect(site("http://localhost:3100")).toEqual({ url: "http://localhost:3100", noIndex: true });
+    expect(site("http://127.0.0.1:3000/")).toEqual({ url: "http://127.0.0.1:3000", noIndex: true });
   });
 });

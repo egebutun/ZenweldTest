@@ -505,7 +505,9 @@ kendi sunucumuzda ve kendi alan adımızla yayınlanır. Demo şu an Vercel'de
   `npm start`, Node.js 22). Önünde HTTPS sağlayan bir web sunucusu (ör.
   nginx), zamanlayıcı ([SUNUCU.md](SUNUCU.md) › 3), yedek ve izleme.
   `NEXT_PUBLIC_SITE_URL` = `https://zenweld.com` tanımlanır; site bu alan
-  adında kendiliğinden arama motorlarına açılır. Alan adı `zenweld.com`
+  adında kendiliğinden arama motorlarına açılır. Değişken **derlemeden önce**
+  tanımlanır (yalnızca çalıştırırken vermek yetmez; tanımlı değilse
+  veritabanı modundaki derleme durur; kod incelemesi 12.9). Alan adı `zenweld.com`
   değilse `src/lib/seo.ts` içindeki `INDEXABLE_HOSTS` güncellenmeli.
 - **Kod incelemesinden, canlı sunucu kurulurken yapılacaklar** (kod
   incelemesi 12.1, 12.2, 12.4; bugünkü Vercel yayınını etkilemez):

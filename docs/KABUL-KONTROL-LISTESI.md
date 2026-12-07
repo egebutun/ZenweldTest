@@ -978,6 +978,10 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       her çalıştırmada dener (`tests/e2e/tarama.spec.ts`); canlı demo
       adresinde sayfa kaynağında `noindex` aranarak elle bakılır.
 - [ ] `robots.txt` yalnızca `/api/` kapatır.
+- [ ] Veritabanı modunda `NEXT_PUBLIC_SITE_URL` tanımlı değilken `npm run
+      build` "NEXT_PUBLIC_SITE_URL derlemede tanımlı değil…" hatasıyla durur
+      (Vercel'deki demo derlemesi etkilenmez). Canlıda derlemeden sonra
+      `https://zenweld.com/robots.txt` site haritasını bildirir.
 - [ ] `/sitemap.xml`: aramaya açık sabit sayfalar, bölüm/grup/kategori,
       yayındaki ürünler (seçeneksiz tek adres), blog, haber ve etkinlikler
       vardır; panel, hesap, sepet, ödeme, giriş, arama ve yasal metinler

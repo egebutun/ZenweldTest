@@ -976,6 +976,11 @@ içeriğe rağmen geride kalır.
 - [x] Site haritası (`/sitemap.xml`): ürün, grup, kategori, blog, haber ve
       etkinlikler kendiliğinden girer.
 - [x] `robots.txt`: yalnızca `/api/` kapalı (KARARLAR K-53).
+- [x] Canlı derlemede site adresi zorunlu (kod incelemesi 12.9; 7 Aralık
+      2026): `NEXT_PUBLIC_SITE_URL` derlemede yoksa site kendini localhost
+      sanıyor, `robots.txt` site haritasını bildirmiyor ve sayfalar bir
+      sonraki derlemeye kadar aramaya kapalı kalıyordu. Veritabanı modunda
+      (Vercel dışında) değişken tanımlı değilse derleme artık durur.
 - [x] Her sayfada asıl adres (canonical) etiketi.
 - [x] Giriş, sepet, hesap, panel ve demo adresi arama motorlarına kapalı
       (noindex). Teknik servis paneli (`/teknik-servis`; KARARLAR K-131, 30
@@ -1316,7 +1321,9 @@ sinyal.
 ### 10. Canlıya geçiş günü (sıra önemli)
 
 1. Sitenin adresi `https://zenweld.com` yapılır (`NEXT_PUBLIC_SITE_URL`;
-   [SUNUCU.md](SUNUCU.md)); site o anda arama motorlarına açılır.
+   [SUNUCU.md](SUNUCU.md)); site o anda arama motorlarına açılır. Değişken
+   derlemeden önce tanımlanır, sonra site derlenir: `robots.txt` ve önceden
+   hazırlanan sayfalar derlemede üretilir.
 2. 85 eski adresin yeni adreslere 301 ile gittiği denenir (yönlendirmeler
    sitede hazır; ör. `curl -I https://zenweld.com/urunler`).
 3. `www` ve `http` adresleri tek adrese yönlenir.

@@ -37,8 +37,13 @@ import { socialLinks } from "@/lib/contact";
  *   3. http://localhost:3000         (yerel gelistirme)
  */
 export function getSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  if (explicit) return explicit.replace(/^https?:\/\//, "https://").replace(/\/$/, "");
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) {
+    const url = explicit.replace(/\/$/, "");
+    // Gercek adres her zaman https; kendi bilgisayardaki adres (veritabani
+    // moduyla yerel derleme, tarayici testleri) http kalir.
+    return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url) ? url : url.replace(/^https?:\/\//, "https://");
+  }
 
   // Vercel her dagitimda VERCEL_PROJECT_PRODUCTION_URL saglamayabilir
   // (ornegin onizleme dagitimlarinda). VERCEL_URL her zaman dolu olur.

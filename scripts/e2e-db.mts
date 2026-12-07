@@ -66,6 +66,9 @@ const env = {
   // Testler (tests/e2e-db/yardimci.ts, playwright.db.config.ts) veritabanini bu adla okur.
   TEST_DATABASE_URL: url,
   NEXT_DIST_DIR: ".next-db",
+  // Veritabani modunda derleme site adresi ister (kod incelemesi 12.9); test
+  // sitesinin kendi adresi (playwright.db.config.ts › PORT).
+  NEXT_PUBLIC_SITE_URL: "http://localhost:3100",
   REVALIDATE_SECRET: randomUUID(),
   CRON_SECRET: randomUUID(),
   SAP_STOK_DOSYASI: join(tmpdir(), `zenweld-e2e-sap-stok-${process.pid}.csv`),

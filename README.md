@@ -169,8 +169,10 @@ npm run db:migrate
 npm run db:seed
 npm run test:db
 
-# 4. Siteyi veritabanıyla açmak için .env.local'a DATA_SOURCE=database ekleyin
-#    (derleme sırasında veritabanı çalışıyor olmalı)
+# 4. Siteyi veritabanıyla açmak için .env.local'a şunları ekleyin
+#    (derleme sırasında veritabanı çalışıyor olmalı; adres yoksa derleme durur):
+#    DATA_SOURCE=database
+#    NEXT_PUBLIC_SITE_URL=http://localhost:3000
 npm run build
 npm run start --workspace apps/zenweld-web
 ```
