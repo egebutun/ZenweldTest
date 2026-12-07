@@ -68,3 +68,40 @@ export function reorder<T extends { id: string; position: number }>(rows: T[], i
 
 /** Istekteki yon: -1 ya da +1; baska bir sey gecersiz. */
 export const direction = (value: unknown): -1 | 1 | null => (value === -1 || value === 1 ? value : null);
+
+/** Hatanin kendisi ya da sardigi hatalar arasinda PostgreSQL kodu tasiyan. */
+function pgErrorOf(error: unknown): { code: string; message?: unknown } | undefined {
+  for (let e: unknown = error, i = 0; e && i < 3; e = (e as { cause?: unknown }).cause, i++) {
+    const code = (e as { code?: unknown }).code;
+    if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) return e as { code: string; message?: unknown };
+  }
+  return undefined;
+}
+
+/** PostgreSQL hata kodu (drizzle hatayi sarabilir: kendisi ya da cause). */
+export const pgErrorCode = (error: unknown): string | undefined => pgErrorOf(error)?.code;
+
+/**
+ * Veritabaninin kendi hata metni. drizzle'in sardigi hatanin metni butun
+ * sorguyu ve degerlerini (or. e-postanin metni) icerir; panele o yazilmaz.
+ */
+export function pgErrorMessage(error: unknown): string {
+  const message = pgErrorOf(error)?.message;
+  if (typeof message === "string") return message;
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Islem kilitlenmede (deadlock, 40P01) veritabaninca durdurulursa bir kez
+ * yeniden calistirilir. Yalnizca disariya etkisi olmayan (e-posta gondermeyen)
+ * islemlerde kullanilir: urun kaydi ile stok dosyasi ayni anda calisinca
+ * birbirini bekleyebilir (kod incelemesi 3.10).
+ */
+export async function retryOnDeadlock<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (pgErrorCode(error) !== "40P01") throw error;
+    return run();
+  }
+}

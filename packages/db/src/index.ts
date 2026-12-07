@@ -32,6 +32,7 @@ export * from "./mailbox";
 export * from "./admin-content";
 export * from "./admin-pages";
 export type { PanelFailure, PanelResult, Saved } from "./panel";
+export { pgErrorCode, retryOnDeadlock } from "./panel";
 export * from "./spare-parts";
 export * from "./service-work";
 export * from "./service-approval";

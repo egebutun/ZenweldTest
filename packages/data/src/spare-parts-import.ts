@@ -62,8 +62,14 @@ export interface SparePartImportResult {
   unchanged: string[];
 }
 
-/** Parca kodu karsilastirmasi: buyuk harf, bosluksuz. */
-export const partCodeKey = (code: string) => code.trim().toLocaleUpperCase("tr");
+/**
+ * Parca kodu karsilastirmasi: buyuk harf, bastaki ve sondaki bosluksuz.
+ * Turkce buyutme kullanilmaz: veritabaninin tekil dizini upper(code) ile
+ * "i"yi "I" yapar; Turkce buyutmede "i" "İ" olur ve kayitli "Kit-i1" dosyada
+ * gelen "KIT-I1" ile eslesmezdi (kod incelemesi 3.6; seri numarasi ve urun
+ * koduyla ayni kural).
+ */
+export const partCodeKey = (code: string) => code.trim().toUpperCase();
 
 /** Model hucresindeki bir deger: urun kodu ya da adi (buyuk/kucuk harf ve Turkce karakter farki gozetilmez). */
 export function findProductByCell(value: string, products: readonly Pick<Product, "id" | "sku" | "name">[]): string | undefined {

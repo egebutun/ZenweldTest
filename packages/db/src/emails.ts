@@ -17,7 +17,7 @@ import {
 import { tr } from "@zenweld/i18n";
 import { writeAudit, type Actor, type AuditDb } from "./audit";
 import { fail, saved, type PanelResult, type Saved } from "./panel";
-import { emailMessageOf, logEmail } from "./email-log";
+import { emailMessageOf, logIncomingEmail } from "./email-log";
 import type { ReadDb } from "./read";
 import * as s from "./schema";
 
@@ -252,6 +252,7 @@ export async function importIncomingEmail(
   ownAddresses: string[],
   at = new Date(),
 ): Promise<ImportResult> {
+  mail = withoutNul(mail);
   const from = mail.from?.toLowerCase();
   if (from && ownAddresses.map((a) => a.toLowerCase()).includes(from)) return { status: "own" };
   if (mail.messageId) {
@@ -260,7 +261,7 @@ export async function importIncomingEmail(
   }
   const match = await matchIncoming(db, { ...mail, from }, at);
   if (!match || !isEmailType(match.type)) return { status: "unmatched" };
-  const id = await logEmail(
+  const id = await logIncomingEmail(
     db,
     {
       type: match.type,
@@ -279,11 +280,32 @@ export async function importIncomingEmail(
     },
     at,
   );
+  if (id === null) return { status: "duplicate" };
   return {
     status: "imported",
     id,
     type: match.type,
     ...(match.entityType && match.entityId && { entity: { type: match.entityType, id: match.entityId } }),
+  };
+}
+
+/**
+ * Veritabani metinde NUL karakterini (\u0000) kabul etmez; disaridan gelen
+ * e-postada olabilir. Butun metin alanlarindan atilir (kod incelemesi 3.7).
+ */
+function withoutNul(mail: IncomingEmail): IncomingEmail {
+  const clean = (v: string) => v.replace(/\u0000/g, "");
+  const optional = (v: string | undefined) => (v === undefined ? v : clean(v));
+  return {
+    ...mail,
+    messageId: optional(mail.messageId),
+    inReplyTo: optional(mail.inReplyTo),
+    references: mail.references.map(clean),
+    from: optional(mail.from),
+    to: mail.to.map(clean),
+    subject: clean(mail.subject),
+    text: clean(mail.text),
+    attachments: mail.attachments.map(clean),
   };
 }
 

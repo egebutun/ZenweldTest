@@ -394,6 +394,22 @@ async function replaceRows(db: AuditDb, type: StockSourceType, id: string, rows:
   }
 }
 
+/** Bugun var olan urun ve kombinasyonlarin satirlari (silinmisler atilir). */
+async function existingRows(db: AuditDb, rows: StockRow[]): Promise<StockRow[]> {
+  const ids = [...new Set(rows.map((r) => r.productId))];
+  if (!ids.length) return rows;
+  const products = new Set((await db.select({ id: s.products.id }).from(s.products).where(inArray(s.products.id, ids))).map((p) => p.id));
+  const variants = new Set(
+    (
+      await db
+        .select({ productId: s.productVariants.productId, id: s.productVariants.id })
+        .from(s.productVariants)
+        .where(inArray(s.productVariants.productId, ids))
+    ).map((v) => `${v.productId}|${v.id}`),
+  );
+  return rows.filter((r) => products.has(r.productId) && (!r.variantId || variants.has(`${r.productId}|${r.variantId}`)));
+}
+
 /** Gecmisin butun kayitlari kalir; onceki-hal kopyasi yalnizca son 5 dosya yuklemesinde tutulur. */
 async function pruneSnapshots(db: AuditDb, type: StockSourceType, id: string) {
   const source = and(eq(s.stockImports.sourceType, type), eq(s.stockImports.sourceId, id), eq(s.stockImports.kind, "file"));
@@ -503,14 +519,18 @@ export async function adminRevertStockImport(db: AuditDb, actor: Actor, input: I
   if (!record || latest?.id !== record.id || record.kind !== "file" || record.revertedAt || !record.previous) return fail(409, stale);
 
   const current = await sourceRows(db, source.type, source.id);
-  const restored = record.previous;
+  // Yuklemeden sonra silinen urun ya da kombinasyonun satiri geri yazilmaz
+  // (yazilsaydi veritabani reddeder, geri alma 500 verirdi; kod incelemesi
+  // 3.5). Atlanan satir sayisi ozette "eslesmeyen" olarak gecer.
+  const restored = await existingRows(db, record.previous);
+  const skipped = record.previous.length - restored.length;
   const diff = diffStock(current, restored);
   await replaceRows(db, source.type, source.id, restored, null);
   await db.update(s.stockImports).set({ revertedAt: at }).where(eq(s.stockImports.id, record.id));
   const summary: StockImportSummary = {
-    rows: restored.length,
+    rows: record.previous.length,
     matched: restored.length,
-    unmatched: 0,
+    unmatched: skipped,
     invalid: 0,
     added: diff.added.length,
     changed: diff.changed.length,
@@ -521,7 +541,7 @@ export async function adminRevertStockImport(db: AuditDb, actor: Actor, input: I
     sourceType: source.type,
     sourceId: source.id,
     kind: "revert",
-    note: `${record.fileName ?? "Dosya"} yüklemesi geri alındı`,
+    note: `${record.fileName ?? "Dosya"} yüklemesi geri alındı${skipped ? `; silinmiş ${skipped} ürün satırı atlandı` : ""}`,
     createdAt: at,
     createdBy: actor.name,
     ...summary,

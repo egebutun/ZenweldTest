@@ -1300,6 +1300,7 @@ export const tr = {
     mailboxMissing: "Posta kutusu bağlı değil: sunucuda posta kutusunun bağlantı bilgileri tanımlı değil.",
     mailboxFailed: "Posta kutusu okunamadı:",
     emailTextClipped: "[… e-postanın devamı çok uzun olduğu için alınmadı]",
+    mailboxSkipped: (count: number, error: string) => `${count} e-posta alınamadı ve atlandı (veritabanı kabul etmedi): ${error}`,
     optionsMissing: "Seçilen seçeneklerden bazıları artık yok; sayfayı yenileyip yeniden seçin.",
     categoryMissing: "Seçilen kategori artık yok; sayfayı yenileyip yeniden seçin.",
     storeMissing: "Seçilen online mağaza artık yok; sayfayı yenileyip yeniden seçin.",

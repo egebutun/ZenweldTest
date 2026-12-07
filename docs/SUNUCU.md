@@ -1183,6 +1183,16 @@ KARARLAR K-108'deki gibi değiştirilebilir parça; K-116;
   saklanır: okuma yarıda kalırsa sonraki okuma kaldığı yerden devam eder. Kutu
   okunamazsa hatası `mailbox_state.last_error`'a yazılır, panelde görünür;
   diğer kutular okunmaya devam eder.
+- **Hatalı e-posta** (kod incelemesi 3.7): veritabanının e-postanın
+  kendisi yüzünden reddettiği e-posta (veri ya da kısıt hatası) atlanır,
+  kutu durmaz; sayısı ve ilk hatası `last_error`'a yazılır ("N e-posta
+  alınamadı ve atlandı (veritabanı kabul etmedi): …"), sonraki okumada
+  yeniden denenmez. Bağlantı gibi geçici hatada e-posta atlanmaz, okuma
+  durur ve sonraki okuma aynı e-postadan devam eder. Metindeki NUL
+  karakteri (veritabanı kabul etmez) alınmadan önce atılır.
+- **Aynı anda iki okuma** (zamanlanmış okuma ve paneldeki "Şimdi oku"):
+  aynı e-posta (Message-ID) ikinci kez eklenmez, hata da vermez
+  (`logIncomingEmail`; tekil dizinde çakışan satır yazılmaz).
 - **Çözme** (`parseRawEmail`; `mailparser`): konu, gönderen, Kime ve Bilgi,
   düz metin (yalnızca HTML varsa HTML'den çevrilir), `In-Reply-To`,
   `References`, Message-ID, eklerin adları (metnin içindeki görseller,
@@ -1234,6 +1244,12 @@ yazılır. Kuralların yöneticinin gördüğü hali:
   reddedilir (403). Her işlem tek işlemdir (transaction). Ortak kurallar:
   `src/panel.ts`; ortak uç akışı: `apps/zenweld-web/src/lib/server/admin.ts`
   (`runPanelAction`); tarayıcı: `apps/zenweld-web/src/lib/admin-panel.ts`.
+  Ürün kaydı ile stok dosyası aynı anda çalışınca veritabanı birini
+  kilitlenme (deadlock) yüzünden durdurabilir; bu iki işlem o durumda bir
+  kez yeniden denenir (`retryOnDeadlock`; dışarıya etkisi olmayan, e-posta
+  göndermeyen işlemler; kod incelemesi 3.10). Bayi kaydında bağlanan
+  mağaza paylaşımlı kilitle okunur: mağaza aynı anda silinirse "mağaza
+  bulunamadı" denir.
 - **Aynı kaydı iki kişi düzenlerse:** İstek, ekranın gördüğü `updated_at`'i
   taşır. Kayıt satırı kilitlenir (FOR UPDATE); `updated_at` değişmişse
   kaydedilmez, 409 "Bu kayıt siz açtıktan sonra değişti; sayfayı

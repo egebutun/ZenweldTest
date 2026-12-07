@@ -206,6 +206,13 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
 
   // Magaza baglantisinin tekilligi: bayi kayitlari sirayla yapilir.
   await serialize(db, "network.dealers");
+  // Baglanan magaza paylasimli kilitle, bayi satirindan once okunur: ayni anda
+  // silinirse kayit "bulunamadi" der (500 degil); magazayi silen islemle kilit
+  // sirasi ayni oldugu icin birbirini beklemez (kod incelemesi 3.10). Bayi
+  // ekrani eskiyse once o soylenir.
+  const [store] = draft.retailerId
+    ? await db.select({ id: s.retailers.id }).from(s.retailers).where(eq(s.retailers.id, draft.retailerId)).for("share")
+    : [];
   const isNew = input.id === undefined || input.id === null || input.id === "";
   let row: typeof s.dealers.$inferSelect | undefined;
   if (!isNew) {
@@ -217,7 +224,6 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
   }
   const id = row?.id ?? newId("d");
   if (draft.retailerId) {
-    const [store] = await db.select({ id: s.retailers.id }).from(s.retailers).where(eq(s.retailers.id, draft.retailerId));
     if (!store) return fail(400, tr.panel.storeMissing);
     const [owner] = await db
       .select({ id: s.dealers.id })

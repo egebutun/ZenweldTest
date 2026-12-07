@@ -2762,8 +2762,10 @@ işaretlenir (K-151). Bugünkü parça ve şema semboliktir
 
 **Parça ve şema**
 
-- Parça kodu benzersizdir (büyük/küçük harf farkı gözetilmez); Excel
-  yüklemesinde parça bu kodla bulunur.
+- Parça kodu benzersizdir (büyük/küçük harf farkı gözetilmez; `i` ile `I`
+  aynı harf sayılır, Türkçe büyütme kullanılmaz: kayıtlı `Kit-i1` ile
+  dosyadaki `KIT-I1` aynı parçadır); Excel yüklemesinde parça bu kodla
+  bulunur.
 - Bir parça birden çok modelde kullanılabilir; bir modelin birden çok
   şeması olabilir.
 - Şemadaki her numara listedeki bir parçaya bağlıdır; numaranın yeri

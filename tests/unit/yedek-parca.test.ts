@@ -134,6 +134,12 @@ describe("Excel'le yükleme (K-147)", () => {
     expect([result.added, result.updated, result.unchanged]).toEqual([["YP-0002", "YP-0003"], [], ["yp-0001"]]);
   });
 
+  it("kod karşılaştırması veritabanıyla aynı: i ve I aynı harf, Türkçe büyütme yok (kod incelemesi 3.6)", () => {
+    const withI: SparePart[] = [{ id: "p9", code: "Kit-i1", name: "Kit", price: 10, productIds: ["m1"] }];
+    const result = readSparePartTable([header, ["KIT-I1", "Kit", "10", "ZW-M1"]], products, withI);
+    expect([result.errors, result.added, result.unchanged]).toEqual([[], [], ["KIT-I1"]]);
+  });
+
   it("hatalı satırlar satır numarasıyla; başlık yoksa tek hata", () => {
     const result = readSparePartTable(
       [header, ["", "Ad", "10", "ZW-M1"], ["YP-9", "Fan", "on", "ZW-M1"], ["YP-8", "Kart", "5", "Yok Model"], ["YP-7", "A", "5", "ZW-M1"], ["yp-7", "B", "5", "ZW-M1"]],

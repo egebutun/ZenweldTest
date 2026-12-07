@@ -37,34 +37,48 @@ export interface EmailLogEntry {
   senderMismatch?: boolean;
 }
 
+/** email_log satirinin degerleri. */
+const logValues = (entry: EmailLogEntry, at: Date) => ({
+  type: entry.type,
+  direction: entry.direction ?? "out",
+  sourcePath: entry.sourcePath?.slice(0, 500) || null,
+  entityType: entry.entityType ?? null,
+  entityId: entry.entityId ?? null,
+  fromAddress: entry.from?.slice(0, 200) || null,
+  recipients: entry.recipients,
+  replyTo: entry.replyTo || null,
+  subject: entry.subject.slice(0, 200),
+  body: entry.body?.slice(0, 50_000) ?? null,
+  status: entry.status,
+  providerMessageId: entry.providerMessageId ?? null,
+  messageId: entry.messageId?.slice(0, 500) ?? null,
+  parentId: entry.parentId ?? null,
+  attachments: entry.attachments ?? [],
+  actorUserId: entry.actor?.id ?? null,
+  actorName: entry.actor?.name ?? null,
+  error: entry.error?.slice(0, 500) ?? null,
+  senderMismatch: entry.senderMismatch ?? false,
+  createdAt: at,
+});
+
 /** Bir e-postanin kaydi (gonderilen, gonderilemeyen ya da gelen). Kaydin numarasi doner. */
 export async function logEmail(db: AuditDb | ReadDb, entry: EmailLogEntry, at = new Date()): Promise<number> {
-  const [row] = await (db as AuditDb)
-    .insert(s.emailLog)
-    .values({
-      type: entry.type,
-      direction: entry.direction ?? "out",
-      sourcePath: entry.sourcePath?.slice(0, 500) || null,
-      entityType: entry.entityType ?? null,
-      entityId: entry.entityId ?? null,
-      fromAddress: entry.from?.slice(0, 200) || null,
-      recipients: entry.recipients,
-      replyTo: entry.replyTo || null,
-      subject: entry.subject.slice(0, 200),
-      body: entry.body?.slice(0, 50_000) ?? null,
-      status: entry.status,
-      providerMessageId: entry.providerMessageId ?? null,
-      messageId: entry.messageId?.slice(0, 500) ?? null,
-      parentId: entry.parentId ?? null,
-      attachments: entry.attachments ?? [],
-      actorUserId: entry.actor?.id ?? null,
-      actorName: entry.actor?.name ?? null,
-      error: entry.error?.slice(0, 500) ?? null,
-      senderMismatch: entry.senderMismatch ?? false,
-      createdAt: at,
-    })
-    .returning({ id: s.emailLog.id });
+  const [row] = await (db as AuditDb).insert(s.emailLog).values(logValues(entry, at)).returning({ id: s.emailLog.id });
   return row.id;
+}
+
+/**
+ * Gelen e-postanin kaydi. Ayni e-posta (Message-ID) zaten alinmissa
+ * eklenmez, null doner: zamanlanmis okuma ile paneldeki "Şimdi oku" ayni
+ * anda calisirsa ikincisi hata vermez (kod incelemesi 3.7).
+ */
+export async function logIncomingEmail(db: AuditDb, entry: EmailLogEntry, at = new Date()): Promise<number | null> {
+  const [row] = await db
+    .insert(s.emailLog)
+    .values(logValues({ ...entry, direction: "in" }, at))
+    .onConflictDoNothing()
+    .returning({ id: s.emailLog.id });
+  return row?.id ?? null;
 }
 
 type LogRow = typeof s.emailLog.$inferSelect;

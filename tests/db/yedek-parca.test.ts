@@ -171,6 +171,12 @@ describe("Excel'le yükleme", () => {
         { id: "p2", code: "YP-0002", name: "Fan", price: 350.5, productIds: ["m2"] },
         { id: expect.stringMatching(/^yp/), code: "YP-0003", name: "Ana kart", price: 2500.5, productIds: ["m1", "m2"] },
       ]);
+      // Kayitli kodun i harfi dosyada I gelince ayni parca sayilir; veritabani
+      // dizini (upper) da ayni kurali kullanir (kod incelemesi 3.6).
+      await client.query("UPDATE spare_parts SET code = 'Kit-i1' WHERE id = 'p2'");
+      expect(
+        await adminImportSpareParts(db, admin, { rows: [{ code: "KIT-I1", name: "Fan", price: 350.5, productIds: ["m2"] }] }, T1),
+      ).toEqual({ ok: true, added: 0, updated: 0, unchanged: 1 });
       // Semadaki numara parcaya bagli kalir.
       expect((await readSparePartsPanel(db)).schematics[0].parts).toEqual([{ number: 1, partId: "p1", x: 82, y: 20 }]);
       const [audit] = (await client.query("SELECT entity_type, entity_label, changes FROM audit_log WHERE actor_user_id = $1", [admin.id])).rows;

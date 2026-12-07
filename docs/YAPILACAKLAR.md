@@ -210,7 +210,9 @@ kişiye verilir; o kişi doğrudan sunucuya girer
 
 - [ ] PostgreSQL 18 (olmazsa en az 16) nerede çalışacak (yönetilen hizmet
       mi, sunucunun içinde mi)? Canlı ve deneme için ayrı veritabanı; ICU
-      desteği açık (Türkçe harf karşılaştırması); şifreli (SSL) bağlantı.
+      desteği açık (Türkçe harf karşılaştırması); yerel ayar (locale)
+      `C.UTF-8` ya da `en_US.UTF-8`, `tr_TR` değil ([VERITABANI.md](VERITABANI.md)
+      › Veritabanının yerel ayarı); şifreli (SSL) bağlantı.
       [Sunucu]
 - [ ] Yedekler ne sıklıkla alınacak, nerede saklanacak, kaç gün tutulacak
       (öneri: günlük, en az 30 gün geriye dönüş)? Yedekten geri dönme bir

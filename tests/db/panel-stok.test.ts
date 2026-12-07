@@ -350,6 +350,24 @@ describe("son yüklemeyi geri alma", () => {
     });
   });
 
+  it("yüklemeden sonra silinen ürünün satırı geri yazılmaz; atlanan satır özete ve geçmişe düşer (kod incelemesi 3.5)", async () => {
+    await withStock(async (db, client) => {
+      const applied = await adminApplyStockImport(db, admin, file([["Kod", "Adet"], ["ZW-P1", 5]]), T2);
+      if (!applied.ok) throw new Error(applied.error);
+      await client.query("DELETE FROM products WHERE id = 'p2'");
+
+      const T3 = new Date(T2.getTime() + 60_000);
+      expect(await adminRevertStockImport(db, admin, { id: applied.id }, T3)).toMatchObject({
+        ok: true,
+        summary: { rows: 2, matched: 1, unmatched: 1 },
+      });
+      expect((await stockRows(client)).map((r) => [r.product_id, r.variant_id, r.quantity])).toEqual([["p1", "3-m", 4]]);
+      const history = await imports(client);
+      expect(history.at(-1)).toMatchObject({ kind: "revert", note: "yeni.xlsx yüklemesi geri alındı; silinmiş 1 ürün satırı atlandı", unmatched: 1 });
+      expect((await audit(client)).at(-1)?.changes).toMatchObject({ matched: 1, unmatched: 1 });
+    });
+  });
+
   it("önceki hali saklanmamış ya da bulunmayan yükleme geri alınmaz", async () => {
     await withStock(async (db) => {
       expect(await adminRevertStockImport(db, admin, { id: "si-2" }, T2)).toEqual(stale);

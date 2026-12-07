@@ -7,6 +7,7 @@ import { MailParser, type AddressObject, type HeaderValue } from "mailparser";
 import { tr } from "@zenweld/i18n";
 import type { AuditDb } from "./audit";
 import { importIncomingEmail, readMailboxStates, saveMailboxState, senderAddresses, type IncomingEmail } from "./emails";
+import { pgErrorCode, pgErrorMessage } from "./panel";
 
 /**
  * POSTA KUTUSU OKUMA (KARARLAR K-108'deki gibi degistirilebilir parca;
@@ -208,8 +209,17 @@ export interface MailboxRun {
   mailbox: string;
   read: number;
   imported: number;
+  /** Veritabaninin kabul etmedigi icin atlanan e-posta sayisi (varsa) */
+  skipped?: number;
   error?: string;
 }
+
+/**
+ * Veritabaninin e-postanin kendisi yuzunden reddettigi hata (veri hatasi:
+ * 22xxx, kisit: 23xxx). Bu e-posta her okumada yeniden reddedilir; atlanir,
+ * kutu durmaz (kod incelemesi 3.7). Baglanti gibi gecici hatalar atlanmaz.
+ */
+const isRejectedEmail = (error: unknown) => /^2[23]/.test(pgErrorCode(error) ?? "");
 
 /**
  * Kutulari okur ve yeni e-postalari panele alir. own: sitenin gonderici
@@ -227,6 +237,7 @@ export async function readMailboxes(db: AuditDb, sources: MailboxSource[], own: 
     let position: MailboxPosition = { uidValidity: state.uidValidity, lastUid: state.lastUid };
     let read = 0;
     let imported = 0;
+    const rejected: string[] = [];
     try {
       const { seenUpTo } = await source.read(
         state,
@@ -235,16 +246,22 @@ export async function readMailboxes(db: AuditDb, sources: MailboxSource[], own: 
         },
         async (uid, raw) => {
           const parsed = await parseRawEmail(raw);
-          const result = await importIncomingEmail(db, parsed, ownAddresses, at);
-          if (result.status === "imported") imported++;
+          try {
+            const result = await importIncomingEmail(db, parsed, ownAddresses, at);
+            if (result.status === "imported") imported++;
+          } catch (error) {
+            if (!isRejectedEmail(error)) throw error;
+            rejected.push(pgErrorMessage(error));
+          }
           read++;
           position = { ...position, lastUid: Math.max(position.lastUid, uid) };
           await saveMailboxState(db, { mailbox: source.key, ...position }, at);
         },
       );
       position = { ...position, lastUid: Math.max(position.lastUid, seenUpTo) };
-      await saveMailboxState(db, { mailbox: source.key, ...position }, at);
-      runs.push({ mailbox: source.key, read, imported });
+      const lastError = rejected.length ? tr.panel.mailboxSkipped(rejected.length, rejected[0]) : undefined;
+      await saveMailboxState(db, { mailbox: source.key, ...position, ...(lastError && { lastError }) }, at);
+      runs.push({ mailbox: source.key, read, imported, ...(rejected.length && { skipped: rejected.length }) });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       await saveMailboxState(db, { mailbox: source.key, ...position, lastError: message }, at);

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { readSession, type SessionUser } from "@zenweld/auth/server";
-import type { Actor, PanelResult } from "@zenweld/db";
+import { retryOnDeadlock, type Actor, type PanelResult } from "@zenweld/db";
 import { tr } from "@zenweld/i18n";
 import type { CatalogData } from "@zenweld/store";
 import { getDatabaseCatalog } from "./catalog";
@@ -60,6 +60,8 @@ export async function runPanelAction(
   actions: Record<string, PanelAction>,
   name: string,
   afterSuccess?: (name: string, result: { ok: true } & Record<string, unknown>) => void,
+  /** Kilitlenmede bir kez yeniden denenecek islemler (disariya etkisi olmayanlar; kod incelemesi 3.10). */
+  retryOnDeadlockFor: readonly string[] = [],
 ) {
   if (!usesDatabase() || !Object.hasOwn(actions, name)) return notFound();
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
@@ -69,7 +71,8 @@ export async function runPanelAction(
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return json({ ok: false, error: tr.panel.invalidRequest }, 400);
   }
-  const result = await database().transaction((tx) => actions[name](tx, actor, body as Record<string, unknown>, new Date()));
+  const run = () => database().transaction((tx) => actions[name](tx, actor, body as Record<string, unknown>, new Date()));
+  const result = retryOnDeadlockFor.includes(name) ? await retryOnDeadlock(run) : await run();
   if (!result.ok) return json({ ok: false, error: result.error }, result.status);
   afterSuccess?.(name, result as { ok: true } & Record<string, unknown>);
   return json(result);

@@ -197,6 +197,14 @@ farklı). Veritabanında Türkçe küçük harfe çevrilmiş hali üzerinden ben
 dizinle sağlanır (`lower(ad COLLATE "tr-x-icu")`); PostgreSQL'in ICU desteği
 gerekir (AWS ve Google Cloud'un PostgreSQL servislerinde vardır).
 
+**Veritabanının yerel ayarı (locale):** Canlı ve deneme veritabanı `C.UTF-8`
+ya da `en_US.UTF-8` ile kurulur (testler `C.UTF-8`'de, Docker görüntüsünün
+varsayılanı `en_US.UTF-8`); **`tr_TR` ile kurulmaz.** Kupon kodu, seri
+numarası, e-posta ve yedek parça kodu dizinleri ve karşılaştırmaları
+`upper()` / `lower()` kullanır ve kod bunu `i` → `I` sayar; `tr_TR`'de
+`upper('i')` `İ` olur, aynı kod iki farklı kayıt sanılır (kod incelemesi
+3.11). Türkçe kural gereken yerler yukarıdaki gibi açıkça `tr-x-icu` ister.
+
 ---
 
 ## 2. Tarayıcıdaki veri ile tablolar arasındaki farklar

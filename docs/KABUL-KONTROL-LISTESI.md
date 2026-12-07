@@ -1446,6 +1446,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] **Satır ekle** ile eklenen satır ve silinen satır `db:studio`'da
       görünür/kalkar; geçmişte "(yeni satır)" ve "listeden çıkarıldı"
       yazar.
+- [ ] Dosya yüklendikten sonra içindeki bir ürün silinip yükleme geri
+      alınınca geri alma hata vermez; silinen ürünün satırı gelmez, geçmişte
+      "silinmiş 1 ürün satırı atlandı" yazar.
 - [ ] Stok geçerlilik süresi değişince ürün sayfalarındaki stoktaki
       bayiler hemen değişir.
 - [ ] Dosya yüklenip **Stoğu Güncelle** denince satırlar `db:studio`'da
@@ -1630,7 +1633,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       hatalar çıkar ve **Yükle** düğmesi yoktur; doğru dosyada "1 yeni
       parça, 1 güncellenecek" önizlemesi, yükleyince yeni parça tabloda
       (₺350,50, "2 model") ve güncellenen parçanın fiyatı değişmiş olur
-      (K-147).
+      (K-147). Kayıtlı `Kit-i1` kodlu parça dosyada `KIT-I1` gelince aynı
+      parça sayılır (yeni parça değil).
 - [ ] Panel › Yedek Parça ve Şemalar › **Modele göre**: modelde aynı adla
       şema eklenmez ("Bu modelde aynı adla bir şema var."); yeni şema
       "Görsel yüklenmedi" der; görselsiz eklenen numara "İşaretlenmedi"
@@ -1741,7 +1745,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       sekmesine ve talebin yazışmalarına "Gelen" olarak girer; numarası
       olmayan reklam e-postası girmez; aynı e-posta ikinci okumada tekrar
       girmez. Posta kutusu tanımlı değilse "Posta kutusu bağlı değil…"
-      yazar.
+      yazar. Metninde NUL karakteri olan e-posta da alınır (karakter atılır);
+      veritabanının kabul etmediği bir e-posta kutuyu durdurmaz, panelde
+      "N e-posta alınamadı ve atlandı…" yazar.
 - [ ] Veritabanı modunda şifre sıfırlama e-postasının yazışmadaki metninde
       bağlantı yoktur ("(sıfırlama bağlantısı; güvenlik için saklanmaz)").
 

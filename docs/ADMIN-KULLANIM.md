@@ -1619,6 +1619,10 @@ Kaynak yoksa "Bayi/satıcı bulunamadı."
   - Son dosya yüklemesinde **Bu yüklemeyi geri al**: ""<dosya>" yüklemesi
     geri alınsın mı? Stok bu yüklemeden önceki haline döner." → "Yükleme
     geri alındı; stok önceki haline döndü."
+  - Yüklemeden sonra silinen ürünün (ya da kaldırılan kombinasyonun) satırı
+    geri yazılmaz; geçmişteki geri alma notunda "silinmiş N ürün satırı
+    atlandı" yazar ve özetteki "uygulanmadı" sayısına girer (veritabanı
+    modu).
   - Boşsa: "Henüz işlem yok."
 - Dosya uygulanınca: "Stok güncellendi: N ürün işlendi · N stoğa girdi · N
   değişti · N stoktan çıktı · N satır uygulanmadı."

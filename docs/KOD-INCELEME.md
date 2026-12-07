@@ -508,54 +508,11 @@ kaydına yazılıyor; para `numeric`, zamanlar saat dilimli; durum
 kolonlarında denetim (CHECK) var; işlem kaydı silinemiyor. Kararınızı
 bekleyen 8 ve 9. maddeler bu parçadan.
 
-3.5 **Stok yüklemesini geri alma, o arada silinmiş ürünü içeriyorsa
-   hata (500) veriyor.** Düşük · veritabanı modu (denendi).
-   - Yer: `packages/db/src/admin-stock.ts:490-507`
-     (`adminRevertStockImport`).
-   - Düzeltme: geri yazmadan önce bugün olmayan ürün ve kombinasyonlar
-     süzülsün; atlanan sayı özete ve işlem kaydına yazılsın. Test:
-     `tests/db/panel-stok.test.ts`.
-3.6 **Yedek parça kodunda i/I: tarayıcı kuralı ile veritabanı farklı
-   karşılaştırıyor.** Düşük · veritabanı modu (denendi).
-   - Yer: `packages/data/src/spare-parts-import.ts:66`
-     (`toLocaleUpperCase("tr")`: i → İ), veritabanı dizini `upper(code)`
-     (i → I).
-   - Sorun: kayıtlı "Kit-i1" varken dosyada "KIT-I1" gelirse yeni parça
-     sanılır, bütün Excel yüklemesi hangi satır olduğu söylenmeden düşer.
-   - Düzeltme: anahtar `toUpperCase()` olsun (seri numarası ve ürün
-     koduyla aynı kural). Test: birim ve `tests/db/yedek-parca.test.ts`.
-3.7 **Posta kutusu okumasında tek hatalı e-posta kutuyu kalıcı
-   durdurabilir; aynı anda iki okuma birbirini bozar.** Düşük · veritabanı
-   modu (kod okumayla; hatalı e-postayla denenmedi).
-   - Yer: `packages/db/src/mailbox.ts:154-180` (döngü tek `try`
-     içinde), `emails.ts` `importIncomingEmail`.
-   - Sorun: işlenemeyen bir e-posta (ör. metninde NUL baytı; veritabanı
-     bunu reddediyor, denendi) her okumada yeniden gelir; o kutudan panele
-     hiç e-posta alınmaz. Zamanlanmış okuma ile paneldeki "oku" düğmesi
-     çakışırsa aynı e-posta iki kez eklenmeye çalışılır.
-   - Düzeltme: e-posta başına hata yakalansın, hatalı e-posta kayda
-     yazılıp atlansın; metinlerden NUL temizlensin; kutu başına kilit;
-     eklemede çakışma yok sayılsın. Test: `tests/db/eposta.test.ts`.
 3.9 **Kayıt numarası (sipariş, teklif, servis, iade) her kayıtta bütün
    tabloyu tarıyor.** Düşük · veritabanı modu (50.000 satırda ölçüldü).
    - Yer: `packages/db/src/codes.ts:11-26`.
    - Düzeltme: önce sayaç satırı artırılsın; satır yoksa (yılın ilk
      kaydı) bugünkü yol çalışsın.
-3.10 **Dar yarışlar (önce bak, sonra yaz).** Düşük · veritabanı modu
-   (kod okumayla).
-   - `packages/db/src/admin-network.ts:184-192` (`adminSaveDealer`):
-     mağaza aynı anda silinirse "bulunamadı" yerine 500.
-   - `admin-catalog.ts` `adminSaveProduct` ile `admin-stock.ts`
-     `adminApplyStockImport` aynı anda çalışırsa kilitlenme (deadlock).
-   - Düzeltme: mağaza satırı paylaşımlı kilitle okunsun; ürün kaydında
-     stok kaynağının kilidi önce alınsın ya da kilitlenmede bir kez
-     yeniden denensin.
-3.11 **Canlı veritabanının yerel ayarı (locale) belgede yok.** Düşük.
-   - Test veritabanı `C.UTF-8`. Kod büyük/küçük harf karşılaştırmasını
-     buna göre yapıyor (kupon kodu, seri no, e-posta, yedek parça kodu
-     dizinleri). Canlı `tr_TR` ile kurulursa `upper('i') = 'İ'` olur ve
-     davranış değişir. SUNUCU.md kurulum bölümüne yazılır.
-
 **Belgede zaten yazılı (3. parça):** kart tahsilatının siparişin
 kaydından önce ve işlem içinde yapılması (`orders.ts:289-296`): gerçek POS
 bağlanırken iki adımlı akışa geçilecek (SUNUCU.md › Kartla ödeme › Canlı

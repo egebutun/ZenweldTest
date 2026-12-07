@@ -41,7 +41,12 @@ const ACTIONS = {
 type Context = { params: Promise<{ islem: string }> };
 
 export async function POST(request: NextRequest, context: Context) {
-  return runPanelAction(request, ACTIONS, (await context.params).islem, (name) =>
-    refreshSite(name === "ayar" ? ["katalog", "stok"] : ["stok"]),
+  return runPanelAction(
+    request,
+    ACTIONS,
+    (await context.params).islem,
+    (name) => refreshSite(name === "ayar" ? ["katalog", "stok"] : ["stok"]),
+    // Stok dosyasi urun kaydiyla ayni anda calisinca kilitlenebilir (kod incelemesi 3.10).
+    ["dosya"],
   );
 }
