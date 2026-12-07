@@ -307,6 +307,17 @@ Geçici dosyadır: iş bitince silinir; başka belgeler buna bağlantı vermez.
 
 ### Sahibinin kararıyla; düzeltme aşamasında ilk yapılacaklar
 
+0. **Düşük önemli bulgular ve parça notları (7 Aralık 2026):** sahibi 65
+   maddenin açıklamasını okuyup onaylayınca başlanır. Sırayı Claude seçer
+   (önce 8.7, sonra güvenlik, ödeme, iş kuralları, teknik servis, panel,
+   site, veritabanı, formlar, demo modu ve küçük paketler, testler,
+   yapılandırma, altyapı; en son 0.6). Parçaların sonundaki numarasız
+   notlar (sadeleştirme, test boşlukları, belge–kod uyuşmazlıkları,
+   erişilebilirlik vb.) ilgili grupla birlikte yapılır. **Hız konuları en
+   sona** kalır: bütün parçaların "Hız" notları, "Dizin ve sorgu maliyeti"
+   (3. parça), 3.9 ve 9.7. 8.12'de sahibinin seçimi: harita yerine kapak ve
+   "Haritayı göster" düğmesi (YouTube'daki gibi).
+
 1. **GitHub'da otomatik kontrol (CI) kurulmaz** (sahibinin kararı: tek
    kişi çalışıyor, her gönderimden önce bütün testler çalıştırılıyor;
    K-67 olduğu gibi kalır). CI ile birlikte yapılacak denen 11.1, 11.2,
