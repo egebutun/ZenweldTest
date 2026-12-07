@@ -1701,7 +1701,8 @@ değişikliği bugün Google'da bir şey kaybettirmez.
    ürün sayfasında (ürünü tamamlıyor) ve Videolar listesinde, ikisi de
    Google'ın saydığı "çıkmaz" örnekleri. Her video için ayrı sayfa
    (`/videolar/<ad>`) açılırsa videolar video sonuçlarına girebilir
-   ([SEO.md](SEO.md) › 16 › 6; K-123, K-125).
+   ([SEO.md](SEO.md) › 16 › 6; K-123, K-125). Yapılırsa her video sayfası
+   site haritasına video bilgisiyle girer; `robots.txt` değişmez.
 
 ## Ürün Seçici ve arama — en son yeniden tasarlanacak
 

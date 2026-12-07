@@ -1220,8 +1220,13 @@ hiçbir sitede çıkmıyor; aşağıda, C7.)
       sonuçlarında çıkabilsin" beklentisi bu yüzden bugünkü haliyle
       karşılanmıyor; veri kurala aykırı değil, yalnızca bu görünümü
       sağlamıyor. Öneri: her videoya kendi sayfası (video ana içerik;
-      ürün sayfası ve Videolar o sayfaya bağlanır). **Sahibi**, sonra
-      **Kod**
+      ürün sayfası ve Videolar o sayfaya bağlanır). İşin içinde: her video
+      sayfası site haritasına kendi satırıyla ve video bilgisiyle girer
+      (`apps/zenweld-web/src/app/sitemap.ts`; site haritası veriden
+      kendiliğinden üretilir); sayfanın kendi başlığı, açıklaması, asıl
+      adresi, konum satırı ve `VideoObject` verisi olur. `robots.txt`
+      değişmez: yalnızca `/api/` kapalı, yeni sayfalar kendiliğinden açık
+      ve dosya site haritasını zaten gösteriyor. **Sahibi**, sonra **Kod**
 - [x] Ürünün onaylı yorumları varsa yıldız (`AggregateRating`);
       yalnızca gerçek yorumlarla, veritabanı modunda (B3; K-123).
 - [x] Ürüne kargo ve iade bilgisi (`shippingDetails`,
