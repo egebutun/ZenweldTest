@@ -8,6 +8,7 @@ import {
   cardInstallments,
   posCommission,
   installmentQuote,
+  orderItemsFromLines,
   type OrderAddress,
   type OrderInvoice,
   type PaymentMethod,
@@ -205,17 +206,8 @@ export default function CheckoutPage() {
             address: billingAddress,
           }
         : { type, fullName: inv.fullName, tcKimlikNo: inv.tcKimlikNo, address: billingAddress },
-    items: cart.lines.map((l, i) => ({
-      productId: l.product.id,
-      productName: l.product.name,
-      sku: l.sku,
-      variantLabel: l.variantLabel,
-      quantity: l.quantity,
-      unitPriceExVat: l.unitExVat,
-      vatRate: l.product.vatRate,
-      unitPrice: l.unitIncVat,
-      ...(applied?.lineDiscounts[i] ? { couponDiscount: applied.lineDiscounts[i] } : {}),
-    })),
+    // Sunucudaki siparisle ayni satirlar (packages/data › cart.ts; Not 3.3).
+    items: orderItemsFromLines(cart.lines, applied?.lineDiscounts),
     subtotal: totals.subtotal,
     coupon: applied ? { couponId: applied.couponId, code: applied.code, discount: applied.discount } : undefined,
     vat: totals.vat,

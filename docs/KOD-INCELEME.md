@@ -340,38 +340,7 @@ yerde. Siteye giden paketlerde bilinen güvenlik açığı yok (`npm audit
 
 ### 1. Ödeme ve sipariş
 
-**Sadeleştirme ve kod kalitesi (1. parça)**
-
-- `packages/db/src/orders.ts:99-108`: `fail`, `text`, `record`, `newId`
-  `panel.ts:30-37`'dekilerle aynı; ortak dosyadan alınsın.
-- Havale iptali üç yerde ayrı yazılmış (`orders.ts:400-413`,
-  `admin-sales.ts:186-189`, `admin-sales.ts:290-292`); tek fonksiyon olsun.
-- `app/(site)/odeme/page.tsx:198-208` sipariş satırlarını elle kuruyor;
-  `orderItemsFromLines` (`packages/data/src/cart.ts:105`) aynı işi yapıyor.
-- `orders.ts:231` `priced as PricedCartLine[]`: tip denetimli süzgeçle
-  zorlama kalksın.
-- `admin-stock.ts:181, 223, 262`: `owner` sütunu üç kez elle seçiliyor;
-  351'deki `ownerColumn` kullanılsın. `admin-stock.ts:99, 160`'taki tip
-  zorlamaları iki ayrı dalla kalksın.
-- `admin-stock.ts:167-262` (`adminSetStockLevel`, `adminDeleteStockLevel`)
-  kaynak kilidi almıyor; aynı anda dosya yüklemesiyle çakışırsa yeni
-  satırda hata (500) olabilir; kilit eklensin.
-- `read.ts:749` silinmiş üyede `userId` boş metin oluyor; boş bırakılsın
-  (`undefined`).
-- `yonetim/(panel)/siparisler/[id]/OrderDetailClient.tsx:79` kupon payını
-  kuruşsuz yazıyor (333,33 + 333,33 + 333,34 → "₺333 ₺333 ₺333");
-  `formatAmount` kullanılsın.
-- Eski yorumlar: `orders.ts:433-434` ve `store/src/repo/returns.ts:34-35`
-  "bireysel üye" diyor (K-65: kurumsal da); `lib/server/bearer.ts:4` iki
-  uç sayıyor (beş uç kullanıyor).
-
 **Hız (1. parça):** SEO.md › 18 › madde 21–25'e taşındı (sahibinin kararı, 7 Aralık 2026: hız işleri SEO sohbetinde yapılır).
-
-**Test boşlukları (1. parça):** aynı anda gelen iki siparişin farklı
-numara aldığını deneyen veritabanı testi yok.
-
-**Belge–kod uyuşmazlıkları (1. parça):** K-65 ↔ yukarıdaki eski yorumlar;
-SUNUCU › 2 (`CRON_SECRET` beş uçta) ↔ `bearer.ts:4` yorumu.
 
 **Bu parçada ayrıntılı okunamayanlar** (sonraki parçalara eklendi): bayi
 ve satıcı stoğu (`packages/store/src/repo/stock.ts`,
@@ -809,8 +778,6 @@ görmüyor (`commerce.ts:147-152`, `users.ts:40-56`, `stock.ts:366-409`).
 
 **Sadeleştirme ve kod kalitesi (9. parça)**
 
-- `returns.ts:33-38` ve `packages/db/src/orders.ts:432-436` yorumları
-  "bireysel üye" diyor; kural bireysel ve kurumsal (K-65).
 - `reviews.ts:35-36`: sahipsiz kalmış yorum bloğu.
 - Kayıt nesnesi hem taslağa konuyor hem döndürülüyor (`stock.ts:302-321`,
   `warranties.ts:49-59`); çağıran değiştirirse bellekteki veri habersiz

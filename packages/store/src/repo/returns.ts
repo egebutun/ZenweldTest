@@ -33,8 +33,8 @@ type NewReturnRequest = Omit<ReturnRequest, "id" | "code" | "status" | "createdA
 
 /**
  * Iade talebi acar. Kurallar (packages/data/src/returns.ts) kayit aninda
- * guncel veriyle yeniden denetlenir: uyenin kendi siparisi, bireysel uye,
- * sure icinde, acik talep yok, adetler iade edilebilecek adedi asmiyor.
+ * guncel veriyle yeniden denetlenir: uyenin kendi siparisi (bireysel ya da
+ * kurumsal uye; K-65), sure icinde, acik talep yok, adetler iade edilebilecek adedi asmiyor.
  * Kurala uymazsa false; tarayici deposuna yazilamazsa (dolu) null doner
  * (kod incelemesi 9.5).
  */

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { SeoFields } from "@zenweld/data";
 import { slugify } from "@zenweld/utils";
 import type { AuditDb } from "./audit";
-import { text } from "./panel";
+import { record, text } from "./panel";
 import * as s from "./schema";
 
 /**
@@ -16,8 +16,6 @@ import * as s from "./schema";
 /** Yonlendirmenin hedef turu (redirects.target_type). */
 type RedirectTarget = "product" | "category" | "group" | "blog" | "news" | "event";
 
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 
 /** SEO alanlari; bos alan yazilmaz. Bicim bozuksa null. */
 export function parseSeo(value: unknown): SeoFields | undefined | null {

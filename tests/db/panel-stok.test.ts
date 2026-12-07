@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { PoolClient } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { STOCK_FILE_NO_HEADER, STOCK_FILE_NO_MATCH, STOCK_FILE_TRUNCATED } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import {
@@ -14,7 +14,7 @@ import {
   type Actor,
 } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
-import { category, closePool, group, inTransaction, optionDefinition, product, variant } from "./ortak";
+import { category, closePool, group, inTransaction, optionDefinition, product, testDatabaseUrl, variant } from "./ortak";
 
 /*
  * PANEL › STOK MATRISI SUNUCUDA, ADIM 4.2 VE 4.3 (packages/db/src/admin-stock.ts;
@@ -184,6 +184,51 @@ describe("elle düzeltme", () => {
       ]);
       expect((await audit(client))[0]).toMatchObject({ action: "delete", entity_id: "d1/p1|3-m", changes: { sku: "ZW-P1-3", quantity: 4 } });
     });
+  });
+
+  it("aynı yeni satır iki panelden aynı anda eklenirse ikincisi bekler ve “başkası değiştirdi” alır; 500 hatası yok (Not 3.5)", async () => {
+    // Kaynak kilidi (dosya yuklemesindekiyle ayni): ikinci istek birincinin
+    // bitmesini bekler; eskiden ayni satiri ikinci kez eklemeye kalkip
+    // benzersizlik hatasi (23505) veriyordu.
+    const pool = new Pool({ connectionString: testDatabaseUrl(), max: 2 });
+    const [a, b] = [await pool.connect(), await pool.connect()];
+    const p = `es${Date.now()}-`;
+    const actor: Actor = { id: `${p}yonetici`, name: "Stok Yöneticisi" };
+    const add = { sourceType: "dealer", sourceId: `${p}d1`, productId: `${p}p1`, variantId: "", label: "Ürün" };
+    try {
+      await group(a, `${p}g1`, `${p}grup`);
+      await category(a, `${p}c1`, `${p}g1`);
+      await product(a, `${p}p1`, `${p}SKU`, `${p}c1`);
+      await a.query(
+        `INSERT INTO dealers (id, name, city, district, address, phone, lat, lng, badges, working_hours, active)
+         VALUES ($1, 'Bayi', 'Konya', 'Selçuklu', 'Adres', '0555', 37.9, 32.5, '{yetkili-satici}', '09-18', true)`,
+        [`${p}d1`],
+      );
+      await a.query("BEGIN");
+      const first = await adminSetStockLevel(drizzle(a, { schema }), actor, { ...add, patch: { quantity: 2 } }, T1);
+      await b.query("BEGIN");
+      let done = false;
+      const second = adminSetStockLevel(drizzle(b, { schema }), actor, { ...add, patch: { quantity: 3 } }, T2).then((r) => ((done = true), r));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(done).toBe(false);
+      await a.query("COMMIT");
+      const result = await second;
+      await b.query("COMMIT");
+      expect(first).toEqual({ ok: true, updatedAt: T1.toISOString() });
+      expect(result).toEqual(stale);
+      expect((await a.query("SELECT quantity FROM dealer_stock WHERE dealer_id = $1", [`${p}d1`])).rows).toEqual([{ quantity: 2 }]);
+    } finally {
+      await a.query("ROLLBACK").catch(() => {});
+      await b.query("ROLLBACK").catch(() => {});
+      await a.query("DELETE FROM stock_imports WHERE source_id = $1", [`${p}d1`]);
+      await a.query("DELETE FROM dealers WHERE id = $1", [`${p}d1`]);
+      await a.query("DELETE FROM products WHERE id = $1", [`${p}p1`]);
+      await a.query("DELETE FROM categories WHERE id = $1", [`${p}c1`]);
+      await a.query("DELETE FROM category_groups WHERE id = $1", [`${p}g1`]);
+      a.release();
+      b.release();
+      await pool.end();
+    }
   });
 });
 

@@ -2092,8 +2092,9 @@ Aşağıdaki kurallar panelin bütün ekranlarında geçerlidir.
   veritabanındaki ürün kodları ve kod eşleştirmeleriyle yeniden eşleşir.
   - "Aynı kaydı iki kişi düzenlerse" kuralı kaynak başınadır: önizleme
     açıldıktan sonra kaynağın stoğu değiştiyse (dosya, elle düzeltme,
-    geri alma) dosya uygulanmaz. Aynı kaynağa iki dosya aynı anda gelirse
-    biri uygulanır, diğeri uyarıyı alır.
+    geri alma) dosya uygulanmaz. Aynı kaynağa iki işlem (dosya, geri alma,
+    elle adet ya da satır silme) aynı anda gelirse sırayla yapılır: biri
+    uygulanır, diğeri "Bu kayıt siz açtıktan sonra değişti" uyarısını alır.
   - Dosya en fazla 20.000 satır olabilir.
   - Yalnızca kaynağın en son işlemi olan dosya yüklemesi geri alınır; bu
     arada başka işlem yapıldıysa geri alınmaz.
@@ -3155,6 +3156,7 @@ hiç gitmez).
   en çok kullanılan 5 kod.
 - **Tekrar alan müşteri:** dönemde sipariş veren üyelerden, dönemin sonuna
   kadar toplam iptal edilmemiş siparişi birden çok olanların oranı.
+  Hesabını silmiş üyenin siparişleri (üye bağı boş) sayılmaz.
   - **Örnek:** dönemde 2 üye sipariş verdi; biri ağustosta da almıştı,
     ötekinin eski siparişi iptal → %50.
 - **İllere göre sipariş:** teslimat iline göre, ilk 8.

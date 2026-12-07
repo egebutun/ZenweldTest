@@ -40,7 +40,7 @@ import {
 import { tr } from "@zenweld/i18n";
 import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { movePath, parseSeo, releasePath, validSlug } from "./links";
-import { checkRow, direction, fail, isFailure, newId, reorder, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
+import { checkRow, direction, fail, isFailure, newId, record, reorder, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
 import { readCatalog } from "./read";
 import { combinationKey } from "./seed";
 import * as s from "./schema";
@@ -63,8 +63,6 @@ import { single } from "./rows";
 
 type Input = Record<string, unknown>;
 
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 const iso = (value: Date) => value.toISOString();
 const stale = tr.panel.staleRecord;
 const notFound = tr.panel.recordNotFound;

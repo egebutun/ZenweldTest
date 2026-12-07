@@ -29,7 +29,7 @@ const REASON: Record<ReturnReason, string> = {
 };
 
 /**
- * IADE TALEPLERI — bireysel uyelerin Hesabim > Siparislerim'den actigi cayma
+ * IADE TALEPLERI — uyelerin (bireysel ve kurumsal; K-65) Hesabim > Siparislerim'den actigi cayma
  * talepleri. Sayfa basina 50 talep; veritabani modunda sunucu yalnizca bu
  * sayfayi okur (page prop), demo modunda tarayicidaki talepler.
  */

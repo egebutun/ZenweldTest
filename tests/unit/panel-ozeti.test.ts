@@ -198,6 +198,21 @@ describe("Ana site: kırılımlar ve işlem bekleyenler", () => {
     expect(s.repeat).toMatchObject({ buyers: 2, repeat: 1, rate: 0.5 });
   });
 
+  it("hesabını silmiş üyelerin siparişleri (üye kimliği boş) tek bir tekrar alan müşteri sayılmaz (Not 3.6)", () => {
+    const s = siteDashboard(
+      data({
+        orders: [
+          order("1", "2026-11-05T09:00:00Z", { userId: undefined }),
+          order("2", "2026-08-01T09:00:00Z", { userId: undefined }),
+          order("3", "2026-11-05T09:00:00Z", { userId: "u2" }),
+        ],
+      }),
+      "week",
+      now,
+    );
+    expect(s.repeat).toMatchObject({ buyers: 1, repeat: 0 });
+  });
+
   it("kupon kullanımı: kuponlu sipariş, payı, toplam indirim, en çok kullanılan kodlar", () => {
     const coupon = (code: string, discount: number) => ({ couponId: code, code, discount });
     const s = siteDashboard(

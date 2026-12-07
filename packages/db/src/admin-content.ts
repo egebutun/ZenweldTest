@@ -24,7 +24,7 @@ import { tr } from "@zenweld/i18n";
 import { slugify } from "@zenweld/utils";
 import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { movePath, parseSeo, releasePath } from "./links";
-import { direction, fail, newId, reorder, saved, text, unchanged, type PanelFailure, type PanelResult, type Saved } from "./panel";
+import { direction, fail, newId, record, reorder, saved, text, unchanged, type PanelFailure, type PanelResult, type Saved } from "./panel";
 import { readContent } from "./read";
 import * as s from "./schema";
 import { single } from "./rows";
@@ -46,8 +46,6 @@ import { single } from "./rows";
 
 type Input = Record<string, unknown>;
 
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 const iso = (value: Date) => value.toISOString();
 const stale = tr.panel.staleRecord;
 const notFound = tr.panel.recordNotFound;

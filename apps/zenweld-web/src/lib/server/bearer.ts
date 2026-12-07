@@ -1,7 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
 /**
- * GIZLI ANAHTARLA ACILAN UCLARIN DENETIMI (/api/yenile, /api/sap/stok)
+ * GIZLI ANAHTARLA ACILAN UCLARIN DENETIMI (/api/yenile, /api/sap/stok,
+ * /api/sap/siparis, /api/sap/seri, /api/posta/oku)
  *
  * - Anahtar (ortam degiskeni) tanimli degilse uc kapalidir (404).
  * - Istek "Authorization: Bearer <anahtar>" basligini tasimalidir; anahtar

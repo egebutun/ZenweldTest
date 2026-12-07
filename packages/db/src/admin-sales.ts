@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, isNull, max, ne, sql } from "drizzle-orm";
+import { and, count, eq, inArray, ne, sql } from "drizzle-orm";
 import {
   canReopenReturnRequest,
   couponCodeTaken,
@@ -19,7 +19,7 @@ import {
 import { tr } from "@zenweld/i18n";
 import { pageWindow, type ListPage } from "@zenweld/utils";
 import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
-import { cancelExpiredTransfers } from "./orders";
+import { appendOrderStatus, cancelExpiredTransfers, cancelOrderRecord } from "./orders";
 import { checkRow, fail, isFailure, newId, saved, text, unchanged, type PanelFailure, type PanelResult, type Saved } from "./panel";
 import { countRows, searchLike } from "./panel-lists";
 import { readCoupons, readOrders, readReturnRequests, readSettings, userRecord } from "./read";
@@ -148,24 +148,8 @@ async function lockOrder(db: AuditDb, input: Record<string, unknown>): Promise<O
 }
 
 /** Siparisin zaman cizelgesine yeni durum (yonetici changed_by'a yazilir). */
-async function pushStatus(db: AuditDb, order: OrderRow, status: OrderStatus, at: Date, actor: Actor, note?: string) {
-  const { last } = single(
-    await db
-      .select({ last: max(s.orderStatusHistory.seq) })
-      .from(s.orderStatusHistory)
-      .where(eq(s.orderStatusHistory.orderId, order.id)),
-  );
-  await db
-    .insert(s.orderStatusHistory)
-    .values({ orderId: order.id, seq: (last ?? -1) + 1, status, at, note: note ?? null, changedBy: actor.id });
-}
-
-/** Siparis iptal edildi: kupon kullanimi geri sayilir. */
-const releaseCoupon = (db: AuditDb, orderId: string, at: Date) =>
-  db
-    .update(s.couponRedemptions)
-    .set({ releasedAt: at })
-    .where(and(eq(s.couponRedemptions.orderId, orderId), isNull(s.couponRedemptions.releasedAt)));
+const pushStatus = (db: AuditDb, order: OrderRow, status: OrderStatus, at: Date, actor: Actor, note?: string) =>
+  appendOrderStatus(db, order.id, status, at, note ?? null, actor.id);
 
 const auditOrder = (db: AuditDb, actor: Actor, order: OrderRow, changes: Record<string, unknown>, at: Date) =>
   writeAudit(db, actor, { action: "update", entityType: "orders", entityId: order.id, entityLabel: order.code, changes }, at);
@@ -187,9 +171,7 @@ export async function adminMarkOrderPaid(
 
   const payment = { method: order.paymentMethod as Order["payment"]["method"], dueAt: iso(order.dueAt) };
   if (isTransferExpired({ status: "awaiting_payment", payment }, at)) {
-    await db.update(s.orders).set({ status: "cancelled", updatedAt: at }).where(eq(s.orders.id, order.id));
-    await pushStatus(db, order, "cancelled", at, actor, PAYMENT_EXPIRED_NOTE);
-    await releaseCoupon(db, order.id, at);
+    await cancelOrderRecord(db, order.id, at, PAYMENT_EXPIRED_NOTE, actor.id);
     await auditOrder(db, actor, order, { status: [order.status, "cancelled"] }, at);
     return { ...saved(at), expired: true };
   }
@@ -291,9 +273,7 @@ export async function adminCancelOrder(
   const order = await lockOrder(db, input);
   if (isFailure(order)) return order;
   if (order.status === "delivered" || order.status === "cancelled") return fail(409, tr.panel.wrongState);
-  await db.update(s.orders).set({ status: "cancelled", updatedAt: at }).where(eq(s.orders.id, order.id));
-  await pushStatus(db, order, "cancelled", at, actor, note);
-  await releaseCoupon(db, order.id, at);
+  await cancelOrderRecord(db, order.id, at, note ?? null, actor.id);
   await auditOrder(db, actor, order, { status: [order.status, "cancelled"], ...(note ? { note: [null, note] } : {}) }, at);
   return saved(at);
 }

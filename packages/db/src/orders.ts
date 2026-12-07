@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { and, asc, eq, isNull, lt, max, sql } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
@@ -52,6 +51,7 @@ import { readCatalog, readCoupons, readOrders, readReturnRequests, readSettings,
 import { queueSapOrder } from "./sap-orders";
 import * as s from "./schema";
 import { single } from "./rows";
+import { newId, record, text } from "./panel";
 
 /**
  * SIPARISLER SUNUCUDA (veritabani modu; Asama 5.2, KARARLAR K-97)
@@ -107,10 +107,6 @@ const fail = (status: OrderFailure["status"], error: string, extra: Partial<Orde
   error,
   ...extra,
 });
-const text = (value: unknown, maxLength = 200) => (typeof value === "string" ? value.trim().slice(0, maxLength) : "");
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-const newId = (prefix: string) => `${prefix}-${randomBytes(8).toString("hex")}`;
 const MAX_LINES = 100;
 /** Odeme sayfasinin istek kimligi (tarayicida uretilir); bicim disindaysa yok sayilir. */
 const REQUEST_ID = /^[A-Za-z0-9_-]{16,100}$/;
@@ -246,8 +242,8 @@ export async function placeOrder(
   const stored = parseCartLines(input.lines);
   if (!stored || stored.length === 0) return fail(400, tr.checkout.cartChanged);
   const priced = priceEach(stored, catalog, at);
-  if (priced.some((l) => l === null)) return fail(409, tr.checkout.cartChanged);
-  const lines = priced as PricedCartLine[];
+  const lines = priced.filter((l): l is PricedCartLine => l !== null);
+  if (lines.length !== priced.length) return fail(409, tr.checkout.cartChanged);
   if (lines.some((l) => !l.inStock)) return fail(409, tr.cart.outOfStockBlock);
 
   const shippingAddress = parseAddress(input.shippingAddress);
@@ -398,6 +394,44 @@ export async function placeOrder(
   return { ok: true, order };
 }
 
+/** Siparisin durum gecmisine satir ekler (sira numarasi bir sonraki). */
+export async function appendOrderStatus(
+  db: OrderDb,
+  orderId: string,
+  status: Order["status"],
+  at: Date,
+  note: string | null,
+  changedBy: string | null,
+): Promise<void> {
+  const { last } = single(
+    await db
+      .select({ last: max(s.orderStatusHistory.seq) })
+      .from(s.orderStatusHistory)
+      .where(eq(s.orderStatusHistory.orderId, orderId)),
+  );
+  await db.insert(s.orderStatusHistory).values({ orderId, seq: (last ?? -1) + 1, status, at, note, changedBy });
+}
+
+/**
+ * Siparisi iptal eder (panelden iptal, suresi dolan havale; Not 3.2): durum
+ * "Iptal Edildi", gecmis satiri, kupon kullanimi geri sayilir. Islem kaydi
+ * cagirana kalir. Cagiran siparis satirini kilitlemis olur.
+ */
+export async function cancelOrderRecord(
+  db: OrderDb,
+  orderId: string,
+  at: Date,
+  note: string | null,
+  changedBy: string | null,
+): Promise<void> {
+  await db.update(s.orders).set({ status: "cancelled", updatedAt: at }).where(eq(s.orders.id, orderId));
+  await appendOrderStatus(db, orderId, "cancelled", at, note, changedBy);
+  await db
+    .update(s.couponRedemptions)
+    .set({ releasedAt: at })
+    .where(and(eq(s.couponRedemptions.orderId, orderId), isNull(s.couponRedemptions.releasedAt)));
+}
+
 /**
  * Odeme suresi dolan havale siparislerini iptal eder (uye verilirse
  * yalnizca onunkileri): durum "Iptal Edildi", nota "Odeme suresi doldu",
@@ -424,30 +458,9 @@ export async function cancelExpiredTransfers(db: OrderDb, at: Date, userId?: str
   const expired = candidates.filter((o) =>
     isTransferExpired({ status: "awaiting_payment", payment: { method: "transfer", dueAt: o.dueAt?.toISOString() } }, at),
   );
-  const cancelled: string[] = [];
-  for (const { id } of expired) {
-    const changed = await db
-      .update(s.orders)
-      .set({ status: "cancelled", updatedAt: at })
-      .where(and(eq(s.orders.id, id), eq(s.orders.status, "awaiting_payment")))
-      .returning({ id: s.orders.id });
-    if (changed.length === 0) continue;
-    const { last } = single(
-      await db
-        .select({ last: max(s.orderStatusHistory.seq) })
-        .from(s.orderStatusHistory)
-        .where(eq(s.orderStatusHistory.orderId, id)),
-    );
-    await db
-      .insert(s.orderStatusHistory)
-      .values({ orderId: id, seq: (last ?? -1) + 1, status: "cancelled", at, note: PAYMENT_EXPIRED_NOTE });
-    await db
-      .update(s.couponRedemptions)
-      .set({ releasedAt: at })
-      .where(and(eq(s.couponRedemptions.orderId, id), isNull(s.couponRedemptions.releasedAt)));
-    cancelled.push(id);
-  }
-  return cancelled;
+  // Satirlar yukarida kilitlendi: durumlari bu islem bitene kadar degismez.
+  for (const { id } of expired) await cancelOrderRecord(db, id, at, PAYMENT_EXPIRED_NOTE, null);
+  return expired.map((o) => o.id);
 }
 
 /** Uyenin siparisleri ve iade talepleri (once suresi dolan havaleler iptal edilir); ic not donmez. */
@@ -466,8 +479,8 @@ export async function memberOrders(
 const RETURN_REASONS: ReturnReason[] = ["changed_mind", "defective", "wrong_item", "other"];
 
 /**
- * Iade (cayma) talebi (IS-KURALLARI › Iade): uyenin kendi siparisi, bireysel
- * uye, teslimden itibaren 14 gun, acik talep yok, adetler iade edilebilecek
+ * Iade (cayma) talebi (IS-KURALLARI › Iade): uyenin kendi siparisi (bireysel
+ * ya da kurumsal uye; K-65), teslimden itibaren 14 gun, acik talep yok, adetler iade edilebilecek
  * adedi asmiyor. Kurallar packages/data/src/returns.ts'tedir; siparis
  * satiri kilitlenir, ayni anda iki talep acilamaz.
  */

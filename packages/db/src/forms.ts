@@ -59,6 +59,7 @@ import { readQuotes, readServiceRequests, readWarranties, reviewRecord } from ".
 import { accountPoint, assignedPoint, insertEvents, readServicePoints, type AssignedPoint } from "./service-flow";
 import * as s from "./schema";
 import { single } from "./rows";
+import { newId, record, text } from "./panel";
 
 /**
  * FORMLAR SUNUCUDA (veritabani modu; Asama 5.3)
@@ -85,10 +86,6 @@ export interface FormFailure {
 }
 
 const fail = (status: FormFailure["status"], error: string): FormFailure => ({ ok: false, status, error });
-const text = (value: unknown, maxLength = 200) => (typeof value === "string" ? value.trim().slice(0, maxLength) : "");
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-const newId = (prefix: string) => `${prefix}-${randomBytes(8).toString("hex")}`;
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const MAX_QUOTE_LINES = 100;
 

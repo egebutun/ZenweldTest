@@ -100,7 +100,8 @@ function sapOrderPayload(order: Order): SapOrderPayload {
     orderCode: order.code,
     orderedAt: order.createdAt,
     ...(order.payment.paidAt && { paidAt: order.payment.paidAt }),
-    customer: { userId: order.userId, name: order.customerName, email: order.email, phone: order.phone },
+    // Uye hesabini sildiyse kimlik bos gider (dosya bicimi degismez).
+    customer: { userId: order.userId ?? "", name: order.customerName, email: order.email, phone: order.phone },
     invoice: order.invoice,
     shippingAddress: order.shippingAddress,
     lines: order.items.map((i) => ({

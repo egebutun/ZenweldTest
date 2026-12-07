@@ -37,6 +37,10 @@ export const text = (value: unknown, maxLength = 200) => (typeof value === "stri
 
 export const newId = (prefix: string) => `${prefix}-${randomBytes(8).toString("hex")}`;
 
+/** Tarayicidan gelen nesne; nesne degilse bos (dizi de bos sayilir). */
+export const record = (value: unknown): Record<string, unknown> =>
+  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+
 /** Kayit yoksa 404; ekran acildiktan sonra degismisse 409. */
 export function checkRow<T extends { updatedAt: Date }>(
   row: T | undefined,

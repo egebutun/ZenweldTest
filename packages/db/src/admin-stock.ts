@@ -85,10 +85,10 @@ export async function readStockPanel(
 
   if ("source" in view) {
     const { type, id } = view.source;
-    const rows =
+    const stock =
       type === "dealer"
-        ? (await db.select().from(s.dealerStock).where(eq(s.dealerStock.dealerId, id))).map(dealerStockRow)
-        : (await db.select().from(s.retailerStock).where(eq(s.retailerStock.retailerId, id))).map(retailerStockRow);
+        ? { dealerStock: (await db.select().from(s.dealerStock).where(eq(s.dealerStock.dealerId, id))).map(dealerStockRow) }
+        : { retailerStock: (await db.select().from(s.retailerStock).where(eq(s.retailerStock.retailerId, id))).map(retailerStockRow) };
     const history = await db
       .select()
       .from(s.stockImports)
@@ -100,7 +100,7 @@ export async function readStockPanel(
     return {
       data: {
         ...base,
-        ...(type === "dealer" ? { dealerStock: rows as ZenweldDatabase["dealerStock"] } : { retailerStock: rows as ZenweldDatabase["retailerStock"] }),
+        ...stock,
         // Geri alma kopyasi sunucuda kalir; ekran yalnizca var oldugunu bilir.
         stockImports: history.map((h) => ({ ...stockImportRow(h), previous: h.previous ? [] : undefined })),
         skuAliases: aliases.map((a) => ({ sourceId: a.sourceId, code: a.code, productId: a.productId, variantId: a.variantId || undefined })),
@@ -181,16 +181,31 @@ async function stockTarget(db: AuditDb, input: Input) {
 
 type Target = NonNullable<Awaited<ReturnType<typeof stockTarget>>>;
 
+/**
+ * Ayni kaynaga iki islem ayni anda gelmesin: kaynak bazinda sirayla (dosya
+ * yuklemesi, geri alma, elle adet ve satir silme; Not 3.5). Ayni yeni satir
+ * iki kez eklenmeye kalkilirsa ikincisi beklenir ve "baskasi degistirdi" alir.
+ */
+const lockSource = (db: AuditDb, type: StockSourceType, id: string) =>
+  db.execute(sql`select pg_advisory_xact_lock(hashtext(${`stock:${type}:${id}`}))`);
+
+const ownerColumn = (type: StockSourceType) => (type === "dealer" ? s.dealerStock.dealerId : s.retailerStock.retailerId);
+
 /** Satiri kilitleyerek okur. */
 async function lockedRow(db: AuditDb, t: Target) {
-  const table = stockTable(t.sourceType);
-  const owner = t.sourceType === "dealer" ? s.dealerStock.dealerId : s.retailerStock.retailerId;
-  const [row] = await db
-    .select()
-    .from(table)
-    .where(and(eq(owner, t.sourceId), eq(table.productId, t.productId), eq(table.variantId, t.variantId)))
-    .for("update");
-  return row as (typeof s.dealerStock.$inferSelect | typeof s.retailerStock.$inferSelect) | undefined;
+  const [row] =
+    t.sourceType === "dealer"
+      ? await db
+          .select()
+          .from(s.dealerStock)
+          .where(and(eq(s.dealerStock.dealerId, t.sourceId), eq(s.dealerStock.productId, t.productId), eq(s.dealerStock.variantId, t.variantId)))
+          .for("update")
+      : await db
+          .select()
+          .from(s.retailerStock)
+          .where(and(eq(s.retailerStock.retailerId, t.sourceId), eq(s.retailerStock.productId, t.productId), eq(s.retailerStock.variantId, t.variantId)))
+          .for("update");
+  return row;
 }
 
 const rowKey = (t: Target) => `${t.sourceId}/${stockKey({ productId: t.productId, variantId: t.variantId || undefined })}`;
@@ -236,6 +251,7 @@ export async function adminSetStockLevel(db: AuditDb, actor: Actor, input: Input
     : [];
   if (t.variantId && !variant) return fail(404, notFound);
 
+  await lockSource(db, t.sourceType, t.sourceId);
   const row = await lockedRow(db, t);
   const isNew = input.updatedAt === undefined || input.updatedAt === null || input.updatedAt === "";
   if (row && (isNew || iso(row.updatedAt) !== input.updatedAt)) return fail(409, stale);
@@ -250,7 +266,7 @@ export async function adminSetStockLevel(db: AuditDb, actor: Actor, input: Input
   if (row && before && before.quantity === after.quantity && before.price === after.price && before.url === after.url) return unchanged(row);
 
   const table = stockTable(t.sourceType);
-  const owner = t.sourceType === "dealer" ? s.dealerStock.dealerId : s.retailerStock.retailerId;
+  const owner = ownerColumn(t.sourceType);
   if (row) {
     await db
       .update(table)
@@ -292,11 +308,12 @@ export async function adminSetStockLevel(db: AuditDb, actor: Actor, input: Input
 export async function adminDeleteStockLevel(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult> {
   const t = await stockTarget(db, input);
   if (!t) return invalid();
+  await lockSource(db, t.sourceType, t.sourceId);
   const row = await lockedRow(db, t);
   if (!row) return fail(404, notFound);
   if (iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
   const table = stockTable(t.sourceType);
-  const owner = t.sourceType === "dealer" ? s.dealerStock.dealerId : s.retailerStock.retailerId;
+  const owner = ownerColumn(t.sourceType);
   await db.delete(table).where(and(eq(owner, t.sourceId), eq(table.productId, t.productId), eq(table.variantId, t.variantId)));
   const summary = manualSummary();
   if (row.quantity > 0) summary.zeroed = 1;
@@ -344,12 +361,6 @@ const KEEP_SNAPSHOTS = 5;
 /** Dosya tablosunun sinirlari (5 MB'lik bir dosya bunlarin altinda kalir). */
 const MAX_ROWS = 20000;
 const MAX_CELLS = 100;
-
-/** Ayni kaynaga iki islem ayni anda gelmesin: kaynak bazinda sirayla. */
-const lockSource = (db: AuditDb, type: StockSourceType, id: string) =>
-  db.execute(sql`select pg_advisory_xact_lock(hashtext(${`stock:${type}:${id}`}))`);
-
-const ownerColumn = (type: StockSourceType) => (type === "dealer" ? s.dealerStock.dealerId : s.retailerStock.retailerId);
 
 /** Kaynagin satirlari, kaynak kimligi olmadan (gecmisteki onceki-hal kopyasi bu sekilde durur). */
 async function sourceRows(db: AuditDb, type: StockSourceType, id: string): Promise<StockRow[]> {

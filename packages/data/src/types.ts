@@ -691,7 +691,8 @@ export interface OrderStatusEvent {
 export interface Order {
   id: string;
   code: string;
-  userId: string;
+  /** Siparisi veren uye; uye hesabini sildiyse bos (kopya bilgiler kalir; Not 3.6) */
+  userId?: string;
   status: OrderStatus;
   customerName: string;
   email: string;
@@ -1158,7 +1159,8 @@ export interface ReturnRequest {
   code: string;
   orderId: string;
   orderCode: string;
-  userId: string;
+  /** Talebi acan uye; uye hesabini sildiyse bos (Not 3.6) */
+  userId?: string;
   customerName: string;
   email: string;
   phone: string;

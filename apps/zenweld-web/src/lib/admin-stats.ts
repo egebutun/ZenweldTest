@@ -364,10 +364,14 @@ export function siteDashboard(data: SiteDashboardData, rangeKey: RangeKey, now: 
     top: top([...byCoupon.entries()], (v) => v.count, 5).map(([code, v]) => ({ code, count: v.count, discount: round2(v.discount) })),
   };
 
-  /* Tekrar alan musteri: donemde siparis veren uyelerden donemin sonuna kadar birden cok siparisi olanlar */
-  const buyers = new Set(soldCur.map((o) => o.userId));
+  /*
+   * Tekrar alan musteri: donemde siparis veren uyelerden donemin sonuna kadar
+   * birden cok siparisi olanlar. Hesabini silmis uyelerin siparisleri (uye
+   * kimligi bos) tek bir musteri sayilmaz (Not 3.6).
+   */
+  const buyers = new Set(soldCur.flatMap((o) => (o.userId ? [o.userId] : [])));
   const lifetime = new Map<string, number>();
-  for (const o of sold) if (time(o.createdAt) < range.end) lifetime.set(o.userId, (lifetime.get(o.userId) ?? 0) + 1);
+  for (const o of sold) if (o.userId && time(o.createdAt) < range.end) lifetime.set(o.userId, (lifetime.get(o.userId) ?? 0) + 1);
   const repeatBuyers = [...buyers].filter((u) => (lifetime.get(u) ?? 0) > 1).length;
 
   /* Iller (teslimat adresi) */

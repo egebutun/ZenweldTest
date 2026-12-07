@@ -396,7 +396,8 @@ kuralları: [IS-KURALLARI › 33](IS-KURALLARI.md#33-panel-ana-sayfası-özetler
 8. **Teklif hunisi:** gelen talep → incelenen → teklif verilen →
    kazanılan; kazanma oranı ve yanıt bekleyen teklif.
 9. **Yeni üyeler:** bireysel ve kurumsal sütunlar; tablo görünümü.
-10. **Müşteriler:** toplam üye, sipariş veren, tekrar alan oranı; illere
+10. **Müşteriler:** toplam üye, sipariş veren, tekrar alan oranı (hesabını
+    silmiş üyenin siparişleri sayılmaz); illere
     göre sipariş (ilk 8); **Üyeler** bağlantısı.
 11. **Son siparişler** (son 6: kod, müşteri, durum, tutar; kod sipariş
     detayını açar) ve **Son teklif talepleri** (son 6: kod, firma ya da
@@ -531,7 +532,7 @@ bulunamadı."
 - Ürün adı; altında ürün kodu ve seçenek ("ZW30100000024-5M · Torç
   Uzunluğu: 5 m").
 - Adet, Birim (KDV dahil), Tutar. Kuponlu siparişte tutarın altında
-  "Kupon payı −<tutar>": kupon indiriminin o satıra düşen payı. İade edilen
+  "Kupon payı −<tutar>" (kuruşuyla): kupon indiriminin o satıra düşen payı. İade edilen
   ürün için müşteriye ödenecek tutar bu pay düşülerek bulunur.
 - Ara toplam, Kupon (<KOD>, tıklayınca kupon açılır; varsa), İçindeki KDV
   (kupondan sonraki tutarın KDV'si), Kargo (0 ise "Ücretsiz"), Vade farkı

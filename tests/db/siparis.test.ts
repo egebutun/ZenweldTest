@@ -424,6 +424,45 @@ describe("aynı anda gelen siparişler", () => {
     }
   });
 
+  it("aynı anda gelen iki farklı sipariş farklı numara alır: ikincisi numarayı birincinin bitmesini bekleyerek alır (Not 3.9)", async () => {
+    const pool = new Pool({ connectionString: testDatabaseUrl(), max: 2 });
+    const [a, b] = [await pool.connect(), await pool.connect()];
+    const p = `nm${Date.now()}-`;
+    const at = new Date();
+    try {
+      await fixtures(a, p);
+      const data = await pricing(drizzle(a, { schema }), p);
+      const input = order({ lines: [{ productId: `${p}p1`, quantity: 2 }], expectedTotal: 2650 });
+      const member = { ...memberA, id: `${p}u-a`, email: `${p}a@ornek.com` };
+
+      await a.query("BEGIN");
+      const first = await placeOrder(drizzle(a, { schema }), member, input, at, data);
+      await b.query("BEGIN");
+      const second = placeOrder(drizzle(b, { schema }), member, input, at, data);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await a.query("COMMIT");
+      const result = await second;
+      await b.query("COMMIT");
+      if (!first.ok || !result.ok) throw new Error(`Sipariş açılamadı: ${JSON.stringify([first, result])}`);
+      expect(result.order.code).not.toBe(first.order.code);
+      const numberOf = (code: string) => Number(code.slice(-5));
+      expect(numberOf(result.order.code)).toBe(numberOf(first.order.code) + 1);
+    } finally {
+      await a.query("ROLLBACK").catch(() => {});
+      await b.query("ROLLBACK").catch(() => {});
+      await a.query("DELETE FROM orders WHERE user_id = $1", [`${p}u-a`]);
+      await a.query("DELETE FROM products WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM categories WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM category_groups WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM users WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM payment_pos WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM record_counters WHERE prefix = $1", [orderCodePrefix(at)]);
+      a.release();
+      b.release();
+      await pool.end();
+    }
+  });
+
   it("aynı istek aynı anda iki kez gelirse tek sipariş: ikincisi birincinin bitmesini bekler ve onu döndürür", async () => {
     const pool = new Pool({ connectionString: testDatabaseUrl(), max: 2 });
     const [a, b] = [await pool.connect(), await pool.connect()];

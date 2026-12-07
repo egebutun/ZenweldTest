@@ -748,7 +748,7 @@ export async function readOrders(db: ReadDb, where?: SQL, window?: RowWindow): P
     return {
       id: o.id,
       code: o.code,
-      userId: o.userId ?? "",
+      userId: opt(o.userId),
       status: o.status as Order["status"],
       customerName: o.customerName,
       email: o.email,
@@ -826,7 +826,7 @@ export async function readReturnRequests(db: ReadDb, where?: SQL, window?: RowWi
     code: r.code,
     orderId: r.orderId,
     orderCode: r.orderCode,
-    userId: r.userId ?? "",
+    userId: opt(r.userId),
     customerName: r.customerName,
     email: r.email,
     phone: r.phone,
