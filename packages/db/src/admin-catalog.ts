@@ -15,7 +15,9 @@ import {
   optionValueInUseText,
   optionsError,
   productCodeError,
+  productManualError,
   productNumbersError,
+  tidyProductLists,
   productSlugTakenText,
   tidyFilterValues,
   tidyOptions,
@@ -817,16 +819,17 @@ function parseOptions(value: unknown): ProductOptions | undefined | null {
       if (typeof valueId !== "string") return null;
       values[definitionId] = valueId;
     }
-    const specOverrides = row.specOverrides === undefined ? undefined : parseSpecs(row.specOverrides);
-    const inTheBox = row.inTheBox === undefined ? undefined : texts(row.inTheBox, 500);
+    // Bos satirlar atilir (formdaki tidyOptions ile ayni: teknik ozellikte ad ve deger birlikte).
+    const specOverrides = row.specOverrides === undefined ? undefined : parseSpecs(row.specOverrides)?.filter((r) => r.label && r.value) ?? null;
+    const inTheBox = row.inTheBox === undefined ? undefined : texts(row.inTheBox, 500)?.filter(Boolean) ?? null;
     if (!VARIANT_ID_PATTERN.test(id) || delta === null || specOverrides === null || inTheBox === null) return null;
     variants.push({
       id,
       values,
       sku: text(row.sku, 100),
       priceDeltaExVat: delta,
-      ...(specOverrides && { specOverrides }),
-      ...(inTheBox && { inTheBox }),
+      ...(specOverrides?.length ? { specOverrides } : {}),
+      ...(inTheBox?.length ? { inTheBox } : {}),
       ...(text(row.image, 2000) && { image: text(row.image, 2000) }),
     });
   }
@@ -886,6 +889,8 @@ export async function adminSaveProduct(
     warrantyMonths: asNumber(input.warrantyMonths),
   });
   if (numbersProblem) return fail(400, numbersProblem);
+  const manualProblem = productManualError({ manualUrl: text(input.manualUrl, 2000) });
+  if (manualProblem) return fail(400, manualProblem);
   const priceExVat = money(input.priceExVat);
   const vatRate = input.vatRate as number;
   const warrantyMonths = input.warrantyMonths as number;
@@ -959,9 +964,8 @@ export async function adminSaveProduct(
     vatRate,
     currency: "TRY",
     images,
-    specs,
-    inTheBox,
-    highlights,
+    // Bos satirlar kaydedilmez (formla ayni kural; kod incelemesi 7.12).
+    ...tidyProductLists({ specs, inTheBox, highlights }),
     discount,
     options,
     order,
@@ -1018,9 +1022,9 @@ export async function adminSaveProduct(
     discountStartsAt: discount?.startsAt ? new Date(discount.startsAt) : null,
     discountEndsAt: discount?.endsAt ? new Date(discount.endsAt) : null,
     images,
-    specs,
-    inTheBox,
-    highlights,
+    specs: draft.specs,
+    inTheBox: draft.inTheBox,
+    highlights: draft.highlights,
     processes: draft.processes,
     manualUrl: draft.manualUrl ?? null,
     warrantyMonths,

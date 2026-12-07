@@ -36,11 +36,22 @@ export const blogDraftError = (draft: Pick<BlogPost, "title">): string | null =>
   draft.title.trim() ? null : "Yazı başlığı zorunludur.";
 
 /** Etkinlik: ad zorunlu; bitis baslangictan once olamaz. Sorun yoksa null. */
-export function eventDraftError(draft: Pick<ZenweldEvent, "title" | "startDate" | "endDate">): string | null {
+export function eventDraftError(draft: Pick<ZenweldEvent, "title" | "startDate" | "endDate" | "websiteUrl">): string | null {
   if (!draft.title.trim()) return "Etkinlik adı zorunludur.";
   if (draft.endDate < draft.startDate) return "Bitiş tarihi başlangıç tarihinden önce olamaz.";
+  const website = draft.websiteUrl?.trim();
+  if (website && !isWebAddress(website)) return EVENT_WEBSITE_INVALID;
   return null;
 }
+
+/**
+ * Baska siteye giden adres https:// ile baslar (sosyal medya adresleriyle
+ * ayni kural). "www.fuar.com" gibi semasiz adres sitede bu sitenin bir
+ * sayfasi sanilir ve 404 acar (kod incelemesi 7.13).
+ */
+export const isWebAddress = (url: string) => /^https:\/\/\S+$/i.test(url);
+
+export const EVENT_WEBSITE_INVALID = "Etkinlik web sitesi https:// ile başlamalı (boş bırakılabilir).";
 
 export const newsSlugTakenText = (slug: string, title: string) => `"${slug}" adresi "${title}" haberinde kullanılıyor.`;
 export const blogSlugTakenText = (slug: string, title: string) => `"${slug}" adresi "${title}" yazısında kullanılıyor.`;

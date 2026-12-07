@@ -1165,6 +1165,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       kullanılan kupon Kuponlar'da kullanım sayısına eklenir.
 - [ ] Ödeme Alındı, Kargoya Ver, Teslim Edildi, iptal ve iç not başka
       tarayıcıda açılan panelde de görünür; müşteri Siparişlerim'de görür.
+- [ ] Sipariş detayında takip numarası yazılıp kargoya verilmeden iç not
+      kaydedilince yazılan takip numarası silinmez.
 - [ ] Bir sekmede açık sipariş, başka sekmede değiştirilince (ör. kargoya
       verilince) ilk sekmede kaydedilmez: "Bu kayıt siz açtıktan sonra
       değişti; sayfayı yenileyin." Sayfa yenilenince kaydedilir.
@@ -1278,6 +1280,12 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Bilgisayarın saat dilimi başka bir ülkeye alınıp (ör. New York)
       kampanya başlangıcı 09:00 girilince, Türkiye saatine dönülünce alan
       yine 09:00 gösterir (kupon ve blog/haber yayın tarihi de aynı).
+- [ ] Boş bırakılan öne çıkan özellik, kutu içeriği ve teknik özellik satırı
+      kaydedilmez; ürün sayfasında boş satır çıkmaz.
+- [ ] Kullanım kılavuzuna `www.…` yazılınca kayıt olmaz; `https://…`, `/…`
+      ve örnek ürünlerdeki `#` kaydedilir.
+- [ ] Seçenekli üründe Fiyat farkı kutusuna `-1500` harf harf yazılabilir
+      (eksiyle başlarken kutu 0'a dönmez).
 - [ ] Haber, blog ya da etkinlik başlığına "Hakkâri Kâğıt" yazılınca link
       `hakkari-kagit` olur.
 - [ ] Görsel yükleme: büyük dosya küçültülür; çoklu seçimde sıra korunur;
@@ -1395,7 +1403,10 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       "Stokta yok"; Ultimate 405 MTS "<N> adet" ve "1/2 SAP kalemi stoksuz".
 
 - [ ] Şablon İndir: yayındaki ürünler ve her kombinasyon kendi koduyla ayrı
-      satırda.
+      satırda. Kaynakta ana kodla 5 adet girilmiş seçenekli ürün şablonda ana
+      kodla tek satır (5); şablon aynen geri yüklenince adet 5 kalır.
+- [ ] Dosyada adet `1E3`, `12 adet` ya da tarih biçimli hücre olan satır
+      "Adet okunamadı"; `1.000.001` "Adet çok büyük" hatası verir.
 - [ ] Dosya yüklenince önizleme açılır: okunan sütunlar, eşleşen /
       tanınmayan / hatalı satırlar, stoğa girecek / değişecek / çıkacak.
 - [ ] Dosyada olmayan ürün stoktan çıkar (tam liste).
@@ -1406,7 +1417,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       tanınır.
 - [ ] Son yükleme **geri alınır**; stok önceki haline döner.
 - [ ] Adet/fiyat/link tabloda düzeltilir; boş adet eski değerine döner; Tab
-      ile sonraki alana geçilir.
+      ile sonraki alana geçilir. Fiyata `1.250` yazılınca 1.250 ₺ kaydedilir
+      (1,25 değil); okunamayan fiyatta ve 1.000.000'u aşan adette uyarı çıkar.
 - [ ] Stok geçerlilik süresi (3 gün) aşılan kaynağın ürünleri sitede
       görünmez ve listede "sitede gizli" uyarısı çıkar; 0 yapılınca sınır
       kalkar.
@@ -1768,6 +1780,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Haber, blog, etkinlik "Yayında" kaydedilince **hemen** sitede görünür
       (ileri tarih seçilse de).
 - [ ] Etkinlikte "Öne çıkan" seçeneği yoktur; bitiş başlangıçtan önce olamaz.
+- [ ] Etkinlik web sitesine `www.fuar.com` yazılınca kayıt olmaz;
+      `https://www.fuar.com` kaydedilir.
 - [ ] Blog yazarı boşsa "Zenweld" olur.
 - [ ] Hakkımızda (K-160): panelde on bölüm sabit sırayla gelir. Başlık
       zorunlu; düğme ya da kart adresine `https://…` yazılınca "Bağlantı

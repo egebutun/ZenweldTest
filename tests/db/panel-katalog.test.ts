@@ -459,6 +459,31 @@ describe("ürünler", () => {
     });
   });
 
+  it("boş liste satırları kaydedilmez; şemasız kullanım kılavuzu adresi reddedilir (kod incelemesi 7.12, 7.13)", async () => {
+    await withCatalog(async (db) => {
+      const lists = {
+        highlights: ["Hafif", " ", ""],
+        inTheBox: ["", "1 x Torç"],
+        specs: [
+          { label: "Güç", value: "5 kW" },
+          { label: " ", value: " " },
+        ],
+      };
+      expect(await adminSaveProduct(db, admin, storedP1({ ...lists, manualUrl: "www.zenweld.com/k.pdf" }), T1)).toEqual({
+        ok: false,
+        status: 400,
+        error: "Kullanım kılavuzu bağlantısı https:// ya da / ile başlamalı (boş bırakılabilir).",
+      });
+      expect(await adminSaveProduct(db, admin, storedP1({ ...lists, manualUrl: "#" }), T1)).toMatchObject({ ok: true });
+      expect((await readCatalogPanel(db)).products.find((p) => p.id === "p1")).toMatchObject({
+        highlights: ["Hafif"],
+        inTheBox: ["1 x Torç"],
+        specs: [{ label: "Güç", value: "5 kW" }],
+        manualUrl: "#",
+      });
+    });
+  });
+
   it("yeni ürün kategorinin sonuna eklenir; kod ve link tekil; yüklenmiş görsel, olmayan kategori ve hatalı kampanya reddedilir", async () => {
     await withCatalog(async (db, client) => {
       await client.query("UPDATE products SET position = 1 WHERE id = 'p1'");

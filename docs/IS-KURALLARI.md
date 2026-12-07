@@ -1170,7 +1170,11 @@ Ayrıntı: [STOK.md](STOK.md). Özet:
 - Önceki listede en az 10 stoklu ürün varken yeni dosya bunun yarısından
   azını içeriyorsa uygulamadan önce onay istenir.
 - Aynı ürün dosyada birden çok kez geçerse son satır geçerlidir.
-- Eksi adet 0 sayılır.
+- Eksi adet 0 sayılır. Adet en fazla 1.000.000; kesirli adet, tarih biçimli
+  hücre ve harf içeren değer (`1E3`, `12 adet`) okunamaz, satır hata verir.
+- Panelde elle yazılan fiyat dosyadaki gibi okunur: `1.250` bin iki yüz
+  elli, `1.250,50` kuruşlu. Okunamayan fiyat ya da sınırı aşan adet
+  kaydedilmez; uyarı çıkar, önceki değer geri gelir.
 - Tanınmayan kod bir kez ürüne eşleştirilir; sonraki dosyalarda
   kendiliğinden tanınır.
 

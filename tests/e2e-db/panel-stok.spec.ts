@@ -1,3 +1,4 @@
+import { STOCK_PRICE_INVALID, STOCK_QUANTITY_INVALID } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
 
@@ -96,6 +97,48 @@ test("kaynak sayfası: adet kaydedilirken Tab ile geçilip yazılan fiyat, yanı
     await expect.poll(async () => Number((await stored()).price)).toBe(1234);
   } finally {
     await page.unroute("**/api/yonetim/stok/satir");
+    await sql("UPDATE dealer_stock SET quantity = $3, price = $4 WHERE dealer_id = $1 AND product_id = $2 AND variant_id = ''", [
+      row.dealer_id,
+      row.product_id,
+      original.quantity,
+      original.price,
+    ]);
+  }
+});
+
+test("kaynak sayfası: elle fiyat dosyadaki gibi okunur (1.250 bin iki yüz elli); okunamayan fiyat ve sınırı aşan adet uyarı verir (kod incelemesi 7.9, 7.10)", async ({ page }) => {
+  const row = await dealerRow();
+  const stored = async () =>
+    (
+      await sql<{ quantity: number; price: string | null }>(
+        "SELECT quantity, price FROM dealer_stock WHERE dealer_id = $1 AND product_id = $2 AND variant_id = ''",
+        [row.dealer_id, row.product_id],
+      )
+    )[0];
+  const original = await stored();
+  await panelLogin(page);
+  await page.goto(`/yonetim/stok?kaynak=dealer:${row.dealer_id}`);
+  const quantity = page.getByLabel(`${row.product} adet`);
+  const price = page.getByLabel(`${row.product} fiyat`);
+  try {
+    await price.fill("1.250");
+    await price.press("Enter");
+    await expect.poll(async () => Number((await stored()).price)).toBe(1250);
+    await price.fill("1.250,50");
+    await price.press("Enter");
+    await expect.poll(async () => Number((await stored()).price)).toBe(1250.5);
+
+    await price.fill("bin");
+    await price.press("Enter");
+    await expect(page.getByText(STOCK_PRICE_INVALID)).toBeVisible();
+    await expect(price).toHaveValue("1250.5");
+    await quantity.fill("2000000");
+    await quantity.press("Enter");
+    await expect(page.getByText(STOCK_QUANTITY_INVALID)).toBeVisible();
+    await expect(quantity).toHaveValue(String(row.quantity));
+    const after = await stored();
+    expect([after.quantity, Number(after.price)]).toEqual([row.quantity, 1250.5]);
+  } finally {
     await sql("UPDATE dealer_stock SET quantity = $3, price = $4 WHERE dealer_id = $1 AND product_id = $2 AND variant_id = ''", [
       row.dealer_id,
       row.product_id,

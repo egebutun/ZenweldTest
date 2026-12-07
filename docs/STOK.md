@@ -68,7 +68,9 @@ Diğer sütunlar (ürün adı vb.) yok sayılır. Başlık bulunamazsa dosya uyg
 sütun sırası tahmin edilmez (şablonda 2. sütun ürün adıdır, tahmin adet yerine adı
 okurdu).
 
-- **Sayılar:** `12`, `1.234`, `1.234,50`, `12,5`, `₺ 2.450` okunur.
+- **Sayılar:** `12`, `1.234`, `1.234,50`, `12,5`, `₺ 2.450`, `2.450 TL`, `2.450 TRY` okunur.
+  Tarih biçimli hücre ve harf içeren değer (`1E3`, `12 adet`) okunamaz; o
+  satır "Adet okunamadı" hatası verir. Adet en fazla 1.000.000'dur.
 - **CSV:** `;`, `,` ya da sekme ayırıcı otomatik bulunur. UTF-8 değilse Türkçe Windows
   kodlaması (Excel'in eski CSV kaydı) denenir; Türkçe karakterler bozulmaz.
 - **Excel:** `.xlsx` okunur (ilk sayfa). Eski `.xls` okunmaz; Excel'de `.xlsx` ya da
@@ -81,7 +83,10 @@ okurdu).
 - **Şablon:** kaynak sayfasındaki **Şablon İndir**, bizim SKU'larımızı (seçenekli
   üründe her kombinasyon ayrı satırda, ör. "Ultimate 405 THP (Su Soğutmalı · 8 m)"), ürün adlarını
   ve kaynağın mevcut adet, fiyat (ve link) değerlerini içeren CSV verir; bayiye
-  gönderilip doldurtulabilir.
+  gönderilip doldurtulabilir. Kaynakta ürünün ana koduyla girilmiş (bütün
+  kombinasyonlar için geçerli) satır varsa şablonda ana kodla tek satırdır;
+  kombinasyon satırlarına ayrıca yazılmaz, şablon aynen geri yüklenince adet
+  katlanmaz.
 
 Örnek (bayi):
 

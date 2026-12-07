@@ -134,13 +134,16 @@ export function productsWithoutOnlineStock(data: OnlineStockData & Pick<ZenweldD
 
 /**
  * Turkce ve Ingilizce sayi bicimleri: "12", "1.234", "1.234,50", "12,5",
- * "12.5", "₺ 1.250". Okunamazsa null.
+ * "12.5", "₺ 1.250", "1.250 TL", "1.250 TRY". Para birimi ve bosluklar atilir; geriye
+ * yalnizca rakam, nokta, virgul ve bastaki eksi kalmali. Excel'in tarih
+ * bicimli hucresi, "1E3", "12 adet" gibi degerler okunamaz (null; kod
+ * incelemesi 7.10).
  */
 export function parseNumber(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (value == null) return null;
-  let s = String(value).replace(/[^\d.,-]/g, "");
-  if (!s || s === "-") return null;
+  if (typeof value !== "string") return null;
+  let s = value.replace(/\s|₺|TRY|TL/gi, "");
+  if (!/^-?[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
   const lastDot = s.lastIndexOf(".");
   const lastComma = s.lastIndexOf(",");
   if (lastDot >= 0 && lastComma >= 0) {
@@ -232,6 +235,9 @@ export interface StockSheet {
   rows: StockFileRow[];
 }
 
+/** Stok adedinin en buyuk degeri (dosyada ve elle duzeltmede). */
+export const STOCK_QUANTITY_MAX = 1_000_000;
+
 /**
  * Okunan tabloyu satirlara cevirir. Link sutunu yalnizca withUrl ise okunur
  * (online saticilar ve online magazasi olan bayiler).
@@ -252,13 +258,15 @@ export function readStockSheet(table: unknown[][], options: { withUrl: boolean }
     if (!code) row.error = "Ürün kodu boş";
     else if (qty === null) row.error = `Adet okunamadı (${asText(rawQty) || "boş"})`;
     else if (!Number.isInteger(qty)) row.error = `Adet tam sayı olmalı (${asText(rawQty)})`;
+    else if (qty > STOCK_QUANTITY_MAX) row.error = `Adet çok büyük (${asText(rawQty)}; en fazla ${STOCK_QUANTITY_MAX.toLocaleString("tr-TR")})`;
     else if (qty < 0) {
       row.warning = `Eksi adet (${qty}) 0 sayıldı`;
     } else row.quantity = qty;
 
     if (columns.price !== undefined) {
       const price = parseNumber(cells[columns.price]);
-      if (price !== null && price >= 0) row.price = price;
+      // Para kolonunun siniri (MAX_PRICE); eksi ya da okunamayan fiyat alinmaz.
+      if (price !== null && price >= 0 && price < 1e10) row.price = price;
     }
     if (options.withUrl && columns.url !== undefined) {
       const url = asText(cells[columns.url]);
@@ -425,6 +433,10 @@ export function looksTruncated(current: StockRow[], incoming: StockRow[]): boole
   return prev >= 10 && incoming.length < prev / 2;
 }
 
+/** Elle duzeltme: okunamayan adet ya da fiyat kaydedilmez, onceki deger geri gelir (kod incelemesi 7.9). */
+export const STOCK_QUANTITY_INVALID = `Adet 0 ile ${STOCK_QUANTITY_MAX.toLocaleString("tr-TR")} arasında tam sayı olmalı; önceki değer geri geldi.`;
+export const STOCK_PRICE_INVALID = "Fiyat okunamadı (ör. 1.250 ya da 1.250,50 yazın); önceki değer geri geldi.";
+
 /** Uygulanamayan dosya: baslik satiri yok. */
 export const STOCK_FILE_NO_HEADER =
   'Dosyada başlık satırı bulunamadı; uygulanamaz. İlk satırlardan birinde "Kod" (veya SKU) ve "Adet" başlıkları olmalı. Şablon İndir ile alınan dosyadaki başlık satırını silmeyin.';
@@ -452,7 +464,8 @@ export function stockVersion(rows: Pick<StockRow, "updatedAt">[], history: Pick<
 /**
  * Bayiye gonderilecek sablon: bizim SKU'larimiz, urun adi ve kaynagin
  * mevcut adet ve fiyatlari (withUrl ise linkleri). Secenekli urunlerde her
- * secenek ayri satirdir.
+ * secenek ayri satirdir; kaynakta urunun ana koduyla girilmis satir varsa o
+ * da ana kodla ayri bir satirdir.
  */
 export function stockTemplateRows(
   products: Product[],
@@ -464,11 +477,18 @@ export function stockTemplateRows(
   const rows: string[][] = [header];
   products.forEach((p) => {
     const variants = productOptionsView(p, options.definitions)?.variants;
+    const productLine = { sku: p.sku, name: p.name, variantId: undefined };
+    // Urunun ana koduyla girilmis adet (butun secenekler icin gecerli) tek
+    // satirdir; seceneklere ayrica yazilmaz, yoksa sablon geri yuklenince
+    // adet secenek sayisi kadar katlanirdi (kod incelemesi 7.11).
     const lines = variants?.length
-      ? variants.map((v) => ({ sku: v.sku, name: `${p.name} (${v.label})`, variantId: v.id }))
-      : [{ sku: p.sku, name: p.name, variantId: undefined }];
+      ? [
+          ...(byKey.has(stockKey({ productId: p.id })) ? [productLine] : []),
+          ...variants.map((v) => ({ sku: v.sku, name: `${p.name} (${v.label})`, variantId: v.id as string | undefined })),
+        ]
+      : [productLine];
     lines.forEach((l) => {
-      const level = byKey.get(stockKey({ productId: p.id, variantId: l.variantId })) ?? byKey.get(stockKey({ productId: p.id }));
+      const level = byKey.get(stockKey({ productId: p.id, variantId: l.variantId }));
       const row = [l.sku, l.name, String(level?.quantity ?? 0), level?.price != null ? String(level.price) : ""];
       if (options.withUrl) row.push(level?.url ?? "");
       rows.push(row);

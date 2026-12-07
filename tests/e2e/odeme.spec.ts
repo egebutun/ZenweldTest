@@ -27,8 +27,10 @@ test.describe("üye", () => {
     await expect(main).toContainText("ZW30100000001");
 
     await page.goto("/odeme");
-    const tc = page.locator("input[maxlength='11']").first();
-    if (await tc.count()) await tc.fill(TEST_TC);
+    // Bireysel uyede fatura her zaman T.C. kimlik no ister. Kutu sayfa
+    // cizildikten sonra gelir; "varsa doldur" yazilinca bazen erken bakilip
+    // doldurulmuyor, odeme uyariyla duruyordu. fill kutuyu bekler.
+    await page.locator("input[maxlength='11']").first().fill(TEST_TC);
     await page.fill("input[autocomplete=cc-name]", "Deneme Kişi");
     await page.fill("input[autocomplete=cc-number]", card);
     await page.fill("input[autocomplete=cc-exp]", expiry);

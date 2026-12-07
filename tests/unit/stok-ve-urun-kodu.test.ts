@@ -9,9 +9,11 @@ import {
   onlineStock,
   optionsError,
   productCodeError,
+  parseNumber,
   readStockSheet,
   refreshSampleStockDates,
   stockSettingsOf,
+  stockTemplateRows,
   type StockRow,
   type ZenweldDatabase,
 } from "@zenweld/data";
@@ -167,6 +169,48 @@ describe("Stok dosyası", () => {
     expect(rows[0].warning).toMatch(/Eksi adet/);
     expect(rows[1].error).toMatch(/tam sayı/);
     expect(rows[2].error).toMatch(/kodu boş/);
+  });
+
+  it("tarih biçimli hücre ve harf içeren metin okunamaz; adet en fazla 1.000.000 (kod incelemesi 7.10)", () => {
+    const rows = read([
+      ["SKU", "Adet", "Fiyat"],
+      ["ZW-1", new Date(2026, 0, 3), "1E3"],
+      ["ZW-2", "1E3", "₺ 1.250"],
+      ["ZW-3", "12 adet", "1.250 TL"],
+      ["ZW-4", "1.000.001", ""],
+      ["ZW-5", 1_000_000, 1e12],
+    ]).rows;
+    expect(rows.map((r) => r.error ?? r.quantity)).toEqual([
+      expect.stringMatching(/^Adet okunamadı/),
+      "Adet okunamadı (1E3)",
+      "Adet okunamadı (12 adet)",
+      "Adet çok büyük (1.000.001; en fazla 1.000.000)",
+      1_000_000,
+    ]);
+    expect(rows.map((r) => r.price)).toEqual([undefined, 1250, 1250, undefined, undefined]);
+    expect([parseNumber(" 1 250 "), parseNumber("1.250 TRY"), parseNumber("-"), parseNumber("."), parseNumber(true), parseNumber("-5")]).toEqual([1250, 1250, null, null, null, -5]);
+  });
+
+  it("şablon: ürünün ana koduyla girilmiş adet tek satır; seçeneklere ayrıca yazılmaz (kod incelemesi 7.11)", () => {
+    const at = new Date(now).toISOString();
+    const withProductLevel = stockTemplateRows(products, [{ productId: "p2", sku: "ZW-HORTUM", quantity: 5, price: 900, updatedAt: at }], {
+      withUrl: false,
+      definitions: [hoseLength, cooling],
+    });
+    expect(withProductLevel.filter((r) => r[0].startsWith("ZW-HORTUM"))).toEqual([
+      ["ZW-HORTUM", "Örnek Ürün", "5", "900"],
+      ["ZW-HORTUM-5", "Örnek Ürün (5 m)", "0", ""],
+    ]);
+    // Sablon aynen geri yuklenince adet katlanmaz: ana kod 5, secenek 0.
+    expect(match(withProductLevel).incoming.filter((r) => r.productId === "p2").map((r) => [r.variantId, r.quantity])).toEqual([
+      [undefined, 5],
+      ["v5", 0],
+    ]);
+    const variantOnly = stockTemplateRows(products, [{ productId: "p2", variantId: "v5", sku: "ZW-HORTUM-5", quantity: 3, updatedAt: at }], {
+      withUrl: false,
+      definitions: [hoseLength, cooling],
+    });
+    expect(variantOnly.filter((r) => r[0].startsWith("ZW-HORTUM"))).toEqual([["ZW-HORTUM-5", "Örnek Ürün (5 m)", "3", ""]]);
   });
 
   it("link yalnızca http(s) ile başlıyorsa alınır", () => {

@@ -3,7 +3,15 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "@/components/common/Link";
 import { ArrowLeft, Download, Plus, Search, Trash2, Undo2, Upload } from "lucide-react";
-import { stockTemplateRows, type StockImportSummary, type StockRow } from "@zenweld/data";
+import {
+  STOCK_PRICE_INVALID,
+  STOCK_QUANTITY_INVALID,
+  STOCK_QUANTITY_MAX,
+  parseNumber,
+  stockTemplateRows,
+  type StockImportSummary,
+  type StockRow,
+} from "@zenweld/data";
 import {
   downloadCsvRows,
   getStockSettings,
@@ -311,12 +319,22 @@ function StockRow({
   const commitQty = () => {
     const n = Number(qty);
     // Bos birakilan kutu 0 sayilmaz; onceki deger geri gelir.
-    if (qty.trim() === "" || !Number.isInteger(n) || n < 0) return setQty(String(level.quantity));
+    if (qty.trim() === "") return setQty(String(level.quantity));
+    if (!Number.isInteger(n) || n < 0 || n > STOCK_QUANTITY_MAX) {
+      setQty(String(level.quantity));
+      report({ ok: false, error: STOCK_QUANTITY_INVALID });
+      return;
+    }
     if (n !== level.quantity) void save({ quantity: n });
   };
   const commitPrice = () => {
-    const n = price.trim() === "" ? undefined : Number(price.replace(",", "."));
-    if (n !== undefined && (!Number.isFinite(n) || n < 0)) return setPrice(level.price != null ? String(level.price) : "");
+    // Dosyadaki okuyucuyla ayni: "1.250" bin iki yuz elli, "1.250,50" kuruslu (kod incelemesi 7.9).
+    const n = price.trim() === "" ? undefined : parseNumber(price);
+    if (n === null || (n !== undefined && (n < 0 || n >= 1e10))) {
+      setPrice(level.price != null ? String(level.price) : "");
+      report({ ok: false, error: STOCK_PRICE_INVALID });
+      return;
+    }
     if (n !== level.price) void save({ price: n });
   };
   const commitUrl = () => {

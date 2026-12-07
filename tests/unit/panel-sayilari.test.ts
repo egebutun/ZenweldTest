@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { coordinatesError, dealerDraftError, parseCoordinates, productNumbersError } from "@zenweld/data";
+import {
+  EVENT_WEBSITE_INVALID,
+  PRODUCT_MANUAL_INVALID,
+  coordinatesError,
+  dealerDraftError,
+  eventDraftError,
+  parseCoordinates,
+  productManualError,
+  productNumbersError,
+  tidyProductLists,
+} from "@zenweld/data";
 
 /*
  * PANELIN SAYI ALANLARI (kod incelemesi 7.7, 4.12; docs/IS-KURALLARI.md ›
@@ -56,5 +66,45 @@ describe("Bayinin konumu", () => {
     expect(parseCoordinates("-33.86 151.21")).toEqual({ lat: -33.86, lng: 151.21 });
     expect(parseCoordinates("41.0082")).toBeNull();
     expect(parseCoordinates("Kadıköy, İstanbul")).toBeNull();
+  });
+});
+
+/* Panel formlarinin liste ve adres alanlari (kod incelemesi 7.12, 7.13) */
+describe("ürün ve etkinlik formu: boş satır ve adresler", () => {
+  it("boş bırakılan öne çıkan özellik, kutu içeriği ve teknik özellik satırı kaydedilmez", () => {
+    expect(
+      tidyProductLists({
+        highlights: ["  Hafif gövde ", "", "   "],
+        inTheBox: ["1 x Torç", " "],
+        specs: [
+          { label: " Güç ", value: " 5 kW " },
+          { label: " ", value: "" },
+          { label: "Ağırlık", value: "" },
+        ],
+      }),
+    ).toEqual({
+      highlights: ["Hafif gövde"],
+      inTheBox: ["1 x Torç"],
+      specs: [
+        { label: "Güç", value: "5 kW" },
+        { label: "Ağırlık", value: "" },
+      ],
+    });
+  });
+
+  it("kullanım kılavuzu: https://, site içi adres ya da örnek ürünlerin '#' yer tutucusu (K-73); şemasız adres olmaz", () => {
+    for (const manualUrl of [undefined, "", " ", "#", "https://zenweld.com/kilavuz.pdf", "/belgeler/kilavuz"]) {
+      expect(productManualError({ manualUrl })).toBeNull();
+    }
+    for (const manualUrl of ["www.zenweld.com/kilavuz.pdf", "kilavuz.pdf", "http://zenweld.com/k.pdf", "//baska.site/k.pdf"]) {
+      expect(productManualError({ manualUrl })).toBe(PRODUCT_MANUAL_INVALID);
+    }
+  });
+
+  it("etkinlik web sitesi https:// ile başlar ya da boş kalır", () => {
+    const event = { title: "Fuar", startDate: "2026-12-10", endDate: "2026-12-12" };
+    expect(eventDraftError(event)).toBeNull();
+    expect(eventDraftError({ ...event, websiteUrl: " https://fuar.com " })).toBeNull();
+    expect(eventDraftError({ ...event, websiteUrl: "www.fuar.com" })).toBe(EVENT_WEBSITE_INVALID);
   });
 });

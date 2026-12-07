@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, inArray, isNotNull, max, notInArray, sql } from "drizzle-orm";
 import {
+  STOCK_QUANTITY_MAX,
   STOCK_FILE_NO_HEADER,
   STOCK_FILE_NO_MATCH,
   STOCK_FILE_TRUNCATED,
@@ -221,7 +222,7 @@ export async function adminSetStockLevel(db: AuditDb, actor: Actor, input: Input
   const quantity = patch.quantity;
   const price = patch.price;
   const url = patch.url;
-  if (quantity !== undefined && !(Number.isInteger(quantity) && (quantity as number) >= 0 && (quantity as number) < 1e9)) return invalid();
+  if (quantity !== undefined && !(Number.isInteger(quantity) && (quantity as number) >= 0 && (quantity as number) <= STOCK_QUANTITY_MAX)) return invalid();
   if (price !== undefined && price !== null && !(typeof price === "number" && Number.isFinite(price) && price >= 0 && price < 1e10)) return invalid();
   if (url !== undefined && url !== null && !(typeof url === "string" && /^https?:\/\//i.test(url.trim()) && url.length <= 2000)) return invalid();
 

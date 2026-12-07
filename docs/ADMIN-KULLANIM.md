@@ -1048,7 +1048,10 @@ Adres: `/yonetim/urunler`. Açıklama: "<N> ürün listeleniyor".
   elden kayıtta yine seçilebilir. Hiç satılmamış taslak işaretlenmez."
   Yayından kaldırılan eski makine için işaretlenir; vitrinde, sepette ve
   aramada yine görünmez (KARARLAR K-169).
-- **Kullanım Kılavuzu (PDF bağlantısı).**
+- **Kullanım Kılavuzu (PDF bağlantısı).** `https://` ile başlayan adres,
+  sitenin kendi sayfası (`/` ile başlar) ya da `#` (örnek ürünlerin yer
+  tutucusu; KARARLAR K-73). Başka yazımda (ör. `www.…`) kayıt olmaz: "Kullanım
+  kılavuzu bağlantısı https:// ya da / ile başlamalı (boş bırakılabilir)."
 
 #### Açıklamalar
 
@@ -1059,6 +1062,8 @@ Adres: `/yonetim/urunler`. Açıklama: "<N> ürün listeleniyor".
   Düzeltilmesi [YAPILACAKLAR.md](YAPILACAKLAR.md) › SEO › A2'de.
 - **Öne Çıkan Özellikler:**
   - **Ekle** ile satır eklenir; oklarla sıralanır, çöple silinir.
+  - Boş bırakılan satır kaydedilmez (Teknik Özellikler ve Kutu İçeriği'nde
+    de; teknik özellikte adı ya da değeri olan satır kalır).
   - "İlk 3 tanesi menüdeki ürün kartında madde madde görünür." İlk 3 satır
     kırmızı numaralıdır ("Menüde görünür"); diğerleri gri ("Yalnızca ürün
     sayfasında").
@@ -1150,6 +1155,8 @@ kendi ürün kodu ve fiyatı olur. Kurallar:
 
 - **Ürün kodu (SKU)** (zorunlu). Kutuda "ör. <ana kod>-…" ipucu.
 - **Fiyat farkı (KDV hariç, ₺):** "Ana fiyata eklenir; eksi olabilir".
+  Eksiyle başlanabilir; `1.250` ve `1.250,50` gibi yazımlar okunur, boş ya
+  da okunamayan değer 0 sayılır.
 - **Normal fiyat:** Hesaplanır ("<KDV hariç> + KDV · <KDV dahil>").
 - Bir zamanlar ayrı ürün olup bu kombinasyona dönüştürülen kayıtta: "Eski
   ürün linki /urun/<link> bu kombinasyonla açılır." Kombinasyon üründen
@@ -1593,6 +1600,11 @@ Kaynak yoksa "Bayi/satıcı bulunamadı."
     kaydedilir.
   - Geçersiz değer (boş ya da eksi adet, kesirli adet, eksi fiyat, `http`
     ile başlamayan link) kaydedilmez, eski değer geri gelir.
+  - Fiyat dosyadaki gibi okunur (`1.250` bin iki yüz elli, `1.250,50`).
+    Okunamayan fiyatta "Fiyat okunamadı (ör. 1.250 ya da 1.250,50 yazın);
+    önceki değer geri geldi.", 1.000.000'u aşan ya da kesirli adette "Adet
+    0 ile 1.000.000 arasında tam sayı olmalı; önceki değer geri geldi."
+    uyarısı çıkar.
   - Sil: "<ürün> bu listeden çıkarılsın mı?"
   - Boşsa: "Henüz stok yüklenmedi. Dosya yükleyin ya da aşağıdan satır
     ekleyin." / "Aramaya uyan satır yok."
@@ -2276,7 +2288,8 @@ kullanır.
     listesi: Türkiye (varsayılan), Birleşik Arap Emirlikleri, Suudi
     Arabistan, Almanya, İtalya, Fransa, Rusya, Mısır, Irak, Azerbaycan;
     listede olmayan ülke de yazılabilir.
-  - **Etkinlik Web Sitesi.**
+  - **Etkinlik Web Sitesi.** `https://` ile başlamalı ya da boş kalmalı;
+    yoksa "Etkinlik web sitesi https:// ile başlamalı (boş bırakılabilir)."
   - **Yayında (aktif).**
 - **Açıklamalar:** **Kısa Açıklama** (etkinlik kartında) ve **Detaylı
   Açıklama** (etkinlik sayfasında). Biçimli metindir.

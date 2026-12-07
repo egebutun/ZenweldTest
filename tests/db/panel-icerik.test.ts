@@ -186,6 +186,12 @@ describe("etkinlik ve blog", () => {
         error: "Bitiş tarihi başlangıç tarihinden önce olamaz.",
       });
       expect(await adminSaveEvent(db, admin, { ...event, startDate: "2026-02-30" }, T1)).toMatchObject({ status: 400, error: tr.panel.invalidRequest });
+      // Semasiz adres sitede 404 acar; sunucu da reddeder (kod incelemesi 7.13).
+      expect(await adminSaveEvent(db, admin, { ...event, websiteUrl: "www.fuar.com" }, T1)).toEqual({
+        ok: false,
+        status: 400,
+        error: "Etkinlik web sitesi https:// ile başlamalı (boş bırakılabilir).",
+      });
       const created = await adminSaveEvent(db, admin, event, T1);
       expect(created).toMatchObject({ ok: true });
       expect((await client.query("SELECT slug, website_url FROM events WHERE id = $1", [(created as { id: string }).id])).rows).toEqual([

@@ -823,45 +823,10 @@ hepsinde onay var; liste sayfalama ve süzgeçleri adreste; Excel okuyucu
 yalnızca gerekince indiriliyor. Kararınızı bekleyen 16. madde ve 12'nin
 genişlemesi bu parçadan.
 
-7.9 **Stok fiyatı elle "1.250" yazılınca 1,25 ₺ kaydediliyor** (dosyada
-   aynı metin 1.250). Düşük · iki mod (denendi).
-   - Yer: `components/admin/stock/StockSourceDetail.tsx:305-308`.
-   - Düzeltme: elle girişte de dosyadaki okuyucu (`parseNumber`)
-     kullanılsın; okunamayan değerde uyarı.
-7.10 **Stok dosyasında tarih biçimli hücre ve "1E3" hata vermeden sayı
-   okunuyor.** Düşük · iki mod (denendi).
-   - Yer: `packages/data/src/stock.ts:139-158`.
-   - Düzeltme: tarih değeri ve rakam dışı harf içeren metin "okunamadı"
-     sayılsın; adede üst sınır.
-7.11 **Stok şablonu ürün düzeyindeki adedi her seçeneğe ayrı yazıyor.**
-   Düşük · iki mod (denendi: 5 adet → şablon aynen geri yüklenince 10).
-   - Yer: `packages/data/src/stock.ts:471`.
-   - Düzeltme: ürün düzeyindeki satır şablonda tek satır (ürün koduyla)
-     olsun.
-7.12 **Boş bırakılan öne çıkan özellik, teknik özellik ve kutu içeriği
-   satırları kaydediliyor.** Düşük · iki mod.
-   - Yer: `components/admin/product/DescriptionTab.tsx`, `ListTabs.tsx`,
-     `ProductForm.tsx`, `packages/db/src/admin-catalog.ts:768-776`.
-   - Sorun: ürün sayfasında boş onay işaretli satır çıkar.
-   - Düzeltme: kayıtta boş satırlar atılsın (form ve sunucu).
-7.13 **Etkinlik web sitesi ve kullanım kılavuzu adresi denetlenmiyor.**
-   Düşük · iki mod.
-   - Yer: `EventForm.tsx:165`, `product/BasicsTab.tsx:151`,
-     `packages/db/src/admin-content.ts:458`, `admin-catalog.ts:959`.
-   - Sorun: "www.fuar.com" yazılırsa sitede bağlantı 404 açar.
-   - Düzeltme: sosyal medya adreslerindeki `https://` (ya da "/") kuralı.
 7.14 **İşlem Kaydı'nda "Görünüm" ve "Stok ayarı" kayıtları Mağaza
    Ayarları'na bağlanıyor.** Düşük · veritabanı modu.
    - Yer: `lib/admin-log-labels.ts:61-63, 90`.
    - Düzeltme: `rich_text` → `/yonetim/gorunum`, `stock` → `/yonetim/stok`.
-7.15 **Sipariş detayında iç not kaydedilince yazılmış takip numarası ve
-   iptal nedeni siliniyor.** Düşük · iki mod.
-   - Yer: `siparisler/[id]/OrderDetailClient.tsx:49` (`key={order.updatedAt}`).
-   - Düzeltme: `key` sipariş durumuna bağlansın.
-7.16 **Seçenekli üründe "Fiyat farkı" kutusuna eksi ile başlanamıyor.**
-   Düşük · iki mod (muhtemel).
-   - Yer: `components/admin/product/OptionsTab.tsx:470-475`.
-   - Düzeltme: metin ekranda tutulsun, kayıtta sayıya çevrilsin.
 
 **Yalnızca bir modda olanlar (K-110; 7. parça):** Videolar › "Kendi
 videomuz (dosya yükle)" ve "yeniden hazırla" yalnızca veritabanı modunda

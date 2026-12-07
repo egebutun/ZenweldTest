@@ -46,7 +46,10 @@ export function OrderDetailClient({ id }: { id: string }) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
-          <Actions key={order.updatedAt} order={order} />
+          {/* Durum ya da kargo bilgisi degisince alanlar kayittan yeniden dolar; ic not
+              kaydedilince yazilmakta olan takip numarasi ve iptal nedeni silinmez
+              (kod incelemesi 7.15). */}
+          <Actions key={`${order.status}|${order.shipment?.carrier ?? ""}|${order.shipment?.trackingNumber ?? ""}`} order={order} />
 
           <AdminCard>
             <Title>Ürünler</Title>

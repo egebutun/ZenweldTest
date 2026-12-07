@@ -6,6 +6,7 @@ import { ArrowUp, Plus, Trash2, X } from "lucide-react";
 import {
   MAX_PRODUCT_OPTIONS,
   combinationLabel,
+  parseNumber,
   variantIdFor,
   type OptionDefinition,
   type Product,
@@ -420,6 +421,28 @@ function OptionChooser({
   );
 }
 
+/**
+ * Fiyat farki kutusu: yazilan metin kutuda kalir (eksiyle baslanabilir; "-"
+ * ya da "12," yazilirken kutu sifirlanmaz), okunan sayi kombinasyona yazilir;
+ * okunamayan ya da bos metin 0 sayilir. Kutudan cikinca kayittaki deger
+ * gorunur (kod incelemesi 7.16).
+ */
+function PriceDeltaInput({ value, onChange }: { value: number; onChange: (value: number) => void }) {
+  const [text, setText] = useState<string | null>(null);
+  return (
+    <Input
+      inputMode="decimal"
+      value={text ?? String(value)}
+      onFocus={() => setText(String(value))}
+      onBlur={() => setText(null)}
+      onChange={(e) => {
+        setText(e.target.value);
+        onChange(parseNumber(e.target.value) ?? 0);
+      }}
+    />
+  );
+}
+
 /** Bir kombinasyonun satiri: kod, fiyat farki ve istege bagli farklar. */
 function VariantCard({
   label,
@@ -467,12 +490,7 @@ function VariantCard({
             />
           </FormRow>
           <FormRow label="Fiyat farkı (KDV hariç, ₺)" hint="Ana fiyata eklenir; eksi olabilir">
-            <Input
-              type="number"
-              step="any"
-              value={variant.priceDeltaExVat}
-              onChange={(e) => patch({ priceDeltaExVat: Number(e.target.value) || 0 })}
-            />
+            <PriceDeltaInput value={variant.priceDeltaExVat} onChange={(priceDeltaExVat) => patch({ priceDeltaExVat })} />
           </FormRow>
           <FormRow label="Normal fiyat">
             <Input

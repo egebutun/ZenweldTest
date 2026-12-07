@@ -1,3 +1,4 @@
+import { isWebAddress } from "./content-rules";
 import { normalizeCode } from "./stock";
 import { MAX_PRODUCT_OPTIONS } from "./variants";
 import type { CategoryFilter, OptionDefinition, Product, ProductOptions, ProductVariant } from "./types";
@@ -111,6 +112,20 @@ export function productNumbersError(p: Pick<Product, "priceExVat" | "vatRate" | 
   return null;
 }
 
+export const PRODUCT_MANUAL_INVALID = "Kullanım kılavuzu bağlantısı https:// ya da / ile başlamalı (boş bırakılabilir).";
+
+/**
+ * Kullanim kilavuzu baglantisi: bos, https:// ile baslayan adres, sitenin
+ * kendi sayfasi ("/belgeler/…") ya da "#" (ornek urunlerin yer tutucusu;
+ * KARARLAR K-73). Semasiz adres ("www…") sitede 404 acar (kod incelemesi
+ * 7.13). Sorun yoksa null.
+ */
+export function productManualError(p: Pick<Product, "manualUrl">): string | null {
+  const url = p.manualUrl?.trim();
+  if (!url || url === "#" || isWebAddress(url) || /^\/(?!\/)\S*$/.test(url)) return null;
+  return PRODUCT_MANUAL_INVALID;
+}
+
 /** Urunun kendi kodu baska bir urunun ya da varyantinin koduyla ayni olamaz. */
 export function productCodeError(draft: Product, products: Product[]): string | null {
   const code = normalizeCode(draft.sku);
@@ -184,6 +199,20 @@ export function tidyOptions(draft: Product): ProductOptions | undefined {
         ...(previousSlugs?.length ? { previousSlugs } : {}),
       };
     }),
+  };
+}
+
+/**
+ * Urunun listeleri (one cikan ozellikler, teknik ozellikler, kutu icerigi):
+ * satirlar kirpilir, bos birakilan satir kaydedilmez; yoksa urun sayfasinda
+ * bos isaretli satir cikar (kod incelemesi 7.12). Teknik ozellikte adi ya da
+ * degeri olan satir kalir. Panel formu ve sunucu ayni kurali kullanir.
+ */
+export function tidyProductLists(p: Pick<Product, "specs" | "inTheBox" | "highlights">): Pick<Product, "specs" | "inTheBox" | "highlights"> {
+  return {
+    specs: p.specs.map((r) => ({ label: r.label.trim(), value: r.value.trim() })).filter((r) => r.label || r.value),
+    inTheBox: p.inTheBox.map((x) => x.trim()).filter(Boolean),
+    highlights: p.highlights.map((x) => x.trim()).filter(Boolean),
   };
 }
 

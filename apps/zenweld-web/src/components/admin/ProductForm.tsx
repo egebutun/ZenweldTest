@@ -5,10 +5,12 @@ import {
   DEFAULT_WARRANTY_MONTHS,
   optionsError,
   productCodeError,
+  productManualError,
   productNumbersError,
   productSlugTakenText,
   tidyFilterValues,
   tidyOptions,
+  tidyProductLists,
   validateDiscount,
   type Product,
 } from "@zenweld/data";
@@ -85,6 +87,8 @@ export function ProductForm({ product }: { product?: Product }) {
     // Fiyat, KDV ve garanti: bos kutu 0 sayilmaz; sunucu ayni kurali yeniden dener (kod incelemesi 7.7).
     const numbersProblem = productNumbersError(draft);
     if (numbersProblem) return form.fail(numbersProblem, "temel");
+    const manualProblem = productManualError(draft);
+    if (manualProblem) return form.fail(manualProblem, "temel");
 
     const slug = resolveSlug(draft.slug, draft.name);
     if (!slug) return form.fail(EMPTY_SLUG_ERROR, "seo");
@@ -101,6 +105,7 @@ export function ProductForm({ product }: { product?: Product }) {
     const category = db.categories.find((c) => c.slug === draft.categorySlug);
     const record = {
       ...draft,
+      ...tidyProductLists(draft),
       slug,
       options: tidyOptions(draft),
       filterValues: tidyFilterValues(draft.filterValues, category?.filters),
