@@ -44,20 +44,25 @@ export interface SearchHit extends SearchDoc {
   score: number;
 }
 
-const STATIC_PAGES: { id: string; text: string; href: string }[] = [
-  { id: "page-teklif", text: "Teklif Al kurumsal vadeli çek ödeme", href: "/teklif-al" },
-  { id: "page-bayi", text: "Nereden Alabilirim bayi bul harita satış noktası", href: "/yetkili-bayi-ve-servis-agi" },
-  { id: "page-garanti-sorgula", text: "Garanti Sorgula seri numarası", href: "/garanti/sorgulama" },
-  { id: "page-garanti-kayit", text: "Garanti Kaydı uzatma kayıt", href: "/garanti/kayit" },
-  { id: "page-msds", text: "MSDS malzeme güvenlik bilgi formu", href: "/msds" },
-  { id: "page-sertifika", text: "Parti Sertifikaları uygunluk belgesi", href: "/parti-sertifikalari" },
-  { id: "page-secici", text: "Ürün Seçici hangi makine bana uygun", href: "/urun-secici" },
-  { id: "page-iletisim", text: "İletişim destek yardım servis telefon adres", href: "/iletisim" },
-  { id: "page-sss", text: "Sık Sorulan Sorular SSS", href: "/sss" },
-  { id: "page-hakkimizda", text: "Hakkımızda kurumsal şirket", href: "/hakkimizda" },
-  { id: "page-blog", text: "Blog yazılar rehber ipuçları", href: "/blog" },
-  { id: "page-etkinlikler", text: "Etkinlikler etkinlik takvimi fuar fuarlar", href: "/etkinlikler" },
-  { id: "page-haberler", text: "Haberler duyurular basın", href: "/haberler" },
+/**
+ * Aramada cikan sabit sayfalar. Baslik sayfanin adidir (lib/page-meta.ts'teki
+ * ad; birim testi esitligi denetler); text aranan anahtar kelimelerdir
+ * (kod incelemesi 8.8: baslik eskiden bu dizinin ilk uc sozcuguydu).
+ */
+export const STATIC_PAGES: { id: string; title: string; text: string; href: string }[] = [
+  { id: "page-teklif", title: "Teklif Al", text: "Teklif Al kurumsal vadeli çek ödeme", href: "/teklif-al" },
+  { id: "page-bayi", title: "Yetkili Bayi ve Servis Ağı", text: "Nereden Alabilirim bayi bul harita satış noktası", href: "/yetkili-bayi-ve-servis-agi" },
+  { id: "page-garanti-sorgula", title: "Garanti Sorgulama", text: "Garanti Sorgula seri numarası", href: "/garanti/sorgulama" },
+  { id: "page-garanti-kayit", title: "Garanti Kaydı", text: "Garanti Kaydı uzatma kayıt", href: "/garanti/kayit" },
+  { id: "page-msds", title: "MSDS", text: "MSDS malzeme güvenlik bilgi formu", href: "/msds" },
+  { id: "page-sertifika", title: "Parti Sertifikaları", text: "Parti Sertifikaları uygunluk belgesi", href: "/parti-sertifikalari" },
+  { id: "page-secici", title: "Ürün Seçici", text: "Ürün Seçici hangi makine bana uygun", href: "/urun-secici" },
+  { id: "page-iletisim", title: "İletişim", text: "İletişim destek yardım servis telefon adres", href: "/iletisim" },
+  { id: "page-sss", title: "Sık Sorulan Sorular", text: "Sık Sorulan Sorular SSS", href: "/sss" },
+  { id: "page-hakkimizda", title: "Hakkımızda", text: "Hakkımızda kurumsal şirket", href: "/hakkimizda" },
+  { id: "page-blog", title: "Blog", text: "Blog yazılar rehber ipuçları", href: "/blog" },
+  { id: "page-etkinlikler", title: "Etkinlikler", text: "Etkinlikler etkinlik takvimi fuar fuarlar", href: "/etkinlikler" },
+  { id: "page-haberler", title: "Haberler", text: "Haberler duyurular basın", href: "/haberler" },
 ];
 
 export function buildDocuments(db: ZenweldDatabase): SearchDoc[] {
@@ -145,7 +150,7 @@ export function buildDocuments(db: ZenweldDatabase): SearchDoc[] {
     docs.push({
       id: p.id,
       type: "page",
-      title: p.text.split(" ").slice(0, 3).join(" "),
+      title: p.title,
       subtitle: p.text,
       body: p.text,
       sku: "",

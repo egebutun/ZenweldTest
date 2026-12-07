@@ -34,7 +34,8 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           title={t.auth.loginTitle}
           text={t.auth.loginSubtitle}
           action={
-            <Link href="/giris">
+            // Giristen sonra acilmak istenen sayfaya donulur (kod incelemesi 8.10).
+            <Link href={`/giris?next=${encodeURIComponent(pathname)}`}>
               <Button size="lg">{t.nav.login}</Button>
             </Link>
           }

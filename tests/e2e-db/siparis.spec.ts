@@ -181,6 +181,29 @@ test("Siparişlerim okunamazsa “sipariş yok” denmez; hata ve Tekrar Dene g�
   await expect(main).toContainText("Henüz siparişiniz yok.");
 });
 
+test("3D Secure beklenirken Sepete dön'e basılırsa sunucuya sipariş gitmez, sepet kalır (kod incelemesi 8.6)", async ({ page }) => {
+  const { product } = await plainProductInStock();
+  const email = newEmail("3ds-geri");
+  await registerMember(page.request, email, PASSWORD);
+  let orderRequests = 0;
+  await page.route("**/api/siparis/ver", (route) => {
+    orderRequests += 1;
+    return route.continue();
+  });
+  await addToCart(page, product.slug);
+  await fillCheckout(page, "card");
+  await pay(page, "card");
+  await expect(page.getByRole("button", { name: "3D Secure doğrulanıyor…" })).toBeVisible();
+  await page.getByRole("link", { name: /Sepete dön/ }).click();
+  await expect(page).toHaveURL(/\/sepet$/);
+  // Bekleme (1,5 sn) biter; istek gitmez, sayfa sepette kalir.
+  await page.waitForTimeout(2_500);
+  await expect(page).toHaveURL(/\/sepet$/);
+  expect(orderRequests).toBe(0);
+  expect((await sql<{ n: number }>("SELECT count(*)::int AS n FROM orders WHERE email = $1", [email]))[0].n).toBe(0);
+  await expect(page.locator("main")).toContainText(product.name);
+});
+
 test("fiyat değiştiyse sipariş alınmaz ve yeni tutar söylenir", async ({ page }) => {
   const { product, offer } = await plainProductInStock();
   const email = newEmail("fiyat");

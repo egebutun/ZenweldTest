@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Building2, Store, User as UserIcon } from "lucide-react";
 import { PASSWORD_MIN_LENGTH, useAuth, type RegisterInput } from "@zenweld/auth";
 import { Alert, Button, Checkbox, FormRow, Input } from "@zenweld/ui";
@@ -9,14 +9,19 @@ import Link from "@/components/common/Link";
 import { KvkkNotice, LegalLink } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
 import { useT } from "@/lib/i18n-client";
+import { siteInternal, withNext } from "@/lib/next-path";
 import { notifyZenweld } from "@/lib/notify";
 
 type AccountType = "individual" | "business";
 
-export default function RegisterPage() {
+function RegisterInner() {
   const t = useT();
   const router = useRouter();
+  // Uyelikten sonra gelinen yere donulur (ornegin odeme; kod incelemesi 8.10).
+  const next = useSearchParams().get("next");
   const { register } = useAuth();
+  // Istek surerken dugme kapali: ikinci basis "e-posta kayitli" hatasi vermesin (kod incelemesi 8.11).
+  const [busy, setBusy] = useState(false);
 
   const [type, setType] = useState<AccountType>("individual");
   const [error, setError] = useState<string | null>(null);
@@ -85,8 +90,10 @@ export default function RegisterPage() {
         : {}),
     };
 
+    setBusy(true);
     const result = await register(input);
     if (!result.ok) {
+      setBusy(false);
       setError(result.error ?? "Kayıt oluşturulamadı.");
       return;
     }
@@ -101,7 +108,7 @@ export default function RegisterPage() {
       newsletter: input.newsletter ? "Evet" : "Hayır",
     }, bot.website);
 
-    router.push("/hesabim");
+    router.push(siteInternal(next) ?? "/hesabim");
   };
 
   return (
@@ -256,18 +263,26 @@ export default function RegisterPage() {
           </div>
 
           {bot.field}
-          <Button type="submit" size="lg" fullWidth>
+          <Button type="submit" size="lg" fullWidth disabled={busy}>
             {t.auth.submitRegister}
           </Button>
 
           <p className="text-center text-sm text-zw-grey-600">
             {t.auth.hasAccount}{" "}
-            <Link href="/giris" className="font-semibold text-zw-red-600 hover:underline">
+            <Link href={withNext("/giris", next)} className="font-semibold text-zw-red-600 hover:underline">
               {t.nav.login}
             </Link>
           </p>
         </form>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="zw-container py-20">…</div>}>
+      <RegisterInner />
+    </Suspense>
   );
 }

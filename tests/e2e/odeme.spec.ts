@@ -1,5 +1,5 @@
 import { withLuhn } from "../unit/ornek";
-import { SESSION, expect, test } from "./yardimci";
+import { SESSION, expect, readDb, test } from "./yardimci";
 
 /**
  * SEPET VE ODEME (docs/IS-KURALLARI.md › 3–5, KABUL-KONTROL-LISTESI › 7–8)
@@ -42,6 +42,28 @@ test.describe("üye", () => {
     await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}/, { timeout: 15_000 });
     await expect(main).toContainText("Hazırlanıyor");
     expect(problems).toEqual([]);
+  });
+
+  test("3D Secure beklenirken Sepete dön'e basılırsa sipariş verilmez, sepet boşalmaz (kod incelemesi 8.6)", async ({ page }) => {
+    await page.goto("/urun/ultimate-255-mma");
+    await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+    await page.goto("/odeme");
+    const before = (await readDb(page)).orders.length;
+    await page.locator("input[maxlength='11']").first().fill(TEST_TC);
+    await page.fill("input[autocomplete=cc-name]", "Deneme Kişi");
+    await page.fill("input[autocomplete=cc-number]", card);
+    await page.fill("input[autocomplete=cc-exp]", expiry);
+    await page.fill("input[autocomplete=cc-csc]", "123");
+    await page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]').check();
+    await page.locator("button:has-text('Öde')").last().click();
+    await expect(page.getByRole("button", { name: "3D Secure doğrulanıyor…" })).toBeVisible();
+    await page.getByRole("link", { name: /Sepete dön/ }).click();
+    await expect(page).toHaveURL(/\/sepet$/);
+    // Bekleme (1,5 sn) biter; sayfa yerinde kalir, siparis yazilmaz.
+    await page.waitForTimeout(2_500);
+    await expect(page).toHaveURL(/\/sepet$/);
+    expect((await readDb(page)).orders.length).toBe(before);
+    await expect(page.locator("main")).toContainText("ZW30100000001");
   });
 });
 

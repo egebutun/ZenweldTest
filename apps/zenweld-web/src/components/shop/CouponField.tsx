@@ -23,6 +23,8 @@ export function CouponField() {
   const { user } = useAuth();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Istek surerken Uygula kapali (kod incelemesi 8.11).
+  const [applying, setApplying] = useState(false);
 
   if (cart.coupon) {
     const { code: applied, result } = cart.coupon;
@@ -59,8 +61,9 @@ export function CouponField() {
   }
 
   const apply = async () => {
-    if (!code.trim()) return;
-    const result = await cart.applyCoupon(code);
+    if (!code.trim() || applying) return;
+    setApplying(true);
+    const result = await cart.applyCoupon(code).finally(() => setApplying(false));
     setError(result.ok ? null : couponProblemText(result, t));
     if (result.ok) setCode("");
   };
@@ -88,7 +91,7 @@ export function CouponField() {
           autoComplete="off"
           className="uppercase"
         />
-        <Button type="submit" variant="outline">
+        <Button type="submit" variant="outline" disabled={applying}>
           {t.cart.couponApply}
         </Button>
       </form>

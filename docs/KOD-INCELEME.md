@@ -860,20 +860,6 @@ ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
      hiç görünmez.
    - Düzeltme: sıralama da filtreler gibi adrese yazılsın. Test:
      `tests/e2e/sayfalama.spec.ts`. WEBSITE-KULLANIM › Kategori sayfası.
-8.6 **Ödemede 1,5 saniyelik bekleme iptal edilmiyor.** Düşük · iki mod.
-   - Yer: `app/(site)/odeme/page.tsx:276` (veritabanı), `:336` (demo).
-   - Sorun: "Öde"ye basıp hemen "Sepete dön"e ya da Geri'ye basan
-     müşterinin siparişi yine verilir, sepeti boşalır, sipariş sayfasına
-     çekilir. Demo modunda sipariş kaydı hata verirse düğme "İşleniyor"da
-     kalır.
-   - Düzeltme: bekleme sayfadan çıkınca iptal edilsin; demo yolunda hata
-     yakalansın. Gerçek POS bağlanınca bu taklit zaten kalkar (K-97).
-8.8 **Aramada sabit sayfaların başlığı anahtar kelime kırpıntısı.** Düşük ·
-   iki mod.
-   - Yer: `lib/search/search-client.ts:47-60, 148`.
-   - Sorun: başlık, anahtar kelime dizisinin ilk üç sözcüğü: "Teklif Al
-     kurumsal", "İletişim destek yardım", "Ürün Seçici hangi".
-   - Düzeltme: sabit sayfalara ayrı başlık (`lib/page-meta.ts`'teki ad).
 8.9 **Bozuk teklif listesi kaydı bütün siteyi hata sayfasına düşürüyor.**
    Düşük · iki mod.
    - Yer: `lib/quote-list.tsx:83-90` (`JSON.parse(raw) as QuoteLineItem[]`).
@@ -883,21 +869,6 @@ ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
      alınmıyor, adede üst sınır yok.
    - Düzeltme: sepetteki gibi denetimli okuma (`parseStored`), sekme
      eşitlemesi ve adet sınırı (`lib/cart.tsx:106-124`).
-8.10 **Giriş ve üyelikten sonra müşteri geldiği yere dönmüyor.** Düşük · iki
-   mod.
-   - Yer: `odeme/page.tsx:122` ("Üye Ol" `/kayit`, `next` yok),
-     `kayit/page.tsx:104` (hep `/hesabim`), `AccountShell.tsx:36`.
-   - Sorun: ödemeden üye olan müşteri sepetine kendisi dönmek zorunda;
-     oturumu kapanmışken sipariş sayfasını açan müşteri girişten sonra
-     siparişi değil Genel Bakış'ı görür.
-   - Düzeltme: `/kayit?next=/odeme` (girişteki site içi adres denetimiyle);
-     Hesabım girişi bulunduğu sayfayı `next` olarak versin.
-8.11 **Bazı formlarda çift gönderim engeli yok.** Düşük · veritabanı modu.
-   - Yer: `kayit/page.tsx:57-105`, `hesabim/adreslerim/page.tsx:121-126`,
-     `components/shop/CouponField.tsx:60-65`.
-   - Sorun: adres formunda çift tıklama iki adres ekler; kayıtta ikinci
-     istek, ilki başarılı olduğu halde "e-posta kayıtlı" hatası gösterir.
-   - Düzeltme: istek sürerken düğme kapalı (iletişim formundaki gibi).
 
 **Hız (8. parça; ölçümler bugünkü derlemelerden, ilk dört madde en büyük
 kazanç)**

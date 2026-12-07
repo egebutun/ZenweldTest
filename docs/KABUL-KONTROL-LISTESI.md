@@ -507,6 +507,8 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 ## 6. Arama ve Ürün Seçici
 
 - [ ] Arama Türkçe karakter farkını gözetmez ("kaynak" / "KAYNAK").
+- [ ] Aramada sabit sayfanın başlığı sayfanın adıdır: "teklif" → "Teklif
+      Al", "nereden alabilirim" → "Yetkili Bayi ve Servis Ağı".
 - [ ] Panelde ürüne yazılan anahtar kelimeyle ürün aramada bulunur.
 - [ ] Aramadaki fiyat ürünün kendi KDV oranıyla hesaplanır.
 - [ ] Seçenekli ürün kombinasyon koduyla bulunur (ör. `ZW30100000012` →
@@ -610,6 +612,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       Sözleşmesi'ni açar.
 - [ ] Kartla sipariş: "3D Secure doğrulanıyor…" beklemesi, sonra sipariş
       **Hazırlanıyor** durumunda açılır; numara `SIP-<yıl>-<5 hane>`.
+- [ ] "3D Secure doğrulanıyor…" sırasında **Sepete dön**'e basılırsa sipariş
+      verilmez, sepet olduğu gibi kalır, sayfa sepette kalır.
+- [ ] Ödemede girişsizken **Üye Ol** → üyelikten sonra ödeme sayfası açılır.
 - [ ] Havaleyle sipariş **Ödeme Bekleniyor** açılır; son ödeme bugün + 3 gün;
       banka hesapları ve IBAN kopyalama görünür.
 - [ ] Sipariş sonrası sepet boşalır ve sipariş detayı açılır.
@@ -650,7 +655,14 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Yönetici hesabıyla sitede giriş: "E-posta ya da şifre hatalı." (olmayan
       hesapla ve yanlış şifreyle de aynı mesaj).
 - [ ] Panelde askıya alınan üye giriş yapamaz; açık oturumu kapanır.
-- [ ] `/giris?next=https://baska-site` girişten sonra dış siteye gitmez.
+- [ ] `/giris?next=https://baska-site` girişten sonra dış siteye gitmez;
+      `/kayit?next=https://baska-site` üyelikten sonra da gitmez (Hesabım açılır).
+- [ ] Oturum kapalıyken `/hesabim/siparislerim` açılıp **Giriş Yap**'a
+      basılınca girişten sonra Siparişlerim açılır; girişteki **Üye Ol**
+      bağlantısı da `?next=` adresini taşır.
+- [ ] Veritabanı modunda Üye Ol'da **Hesap Oluştur**'a, Adreslerim'de
+      **Kaydet**'e, sepette kupon **Uygula**'ya çift tıklama tek istek
+      gönderir (tek üye, tek adres; "zaten kayıtlı" hatası çıkmaz).
 - [ ] `/giris`'te Teknik Servis Girişi'nin altında "Bayi ya da satış
       temsilcisi misiniz? **B2B Girişi**"; bağlantı `/b2b`'yi açar:
       bembeyaz sayfa, üst menü, alt bilgi ve çerez kutusu yok, yalnızca

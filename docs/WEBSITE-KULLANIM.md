@@ -942,7 +942,9 @@ penceresi. Yalnızca panelde aktif olan bayiler listelenir.
 - **İçerik:** Yayındaki etkinlikler, haberler ve blog yazıları.
 - **Sabit sayfalar** (anahtar kelimeleriyle): Teklif Al, bayi bulucu, garanti
   sorgulama ve kaydı, MSDS, Parti Sertifikaları, Ürün Seçici,
-  İletişim, SSS, Hakkımızda, Blog, Etkinlikler, Haberler.
+  İletişim, SSS, Hakkımızda, Blog, Etkinlikler, Haberler. Sonuçta başlık
+  sayfanın adıdır (Panel › Sayfa SEO'daki ad; ör. "Teklif Al", "Yetkili
+  Bayi ve Servis Ağı"); alt başlıkta anahtar kelimeler yazar.
 
 **Arama kuralları:**
 
@@ -1032,7 +1034,8 @@ Adres: `/sepet`. Sepet için giriş gerekmez; ödeme adımında istenir.
   - Adet kutusu ve **Kaldır**.
 - **Sipariş Özeti:**
   - **Kupon kodu:** Özetin üstünde "Kupon kodu" alanı ve **Uygula** vardır
-    (giriş gerekmez; büyük/küçük harf fark etmez).
+    (giriş gerekmez; büyük/küçük harf fark etmez). **Uygula** kod
+    denetlenirken kapalıdır.
     - Uygulanırsa alanın yerine "<KOD> kuponu uygulandı." ve **Kuponu
       kaldır** çıkar; tutarlarda "Kupon (<KOD>)" satırı indirimi eksi olarak
       gösterir.
@@ -1083,7 +1086,7 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
 - **Giriş yapılmamışsa:** "Sipariş vermek için giriş yapın — Online
   siparişler yalnızca üye hesaplarla verilebilir. Sepetiniz giriş yaptıktan
   sonra da korunur." **Giriş Yap** düğmesi girişten sonra ödemeye geri döner;
-  yanında **Üye Ol** vardır.
+  yanındaki **Üye Ol** da üyelikten sonra ödemeye geri döner.
 - **Sepet boşsa:** Boş sepet mesajı görünür.
 - **Stokta olmayan ürün:** Sepette depoda olmayan bir satır varsa sipariş
   verilmez; **Siparişi Tamamla**'ya basınca "Sepetinizde stokta olmayan
@@ -1225,6 +1228,8 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
 
 - Kartla ödemede 1,5 saniyelik "3D Secure doğrulanıyor…" beklemesinden sonra
   ödeme onaylanmış sayılır; para çekilmez.
+- Müşteri bu bekleme sırasında sayfadan çıkarsa (**Sepete dön**, tarayıcının
+  Geri düğmesi) sipariş verilmez, sepet olduğu gibi kalır.
 - Kart programı, kartın ilk 6 hanesinden sabit bir kuralla seçilir;
   bağlanınca ödeme kuruluşunun kart (BIN) sorgusundan gelecek.
 - Siparişte karttan yalnızca marka, program, son 4 hane, taksit sayısı, banka
@@ -1295,7 +1300,9 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
   "Hesabınız silindi." yazar.
 - **Girişten sonra nereye gider:**
   - Adreste `?next=` varsa ve site içi bir adresse oraya gider (ör. ödemeden
-    gelindiyse ödemeye).
+    gelindiyse ödemeye; oturum kapalıyken Hesabım'daki bir sayfa açılıp
+    oradaki **Giriş Yap**'a basıldıysa o sayfaya).
+  - Formun altındaki **Üye Ol** bu adresi Üye Ol sayfasına taşır.
   - Başka bir siteye yönlendirme denemeleri reddedilir.
   - Yoksa Hesabım'a gider.
 
@@ -1319,9 +1326,15 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
 - **Hata mesajları:** "Şifreler eşleşmiyor.", "Üye olmak için Kullanım
   Koşulları'nı kabul etmelisiniz.", "Bu e-posta adresi zaten kayıtlı.", "Şifre
   en az 8 karakter olmalıdır."
+- **Hesap Oluştur** istek sürerken kapalıdır; iki kez basılınca ikinci
+  kayıt denenmez.
 - **Kayıt sonrası:**
-  - Hesap hemen aktif olur ve oturum açılır; üye Hesabım'a gider. Panelden
-    onay gerekmez; üye siteyi hemen kullanabilir.
+  - Hesap hemen aktif olur ve oturum açılır. Panelden onay gerekmez; üye
+    siteyi hemen kullanabilir.
+  - Adreste site içi bir `?next=` varsa (ör. ödemedeki **Üye Ol**'dan
+    gelindiyse) üye oraya döner; yoksa Hesabım'a gider. Başka bir siteye
+    yönlendirme denemeleri reddedilir. Formun altındaki **Giriş Yap** bu
+    adresi giriş sayfasına taşır.
   - `info@zenweld.com`'a "Yeni üye" e-postası gider: ad, e-posta, telefon,
     şehir, tür, firma ve bülten izni.
 
@@ -1378,7 +1391,8 @@ Yap** da aynı işi yapar.
 
 Adres: `/hesabim/...`.
 
-- **Girişsizse:** "Giriş Yap" kutusu çıkar.
+- **Girişsizse:** "Giriş Yap" kutusu çıkar; girişten sonra açılmak istenen
+  sayfaya dönülür (ör. bir sipariş detayı).
 - **Üst kısım:** "Hoş geldiniz, <Ad Soyad>" ve hesap türü rozeti (Bireysel /
   Kurumsal).
 - **Menü:** Genel Bakış, Profil, Tekliflerim, Siparişlerim, Favorilerim,
@@ -1603,6 +1617,7 @@ aşama).
   - Düğmeler: **Düzenle**, **Varsayılan yap**, **Sil**. Silmeden önce
     "“<başlık>” adresi silinsin mi?" diye sorulur.
 - **Yeni Adres Ekle:** Ödeme sayfasındaki adres alanları ve başlık.
+  **Kaydet** istek sürerken kapalıdır; iki kez basılınca iki adres eklenmez.
 - **Varsayılan:** İlk eklenen adres varsayılan olur. Varsayılan adres
   silinirse kalan adreslerden ilk eklenen varsayılan olur. Ödeme sayfasında
   varsayılan adres seçili gelir.

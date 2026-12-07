@@ -97,7 +97,8 @@ test.describe("giriş", () => {
     // Servis oturumu aciksa da site ve panel oturumu acilmis olmaz.
     await page.goto("/hesabim");
     await page.locator("main").getByRole("link", { name: "Giriş Yap" }).click();
-    await expect(page).toHaveURL(/\/giris$/);
+    // Giristen sonra Hesabim'a donulur (kod incelemesi 8.10).
+    await expect(page).toHaveURL(/\/giris\?next=%2Fhesabim$/);
     await page.fill("#email", email);
     await page.fill("#password", password);
     await page.click("main form button[type=submit]");

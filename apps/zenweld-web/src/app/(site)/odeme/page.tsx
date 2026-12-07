@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, CreditCard, Landmark, User as UserIcon } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
@@ -104,6 +104,15 @@ export default function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(false);
   const bot = useBotTrap();
+  // Musteri 3D Secure beklemesinde sayfadan cikarsa ("Sepete don", Geri)
+  // siparis verilmez, sepet bosalmaz (kod incelemesi 8.6).
+  const left = useRef(false);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+    };
+  }, []);
 
   if (!ready || !cart.ready || !addressesReady || placed) {
     return <div className="zw-container py-20 text-center text-zw-grey-500">{t.common.loading}</div>;
@@ -121,7 +130,7 @@ export default function CheckoutPage() {
               <Link href="/giris?next=/odeme">
                 <Button size="lg">{t.nav.login}</Button>
               </Link>
-              <Link href="/kayit">
+              <Link href="/kayit?next=/odeme">
                 <Button size="lg" variant="outline">
                   {t.nav.register}
                 </Button>
@@ -266,6 +275,9 @@ export default function CheckoutPage() {
     }
   };
 
+  /** 3D Secure onayi taklidi (gercek POS baglanana kadar; K-97). Sayfadan cikildiysa false. */
+  const confirm3ds = () => new Promise<boolean>((resolve) => setTimeout(() => resolve(!left.current), DEMO_3DS_MS));
+
   /**
    * Veritabani modu: tarayici yalnizca sepet satirlarini, kupon kodunu,
    * adres ve fatura bilgisini, odeme yontemini ve kartin ilk 6 ve son 4
@@ -281,8 +293,7 @@ export default function CheckoutPage() {
    */
   const submitToServer = async () => {
     setProcessing(true);
-    // Kartta 3D Secure onayi taklit edilir (gercek POS baglanana kadar; K-97).
-    if (method === "card") await new Promise((resolve) => setTimeout(resolve, DEMO_3DS_MS));
+    if (method === "card" && !(await confirm3ds())) return;
     const digits = digitsOnly(card.number);
     const lines = cart.lines.map((l) => ({ productId: l.product.id, variantId: l.variantId, quantity: l.quantity }));
     const answer = await accountRequest<{ code: string }>("/api/siparis", "ver", {
@@ -333,7 +344,15 @@ export default function CheckoutPage() {
       });
 
     const finish = () => {
-      const record = order();
+      let record: ReturnType<typeof order>;
+      try {
+        record = order();
+      } catch {
+        // Beklenmeyen hata: dugme "Isleniyor"da kalmasin (kod incelemesi 8.6).
+        setProcessing(false);
+        setError(t.checkout.failed);
+        return;
+      }
       // Tarayici deposu doluysa siparis yazilmadi: sepet kalir, hata gosterilir (kod incelemesi 1.7).
       if (!record) {
         setProcessing(false);
@@ -351,7 +370,7 @@ export default function CheckoutPage() {
 
     if (method === "card") {
       setProcessing(true);
-      setTimeout(finish, DEMO_3DS_MS);
+      void confirm3ds().then((stay) => stay && finish());
     } else {
       finish();
     }

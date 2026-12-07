@@ -122,12 +122,16 @@ function AddressForm({
     return { fullName, phone, city, district, line, title };
   });
   const [error, setError] = useState(false);
+  // Istek surerken Kaydet kapali: cift tiklama iki adres eklemesin (kod incelemesi 8.11).
+  const [saving, setSaving] = useState(false);
   const set = (key: keyof typeof address, value: string) => setAddress((a) => ({ ...a, [key]: value }));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     if (!addressComplete(address)) return setError(true);
-    const result = await onSave({ ...address, title: address.title.trim() || t.checkout.shippingAddress });
+    setSaving(true);
+    const result = await onSave({ ...address, title: address.title.trim() || t.checkout.shippingAddress }).finally(() => setSaving(false));
     setProblem(result.ok ? null : (result.error ?? null));
   };
 
@@ -147,7 +151,9 @@ function AddressForm({
       {error && !addressComplete(address) && <Alert tone="danger">{t.checkout.required}</Alert>}
       {problem && <Alert tone="danger">{problem}</Alert>}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit">{t.common.save}</Button>
+        <Button type="submit" disabled={saving}>
+          {t.common.save}
+        </Button>
         <Button type="button" variant="outline" onClick={onCancel}>
           {t.common.cancel}
         </Button>
