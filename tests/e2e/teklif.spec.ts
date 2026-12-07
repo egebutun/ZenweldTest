@@ -120,3 +120,25 @@ test("Teklif Al ürün listesinde Ekipmanlar'daki yayındaki ürünlerin hepsi v
   }
   expect(problems).toEqual([]);
 });
+
+test("bozuk teklif listesi kaydı siteyi düşürmez: liste boş başlar; adet 9.999'u geçmez (kod incelemesi 8.9)", async ({ page, problems }) => {
+  for (const broken of ["null", "{}", '{"productId":"x"}', "{bozuk"]) {
+    await page.addInitScript((value) => localStorage.setItem("zenweld.quotelist.v1", value), broken);
+    await page.goto("/");
+    await expect(page.locator("body"), broken).not.toContainText("Bir sorun oluştu");
+    await page.goto("/teklif-al");
+    await toProducts(page);
+    await expect(page.locator("main"), broken).toContainText("Teklif listeniz boş");
+  }
+
+  // Elle yazilan buyuk adet sinira cekilir (sunucu da 9.999'dan fazlasini almaz).
+  await page.addInitScript(() => localStorage.removeItem("zenweld.quotelist.v1"));
+  await page.goto("/teklif-al");
+  await toProducts(page);
+  await pickModel(page, /^Kaynak Makineleri/, /^MMA/, "Ultimate 255 MMA Elektrot Kaynak Makinesi");
+  await page.getByRole("button", { name: "Teklif Listesine Ekle" }).click();
+  const quantity = page.getByLabel("Adet").last();
+  await quantity.fill("50000");
+  await expect(quantity).toHaveValue("9999");
+  expect(problems).toEqual([]);
+});

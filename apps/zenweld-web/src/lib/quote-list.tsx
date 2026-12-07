@@ -9,8 +9,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { findVariant, isQuotable, productOptionsView } from "@zenweld/data";
+import { clampQuoteQuantity, findVariant, isQuotable, productOptionsView } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
+import { parseStoredLines } from "./stored-lines";
 import { resolveVariant } from "./variants";
 
 /**
@@ -24,6 +25,9 @@ import { resolveVariant } from "./variants";
  * listede gorunmez ve teklife eklenmez. Secenekli urunde
  * varyant da saklanir; ayni urunun farkli varyantlari ayri satirdir.
  * Varyanti artik bulunmayan satir da (sepetteki gibi) gorunmez.
+ * Depodaki kayit sepetteki gibi denetlenerek okunur (bozuk kayit siteyi
+ * dusurmez), baska sekmedeki degisiklik alinir, adet 1–9.999 (sunucudaki
+ * sinirla ayni; kod incelemesi 8.9).
  */
 
 export interface QuoteLineItem {
@@ -55,6 +59,8 @@ interface QuoteListValue {
 }
 
 const STORAGE_KEY = "zenweld.quotelist.v1";
+const readStored = (raw: string | null): QuoteLineItem[] =>
+  parseStoredLines(raw, (l) => ({ productName: typeof l.productName === "string" ? l.productName : "" }), clampQuoteQuantity);
 const QuoteListContext = createContext<QuoteListValue | null>(null);
 
 export function QuoteListProvider({ children }: { children: ReactNode }) {
@@ -82,11 +88,17 @@ export function QuoteListProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw) as QuoteLineItem[]);
+      setItems(readStored(window.localStorage.getItem(STORAGE_KEY)));
     } catch {
-      /* yok say */
+      /* depo kapali: liste bos baslar */
     }
+    // Baska sekmede degisen liste buraya da alinir; yoksa bu sekmenin bir
+    // sonraki degisikligi oradaki eklemeyi silerdi.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) setItems(readStored(event.newValue));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const persist = useCallback((next: QuoteLineItem[]) => {
@@ -106,10 +118,10 @@ export function QuoteListProvider({ children }: { children: ReactNode }) {
         const next = existing
           ? prev.map((i) =>
               lineKey(i) === key
-                ? { ...i, quantity: i.quantity + quantity }
+                ? { ...i, quantity: clampQuoteQuantity(i.quantity + quantity) }
                 : i,
             )
-          : [...prev, { ...item, quantity }];
+          : [...prev, { ...item, quantity: clampQuoteQuantity(quantity) }];
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         } catch {
@@ -132,7 +144,7 @@ export function QuoteListProvider({ children }: { children: ReactNode }) {
     (key: string, quantity: number) => {
       persist(
         stored.map((i) =>
-          lineKey(i) === key ? { ...i, quantity: Math.max(1, quantity) } : i,
+          lineKey(i) === key ? { ...i, quantity: clampQuoteQuantity(quantity) } : i,
         ),
       );
     },

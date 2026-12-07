@@ -47,6 +47,7 @@ import {
   type WarrantyRecord,
   type ZenweldDatabase,
   isServiceableProduct,
+  MAX_QUOTE_QUANTITY,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { nextRecordCode } from "./codes";
@@ -89,7 +90,6 @@ const record = (value: unknown): Record<string, unknown> =>
 const newId = (prefix: string) => `${prefix}-${randomBytes(8).toString("hex")}`;
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const MAX_QUOTE_LINES = 100;
-const MAX_QUOTE_QUANTITY = 9999;
 
 /* ------------------------------- Teklif ------------------------------- */
 

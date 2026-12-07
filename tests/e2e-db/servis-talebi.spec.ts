@@ -122,6 +122,9 @@ test("yönetici: Fatura Kontrol'de talebi olan makine önce; Servis Kayıtları'
   await detail.getByRole("button", { name: "Bu noktaya ata" }).click();
   await expect(page.getByText("Ege Kaynak Sanayi noktasına atandı.")).toBeVisible();
   expect(await row()).toEqual({ status: "assigned", service_dealer_id: "d-ege-kaynak", service_center: false });
+  // Atamadan sonra talep sunucudan yenilenince panel yeniden kurulur ve secim
+  // o anki noktaya doner; ikinci secim yenileme geldikten sonra yapilir.
+  await expect(page.locator(`[data-servis-detay="${code}"] [data-servis-atama]`)).toContainText("Şu anda: Ege Kaynak Sanayi");
   await page.locator(`[data-servis-detay="${code}"]`).getByLabel("Servis noktası").selectOption("d-ostim-kaynak");
   await page.locator(`[data-servis-detay="${code}"]`).getByRole("button", { name: "Bu noktaya ata" }).click();
   await expect(page.getByText("Ostim Kaynak Ekipmanları noktasına atandı.")).toBeVisible();

@@ -17,12 +17,7 @@ import {
 import { listProducts, useDatabase, useNow } from "@zenweld/store";
 import { Button, EmptyState } from "@zenweld/ui";
 import { ProductGrid } from "./ProductGrid";
-import {
-  applyFilters,
-  DEFAULT_FILTERS,
-  ProductFilters,
-  type FilterState,
-} from "./ProductFilters";
+import { ProductFilters, sortFromQuery, sortProducts, writeSortToQuery, type SortKey } from "./ProductFilters";
 import { useT } from "@/lib/i18n-client";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { catalogTrail } from "@/lib/catalog";
@@ -48,7 +43,6 @@ export function CategoryListing({ section, categorySlug, page: initialPage = 1 }
   const t = useT();
   const db = useDatabase();
   const now = useNow();
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [page, setPage] = useState(initialPage);
   // Adresin sorgu kismi; secim bundan kategorinin filtrelerine gore okunur
@@ -71,42 +65,38 @@ export function CategoryListing({ section, categorySlug, page: initialPage = 1 }
     () => selectionFromQuery(new URLSearchParams(query), categoryFilters),
     [query, categoryFilters],
   );
+  const sort = useMemo(() => sortFromQuery(new URLSearchParams(query)), [query]);
   const facets = useMemo(() => filterFacets(categoryFilters, scoped, selection), [categoryFilters, scoped, selection]);
   const filtered = useMemo(
-    () => applyFilters(applyFilterSelection(scoped, categoryFilters, selection), filters, now),
-    [scoped, categoryFilters, selection, filters, now],
+    () => sortProducts(applyFilterSelection(scoped, categoryFilters, selection), sort, now),
+    [scoped, categoryFilters, selection, sort, now],
   );
 
   const basePath = category ? categoryHref(category) : "";
   const shown = pageItems(filtered, page, PRODUCTS_PER_PAGE);
 
-  // Secim adrese yazilir: link paylasilinca ve geri donulunce ayni secimle
-  // acilir. Secim degisince liste 1. sayfaya doner.
-  const select = (next: FilterSelection) => {
+  // Filtre secimi ve siralama adrese yazilir: link paylasilinca, sayfa
+  // degisince ve geri donulunce ayni secimle acilir (sayfa baglantilari
+  // adresin sorgu kismini tasir). Degisince liste 1. sayfaya doner.
+  const writeQuery = (params: URLSearchParams) => {
     const url = new URL(window.location.href);
-    url.search = writeSelectionToQuery(url.searchParams, next, categoryFilters).toString();
+    url.search = params.toString();
     if (page > 1 && basePath) url.pathname = basePath;
     window.history.replaceState(null, "", url);
     setQuery(url.search);
     setPage(1);
   };
-  const changeFilters = (next: FilterState) => {
-    if (page > 1 && basePath) window.history.replaceState(null, "", `${basePath}${window.location.search}`);
-    setPage(1);
-    setFilters(next);
-  };
+  const current = () => new URLSearchParams(window.location.search);
+  const select = (next: FilterSelection) => writeQuery(writeSelectionToQuery(current(), next, categoryFilters));
+  const changeSort = (next: SortKey) => writeQuery(writeSortToQuery(current(), next));
   const toggleValue = (filterId: string, valueId: string) => {
     const own = selection[filterId] ?? [];
     select({ ...selection, [filterId]: own.includes(valueId) ? own.filter((v) => v !== valueId) : [...own, valueId] });
   };
-  const clear = () => {
-    setFilters(DEFAULT_FILTERS);
-    setPage(1);
-    select({});
-  };
+  const clear = () => writeQuery(writeSortToQuery(writeSelectionToQuery(current(), {}, categoryFilters), "featured"));
   const panelProps = {
-    value: filters,
-    onChange: changeFilters,
+    sort,
+    onSortChange: changeSort,
     resultCount: filtered.length,
     facets,
     onToggleValue: toggleValue,

@@ -425,6 +425,10 @@ Her seviyede üstte konum satırı (ör. Ekipmanlar › Kaynak Makineleri ›
     kampanya uygulanmış haliyle.
   - **İsme göre (A-Z):** Türkçe alfabe sırasıyla.
   - **En yeniler:** Ürünün eklenme tarihine göre.
+  - Seçilen sıralama sayfa adresine yazılır (`?siralama=fiyat-artan`,
+    `fiyat-azalan`, `ad`, `yeni`; Önerilen yazılmaz). 2. sayfaya geçince,
+    link paylaşılınca ve geri dönülünce aynı sıralamayla açılır. Sıralama
+    ya da filtre değişince liste 1. sayfaya döner.
 - **Filtreler** (filtresi olan kategoride; bugün ekipmanların 8 alt
   kategorisi, KARARLAR K-76):
   - Sıralamanın altında her filtre bir başlık (ör. "Model Serisi") ve
@@ -1682,11 +1686,13 @@ gelinir.
      - Aynı ürün ve kombinasyon tekrar eklenirse listedeki adet artar.
    - **Teklif Listeniz (N):** Her satırda seçilen kombinasyonun fotoğrafı,
      ürün adı, altında seçenekler ve ürün kodu ("Torç Uzunluğu: 5 m ·
-     ZW30100000024-5M"), adet kutusu (en az 1) ve silme düğmesi (Çıkar).
+     ZW30100000024-5M"), adet kutusu (en az 1, en fazla 9.999) ve silme
+     düğmesi (Çıkar).
      Seçenekli ürünün her kombinasyonu ayrı satırdır.
    - **Saklanma (Demo notu):** Liste tarayıcıda tutulur. Yayından kalkan ya da
      Ekipmanlar dışına taşınan ürün ve seçeneği artık bulunmayan satır
-     gösterilmez.
+     gösterilmez. Başka sekmede yapılan değişiklik bu sekmeye de gelir.
+     Tarayıcıdaki kayıt bozulmuşsa liste boş başlar; site hata vermez.
    - **Liste boşsa:** "Teklif listeniz boş. Yukarıdan model seçip listeye
      ekleyin."
 3. **Ödeme Tercihi** (zorunlu):

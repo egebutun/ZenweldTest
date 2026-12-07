@@ -606,7 +606,8 @@ verir. Kurallar sunucuda yeniden denetlenir; ürün adı, kodu ve seçenek adı
 tarayıcıdan değil katalogdan alınır. Listedeki bir ürün ya da seçenek artık
 yoksa ya da Ekipmanlar dışındaysa teklif alınmaz: "Teklif listenizdeki bazı
 ürünler değişti ya da artık listelenmiyor. Listenizi kontrol edin." Adet
-1–9.999.
+1–9.999; teklif listesi de adedi bu aralığa çeker (iki modda; sepette
+1–99).
 
 Kod: `apps/zenweld-web/src/app/(site)/teklif-al/page.tsx`,
 `packages/store/src/repo/commerce.ts`, `packages/data/src/forms.ts`;

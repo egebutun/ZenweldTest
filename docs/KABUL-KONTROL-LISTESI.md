@@ -507,6 +507,11 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 ## 6. Arama ve Ürün Seçici
 
 - [ ] Arama Türkçe karakter farkını gözetmez ("kaynak" / "KAYNAK").
+- [ ] Kategoride "İsme göre (A-Z)" seçilince adres `?siralama=ad` olur;
+      2. sayfa aynı sıralamayla açılır, iki sayfada ortak ürün olmaz;
+      **Filtreleri Temizle** sıralamayı da kaldırır.
+- [ ] Teklif listesi: tarayıcıdaki kayıt bozulsa da (`zenweld.quotelist.v1`)
+      site açılır, liste boş başlar; adet kutusuna 50000 yazılınca 9999 olur.
 - [ ] Aramada sabit sayfanın başlığı sayfanın adıdır: "teklif" → "Teklif
       Al", "nereden alabilirim" → "Yetkili Bayi ve Servis Ağı".
 - [ ] Panelde ürüne yazılan anahtar kelimeyle ürün aramada bulunur.

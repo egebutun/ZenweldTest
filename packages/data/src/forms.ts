@@ -20,6 +20,11 @@ export const SERVICE_COMPLAINT_MAX = 400;
 
 /** Kayit numarasi onekleri: TKL-2026-0004, SRV-2026-0034 (yil Turkiye saatine gore). */
 export const quoteCodePrefix = (at: Date) => `TKL-${turkeyYear(at)}-`;
+
+/** Teklif satirinda adet 1–9.999 (sepette 1–99; IS-KURALLARI › Teklif). */
+export const MAX_QUOTE_QUANTITY = 9999;
+export const clampQuoteQuantity = (quantity: number) =>
+  Math.max(1, Math.min(MAX_QUOTE_QUANTITY, Math.floor(Number(quantity)) || 1));
 export const serviceCodePrefix = (at: Date) => `SRV-${turkeyYear(at)}-`;
 export const FORM_CODE_DIGITS = 4;
 

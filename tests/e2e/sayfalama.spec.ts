@@ -60,3 +60,39 @@ test("kategori: 24'ten fazla ürün sayfalanır; 2. sayfanın başlığı ve as�
   expect(html).toMatch(/<title>[^<]* — Sayfa 2 \| ZENWELD<\/title>/);
   expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^"]*${base}/sayfa/2"`));
 });
+
+test("kategori: seçilen sıralama adreste durur, 2. sayfada da geçerli; ürün iki sayfada birden görünmez (kod incelemesi 8.5)", async ({ page, problems }) => {
+  const base = "/ekipmanlar/kaynak-makineleri/mig-gazalti-kaynak-makineleri";
+  await page.goto(base);
+  await changeDb(page, (db) => {
+    const model = db.products.find((p) => p.active && p.categorySlug === "mig-gazalti-kaynak-makineleri")!;
+    for (let i = 1; i <= 26; i++) {
+      db.products.push({ ...model, id: `p-e2e-${i}`, slug: `e2e-urun-${i}`, sku: `ZW-E2E-SIRA-${i}`, name: `Deneme Ürün ${String(i).padStart(2, "0")}`, order: 100 - i, options: undefined });
+    }
+  });
+  const links = async () =>
+    new Set(
+      (await page.locator('main a[href^="/urun/"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")))).filter(
+        (h): h is string => !!h,
+      ),
+    );
+  await expect.poll(async () => (await links()).size).toBe(24);
+  const sort = page.getByLabel("Sırala").first();
+  await sort.selectOption({ label: "İsme göre (A-Z)" });
+  await expect(page).toHaveURL(new RegExp(`${base}\\?siralama=ad$`));
+  const first = await links();
+
+  await page.getByRole("navigation", { name: "Sayfalar" }).getByRole("link", { name: "Sayfa 2" }).click();
+  await expect(page).toHaveURL(new RegExp(`${base}/sayfa/2\\?siralama=ad$`));
+  await expect(page.getByLabel("Sırala").first()).toHaveValue("nameAsc");
+  await expect.poll(async () => (await links()).size).toBeGreaterThan(0);
+  const second = await links();
+  // Iki sayfa ayni siralamanin parcalari: ortak urun yok, hepsi bir arada.
+  expect([...second].filter((h) => first.has(h))).toEqual([]);
+
+  // Filtreleri Temizle siralamayi da kaldirir ve 1. sayfaya doner.
+  await page.getByRole("button", { name: "Filtreleri Temizle" }).first().click();
+  await expect(page).toHaveURL(new RegExp(`${base}$`));
+  await expect(page.getByLabel("Sırala").first()).toHaveValue("featured");
+  expect(problems).toEqual([]);
+});

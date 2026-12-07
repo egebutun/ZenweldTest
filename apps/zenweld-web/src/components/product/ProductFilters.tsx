@@ -7,31 +7,49 @@ import { newestFirst } from "@zenweld/utils";
 
 export type SortKey = "featured" | "priceAsc" | "priceDesc" | "nameAsc" | "newest";
 
-export interface FilterState {
-  sort: SortKey;
-  maxPrice: number | null;
+/**
+ * Siralama da filtreler gibi adreste durur (?siralama=fiyat-artan): sayfa
+ * degisince, link paylasilinca ve geri donulunce korunur (kod incelemesi
+ * 8.5). "Onerilen" (varsayilan) adrese yazilmaz.
+ */
+export const SORT_PARAM = "siralama";
+const SORT_SLUGS: Record<Exclude<SortKey, "featured">, string> = {
+  priceAsc: "fiyat-artan",
+  priceDesc: "fiyat-azalan",
+  nameAsc: "ad",
+  newest: "yeni",
+};
+
+/** Adresteki siralama; tanimadigi deger "Onerilen" sayilir. */
+export function sortFromQuery(params: URLSearchParams): SortKey {
+  const slug = params.get(SORT_PARAM);
+  const hit = (Object.entries(SORT_SLUGS) as [SortKey, string][]).find(([, s]) => s === slug);
+  return hit ? hit[0] : "featured";
 }
 
-export const DEFAULT_FILTERS: FilterState = {
-  sort: "featured",
-  maxPrice: null,
-};
+/** Siralamayi adres parametrelerine yazar; diger parametreler korunur. */
+export function writeSortToQuery(params: URLSearchParams, sort: SortKey): URLSearchParams {
+  const next = new URLSearchParams(params);
+  if (sort === "featured") next.delete(SORT_PARAM);
+  else next.set(SORT_PARAM, SORT_SLUGS[sort]);
+  return next;
+}
 
 /**
  * Kategori sayfasinin sol sutunu (telefonda Filtreler penceresi): siralama
  * ve kategorinin filtreleri. Filtrelerin kurallari: packages/data/src/filters.ts.
  */
 export function ProductFilters({
-  value,
-  onChange,
+  sort,
+  onSortChange,
   resultCount,
   facets,
   onToggleValue,
   onClear,
   showTitle = true,
 }: {
-  value: FilterState;
-  onChange: (next: FilterState) => void;
+  sort: SortKey;
+  onSortChange: (next: SortKey) => void;
   resultCount: number;
   /** Kategorinin filtreleri (filterFacets); filtresiz kategoride bos */
   facets: FilterFacet[];
@@ -56,10 +74,7 @@ export function ProductFilters({
       </div>
 
       <FormRow label={t.filters.sort}>
-        <Select
-          value={value.sort}
-          onChange={(e) => onChange({ ...value, sort: e.target.value as SortKey })}
-        >
+        <Select value={sort} onChange={(e) => onSortChange(e.target.value as SortKey)}>
           <option value="featured">{t.filters.sortFeatured}</option>
           <option value="priceAsc">{t.filters.sortPriceAsc}</option>
           <option value="priceDesc">{t.filters.sortPriceDesc}</option>
@@ -107,18 +122,14 @@ export function ProductFilters({
 }
 
 /**
- * Filtre ve siralama. Fiyat filtresi ve fiyata gore siralama, musterinin
- * GORDUGU fiyatla (kampanya uygulanmis) yapilir; aksi halde "fiyata gore
- * artan" listede indirimli urun yanlis sirada durur.
+ * Siralama. Fiyata gore siralama musterinin GORDUGU fiyatla (kampanya
+ * uygulanmis) yapilir; aksi halde "fiyata gore artan" listede indirimli urun
+ * yanlis sirada durur.
  */
-export function applyFilters(items: Product[], filters: FilterState, now?: Date): Product[] {
-  let out = items;
+export function sortProducts(items: Product[], sort: SortKey, now?: Date): Product[] {
   const price = (p: Product) => salePriceExVat(p, now);
-
-  if (filters.maxPrice != null) out = out.filter((p) => price(p) <= filters.maxPrice!);
-
-  const sorted = [...out];
-  switch (filters.sort) {
+  const sorted = [...items];
+  switch (sort) {
     case "priceAsc":
       sorted.sort((a, b) => price(a) - price(b));
       break;

@@ -26,6 +26,7 @@ import {
   type PricedCartLine,
 } from "@zenweld/data";
 import { checkCoupon, getShopSettings, isProductInStock, useDatabase, useNow } from "@zenweld/store";
+import { parseStoredLines } from "./stored-lines";
 import { activeVariant } from "./variants";
 
 export { MAX_LINE_QUANTITY };
@@ -92,39 +93,6 @@ const COUPON_KEY = "zenweld.cart.coupon.v1";
 /** Sunucuda dogrulanamayan kuponun yeniden sorulma araligi (kod incelemesi 1.6). */
 const COUPON_RETRY_MS = 5_000;
 
-/**
- * Varyant kimligi. Eski sepet satiri secimi "secenek -> deger" olarak
- * saklardi; tek secenekli urunde varyantin kimligi degerin kimligidir.
- */
-function storedVariantId(line: { variantId?: unknown; selection?: unknown }): string | undefined {
-  if (typeof line.variantId === "string") return line.variantId;
-  if (line.selection && typeof line.selection === "object") {
-    const values = Object.values(line.selection as Record<string, unknown>);
-    if (values.length === 1 && typeof values[0] === "string") return values[0];
-  }
-  return undefined;
-}
-
-/** Depodaki sepet: bicimi bozuk satirlar atilir, adetler duzeltilir. */
-function parseStored(raw: string | null): StoredLine[] {
-  if (!raw) return [];
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (!Array.isArray(value)) return [];
-    return value.flatMap((l) =>
-      l && typeof l.productId === "string"
-        ? [{
-            productId: l.productId,
-            variantId: storedVariantId(l),
-            quantity: clampQuantity(l.quantity),
-          }]
-        : [],
-    );
-  } catch {
-    return [];
-  }
-}
-
 const CartContext = createContext<CartValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -139,7 +107,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      setStored(parseStored(window.localStorage.getItem(STORAGE_KEY)));
+      setStored(parseStoredLines(window.localStorage.getItem(STORAGE_KEY)));
       setCouponCode(window.localStorage.getItem(COUPON_KEY) || null);
     } catch {
       /* yok say */
@@ -148,7 +116,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     // Baska sekmede degisen sepet buraya da alinir; yoksa bu sekmenin bir
     // sonraki degisikligi oradaki eklemeyi silerdi.
     const onStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY || event.key === null) setStored(parseStored(event.newValue));
+      if (event.key === STORAGE_KEY || event.key === null) setStored(parseStoredLines(event.newValue));
       if (event.key === COUPON_KEY || event.key === null) setCouponCode(event.newValue || null);
     };
     window.addEventListener("storage", onStorage);

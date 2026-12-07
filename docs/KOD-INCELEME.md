@@ -779,26 +779,6 @@ incelemenin iki maddesi (görsel boyutları, Lorem ipsum) burada doğrulandı
 ve bu parçaya alındı. Kararınızı bekleyen 17. ve 18. madde bu parçadan;
 12. ve 16. madde genişledi.
 
-8.5 **Kategoride seçilen sıralama 2. sayfaya taşınmıyor.** Düşük · iki mod
-   (bugün hiçbir kategoride 24'ten fazla ürün yok; katalog büyüyünce
-   görünür).
-   - Yer: `components/product/CategoryListing.tsx:51,89-93`,
-     `components/common/Pager.tsx:33`.
-   - Sorun: "Fiyat: artan" seçilip 2. sayfaya geçilince liste "Önerilen"
-     sıranın 2. sayfasını gösterir; bazı ürünler iki kez görünür, bazıları
-     hiç görünmez.
-   - Düzeltme: sıralama da filtreler gibi adrese yazılsın. Test:
-     `tests/e2e/sayfalama.spec.ts`. WEBSITE-KULLANIM › Kategori sayfası.
-8.9 **Bozuk teklif listesi kaydı bütün siteyi hata sayfasına düşürüyor.**
-   Düşük · iki mod.
-   - Yer: `lib/quote-list.tsx:83-90` (`JSON.parse(raw) as QuoteLineItem[]`).
-   - Sorun: tarayıcı deposundaki değer dizi değilse (`null`, nesne) site
-     layout'undaki sağlayıcı hata verir; o tarayıcıda her sayfa genel hata
-     sayfasına düşer, "Tekrar dene" düzeltmez. Başka sekmedeki değişiklik
-     alınmıyor, adede üst sınır yok.
-   - Düzeltme: sepetteki gibi denetimli okuma (`parseStored`), sekme
-     eşitlemesi ve adet sınırı (`lib/cart.tsx:106-124`).
-
 **Hız (8. parça):** SEO.md › 18 › madde 33–45'e taşındı (8. parçanın
 Hız notlarındaki 1 → 33, 2 → 34, 3 → 35, 4 → 36, 5 → 37, 6 → 38, 7 → 39,
 8 → 40, 9 → 41, 10 → 42, 11 → 43, 12 → 44, 13 → 45).

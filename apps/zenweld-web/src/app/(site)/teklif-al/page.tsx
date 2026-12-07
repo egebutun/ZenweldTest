@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Trash2 } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import { createQuote, useDatabase } from "@zenweld/store";
-import { productOptionsView, type PaymentPreference, type User } from "@zenweld/data";
+import { MAX_QUOTE_QUANTITY, productOptionsView, type PaymentPreference, type User } from "@zenweld/data";
 import { Alert, Badge, Button, FormRow, Input, ProductImage, Select, Textarea } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { accountRequest } from "@/lib/account-api";
@@ -301,6 +301,7 @@ export default function QuotePage() {
                       <input
                         type="number"
                         min={1}
+                        max={MAX_QUOTE_QUANTITY}
                         aria-label={t.quote.quantity}
                         value={item.quantity}
                         onChange={(e) => quoteList.setQuantity(item.key, Number(e.target.value))}
