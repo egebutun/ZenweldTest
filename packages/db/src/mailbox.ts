@@ -87,7 +87,8 @@ function imapSource(host: string, user: string, pass: string, port: number, fold
           if (content) await mail(uid, content);
         }
         // Hepsi alindiysa kutunun sonuna kadar gozden gecti; kalan varsa son alinana kadar.
-        const seenUpTo = uids.length < found.length ? uids[uids.length - 1] : Math.max(box.uidNext - 1, fresh ? 0 : state.lastUid);
+        const lastTaken = uids.at(-1);
+        const seenUpTo = lastTaken !== undefined && uids.length < found.length ? lastTaken : Math.max(box.uidNext - 1, fresh ? 0 : state.lastUid);
         return { seenUpTo };
       } finally {
         await client.logout().catch(() => undefined);
@@ -259,7 +260,8 @@ export async function readMailboxes(db: AuditDb, sources: MailboxSource[], own: 
         },
       );
       position = { ...position, lastUid: Math.max(position.lastUid, seenUpTo) };
-      const lastError = rejected.length ? tr.panel.mailboxSkipped(rejected.length, rejected[0]) : undefined;
+      const [firstRejected] = rejected;
+      const lastError = firstRejected !== undefined ? tr.panel.mailboxSkipped(rejected.length, firstRejected) : undefined;
       await saveMailboxState(db, { mailbox: source.key, ...position, ...(lastError && { lastError }) }, at);
       runs.push({ mailbox: source.key, read, imported, ...(rejected.length && { skipped: rejected.length }) });
     } catch (error) {

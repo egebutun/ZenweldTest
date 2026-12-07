@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase, PgTable } from "drizzle-orm/pg-core";
 import type * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * Kayit numarasi: onek basina sayac (record_counters) bir artar. Sayac
@@ -22,5 +23,5 @@ export async function nextRecordCode(
      WHERE starts_with(code, ${prefix}::text) AND substring(code from ${from}::int) ~ '^[0-9]+$'
     ON CONFLICT (prefix) DO UPDATE SET last_number = greatest(r.last_number, excluded.last_number - 1) + 1
     RETURNING last_number`);
-  return `${prefix}${String(result.rows[0].last_number).padStart(digits, "0")}`;
+  return `${prefix}${String(single(result.rows).last_number).padStart(digits, "0")}`;
 }

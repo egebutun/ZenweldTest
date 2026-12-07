@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { createSeedDatabase } from "@zenweld/data";
 import { createDb } from "../src/client";
 import { seedDatabase } from "../src/seed";
+import { single } from "../src/rows";
 
 /**
  * npm run db:seed — sitenin ornek verisini (packages/data) bilgisayardaki
@@ -17,7 +18,7 @@ if (!/@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) {
 const { db, pool } = createDb(url);
 try {
   const { rows } = await db.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM products`);
-  if (rows[0].n > 0) {
+  if (single(rows).n > 0) {
     console.error("Veritabanında kayıt var; örnek veri yalnızca boş veritabanına yüklenir. Önce: npm run db:reset");
     process.exit(1);
   }

@@ -3,6 +3,7 @@ import type { PgDatabase, PgQueryResultHKT, PgTable } from "drizzle-orm/pg-core"
 import type { Product, ZenweldDatabase } from "@zenweld/data";
 import { logEmail } from "./email-log";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * ORNEK VERIYI TABLOLARA YUKLEME (npm run db:seed; docs/SUNUCU.md › 5)
@@ -43,7 +44,7 @@ export function carrierId(name: string): string {
   const map: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };
   return name
     .toLocaleLowerCase("tr")
-    .replace(/[çğıöşü]/g, (ch) => map[ch])
+    .replace(/[çğıöşü]/g, (ch) => map[ch] ?? ch)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
@@ -918,16 +919,18 @@ export async function seedDatabase(db: Database, data: ZenweldDatabase): Promise
   // Zenweld depo stogu: tek bir SAP okumasi olarak yazilir.
   if (data.warehouseStock.length > 0) {
     const syncedAt = data.warehouseStock.reduce((max, r) => (r.syncedAt > max ? r.syncedAt : max), "");
-    const [run] = await db
-      .insert(s.sapSyncRuns)
-      .values({
-        kind: "stock",
-        startedAt: new Date(syncedAt),
-        finishedAt: new Date(syncedAt),
-        status: "success",
-        rowsRead: data.warehouseStock.length,
-      })
-      .returning({ id: s.sapSyncRuns.id });
+    const run = single(
+      await db
+        .insert(s.sapSyncRuns)
+        .values({
+          kind: "stock",
+          startedAt: new Date(syncedAt),
+          finishedAt: new Date(syncedAt),
+          status: "success",
+          rowsRead: data.warehouseStock.length,
+        })
+        .returning({ id: s.sapSyncRuns.id }),
+    );
     const rows = data.warehouseStock.map((r) => ({
       sapItemCode: r.sapItemCode,
       itemName: r.itemName,

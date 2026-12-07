@@ -19,6 +19,7 @@ import { readServicePrices, readServiceRequests } from "./read";
 import { accountPoint, readRequestWarranties } from "./service-flow";
 import { lockServiceRequest, serviceActorOf } from "./spare-parts";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * IS KAYDI VE UCRET SATIRLARI SUNUCUDA (veritabani modu; 5.1; KARARLAR
@@ -36,7 +37,7 @@ type Result = PanelResult<{ request: ServiceRequest }>;
 const minutesOf = (value: unknown): number | undefined => (value === undefined || value === null || value === "" ? undefined : typeof value === "number" ? value : Number.NaN);
 
 async function reread(db: AuditDb, id: string): Promise<ServiceRequest> {
-  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
+  const request = single(await readServiceRequests(db, eq(s.serviceRequests.id, id)));
   return request;
 }
 

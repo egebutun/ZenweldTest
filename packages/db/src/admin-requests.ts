@@ -20,6 +20,7 @@ import { checkRow, fail, isFailure, saved, text, unchanged, type PanelResult, ty
 import { countRows, searchLike } from "./panel-lists";
 import { readQuotes, readServiceRequests, readWarranties, reviewRecord } from "./read";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * PANEL › TALEPLER SUNUCUDA (veritabani modu; Asama 5, 2. alan; KARARLAR K-99, K-100)
@@ -348,7 +349,7 @@ export async function adminSaveQuote(db: AuditDb, actor: Actor, input: Input, at
 export async function adminDeleteQuote(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult> {
   const row = await lockQuote(db, input);
   if (isFailure(row)) return row;
-  const [quote] = await readQuotes(db, eq(s.quotes.id, row.id));
+  const quote = single(await readQuotes(db, eq(s.quotes.id, row.id)));
   await db.delete(s.quotes).where(eq(s.quotes.id, row.id));
   const { id, ...record } = quote;
   await writeAudit(db, actor, { action: "delete", entityType: "quotes", entityId: id, entityLabel: row.code, changes: record }, at);
@@ -447,11 +448,13 @@ export async function adminSetReviewFeatured(
   if (input.featured && !row.featured) {
     if (!row.approved) return fail(409, tr.panel.reviewNotApproved);
     await db.execute(sql`select pg_advisory_xact_lock(hashtext('reviews.featured'))`);
-    const [{ n }] = await db
-      .select({ n: count() })
-      .from(s.reviews)
-      .innerJoin(s.products, eq(s.products.id, s.reviews.productId))
-      .where(and(eq(s.reviews.approved, true), eq(s.reviews.featured, true), eq(s.products.active, true)));
+    const { n } = single(
+      await db
+        .select({ n: count() })
+        .from(s.reviews)
+        .innerJoin(s.products, eq(s.products.id, s.reviews.productId))
+        .where(and(eq(s.reviews.approved, true), eq(s.reviews.featured, true), eq(s.products.active, true))),
+    );
     if (n >= FEATURED_REVIEW_LIMIT) return fail(409, featuredReviewLimitText());
   }
   return update(db, actor, at, { table: "reviews", row, label: row.authorName }, { featured: input.featured }, (values) =>

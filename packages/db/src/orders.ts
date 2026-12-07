@@ -51,6 +51,7 @@ import { TEMSILI_ODEME, type CardPaymentResult, type PaymentProvider } from "./p
 import { readCatalog, readCoupons, readOrders, readReturnRequests, readSettings, readWarehouseStock } from "./read";
 import { queueSapOrder } from "./sap-orders";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * SIPARISLER SUNUCUDA (veritabani modu; Asama 5.2, KARARLAR K-97)
@@ -180,7 +181,8 @@ export async function checkCartCoupon(
   const result = couponView(await evaluate(db, code, priced.filter((l) => l !== null), member, at, false));
   if (!result.ok) return result;
   let k = 0;
-  return { ...result, lineDiscounts: priced.map((l) => (l ? result.lineDiscounts[k++] : 0)) };
+  // Indirim paylari fiyati bulunan satirlarin sirasiyla.
+  return { ...result, lineDiscounts: priced.map((l) => (l ? (result.lineDiscounts[k++] ?? 0) : 0)) };
 }
 
 function parseAddress(input: unknown): OrderAddress | null {
@@ -353,7 +355,8 @@ export async function placeOrder(
       orderId: id,
       line,
       productId: item.productId,
-      variantId: lines[line].variantId ?? null,
+      // Siparis satirlari sepet satirlarindan, ayni sirayla (orderItemsFromLines).
+      variantId: lines[line]?.variantId ?? null,
       productName: item.productName,
       sku: item.sku,
       variantLabel: item.variantLabel ?? null,
@@ -391,7 +394,7 @@ export async function placeOrder(
       createdAt: at,
     });
   }
-  const [order] = await readOrders(db, eq(s.orders.id, id));
+  const order = single(await readOrders(db, eq(s.orders.id, id)));
   return { ok: true, order };
 }
 
@@ -429,10 +432,12 @@ export async function cancelExpiredTransfers(db: OrderDb, at: Date, userId?: str
       .where(and(eq(s.orders.id, id), eq(s.orders.status, "awaiting_payment")))
       .returning({ id: s.orders.id });
     if (changed.length === 0) continue;
-    const [{ last }] = await db
-      .select({ last: max(s.orderStatusHistory.seq) })
-      .from(s.orderStatusHistory)
-      .where(eq(s.orderStatusHistory.orderId, id));
+    const { last } = single(
+      await db
+        .select({ last: max(s.orderStatusHistory.seq) })
+        .from(s.orderStatusHistory)
+        .where(eq(s.orderStatusHistory.orderId, id)),
+    );
     await db
       .insert(s.orderStatusHistory)
       .values({ orderId: id, seq: (last ?? -1) + 1, status: "cancelled", at, note: PAYMENT_EXPIRED_NOTE });
@@ -481,7 +486,7 @@ export async function createReturnRequest(
         .for("update")
     : [];
   if (!row) return fail(404, tr.orders.notFound);
-  const [order] = await readOrders(db, eq(s.orders.id, row.id));
+  const order = single(await readOrders(db, eq(s.orders.id, row.id)));
   const requests = await readReturnRequests(db, eq(s.returnRequests.orderId, order.id));
   if (!canRequestReturn(order, requests, at)) return fail(409, tr.returns.failed);
 
@@ -494,10 +499,10 @@ export async function createReturnRequest(
   for (const w of wanted) {
     const line = Number(w.line);
     const quantity = Number(w.quantity);
-    if (!Number.isInteger(line) || lines.has(line) || !order.items[line]) return fail(400, tr.returns.failed);
+    const item = order.items[line];
+    if (!Number.isInteger(line) || lines.has(line) || !item) return fail(400, tr.returns.failed);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > (left[line] ?? 0)) return fail(400, tr.returns.failed);
     lines.add(line);
-    const item = order.items[line];
     items.push({
       line,
       productId: item.productId,
@@ -539,6 +544,6 @@ export async function createReturnRequest(
       quantity: item.quantity,
     })),
   );
-  const [request] = await readReturnRequests(db, eq(s.returnRequests.id, id));
+  const request = single(await readReturnRequests(db, eq(s.returnRequests.id, id)));
   return { ok: true, request, order };
 }

@@ -16,6 +16,7 @@ import type { AuditDb } from "./audit";
 import { newId } from "./panel";
 import { readCatalog, readMachineSerials } from "./read";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * MAKINE SERI NUMARALARI SUNUCUDA (veritabani modu; KARARLAR K-132;
@@ -140,7 +141,7 @@ export async function syncMachineSerials(db: Database, source: SerialReadSource)
         lt(s.sapSyncRuns.startedAt, sql`now() - make_interval(mins => ${ABANDONED_MINUTES})`),
       ),
     );
-  const [run] = await db.insert(s.sapSyncRuns).values({ kind: "serials" }).returning({ id: s.sapSyncRuns.id });
+  const run = single(await db.insert(s.sapSyncRuns).values({ kind: "serials" }).returning({ id: s.sapSyncRuns.id }));
   const finish = (values: Partial<typeof s.sapSyncRuns.$inferInsert>) =>
     db
       .update(s.sapSyncRuns)
@@ -151,7 +152,7 @@ export async function syncMachineSerials(db: Database, source: SerialReadSource)
     const drafts = readSapSerials(await source.read());
     const counts = await db.transaction(async (tx) => {
       const lock = await tx.execute<{ locked: boolean }>(sql`SELECT pg_try_advisory_xact_lock(${LOCK_KEY}) AS locked`);
-      if (!lock.rows[0].locked) throw new Error("Başka bir seri numarası okuması sürüyor; bu okuma uygulanmadı.");
+      if (!single(lock.rows).locked) throw new Error("Başka bir seri numarası okuması sürüyor; bu okuma uygulanmadı.");
       return importSerials(tx, drafts, new Date(), run.id);
     });
     await finish({ status: "success", rowsRead: drafts.length });

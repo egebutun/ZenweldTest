@@ -45,6 +45,7 @@ import { readCatalog } from "./read";
 import { combinationKey } from "./seed";
 import * as s from "./schema";
 import { SECTIONS } from "./schema/columns";
+import { single } from "./rows";
 
 /**
  * PANEL › KATALOG SUNUCUDA (veritabani modu; Asama 5, 3. alan; KARARLAR K-99)
@@ -164,9 +165,10 @@ export async function adminSaveOptionDefinition(
           ),
         )
         .groupBy(s.productVariantValues.optionValueId);
-      if (used.length) {
-        const value = removed.find((v) => v.id === used[0].valueId)!;
-        return fail(409, optionValueInUseText(value.label, used[0].n));
+      const [inUse] = used;
+      if (inUse) {
+        const value = removed.find((v) => v.id === inUse.valueId)!;
+        return fail(409, optionValueInUseText(value.label, inUse.n));
       }
       await db.delete(s.optionValues).where(
         and(
@@ -185,7 +187,7 @@ export async function adminSaveOptionDefinition(
       .set({ label: sql`'~' || ${s.optionValues.id}` })
       .where(eq(s.optionValues.optionDefinitionId, id));
   } else {
-    const [{ last }] = await db.select({ last: max(s.optionDefinitions.position) }).from(s.optionDefinitions);
+    const { last } = single(await db.select({ last: max(s.optionDefinitions.position) }).from(s.optionDefinitions));
     await db
       .insert(s.optionDefinitions)
       .values({ id, name: draft.name, position: (last ?? -1) + 1, createdAt: at, updatedAt: at });
@@ -219,10 +221,12 @@ export async function adminDeleteOptionDefinition(db: AuditDb, actor: Actor, inp
   const [found] = id ? await db.select().from(s.optionDefinitions).where(eq(s.optionDefinitions.id, id)).for("update") : [];
   const row = checkRow(found, input, notFound, stale);
   if (isFailure(row)) return row;
-  const [{ n }] = await db
-    .select({ n: countDistinct(s.productOptions.productId) })
-    .from(s.productOptions)
-    .where(eq(s.productOptions.optionDefinitionId, row.id));
+  const { n } = single(
+    await db
+      .select({ n: countDistinct(s.productOptions.productId) })
+      .from(s.productOptions)
+      .where(eq(s.productOptions.optionDefinitionId, row.id)),
+  );
   if (n > 0) return fail(409, optionInUseText(row.name, n));
 
   const [definition] = (await readDefinitions(db)).filter((d) => d.id === row.id);
@@ -461,10 +465,12 @@ export async function adminSaveCategory(
     await db.update(s.categories).set(columns).where(eq(s.categories.id, id));
     await movePath(db, categoryHref(before!), newPath, "category", id);
   } else {
-    const [{ last }] = await db
-      .select({ last: max(s.categories.position) })
-      .from(s.categories)
-      .where(eq(s.categories.groupId, group.id));
+    const { last } = single(
+      await db
+        .select({ last: max(s.categories.position) })
+        .from(s.categories)
+        .where(eq(s.categories.groupId, group.id)),
+    );
     await db.insert(s.categories).values({ id, ...columns, position: (last ?? 0) + 1, createdAt: at });
     await releasePath(db, newPath);
   }
@@ -547,7 +553,7 @@ export async function adminDeleteCategory(db: AuditDb, actor: Actor, input: Inpu
   const [found] = id ? await db.select().from(s.categories).where(eq(s.categories.id, id)).for("update") : [];
   const row = checkRow(found, input, notFound, stale);
   if (isFailure(row)) return row;
-  const [{ n }] = await db.select({ n: count() }).from(s.products).where(eq(s.products.categoryId, row.id));
+  const { n } = single(await db.select({ n: count() }).from(s.products).where(eq(s.products.categoryId, row.id)));
   if (n > 0) return fail(409, CATEGORY_HAS_PRODUCTS);
   const before = (await readCatalog(db)).categories.find((c) => c.id === row.id);
   await db.delete(s.redirects).where(and(eq(s.redirects.targetType, "category"), eq(s.redirects.targetId, row.id)));
@@ -655,10 +661,12 @@ export async function adminSaveGroup(
       }
     }
   } else {
-    const [{ last }] = await db
-      .select({ last: max(s.categoryGroups.position) })
-      .from(s.categoryGroups)
-      .where(eq(s.categoryGroups.section, section));
+    const { last } = single(
+      await db
+        .select({ last: max(s.categoryGroups.position) })
+        .from(s.categoryGroups)
+        .where(eq(s.categoryGroups.section, section)),
+    );
     await db.insert(s.categoryGroups).values({ id, section, ...columns, position: (last ?? 0) + 1, createdAt: at });
     await releasePath(db, newPath);
   }
@@ -695,7 +703,7 @@ export async function adminDeleteGroup(db: AuditDb, actor: Actor, input: Input, 
   const [found] = id ? await db.select().from(s.categoryGroups).where(eq(s.categoryGroups.id, id)).for("update") : [];
   const row = checkRow(found, input, notFound, stale);
   if (isFailure(row)) return row;
-  const [{ n }] = await db.select({ n: count() }).from(s.categories).where(eq(s.categories.groupId, row.id));
+  const { n } = single(await db.select({ n: count() }).from(s.categories).where(eq(s.categories.groupId, row.id)));
   if (n > 0) return fail(409, GROUP_HAS_CATEGORIES);
   const before = (await readCatalog(db)).categoryGroups.find((g) => g.id === row.id);
   await db.delete(s.redirects).where(and(eq(s.redirects.targetType, "group"), eq(s.redirects.targetId, row.id)));
@@ -947,6 +955,7 @@ export async function adminSaveProduct(
   const category = catalog.categories.find((c) => c.slug === text(input.categorySlug, 200));
   if (!category) return fail(400, tr.panel.categoryMissing);
   const [categoryRow] = await db.select({ id: s.categories.id }).from(s.categories).where(eq(s.categories.id, category.id));
+  if (!categoryRow) return fail(400, tr.panel.categoryMissing);
 
   const draft: Product = {
     id,
@@ -1039,10 +1048,12 @@ export async function adminSaveProduct(
     await db.delete(s.productOptions).where(eq(s.productOptions.productId, id));
     await db.update(s.products).set({ ...columns, position: order ?? null }).where(eq(s.products.id, id));
   } else {
-    const [{ last }] = await db
-      .select({ last: max(s.products.position) })
-      .from(s.products)
-      .where(eq(s.products.categoryId, categoryRow.id));
+    const { last } = single(
+      await db
+        .select({ last: max(s.products.position) })
+        .from(s.products)
+        .where(eq(s.products.categoryId, categoryRow.id)),
+    );
     after.order = order ?? (last ?? 0) + 1;
     await db.insert(s.products).values({ id, ...columns, position: after.order, createdAt: at });
   }
@@ -1066,12 +1077,11 @@ export async function adminSaveProduct(
     );
     await db.insert(s.productVariantValues).values(
       nextOptions.variants.flatMap((v) =>
-        nextOptions.optionIds.map((optionDefinitionId) => ({
-          productId: id,
-          variantId: v.id,
-          optionDefinitionId,
-          optionValueId: v.values[optionDefinitionId],
-        })),
+        // tidyOptions'tan gecen kombinasyonda her secenegin degeri var (optionsError).
+        nextOptions.optionIds.flatMap((optionDefinitionId) => {
+          const optionValueId = v.values[optionDefinitionId];
+          return optionValueId === undefined ? [] : [{ productId: id, variantId: v.id, optionDefinitionId, optionValueId }];
+        }),
       ),
     );
     // Kombinasyonun silinmesi onun eski ayri urun linklerini de sildi; kalan kombinasyonlarinki geri yazilir.

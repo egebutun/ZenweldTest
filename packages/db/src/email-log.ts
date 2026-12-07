@@ -2,6 +2,7 @@ import type { EmailMessage } from "@zenweld/data";
 import type { AuditDb } from "./audit";
 import type { ReadDb } from "./read";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * YAZISMALARIN KAYDI (email_log; KARARLAR K-81, K-116)
@@ -63,8 +64,7 @@ const logValues = (entry: EmailLogEntry, at: Date) => ({
 
 /** Bir e-postanin kaydi (gonderilen, gonderilemeyen ya da gelen). Kaydin numarasi doner. */
 export async function logEmail(db: AuditDb | ReadDb, entry: EmailLogEntry, at = new Date()): Promise<number> {
-  const [row] = await (db as AuditDb).insert(s.emailLog).values(logValues(entry, at)).returning({ id: s.emailLog.id });
-  return row.id;
+  return single(await (db as AuditDb).insert(s.emailLog).values(logValues(entry, at)).returning({ id: s.emailLog.id })).id;
 }
 
 /**

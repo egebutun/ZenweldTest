@@ -6,6 +6,7 @@ import type { Order, OrderSapExport } from "@zenweld/data";
 import type { AuditDb } from "./audit";
 import { readOrders } from "./read";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * SIPARISLERIN SAP'A AKTARIMI (KARARLAR K-84, K-108; docs/VERITABANI.md ›
@@ -195,7 +196,7 @@ export async function exportSapOrders(db: Database, exporter: SapOrderExporter, 
         .limit(1)
         .for("update", { skipLocked: true });
       if (!row) return false;
-      const [order] = await readOrders(tx, eq(s.orders.id, row.orderId));
+      const order = single(await readOrders(tx, eq(s.orders.id, row.orderId)));
       const update = (values: Partial<typeof s.sapOrderExports.$inferInsert>) =>
         tx.update(s.sapOrderExports).set({ ...values, updatedAt: at }).where(eq(s.sapOrderExports.orderId, row.orderId));
 

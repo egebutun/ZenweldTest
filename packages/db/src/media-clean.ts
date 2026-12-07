@@ -112,6 +112,8 @@ const VIDEO_FORMATS: Record<string, string> = { mp4: "mp4", m4v: "mp4", mov: "mo
 
 /** Yorum videosunu ust bilgisiz yeniden paketleyen ffmpeg secenekleri (yeniden kodlamaz). */
 export function reviewVideoArgs(input: string, output: string, ext: string): string[] {
+  const format = VIDEO_FORMATS[ext];
+  if (!format) throw new Error(`Bilinmeyen video biçimi: ${ext}`);
   return [
     "-y",
     "-v", "error",
@@ -125,7 +127,7 @@ export function reviewVideoArgs(input: string, output: string, ext: string): str
     "-sn",
     "-dn",
     ...(ext === "webm" ? [] : ["-movflags", "+faststart"]),
-    "-f", VIDEO_FORMATS[ext],
+    "-f", format,
     output,
   ];
 }

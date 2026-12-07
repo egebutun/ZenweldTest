@@ -21,6 +21,7 @@ import { fail, newId, text, type PanelResult } from "./panel";
 import { readServiceRequests } from "./read";
 import { accountPoint, lockRequest, readServicePoints, writeServiceRequest } from "./service-flow";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * UCRET ONAYI SUNUCUDA (veritabani modu; 5.2; KARARLAR K-153; kurallar
@@ -41,7 +42,7 @@ async function serviceBy(db: AuditDb, account: ServiceSessionAccount, point: str
 }
 
 async function reread(db: AuditDb, id: string): Promise<ServiceRequest> {
-  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
+  const request = single(await readServiceRequests(db, eq(s.serviceRequests.id, id)));
   return request;
 }
 

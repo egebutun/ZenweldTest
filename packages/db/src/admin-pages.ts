@@ -15,6 +15,7 @@ import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, direction, fail, isFailure, newId, reorder, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
 import { readCatalog, readContent } from "./read";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * PANEL › YASAL METINLER, BELGELER VE SAYFA SEO SUNUCUDA (Asama 5, 5. alan,
@@ -253,7 +254,7 @@ export async function adminSaveDocument(
     return { ...saved(at), id: row.id };
   }
 
-  const [{ last }] = await db.select({ last: max(s.documents.position) }).from(s.documents);
+  const { last } = single(await db.select({ last: max(s.documents.position) }).from(s.documents));
   const created = {
     id: newId("doc"),
     section,

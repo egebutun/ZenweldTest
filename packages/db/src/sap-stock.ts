@@ -4,6 +4,7 @@ import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { csvRows, diffWarehouseStock, looksLikePartialSapRead, parseNumber, readSapStock, type SapStockLine } from "@zenweld/data";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * SAP DEPO STOGU OKUMA ISI (KARARLAR K-82, K-84; docs/SUNUCU.md › 11,
@@ -58,7 +59,7 @@ export async function syncWarehouseStock(
         lt(s.sapSyncRuns.startedAt, sql`now() - make_interval(mins => ${ABANDONED_MINUTES})`),
       ),
     );
-  const [run] = await db.insert(s.sapSyncRuns).values({ kind: "stock" }).returning({ id: s.sapSyncRuns.id });
+  const run = single(await db.insert(s.sapSyncRuns).values({ kind: "stock" }).returning({ id: s.sapSyncRuns.id }));
   const finish = (values: Partial<typeof s.sapSyncRuns.$inferInsert>) =>
     db
       .update(s.sapSyncRuns)
@@ -69,7 +70,7 @@ export async function syncWarehouseStock(
     const rows = readSapStock(await source.read());
     const diff = await db.transaction(async (tx) => {
       const lock = await tx.execute<{ locked: boolean }>(sql`SELECT pg_try_advisory_xact_lock(${LOCK_KEY}) AS locked`);
-      if (!lock.rows[0].locked) throw new Error("Başka bir stok okuması sürüyor; bu okuma uygulanmadı.");
+      if (!single(lock.rows).locked) throw new Error("Başka bir stok okuması sürüyor; bu okuma uygulanmadı.");
       const current = await tx
         .select({ sapItemCode: s.warehouseStock.sapItemCode, quantity: s.warehouseStock.quantity })
         .from(s.warehouseStock);
@@ -124,8 +125,9 @@ export async function syncWarehouseStock(
  */
 export function parseStockCsv(text: string): SapStockLine[] {
   const rows = csvRows(text);
-  if (rows.length === 0) return [];
-  const header = rows[0].map((h) =>
+  const [first] = rows;
+  if (!first) return [];
+  const header = first.map((h) =>
     h
       .toLocaleLowerCase("tr")
       .replace(/ı/g, "i")

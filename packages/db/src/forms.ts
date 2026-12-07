@@ -58,6 +58,7 @@ import type { Member, OrderDb } from "./orders";
 import { readQuotes, readServiceRequests, readWarranties, reviewRecord } from "./read";
 import { accountPoint, assignedPoint, insertEvents, readServicePoints, type AssignedPoint } from "./service-flow";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * FORMLAR SUNUCUDA (veritabani modu; Asama 5.3)
@@ -173,7 +174,7 @@ export async function createQuote(
       quantity: item.quantity,
     })),
   );
-  const [quote] = await readQuotes(db, eq(s.quotes.id, id));
+  const quote = single(await readQuotes(db, eq(s.quotes.id, id)));
   return { ok: true, quote };
 }
 
@@ -278,7 +279,7 @@ async function insertServiceRequest(
     updatedAt: at,
   });
   await insertEvents(db, record.id, record.events ?? []);
-  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, record.id));
+  const request = single(await readServiceRequests(db, eq(s.serviceRequests.id, record.id)));
   return request;
 }
 
@@ -525,7 +526,7 @@ export async function registerWarranty(
     if (file && storage) await storage.remove(file.key);
     return fail(409, tr.warranty.duplicateSerial);
   }
-  const [warranty] = await readWarranties(db, eq(s.warranties.id, id));
+  const warranty = single(await readWarranties(db, eq(s.warranties.id, id)));
   return { ok: true, warranty, productName: product.name };
 }
 
@@ -601,7 +602,7 @@ export async function submitWarrantyInvoice(
           .for("update")
       : [];
   if (!row || row.email.trim().toLowerCase() !== email) return fail(404, tr.warranty.newInvoiceNotFound);
-  const [current] = await readWarranties(db, eq(s.warranties.id, row.id));
+  const current = single(await readWarranties(db, eq(s.warranties.id, row.id)));
   const form = {
     invoiceNo: text(input.invoiceNo, 40),
     invoiceDate: text(input.invoiceDate, 10),
@@ -636,7 +637,7 @@ export async function submitWarrantyInvoice(
       updatedAt: at,
     })
     .where(eq(s.warranties.id, row.id));
-  const [updated] = await readWarranties(db, eq(s.warranties.id, row.id));
+  const updated = single(await readWarranties(db, eq(s.warranties.id, row.id)));
   return { ok: true, warranty: updated };
 }
 
@@ -731,7 +732,8 @@ export async function createReview(
   const files = await reviewMedia(input.media, storage, at);
   if (!files.ok) return fail(400, files.error);
 
-  const [row] = await db
+  const row = single(
+    await db
     .insert(s.reviews)
     .values({
       id: newId("rv"),
@@ -750,7 +752,8 @@ export async function createReview(
       createdAt: at,
       updatedAt: at,
     })
-    .returning();
+    .returning(),
+  );
   return { ok: true, review: reviewRecord(row), productName: product.name, videoDropped: files.videoDropped };
 }
 

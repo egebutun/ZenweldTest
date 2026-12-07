@@ -93,7 +93,11 @@ async function write(db: Database, table: PgTable, rows: Record<string, unknown>
   const columns = getTableColumns(table) as Record<string, PgColumn>;
   const key = primaryKey(table);
   const keyNames = new Set(key.map((c) => c.name));
-  const given = [...new Set(rows.flatMap((r) => Object.keys(r)))].map((name) => [name, columns[name]] as const);
+  // Tabloda olmayan alan yazilmaz (insert de onu atlar).
+  const given = [...new Set(rows.flatMap((r) => Object.keys(r)))].flatMap((name) => {
+    const column = columns[name];
+    return column ? [[name, column] as const] : [];
+  });
   const keyGiven = key.every((k) => given.some(([, c]) => c.name === k.name));
   const updatable = given.filter(([, c]) => !keyNames.has(c.name));
   // Veride olmayan "son degisiklik" kolonu: satir degisince simdiki zaman yazilir.

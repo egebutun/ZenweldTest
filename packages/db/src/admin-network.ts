@@ -19,6 +19,7 @@ import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, direction, fail, isFailure, newId, reorder, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
 import { dealerStockRow, readDealers, readRetailers, readServiceAccounts, readSettings, retailerStockRow } from "./read";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * PANEL › BAYI AGI SUNUCUDA (veritabani modu; Asama 5, 4. alan, adim 4.1;
@@ -263,7 +264,7 @@ export async function adminDeleteDealer(db: AuditDb, actor: Actor, input: Input,
   const row = checkRow(found, input, notFound, stale);
   if (isFailure(row)) return row;
   const before = (await readDealers(db)).find((d) => d.id === row.id);
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.dealerStock).where(eq(s.dealerStock.dealerId, row.id));
+  const { n } = single(await db.select({ n: sql<number>`count(*)::int` }).from(s.dealerStock).where(eq(s.dealerStock.dealerId, row.id)));
   await removeStockOfSource(db, "dealer", row.id);
   await db.delete(s.dealers).where(eq(s.dealers.id, row.id));
   await writeAudit(
@@ -329,7 +330,7 @@ export async function adminDeleteRetailer(db: AuditDb, actor: Actor, input: Inpu
   const row = checkRow(found, input, notFound, stale);
   if (isFailure(row)) return row;
   const before = (await readRetailers(db)).find((r) => r.id === row.id);
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.retailerStock).where(eq(s.retailerStock.retailerId, row.id));
+  const { n } = single(await db.select({ n: sql<number>`count(*)::int` }).from(s.retailerStock).where(eq(s.retailerStock.retailerId, row.id)));
   const linked = await db.select({ id: s.dealers.id }).from(s.dealers).where(eq(s.dealers.retailerId, row.id));
   if (linked.length) {
     await db
@@ -403,7 +404,7 @@ export async function adminSaveSalesRep(db: AuditDb, actor: Actor, input: Input,
     await db.update(s.salesReps).set(columns).where(eq(s.salesReps.id, id));
   } else {
     await serialize(db, "network.sales_reps");
-    const [{ last }] = await db.select({ last: max(s.salesReps.position) }).from(s.salesReps);
+    const { last } = single(await db.select({ last: max(s.salesReps.position) }).from(s.salesReps));
     await db.insert(s.salesReps).values({ id, ...columns, position: (last ?? 0) + 1, createdAt: at });
   }
   await writeAudit(db, actor, { action: row ? "update" : "create", entityType: "sales_reps", entityId: id, entityLabel: draft.name, changes }, at);

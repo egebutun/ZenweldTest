@@ -18,6 +18,7 @@ import { fail, newId, text, type PanelResult } from "./panel";
 import { readServiceRequests, readSpareParts } from "./read";
 import { accountPoint, readServicePoints } from "./service-flow";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * MALIYET LISTESI VE PARCA DEGISIM KAYDI SUNUCUDA (veritabani modu;
@@ -80,7 +81,7 @@ export async function addServicePart(db: AuditDb, account: ServiceSessionAccount
     { action: "create", entityType: "service_request_parts", entityId: line.id, entityLabel: current.code, changes: { code: [null, line.code], quantity: [null, line.quantity], reason: [null, line.reason] } },
     at,
   );
-  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, current.id));
+  const request = single(await readServiceRequests(db, eq(s.serviceRequests.id, current.id)));
   return { ok: true, request };
 }
 
@@ -102,7 +103,7 @@ export async function removeServicePart(db: AuditDb, account: ServiceSessionAcco
     { action: "delete", entityType: "service_request_parts", entityId: lineId, entityLabel: current.code, changes: { code: [line.code, null], quantity: [line.quantity, null] } },
     at,
   );
-  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, current.id));
+  const request = single(await readServiceRequests(db, eq(s.serviceRequests.id, current.id)));
   return { ok: true, request };
 }
 

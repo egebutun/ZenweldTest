@@ -35,6 +35,7 @@ import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, fail, isFailure, saved, text, type PanelResult } from "./panel";
 import { readDealers, readSchematics, readServicePrices, readServiceRequests, readSpareParts, readWarranties, serviceAccountRecord } from "./read";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * SERVIS TALEBININ AKISI SUNUCUDA (veritabani modu; 3. asama; KARARLAR
@@ -173,7 +174,7 @@ export async function serviceRequestAct(
     { action: "update", entityType: "service_requests", entityId: current.id, entityLabel: current.code, changes: changedFields(current, next, ["status", "serviceDealerId", "serviceCenter"]) },
     at,
   );
-  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, current.id));
+  const request = single(await readServiceRequests(db, eq(s.serviceRequests.id, current.id)));
   return { ok: true, request, assigned: await assignedPoint(db, next, points, current) };
 }
 
@@ -189,7 +190,7 @@ export async function adminServiceRequestAct(db: AuditDb, actor: Actor, input: R
   const [row] = id ? await db.select().from(s.serviceRequests).where(eq(s.serviceRequests.id, id)).for("update") : [];
   const checked = checkRow(row, input, tr.panel.recordNotFound, tr.panel.staleRecord);
   if (isFailure(checked)) return checked;
-  const [current] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
+  const current = single(await readServiceRequests(db, eq(s.serviceRequests.id, id)));
   if (input.action === undefined && typeof input.adminNote === "string") {
     const adminNote = text(input.adminNote, 2000) || null;
     if ((current.adminNote ?? null) === adminNote) return { ok: true, request: current, updatedAt: checked.updatedAt.toISOString() };
@@ -227,7 +228,7 @@ export async function adminServiceRequestAct(db: AuditDb, actor: Actor, input: R
     { action: "update", entityType: "service_requests", entityId: id, entityLabel: current.code, changes: changedFields(current, next, ["status", "serviceDealerId", "serviceCenter"]) },
     at,
   );
-  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
+  const request = single(await readServiceRequests(db, eq(s.serviceRequests.id, id)));
   // completed: yonetici talebi simdi "Tamamlandı" yaptı (musteriye bilgi e-postasi; 5.3).
   return { ...saved(at), request, assigned: await assignedPoint(db, next, points, current), ...(next.status === "done" && current.status !== "done" ? { completed: true } : {}) };
 }

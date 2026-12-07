@@ -64,7 +64,7 @@ export async function storeSiteImages(
   collect(data);
 
   for (const url of [...urls].sort()) {
-    const path = url.split(/[?#]/)[0];
+    const path = url.split(/[?#]/)[0] ?? "";
     if (path.includes("..")) throw new Error(`Görsel depoya kopyalanamaz (yol uygun değil): ${url}`);
     const bytes = await readSiteFile(path);
     // Tur dosyanin icerigine gore (panelden yuklemedeki gibi).

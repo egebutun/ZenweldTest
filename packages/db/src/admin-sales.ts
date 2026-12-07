@@ -25,6 +25,7 @@ import { countRows, searchLike } from "./panel-lists";
 import { readCoupons, readOrders, readReturnRequests, readSettings, userRecord } from "./read";
 import { queueSapOrder, readSapExports, requeueSapOrder } from "./sap-orders";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * PANEL › SATIS SUNUCUDA (veritabani modu; Asama 5, 1. alan; KARARLAR K-99)
@@ -148,10 +149,12 @@ async function lockOrder(db: AuditDb, input: Record<string, unknown>): Promise<O
 
 /** Siparisin zaman cizelgesine yeni durum (yonetici changed_by'a yazilir). */
 async function pushStatus(db: AuditDb, order: OrderRow, status: OrderStatus, at: Date, actor: Actor, note?: string) {
-  const [{ last }] = await db
-    .select({ last: max(s.orderStatusHistory.seq) })
-    .from(s.orderStatusHistory)
-    .where(eq(s.orderStatusHistory.orderId, order.id));
+  const { last } = single(
+    await db
+      .select({ last: max(s.orderStatusHistory.seq) })
+      .from(s.orderStatusHistory)
+      .where(eq(s.orderStatusHistory.orderId, order.id)),
+  );
   await db
     .insert(s.orderStatusHistory)
     .values({ orderId: order.id, seq: (last ?? -1) + 1, status, at, note: note ?? null, changedBy: actor.id });
@@ -439,7 +442,7 @@ function parseCouponDraft(input: Record<string, unknown>): CouponDraft | null {
   };
 }
 
-const findCoupon = async (db: AuditDb, id: string) => (await readCoupons(db, eq(s.coupons.id, id))).coupons[0];
+const findCoupon = async (db: AuditDb, id: string) => single((await readCoupons(db, eq(s.coupons.id, id))).coupons);
 
 /** Duzenlenecek kuponu kilitler; yoksa ya da ekran acildiktan sonra degismisse hata. */
 async function lockCoupon(db: AuditDb, input: Record<string, unknown>): Promise<Coupon | PanelFailure> {

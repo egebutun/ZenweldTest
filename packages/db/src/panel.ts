@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { swapItems } from "@zenweld/utils";
 
 /**
  * PANEL YAZMALARININ ORTAK PARCALARI (veritabani modu; Asama 5, KARARLAR K-99)
@@ -60,7 +61,7 @@ export function reorder<T extends { id: string; position: number }>(rows: T[], i
   const target = index + step;
   if (index < 0 || target < 0 || target >= rows.length) return [];
   const list = [...rows];
-  [list[index], list[target]] = [list[target], list[index]];
+  swapItems(list, index, target);
   return list
     .map((row, i) => ({ id: row.id, before: row.position, after: i + 1 }))
     .filter((r) => r.before !== r.after);

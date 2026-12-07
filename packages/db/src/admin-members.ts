@@ -7,6 +7,7 @@ import { checkRow, fail, isFailure, saved, text, unchanged, type PanelResult, ty
 import { countRows, searchLike } from "./panel-lists";
 import { userRecord } from "./read";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * PANEL › UYELER SUNUCUDA (veritabani modu; Asama 5, 6. alan; KARARLAR K-34,
@@ -84,10 +85,12 @@ async function lockMember(db: AuditDb, input: Record<string, unknown>) {
 const isActiveAdmin = (u: { role: string; status: string }) => u.role === "admin" && u.status === "active";
 
 async function otherActiveAdmins(db: AuditDb, id: string): Promise<number> {
-  const [{ n }] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(s.users)
-    .where(and(eq(s.users.role, "admin"), eq(s.users.status, "active"), ne(s.users.id, id)));
+  const { n } = single(
+    await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(s.users)
+      .where(and(eq(s.users.role, "admin"), eq(s.users.status, "active"), ne(s.users.id, id))),
+  );
   return n;
 }
 

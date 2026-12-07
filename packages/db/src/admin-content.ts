@@ -27,6 +27,7 @@ import { movePath, parseSeo, releasePath } from "./links";
 import { direction, fail, newId, reorder, saved, text, unchanged, type PanelFailure, type PanelResult, type Saved } from "./panel";
 import { readContent } from "./read";
 import * as s from "./schema";
+import { single } from "./rows";
 
 /**
  * PANEL › ICERIK SUNUCUDA (Asama 5, 5. alan, adim 5.2; KARARLAR K-99, K-101)
@@ -506,7 +507,7 @@ export async function adminSaveFaq(db: AuditDb, actor: Actor, input: Input, at: 
   await serialize(db, "faqs");
   const id = text(input.id, 100);
   if (!id) {
-    const [{ last }] = await db.select({ last: max(s.faqs.position) }).from(s.faqs);
+    const { last } = single(await db.select({ last: max(s.faqs.position) }).from(s.faqs));
     const created = newId("f");
     await db.insert(s.faqs).values({ id: created, ...value, position: (last ?? 0) + 1, createdAt: at, updatedAt: at });
     await writeAudit(db, actor, { action: "create", entityType: "faqs", entityId: created, entityLabel: value.question, changes: changedFields({} as typeof value, value, FAQ_KEYS) }, at);
@@ -612,7 +613,7 @@ export async function adminSaveVideo(db: AuditDb, actor: Actor, input: Input, at
     if (taken) return fail(400, VIDEO_TWICE);
   }
   if (!id) {
-    const [{ last }] = await db.select({ last: max(s.videos.position) }).from(s.videos);
+    const { last } = single(await db.select({ last: max(s.videos.position) }).from(s.videos));
     const created = newId("v");
     await db.insert(s.videos).values({ id: created, source: draft.source, ...value, ...upload, position: (last ?? -1) + 1, createdAt: at, updatedAt: at });
     const changes = changedFields({} as typeof value, value, VIDEO_KEYS);

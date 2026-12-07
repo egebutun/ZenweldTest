@@ -59,7 +59,7 @@ async function nextPosition(db: AuditDb, productId: string): Promise<number> {
 
 /** Islem kaydi icin numaralardaki degisiklik: eklenen, silinen, parcasi ya da yeri degisen numaralar. */
 function numberChanges(before: readonly SchematicPart[], after: readonly SchematicPart[]) {
-  const changes: Record<string, number[]> = { eklenen: [], silinen: [], parca: [], yer: [] };
+  const changes = { eklenen: [] as number[], silinen: [] as number[], parca: [] as number[], yer: [] as number[] };
   for (const p of after) {
     const old = before.find((b) => b.number === p.number);
     if (!old) changes.eklenen.push(p.number);
@@ -103,6 +103,8 @@ export async function adminSaveSchematic(db: AuditDb, actor: Actor, input: Input
   const draft = { productId, title: text(input.title, SCHEMATIC_TITLE_MAX + 10).replace(/\s+/g, " "), imageUrl, parts };
   const problem = schematicDraftError(draft, { productExists: Boolean(product), spareParts: await readSpareParts(db), others, allowDataUrl: false });
   if (problem) return fail(400, problem);
+  // schematicDraftError urunun varligini denetledi.
+  if (!product) return fail(400, tr.panel.invalidRequest);
 
   const next = cleanSchematicParts(parts);
   const before = row ? await partsOf(db, id) : [];
