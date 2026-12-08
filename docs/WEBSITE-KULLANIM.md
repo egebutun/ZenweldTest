@@ -748,7 +748,8 @@ okuyucularda sekme olarak okunur.
 ### Değerlendirmeler
 
 - **Liste:** Yalnızca panelde onaylanmış değerlendirmeler görünür, yeniden
-  eskiye. Üstte ortalama puan (bir ondalık) ve "<N> değerlendirme" yazar.
+  eskiye. Üstte ortalama puan (bir ondalık, virgülle: "4,5") ve "<N>
+  değerlendirme" yazar.
 - **Değerlendirme kartı:**
   - Puan (yıldız), başlık, yorum, yazan ve tarih.
   - Fotoğraf ve videolar.
@@ -769,6 +770,7 @@ okuyucularda sekme olarak okunur.
     işlenemedi. Yorumunuz ve fotoğraflarınız kaydedildi." yazar
     (veritabanı modu).
   - KVKK notu ve bot tuzağı vardır.
+  - Gönderilirken düğme "Gönderiliyor…" yazar ve basılamaz.
 - **Hata mesajları:** "Lütfen puan verin.", "Lütfen adınızı girin.", "Lütfen
   yorumunuzu yazın.", "\"<dosya>\" çok büyük. Video en fazla 10 MB olabilir."
   (demo sitede 2 MB), "Değerlendirmeniz kaydedilemedi; dosyalar çok büyük
@@ -1156,7 +1158,7 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
 
 - **Fatura türü:**
   - **Bireysel:** Ad Soyad ve T.C. Kimlik No (11 hane, algoritma kontrolü).
-  - **Kurumsal:** Firma Ünvanı, Vergi Dairesi ve Vergi No (10 hane,
+  - **Kurumsal:** Firma Unvanı, Vergi Dairesi ve Vergi No (10 hane,
     sağlama kontrolü; IS-KURALLARI › 10 › VKN sağlaması).
   - Varsayılan tür üyenin hesap türüne göre gelir; değiştirilebilir.
 - **Hazır bilgiler:** Üyenin adı ve firma bilgileri dolu gelir.
@@ -1337,7 +1339,7 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
   - Zorunlu: Ad, Soyad, E-posta, Telefon, Şifre (en az 8 karakter), Şifre
     (Tekrar).
   - İsteğe bağlı: Şehir.
-  - Yalnızca kurumsalda: Firma Ünvanı (zorunlu), Vergi Dairesi, Vergi No,
+  - Yalnızca kurumsalda: Firma Unvanı (zorunlu), Vergi Dairesi, Vergi No,
     Sektör.
 - **Onaylar:**
   - **Kullanım Koşulları**'nı okudum ve kabul ediyorum: Zorunlu; bağlantı yeni
@@ -1439,7 +1441,7 @@ gelir; gelene kadar "…" yazar.
 - **Alanlar:**
   - Ad, Soyad, Telefon, Şehir.
   - E-posta: Değiştirilemez.
-  - Yalnızca kurumsalda: Firma Ünvanı, Vergi Dairesi, Vergi No.
+  - Yalnızca kurumsalda: Firma Unvanı, Vergi Dairesi, Vergi No.
 - **Kaydet:** "Profiliniz güncellendi." yazar.
 - **Şifre Değiştir:** Mevcut Şifre, Yeni Şifre (en az 8 karakter), Yeni Şifre
   (Tekrar).
@@ -1677,7 +1679,7 @@ gelinir.
 
 1. **Firma Bilgileri:**
    - Zorunlu: Yetkili Kişi, E-posta (biçimi kontrol edilir), Telefon.
-   - Firma Ünvanı: Ziyaretçi ve kurumsal üye için zorunlu, bireysel üye için
+   - Firma Unvanı: Ziyaretçi ve kurumsal üye için zorunlu, bireysel üye için
      isteğe bağlı.
    - İsteğe bağlı: Vergi No, Şehir.
    - Hata mesajları: "Lütfen firma ve iletişim bilgilerindeki zorunlu alanları
@@ -1806,7 +1808,7 @@ gelinir.
   kayıt yapıldıysa e-posta gitmese de başarı ekranı çıkar.
 - **Sonuç:**
   - Başarı: Form yerine "Başvurunuz Alındı — İlginiz için teşekkür ederiz.
-    Sizlere info@zenweld.com maili üzerinden dönüş sağlıyor olacağız." ve
+    Size info@zenweld.com adresinden dönüş yapacağız." ve
     **Anasayfaya Dön** görünür.
   - Hata: "Başvurunuz şu an iletilemedi. Lütfen tekrar deneyin ya da
     info@zenweld.com adresine e-posta gönderin."

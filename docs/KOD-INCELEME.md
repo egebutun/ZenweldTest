@@ -482,9 +482,9 @@ ucu gövdeyi anahtardan sonra okuyor).
 
 **Hız (5. parça):** SEO.md › 18 › madde 30'a taşındı.
 
-**Test boşlukları (5. parça):** `bearer.ts` doğrudan (bugün yenileme
-ucunun ve zamanlanmış işlerin testleriyle dolaylı); `/api/bildirim` kayıt
-sonrası 400. (E-posta servisinin hatası, alan okuma, HTML kaçışı, yarıda
+**Test boşlukları (5. parça):** kalmadı. (`bearer.ts` doğrudan
+`kucuk-paketler.test.ts`'te; `/api/bildirim`'in eksik alanla 400 dönüp
+kayıt yazmaması `e2e-db/formlar.spec.ts`'te; e-posta servisinin hatası, alan okuma, HTML kaçışı, yarıda
 kalan yüklemenin ve video işleyicisinin geçici dosyası, `/dosya`'da 416 ve
 indirme/açma ayrımı, posta kutusunda büyük e-posta ve çok numaralı metin
 deneniyor.)
@@ -652,18 +652,11 @@ görmüyor (`commerce.ts:147-152`, `users.ts:40-56`, `stock.ts:366-409`).
 
 **Hız (9. parça; yalnızca demo):** SEO.md › 18 › madde 45'e taşındı.
 
-**Sadeleştirme ve kod kalitesi (9. parça)**
-
-- `reviews.ts:35-36`: sahipsiz kalmış yorum bloğu.
-- Kayıt nesnesi hem taslağa konuyor hem döndürülüyor (`stock.ts:302-321`,
-  `warranties.ts:49-59`); çağıran değiştirirse bellekteki veri habersiz
-  değişir. Diğer yerlerdeki gibi kopya konsun.
-- Kullanılmayan dışa aktarımlar (0.3 ve 0.4'tekilere ek): `MAX_DOCUMENT_BYTES`,
-  `NewReturnRequest`, `SourcedStockRow`, `findCouponByCode`.
-- `warehouse.ts:13`: alan yoksa önbellek hiç tutmuyor.
-- `database.ts:50-54` yorumu "veri yalnızca bellekte tutulur" diyor; depo
-  var ama yazılamıyorsa değişiklik hiç uygulanmıyor (bilinçli; yorum
-  ayırmıyor).
+**Sadeleştirme ve kod kalitesi (9. parça):** `warehouse.ts:13`: alan yoksa
+önbellek hiç tutmuyor (yalnızca demo). (Sahipsiz yorum, kayıt nesnesinin
+bellekteki veriyle aynı nesne olması, kullanılmayan dışa aktarımlar ve
+`database.ts`'in depo yorumu ek notların 10. grubunda düzeltildi; döndürülen
+kaydın bellekten ayrı olduğu `tests/unit/depo-dolu.test.ts`'te deneniyor.)
 
 **Test boşlukları (9. parça):** `database.ts`'in tarayıcı yolu hiç
 denenmiyor (sürüm farkı, bozuk kayıt, depo dolu, başka sekme olayı); depo
@@ -671,11 +664,9 @@ doluyken işlemlerin sonucu (sipariş, iade talebi, adres, "Ödeme alındı" ve
 kupon dışında); bayi silme temizliği; ilerletilmiş tarihle stok
 görünürlüğü.
 
-**Belge–kod uyuşmazlıkları (9. parça):** VERITABANI.md'de "ürün silinince
-silinir/boşalır" (184-185, 1249, 1256, 1368) yalnızca veritabanı modu için
-doğru; § 2'deki farklar listesinde yok (bayi silme, 9.3). VERITABANI › 18 ve
-README › Demo: örnek stoğun 3 gün sonra gizlendiği ve depo kapalıyken yayın
-anının kullanıldığı yazmıyor (9.2).
+**Belge–kod uyuşmazlıkları (9. parça):** kalmadı. Bayi silmedeki demo
+farkı (9.3) VERITABANI › 2 ve › 16'ya yazıldı; ürün silmedeki fark 9.4 ile
+giderildi; örnek stoğun 3 gün kuralı eb349b1 ile yazıldı.
 
 ### 10. Küçük paketler (`ui`, `utils`, `i18n`, `auth`)
 
@@ -691,26 +682,20 @@ eşleşiyor. Kararınızı bekleyen 19. ve 20. madde bu parçadan; 16 genişledi
 
 **Metinler (`tr.ts`; 10. parça)**
 
-- Kullanılmayan 13 anahtar (TypeScript'in başvuru sayımıyla):
-  `common.add`, `common.all`, `home.faqSubtitle`, `home.blogSubtitle`,
-  `product.requestQuote`, `product.faq`, `cart.link`, `checkout.bankName`,
-  `checkout.iban`, `orders.orderNo`, `orders.viewDetails`,
-  `service.approvalDone`, `reviews.sending` (yorum gönderilirken düğme
-  "Gönder" yazmaya devam ediyor; bu metin gösterilsin).
-- Yazım: "Firma Ünvanı" → "Firma Unvanı" (`tr.ts:373, 420, 955`; 313'te
-  doğru); "Anasayfaya Dön" (`:327`) ile "Ana sayfaya dön" (`:1296-1297`)
-  tutarsız → "Ana sayfa"; "Sizlere … maili üzerinden dönüş sağlıyor
-  olacağız" (`:330`) → "Size … adresinden dönüş yapacağız".
+- "Anasayfaya Dön" (`tr.ts:331`) ile "Ana sayfaya dön" tutarsız; hangi
+  yazım standart olacak (KARAR, küçük).
 - Kampanya rozetinde "'e kadar" eki saate göre yanlış ("00:30'e kadar",
-  `packages/ui/src/components/CampaignBadge.tsx:29`) → "Bitiş: {tarih}".
-- Yorum ortalaması "4.5" yazıyor (`ProductReviews.tsx:138`) → "4,5".
-- "En az 8 karakter" ve "15 dakika" metne gömülü (`tr.ts:428, 440, 1108`);
-  kuraldaki sayı değişirse metin eski kalır; `{min}` gibi doldurulsun.
-  `service.statusTooMany` ile `auth.errors.tooManyAttempts` aynı metin.
-- `tr.ts:1183`: panel metinlerinin açıklaması `b2b` bölümünün üstünde
-  kalmış.
+  `packages/ui/src/components/CampaignBadge.tsx`) → "Bitiş: {tarih}";
+  rozet metni `tr.ts` dışında (kararınızı bekleyen 12. madde).
+- `service.statusTooMany` ile `auth.errors.tooManyAttempts` aynı metin;
+  ikisi ayrı sayaç olduğu için ayrı kaldı (süreleri artık kuraldan
+  doluyor).
 - İngilizce ve katalog yazımı: kararınızı bekleyen 20. madde; çerez metni:
   19; "demo" ima eden metinler: 16.
+- (Ek notların 10. grubunda düzeltildi: kullanılmayan metinler silindi,
+  `reviews.sending` gönderim sırasında gösteriliyor; "Firma Unvanı";
+  "Size … adresinden dönüş yapacağız"; yorum ortalaması "4,5"; "8 karakter"
+  ve "15 dakika" kuraldan dolduruluyor; panel metinlerinin açıklaması yerinde.)
 
 **Karara dokunanlar (10. parça):** K-94'ün "e-posta ele verilmesin" ilkesine
 uymayan kayıt mesajı ve hesap kilidi kararınızı bekleyen 5. ve 6. maddede
@@ -718,32 +703,26 @@ yazılı (yanıt süresindeki fark 2.2'yle düzeltildi). K-47: güven şeridi sa
 "12 taksit"); panelde kargo sınırı ya da taksit değişirse şerit eski kalır
 (karar gereği; bilginize).
 
-**Sadeleştirme ve kod kalitesi (10. parça)**
+**Sadeleştirme ve kod kalitesi (10. parça):** kalmadı (e-posta deseni
+9. grupta tek kurala alındı; sha256 özeti tek yerde, `tokenDigest`;
+`@zenweld/ui`'den `Label`, `placeholderDataUri` ve 5 tip,
+`@zenweld/auth`'tan `verifyPassword` dışa verilmiyor; `ApiAnswer` dışa açık
+`callAuthApi`'nin dönüş tipi olduğu için kaldı; ProductReviews yorumu ve
+CampaignBadge'deki `startsAt!` düzeltildi).
 
-- E-posta deseni 12 yerde ayrı yazılı (`auth/src/rules.ts:25`,
-  `data/src/coupon.ts:31`, `email.ts:73`, `settings-rules.ts:43`,
-  `network-rules.ts:40, 57`, `service-accounts.ts:64`, `db/src/forms.ts:87`,
-  `lib/server/mail.ts:104`, `CouponForm.tsx:405`, `teklif-al/page.tsx:108`,
-  `create-admin.ts:91`); tek yardımcıya alınsın.
-- `sha256` özeti üç dosyada ayrı (`session.ts:38`, `password-reset.ts:26`,
-  `service.ts:50`).
-- Dışa verilip kullanılmayanlar: `@zenweld/ui` `Label`,
-  `placeholderDataUri` ve 6 tip; `@zenweld/auth` `verifyPassword` ve 3 tip.
-- `ProductReviews.tsx:14-15` "paket store'a bağımlı kalmaz" diyor; aynı
-  paketteki `RichText.tsx:5` `@zenweld/store`'u kullanıyor.
-- `CampaignBadge.tsx:19`: `d.startsAt!` (tip bunu garanti etmiyor).
+**Test boşlukları (10. parça):** `toDateTimeLocal`, `fromDateTimeLocal`,
+`localDateKey`, `addMonthsToDate` (ay sonu, bozuk girdi) ve `slugify`
+(iş kurallarıyla, ek notların 4. grubunda); saat dilimine bağlı
+fonksiyonların başka saat dilimiyle denenmesi; `tr.ts` için "kullanılmayan
+metin yok" otomatik denetimi: metinlerin bir kısmı çalışırken seçilen
+anahtarla (`tr.warranty[sorun]`, Force makineleri) okunduğu için metin
+aramasıyla güvenilir yapılamadı; bu turda elle denetlendi. (`formatPrice`,
+`formatAmount`, `formatDate`, `formatDateTime`, `escapeHtml`,
+`isValidEmail`, `demoHash`, `RichText`, `bearer.ts` ve `tr.ts`'in yer
+tutucuları `tests/unit/kucuk-paketler.test.ts` ve `eposta-adresi.test.ts`'te.)
 
-**Test boşlukları (10. parça):** `formatPrice`, `formatAmount`,
-`formatDate`, `formatDateTime`, `toDateTimeLocal`, `fromDateTimeLocal`,
-`localDateKey`, `addMonthsToDate` (ay sonu, bozuk girdi), `escapeHtml`,
-`slugify`, `isValidEmail`, `demoHash` için birim testi yok; saat dilimine
-bağlı fonksiyonlar başka saat dilimiyle denenmiyor; `packages/ui` için hiç
-test yok (`placeholderDataUri`, `RichText`); `tr.ts` için "kullanılmayan
-anahtar yok" ve "her yer tutucu dolduruluyor" denetimi yok.
-
-**Belge–kod uyuşmazlıkları (10. parça):** `tr.ts:4-6` "yönetim panelinin
-metinleri burada değil" diyor, dosyada `panel` ve `servicePanel` bölümleri
-var; `packages/utils/src/index.ts:4-5` sayfalamayı saymıyor.
+**Belge–kod uyuşmazlıkları (10. parça):** kalmadı (`tr.ts` ve
+`packages/utils/src/index.ts` başlıkları düzeltildi).
 
 ### 11. Testler ve betikler
 

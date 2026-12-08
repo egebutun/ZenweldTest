@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { PASSWORD_MIN_LENGTH, useAuth } from "@zenweld/auth";
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, useAuth } from "@zenweld/auth";
 import { Alert, Button, FormRow, Input } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
@@ -61,7 +61,7 @@ function ResetForm() {
               )}
             </Alert>
           )}
-          <FormRow label={t.account.newPassword} required hint={t.auth.passwordHint} htmlFor="reset-password">
+          <FormRow label={t.account.newPassword} required hint={PASSWORD_HINT} htmlFor="reset-password">
             <Input
               id="reset-password"
               type="password"

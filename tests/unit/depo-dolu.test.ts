@@ -147,3 +147,33 @@ describe("sipariş durumu uygun değilse", () => {
     expect(cancelOrder("yok")).toBe(false);
   });
 });
+
+/**
+ * DEMO MODU: DONDURULEN KAYIT BELLEKTEKIYLE AYNI NESNE DEGIL (ek not 10.3)
+ *
+ * Kayit fonksiyonunun dondurdugu nesne (yeni adres ...) degistirilirse
+ * bellekteki veri habersizce (kaydedilmeden, ekran yenilenmeden) degismez.
+ */
+describe("döndürülen kayıt bellekteki veriden ayrı", () => {
+  const address = { userId: "u-bireysel", title: "Ofis", fullName: "Ahmet Yılmaz", phone: "05321111111", city: "Konya", district: "Selçuklu", line: "Adres" };
+
+  it("tarayıcı deposu varken: döndürülen adres değişince bellek ve depo değişmez", () => {
+    let stored: string | null = null;
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: { localStorage: { getItem: () => stored, setItem: (_k: string, v: string) => void (stored = v), removeItem: () => {} } },
+    });
+    const created = addAddress(address);
+    if (!created) throw new Error("Adres eklenemedi.");
+    created.title = "Değişti";
+    expect(getSnapshot().addresses.find((a) => a.id === created.id)?.title).toBe("Ofis");
+    expect(stored).toContain('"title":"Ofis"');
+  });
+
+  it("depo yokken (yalnızca bellek): döndürülen adres değişince bellek değişmez", () => {
+    const created = addAddress({ ...address, title: "Depo" });
+    if (!created) throw new Error("Adres eklenemedi.");
+    created.title = "Değişti";
+    expect(getSnapshot().addresses.find((a) => a.id === created.id)?.title).toBe("Depo");
+  });
+});

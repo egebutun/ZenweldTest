@@ -7,13 +7,23 @@ import { fill } from "@zenweld/utils";
  * Tarayicida ve sunucuda ayni kurallar ve ayni mesajlar kullanilir.
  */
 
-export const AUTH_ERRORS = tr.auth.errors;
+/** Bir hesaba 15 dakikada 10 yanlis denemeden sonra 15 dakika giris yok (K-94). */
+export const LOGIN_LIMIT = { attempts: 10, windowMs: 15 * 60_000, lockMs: 15 * 60_000 };
+
+/** Uyelik mesajlari; sure gibi sayilar kuraldan doldurulur (metin kuralla birlikte degisir). */
+export const AUTH_ERRORS = {
+  ...tr.auth.errors,
+  tooManyAttempts: fill(tr.auth.errors.tooManyAttempts, { minutes: LOGIN_LIMIT.lockMs / 60_000 }),
+};
 
 /** Teknik servis paneli girisinin kendi mesajlari; digerleri uyelikle ortaktir. */
 export const SERVICE_AUTH_ERRORS = tr.servicePanel.errors;
 
 /** Yeni sifrede en az karakter (K-94). Var olan sifreler etkilenmez. */
 export const PASSWORD_MIN_LENGTH = 8;
+
+/** Sifre alaninin altindaki not ("En az 8 karakter"). */
+export const PASSWORD_HINT = fill(tr.auth.passwordHint, { min: PASSWORD_MIN_LENGTH });
 
 /** Yeni sifre kurala uymuyorsa nedeni; uyuyorsa null. */
 export function passwordProblem(password: string): string | null {
@@ -27,9 +37,6 @@ export function passwordProblem(password: string): string | null {
 export const ACCOUNT_LIMITS = { addresses: 20, favourites: 500 };
 
 /* ------------------------- Yanlis sifre siniri ------------------------- */
-
-/** Bir hesaba 15 dakikada 10 yanlis denemeden sonra 15 dakika giris yok (K-94). */
-export const LOGIN_LIMIT = { attempts: 10, windowMs: 15 * 60_000, lockMs: 15 * 60_000 };
 
 export interface LoginAttempts {
   failedCount: number;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@zenweld/auth";
+import { PASSWORD_HINT, useAuth } from "@zenweld/auth";
 import { Alert, Button, FormRow, Input } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
 
@@ -123,7 +123,7 @@ function ChangePassword() {
         />
       </FormRow>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormRow label={t.account.newPassword} required hint={t.auth.passwordHint} htmlFor="new-password">
+        <FormRow label={t.account.newPassword} required hint={PASSWORD_HINT} htmlFor="new-password">
           <Input
             id="new-password"
             type="password"

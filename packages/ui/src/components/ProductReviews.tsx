@@ -15,8 +15,8 @@ type SubmitResult = boolean | string | { notice: string };
 /**
  * URUN DEGERLENDIRMELERI
  *
- * Veri erisimi disaridan gelir (props), boylece paket katmani store'a
- * bagimli kalmaz.
+ * Veri erisimi disaridan gelir (props): bilesen yorumlari kendisi okumaz
+ * ve yazmaz; siteye ProductReviewsSection baglar.
  *
  * Yorum gonderildiginde dogrudan yayinlanmaz; yonetim panelinde
  * onaylanmasi gerekir. Amac, gercek bir markanin sayfasinda denetimsiz
@@ -141,7 +141,7 @@ export function ProductReviews({
           {items.length > 0 && (
             <span className="flex items-center gap-2 text-sm text-zw-grey-600">
               <StarRating value={average} />
-              {average.toFixed(1)} · {fill(texts.averageOf, { count: items.length })}
+              {average.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} · {fill(texts.averageOf, { count: items.length })}
             </span>
           )}
         </div>
@@ -275,7 +275,7 @@ export function ProductReviews({
 
           <div className="flex gap-3">
             <Button type="submit" disabled={sending}>
-              {texts.submit}
+              {sending ? texts.sending : texts.submit}
             </Button>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               ✕

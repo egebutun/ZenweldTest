@@ -1,8 +1,10 @@
 /**
  * ORTAK YARDIMCILAR
  *
- * Bicimlendirme (fiyat, tarih), slug/gorsel kucultme, etkinlik logosu,
- * panel listelerinde arama yardimcilari, tarih siralamasi, listede yer degistirme ve metin sablonunu doldurma (fill). Site ve yonetim paneli dogrudan "@zenweld/utils"den alir.
+ * Bicimlendirme (fiyat, tarih, slug), gorsel kucultme, etkinlik logosu,
+ * panel listelerinde arama ve sayfalama, Turkiye gunu ve tarih siralamasi,
+ * listede yer degistirme ve metin sablonunu doldurma (fill). Site ve
+ * yonetim paneli dogrudan "@zenweld/utils"den alir.
  */
 export * from "./format";
 export * from "./images";

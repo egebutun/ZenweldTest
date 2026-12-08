@@ -50,7 +50,8 @@ export const uid = (prefix: string) =>
  * Ziyaretci cerezleri/site verisini engellediyse (ornegin iPhone'da "Tum
  * Cerezleri Engelle") depoya erismek bile hata firlatir; o zaman site
  * cokmez, veri yalnizca bellekte tutulur (sayfa yenilenince ornek veriye
- * doner).
+ * doner). Depo var ama yazilamiyorsa (dolu) durum farklidir: degisiklik
+ * hic uygulanmaz ve kullaniciya bildirilir (mutate).
  */
 function hasStorage(): boolean {
   if (typeof window === "undefined") return false;
@@ -164,22 +165,33 @@ export const dismissWriteFailed = () => setWriteFailed(false);
  * Veritabanini degistirir, kaydeder ve abonelere haber verir. Tarayici
  * deposuna yazilamazsa (kota dolu) degisiklik uygulanmaz ve false doner;
  * boylece sayfa yenilenince kaybolacak bir kayit ekranda gorunmez.
+ *
+ * Bellege taslagin kopyasi yazilir: kayit fonksiyonlarinin taslaga ekleyip
+ * cagirana dondurdugu nesne (yeni siparis, garanti ...) bellektekiyle ayni
+ * nesne olmaz; cagiran onu degistirirse bellekteki veri habersizce
+ * (kaydedilmeden, ekran yenilenmeden) degismez (ek not 10.3). Depoya
+ * yazilan metinden okunur: bellek, sayfa yenilenince okunacak veriyle aynidir.
  */
 export function mutate(updater: (db: ZenweldDatabase) => ZenweldDatabase | void): boolean {
   const current = getSnapshot();
   const draft = structuredClone(current);
   const result = updater(draft) ?? draft;
+  let next: ZenweldDatabase;
   // Veritabani modunda kayitlar sunucuya yazilir; bu kopya depoya yazilmaz.
   if (hasStorage() && !SERVER_DATA) {
+    const text = JSON.stringify(result);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+      window.localStorage.setItem(STORAGE_KEY, text);
     } catch (err) {
       console.warn("[zenweld] localStorage yazilamadi (kota dolmus olabilir)", err);
       setWriteFailed(true);
       return false;
     }
+    next = JSON.parse(text) as ZenweldDatabase;
+  } else {
+    next = structuredClone(result);
   }
-  memoryDb = result;
+  memoryDb = next;
   setWriteFailed(false);
   emit();
   return true;

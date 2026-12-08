@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PASSWORD_MIN_LENGTH, useServiceAuth } from "@zenweld/auth";
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, useServiceAuth } from "@zenweld/auth";
 import { ServiceButton, ServiceField, ServiceNotice, ServicePanel } from "@/components/service/ui";
 import { useT } from "@/lib/i18n-client";
 
@@ -59,7 +59,7 @@ export default function ServiceAccountPage() {
           <ServiceField label={t.currentPassword} type="password" required autoComplete="current-password" value={form.current} onChange={set("current")} />
           <ServiceField
             label={t.newPassword}
-            hint={all.auth.passwordHint}
+            hint={PASSWORD_HINT}
             type="password"
             required
             minLength={PASSWORD_MIN_LENGTH}

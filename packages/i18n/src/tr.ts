@@ -2,8 +2,9 @@
  * SITENIN ARAYUZ METINLERI
  *
  * Dugme, baslik, uyari gibi tum sabit metinler buradadir; bilesenler
- * useT() ile okur. Yonetim panelinin metinleri burada degil, panel
- * sayfalarinin icindedir.
+ * useT() ile okur. Panelin ortak metinleri (sunucunun dondurdugu hatalar
+ * ve ortak uyarilar) tr.panel'dedir; panel ekranlarina ozgu metinler o
+ * ekranlarin icindedir.
  */
 export const tr = {
   common: {
@@ -173,7 +174,6 @@ export const tr = {
       "Sınırlı süreli fiyatlarla öne çıkan kaynak makineleri ve ekipmanları. Stoklarla sınırlıdır.",
     whyTitle: "Neden Zenweld?",
     faqTitle: "Sık Sorulan Sorular",
-    faqSubtitle: "Müşterilerimizin en çok merak ettiği konular.",
     dealerTitle: "Size En Yakın Zenweld Bayi ve Yetkili Servisini Bulun",
     dealerSubtitle:
       "Türkiye genelinde 30'u aşkın yetkili satış ve servis noktamızdan ürünlerimizi inceleyebilir, satın alabilirsiniz.",
@@ -193,7 +193,6 @@ export const tr = {
       "Vadeli ödeme ve çek ile ödeme seçenekleri için satış ekibimizden teklif alın.",
     quoteBannerCta: "Teklif Al",
     blogTitle: "Blog",
-    blogSubtitle: "Kaynak dünyasından haberler ve teknik rehberler",
     /**
      * Tanitim alaninin dugme ve okuma metinleri. Sayfalarin kendisi (sekme,
      * baslik, metin, gorsel, dugmeler) panelden yonetilir: Anasayfa Tanıtım
@@ -237,7 +236,6 @@ export const tr = {
   },
   product: {
     whereToBuy: "Stoktaki Bayileri Gör",
-    requestQuote: "Teklif Al",
     onlineRetailers: "Ayrıca online alışveriş olarak şurada da mevcuttur:",
     noOnlineStock:
       "Bu ürün şu anda online satıcılarda stokta değil. En yakın Zenweld bayisinden temin edebilirsiniz.",
@@ -333,7 +331,7 @@ export const tr = {
     backHome: "Anasayfaya Dön",
     thanksTitle: "Başvurunuz Alındı",
     thanks:
-      "İlginiz için teşekkür ederiz. Sizlere info@zenweld.com maili üzerinden dönüş sağlıyor olacağız.",
+      "İlginiz için teşekkür ederiz. Size info@zenweld.com adresinden dönüş yapacağız.",
     homeTitle: "Zenweld Bayisi Olmak İster misiniz?",
     homeText:
       "Türkiye genelindeki yetkili bayi ağımıza katılın; ürün, eğitim ve teknik destekle yanınızdayız.",
@@ -376,7 +374,7 @@ export const tr = {
     step2: "Ürünler",
     step3: "Ödeme Tercihi",
     step4: "Özet",
-    companyName: "Firma Ünvanı",
+    companyName: "Firma Unvanı",
     contactName: "Yetkili Kişi",
     email: "E-posta",
     phone: "Telefon",
@@ -423,7 +421,7 @@ export const tr = {
     lastName: "Soyad",
     phone: "Telefon",
     city: "Şehir",
-    companyName: "Firma Ünvanı",
+    companyName: "Firma Unvanı",
     taxOffice: "Vergi Dairesi",
     taxNumber: "Vergi No",
     sector: "Sektör",
@@ -436,14 +434,14 @@ export const tr = {
     hasAccount: "Zaten hesabınız var mı?",
     forgotPassword: "Şifremi unuttum",
     passwordMismatch: "Şifreler eşleşmiyor.",
-    passwordHint: "En az 8 karakter",
+    passwordHint: "En az {min} karakter",
     logoutSuccess: "Çıkış yaptınız.",
     /** Uyelik hatalari; tarayicida ve sunucuda ayni (KARARLAR K-94) */
     errors: {
       invalidLogin: "E-posta ya da şifre hatalı.",
       storageFull:
         "Üyelik oluşturulamadı: tarayıcınızın deposu dolu. Tarayıcının bu siteye ait verilerini temizleyip tekrar deneyin.",
-      tooManyAttempts: "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.",
+      tooManyAttempts: "Çok fazla deneme yapıldı. {minutes} dakika sonra tekrar deneyin.",
       suspended: "Hesabınız askıya alınmış. Lütfen bizimle iletişime geçin.",
       emailTaken: "Bu e-posta adresi zaten kayıtlı.",
       invalidEmail: "Geçerli bir e-posta adresi girin.",
@@ -965,7 +963,7 @@ export const tr = {
     invoiceIndividual: "Bireysel",
     invoiceCorporate: "Kurumsal",
     tcKimlikNo: "T.C. Kimlik No",
-    companyName: "Firma Ünvanı",
+    companyName: "Firma Unvanı",
     taxOffice: "Vergi Dairesi",
     taxNumber: "Vergi No",
     sameAddress: "Fatura adresim teslimat adresiyle aynı",
@@ -1024,9 +1022,7 @@ export const tr = {
       delivered: "Teslim Edildi",
       cancelled: "İptal Edildi",
     },
-    orderNo: "Sipariş No",
     date: "Sipariş tarihi",
-    viewDetails: "Detayları Gör",
     backToOrders: "Siparişlerime dön",
     notFound: "Sipariş bulunamadı.",
     loadFailed: "Siparişleriniz şu an okunamadı. Bağlantınızı kontrol edip tekrar deneyin.",
@@ -1119,7 +1115,7 @@ export const tr = {
     statusPhone: "Telefonun son 4 hanesi",
     statusSubmit: "Sorgula",
     statusNotFound: "Talep numarası ve telefon eşleşmedi.",
-    statusTooMany: "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.",
+    statusTooMany: "Çok fazla deneme yapıldı. {minutes} dakika sonra tekrar deneyin.",
     serviceInfo: "Servisiniz",
     history: "Durum geçmişi",
     approvalTitle: "Ücret onayı",
@@ -1132,7 +1128,6 @@ export const tr = {
     approvalRejected: "Ücreti reddettiniz",
     approvalWithdrawn: "Bu liste geri çekildi; sizden karar beklenmiyor.",
     approvalByService: "Kararınızı servis sizin adınıza işledi",
-    approvalDone: "Kararınız kaydedildi.",
     closedReason: "Kapanış nedeni",
   },
   cookies: {
@@ -1197,7 +1192,6 @@ export const tr = {
       rejected: "Reddedildi",
     },
   },
-  /** Yonetim paneli: sunucunun dondurdugu hatalar (veritabani modu; Asama 5, KARARLAR K-99). */
   /** B2B girisi (/b2b; KARARLAR K-165): asil B2B modulu en sonda kurulacak. */
   b2b: {
     title: "Zenweld B2B",
@@ -1277,6 +1271,7 @@ export const tr = {
       closed: "Hesabınız kapalı. Lütfen Zenweld ile iletişime geçin.",
     },
   },
+  /** Yonetim paneli: sunucunun dondurdugu hatalar (veritabani modu; Asama 5, KARARLAR K-99). */
   panel: {
     staleRecord: "Bu kayıt siz açtıktan sonra değişti; sayfayı yenileyin.",
     sessionEnded: "Panel oturumunuz kapanmış. Lütfen yeniden giriş yapın.",

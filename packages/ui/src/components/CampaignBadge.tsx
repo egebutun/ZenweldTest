@@ -13,10 +13,11 @@ export function CampaignBadge({ discount: d, now }: { discount?: ProductDiscount
   const status = discountStatusOf(d, now);
   if (status === "none" || !d) return null;
 
-  if (status === "scheduled") {
+  // "Planlandi" yalnizca baslangici olan kampanyada (discountStatusOf); tip bunu bilmez.
+  if (status === "scheduled" && d.startsAt) {
     return (
       <Badge tone="amber">
-        Planlandı %{d.percent} · {formatDateTime(d.startsAt!)} başlar
+        Planlandı %{d.percent} · {formatDateTime(d.startsAt)} başlar
       </Badge>
     );
   }

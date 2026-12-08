@@ -36,7 +36,7 @@ import { sendNotification } from "@/lib/server/notify";
 import { siteMember } from "@/lib/server/member";
 import { notifyServiceAssigned } from "@/lib/server/service-mail";
 import { clientInfo, json, notFound, sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
-import { statusQueryBlocked, statusQueryFailed } from "@/lib/server/attempts";
+import { STATUS_TOO_MANY, statusQueryBlocked, statusQueryFailed } from "@/lib/server/attempts";
 
 /**
  * FORMLAR (veritabani modu; Asama 5.3)
@@ -108,7 +108,7 @@ export async function GET(request: NextRequest, context: Context) {
     // Uye olmayan musterinin durum sorgusu (K-134): talep no + telefonun son 4 hanesi; yanlis deneme sinirli.
     const ip = clientInfo(request).ip;
     const code = request.nextUrl.searchParams.get("kod");
-    if (statusQueryBlocked(ip, code)) return json({ ok: false, error: tr.service.statusTooMany }, 429);
+    if (statusQueryBlocked(ip, code)) return json({ ok: false, error: STATUS_TOO_MANY }, 429);
     const found = await findServiceRequestStatus(db, code, request.nextUrl.searchParams.get("tel"));
     if (!found) {
       statusQueryFailed(ip, code);
@@ -245,7 +245,7 @@ async function serviceApproval(request: NextRequest) {
   if (!sameOrigin(request)) return json({ ok: false, error: "baska-site" }, 403);
   const ip = clientInfo(request).ip;
   const body = (await readJsonObject(request)) ?? {};
-  if (statusQueryBlocked(ip, body.code)) return json({ ok: false, error: tr.service.statusTooMany }, 429);
+  if (statusQueryBlocked(ip, body.code)) return json({ ok: false, error: STATUS_TOO_MANY }, 429);
   const member = await siteMember(request);
   const result = await database().transaction((tx) => decideServiceApprovalAsCustomer(tx, member?.id ?? null, body, new Date(), ip));
   if (!result.ok) {

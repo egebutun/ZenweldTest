@@ -1,3 +1,6 @@
+import { tr } from "@zenweld/i18n";
+import { fill } from "@zenweld/utils";
+
 /**
  * SERVIS TALEBI DURUM SORGUSU: YANLIS DENEME SINIRI (KARARLAR K-134)
  *
@@ -29,6 +32,10 @@
 
 const WINDOW_MS = 15 * 60_000;
 const LIMIT = 10;
+
+/** Sayac dolunca donen mesajlar; sure sayacin suresinden doldurulur (metin kuralla birlikte degisir). */
+export const PANEL_TOO_MANY = fill(tr.auth.errors.tooManyAttempts, { minutes: WINDOW_MS / 60_000 });
+export const STATUS_TOO_MANY = fill(tr.service.statusTooMany, { minutes: WINDOW_MS / 60_000 });
 const MAX_ENTRIES = 20_000;
 /** Suresi dolanlar en cok dakikada bir temizlenir (her yanlista butun liste taranmasin). */
 const SWEEP_MS = 60_000;

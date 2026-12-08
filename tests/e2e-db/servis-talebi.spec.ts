@@ -259,7 +259,7 @@ test("müşteri: durum sorgusu talep no ve son 4 haneyle; servis bilgisi; iç no
   for (let i = 0; i < 12 && status !== 429; i++) status = (await request.get(`/api/formlar/servis-durum?kod=${code}&tel=9999`, from(`198.51.100.${i + 1}`))).status();
   expect(status).toBe(429);
   const blocked = await request.get(`/api/formlar/servis-durum?kod=${code}&tel=${GSM.slice(-4)}`, from("198.51.100.200"));
-  expect([blocked.status(), (await blocked.json()).error]).toEqual([429, tr.service.statusTooMany]);
+  expect([blocked.status(), (await blocked.json()).error]).toEqual([429, "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin."]);
   // Ayni adresten baska talebin sorgusu acik (adres sayaci dolmadi).
   expect((await request.get(`/api/formlar/servis-durum?kod=SRV-2026-9999&tel=0000`, from("198.51.100.200"))).status()).toBe(404);
   // Adresi okunamayan istekler (gecersiz deger) tek sayacta toplanmaz:

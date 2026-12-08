@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { PASSWORD_MIN_LENGTH, useServiceAuth } from "@zenweld/auth";
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, useServiceAuth } from "@zenweld/auth";
 import Link from "@/components/common/Link";
 import { ServiceAuthFrame } from "@/components/service/AuthFrame";
 import { ServiceButton, ServiceField, ServiceNotice } from "@/components/service/ui";
@@ -61,7 +61,7 @@ function ResetForm() {
         )}
         <ServiceField
           label={t.account.newPassword}
-          hint={all.auth.passwordHint}
+          hint={PASSWORD_HINT}
           type="password"
           required
           minLength={PASSWORD_MIN_LENGTH}

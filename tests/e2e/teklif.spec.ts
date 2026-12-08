@@ -12,7 +12,7 @@ test.use({ storageState: SESSION.admin });
 /** 1. adimi doldurup 2. adima (Urunler) gecer. */
 async function toProducts(page: Page): Promise<void> {
   const main = page.locator("main");
-  await field(main, "Firma Ünvanı").fill("Deneme Firma");
+  await field(main, "Firma Unvanı").fill("Deneme Firma");
   await field(main, "Yetkili Kişi").fill("Deneme Kişi");
   await field(main, "E-posta").fill("deneme@ornek.com");
   await field(main, "Telefon").fill("05551112233");

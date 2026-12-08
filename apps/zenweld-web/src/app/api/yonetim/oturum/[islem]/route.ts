@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
-import { AUTH_ERRORS, deleteSession, login, publicUser, readSession } from "@zenweld/auth/server";
+import { deleteSession, login, publicUser, readSession } from "@zenweld/auth/server";
 import { writeAudit, writeFailedLogin } from "@zenweld/db";
 import { actorName } from "@/lib/server/admin";
-import { countPanelLogin, panelLoginBlocked, panelLoginSucceeded } from "@/lib/server/attempts";
+import { countPanelLogin, PANEL_TOO_MANY, panelLoginBlocked, panelLoginSucceeded } from "@/lib/server/attempts";
 import { database, usesDatabase } from "@/lib/server/db";
 import { SESSION_COOKIES, clearSessionCookie, clientInfo, failure, json, notFound, sameOrigin, setSessionCookie, readJsonObject } from "@/lib/server/session-cookie";
 
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest, context: Context) {
     const client = clientInfo(request);
     // Ayni adresten cok basarisiz deneme: adres bir sure kapanir (K-94; attempts.ts).
     // Kapaliyken gelen deneme denetlenmez ve kayda yazilmaz (Islem Kaydi dolmasin).
-    if (panelLoginBlocked(client.ip)) return failure({ ok: false, status: 429, error: AUTH_ERRORS.tooManyAttempts });
+    if (panelLoginBlocked(client.ip)) return failure({ ok: false, status: 429, error: PANEL_TOO_MANY });
     // Deneme hemen sayilir (ayni anda gelen istekler siniri birlikte asmasin);
     // giris basarili olursa sayac sifirlanir.
     const closes = countPanelLogin(client.ip);

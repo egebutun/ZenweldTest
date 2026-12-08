@@ -33,7 +33,6 @@ export function reviewSummary(
   return { average: Math.round((total / list.length) * 10) / 10, count: list.length };
 }
 
-/** Anasayfada gosterilecek, isaretlenmis yorumlar. */
 /** One cikarilmis ve anasayfada gorunebilen yorumlar (onayli, urunu yayinda). */
 function visibleFeatured(db: ZenweldDatabase): ProductReview[] {
   const visible = new Set(db.products.filter((p) => p.active).map((p) => p.id));

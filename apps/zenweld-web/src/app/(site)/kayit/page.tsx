@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Building2, Store, User as UserIcon } from "lucide-react";
-import { PASSWORD_MIN_LENGTH, useAuth, type RegisterInput } from "@zenweld/auth";
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, useAuth, type RegisterInput } from "@zenweld/auth";
 import { Alert, Button, Checkbox, FormRow, Input } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { KvkkNotice, LegalLink } from "@/components/legal/LegalLink";
@@ -222,7 +222,7 @@ function RegisterInner() {
           </FormRow>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormRow label={t.auth.password} required hint={t.auth.passwordHint}>
+            <FormRow label={t.auth.password} required hint={PASSWORD_HINT}>
               <Input
                 type="password"
                 required

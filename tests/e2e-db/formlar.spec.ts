@@ -29,7 +29,7 @@ const mailLog = (entityType: string, entityId: string) =>
 async function sendQuote(page: Page): Promise<string> {
   await page.goto("/teklif-al");
   const main = page.locator("main");
-  await field(main, "Firma Ünvanı").fill("Deneme Firma");
+  await field(main, "Firma Unvanı").fill("Deneme Firma");
   await field(main, "Yetkili Kişi").fill("Deneme Kişi");
   await field(main, "E-posta").fill("deneme@ornek.com");
   await field(main, "Telefon").fill("05551112233");
@@ -217,6 +217,18 @@ test("iletişim formu kendi tablosuna yazılır; bot tuzağına takılan kaydedi
   });
   expect(invalid.status()).toBe(400);
   expect(await sql("SELECT 1 FROM support_messages WHERE email = $1", [broken])).toEqual([]);
+
+  // Ad ya da mesaj bos, e-posta gecersiz: 400 "eksik-alan", kayit yazilmaz (ek not 9.6).
+  const missing = newEmail("eksik");
+  for (const data of [
+    { name: "", email: missing, subject: "Konu", message: "Mesaj" },
+    { name: "Deneme", email: missing, subject: "Konu", message: "  " },
+    { name: "Deneme", email: "gecersiz@adres", subject: "Konu", message: "Mesaj" },
+  ]) {
+    const answer = await page.request.post("/api/bildirim", { data: { type: "iletisim", data } });
+    expect([answer.status(), (await answer.json()).error], JSON.stringify(data)).toEqual([400, "eksik-alan"]);
+  }
+  expect(await sql("SELECT 1 FROM support_messages WHERE email IN ($1, 'gecersiz@adres')", [missing])).toEqual([]);
 });
 
 test("yorum fotoğrafı dosya deposuna yazılır ve sitede sunulur; formda video sınırı 10 MB (K-128)", async ({ page }) => {
