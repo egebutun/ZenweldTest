@@ -151,6 +151,13 @@ K-136 › 8).
 12. **Atamada iş kaydı, liste ve onay da taşınıyor (K-153).** Öneri: yeni
     servis garanti dışı işi listeyi yeniden onaya göndermeden
     tamamlayamasın; teknisyen alanı boşalsın.
+    - **10–12 kararları gelince (Kod):** kodu yapılır;
+      [teknik-servis-durumlar.md](teknik-servis-durumlar.md)'ye senaryolar
+      eklenir (B.2 › 1, C.2, B.2 › 7, B.3, B.7 › 2) ve testleri yazılır
+      (hesapsız ya da askıdaki noktaya atama, merkezin reddi, ücret
+      onayına yöneticinin müdahalesi, onaylı işin yeniden atanması, talep
+      formundan açılan garanti kaydının bildirimi, pasif bayinin açık
+      talepleri). Liste [TS](TEKNIK-SERVIS.md) › 9'da.
 13. **Açık talebi olan bayi silinince** talep servis noktasız kalıyor.
     - Öneri: açık talebi olan bayi silinemesin, kaç talep olduğu
       söylensin.
@@ -511,7 +518,12 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
      noktalarının konumu, durum e-postası.
 4. **Gerçek ödeme** — Sahibi, Kod:
    - **Online satış 1–10:**
-     - kuruluş ve 3D Secure;
+     - kuruluş ve 3D Secure; ödeme iki adıma ayrılır (sipariş önce
+       "ödeme bekleniyor" kaydedilir, kuruluşun dönüşü kesinleştirir).
+       Bu, bugünkü riski de kapatır: tahsilat siparişin kaydından önce
+       yapıldığı için kayıt o arada hata verirse (ör. ürün o anda
+       silindiyse) çekilen paranın izi kalmıyor
+       ([SUNUCU.md](SUNUCU.md) › Kartla ödeme › Canlı için 6);
      - hukuk metinleri, ETBİS, e-Fatura;
      - bildirimler ve Resend;
      - havale iptal işi;
