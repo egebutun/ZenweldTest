@@ -5,6 +5,7 @@ import { useAuth } from "@zenweld/auth";
 import { findProductById, useDatabase } from "@zenweld/store";
 import { Badge, Button, EmptyState } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { useT } from "@/lib/i18n-client";
 import { WARRANTY_CHECK_LABELS, isWarrantyValid } from "@zenweld/data";
 import { CHECK_TONE } from "@/components/warranty/check-tone";
@@ -30,9 +31,7 @@ export default function MyWarrantiesPage() {
         icon={<ShieldCheck size={38} />}
         title={t.account.noWarranties}
         action={
-          <Link href="/garanti/kayit">
-            <Button>{t.explore.registerWarranty}</Button>
-          </Link>
+          <ButtonLink href="/garanti/kayit">{t.explore.registerWarranty}</ButtonLink>
         }
       />
     );
@@ -41,9 +40,7 @@ export default function MyWarrantiesPage() {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Link href="/garanti/kayit">
-          <Button leftIcon={<Plus size={17} />}>{t.account.newWarranty}</Button>
-        </Link>
+        <ButtonLink href="/garanti/kayit" leftIcon={<Plus size={17} />}>{t.account.newWarranty}</ButtonLink>
       </div>
       {records.map((w) => {
         const product = findProductById(w.productId, db);

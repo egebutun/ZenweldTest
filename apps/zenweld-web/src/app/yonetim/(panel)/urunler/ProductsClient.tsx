@@ -4,11 +4,12 @@ import { useMemo, useState } from "react";
 import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { byProductOrder, isDiscountActive, productSapCodes, salePriceExVat, type TopLevelSection } from "@zenweld/data";
 import { productWarehouseQuantity, useDatabase, useNow, warehouseSyncedAt } from "@zenweld/store";
-import { Alert, Badge, Button, CampaignBadge, Input, ProductImage, Select } from "@zenweld/ui";
+import { Alert, Badge, CampaignBadge, Input, ProductImage, Select } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useCatalogActions, type PanelAnswer } from "@/lib/admin-catalog";
 import { SECTION_OPTIONS, SECTION_TITLES, groupCategories, sectionGroups } from "@/lib/catalog";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { formatDateTime, formatPrice, priceWithVat } from "@zenweld/utils";
 
 /**
@@ -54,9 +55,7 @@ export function ProductsClient() {
         title="Ürünler"
         description={`${products.length} ürün listeleniyor`}
         action={
-          <Link href="/yonetim/urunler/yeni">
-            <Button leftIcon={<Plus size={17} />}>Yeni Ürün</Button>
-          </Link>
+          <ButtonLink href="/yonetim/urunler/yeni" leftIcon={<Plus size={17} />}>Yeni Ürün</ButtonLink>
         }
       />
 

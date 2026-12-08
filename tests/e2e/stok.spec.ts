@@ -61,7 +61,8 @@ test("sepete eklendikten sonra stoğu biten ürünle ödemeye geçilmez", async 
 
   // Stok gelince yeniden ödemeye geçilebilir.
   await setWarehouseStock(page, { [sku]: 3 });
-  await expect(page.getByRole("button", { name: "Ödemeye Geç" })).toBeEnabled();
+  // Engel kalkinca dugme degil, odeme sayfasina giden baglanti (kalan notlar 7.8).
+  await expect(page.getByRole("link", { name: "Ödemeye Geç" })).toBeVisible();
   expect(problems).toEqual([]);
 });
 

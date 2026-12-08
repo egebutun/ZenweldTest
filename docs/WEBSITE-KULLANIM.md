@@ -72,6 +72,20 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 - **Uyarı kutuları ekran okuyucuya okunur:** Kırmızı hata kutusu çıkınca
   hemen okunur; bilgi, uyarı ve "kaydedildi" kutuları sırası gelince
   okunur (sitede ve panelde aynı).
+- **Pencereler klavyeyle kullanılır** (karşılama penceresi, arama
+  penceresi, telefon menüsü, telefon filtre penceresi, ürün seçenek
+  penceresi): açılınca odak pencereye gelir, Tab pencerenin içinde döner,
+  **Esc** kapatır ve odak pencereyi açan düğmeye döner. Ekran okuyucu
+  pencerenin adını okur.
+- **Düğme gibi görünen bağlantılar:** Başka sayfaya götüren "düğmeler"
+  (ör. **Ödemeye Geç**, **Alışverişe Devam Et**, Hesabım'daki **Garanti
+  Kaydı**) bağlantıdır; içlerinde ayrıca düğme yoktur (Tab bir kez durur).
+- **Ürün kartındaki kalp:** Adı "Favori"; ekran okuyucu favoride olup
+  olmadığını söyler, fareyle üzerine gelince "Favorilere ekle" ya da
+  "Favorilerden çıkar" yazar.
+- **Üst menü:** Hesap menüsü **Esc** ile de kapanır; menü düğmeleri açık
+  ya da kapalı olduklarını söyler. Arama kutuları ve bülten e-postası
+  ekran okuyucuya adıyla okunur.
 - **KVKK notu:** Kişisel veri alan her formda "Kişisel verileriniz KVKK
   Aydınlatma Metni kapsamında işlenir." yazar; bağlantı `/yasal/kvkk`'ya gider.
 - **Yasal bağlantılar yeni sekmede açılır:** Formlardaki yasal metin

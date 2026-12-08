@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { useDatabase } from "@zenweld/store";
-import { Badge, Button, Input, ProductImage, Select } from "@zenweld/ui";
+import { Badge, Input, ProductImage, Select } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { EmptyRow, ListError } from "@/components/admin/PanelParts";
 import { PublishRowActions } from "@/components/admin/PublishRowActions";
 import { useContentActions, type PanelAnswer } from "@/lib/admin-content";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { formatDate, turkeyDateKey, logoAlternates } from "@zenweld/utils";
 
 export function EventsListClient() {
@@ -47,9 +47,7 @@ export function EventsListClient() {
         title="Etkinlikler"
         description={`${events.length} etkinlik listeleniyor`}
         action={
-          <Link href="/yonetim/etkinlikler/yeni">
-            <Button leftIcon={<Plus size={17} />}>Yeni Etkinlik</Button>
-          </Link>
+          <ButtonLink href="/yonetim/etkinlikler/yeni" leftIcon={<Plus size={17} />}>Yeni Etkinlik</ButtonLink>
         }
       />
 

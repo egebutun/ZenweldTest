@@ -9,7 +9,7 @@ import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { PageHero } from "@/components/common/PageShell";
 import { useBotTrap } from "@/components/common/BotTrap";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { useT } from "@/lib/i18n-client";
 import { postForm, reached } from "@/lib/notify";
 import { useMemberPrefill } from "@/lib/member-prefill";
@@ -91,9 +91,7 @@ export default function DealerApplicationPage() {
               {t.dealerApply.thanksTitle}
             </h2>
             <p className="mt-3 text-zw-grey-600">{t.dealerApply.thanks}</p>
-            <Link href="/" className="mt-6 inline-block">
-              <Button variant="outline">{t.dealerApply.backHome}</Button>
-            </Link>
+            <ButtonLink href="/" variant="outline" className="mt-6">{t.dealerApply.backHome}</ButtonLink>
           </div>
         ) : (
           <form onSubmit={submit} className="mx-auto max-w-3xl space-y-5">

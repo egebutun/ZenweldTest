@@ -235,8 +235,11 @@ test("videolar: bayi bulucunun altında; açılışta oynatıcı yüklenmez, Oyn
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(card).toContainText("₺");
+  // Favori dugmesinin adi sabit; favoride olup olmadigi aria-pressed ile okunur (kalan notlar 7.9).
+  await expect(card.getByRole("button", { name: "Favori" })).toHaveAttribute("aria-pressed", "false");
   await card.getByRole("button", { name: "Favori" }).click();
   await expect(card.getByRole("button", { name: "Favori" }).locator("svg")).toHaveClass(/fill-zw-red-600/);
+  await expect(card.getByRole("button", { name: "Favori" })).toHaveAttribute("aria-pressed", "true");
   await card.getByRole("button", { name: "Favori" }).click();
   await page.getByRole("button", { name: "Sonraki video" }).click();
   await expect(videos.getByRole("button", { name: "2. videoyu oynat" })).toBeVisible();

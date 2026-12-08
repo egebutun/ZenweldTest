@@ -579,11 +579,6 @@ genişlemesi bu parçadan.
 
 **Hız (7. parça):** SEO.md › 18 › madde 32'ye taşındı.
 
-**Erişilebilirlik (7. parça)**
-
-- Pencere (`Modal`) odağı içine almıyor ve tutmuyor (8. parçadaki pencere
-  maddesiyle birlikte yapılacak).
-
 ### 8. Site sayfaları ve bileşenleri
 
 Bu parçada kritik ya da yüksek önemli bulgu yok. En büyük kazanç hızda:
@@ -619,18 +614,6 @@ Hız notlarındaki 1 → 33, 2 → 34, 3 → 35, 4 → 36, 5 → 37, 6 → 38, 7
 - Ürün şeritlerinin ikinci kopyası ekran okuyucudan gizli değil; Tab her
   kartı iki kez geziyor; şerit klavye odağında durmuyor
   (`ProductMarquee.tsx:103-118`).
-- Pencereler: `Modal`'da `aria-labelledby` yok, odak kapanınca geri
-  dönmüyor (7. parçadaki maddeye ek); `MobileDrawer.tsx`, telefon filtre
-  penceresi (`CategoryListing.tsx:185-209`) ve `SearchOverlay.tsx`'te
-  `role="dialog"` ve Esc yok.
-- Etiketsiz alanlar: arama kutuları (`SearchOverlay.tsx:100-107`,
-  `arama/page.tsx:58-63`), bülten e-postası (`Footer.tsx:98-105`).
-- 18 yerde bağlantının içinde düğme (`<a><button>`; sepet, ödeme, Teklif
-  Al, Hesabım sayfaları, karşılama penceresi); `Button` bağlantı olarak
-  çizilebilsin.
-- Kart üstündeki favori düğmesinin adı sabit "Favori", `aria-pressed` yok
-  (`ProductCard.tsx:52-55`); hesap menüsü ve menülü başlık düğmelerinde
-  `aria-expanded` yok, hesap menüsü Esc ile kapanmıyor (`Header.tsx`).
 
 **Yalnızca bir modda olanlar (K-110; 8. parça):** ürün yapısal verisinde
 yıldızlar yalnızca veritabanı modunda; linki değişen kaydın 301'i
@@ -652,10 +635,9 @@ bekliyor.
 - `tr.ts` dışındaki site metinleri: kararınızı bekleyen 12. madde.
   İngilizce: "online" (`tr.ts`'te 7 yer).
 
-**Test boşlukları (8. parça):** sıralama ile sayfalama; karşılama
-penceresi açıkken ödeme ve giriş; bozuk teklif listesi kaydıyla açılış;
-pencerelerde klavye odağı. ("Yapısal veride yer tutucu" testi 8.4
-kararıyla düştü.)
+**Test boşlukları (8. parça):** sıralama ile sayfalama; bozuk teklif
+listesi kaydıyla açılış. ("Yapısal veride yer tutucu" testi 8.4 kararıyla
+düştü.)
 
 **Belge–kod uyuşmazlıkları (8. parça):** SEO.md › 18 madde 1 "ilk sayfanın
 görseli önce indir diye işaretlenir: Yapılacak" diyor, kodda yapılmış

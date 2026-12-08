@@ -242,6 +242,8 @@ export const tr = {
     noOnlineStock:
       "Bu ürün şu anda online satıcılarda stokta değil. En yakın Zenweld bayisinden temin edebilirsiniz.",
     stockUpdated: "Stok bilgisi {date} itibarıyladır",
+    /** Kart uzerindeki favori dugmesinin adi (acik/kapali: aria-pressed). */
+    favourite: "Favori",
     addFavourite: "Favorilere ekle",
     removeFavourite: "Favorilerden çıkar",
     inTheBox: "Kutu İçeriği",
@@ -605,6 +607,7 @@ export const tr = {
     legal: "Politikalar & Yasal",
     lastUpdated: "Son güncelleme: {date}",
     newsletterPlaceholder: "E-posta adresiniz…",
+    newsletterEmail: "Bülten için e-posta adresiniz",
     newsletterCta: "Kayıt Ol",
     newsletterConsent: "Zenweld'den bülten ve pazarlama e-postaları almayı kabul ediyorum",
     newsletterThanks: "Teşekkürler! Bültenimize kaydoldunuz.",

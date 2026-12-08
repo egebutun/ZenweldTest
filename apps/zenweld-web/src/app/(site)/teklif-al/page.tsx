@@ -6,7 +6,7 @@ import { useAuth } from "@zenweld/auth";
 import { createQuote, useDatabase } from "@zenweld/store";
 import { MAX_QUOTE_QUANTITY, productOptionsView, type PaymentPreference, type User } from "@zenweld/data";
 import { Alert, Badge, Button, FormRow, Input, ProductImage, Select, Textarea } from "@zenweld/ui";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { accountRequest } from "@/lib/account-api";
 import { quoteNotice } from "@/lib/form-text";
 import { useT } from "@/lib/i18n-client";
@@ -85,13 +85,9 @@ export default function QuotePage() {
             {fill(t.quote.successText, { code })}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/">
-              <Button variant="outline">{t.common.back}</Button>
-            </Link>
+            <ButtonLink href="/" variant="outline">{t.common.back}</ButtonLink>
             {user && (
-              <Link href="/hesabim/tekliflerim">
-                <Button>{t.nav.myQuotes}</Button>
-              </Link>
+              <ButtonLink href="/hesabim/tekliflerim">{t.nav.myQuotes}</ButtonLink>
             )}
           </div>
         </div>

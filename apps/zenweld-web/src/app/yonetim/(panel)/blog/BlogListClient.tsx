@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { listAllBlogPosts, useDatabase } from "@zenweld/store";
-import { Badge, Button, Input, ProductImage } from "@zenweld/ui";
+import { Badge, Input, ProductImage } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { EmptyRow, ListError } from "@/components/admin/PanelParts";
 import { PublishRowActions } from "@/components/admin/PublishRowActions";
 import { useContentActions, type PanelAnswer } from "@/lib/admin-content";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { formatDate } from "@zenweld/utils";
 
 /**
@@ -44,9 +44,7 @@ export function BlogListClient() {
         title="Blog"
         description={`${posts.length} yazı listeleniyor`}
         action={
-          <Link href="/yonetim/blog/yeni">
-            <Button leftIcon={<Plus size={17} />}>Yeni Yazı</Button>
-          </Link>
+          <ButtonLink href="/yonetim/blog/yeni" leftIcon={<Plus size={17} />}>Yeni Yazı</ButtonLink>
         }
       />
 

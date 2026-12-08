@@ -2,11 +2,12 @@
 
 import { Fragment, useState } from "react";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { ArrowDown, ArrowUp, CornerDownRight, Pencil, Plus, Trash2 } from "lucide-react";
 import type { TopLevelSection } from "@zenweld/data";
 import { CATEGORY_HAS_PRODUCTS, GROUP_HAS_CATEGORIES } from "@zenweld/data";
 import { countCategoryProducts, countGroupCategories, useDatabase } from "@zenweld/store";
-import { Alert, Button } from "@zenweld/ui";
+import { Alert } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useCatalogActions, type PanelAnswer } from "@/lib/admin-catalog";
 import { SECTION_TITLES, categoryHref, groupCategories, groupHref, sectionGroups } from "@/lib/catalog";
@@ -65,11 +66,9 @@ function SectionTree({
     <div className="overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white">
       <div className="flex items-center justify-between gap-3 border-b border-zw-grey-200 px-4 py-3">
         <h2 className="font-display text-xl font-bold uppercase">{SECTION_TITLES[section]}</h2>
-        <Link href={`/yonetim/kategoriler/grup/yeni?bolum=${section}`}>
-          <Button size="sm" variant="outline" leftIcon={<Plus size={15} />}>
+        <ButtonLink href={`/yonetim/kategoriler/grup/yeni?bolum=${section}`} size="sm" variant="outline" leftIcon={<Plus size={15} />}>
             Grup Ekle
-          </Button>
-        </Link>
+          </ButtonLink>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">

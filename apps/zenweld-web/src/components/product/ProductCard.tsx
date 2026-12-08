@@ -49,8 +49,12 @@ export function ProductCard({
   const card = (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-[4px] border border-zw-grey-200 bg-white transition-shadow hover:shadow-lg">
       <button
+        type="button"
         onClick={() => favourites.toggle(product.id)}
-        aria-label="Favori"
+        // Ad sabit; favoride olup olmadigi aria-pressed ile okunur (kalan notlar 7.9).
+        aria-label={t.product.favourite}
+        aria-pressed={favourites.has(product.id)}
+        title={favourites.has(product.id) ? t.product.removeFavourite : t.product.addFavourite}
         className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 text-zw-grey-500 transition-colors hover:text-zw-red-600"
       >
         <Heart

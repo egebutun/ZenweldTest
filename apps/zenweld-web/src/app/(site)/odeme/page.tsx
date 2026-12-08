@@ -22,6 +22,7 @@ import {
 import { Alert, Button, EmptyState, FormRow, Input, Modal, Textarea } from "@zenweld/ui";
 import { fill, formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
 import { accountRequest } from "@/lib/account-api";
@@ -128,14 +129,10 @@ export default function CheckoutPage() {
           text={t.checkout.loginRequiredText}
           action={
             <div className="flex flex-wrap justify-center gap-3">
-              <Link href="/giris?next=/odeme">
-                <Button size="lg">{t.nav.login}</Button>
-              </Link>
-              <Link href="/kayit?next=/odeme">
-                <Button size="lg" variant="outline">
+              <ButtonLink href="/giris?next=/odeme" size="lg">{t.nav.login}</ButtonLink>
+              <ButtonLink href="/kayit?next=/odeme" size="lg" variant="outline">
                   {t.nav.register}
-                </Button>
-              </Link>
+                </ButtonLink>
             </div>
           }
         />
@@ -150,9 +147,7 @@ export default function CheckoutPage() {
           title={t.cart.empty}
           text={t.cart.emptyText}
           action={
-            <Link href="/">
-              <Button size="lg">{t.cart.continueShopping}</Button>
-            </Link>
+            <ButtonLink href="/" size="lg">{t.cart.continueShopping}</ButtonLink>
           }
         />
       </div>

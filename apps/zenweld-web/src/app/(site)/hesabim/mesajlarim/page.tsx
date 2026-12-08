@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { MessageSquare } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import { Badge, Button, EmptyState } from "@zenweld/ui";
@@ -34,9 +34,7 @@ export default function MyMessagesPage() {
         icon={<MessageSquare size={38} />}
         title={t.account.noMessages}
         action={
-          <Link href="/iletisim">
-            <Button>{t.account.newMessage}</Button>
-          </Link>
+          <ButtonLink href="/iletisim">{t.account.newMessage}</ButtonLink>
         }
       />
     );

@@ -283,8 +283,10 @@ function VideoCarousel({ items }: { items: { video: SiteVideo; product?: Product
  * fotograf kalan yere sigar.
  */
 function VideoProductCard({ product }: { product: Product }) {
+  const t = useT();
   const db = useDatabase();
   const favourites = useFavourites();
+  const liked = favourites.has(product.id);
   const inStock = isProductInStock(product, undefined, db);
   const highlights = productHighlights(product);
   return (
@@ -292,10 +294,13 @@ function VideoProductCard({ product }: { product: Product }) {
       <button
         type="button"
         onClick={() => favourites.toggle(product.id)}
-        aria-label="Favori"
+        // Ad sabit; favoride olup olmadigi aria-pressed ile okunur (kalan notlar 7.9).
+        aria-label={t.product.favourite}
+        aria-pressed={liked}
+        title={liked ? t.product.removeFavourite : t.product.addFavourite}
         className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 text-zw-grey-500 transition-colors hover:text-zw-red-600"
       >
-        <Heart size={16} className={favourites.has(product.id) ? "fill-zw-red-600 text-zw-red-600" : ""} />
+        <Heart size={16} className={liked ? "fill-zw-red-600 text-zw-red-600" : ""} />
       </button>
       <Link href={`/urun/${product.slug}`} tabIndex={-1} aria-hidden="true" className="block min-h-0 flex-1 bg-zw-grey-50">
         <ProductImage src={product.images[0]?.url} alt="" label={product.name} className="h-full w-full object-contain p-2" />

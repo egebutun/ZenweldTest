@@ -1,7 +1,8 @@
-export { Button } from "./components/Button";
-export type { ButtonProps } from "./components/Button";
+export { Button, buttonClass } from "./components/Button";
+export type { ButtonLook, ButtonProps } from "./components/Button";
 export { Badge } from "./components/Badge";
 export { Modal } from "./components/Modal";
+export { useDialog } from "./components/useDialog";
 export type { ModalProps } from "./components/Modal";
 export { Accordion } from "./components/Accordion";
 export { Tabs, tabId, tabPanelId } from "./components/Tabs";

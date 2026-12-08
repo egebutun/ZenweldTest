@@ -17,7 +17,7 @@ import {
 import { registerWarranty, useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
 import { fill, formatDate } from "@zenweld/utils";
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { useT } from "@/lib/i18n-client";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
@@ -164,9 +164,7 @@ export function WarrantyRegister({ onCheck }: { onCheck: () => void }) {
             {t.explore.checkWarranty}
           </Button>
           {user && (
-            <Link href="/hesabim/garantilerim">
-              <Button>{t.account.warranties}</Button>
-            </Link>
+            <ButtonLink href="/hesabim/garantilerim">{t.account.warranties}</ButtonLink>
           )}
         </div>
       </div>

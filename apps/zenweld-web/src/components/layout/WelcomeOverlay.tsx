@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, MapPin, X } from "lucide-react";
-import { Button, ZenweldLogo } from "@zenweld/ui";
-import Link from "@/components/common/Link";
+import { ZenweldLogo, useDialog } from "@zenweld/ui";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { WelderAnimation } from "@/components/common/WelderAnimation";
 import { useT } from "@/lib/i18n-client";
 
@@ -24,6 +24,7 @@ export function WelcomeOverlay() {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let seen = false;
@@ -49,16 +50,14 @@ export function WelcomeOverlay() {
     window.setTimeout(() => setOpen(false), 260);
   };
 
+  // Pencere: odak icine gelir ve icinde kalir, Esc kapatir (kalan notlar 7.6).
+  useDialog(box, open, close);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
   }, [open]);
@@ -70,9 +69,11 @@ export function WelcomeOverlay() {
       className={`fixed inset-0 z-[400] flex items-center justify-center p-4 transition-opacity duration-250 ${
         closing ? "opacity-0" : "opacity-100"
       }`}
+      ref={box}
       role="dialog"
       aria-modal="true"
       aria-labelledby="zw-welcome-title"
+      tabIndex={-1}
     >
       <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={close} aria-hidden />
 
@@ -115,22 +116,15 @@ export function WelcomeOverlay() {
           </p>
 
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/ekipmanlar" onClick={close}>
-              <Button size="lg" fullWidth rightIcon={<ArrowRight size={18} />}>
+            <ButtonLink href="/ekipmanlar" onClick={close} size="lg" fullWidth rightIcon={<ArrowRight size={18} />}>
                 {t.welcome.cta}
-              </Button>
-            </Link>
-            <Link href="/yetkili-bayi-ve-servis-agi" onClick={close}>
-              <Button
-                size="lg"
+              </ButtonLink>
+            <ButtonLink href="/yetkili-bayi-ve-servis-agi" onClick={close} size="lg"
                 fullWidth
                 variant="outline"
-                className="border-white/30 bg-transparent text-white hover:bg-white hover:text-zw-ink"
-                leftIcon={<MapPin size={18} />}
-              >
+                leftIcon={<MapPin size={18} />} className="border-white/30 bg-transparent text-white hover:bg-white hover:text-zw-ink">
                 {t.welcome.secondary}
-              </Button>
-            </Link>
+              </ButtonLink>
           </div>
         </div>
       </div>

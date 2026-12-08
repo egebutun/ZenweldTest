@@ -24,6 +24,31 @@ const sizes: Record<Size, string> = {
   lg: "h-14 px-7 text-base",
 };
 
+/** Dugmenin gorunumu (Button ve dugme gorunumlu baglanti ButtonLink ortak). */
+export interface ButtonLook {
+  variant?: Variant;
+  size?: Size;
+  fullWidth?: boolean;
+  className?: string;
+}
+
+/**
+ * Dugme gorunumunun sinif listesi. Baska sayfaya giden "dugme" bir
+ * baglantidir: baglantinin icine dugme konmaz (<a><button> ekran okuyucuda
+ * ve klavyede iki oge sayilir; kalan notlar 7.8), baglanti bu siniflarla
+ * dugme gibi gorunur (site › ButtonLink).
+ */
+export function buttonClass({ variant = "primary", size = "md", fullWidth, className = "" }: ButtonLook = {}): string {
+  return [
+    "inline-flex items-center justify-center gap-2 rounded-[4px] font-semibold uppercase tracking-wide",
+    "transition-colors duration-150 zw-focus disabled:opacity-50 disabled:cursor-not-allowed",
+    variants[variant],
+    sizes[size],
+    fullWidth ? "w-full" : "",
+    className,
+  ].join(" ");
+}
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: Size;
@@ -49,18 +74,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   return (
-    <button
-      type={type}
-      className={[
-        "inline-flex items-center justify-center gap-2 rounded-[4px] font-semibold uppercase tracking-wide",
-        "transition-colors duration-150 zw-focus disabled:opacity-50 disabled:cursor-not-allowed",
-        variants[variant],
-        sizes[size],
-        fullWidth ? "w-full" : "",
-        className,
-      ].join(" ")}
-      {...rest}
-    >
+    <button type={type} className={buttonClass({ variant, size, fullWidth, className })} {...rest}>
       {leftIcon}
       {children}
       {rightIcon}

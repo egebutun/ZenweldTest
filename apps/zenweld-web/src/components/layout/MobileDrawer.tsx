@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronDown, ChevronRight, X } from "lucide-react";
-import { ZenweldLogo } from "@zenweld/ui";
+import { ZenweldLogo, useDialog } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { GroupIcon } from "@/components/common/MenuIcons";
 import { useT } from "@/lib/i18n-client";
@@ -11,11 +11,21 @@ import type { TopMenu } from "@/lib/menu";
 export function MobileDrawer({ menus, onClose }: { menus: TopMenu[]; onClose: () => void }) {
   const t = useT();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // Pencere: Esc kapatir, odak icinde kalir, kapaninca Menu dugmesine doner (kalan notlar 7.6).
+  useDialog(box, true, onClose);
 
   return (
     <div className="fixed inset-0 z-[200] lg:hidden">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="absolute left-0 top-0 h-full w-[88%] max-w-sm overflow-y-auto bg-white">
+      <div
+        ref={box}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menü"
+        tabIndex={-1}
+        className="absolute left-0 top-0 h-full w-[88%] max-w-sm overflow-y-auto bg-white outline-none"
+      >
         <div className="flex items-center justify-between border-b border-zw-grey-200 px-4 py-4">
           <ZenweldLogo className="h-7 w-auto" />
           <button onClick={onClose} aria-label={t.common.close} className="p-1">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { PackageOpen, SlidersHorizontal, X } from "lucide-react";
 import {
   PRODUCTS_PER_PAGE,
@@ -15,7 +15,7 @@ import {
   type TopLevelSection,
 } from "@zenweld/data";
 import { listProducts, useDatabase, useNow } from "@zenweld/store";
-import { Button, EmptyState } from "@zenweld/ui";
+import { Button, EmptyState, useDialog } from "@zenweld/ui";
 import { ProductGrid } from "./ProductGrid";
 import { ProductFilters, sortFromQuery, sortProducts, writeSortToQuery, type SortKey } from "./ProductFilters";
 import { useT } from "@/lib/i18n-client";
@@ -45,6 +45,10 @@ export function CategoryListing({ section, categorySlug, page: initialPage = 1 }
   const db = useDatabase();
   const now = useNow();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  // Telefon filtre penceresi: Esc kapatir, odak icinde kalir, kapaninca Filtrele dugmesine doner (kalan notlar 7.6).
+  const filterBox = useRef<HTMLDivElement>(null);
+  const filterTitleId = useId();
+  useDialog(filterBox, mobileFiltersOpen, () => setMobileFiltersOpen(false));
   const [page, setPage] = useState(initialPage);
   // Adresin sorgu kismi; secim bundan kategorinin filtrelerine gore okunur
   // (panelde eklenen filtre tarayicidaki veri yuklenince taninir).
@@ -179,9 +183,16 @@ export function CategoryListing({ section, categorySlug, page: initialPage = 1 }
             className="absolute inset-0 bg-black/50"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-[8px] bg-white p-5">
+          <div
+            ref={filterBox}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={filterTitleId}
+            tabIndex={-1}
+            className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-[8px] bg-white p-5 outline-none"
+          >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold uppercase">{t.filters.title}</h2>
+              <h2 id={filterTitleId} className="font-display text-xl font-bold uppercase">{t.filters.title}</h2>
               <button onClick={() => setMobileFiltersOpen(false)} aria-label={t.common.close}>
                 <X size={22} />
               </button>

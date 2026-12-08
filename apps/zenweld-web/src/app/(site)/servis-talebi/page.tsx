@@ -25,6 +25,7 @@ import { tr } from "@zenweld/i18n";
 import { addEmailMessage, createServiceRequest, getEmailSettings, registerWarranty, useDatabase } from "@zenweld/store";
 import { Alert, Button, Checkbox, FormRow, Input, Select, Textarea } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { PageHero } from "@/components/common/PageShell";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
@@ -267,9 +268,7 @@ export default function ServiceRequestPage() {
           )}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             {member && (
-              <Link href="/hesabim/servis-taleplerim">
-                <Button>{t.account.myServiceRequests}</Button>
-              </Link>
+              <ButtonLink href="/hesabim/servis-taleplerim">{t.account.myServiceRequests}</ButtonLink>
             )}
             <Button
               variant="outline"

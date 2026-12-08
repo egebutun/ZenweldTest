@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { Wrench } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@zenweld/auth";
@@ -53,9 +53,7 @@ export default function MyServiceRequestsPage() {
         icon={<Wrench size={38} />}
         title={t.account.noServiceRequests}
         action={
-          <Link href="/servis-talebi">
-            <Button>{t.account.newServiceRequest}</Button>
-          </Link>
+          <ButtonLink href="/servis-talebi">{t.account.newServiceRequest}</ButtonLink>
         }
       />
     );

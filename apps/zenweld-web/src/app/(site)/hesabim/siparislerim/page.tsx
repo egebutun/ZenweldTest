@@ -5,6 +5,7 @@ import { useAuth } from "@zenweld/auth";
 import { Button, EmptyState } from "@zenweld/ui";
 import { formatDate, formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { OrderStatusBadge } from "@/components/shop/OrderParts";
 import { useT } from "@/lib/i18n-client";
 import { useMemberOrders } from "@/lib/member-orders";
@@ -25,9 +26,7 @@ export default function MyOrdersPage() {
         icon={<Package size={38} />}
         title={t.account.noOrders}
         action={
-          <Link href="/">
-            <Button>{t.cart.continueShopping}</Button>
-          </Link>
+          <ButtonLink href="/">{t.cart.continueShopping}</ButtonLink>
         }
       />
     );

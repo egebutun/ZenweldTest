@@ -73,7 +73,10 @@ export function Header() {
         e.preventDefault();
         setSearchOpen(true);
       }
-      if (e.key === "Escape") setOpenMenu(null);
+      if (e.key === "Escape") {
+        setOpenMenu(null);
+        setAccountOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -91,6 +94,7 @@ export function Header() {
             className="-ml-1 rounded-[3px] p-2 text-zw-ink lg:hidden zw-focus"
             onClick={() => setDrawerOpen(true)}
             aria-label="Menü"
+            aria-expanded={drawerOpen}
           >
             <Menu size={22} />
           </button>
@@ -146,6 +150,7 @@ export function Header() {
                   key={menu.id}
                   onMouseEnter={() => showMenu(menu.id)}
                   onClick={() => showMenu(openMenu === menu.id ? null : menu.id)}
+                  aria-expanded={openMenu === menu.id}
                   className={className}
                 >
                   {content}
@@ -200,6 +205,7 @@ export function Header() {
                 onClick={() => setAccountOpen((v) => !v)}
                 className="flex items-center gap-1 rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 zw-focus"
                 aria-label={t.nav.account}
+                aria-expanded={accountOpen}
               >
                 <UserIcon size={20} />
                 {user && (

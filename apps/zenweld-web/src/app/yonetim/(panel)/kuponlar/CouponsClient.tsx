@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import type { Coupon } from "@zenweld/data";
 import { couponStatusOf, couponUsage, listCoupons, useDatabase, useNow } from "@zenweld/store";
-import { Alert, Badge, Button, Input, Select } from "@zenweld/ui";
+import { Alert, Badge, Input, Select } from "@zenweld/ui";
 import { formatDate, formatPrice } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useSalesActions, type PanelAnswer } from "@/lib/admin-sales";
@@ -49,9 +50,7 @@ export function CouponsClient() {
         title="Kuponlar"
         description={`${rows.length} kupon listeleniyor`}
         action={
-          <Link href="/yonetim/kuponlar/yeni">
-            <Button leftIcon={<Plus size={17} />}>Yeni Kupon</Button>
-          </Link>
+          <ButtonLink href="/yonetim/kuponlar/yeni" leftIcon={<Plus size={17} />}>Yeni Kupon</ButtonLink>
         }
       />
 

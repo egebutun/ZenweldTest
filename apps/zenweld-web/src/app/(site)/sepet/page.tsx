@@ -4,6 +4,7 @@ import { ShoppingCart, Trash2 } from "lucide-react";
 import { Button, EmptyState, ProductImage } from "@zenweld/ui";
 import { fill, formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { QuantityStepper } from "@/components/product/QuantityStepper";
 import { CouponField } from "@/components/shop/CouponField";
 import { OrderSummary } from "@/components/shop/OrderSummary";
@@ -27,9 +28,7 @@ export default function CartPage() {
           title={t.cart.empty}
           text={t.cart.emptyText}
           action={
-            <Link href="/">
-              <Button size="lg">{t.cart.continueShopping}</Button>
-            </Link>
+            <ButtonLink href="/" size="lg">{t.cart.continueShopping}</ButtonLink>
           }
         />
       </div>
@@ -123,11 +122,9 @@ export default function CartPage() {
                 <p className="mt-2 text-center text-sm font-semibold text-zw-red-600">{block}</p>
               </>
             ) : (
-              <Link href="/odeme">
-                <Button size="lg" fullWidth>
+              <ButtonLink href="/odeme" size="lg" fullWidth>
                   {t.cart.checkout}
-                </Button>
-              </Link>
+                </ButtonLink>
             )}
             <p className="mt-2 text-center text-xs text-zw-grey-500">{t.cart.loginToCheckout}</p>
             <Link

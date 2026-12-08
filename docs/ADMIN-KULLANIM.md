@@ -209,6 +209,12 @@ alan seçilir, ekran okuyucu alanı etiketiyle okur.
   "1. görseli bir öne al", "3. özelliği sil").
 - Kırmızı hata kutusu ekran okuyucuya hemen okunur; diğer kutular
   sırası gelince okunur.
+- Pencereler (ör. **Yeni Bayi**) açılınca odak pencereye gelir, Tab
+  pencerenin içinde döner, **Esc** kapatır ve odak pencereyi açan düğmeye
+  döner; pencerenin başlığı adıdır. İç içe pencerede Esc yalnızca üsttekini
+  kapatır.
+- Başka sayfaya götüren düğmeler (ör. **Yeni Ürün**, **Yeni Haber**,
+  **Grup Ekle**) bağlantıdır; Tab bir kez durur.
 
 **Kaydetme:**
 

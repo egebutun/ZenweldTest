@@ -13,8 +13,9 @@ import {
   Wrench,
 } from "lucide-react";
 import { useAuth, ROLE_LABELS } from "@zenweld/auth";
-import { Badge, Button, EmptyState } from "@zenweld/ui";
+import { Badge, EmptyState } from "@zenweld/ui";
 import Link from "@/components/common/Link";
+import { ButtonLink } from "@/components/common/ButtonLink";
 import { useT } from "@/lib/i18n-client";
 import { fill } from "@zenweld/utils";
 
@@ -36,9 +37,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           text={t.auth.loginSubtitle}
           action={
             // Giristen sonra acilmak istenen sayfaya donulur (kod incelemesi 8.10).
-            <Link href={`/giris?next=${encodeURIComponent(pathname)}`}>
-              <Button size="lg">{t.nav.login}</Button>
-            </Link>
+            <ButtonLink href={`/giris?next=${encodeURIComponent(pathname)}`} size="lg">{t.nav.login}</ButtonLink>
           }
         />
       </div>

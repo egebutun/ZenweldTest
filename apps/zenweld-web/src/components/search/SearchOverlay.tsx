@@ -6,7 +6,7 @@ import { Search, X, Package, FolderOpen, FileText, File } from "lucide-react";
 import { useSearch } from "@/lib/search/use-search";
 import { useT } from "@/lib/i18n-client";
 import { formatPrice } from "@zenweld/utils";
-import { ProductImage } from "@zenweld/ui";
+import { ProductImage, useDialog } from "@zenweld/ui";
 import type { SearchDocType } from "@/lib/search/search-client";
 
 const ICONS: Record<SearchDocType, typeof Package> = {
@@ -29,6 +29,10 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // Pencere: Esc her yerde kapatir, odak icinde kalir, kapaninca arama dugmesine doner
+  // (kalan notlar 7.6). Asagidaki odak vermeden once calisir: acan dugme hatirlanir.
+  useDialog(box, true, onClose);
 
   const { hits, suggestions } = useSearch(query, 24);
 
@@ -64,7 +68,6 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") return onClose();
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((i) => Math.min(i + 1, flat.length - 1));
@@ -92,7 +95,12 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[300] bg-black/50" onClick={onClose}>
       <div
-        className="mx-auto mt-0 w-full max-w-3xl bg-white shadow-2xl sm:mt-20 sm:rounded-[4px]"
+        ref={box}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.common.search}
+        tabIndex={-1}
+        className="mx-auto mt-0 w-full max-w-3xl bg-white shadow-2xl outline-none sm:mt-20 sm:rounded-[4px]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-zw-grey-200 px-4 py-3">
@@ -102,6 +110,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
+            aria-label={t.common.search}
             placeholder={t.search.placeholder}
             className="h-10 w-full border-0 text-base outline-none placeholder:text-zw-grey-400"
           />

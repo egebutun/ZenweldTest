@@ -190,6 +190,14 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       (`tests/e2e/tarama.spec.ts`).
 - [ ] Kırmızı hata kutusu ekran okuyucuya hemen okunur (`role="alert"`);
       diğer kutular `role="status"`.
+- [ ] Pencereler (karşılama, arama, telefon menüsü, telefon filtre,
+      panelde ör. Yeni Bayi) açılınca odak içeri gelir, Tab içeride döner,
+      Esc kapatır ve odak açan düğmeye döner; karşılama penceresi giriş ve
+      ödeme sayfasında da klavyeyle kapatılıp form kullanılır
+      (`tests/e2e/pencereler.spec.ts`).
+- [ ] Başka sayfaya götüren düğmeler (Ödemeye Geç, Yeni Ürün…) bağlantıdır,
+      içlerinde ayrı düğme yoktur; kart kalbi favoride olup olmadığını
+      söyler (`aria-pressed`); hesap menüsü Esc ile kapanır.
 - [ ] Panelde açılır satırlar (ör. Mesajlar) satır sonundaki ok düğmesiyle
       klavyeden açılıp kapanır; "Dosya Yükle" Tab ile seçilir; simge
       düğmelerinin adı vardır ("2. görseli sil")
