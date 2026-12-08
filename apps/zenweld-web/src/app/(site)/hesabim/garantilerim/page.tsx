@@ -16,10 +16,13 @@ export default function MyWarrantiesPage() {
   const t = useT();
   const { user } = useAuth();
   const db = useDatabase();
-  const { warranties: records, ready } = useMemberRecords();
+  const { warranties: records, ready, failed, retry } = useMemberRecords();
 
   if (!user) return null;
   if (!ready) return <div className="py-10 text-center text-zw-grey-500">{t.common.loading}</div>;
+  if (failed.warranties) {
+    return <EmptyState icon={<ShieldCheck size={38} />} title={t.account.loadFailed} action={<Button onClick={retry}>{t.errorPage.retry}</Button>} />;
+  }
 
   if (records.length === 0) {
     return (

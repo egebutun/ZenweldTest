@@ -146,7 +146,7 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 | **Ekipmanlar, Güvenlik, Aksesuarlar, Dolgu Metalleri** | Başlığa tıklayınca bölüm sayfası açılır; üzerine gelince mega menü açılır. |
 | **Destek ve Garanti** | Başlığa tıklayınca [Destek ve Garanti sayfası](#destek-ve-garanti-destek) (`/destek`) açılır. Üzerine gelince menü açılır: solda başlık, kısa açıklama ve **Tümünü Gör** (`/destek`); sağda iki kolonda, sembolleriyle ve kısa açıklamalarıyla: 1. kolon İletişim, Yetkili Bayi ve Servis Bul, Servis Talebi, Sık Sorulan Sorular; 2. kolon Garanti Kaydı, Garanti Sorgulama, Garanti Koşulları, İade ve Değişim (`/yasal/iade`). |
 | **Keşfet** (en sonda) | Başlık bir sayfa açmaz; üzerine gelince ya da tıklayınca menü açılır. Solda "Keşfet" ve "Zenweld'i tanıyın; haberler, etkinlikler, rehberler ve belgeler tek yerde."; sağda üç başlıklı kolonda, sembolleriyle ve kısa açıklamalarıyla: **Kurumsal** (Hakkımızda, Satış Temsilcilerimiz, Bayimiz Olun), **Güncel** (Haberler, Etkinlikler, Blog, Videolar), **Diğer** (Ürün Seçici, Ultimate Kaynak Rehberi, MSDS, Parti Sertifikaları). "Tümünü Gör" yoktur. |
-| **Ara** kutusu | Arama penceresini açar. Klavyede **⌘K / Ctrl+K** ile de açılır. |
+| **Ara** kutusu | Arama penceresini açar. Klavyede **⌘K / Ctrl+K** ile de açılır; geniş ekranda kutuda Mac'te "⌘K", diğerlerinde "Ctrl K" yazar. |
 | Konum simgesi | Yetkili Bayi ve Servis Ağı sayfasına gider. |
 | Sepet simgesi | Sepete gider; sepetteki toplam adet rozetle yazar (99'dan fazlaysa "99+"). |
 | Hesap simgesi | Girişliyse: ad soyad, e-posta, **Hesabım**, **Siparişlerim**, **Çıkış Yap** (çıkınca anasayfa). Girişsizse: **Giriş Yap**, **Üye Ol**. |
@@ -1407,6 +1407,11 @@ Adres: `/hesabim/...`.
   Garantilerim, Servis Taleplerim, Mesajlarım, Adreslerim. Alt sayfalarda da (ör. sipariş
   detayı) ilgili menü seçili kalır.
 - Bu sayfalar arama motorlarına kapalıdır.
+- **Liste okunamazsa** (veritabanı modu; bağlantı ya da sunucu hatası):
+  Tekliflerim, Favorilerim, Garantilerim, Servis Taleplerim, Mesajlarım ve
+  Adreslerim "kayıt yok" yazmaz; "Kayıtlarınız şu an okunamadı. Bağlantınızı
+  kontrol edip tekrar deneyin." ve **Tekrar Dene** çıkar (Siparişlerim
+  aşağıda). Genel Bakış'ta o listenin sayısı "—" görünür.
 
 ### Genel Bakış
 

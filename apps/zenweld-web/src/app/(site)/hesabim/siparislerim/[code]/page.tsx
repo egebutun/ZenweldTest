@@ -160,15 +160,16 @@ function OrderDetail() {
         </Box>
         <Box title={t.orders.shippingAddress}>
           <p className="text-sm text-zw-grey-700">
-            {addressLines(order.shippingAddress).map((l) => (
-              <span key={l} className="block">{l}</span>
+            {addressLines(order.shippingAddress).map((l, i) => (
+              // Ayni iki satir olabilir (or. ilce ve sehir ayni); anahtar sirayi da tasir.
+              <span key={`${i}:${l}`} className="block">{l}</span>
             ))}
           </p>
         </Box>
         <Box title={t.orders.invoice}>
           <p className="text-sm text-zw-grey-700">
-            {invoiceLines(order).map((l) => (
-              <span key={l} className="block">{l}</span>
+            {invoiceLines(order).map((l, i) => (
+              <span key={`${i}:${l}`} className="block">{l}</span>
             ))}
           </p>
         </Box>

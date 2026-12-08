@@ -1,5 +1,6 @@
 /**
- * ODEME FORMU YARDIMCILARI (DEMO)
+ * ODEME FORMU YARDIMCILARI (demo ve veritabani modu; odeme sayfasi ve kart
+ * formu)
  *
  * Kart numarasi yalnizca bicim olarak dogrulanir ve kaydedilmez
  * (sipariste yalnizca son 4 hane tutulur). Veritabani modunda sunucuya

@@ -25,7 +25,7 @@ export default function MyServiceRequestsPage() {
   const t = useT();
   const db = useDatabase();
   const { user, api } = useAuth();
-  const { serviceRequests, ready } = useMemberRecords();
+  const { serviceRequests, ready, failed, retry } = useMemberRecords();
   const category = (slug: string) => db.categories.find((c) => c.slug === slug)?.name;
   // Veritabani modunda kararin sonucu sunucudan gelir (liste yeniden okunmadan gosterilir).
   const [updated, setUpdated] = useState<Record<string, MemberServiceRequest>>({});
@@ -43,6 +43,9 @@ export default function MyServiceRequestsPage() {
 
   if (!user) return null;
   if (!ready) return <div className="py-10 text-center text-zw-grey-500">{t.common.loading}</div>;
+  if (failed.serviceRequests) {
+    return <EmptyState icon={<Wrench size={38} />} title={t.account.loadFailed} action={<Button onClick={retry}>{t.errorPage.retry}</Button>} />;
+  }
 
   if (serviceRequests.length === 0) {
     return (

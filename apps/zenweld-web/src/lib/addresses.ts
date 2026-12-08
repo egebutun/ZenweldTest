@@ -28,6 +28,9 @@ export function useAddresses() {
   const db = useDatabase();
   const userId = user?.id ?? null;
   const [remote, setRemote] = useState<Address[] | null>(null);
+  // Liste okunamadiysa "adres yok" gosterilmez: sayfa hata ve "Tekrar Dene" gosterir (kalan notlar 7.11).
+  const [failed, setFailed] = useState(false);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     if (!api || !userId) {
@@ -36,12 +39,21 @@ export function useAddresses() {
     }
     let active = true;
     void accountRequest<{ addresses: Address[] }>(api, "adresler").then((answer) => {
-      if (active) setRemote(answer.ok ? answer.addresses : []);
+      if (!active) return;
+      setFailed(!answer.ok);
+      setRemote(answer.ok ? answer.addresses : []);
     });
     return () => {
       active = false;
     };
-  }, [api, userId]);
+  }, [api, userId, version]);
+
+  /** Okunamayan listeyi yeniden ister. */
+  const retry = useCallback(() => {
+    setFailed(false);
+    setRemote(null);
+    setVersion((v) => v + 1);
+  }, []);
 
   const addresses = api ? (remote ?? []) : userId ? addressesForUser(userId, db) : [];
 
@@ -49,6 +61,8 @@ export function useAddresses() {
     async (action: string, body: object): Promise<AddressResult> => {
       const answer = await accountRequest<{ addresses: Address[] }>(api!, action, body);
       if (!answer.ok) return { ok: false, error: answer.error };
+      // Sunucu listenin tamamini dondurur: liste artik okunmus sayilir.
+      setFailed(false);
       setRemote(answer.addresses);
       return { ok: true };
     },
@@ -86,5 +100,5 @@ export function useAddresses() {
     [api, send, userId],
   );
 
-  return { addresses, ready: !api || !userId || remote !== null, save, remove, makeDefault };
+  return { addresses, ready: !api || !userId || remote !== null, failed: api !== null && failed, retry, save, remove, makeDefault };
 }

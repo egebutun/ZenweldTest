@@ -13,13 +13,16 @@ import { fill } from "@zenweld/utils";
 export default function AddressesPage() {
   const t = useT();
   const { user } = useAuth();
-  const { addresses, ready, save, remove, makeDefault } = useAddresses();
+  const { addresses, ready, failed, retry, save, remove, makeDefault } = useAddresses();
   // "new": yeni adres formu; Address: o adresin duzenleme formu
   const [editing, setEditing] = useState<Address | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!user) return null;
   if (!ready) return <div className="py-10 text-center text-zw-grey-500">{t.common.loading}</div>;
+  if (failed) {
+    return <EmptyState icon={<MapPin size={38} />} title={t.account.loadFailed} action={<Button onClick={retry}>{t.errorPage.retry}</Button>} />;
+  }
   const report = (result: AddressResult) => setError(result.ok ? null : (result.error ?? null));
   const addButton = (
     <Button leftIcon={<Plus size={17} />} onClick={() => setEditing("new")}>
@@ -45,13 +48,17 @@ export default function AddressesPage() {
   }
 
   if (addresses.length === 0) {
+    // Son islemin hatasi liste bosken de gorunur (kalan notlar 7.11).
     return (
-      <EmptyState
-        icon={<MapPin size={38} />}
-        title={t.account.noAddresses}
-        text="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
-        action={addButton}
-      />
+      <div className="space-y-4">
+        {error && <Alert tone="danger">{error}</Alert>}
+        <EmptyState
+          icon={<MapPin size={38} />}
+          title={t.account.noAddresses}
+          text="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+          action={addButton}
+        />
+      </div>
     );
   }
 

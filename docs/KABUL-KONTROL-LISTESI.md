@@ -654,6 +654,10 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       cevap verince kupon kendiliğinden uygulanır.
 - [ ] (Veritabanı modu) Siparişlerim okunamazsa "Henüz siparişiniz yok."
       yazmaz; "Siparişleriniz şu an okunamadı…" ve **Tekrar Dene** çıkar.
+- [ ] Veritabanı modunda Tekliflerim, Favorilerim, Garantilerim, Servis
+      Taleplerim, Mesajlarım ve Adreslerim okunamazsa "kayıt yok" yazmaz;
+      "Kayıtlarınız şu an okunamadı…" ve **Tekrar Dene** çıkar; Genel
+      Bakış'ta sayı "—" (`tests/e2e-db/hesap-verisi.spec.ts`).
 - [ ] (Demo modu) Tarayıcının deposu doluyken sipariş verilmez: ödeme
       sayfasında hata yazar, sepet boşalmaz.
 - [ ] Panelde reddedilmiş iade talebi, siparişin diğer talepleriyle

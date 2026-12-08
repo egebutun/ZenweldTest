@@ -628,8 +628,6 @@ Hız notlarındaki 1 → 33, 2 → 34, 3 → 35, 4 → 36, 5 → 37, 6 → 38, 7
 - 18 yerde bağlantının içinde düğme (`<a><button>`; sepet, ödeme, Teklif
   Al, Hesabım sayfaları, karşılama penceresi); `Button` bağlantı olarak
   çizilebilsin.
-- Sekmelerde `tablist`/`tab`/`aria-selected` yok (`Tabs.tsx`); hata
-  mesajları duyurulmuyor (`Alert`, 7. parçada da yazılı).
 - Kart üstündeki favori düğmesinin adı sabit "Favori", `aria-pressed` yok
   (`ProductCard.tsx:52-55`); hesap menüsü ve menülü başlık düğmelerinde
   `aria-expanded` yok, hesap menüsü Esc ile kapanmıyor (`Header.tsx`).
@@ -638,10 +636,7 @@ Hız notlarındaki 1 → 33, 2 → 34, 3 → 35, 4 → 36, 5 → 37, 6 → 38, 7
 yıldızlar yalnızca veritabanı modunda; linki değişen kaydın 301'i
 veritabanı modunda sunucuda, demo modunda tarayıcıda; sınır dışı sayfa
 (`/sayfa/99`) veritabanı modunda 404, demo modunda "Bu sayfada kayıt yok";
-yorum videosu sınırı 10 MB / 2 MB; okuma hatasında favoriler, adresler ve
-teklif, garanti, servis, mesaj listeleri veritabanı modunda boş görünüyor
-(`lib/favourites.tsx:88`, `lib/addresses.ts:39`, `lib/member-records.ts:46-51`;
-1.8'deki "sipariş yok" ile aynı türden); panelden eklenen ürün, grup ve
+yorum videosu sınırı 10 MB / 2 MB; panelden eklenen ürün, grup ve
 kategori demo modunda yalnızca o tarayıcıda.
 
 **Karara dokunanlar (8. parça):** K-50: alt bilgideki bülten formu
@@ -652,28 +647,15 @@ bekliyor.
 
 **Sadeleştirme ve kod kalitesi (8. parça)**
 
-- `FilterState.maxPrice` hiç ayarlanmıyor; ölü kod
-  (`ProductFilters.tsx:12,17,118`).
-- `lib/catalog.ts:55-87`: fonksiyonların varsayılanı örnek veri; çağıran
-  unutursa veritabanı modunda sessizce örnek veriyle çalışır.
 - `lib/quote-list.tsx` ile `lib/cart.tsx` aynı işi iki ayrı biçimde
   yapıyor; ortak yardımcı.
-- `lib/payment.ts`: dosya başlığı "DEMO" diyor, sunucu da kullanıyor.
-- `hesabim/siparislerim/[code]/page.tsx:166,173`: `key={l}`; aynı iki
-  adres satırında çakışır.
-- `ProductReviewsSection.tsx:80-93`: `forEach(async …)` içinde görsel
-  küçültme hatası yakalanmıyor; bozuk görselde mesaj çıkmıyor.
-- `hesabim/adreslerim/page.tsx:46-55`: son adres silinemezse hata
-  görünmüyor.
 - `tr.ts` dışındaki site metinleri: kararınızı bekleyen 12. madde.
-  İngilizce: "online" (`tr.ts`'te 7 yer), arama düğmesinde Windows'ta da
-  "⌘K".
+  İngilizce: "online" (`tr.ts`'te 7 yer).
 
-**Test boşlukları (8. parça):** fiyat değişince ödemenin toparlanması;
-derlemeden sonra başlayan kampanyanın HTML'i; ürün HTML'inde açıklama;
-sıralama ile sayfalama; karşılama penceresi açıkken ödeme ve giriş; bozuk
-teklif listesi kaydıyla açılış; yapısal veride yer tutucu; pencerelerde
-klavye odağı.
+**Test boşlukları (8. parça):** sıralama ile sayfalama; karşılama
+penceresi açıkken ödeme ve giriş; bozuk teklif listesi kaydıyla açılış;
+pencerelerde klavye odağı. ("Yapısal veride yer tutucu" testi 8.4
+kararıyla düştü.)
 
 **Belge–kod uyuşmazlıkları (8. parça):** SEO.md › 18 madde 1 "ilk sayfanın
 görseli önce indir diye işaretlenir: Yapılacak" diyor, kodda yapılmış

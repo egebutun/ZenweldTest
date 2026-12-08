@@ -287,6 +287,7 @@ export const tr = {
     addMedia: "Fotoğraf / Video Ekle",
     mediaHint: "Görseller otomatik küçültülür. Video en fazla {max} MB olabilir; kısa klipler tercih edin.",
     mediaTooLarge: "\"{name}\" çok büyük. Video en fazla {max} MB olabilir.",
+    mediaUnreadable: "\"{name}\" okunamadı. Farklı bir dosya deneyin.",
     submit: "Gönder",
     sending: "Gönderiliyor…",
     pending: "Değerlendirmeniz alındı. Yayınlanmadan önce ekibimiz tarafından kontrol edilecek.",
@@ -492,6 +493,8 @@ export const tr = {
     myMessages: "Mesajlarım",
     addresses: "Adreslerim",
     noQuotes: "Henüz teklif talebiniz yok.",
+    /** Hesabim listesi okunamadi (veritabani modu): "kayit yok" denmez. */
+    loadFailed: "Kayıtlarınız şu an okunamadı. Bağlantınızı kontrol edip tekrar deneyin.",
     noServiceRequests: "Henüz servis talebiniz yok.",
     newServiceRequest: "Servis Talebi Oluştur",
     noMessages: "Henüz mesajınız yok.",

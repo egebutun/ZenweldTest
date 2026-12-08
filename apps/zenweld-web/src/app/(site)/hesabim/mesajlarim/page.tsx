@@ -20,10 +20,13 @@ import { useMemberRecords } from "@/lib/member-records";
 export default function MyMessagesPage() {
   const t = useT();
   const { user } = useAuth();
-  const { messages, ready } = useMemberRecords();
+  const { messages, ready, failed, retry } = useMemberRecords();
 
   if (!user) return null;
   if (!ready) return <div className="py-10 text-center text-zw-grey-500">{t.common.loading}</div>;
+  if (failed.messages) {
+    return <EmptyState icon={<MessageSquare size={38} />} title={t.account.loadFailed} action={<Button onClick={retry}>{t.errorPage.retry}</Button>} />;
+  }
 
   if (messages.length === 0) {
     return (

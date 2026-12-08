@@ -89,8 +89,12 @@ export function ProductReviewsSection({ product }: { product: Product }) {
             reader.readAsDataURL(file);
             return;
           }
-          const url = await optimizeImageFile(file);
-          add({ url, kind: "image" });
+          // Okunamayan gorsel mesajla bildirilir (yakalanmayan hata kalmaz; kalan notlar 7.17).
+          try {
+            add({ url: await optimizeImageFile(file), kind: "image" });
+          } catch {
+            fail(fill(t.reviews.mediaUnreadable, { name: file.name }));
+          }
         });
       }}
     />

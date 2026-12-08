@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { memberWarranty, type MemberQuote, type MemberServiceRequest, type MemberSupportMessage, type MemberWarrantyRecord } from "@zenweld/data";
 import { useAuth } from "@zenweld/auth";
 import { quotesForUser, serviceRequestsForUser, supportMessagesForUser, useDatabase, warrantiesForEmail } from "@zenweld/store";
@@ -22,6 +22,19 @@ import { accountRequest } from "./account-api";
 /** Uyenin garantisi; veritabani modunda sunucu urunun adini da verir (yayindan kalkmis urun dahil). */
 type MemberWarranty = MemberWarrantyRecord & { productName?: string };
 
+/**
+ * Okunamayan listeler (veritabani modu). Okunamayan liste "kayit yok"
+ * gostermez: sayfa hata ve "Tekrar Dene" gosterir (siparislerimle ayni;
+ * kalan notlar 7.11).
+ */
+export interface RecordsFailed {
+  quotes: boolean;
+  warranties: boolean;
+  serviceRequests: boolean;
+  messages: boolean;
+}
+const NOTHING_FAILED: RecordsFailed = { quotes: false, warranties: false, serviceRequests: false, messages: false };
+
 export function useMemberRecords() {
   const { user, api } = useAuth();
   const db = useDatabase();
@@ -33,6 +46,8 @@ export function useMemberRecords() {
     serviceRequests: MemberServiceRequest[];
     messages: MemberSupportMessage[];
   } | null>(null);
+  const [failed, setFailed] = useState<RecordsFailed>(NOTHING_FAILED);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     if (!server || !userId) {
@@ -47,6 +62,7 @@ export function useMemberRecords() {
       accountRequest<{ messages: MemberSupportMessage[] }>("/api/formlar", "mesajlar"),
     ]).then(([quotes, warranties, services, messages]) => {
       if (!active) return;
+      setFailed({ quotes: !quotes.ok, warranties: !warranties.ok, serviceRequests: !services.ok, messages: !messages.ok });
       setRemote({
         quotes: quotes.ok ? quotes.quotes : [],
         warranties: warranties.ok ? warranties.warranties : [],
@@ -57,7 +73,14 @@ export function useMemberRecords() {
     return () => {
       active = false;
     };
-  }, [server, userId]);
+  }, [server, userId, version]);
+
+  /** Okunamayan listeleri yeniden ister (yuklenirken "yukleniyor" gorunur). */
+  const retry = useCallback(() => {
+    setFailed(NOTHING_FAILED);
+    setRemote(null);
+    setVersion((v) => v + 1);
+  }, []);
 
   const localWarranties: MemberWarranty[] = !server && user ? warrantiesForEmail(user.email, db).map(memberWarranty) : [];
   return {
@@ -66,5 +89,7 @@ export function useMemberRecords() {
     serviceRequests: server ? (remote?.serviceRequests ?? []) : user ? serviceRequestsForUser(user.id, db) : [],
     messages: server ? (remote?.messages ?? []) : user ? supportMessagesForUser(user.id, db) : [],
     ready: !server || !userId || remote !== null,
+    failed: server ? failed : NOTHING_FAILED,
+    retry,
   };
 }

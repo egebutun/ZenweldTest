@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -27,6 +27,20 @@ const SearchOverlay = dynamic(
   { ssr: false },
 );
 
+/**
+ * Arama kisayolunun yazisi: Mac'te "⌘K", digerlerinde "Ctrl K" (ikisinde de
+ * calisir). Platform yalnizca tarayicida bilinir: sunucu HTML'inde yazilmaz,
+ * sayfa acildiktan sonra gelir (uyusmazlik olmaz; kalan notlar 7.18).
+ */
+const noSubscribe = () => () => {};
+function useSearchShortcut(): string | null {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K"),
+    () => null,
+  );
+}
+
 export function Header() {
   const t = useT();
   const pathname = usePathname();
@@ -43,6 +57,7 @@ export function Header() {
     if (id) setShownMenu(id);
   };
   const [searchOpen, setSearchOpen] = useState(false);
+  const shortcut = useSearchShortcut();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
@@ -147,9 +162,11 @@ export function Header() {
             >
               <Search size={18} />
               <span className="hidden truncate md:inline lg:hidden xl:inline">{t.common.search}</span>
-              <kbd aria-hidden="true" className="ml-auto hidden rounded border border-zw-grey-300 px-1 text-[10px] text-zw-grey-400 xl:inline">
-                ⌘K
-              </kbd>
+              {shortcut && (
+                <kbd aria-hidden="true" className="ml-auto hidden rounded border border-zw-grey-300 px-1 text-[10px] text-zw-grey-400 xl:inline">
+                  {shortcut}
+                </kbd>
+              )}
             </button>
 
             {/* 1024-1279px arasinda sepet simgesine, 360px'ten dar telefonda

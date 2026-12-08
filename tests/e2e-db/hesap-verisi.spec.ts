@@ -141,3 +141,33 @@ test("favoriler: misafirinkiler girişte hesaba eklenir; her cihazda aynı; çı
   await expect(page.locator("main svg.fill-zw-red-600")).toHaveCount(0);
   expect(await favouriteCount(email)).toBe(1);
 });
+
+test("okunamayan liste “kayıt yok” demez: adres, favori ve teklif sayfası hata ve Tekrar Dene gösterir; Hesabım'da sayı “—” (kalan notlar 7.11)", async ({ page }) => {
+  // registerMember sayfanin cerez kavanozuyla oturum acar.
+  await registerMember(page.request, newEmail("liste-okunamadi"), PASSWORD);
+  let failing = true;
+  const fail = (route: import("@playwright/test").Route) => (failing ? route.fulfill({ status: 500, body: "{}" }) : route.continue());
+  await page.route("**/api/uyelik/adresler", fail);
+  await page.route("**/api/uyelik/favoriler", fail);
+  await page.route("**/api/formlar/teklifler", fail);
+  const main = page.locator("main");
+
+  await page.goto("/hesabim");
+  // Ozet kartlari (yan menude de "Tekliflerim" baglantisi var).
+  await expect(main.getByRole("link").filter({ hasText: "Tekliflerim" }).filter({ hasText: "—" })).toBeVisible();
+  await expect(main.getByRole("link").filter({ hasText: "Favorilerim" }).filter({ hasText: "—" })).toBeVisible();
+
+  for (const [path, empty] of [
+    ["/hesabim/adreslerim", "Kayıtlı adres yok"],
+    ["/hesabim/favorilerim", "Henüz favori ürününüz yok."],
+    ["/hesabim/tekliflerim", "Henüz teklif talebiniz yok."],
+  ] as const) {
+    failing = true;
+    await page.goto(path);
+    await expect(main).toContainText("Kayıtlarınız şu an okunamadı.");
+    await expect(main).not.toContainText(empty);
+    failing = false;
+    await main.getByRole("button", { name: "Tekrar Dene" }).click();
+    await expect(main).toContainText(empty);
+  }
+});

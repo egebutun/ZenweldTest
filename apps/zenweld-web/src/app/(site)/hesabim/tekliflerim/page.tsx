@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@zenweld/auth";
-import { Badge, EmptyState } from "@zenweld/ui";
+import { Badge, Button, EmptyState } from "@zenweld/ui";
 import { FileText } from "lucide-react";
 import { useT } from "@/lib/i18n-client";
 import { useMemberRecords } from "@/lib/member-records";
@@ -26,10 +26,13 @@ const STATUS_LABEL = {
 export default function MyQuotesPage() {
   const t = useT();
   const { user } = useAuth();
-  const { quotes, ready } = useMemberRecords();
+  const { quotes, ready, failed, retry } = useMemberRecords();
 
   if (!user) return null;
   if (!ready) return <div className="py-10 text-center text-zw-grey-500">{t.common.loading}</div>;
+  if (failed.quotes) {
+    return <EmptyState icon={<FileText size={38} />} title={t.account.loadFailed} action={<Button onClick={retry}>{t.errorPage.retry}</Button>} />;
+  }
 
   if (quotes.length === 0) {
     return <EmptyState icon={<FileText size={38} />} title={t.account.noQuotes} />;

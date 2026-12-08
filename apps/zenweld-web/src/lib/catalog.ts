@@ -1,6 +1,4 @@
 import {
-  categories as seedCategories,
-  categoryGroups as seedGroups,
   categoryHref,
   groupHref,
   type Category,
@@ -48,33 +46,23 @@ export interface Crumb {
 }
 
 /** Bolumun gruplari, menudeki sirayla. */
-export function sectionGroups(
-  section: TopLevelSection,
-  groups: CategoryGroup[] = seedGroups,
-): CategoryGroup[] {
+export function sectionGroups(section: TopLevelSection, groups: CategoryGroup[]): CategoryGroup[] {
   return groups.filter((g) => g.section === section).sort((a, b) => a.order - b.order);
 }
 
 /** Grubun kategorileri, menudeki sirayla. */
-export function groupCategories(
-  group: CategoryGroup,
-  categories: Category[] = seedCategories,
-): Category[] {
+export function groupCategories(group: CategoryGroup, categories: Category[]): Category[] {
   return categories
     .filter((c) => c.section === group.section && c.group === group.slug)
     .sort((a, b) => a.order - b.order);
 }
 
-export function findGroup(
-  section: TopLevelSection,
-  slug: string,
-  groups: CategoryGroup[] = seedGroups,
-): CategoryGroup | undefined {
+export function findGroup(section: TopLevelSection, slug: string, groups: CategoryGroup[]): CategoryGroup | undefined {
   return groups.find((g) => g.section === section && g.slug === slug);
 }
 
 /** Grup sayfasinin aciklamasi: panelde girilen metin, bossa kategori adlarindan uretilir. */
-export function groupDescription(group: CategoryGroup, categories: Category[] = seedCategories): string {
+export function groupDescription(group: CategoryGroup, categories: Category[]): string {
   if (group.description?.trim()) return group.description.trim();
   const names = groupCategories(group, categories).map((c) => c.name);
   return `Zenweld ${group.name.toLocaleLowerCase("tr")}: ${names.join(", ")}. Size en yakın yetkili bayiden satın alın.`;
@@ -89,8 +77,9 @@ export function catalogTrail(
   { groupSlug, categorySlug }: { groupSlug?: string; categorySlug?: string } = {},
   data: { categories?: Category[]; groups?: CategoryGroup[] } = {},
 ): Crumb[] {
-  const categories = data.categories ?? seedCategories;
-  const groups = data.groups ?? seedGroups;
+  // Veri verilmezse yalnizca bolum halkasi: ornek veriye dusulmez (kalan notlar 7.13).
+  const categories = data.categories ?? [];
+  const groups = data.groups ?? [];
   const category = categorySlug
     ? categories.find((c) => c.section === section && c.slug === categorySlug)
     : undefined;

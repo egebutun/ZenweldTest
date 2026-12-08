@@ -17,15 +17,17 @@ export default function AccountHome() {
 
   if (!user) return null;
 
-  const quotes = records.ready ? records.quotes.length : "…";
-  const warranties = records.ready ? records.warranties.length : "…";
-  const services = records.ready ? records.serviceRequests.length : "…";
-  const messages = records.ready ? records.messages.length : "…";
+  // Okunamayan listenin sayisi "—" (0 denmez; kalan notlar 7.11).
+  const count = (failed: boolean, length: number) => (failed ? "—" : records.ready ? length : "…");
+  const quotes = count(records.failed.quotes, records.quotes.length);
+  const warranties = count(records.failed.warranties, records.warranties.length);
+  const services = count(records.failed.serviceRequests, records.serviceRequests.length);
+  const messages = count(records.failed.messages, records.messages.length);
 
   const cards = [
     { href: "/hesabim/tekliflerim", label: t.account.myQuotes, value: quotes, Icon: FileText, show: user.role !== "admin" },
     { href: "/hesabim/siparislerim", label: t.account.myOrders, value: failed ? "—" : ready ? orders.length : "…", Icon: Package, show: user.role !== "admin" },
-    { href: "/hesabim/favorilerim", label: t.account.favourites, value: favourites.ids.length, Icon: Heart, show: true },
+    { href: "/hesabim/favorilerim", label: t.account.favourites, value: favourites.failed ? "—" : favourites.ids.length, Icon: Heart, show: true },
     { href: "/hesabim/garantilerim", label: t.account.warranties, value: warranties, Icon: ShieldCheck, show: user.role !== "admin" },
     { href: "/hesabim/servis-taleplerim", label: t.account.myServiceRequests, value: services, Icon: Wrench, show: user.role !== "admin" },
     { href: "/hesabim/mesajlarim", label: t.account.myMessages, value: messages, Icon: MessageSquare, show: user.role !== "admin" },
