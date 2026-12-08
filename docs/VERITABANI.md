@@ -1865,7 +1865,7 @@ kaydın kendi ekranında (servis talebi, mesaj) listelenir.
 | `actor_name` | text | | Yöneticinin adı (kopya; hesap silinse de okunur) |
 | `error` | text | | Hata mesajı |
 | `sender_mismatch` | boolean | zorunlu; varsayılan `false` | Gelen e-posta yalnızca kayıt numarasıyla eşleşti ve gönderen kayıttaki e-posta değil; panelde "Gönderen farklı" uyarısı (geçiş betiği `0040`) |
-| `created_at` | timestamptz | zorunlu | Gönderilme ya da panele alınma anı |
+| `created_at` | timestamptz | zorunlu | Gönderilme anı; gelen e-postada e-postanın kendi tarihi (`Date` başlığı; yoksa ya da okuma anından ileriyse okuma anı) |
 
 Aranır: türe, bağlı kayda, Message-ID'ye ve tarihe göre. Metin kişisel veri
 içerir; saklama süresi açık sorudur ([13](#13-açık-sorular)). Demo modunda

@@ -15,6 +15,7 @@ export * from "./catalog-rules";
 export * from "./network-rules";
 export * from "./settings-rules";
 export * from "./email";
+export * from "./email-address";
 export * from "./service";
 export * from "./service-accounts";
 export * from "./serials";

@@ -1804,7 +1804,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       girmez. Posta kutusu tanımlı değilse "Posta kutusu bağlı değil…"
       yazar. Metninde NUL karakteri olan e-posta da alınır (karakter atılır);
       veritabanının kabul etmediği bir e-posta kutuyu durdurmaz, panelde
-      "N e-posta alınamadı ve atlandı…" yazar.
+      "N e-posta alınamadı ve atlandı…" yazar. Gelen e-postanın saati
+      e-postanın kendi tarihidir (okunduğu an değil); tarihi yoksa ya da
+      ileri bir tarihse okunduğu an.
 - [ ] Veritabanı modunda şifre sıfırlama e-postasının yazışmadaki metninde
       bağlantı yoktur ("(sıfırlama bağlantısı; güvenlik için saklanmaz)").
 
@@ -1925,7 +1927,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       Video › Kendi videomuz ile iPhone'dan bir MOV seçilince ilerleme
       çubuğuyla yüklenir; kaydedince "Hazırlanıyor…", birkaç saniye ya da
       dakika sonra liste kendiliğinden yenilenir ve "Kendi videomuz · süre ·
-      1080×1920" yazar. Anasayfada kapak karesi görünür; Oynat'a basınca
+      1080×1920" yazar. Video hazırlanırken anasayfa açılmış olsa da
+      hazırlanınca anasayfa hemen yeni videoyu gösterir (`REVALIDATE_SECRET`
+      tanımlıyken). Anasayfada kapak karesi görünür; Oynat'a basınca
       bilgisayarda 1080p, telefonda 720p oynar; iPhone Safari'de oynar ve
       ileri sarılır. Görüntü keskin, iPhone HDR çekiminin renkleri soluk
       değildir. 1 GB'tan büyük dosya ve video olmayan dosya yüklenmez.

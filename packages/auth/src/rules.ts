@@ -23,8 +23,6 @@ export function passwordProblem(password: string): string | null {
   return null;
 }
 
-export const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
 /** Uye basina en fazla adres ve favori (KARARLAR K-96). */
 export const ACCOUNT_LIMITS = { addresses: 20, favourites: 500 };
 

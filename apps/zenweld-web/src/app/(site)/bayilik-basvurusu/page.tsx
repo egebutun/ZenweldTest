@@ -24,12 +24,13 @@ const memberValues = (u: User) => ({
 /**
  * BAYILIK BASVURUSU
  *
- * Form info@zenweld.com adresine iletilir (/api/bayilik ucu uzerinden).
- * Gonderildikten sonra formun yerine tesekkur mesaji gecer.
+ * Form info@zenweld.com adresine iletilir (/api/bayilik ucu uzerinden);
+ * veritabani modunda basvuru ayrica kaydedilir (panel › Bayilik
+ * Basvurulari). Gonderildikten sonra formun yerine tesekkur mesaji gecer.
  *
- * KVKK: sirket ve kisi bilgileri kisisel/ticari veridir; bu yuzden
- * toplandigi yerde acik riza kutusu var ve aydinlatma metnine baglanti
- * veriliyor. Metnin son hali hukuk danismaninizca onaylanmalidir.
+ * KVKK: acik riza kutusu yoktur; formun altinda aydinlatma metnine
+ * baglanan bilgilendirme notu vardir (KvkkNotice; KARARLAR K-48). Metnin
+ * son hali hukuk danismaninizca onaylanmalidir.
  */
 export default function DealerApplicationPage() {
   const t = useT();

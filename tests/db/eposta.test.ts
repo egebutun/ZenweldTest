@@ -223,6 +223,30 @@ describe("E-posta › Gelen e-postanın kayda bağlanması", () => {
   });
 });
 
+describe("E-posta › Gelen e-postanın tarihi", () => {
+  it("kayda e-postanın kendi tarihi yazılır; tarihi yoksa, bozuksa ya da okuma anından ileriyse okuma anı", async () => {
+    const raw = (date?: string) =>
+      Buffer.from(`From: firma@ornek.com\r\nSubject: Kısa\r\n${date === undefined ? "" : `Date: ${date}\r\n`}\r\nMerhaba`);
+    expect((await parseRawEmail(raw("Mon, 09 Mar 2026 08:30:00 +0300"))).sentAt?.toISOString()).toBe("2026-03-09T05:30:00.000Z");
+    expect((await parseRawEmail(raw())).sentAt).toBeUndefined();
+    expect((await parseRawEmail(raw("tarih değil"))).sentAt).toBeUndefined();
+
+    await withDb(async (db) => {
+      await logEmail(db, { type: "teklif", entityType: "quotes", entityId: "q-9", recipients: ["firma@ornek.com"], subject: "Teklifiniz hazır", status: "sent", messageId: "<t-1@zenweld.com>" }, T0);
+      const own = ["info@zenweld.com"];
+      const reply = (n: number, sentAt?: Date) =>
+        importIncomingEmail(db, mail({ from: "firma@ornek.com", inReplyTo: "<t-1@zenweld.com>", messageId: `<tarih-${n}@ornek.com>`, sentAt }), own, T1);
+      const sent = new Date(T1.getTime() - 3 * 60 * 60 * 1000);
+      await reply(1, sent);
+      await reply(2);
+      // Gonderenin saati ileri: okuma anindan sonrasi yazilmaz.
+      await reply(3, new Date(T1.getTime() + 24 * 60 * 60 * 1000));
+      // Kayitlar yeniden eskiye: 3. (ileri tarih) ve 2. (tarihsiz) okuma ani, 1. kendi tarihi.
+      expect((await readEmailLog(db, { direction: "in" })).entries.map((e) => e.at)).toEqual([T1.toISOString(), T1.toISOString(), sent.toISOString()]);
+    });
+  });
+});
+
 describe("E-posta › Kayıt numarasıyla eşleşme sınırı", () => {
   it("önce konudaki, sonra metindeki numaralar; en fazla 20 farklı numaraya bakılır (tek sorgu)", async () => {
     await withDb(async (db) => {

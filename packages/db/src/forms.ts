@@ -48,6 +48,7 @@ import {
   type WarrantyRecord,
   type ZenweldDatabase,
   isServiceableProduct,
+  isValidEmail,
   MAX_QUOTE_QUANTITY,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
@@ -89,7 +90,6 @@ export interface FormFailure {
 }
 
 const fail = (status: FormFailure["status"], error: string): FormFailure => ({ ok: false, status, error });
-const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const MAX_QUOTE_LINES = 100;
 
 /* ------------------------------- Teklif ------------------------------- */
@@ -117,7 +117,7 @@ export async function createQuote(
   if ((member?.role !== "individual" && !fields.companyName) || !fields.contactName || !fields.phone) {
     return fail(400, tr.quote.required);
   }
-  if (!isEmail(fields.email)) return fail(400, tr.quote.invalidEmail);
+  if (!isValidEmail(fields.email)) return fail(400, tr.quote.invalidEmail);
   const paymentPreference = PAYMENT_PREFERENCES.find((p) => p === input.paymentPreference);
   if (!paymentPreference) return fail(400, tr.quote.required);
   const termDays = paymentPreference === "vadeli" ? Number(input.termDays) : undefined;
@@ -220,7 +220,7 @@ async function serviceRequestFields(
   const city = provinceName(fields.city);
   if (!city) return fail(400, tr.service.cityInvalid);
   fields.city = city;
-  if (!isEmail(fields.email)) return fail(400, tr.quote.invalidEmail);
+  if (!isValidEmail(fields.email)) return fail(400, tr.quote.invalidEmail);
   const reasons = SERVICE_REASONS.filter((r) => Array.isArray(input.reasons) && input.reasons.includes(r));
   if (reasons.length === 0) return fail(400, tr.service.reasonRequired);
   return {
@@ -468,7 +468,7 @@ export async function registerWarranty(
     sellerTaxNumber: text(input.sellerTaxNumber, 11),
     hasInvoiceFile: Boolean(record(input.invoiceFile).dataUrl),
   };
-  if (form.email && !isEmail(form.email)) return fail(400, tr.quote.invalidEmail);
+  if (form.email && !isValidEmail(form.email)) return fail(400, tr.quote.invalidEmail);
   const serialNumber = normalizeSerial(form.serialNumber);
   const [serial] = serialNumber
     ? await db

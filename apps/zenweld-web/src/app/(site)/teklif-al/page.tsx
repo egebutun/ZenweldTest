@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Trash2 } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import { createQuote, useDatabase } from "@zenweld/store";
-import { MAX_QUOTE_QUANTITY, productOptionsView, type PaymentPreference, type User } from "@zenweld/data";
+import { isValidEmail, MAX_QUOTE_QUANTITY, productOptionsView, type PaymentPreference, type User } from "@zenweld/data";
 import { Alert, Badge, Button, FormRow, Input, ProductImage, Select, Textarea } from "@zenweld/ui";
 import { ButtonLink } from "@/components/common/ButtonLink";
 import { accountRequest } from "@/lib/account-api";
@@ -102,7 +102,7 @@ export default function QuotePage() {
     if ((companyRequired && !form.companyName.trim()) || !form.contactName.trim() || !form.phone.trim()) {
       return t.quote.required;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return t.quote.invalidEmail;
+    if (!isValidEmail(form.email.trim())) return t.quote.invalidEmail;
     return null;
   };
 

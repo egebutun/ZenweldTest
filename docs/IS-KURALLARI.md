@@ -1666,7 +1666,9 @@ kaydedilmez; adları görünür, dosyalar posta kutusunda kalır.
     yazıldıysa geçerli olmalı. Sınırlar: soru 4.000; ad, ürün adı ve
     e-posta 200; ürün kodu 60; telefon 40; sayfa adresi 500 karakter.
   - Geçerli e-posta: "ad@alan.uzantı" biçimi (boşluksuz, @ ve noktalı alan
-    adı). Tarayıcının kabul ettiği "ad@alan" kabul edilmez.
+    adı). Tarayıcının kabul ettiği "ad@alan" kabul edilmez. Sitenin, panelin,
+    sunucunun ve üyeliğin bütün e-posta alanları aynı kuralı kullanır
+    (`packages/data` › `email-address.ts` › `isValidEmail`).
   - E-postadaki **Üye mi** veritabanı modunda oturumdan bulunur
     (tarayıcının bildirdiği kullanılmaz); demo modunda sunucuda oturum
     olmadığından tarayıcının bildirdiği yazılır.

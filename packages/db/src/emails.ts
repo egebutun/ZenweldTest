@@ -138,6 +138,8 @@ export async function readEntityEmails(db: ReadDb, entityType: string, entityId:
 export interface IncomingEmail {
   messageId?: string;
   inReplyTo?: string;
+  /** "Date" basligi: gonderenin bildirdigi gonderme ani (yoksa ya da bozuksa yok) */
+  sentAt?: Date;
   references: string[];
   from?: string;
   to: string[];
@@ -244,7 +246,9 @@ async function matchIncoming(db: ReadDb, mail: IncomingEmail, at: Date): Promise
  * Posta kutusundan okunan e-postayi panele alir (yukaridaki eslestirmeyle).
  * own: gonderen sitenin kendi adreslerinden biri (sitenin bildirimleri de
  * info@'ya gittigi icin kutuda durur); duplicate: ayni Message-ID daha
- * once alinmis.
+ * once alinmis. Kaydin ani e-postanin kendi tarihidir ("Date" basligi);
+ * yoksa ya da okuma anindan ileriyse okuma ani (at). Eslestirme penceresi
+ * okuma anina gore kalir.
  */
 export async function importIncomingEmail(
   db: AuditDb,
@@ -278,7 +282,7 @@ export async function importIncomingEmail(
       attachments: mail.attachments.slice(0, 50).map((a) => a.slice(0, 200)),
       senderMismatch: match.senderMismatch,
     },
-    at,
+    mail.sentAt && mail.sentAt.getTime() <= at.getTime() ? mail.sentAt : at,
   );
   if (id === null) return { status: "duplicate" };
   return {

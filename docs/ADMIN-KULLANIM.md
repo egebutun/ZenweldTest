@@ -2825,7 +2825,8 @@ anasayfada da çıkar. Sitede bu sırayla görünür."
   hazırlar (1080p ve 720p sürüm, kapak karesi; görüntü kalitesi korunur,
   iPhone HDR renkleri dönüştürülür); süresi videonun uzunluğuna göre
   birkaç saniyeden birkaç dakikaya kadar. Hazırlanırken video sitede
-  görünmez. Hazırlanınca orijinal dosya silinir. "Hazırlanamadı" olursa
+  görünmez; hazırlanınca sitede hemen görünür (sunucuda yenileme anahtarı
+  tanımlı değilse en geç bir dakikada). Hazırlanınca orijinal dosya silinir. "Hazırlanamadı" olursa
   **Yeniden hazırla**; orijinal yoksa "Videonun orijinal dosyası
   bulunamadı; dosyayı yeniden yükleyin." (Kurallar:
   [IS-KURALLARI.md › 27](IS-KURALLARI.md#27-videolar).)

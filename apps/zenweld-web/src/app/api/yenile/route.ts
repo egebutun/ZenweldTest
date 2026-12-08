@@ -16,11 +16,10 @@ import { parseRefreshRequest } from "@/lib/server/refresh-request";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const body: unknown = await request.json().catch(() => undefined);
-  const parsed = parseRefreshRequest({
+  const parsed = await parseRefreshRequest({
     secret: process.env.REVALIDATE_SECRET,
     authorization: request.headers.get("authorization"),
-    body,
+    readBody: () => request.json().catch(() => undefined),
   });
   if (!parsed.ok) return NextResponse.json({ ok: false, error: parsed.error }, { status: parsed.status });
   return NextResponse.json({ ok: true, yenilenen: refreshSite(parsed.kinds) });

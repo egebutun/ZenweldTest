@@ -1,4 +1,5 @@
 import type { Coupon, CouponRedemption, ErrorField } from "./types";
+import { isValidEmail } from "./email-address";
 
 /**
  * KUPON KURALLARI — TEK KAYNAK (KARARLAR K-85, IS-KURALLARI › 21)
@@ -28,7 +29,6 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Kisiye ozel kupon bu e-postaya tanimli mi (herkese aciksa her zaman evet).
@@ -110,7 +110,7 @@ export function couponDraftProblem(c: CouponDraft): CouponDraftProblem | null {
   }
   if (c.audience === "customers") {
     if (c.customerEmails.length === 0) return { error: "Kişiye özel kupon için en az bir e-posta adresi eklenmelidir.", field: "audience" };
-    const wrong = c.customerEmails.find((e) => !EMAIL_PATTERN.test(e));
+    const wrong = c.customerEmails.find((e) => !isValidEmail(e));
     if (wrong) return { error: `Geçersiz e-posta adresi: ${wrong}`, field: "audience" };
   }
   return null;

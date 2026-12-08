@@ -1,5 +1,6 @@
 import { formatDateTime } from "@zenweld/utils";
 import type { EmailMessage, EmailSetting } from "./types";
+import { isValidEmail } from "./email-address";
 
 /**
  * E-POSTA KURALLARI (Panel › E-posta; KARARLAR K-116) — demo ve veritabani
@@ -78,8 +79,7 @@ const EMAIL_BODY_MAX = 20000;
 /** error null: istek bozuk (ekran boyle bir sey gondermez). */
 type Parsed<T> = { ok: true; value: T } | { ok: false; error: string | null };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-export const isEmailAddress = (value: string) => EMAIL.test(value) && value.length <= 200;
+export const isEmailAddress = (value: string) => isValidEmail(value) && value.length <= 200;
 
 /**
  * Yazilan adresler: virgul, noktali virgul, bosluk ya da satir sonuyla

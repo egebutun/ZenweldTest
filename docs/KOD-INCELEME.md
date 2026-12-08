@@ -474,34 +474,24 @@ bazında sınır gerekir (formlar ~1 MB, yorum ve garanti ~45 MB, video 1 GB).
 `/api/yonetim/dosya:41-44`'te `Content-Length` yoksa denetim geçiyor. Bot
 tuzağına düşen her istek e-posta kaydına satır yazıyor (`mail.ts:185-191`).
 
-**Sadeleştirme ve kod kalitesi (5. parça)**
-
-- `lib/server/video-worker.ts:163`: istek bittikten sonra çağrılan
-  `refreshSite` büyük olasılıkla etkisiz (Next.js etiketleri isteğin
-  sonunda işliyor); video süreye bağlı yenilemeyle görünüyor.
-- `isEmail` üç yerde ayrı (`lib/server/mail.ts:104`,
-  `packages/db/src/forms.ts:87`, `packages/data/src/email.ts:74`); tek kural.
-- `packages/db/src/mailbox.ts:154-170`: gelen e-postanın zamanı okuma anı;
-  e-postanın kendi tarihi kullanılsın.
-- `bayilik-basvurusu/page.tsx:30-32` yorumu "açık rıza kutusu var" diyor;
-  formda yok (yalnızca KVKK bilgisi).
-- `api/yenile/route.ts:19`: gövde anahtar denetiminden önce okunuyor;
-  sıra değişsin.
+**Sadeleştirme ve kod kalitesi (5. parça):** kalmadı (ek notların 9.
+grubunda düzeltildi: video hazırlanınca site yenileme ucuyla yenileniyor,
+e-posta biçimi tek kural `packages/data` › `email-address.ts`, gelen
+e-postanın kaydına kendi tarihi yazılıyor, bayilik sayfasının yorumu, yenileme
+ucu gövdeyi anahtardan sonra okuyor).
 
 **Hız (5. parça):** SEO.md › 18 › madde 30'a taşındı.
 
-**Test boşlukları (5. parça):** `lib/server/mail.ts` (süre aşımı, servis
-hatası, alan okuma, HTML kaçışı); `bearer.ts` doğrudan;
-video işleme ve video yüklemede büyük dosyada geçici dosyanın silinmesi; `/dosya` ucunda parça istekleri (Range) ve
-indirme/açma ayrımı; posta kutusunda büyük e-posta ve çok numaralı metin;
-`/api/bildirim` kayıt sonrası 400.
+**Test boşlukları (5. parça):** `bearer.ts` doğrudan (bugün yenileme
+ucunun ve zamanlanmış işlerin testleriyle dolaylı); `/api/bildirim` kayıt
+sonrası 400. (E-posta servisinin hatası, alan okuma, HTML kaçışı, yarıda
+kalan yüklemenin ve video işleyicisinin geçici dosyası, `/dosya`'da 416 ve
+indirme/açma ayrımı, posta kutusunda büyük e-posta ve çok numaralı metin
+deneniyor.)
 
-**Belge–kod uyuşmazlıkları (5. parça):** `video-worker.ts:161` "en geç 30
-saniye" ↔ `lib/server/db.ts:26-27` toplam 60 saniye; SUNUCU › Video
-hazırlama "bir video en fazla 2 saat" ↔ sınır komut başına (bir videoda
-5-6 komut); SUNUCU › E-posta "konu 200 karakter" (satır sonu temizlenmiyor);
-zamanlanmış işlerin `curl` satırlarında süre sınırı yok (yavaş okuma
-sürerken sonraki başlar).
+**Belge–kod uyuşmazlıkları (5. parça):** kalmadı (video süreleri, konunun
+tek satır olması ve zamanlanmış işlerin `curl --max-time` sınırı SUNUCU'ya
+yazıldı).
 
 ### 6. Teknik servis modülü
 

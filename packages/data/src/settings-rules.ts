@@ -10,6 +10,7 @@ import type {
   PaymentPos,
   ShopSettings,
 } from "./types";
+import { isValidEmail } from "./email-address";
 
 /**
  * MAGAZA AYARLARI, SIRKET VE ILETISIM KURALLARI — PANEL
@@ -40,7 +41,6 @@ const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0
 const amount = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
 const recordId = (v: unknown) => (typeof v === "string" && v.length > 0 && v.length <= 100 ? v : null);
 const unique = (values: unknown[]) => new Set(values).size === values.length;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function parseRates<T extends { count: number; ratePercent: number }>(
   value: unknown,
@@ -256,7 +256,7 @@ export function parseCompanySettings(value: unknown): Parsed<CompanySettings> {
   if (!legalName) return { ok: false, error: COMPANY_NAME_REQUIRED };
   if (mersisNo && !/^\d{16}$/.test(mersisNo)) return { ok: false, error: COMPANY_MERSIS_INVALID };
   if (!phone) return { ok: false, error: COMPANY_PHONE_REQUIRED };
-  if (!EMAIL.test(email)) return { ok: false, error: COMPANY_EMAIL_INVALID };
+  if (!isValidEmail(email)) return { ok: false, error: COMPANY_EMAIL_INVALID };
   if (!offices.length) return { ok: false, error: COMPANY_OFFICE_REQUIRED };
   if (!Object.values(social).every((url) => !url || /^https:\/\/\S+$/i.test(url))) return { ok: false, error: COMPANY_SOCIAL_INVALID };
 

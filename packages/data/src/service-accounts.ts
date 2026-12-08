@@ -1,5 +1,6 @@
 import { CENTER_POINT } from "./service";
 import type { Dealer, ServiceAccount, ServiceAccountKind, ServiceTechnician } from "./types";
+import { isValidEmail } from "./email-address";
 
 /**
  * TEKNIK SERVIS HESAPLARI VE TEKNISYENLER — KURALLAR (docs/IS-KURALLARI.md ›
@@ -62,7 +63,7 @@ export function serviceAccountDraftError(
   if (!username || !draft.contactName.trim() || !email) return SERVICE_ACCOUNT_ERRORS.required;
   if (!USERNAME_RULE.test(username)) return SERVICE_ACCOUNT_ERRORS.username;
   if (check.usernameTaken) return SERVICE_ACCOUNT_ERRORS.usernameTaken;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return SERVICE_ACCOUNT_ERRORS.email;
+  if (!isValidEmail(email)) return SERVICE_ACCOUNT_ERRORS.email;
   if (draft.kind === "authorized") {
     if (!draft.dealerId) return SERVICE_ACCOUNT_ERRORS.dealerRequired;
     if (!isServiceDealer(check.dealer)) return SERVICE_ACCOUNT_ERRORS.dealerInvalid;

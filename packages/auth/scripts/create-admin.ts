@@ -6,6 +6,8 @@ import { sql } from "drizzle-orm";
 import { createDb, schema } from "@zenweld/db";
 import { passwordProblem } from "../src/rules";
 import { hashPassword, newUserId, setAdminPassword } from "../src/server";
+// Dosyasindan alinir: ESM betigi paketin "export *" ile verdigi adi goremez.
+import { isValidEmail } from "../../data/src/email-address";
 
 /**
  * npm run yonetici:olustur — DATABASE_URL'deki veritabaninda panel icin
@@ -88,7 +90,7 @@ async function main() {
   console.log(`Veritabanı: ${decodeURIComponent(new URL(url).pathname.slice(1))} (${new URL(url).hostname})`);
 
   const email = (await ask("E-posta: ")).toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("Geçerli bir e-posta adresi girin.");
+  if (!isValidEmail(email)) fail("Geçerli bir e-posta adresi girin.");
 
   const { db, pool } = createDb(url);
   try {

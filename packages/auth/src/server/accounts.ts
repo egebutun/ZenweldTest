@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
-import type { User } from "@zenweld/data";
+import { isValidEmail, type User } from "@zenweld/data";
 import { schema, userRecord } from "@zenweld/db";
-import { AUTH_ERRORS, isValidEmail, passwordProblem } from "../rules";
+import { AUTH_ERRORS, passwordProblem } from "../rules";
 import {
   clearedAttempts,
   fail,

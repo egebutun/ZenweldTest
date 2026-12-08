@@ -72,6 +72,10 @@ test("kendi videomuz: panelden yüklenir, sunucuda 1080p, 720p ve kapak hazırla
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", source,
   ]);
 
+  // Isleyicinin gecici klasorleri (zenweld-video-*; testin kendi klasoru haric): is bitince silinir.
+  const workerDirs = () => readdirSync(tmpdir()).filter((n) => n.startsWith("zenweld-video-") && !n.startsWith("zenweld-video-test-"));
+  const dirsBefore = workerDirs();
+
   await panelLogin(page);
   await page.goto("/yonetim/videolar");
   await page.getByRole("button", { name: "Yeni Video" }).click();
@@ -82,6 +86,11 @@ test("kendi videomuz: panelden yüklenir, sunucuda 1080p, 720p ve kapak hazırla
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   const row = page.locator("tbody tr").filter({ hasText: "Kendi çekimimiz" });
   await expect(row).toBeVisible();
+  // Video hazirlanirken anasayfa acilir: sitenin onbellegi hazirlanmamis haliyle dolar. Video
+  // hazirlaninca isleyici siteyi yeniler; yenilemezse asagida anasayfa bir dakikaya kadar eski kalirdi.
+  const visitor = await page.context().newPage();
+  await visitor.goto("/");
+  await visitor.close();
 
   // Sunucu hazirlar; ekran kendiliginden yenilenir.
   await expect(row.getByText("Hazırlanıyor…")).toHaveCount(0, { timeout: 150_000 });
@@ -90,6 +99,8 @@ test("kendi videomuz: panelden yüklenir, sunucuda 1080p, 720p ve kapak hazırla
     "SELECT file_status, file_hd, file_sd, file_poster, file_original FROM videos WHERE title = 'Kendi çekimimiz'",
   );
   expect(video).toMatchObject({ file_status: "ready", file_original: null });
+  // Isleyicinin gecici klasoru silindi (ek not 9.6).
+  expect(workerDirs()).toEqual(dirsBefore);
   expect(video.file_hd).toMatch(/^\/dosya\/video\/\d{4}\/\d{2}\/[0-9a-f]{16}\/1080\.mp4$/);
 
   // Parca parca sunma: 206 ve dogru aralik; orijinal sunulmaz.

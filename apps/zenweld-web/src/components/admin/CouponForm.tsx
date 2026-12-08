@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "@/components/common/Link";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
-import { byProductOrder, normalizeEmail, type Coupon, type CouponDiscountType } from "@zenweld/data";
+import { byProductOrder, isValidEmail, normalizeEmail, type Coupon, type CouponDiscountType } from "@zenweld/data";
 import { couponRedemptions, useDatabase } from "@zenweld/store";
 import { Badge, Button, Checkbox, FormRow, Input, Select } from "@zenweld/ui";
 import { formatDateTime, formatPrice, fromDateTimeLocal, toDateTimeLocal } from "@zenweld/utils";
@@ -401,7 +401,6 @@ function TargetPicker({
   );
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Kisiye ozel kuponun e-posta adresleri. Kisi henuz uye olmasa da eklenir;
@@ -416,7 +415,7 @@ function CustomerEmails({ emails, onChange }: { emails: string[]; onChange: (ema
 
   const add = () => {
     const email = normalizeEmail(value);
-    if (!EMAIL.test(email)) return setError("Geçerli bir e-posta adresi yazın.");
+    if (!isValidEmail(email)) return setError("Geçerli bir e-posta adresi yazın.");
     if (!emails.includes(email)) onChange([...emails, email]);
     setValue("");
     setError(null);

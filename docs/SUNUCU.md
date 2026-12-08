@@ -92,7 +92,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `DATABASE_URL` | Yönetici (gizli) | Veritabanı (PostgreSQL) bağlantı adresi. `npm run db:*` komutları ve `DATA_SOURCE=database` ise site kullanır |
 | `DATA_SOURCE` | Yönetici | Sitenin veri kaynağı (KARARLAR K-88). Boşsa demo modu (veri tarayıcıda). `database` ise veritabanı modu: site, üyelik, siparişler, formlar ve panel veritabanından okur ve yazar ([6](#6-okuma-ve-önbellek)). Derlemede de okunur: değiştirince yeniden derlenir, derleme sırasında veritabanına erişilebilmelidir. Ayar tarayıcı paketine de yazılır (`NEXT_PUBLIC_DATA_SOURCE`, elle tanımlanmaz) |
 | `VERITABANI_BAGLANTI_BEKLEME_SN`, `VERITABANI_SORGU_SURESI_SN`, `VERITABANI_ISLEM_BEKLEME_SN` | BT (isteğe bağlı) | Sitenin veritabanı bağlantı sınırları, saniye ([6](#6-okuma-ve-önbellek) › Bağlantı sınırları): bağlantı bekleme (boşsa 5), tek sorgunun en uzun süresi (boşsa 30), işlem açıkken iki sorgu arasında en uzun bekleme (boşsa 60). 0 sınırsız; en çok 3600. Betikler (`npm run db:*`) sınırsız çalışır |
-| `REVALIDATE_SECRET` | Yönetici (gizli) | Siteyi beklemeden yenileme anahtarı. Tanımlıysa `/api/yenile` ucu açılır; `npm run site:yenile` aynı anahtarla siteyi o anda yeniler. Boşsa uç kapalıdır. Panel ve SAP stok okuma işi siteyi kendi içinden yeniler, bu anahtara ihtiyaç duymaz |
+| `REVALIDATE_SECRET` | Yönetici (gizli) | Siteyi beklemeden yenileme anahtarı. Tanımlıysa `/api/yenile` ucu açılır; `npm run site:yenile` aynı anahtarla siteyi o anda yeniler. Boşsa uç kapalıdır. Panel ve SAP stok okuma işi siteyi kendi içinden yeniler, bu anahtara ihtiyaç duymaz. Video hazırlama işi ise (istek bittikten sonra çalıştığı için) siteyi bu uçla yeniler (`http://127.0.0.1:<PORT>/api/yenile`); anahtar boşsa hazırlanan video sitede en geç bir dakikada görünür |
 | `CRON_SECRET` | Yönetici (gizli) | Zamanlanmış işlerin anahtarı. Tanımlıysa SAP stok okuma (`/api/sap/stok`), SAP sipariş aktarımı (`/api/sap/siparis`), SAP seri numarası okuma (`/api/sap/seri`) ve posta kutusu okuma (`/api/posta/oku`) uçları açılır; zamanlayıcı, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku` bu anahtarla çağırır. Boşsa uçlar kapalıdır |
 | `VEKIL_SUNUCU_SAYISI` | BT | Sitenin önündeki sunucu sayısı; ziyaretçinin adresi (IP) `X-Forwarded-For` başlığının sondan bu sayıdaki değeridir ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi). Boşsa 1 (canlıda nginx, demoda Vercel); iki katmanda (ör. Cloudflare + nginx) 2; 0 ise adres okunmaz |
 | `ODEME_SAGLAYICI` | Yönetici | Kartla ödemenin sağlayıcısı (K-108). Boşsa `temsili` (para çekilmez, sipariş ödenmiş sayılır; K-97). Ödeme kuruluşu bağlanınca onun adı yazılır (ör. `iyzico`); bilinmeyen ad yazılırsa sipariş alınmaz ve sunucu hata verir. Kuruluşun anahtarları ayrı değişkenlerde, yalnızca sunucuda durur |
@@ -191,12 +191,15 @@ solundaki değerleri ziyaretçi kendisi yazabilir, sondaki değeri sitenin
 **Zamanlanmış işler:** Dört iş var; dördü de sitenin ucudur (POST,
 `Authorization: Bearer <CRON_SECRET>`). Canlı sunucunun zamanlayıcısına
 (cron) birer satır eklenir (K-92). Sunucu şirket ağına (VPN) bağlıysa SAP
-internete açılmadan okunur ve yazılır.
+internete açılmadan okunur ve yazılır. Satırlardaki `--max-time` (saniye)
+curl'ün en çok ne kadar bekleyeceğidir: asılı kalan istekler zamanlayıcıda
+birikmez. Değer işin olağan süresinden uzun, iki çalıştırma arasından kısa
+tutulur.
 
 1. **SAP depo stoğu okuma**, 15 dakikada bir (KARARLAR K-84;
    [SAP stok okuma](#sap-stok-okuma)):
 
-   `*/15 * * * * curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://zenweld.com/api/sap/stok`
+   `*/15 * * * * curl -fsS --max-time 300 -X POST -H "Authorization: Bearer <CRON_SECRET>" https://zenweld.com/api/sap/stok`
 
    Uç başarılı okumada 200, okunamayan ya da yarım okumada 502 (son stok
    kalır), kaynak tanımlı değilse 503 döner; zamanlayıcının kaydında
@@ -205,7 +208,7 @@ internete açılmadan okunur ve yazılır.
    [SAP sipariş aktarımı](#sap-sipariş-aktarımı)). Sıklığı SAP ekibiyle
    kesinleşir ([YAPILACAKLAR.md › Şirketten öğrenilecekler](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı):
 
-   `*/5 * * * * curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://zenweld.com/api/sap/siparis`
+   `*/5 * * * * curl -fsS --max-time 240 -X POST -H "Authorization: Bearer <CRON_SECRET>" https://zenweld.com/api/sap/siparis`
 
    Uç 200 ile gönderilen, yeniden denenecek, başarısız ve atlanan
    siparişlerin numaralarını döndürür; aktarıcı tanımlı değilse 503.
@@ -214,7 +217,7 @@ internete açılmadan okunur ve yazılır.
 3. **Posta kutusu okuma**, 5 dakikada bir (KARARLAR K-116;
    [Posta kutusu](#posta-kutusu)):
 
-   `*/5 * * * * curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://zenweld.com/api/posta/oku`
+   `*/5 * * * * curl -fsS --max-time 240 -X POST -H "Authorization: Bearer <CRON_SECRET>" https://zenweld.com/api/posta/oku`
 
    Uç 200 ile kutu başına okunan ve panele alınan e-posta sayısını,
    okunamayan kutu varsa 502 (hatasıyla), posta kutusu tanımlı değilse 503
@@ -223,7 +226,7 @@ internete açılmadan okunur ve yazılır.
    [SAP seri numarası okuma](#sap-seri-numarası-okuma)). Sıklığı SAP
    ekibiyle kesinleşir:
 
-   `7 * * * * curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://zenweld.com/api/sap/seri`
+   `7 * * * * curl -fsS --max-time 600 -X POST -H "Authorization: Bearer <CRON_SECRET>" https://zenweld.com/api/sap/seri`
 
    Uç başarılı okumada 200 ile okunan satır, eklenen ve güncellenen kayıt
    sayısını; okunamayan ya da geçersiz okumada 502 (kayıtlara dokunulmaz),
@@ -1152,7 +1155,9 @@ girilir ([2](#2-ortam-değişkenleri)).
 - Her formda görünmez bir **bot tuzağı** alanı (`website`) vardır. Doluysa
   e-posta gönderilmez ama bota başarılı gibi yanıt verilir.
 - Yalnızca tanımlı alanlar kabul edilir; her alan en fazla 5.000 karakter,
-  konu 200 karakter.
+  konu 200 karakter. Sitenin gönderdiği her e-postanın konusu tek satırdır:
+  formdan gelen satır sonları ve art arda boşluklar tek boşluk olur
+  (`packages/data` › `email.ts` › `emailSubject`).
 - Canlıdan önce ([YAPILACAKLAR.md](YAPILACAKLAR.md) › Formlar — güvenlik):
   - Aynı adresten gelen form sayısına sınır (istek sınırı); sayaç paylaşılan
     bir depoda tutulmalı.
@@ -2463,7 +2468,11 @@ kurallar [IS-KURALLARI.md › 27](IS-KURALLARI.md#27-videolar)).
   (`icerik/video-isleyici`; sunucu yeniden başladıysa yarım kalanlar).
 - **Adımlar:** orijinal depodan geçici klasöre kopyalanır, 1080p ve 720p
   sürüm ve kapak karesi hazırlanır, depoya yazılır, satır `ready` olur ve
-  orijinal silinir; site yenilenir. Hata ya da 2 saati aşan iş: `failed`.
+  orijinal silinir; site yenileme ucuyla yenilenir (`REVALIDATE_SECRET`;
+  `refreshSite` istek bittikten sonra çalışan işte etkisizdir; anahtar
+  yoksa en geç bir dakika). Hata ya da 2 saati aşan komut
+  (videonun incelenmesi, her sürüm ve kapak ayrı komuttur; sınır komut
+  başınadır): `failed`.
   Satır bu arada değiştiyse (yeni dosya, silme) sonuç yazılmaz.
 - **Kaynak ihtiyacı:** Hazırlama işlemciyi yoğun kullanır (1 dakikalık 4K
   video birkaç dakika sürebilir; site çalışmaya devam eder). Geçici klasöre

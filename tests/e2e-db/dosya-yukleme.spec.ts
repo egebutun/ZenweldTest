@@ -63,3 +63,25 @@ test("/dosya yalnızca depodaki geçerli anahtarları sunar", async ({ request }
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });
+
+test("/dosya: görsel tarayıcıda açılır, ZIP indirilir; dosyanın dışındaki aralık 416 (ek not 9.6)", async ({ page }) => {
+  await panelLogin(page);
+  const api = page.request;
+  // ZIP'in ilk baytlari (yerel dosya basligi) ve 100 baytlik govde.
+  const zip = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0]), Buffer.alloc(94)]);
+  const uploaded = await api.post("/api/yonetim/dosya?tur=belge", file("Katalog Dosyalari.zip", "application/zip", zip));
+  const { address } = (await uploaded.json()) as { address: string };
+  expect(address).toMatch(/^\/dosya\/belge\/\d{4}\/\d{2}\/[0-9a-f]{16}\/.+\.zip$/);
+  const served = await api.get(address);
+  expect([served.status(), served.headers()["content-disposition"]]).toEqual([200, `attachment; filename="${address.split("/").at(-1)}"`]);
+
+  // Dosyanin icindeki aralik 206; disindaki aralik 416 ve dosyanin boyu.
+  const part = await api.get(address, { headers: { range: "bytes=10-19" } });
+  expect([part.status(), part.headers()["content-range"], (await part.body()).length]).toEqual([206, "bytes 10-19/100", 10]);
+  const outside = await api.get(address, { headers: { range: "bytes=500-600" } });
+  expect([outside.status(), outside.headers()["content-range"]]).toEqual([416, "bytes */100"]);
+
+  // Gorsel tarayicida acilir.
+  const image = (await (await api.post("/api/yonetim/dosya?tur=gorsel", file("a.png", "image/png", PNG))).json()) as { address: string };
+  expect((await api.get(image.address)).headers()["content-disposition"]).toMatch(/^inline; /);
+});

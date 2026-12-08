@@ -153,6 +153,14 @@ const MAX_SUBJECT = 500;
 const clipText = (text: string) => (text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT)}\n\n${tr.panel.emailTextClipped}` : text);
 
 const headerText = (value: HeaderValue | undefined) => (typeof value === "string" ? value : "");
+/**
+ * "Date" basliginin ham degeri tarihe cevrilir; yoksa ya da bozuksa yok.
+ * mailparser'in cevirdigi deger kullanilmaz: bozuk tarihi okuma ani yapar.
+ */
+const sentAtOf = (raw: string | undefined) => {
+  const date = raw ? new Date(raw.replace(/^date:/i, "").replace(/\s+/g, " ").trim()) : undefined;
+  return date && !Number.isNaN(date.getTime()) ? date : undefined;
+};
 const headerAddress = (value: HeaderValue | undefined): AddressObject | undefined =>
   value && typeof value === "object" && "value" in value && Array.isArray(value.value) ? (value as AddressObject) : undefined;
 
@@ -176,6 +184,8 @@ export function parseRawEmail(raw: Buffer | Readable): Promise<IncomingEmail> {
     };
     parser.on("error", fail);
     parser.on("headers", (h) => (headers = h));
+    let rawDate: string | undefined;
+    parser.on("headerLines", (lines: { key: string; line: string }[]) => (rawDate = lines.find((l) => l.key === "date")?.line));
     parser.on("data", (data) => {
       if (data.type === "text") {
         text = data.text ?? "";
@@ -193,6 +203,7 @@ export function parseRawEmail(raw: Buffer | Readable): Promise<IncomingEmail> {
       resolve({
         messageId: headerText(headers.get("message-id")) || undefined,
         inReplyTo: headerText(headers.get("in-reply-to")) || undefined,
+        sentAt: sentAtOf(rawDate),
         references: Array.isArray(references) ? references.map(String) : typeof references === "string" ? references.split(/\s+/).filter(Boolean) : [],
         from: address(headerAddress(headers.get("from")))[0],
         to: [...address(headerAddress(headers.get("to"))), ...address(headerAddress(headers.get("cc")))].slice(0, 20),

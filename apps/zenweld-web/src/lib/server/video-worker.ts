@@ -5,7 +5,6 @@ import { fileExtension, uploadAddress, videoEncodeArgs, videoFileKey } from "@ze
 import { FFMPEG, FFPROBE, finishVideoJob, nextVideoJob, runTool, videoToolsAvailable, type VideoJob, type VideoJobResult } from "@zenweld/db";
 import { database, usesDatabase } from "./db";
 import { fileStorage } from "./files";
-import { refreshSite } from "./refresh";
 
 /**
  * KENDI VIDEOLARIMIZIN HAZIRLANMASI (veritabani modu; KARARLAR K-125;
@@ -21,7 +20,8 @@ import { refreshSite } from "./refresh";
  * veritabanindaki "processing" satirlaridir (packages/db › video-jobs.ts).
  * Panel video kaydedince ve Videolar ekrani acilinca (siradaki video
  * varsa) panelin istek ucundan baslatilir; sunucu yeniden baslarsa yarim
- * kalan video bir sonraki baslatmada yeniden hazirlanir. Bir video en fazla 2 saat surebilir; asilirsa hazirlanamadi.
+ * kalan video bir sonraki baslatmada yeniden hazirlanir. Her komut (inceleme,
+ * her surum, kapak) en fazla 2 saat surebilir; asilirsa video hazirlanamadi.
  *
  * Arac: FFMPEG_PATH ve FFPROBE_PATH (tanimli degilse "ffmpeg", "ffprobe").
  */
@@ -113,6 +113,26 @@ async function prepare(job: VideoJob): Promise<VideoJobResult> {
 let running: Promise<void> | null = null;
 
 /**
+ * Hazirlanan video sitede hemen gorunsun diye sitenin yenileme ucu cagrilir
+ * (app/api/yenile; REVALIDATE_SECRET; ayni sunucu, PORT). refreshSite burada
+ * ise yaramaz: isleyici panelin isteginden sonra calisir; Next 16 etiketi
+ * istegin kaydina ekler ve o kayit istek bitince islenmis olur (ek not 9.1).
+ * Anahtar tanimli degilse ya da uc yanit vermezse sayfalar en gec bir
+ * dakikada kendiliginden yenilenir.
+ */
+async function refreshContent(): Promise<void> {
+  const secret = process.env.REVALIDATE_SECRET;
+  if (!secret) return;
+  const response = await fetch(`http://127.0.0.1:${process.env.PORT || 3000}/api/yenile`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
+    body: JSON.stringify({ kayitlar: ["icerik"] }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error(`yenileme ucu ${response.status} döndü`);
+}
+
+/**
  * Siradaki videolari tek tek hazirlar; zaten calisiyorsa bir sey yapmaz.
  * Beklenmez (panelin istegi hemen doner); hazirlanan her video sonrasi site
  * yenilenir.
@@ -129,12 +149,8 @@ export function startVideoWorker(): void {
       const written = await finishVideoJob(db, job, result, new Date());
       // Hazirlanan orijinal silinir; satir bu arada degistiyse orijinale dokunulmaz.
       if (written && result.ok) await fileStorage()?.remove(job.original);
-      // Site hemen yenilenir; olmazsa sayfalar en gec 30 saniyede kendiliginden yenilenir.
-      try {
-        refreshSite(["icerik"]);
-      } catch (error) {
-        console.error("Video hazırlandı, site yenilenemedi:", error);
-      }
+      // Site hemen yenilenir; olmazsa sayfalar en gec bir dakikada kendiliginden yenilenir.
+      await refreshContent().catch((error) => console.error("Video hazırlandı, site yenilenemedi:", error));
     }
   })()
     .catch((error) => console.error("Video işleyici durdu:", error))

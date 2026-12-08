@@ -18,7 +18,7 @@ import {
   uploadSizeError,
   uploadTypeError,
 } from "@zenweld/data";
-import { diskStorage, fileStorageFromEnv } from "../../packages/db/src/file-storage";
+import { diskStorage, fileStorageFromEnv, FileTooLargeError } from "../../packages/db/src/file-storage";
 
 /* docs/IS-KURALLARI.md › 23. Yüklenen dosyalar (KARARLAR K-108) */
 
@@ -171,6 +171,38 @@ describe("dosya deposu: sunucunun diski", () => {
       expect(await storage.size("gorsel/2026/11/0123456789abcdef.png")).toBeNull();
       await expect(storage.put("../disari.png", PNG)).rejects.toThrow("Geçersiz dosya anahtarı");
       await expect(storage.get("gorsel/../../x.png")).rejects.toThrow("Geçersiz dosya anahtarı");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("akışla yazma: sınırı aşan ya da yarıda kesilen yüklemede yarım dosya kalmaz (ek not 9.6)", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "zenweld-depo-"));
+    const folder = join(dir, "video/2026/11/0123456789abcdef");
+    const stream = (chunks: Uint8Array[], failAfter?: number) => {
+      let sent = 0;
+      return new ReadableStream<Uint8Array>({
+        pull(controller) {
+          if (failAfter !== undefined && sent === failAfter) return controller.error(new Error("bağlantı koptu"));
+          const chunk = chunks[sent++];
+          if (chunk) controller.enqueue(chunk);
+          else controller.close();
+        },
+      });
+    };
+    const part = new Uint8Array(1000).fill(7);
+    try {
+      const storage = diskStorage(dir);
+      const key = "video/2026/11/0123456789abcdef/orijinal.mp4";
+      // Siniri asan dosya: hata, klasorde dosya yok.
+      await expect(storage.write(key, stream([part, part, part]), 2500)).rejects.toBeInstanceOf(FileTooLargeError);
+      expect(await readdir(folder)).toEqual([]);
+      // Yarida kesilen yukleme: hata, klasorde dosya yok.
+      await expect(storage.write(key, stream([part, part, part], 2), 10_000)).rejects.toThrow("bağlantı koptu");
+      expect(await readdir(folder)).toEqual([]);
+      // Tamami gelen dosya yazilir; boyutu doner.
+      expect(await storage.write(key, stream([part, part]), 10_000)).toBe(2000);
+      expect(await readdir(folder)).toEqual(["orijinal.mp4"]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

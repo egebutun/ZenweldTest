@@ -1,7 +1,8 @@
 import { after, NextResponse, type NextRequest } from "next/server";
+import { isValidEmail } from "@zenweld/data";
 import { saveSupportMessage } from "@zenweld/db";
 import { database, usesDatabase } from "@/lib/server/db";
-import { botResult, isBot, isEmail, readFields, recordBot, savedResult, sourcePath } from "@/lib/server/mail";
+import { botResult, isBot, readFields, recordBot, savedResult, sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
 import { sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
 import { isNotificationType, prepareNotification } from "@/lib/server/notify";
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
   let entity: { type: string; id: string } | undefined;
   if (usesDatabase() && type === "iletisim") {
     const v = readFields(fields, ["name", "email", "subject", "message"]);
-    if (!v || !v.name || !isEmail(v.email) || !v.message) {
+    if (!v || !v.name || !isValidEmail(v.email) || !v.message) {
       return NextResponse.json({ ok: false, error: "eksik-alan" }, { status: 400 });
     }
     const member = await siteMember(request);

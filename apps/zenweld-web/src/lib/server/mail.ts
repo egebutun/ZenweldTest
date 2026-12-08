@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { DEFAULT_EMAIL_ADDRESS, emailSubject, notificationText, type OutgoingEmail } from "@zenweld/data";
+import { DEFAULT_EMAIL_ADDRESS, emailSubject, isValidEmail, notificationText, type OutgoingEmail } from "@zenweld/data";
 import { emailSettingFor, logEmail } from "@zenweld/db";
 import { escapeHtml } from "@zenweld/utils";
 import { isNoIndex } from "@/lib/seo";
@@ -105,8 +105,6 @@ export const isBot = (body: Record<string, unknown>) =>
 
 export const botResult = (): MailResult => ({ ok: true, delivered: true, demo: isNoIndex() });
 
-export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-
 /** E-postanin kaydi icin: hangi ozellik, hangi sayfa, hangi kayit. */
 export interface EmailMeta {
   /** E-posta turu (iletisim, teklif, siparis, sifre-sifirlama ...) */
@@ -170,7 +168,7 @@ async function record(
       entityId: meta.entity?.id,
       from: message.from,
       recipients: message.to,
-      replyTo: message.replyTo && isEmail(message.replyTo) ? message.replyTo : undefined,
+      replyTo: message.replyTo && isValidEmail(message.replyTo) ? message.replyTo : undefined,
       subject: message.subject,
       body: message.text,
       status: statusOf(sent),
@@ -233,7 +231,7 @@ async function deliver(message: {
       body: JSON.stringify({
         from: `${SENDER_NAME} <${message.from}>`,
         to: message.to,
-        reply_to: message.replyTo && isEmail(message.replyTo) ? message.replyTo : undefined,
+        reply_to: message.replyTo && isValidEmail(message.replyTo) ? message.replyTo : undefined,
         subject: message.subject.slice(0, 200),
         html: message.html,
         text: message.text,

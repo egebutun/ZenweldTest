@@ -1,5 +1,6 @@
 import { isValidBusinessTaxNumber } from "./payment";
 import type { Dealer, ForceContact, Retailer, SalesRep } from "./types";
+import { isValidEmail } from "./email-address";
 
 /**
  * BAYI AGI KAYIT KURALLARI — PANEL (demo ve veritabani modu ayni)
@@ -61,7 +62,7 @@ export function forceContactsError(contacts: readonly Pick<ForceContact, "name" 
     if (!c.name.trim() || !c.phone.trim()) return `${label}: ad soyad ve telefon zorunludur.`;
     if (c.phone.replace(/\D/g, "").length < 10) return `${label}: telefon numarası eksik görünüyor (ör. +90 532 000 00 00).`;
     const email = c.email?.trim();
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return `${label}: e-posta adresi geçersiz görünüyor.`;
+    if (email && !isValidEmail(email)) return `${label}: e-posta adresi geçersiz görünüyor.`;
   }
   return null;
 }
@@ -78,7 +79,7 @@ export function salesRepDraftError(rep: Pick<SalesRep, "name" | "region" | "phon
   if (!rep.name.trim() || !rep.region.trim() || !rep.phone.trim() || !email) {
     return "Ad soyad, bölge / görev, telefon ve e-posta zorunludur.";
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "E-posta adresi geçersiz görünüyor.";
+  if (!isValidEmail(email)) return "E-posta adresi geçersiz görünüyor.";
   if (rep.phone.replace(/\D/g, "").length < 10) return "Telefon numarası eksik görünüyor (ör. +90 532 000 00 00).";
   return null;
 }
