@@ -1,5 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"] },
+  // Sunucu paketi: tarayici tipleri (dom) kapali; window, document gibi
+  // tarayici nesneleri tip hatasi verir.
+  "compilerOptions": { "types": ["node"], "lib": ["esnext"] },
   "include": ["src", "scripts", "drizzle.config.ts"]
 }

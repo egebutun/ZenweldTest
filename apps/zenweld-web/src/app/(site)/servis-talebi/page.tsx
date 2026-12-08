@@ -36,7 +36,8 @@ import { useT } from "@/lib/i18n-client";
 import { notifyZenweld } from "@/lib/notify";
 import { useMemberPrefill } from "@/lib/member-prefill";
 import { readInvoiceFile } from "@/lib/stored-file";
-import { fill, formatDate, optimizeImageFile, turkeyDateKey } from "@zenweld/utils";
+import { fill, formatDate, turkeyDateKey } from "@zenweld/utils";
+import { optimizeImageFile } from "@zenweld/utils/images";
 
 /** Makine turu bu gruplardaki kategorilerden secilir (Kaynak, Lazer). */
 const MACHINE_GROUPS = ["kaynak-makineleri", "lazer-makineleri"];

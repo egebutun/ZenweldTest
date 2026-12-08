@@ -164,8 +164,8 @@ export function fileOrderExporter(path: string): SapOrderExporter {
 /**
  * Ortam degiskenlerinden aktarici; tanimli degilse null (is calismaz,
  * siparisler sirada bekler).
- * - SAP_SIPARIS_DOSYASI: deneme dosyasi; goreli yol sitenin klasorune
- *   (apps/zenweld-web) gore.
+ * - SAP_SIPARIS_DOSYASI: deneme dosyasi; goreli yol sitenin calistigi
+ *   klasore (apps/zenweld-web) gore.
  * SAP baglantisi gelince onun ayarlari burada once denenir.
  */
 export function orderExporterFromEnv(env: Record<string, string | undefined> = process.env): SapOrderExporter | null {

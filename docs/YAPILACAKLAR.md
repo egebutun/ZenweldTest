@@ -195,6 +195,8 @@ kişiye verilir; o kişi doğrudan sunucuya girer
       sağlayan web sunucusu (ör. nginx). Web sunucusu ziyaretçinin
       adresini `X-Forwarded-For`'a ekler; site yalnızca onun arkasından
       erişilebilir ([SUNUCU.md](SUNUCU.md) › 3 › Ziyaretçinin adresi).
+      Web sunucusu HSTS başlığını kendi hata sayfalarında da verir (site
+      kapalıyken 502; [SUNUCU.md](SUNUCU.md) › 3 › Güvenlik başlıkları).
       [Sunucu]
 - [ ] `zenweld.com` alan adı ve DNS kayıtları kimin yönetiminde? DNS'e
       kayıt ekleyebilecek kişi kim? (E-posta doğrulaması ve sitenin
@@ -1561,7 +1563,8 @@ sahibine hatırlatılır. Kalanlar:
    listeleyen) yazılabilir.
 3. **Web sunucusunun istek sınırı (BT):** Sunucunun önündeki web sunucusu
    (ör. nginx `client_max_body_size`) yorum formundaki dosyalar (~40 MB)
-   ve panelden video yükleme (1 GB) için ayarlanmalı
+   ve panelden video yükleme (1 GB) için ayarlanmalı; büyük yüklemeler
+   yarıda kesilmesin diye zaman aşımları da uzatılmalı
    ([SUNUCU.md › Görseller ve dosyalar](SUNUCU.md#12-görseller-ve-dosyalar)).
 4. **Gerçek fotoğraflar (sahibi gönderir):** Unsplash fotoğrafları örnek
    veriden kaldırıldı (6 blog kapağı, 8 etkinliğin galerisindeki 15

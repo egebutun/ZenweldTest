@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { INVOICE_FILE, INVOICE_FILE_ERRORS, turkeyDateKey } from "@zenweld/data";
 import { FormRow, Input } from "@zenweld/ui";
-import { fill, optimizeImageFile } from "@zenweld/utils";
+import { fill } from "@zenweld/utils";
+import { optimizeImageFile } from "@zenweld/utils/images";
 import { useT } from "@/lib/i18n-client";
 import { readInvoiceFile } from "@/lib/stored-file";
 

@@ -735,29 +735,20 @@ giden dört `NEXT_PUBLIC_*` değişkeninde gizli bilgi yok. Eksik ya da bozuk
 değerde: `DATA_SOURCE` sessizce demo (YAPILACAKLAR › Canlı sunucu);
 `CRON_SECRET` ve
 `REVALIDATE_SECRET` için uzunluk denetimi yok ("1" kabul ediliyor);
-`VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT` geçersizse sessizce varsayılan;
-`DOSYA_KLASORU` ve `SAP_*_DOSYASI` göreli yolları site kökten başlatılırsa
-belgede yazandan farklı klasöre çözülüyor.
+`VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT` geçersizse sessizce varsayılan
+(kararınızı bekliyor: geçersiz değerde site mi açılmasın, yalnızca o iş mi
+kapansın; anahtar en az kaç karakter olsun).
 
-**Paketler (12. parça):** `packages/auth` (`drizzle-orm`, `react`),
-`packages/store` ve `packages/ui` (`react`, `lucide-react`) kullandıkları
-paketi kendi `package.json`'larında bildirmiyor (kökteki kuruluma
-güveniyor); yalnızca `packages/db` `"type": "module"`; `packageManager`
-alanı yok. Sürüm çakışması yalnızca geliştirme araçlarında.
+**Paketler (12. parça):** yalnızca `packages/db` `"type": "module"`;
+`packageManager` alanı yok. Sürüm çakışması yalnızca geliştirme
+araçlarında.
 
-**TypeScript ve lint (12. parça):** `strict` açık; sunucu paketlerinde de
-tarayıcı tipleri (`dom`) açık, sunucu kodunda `window` kullanımı tip
-hatası vermiyor; `next/link` yasağı yalnızca `.tsx` dosyalarında;
-`react/no-danger` kapalı (bugünkü 3 kullanım güvenli); unutulmuş `await`
-denetimi (`no-floating-promises`) yok; uyarılar derlemeyi durdurmuyor;
-`playwright-report/`, `test-results/` lint dışında değil.
-Tarayıcı bileşenlerinin sunucu kodunu içe almasını engelleyen
-`server-only` yok (bugün yalnızca `import type` var).
-
-**Canlıya hazırlık (12. parça; YAPILACAKLAR › Canlıya giden yol'da
-olmayanlar):** nginx'te `Host` ve `X-Forwarded-Proto` başlıkları; site
-yalnızca 127.0.0.1'i dinlesin ya da 3000 portu kapalı olsun; `npm ci`
-geliştirme paketleriyle; `NEXT_PUBLIC_SITE_URL` ve `DATA_SOURCE`
-derlemeden önce tanımlı; HSTS nginx hata sayfalarında da; nginx önbelleği
-açılırsa çerezli ve `private` yanıtlar önbelleğe alınmasın; büyük
-yüklemeler için zaman aşımı ayarları; Node en az 22.12.
+**TypeScript ve lint (12. parça):** `strict` açık; sitenin sunucu
+kodunda (`apps/zenweld-web/src/lib/server`) tarayıcı tipleri (`dom`) açık,
+`window` kullanımı tip hatası vermiyor (site tek ayarla denetleniyor;
+ayırmak ayrı bir ayar ister); `next/link` yasağı yalnızca `.tsx`
+dosyalarında; `react/no-danger` kapalı (bugünkü 3 kullanım güvenli);
+unutulmuş `await` denetimi (`no-floating-promises`) yalnızca sunucu
+kodunda (bütün projede lint süresi çok uzar). Tarayıcı dosyalarının sunucu
+kodunu içe almasını engelleyen lint kuralı yalnızca `"use client"` ile
+başlayan dosyaya bakar; onların içe aldığı dosyalar denetlenmez.

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useAuth } from "@zenweld/auth";
 import type { UploadKind } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { readImageFiles } from "@zenweld/utils";
+import { readImageFiles } from "@zenweld/utils/images";
 import { usePanelFeatures } from "@/components/admin/PanelFeatures";
 import { toPanelLogin } from "./admin-panel";
 

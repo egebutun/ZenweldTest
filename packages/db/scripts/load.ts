@@ -46,7 +46,7 @@ if (!url) {
   console.error("DATABASE_URL tanımlı değil (README › Veritabanı).");
   process.exit(1);
 }
-// Dosya deposu: goreli klasor sitenin klasorune (apps/zenweld-web) gore (sitedeki gibi).
+// Dosya deposu: goreli klasor apps/zenweld-web'e gore (site belgedeki komutla orada calisir).
 const site = fileURLToPath(new URL("../../../apps/zenweld-web/", import.meta.url));
 const folder = process.env.DOSYA_KLASORU;
 const storage = fileStorageFromEnv({ DOSYA_KLASORU: folder && (isAbsolute(folder) ? folder : resolve(site, folder)) });

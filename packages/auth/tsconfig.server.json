@@ -1,0 +1,8 @@
+{
+  // Sunucu kodu (src/server, scripts): tarayici tipleri (dom) kapali; window,
+  // document gibi tarayici nesneleri tip hatasi verir. Paketin geri kalani
+  // tarayicida da calisir (tsconfig.json).
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["esnext"] },
+  "include": ["src/server", "scripts"]
+}

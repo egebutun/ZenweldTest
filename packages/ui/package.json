@@ -10,6 +10,10 @@
   "dependencies": {
     "@zenweld/data": "*",
     "@zenweld/store": "*",
-    "@zenweld/utils": "*"
+    "@zenweld/utils": "*",
+    "lucide-react": "^1.77.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
   }
 }

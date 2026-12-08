@@ -10,5 +10,8 @@
   "dependencies": {
     "@zenweld/data": "*",
     "@zenweld/utils": "*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
   }
 }

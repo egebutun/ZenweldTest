@@ -9,9 +9,9 @@
   "scripts": {
     "dev": "npm run dev --workspace=@zenweld/web",
     "dev:web": "npm run dev --workspace=@zenweld/web",
-    "build": "eslint . && npm run build --workspace=@zenweld/web",
-    "build:web": "eslint . && npm run build --workspace=@zenweld/web",
-    "lint": "eslint .",
+    "build": "eslint . --max-warnings 0 && npm run build --workspace=@zenweld/web",
+    "build:web": "eslint . --max-warnings 0 && npm run build --workspace=@zenweld/web",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p tests && tsc --noEmit -p scripts",
     "test": "vitest run",
     "test:e2e": "playwright test",

@@ -87,7 +87,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `SUPPORT_FROM` | Yönetici | Varsayılan gönderici adres; yoksa `SUPPORT_EMAIL` (info@zenweld.com). Veritabanı modunda tür başına panelden değişir. E-postanın "Kimden"i `Zenweld <adres>`'tir. Adresin alan adı (zenweld.com) Resend'de doğrulanmış olmalıdır; doğrulanmamışsa Resend e-postayı reddeder (`failed`) |
 | `IMAP_HOST`, `IMAP_USER`, `IMAP_PASSWORD` | Yönetici (gizli) | Sitenin posta kutusu (K-116; [Posta kutusu](#posta-kutusu)). Üçü de doluysa okunur. İkinci kutu aynı adların sonuna `_2` eklenerek (`IMAP_HOST_2` …) tanımlanır |
 | `IMAP_PORT`, `IMAP_KLASOR` | Yönetici | Posta kutusunun portu (boşsa 993, TLS) ve okunacak klasör (boşsa `INBOX`); ikinci kutuda `_2` ekiyle |
-| `POSTA_KLASORU` | Geliştirici | Posta kutusu bağlanana kadar denemek için: `.eml` dosyalarının ad sırasıyla okunacağı klasör (deneme parçası). Canlıda boş kalır |
+| `POSTA_KLASORU` | Geliştirici | Posta kutusu bağlanana kadar denemek için: `.eml` dosyalarının ad sırasıyla okunacağı klasör (deneme parçası). Göreli yol sitenin çalıştığı klasöre göredir (belgedeki başlatma komutuyla, `npm run start --workspace apps/zenweld-web`, `apps/zenweld-web`). Canlıda boş kalır |
 | `NEXT_PUBLIC_MAIN_SITE_URL` | Yönetici (isteğe bağlı) | Panel ileride ayrı bir adrese (ör. `admin.zenweld.com`) taşınırsa ana sitenin adresi; paneldeki "Sayfayı gör" bağlantıları bunu kullanır. Bugün gerekmez |
 | `DATABASE_URL` | Yönetici (gizli) | Veritabanı (PostgreSQL) bağlantı adresi. `npm run db:*` komutları ve `DATA_SOURCE=database` ise site kullanır |
 | `DATA_SOURCE` | Yönetici | Sitenin veri kaynağı (KARARLAR K-88). Boşsa demo modu (veri tarayıcıda). `database` ise veritabanı modu: site, üyelik, siparişler, formlar ve panel veritabanından okur ve yazar ([6](#6-okuma-ve-önbellek)). Derlemede de okunur: değiştirince yeniden derlenir, derleme sırasında veritabanına erişilebilmelidir. Ayar tarayıcı paketine de yazılır (`NEXT_PUBLIC_DATA_SOURCE`, elle tanımlanmaz) |
@@ -97,10 +97,10 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `VEKIL_SUNUCU_SAYISI` | BT | Sitenin önündeki sunucu sayısı; ziyaretçinin adresi (IP) `X-Forwarded-For` başlığının sondan bu sayıdaki değeridir ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi). Boşsa 1 (canlıda nginx, demoda Vercel); iki katmanda (ör. Cloudflare + nginx) 2; 0 ise adres okunmaz |
 | `ODEME_SAGLAYICI` | Yönetici | Kartla ödemenin sağlayıcısı (K-108). Boşsa `temsili` (para çekilmez, sipariş ödenmiş sayılır; K-97). Ödeme kuruluşu bağlanınca onun adı yazılır (ör. `iyzico`); bilinmeyen ad yazılırsa sipariş alınmaz ve sunucu hata verir. Kuruluşun anahtarları ayrı değişkenlerde, yalnızca sunucuda durur |
 | `FFMPEG_PATH`, `FFPROBE_PATH` | BT (isteğe bağlı) | Kendi videolarımızı hazırlayan aracın yolu (K-125); tanımlı değilse `ffmpeg` ve `ffprobe` komutları. Sunucuda ffmpeg yoksa panelde kendi videomuz yüklenemez |
-| `DOSYA_KLASORU` | Yönetici | Panelde yüklenen görsel, belge ve videoların, yorum fotoğraflarının ve garanti faturalarının yazıldığı klasör (dosya deposu, K-108). Göreli yol sitenin klasörüne (`apps/zenweld-web`) göredir; sunucunun yedeğine eklenmeli. Boşsa veritabanı modunda panelde dosya yüklenmez, adres girilir; faturalı garanti kaydı alınmaz |
-| `SAP_STOK_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar depo stoğunun okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-stok.csv`). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz |
-| `SAP_SIPARIS_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar SAP'a aktarılan siparişlerin yazılacağı deneme dosyası (her satıra bir sipariş, JSON; K-108). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa aktarım işi çalışmaz, siparişler sırada bekler |
-| `SAP_SERI_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar satılmış makinelerin seri numaralarının okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-seri.csv`; K-132). Göreli yol sitenin klasörüne göredir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz |
+| `DOSYA_KLASORU` | Yönetici | Panelde yüklenen görsel, belge ve videoların, yorum fotoğraflarının ve garanti faturalarının yazıldığı klasör (dosya deposu, K-108). Göreli yol sitenin çalıştığı klasöre göredir (belgedeki başlatma komutuyla, `npm run start --workspace apps/zenweld-web`, `apps/zenweld-web`; site başka klasörden başlatılırsa oraya); canlıda tam yol yazılması önerilir; sunucunun yedeğine eklenmeli. Boşsa veritabanı modunda panelde dosya yüklenmez, adres girilir; faturalı garanti kaydı alınmaz |
+| `SAP_STOK_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar depo stoğunun okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-stok.csv`). Göreli yol sitenin çalıştığı klasöre göredir (belgedeki başlatma komutuyla, `npm run start --workspace apps/zenweld-web`, `apps/zenweld-web`; site başka klasörden başlatılırsa oraya); canlıda tam yol yazılması önerilir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz |
+| `SAP_SIPARIS_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar SAP'a aktarılan siparişlerin yazılacağı deneme dosyası (her satıra bir sipariş, JSON; K-108). Göreli yol sitenin çalıştığı klasöre göredir (belgedeki başlatma komutuyla, `npm run start --workspace apps/zenweld-web`, `apps/zenweld-web`; site başka klasörden başlatılırsa oraya); canlıda tam yol yazılması önerilir. Boşsa ve SAP bağlantısı da yoksa aktarım işi çalışmaz, siparişler sırada bekler |
+| `SAP_SERI_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar satılmış makinelerin seri numaralarının okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-seri.csv`; K-132). Göreli yol sitenin çalıştığı klasöre göredir (belgedeki başlatma komutuyla, `npm run start --workspace apps/zenweld-web`, `apps/zenweld-web`; site başka klasörden başlatılırsa oraya); canlıda tam yol yazılması önerilir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz |
 | `NEXT_DIST_DIR` | Otomatik (test) | Derleme klasörü; boşsa `.next`. Yalnızca veritabanı modunun testleri (`npm run test:e2e:db`) `.next-db` kullanır, demo derlemesi bozulmaz |
 | `SITE_URL` | Geliştirici | Yalnızca `npm run site:yenile`, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku`: sitenin adresi; boşsa `NEXT_PUBLIC_SITE_URL`, o da boşsa `http://localhost:3000` |
 | `TEST_DATABASE_URL` | Geliştirici | Yalnızca veritabanı testleri (`npm run test:db`, `test:e2e:db`); her çalıştırmada silinip baştan kurulur. Yanlış veritabanı silinmesin diye testler başlamadan denetlenir (`tests/test-veritabani.ts`): veritabanı bu bilgisayarda olmalı (localhost), adında `test` ayrı bir parça olarak geçmeli (ör. `zenweld_test`), `DATABASE_URL` ile aynı veritabanı olamaz; değilse test başlamaz ve nedeni yazılır |
@@ -247,6 +247,10 @@ açılınca çalışır), işlem kaydının 2 yıldan eskisini silme
 | `X-Content-Type-Options: nosniff` | Tarayıcı dosya türünü tahmin etmez |
 | `Referrer-Policy` | Dış sitelere yalnızca alan adı gider, sayfa yolu gitmez |
 | `Permissions-Policy` | Kamera, mikrofon, ödeme ve USB kapalı; konum yalnızca sitenin kendisine açık (bayi ağı sayfasındaki **Konumumu Kullan**) |
+
+Bu başlıkları site verir; site kapalıyken önündeki web sunucusunun kendi
+hata sayfası (ör. nginx 502) bunları taşımaz. HSTS web sunucusunda da,
+hata sayfalarında da verilmelidir (nginx'te `add_header … always`).
 
 Next.js'in kendiliğinden eklediği `X-Powered-By: Next.js` başlığı
 gönderilmez (`poweredByHeader: false`): sitenin hangi yazılımla çalıştığı
@@ -2379,7 +2383,10 @@ durur (video en fazla 2 MB).
 formu dosyaları metin olarak gönderdiği için bir istek ~40 MB'a,
 panelden video yükleme 1 GB'a çıkabilir; sınır bunlara göre ayarlanmalı
 (ör. yorum formu ve genel için 50 MB, `/api/yonetim/video-yukle` için
-1100 MB).
+1100 MB). Büyük yüklemeler yavaş bağlantıda dakikalar sürer; web
+sunucusunun zaman aşımları da buna göre uzatılır (nginx'te
+`client_body_timeout`, `proxy_send_timeout`, `proxy_read_timeout`; video
+yükleme ucu için birkaç dakika), yoksa yükleme yarıda kesilir.
 
 **Stok dosyaları:** Panelde tarayıcıda okunur (en fazla 5 MB; CSV ya da
 XLSX). Orijinal dosya bugün saklanmaz; denetim için dosya deposuna

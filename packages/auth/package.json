@@ -9,7 +9,7 @@
     "./server": "./src/server/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
@@ -17,6 +17,10 @@
     "@zenweld/db": "*",
     "@zenweld/i18n": "*",
     "@zenweld/store": "*",
-    "@zenweld/utils": "*"
+    "@zenweld/utils": "*",
+    "drizzle-orm": "^0.45.4"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
   }
 }

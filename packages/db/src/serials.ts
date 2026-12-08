@@ -153,7 +153,8 @@ export function fileSerialSource(path: string): SerialReadSource {
 
 /**
  * Ortam degiskenlerinden kaynak; tanimli degilse null (is calismaz).
- * - SAP_SERI_DOSYASI: deneme dosyasi; goreli yol sitenin klasorune gore.
+ * - SAP_SERI_DOSYASI: deneme dosyasi; goreli yol sitenin calistigi
+ *   klasore (apps/zenweld-web) gore.
  * SAP baglantisi gelince onun ayarlari burada once denenir.
  */
 export function serialSourceFromEnv(env: Record<string, string | undefined> = process.env): SerialReadSource | null {

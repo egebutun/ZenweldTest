@@ -6,7 +6,8 @@ import { createReview, listProductReviews, reviewSummary, useDatabase } from "@z
 import { useAuth } from "@zenweld/auth";
 import { ProductReviews } from "@zenweld/ui";
 import { useT } from "@/lib/i18n-client";
-import { fill, optimizeImageFile } from "@zenweld/utils";
+import { fill } from "@zenweld/utils";
+import { optimizeImageFile } from "@zenweld/utils/images";
 import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
 import { accountRequest } from "@/lib/account-api";

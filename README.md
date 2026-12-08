@@ -64,10 +64,10 @@ vardır. Ortam değişkenlerinin tamamı:
 
 ```bash
 npm run dev:web     # geliştirme sunucusu (http://localhost:3000)
-npm run build       # üretim derlemesi (kod denetimini de çalıştırır)
+npm run build       # üretim derlemesi (kod denetimini de çalıştırır; uyarı da durdurur)
 npm run typecheck   # TypeScript kontrolü (site, paketler, testler, betikler;
                     # .mjs betikleri başındaki "// @ts-check" ile)
-npm run lint        # kod denetimi (ESLint)
+npm run lint        # kod denetimi (ESLint; uyarı da hata sayılır)
 npm test            # iş kuralları testleri (tests/unit)
 npm run test:e2e    # tarayıcı testleri (tests/e2e; önce npm run build)
                     # ilk kez ya da Playwright sürümü değişince: npx playwright install chromium

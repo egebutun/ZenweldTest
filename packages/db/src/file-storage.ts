@@ -190,7 +190,7 @@ export function diskStorage(root: string): FileStorage {
  * Ortam degiskenlerinden dosya deposu; tanimli degilse null (panelde dosya
  * yukleme kapali kalir, adres girilir).
  * - DOSYA_KLASORU: sunucunun diskindeki klasor; goreli yol sitenin
- *   klasorune (apps/zenweld-web) gore.
+ *   calistigi klasore (apps/zenweld-web) gore.
  * BT baska bir depo secerse onun ayarlari burada once denenir.
  */
 export function fileStorageFromEnv(env: Record<string, string | undefined> = process.env): FileStorage | null {
