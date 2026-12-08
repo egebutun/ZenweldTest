@@ -1313,7 +1313,7 @@ Tarayıcıdaki veride (demo) talebin `parts` alanında durur.
 ### `service_request_charges` — maliyet listesindeki ücretler (yeni)
 
 İşçilik işlemi, kurulum ve yol ücreti (K-146, K-153; kurallar
-[IS-KURALLARI.md › 32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar)). Birim
+[IS-KURALLARI.md › 32](IS-KURALLARI.md#32-i̇ş-kaydı-ve-tutarlar)). Birim
 tutarlar eklendiği andaki fiyat listesinin kopyasıdır; satırlar eklenir ve
 silinir, değiştirilmez. Geçiş betiği `0033_is-kaydi.sql`.
 
@@ -1334,7 +1334,7 @@ Tarayıcıdaki veride (demo) talebin `charges` alanında durur.
 ### `service_request_approvals` — ücret onayları (yeni)
 
 Garanti dışı işte müşteriye onaya gönderilen maliyet listeleri (5.2;
-K-153; kurallar [IS-KURALLARI.md › 32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar)).
+K-153; kurallar [IS-KURALLARI.md › 32](IS-KURALLARI.md#32-i̇ş-kaydı-ve-tutarlar)).
 Satırlar gönderildiği anki listenin kopyasıdır; karar verilince değişmez.
 Reddedilen liste de kalır. Geçiş betiği `0034_ucret-onayi.sql`.
 

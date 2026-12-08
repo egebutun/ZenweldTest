@@ -62,6 +62,12 @@ Go file by file. For each change ask "what input, state or timing makes this wro
 5. **Concurrency and resources**: shared mutable state, missing locks, connections, files or listeners not closed, unbounded queues, loops or memory, N+1 queries, work moved onto a hot path.
 6. **Contracts**: public API, CLI flags, event payloads, file formats or DB columns renamed or retyped without updating every consumer.
 7. **Tests**: the change has no test where one is cheap, or the test does not exercise the new path.
+8. **This repository's plan (Zenweld; CLAUDE.md › Belgeleri güncel tutma › Kalan işler, KARARLAR K-175)**: `docs/PLAN.md` lists every remaining job until go-live. Check the change against it:
+   - If the change finishes a job listed in PLAN, the same change removes its line from `docs/PLAN.md` and its details from `docs/YAPILACAKLAR.md`, marks it done in `docs/SEO.md` (SEO and speed work) or `[x]` in `docs/TEKNIK-SERVIS.md` (service module), and writes what is still needed into the permanent doc named in CLAUDE.md's table.
+   - If the change adds, defers or leaves open a job (a new TODO, a finding not fixed now), the same change adds a one-line entry to PLAN with its details in YAPILACAKLAR (or SEO.md / TEKNIK-SERVIS.md).
+   - The change does not implement, on its own initiative, something PLAN › 2 or `docs/TEKNIK-SERVIS.md` › 9 lists as awaiting the owner's decision, and does not contradict a decision in `docs/KARARLAR.md`.
+   - Run `npx vitest run tests/unit/belge-baglantilari.test.ts`: a deleted section or file must not leave a broken link behind. For a deleted section or for `YAPILACAKLAR.md` itself, also `grep -rn` its name in docs and code comments.
+   Report a missing update as a finding with the file and the PLAN line it concerns.
 
 Do not report: formatting, naming or import order (unless the repo has a rule and no linter enforces it), pre-existing problems the diff did not touch or make worse, hypothetical future requirements, or "consider adding a comment".
 

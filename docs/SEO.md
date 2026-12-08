@@ -1109,7 +1109,7 @@ tasarımını yaptıktan sonra.
       sayfasının SSS sekmesinde yalnızca sorular kalır: aynı genel sorular
       her üründe tekrar eder, Google için değeri düşük (sahibinin kararı).
       SSS'deki iki yer tutucu cevap (şebeke, jeneratör) da artık HTML'de;
-      gerçek metinleri [4. bölümde](#4-içerik). Yapısal veri 7 Aralık'tan
+      gerçek metinleri [4. bölümde](#4-i̇çerik). Yapısal veri 7 Aralık'tan
       beri yalnızca SSS sayfasından gider (C7; 6. bölüm). Ürün sayfasının
       SSS sekmesi sitenin bütün sorularını gösterir (bugün 9). **Kod**
 - [ ] **Sayfa sayfa düzenleme** (her sayfa, anahtar kelime haritasındaki

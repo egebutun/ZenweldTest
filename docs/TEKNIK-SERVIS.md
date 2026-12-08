@@ -1072,7 +1072,21 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
       Öneri: liste ve geçmiş kalsın; garanti dışı işte yeni servis listeyi
       yeniden onaya göndermeden tamamlayamasın; teknisyen alanı boşalsın
       ([PLAN.md](PLAN.md) › Kararlar; K-153)
-- [ ] Yukarıdaki üç karar verilince [teknik-servis-durumlar.md](teknik-servis-durumlar.md)'ye
+- [ ] Açık servis talebi olan bayi silinince talep aynı durumda kalıyor
+      ama servis noktasız: hiçbir yetkili servis göremiyor, merkez görüp
+      işlem yapamıyor, olay kaydına bir şey düşmüyor. Demo modunda
+      ayrıca talep (ve bayilik başvurusu) silinmiş noktaya bağlı kalıyor.
+      Öneri: açık talebi olan bayi silinemesin, kaç talep olduğu
+      söylensin (önce talepler başka noktaya atanır); karardan sonra demo,
+      veritabanı moduyla aynı yapılır ([PLAN.md](PLAN.md) › Kararlar)
+- [ ] Doğrudan satışta (SAP'ta alıcı son kullanıcı) kalem sitedeki bir
+      ürünle eşleşmezse modeli müşteri seçiyor; Force modeli seçilirse
+      kayıt faturasız "Onaylı" olur, +1 yıl alır ve Fatura Kontrol'e
+      düşmez. Öneri: model satış kaydından gelmediyse kayıt "Bekliyor"
+      olsun, +1 yıl hesaplanmasın, Fatura Kontrol'de "SAP'ta model
+      eşleşmedi" diye görünsün (K-133, K-166; [PLAN.md](PLAN.md) ›
+      Kararlar)
+- [ ] Yukarıdaki üç karar (servis hesabı, merkezin reddi, atama) verilince [teknik-servis-durumlar.md](teknik-servis-durumlar.md)'ye
       eklenecekler: aday nokta için servis hesabı koşulu (B.2 › 1) ve
       hesap askıdayken yeni talep (C.2); merkezin devralınan talebi
       reddetmesi (B.2 › 7); atamada iş kaydı, liste ve onayın taşınması,
@@ -1282,7 +1296,7 @@ Modülün bir parçası bitince ayrıntısı şu belgelere yazılır:
 |---|---|
 | Sitede değişen sayfalar (giriş, servis talebi, garanti, Hesabım) | [WEBSITE-KULLANIM.md](WEBSITE-KULLANIM.md) |
 | Paneldeki Teknik Servis ekranları | [ADMIN-KULLANIM.md](ADMIN-KULLANIM.md) |
-| Kurallar: servis talebi, atama ve durumlar [9](IS-KURALLARI.md#9-servis-talebi); garanti ve Fatura Kontrol [10](IS-KURALLARI.md#10-garanti); hesap ve oturum [28](IS-KURALLARI.md#28-teknik-servis-hesapları); seri numaraları [29](IS-KURALLARI.md#29-makine-seri-numaraları); yedek parça [30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi); fiyat listeleri [31](IS-KURALLARI.md#31-servis-fiyat-listeleri); iş kaydı ve ücret onayı [32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar) | [IS-KURALLARI.md](IS-KURALLARI.md) |
+| Kurallar: servis talebi, atama ve durumlar [9](IS-KURALLARI.md#9-servis-talebi); garanti ve Fatura Kontrol [10](IS-KURALLARI.md#10-garanti); hesap ve oturum [28](IS-KURALLARI.md#28-teknik-servis-hesapları); seri numaraları [29](IS-KURALLARI.md#29-makine-seri-numaraları); yedek parça [30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi); fiyat listeleri [31](IS-KURALLARI.md#31-servis-fiyat-listeleri); iş kaydı ve ücret onayı [32](IS-KURALLARI.md#32-i̇ş-kaydı-ve-tutarlar) | [IS-KURALLARI.md](IS-KURALLARI.md) |
 | Tablolar ve alanlar | [VERITABANI.md](VERITABANI.md) |
 | SAP'tan seri numarası okuma ([11](SUNUCU.md#sap-seri-numarası-okuma)), ortam değişkenleri | [SUNUCU.md](SUNUCU.md) |
 | Kararlar ve nedenleri | [KARARLAR.md](KARARLAR.md) K-131–K-159, K-166 |

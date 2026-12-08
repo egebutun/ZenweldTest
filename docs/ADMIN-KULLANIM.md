@@ -2129,7 +2129,7 @@ listeler](#2-ortak-davranışlar)). Kurallar:
     yol ücreti yok.") ve özet: parçalar, ücretlerin müşteri fiyatı ve
     hakedişi; garanti kararı verildiyse "Müşteriden alınacak (KDV dahil)"
     ve "Zenweld'in servise ödeyeceği (hakediş)", verilmediyse "Garanti
-    kararı verilmedi; …" ([IS-KURALLARI.md › 32](IS-KURALLARI.md#32-iş-kaydı-ve-tutarlar)).
+    kararı verilmedi; …" ([IS-KURALLARI.md › 32](IS-KURALLARI.md#32-i̇ş-kaydı-ve-tutarlar)).
   - **Ücret onayı** (salt okunur; 5.2, K-153): müşteriye onaya gönderilen
     listeler, eskiden yeniye: "<n>. liste · <an> · <gönderen>", karar
     (Onay bekliyor / Onaylandı / Reddedildi / Geri çekildi: karar

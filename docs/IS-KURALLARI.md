@@ -61,7 +61,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 29. [Makine seri numaraları](#29-makine-seri-numaraları)
 30. [Yedek parça ve maliyet listesi](#30-yedek-parça-ve-maliyet-listesi)
 31. [Servis fiyat listeleri](#31-servis-fiyat-listeleri)
-32. [İş kaydı, tutarlar ve ücret onayı](#32-iş-kaydı-ve-tutarlar)
+32. [İş kaydı, tutarlar ve ücret onayı](#32-i̇ş-kaydı-ve-tutarlar)
 33. [Panel ana sayfası: özetler](#33-panel-ana-sayfası-özetler)
 34. [Force yetkilileri](#34-force-yetkilileri)
 
@@ -767,7 +767,7 @@ Ankara'dan gelen talep Ostim'deki servise atanır.
   zorunlu). Notlar en fazla 500 karakter. Garanti dışı işte
   **Tamamlandı** için müşteri onayı gerekir (maliyet listesi boşsa
   gerekmez, ücret alınmaz); ücret onayı beklerken durum değişmez ve
-  devredilmez, iptal edilebilir ([32](#32-iş-kaydı-ve-tutarlar); K-153,
+  devredilmez, iptal edilebilir ([32](#32-i̇ş-kaydı-ve-tutarlar); K-153,
   K-154, K-167).
 - Müşterinin iletişim bilgileri (firma, yetkili kişi, GSM, telefon,
   e-posta, adres) yalnızca talebi **üstlenen** servise görünür; atanmış
@@ -810,7 +810,7 @@ yok).
     müşterinin bilgisini görmez. Yönetici aynı talebi "İşlemde" yapsaydı
     Konya Servis üstlenmiş sayılırdı: müşterinin bilgisini ve faturayı
     görür, müşteri de Konya Servis'i görür.
-- **Ücret onayı** (garanti dışı iş; [32](#32-iş-kaydı-ve-tutarlar)): son
+- **Ücret onayı** (garanti dışı iş; [32](#32-i̇ş-kaydı-ve-tutarlar)): son
   gönderilen liste ve toplamı; bekliyorsa onaylar ya da reddeder.
   Onarılmadan kapanan talepte nedeni yazar.
 - İç not, atama ayrıntısı ve servislerin notları görünmez.
@@ -2931,7 +2931,7 @@ fiyatı ve servis hakedişi. Girilmemiş modelde fiyat yoktur.
 - Km'yi sistem Google Maps ile hesaplayacak: müşterinin adresinden servis
   noktasına karayolu, kurallara uyan en kısa rota (K-150; 5. aşama).
   Anahtar gelene kadar servis tek yön mesafeyi elle yazar (K-153;
-  [32](#32-iş-kaydı-ve-tutarlar)).
+  [32](#32-i̇ş-kaydı-ve-tutarlar)).
   - **Örnek:** servis 42 km uzaktaysa ve km ücreti 15 ₺ ise yol ücreti
     2 × 42 × 15 = 1.260 ₺.
 
@@ -3178,7 +3178,7 @@ servis panelinde yoktur.
   **24 saattir yanıtsız:** servise atanalı 24 saati geçmiş, üstlenilmemiş
   ya da reddedilmemiş (şu an).
 - **Süreler** talep detayındakiyle aynı hesaplanır
-  ([32](#32-iş-kaydı-ve-tutarlar)):
+  ([32](#32-i̇ş-kaydı-ve-tutarlar)):
   - **Üstlenme:** talepten ilk üstlenmeye; dönemde üstlenilen talepler.
     Servisin kendi açtığı kayıt (hiç atanmadı) sayılmaz.
   - **Tamir:** ilk üstlenmeden tamamlanmaya; dönemde tamamlanan işler.

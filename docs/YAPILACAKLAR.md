@@ -10,8 +10,10 @@ SEO ve hız işlerinde yapılanın tam kaydı (tarihi, sonucu, ölçümleri)
 [SEO.md](SEO.md)'dedir; buradaki SEO ve hız maddeleri aynı zamanda
 SEO.md'de de yazılıdır.
 
-Nasıl okunur: önce [1](#1-canlıya-giden-yol)'deki tablo (canlıya çıkmak
-için kalan her şey ve kimi beklediği). Ayrıntılar konu konu aşağıdadır.
+Nasıl okunur: işlerin sırası, kimi beklediği ve kararınızı bekleyenler
+[PLAN.md](PLAN.md)'dedir; PLAN'daki her satır buradaki ayrıntısına
+bağlanır. İşler bittikçe buradan silinir; dosya boşalınca kaldırılır
+(KARARLAR K-175).
 
 ---
 
@@ -467,7 +469,7 @@ olanlar ilgili bölüme bağlanmıştır.
 | Ara paket uzunluklarının gerçek değerleri | Sahibinin göndermesi | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 4 |
 | Jasic lazer kaynak ürünleri (2026-10-27 listesindeki 6 model; belki çok sonra) | Sahibinin seçenekleri ayrıntılı açıklaması | [Jasic lazer kaynak ürünleri](#jasic-lazer-kaynak-ürünleri--sahibi-ayrıntılı-açıklayacak) |
 | Teklif, servis, garanti ve iade durumlarında müşteriye e-posta | Hangi bildirimlerin gideceği ve metinleri | [Müşteriye e-posta bildirimleri](#müşteriye-e-posta-bildirimleri-sipariş-dışı) |
-| Teknik servis modülü: gerçek yedek parça listesi ve şema numaralarının Excel dosyası ile şema görselleri, işçilik ücretinin ileride model ve işleme göre değişip değişmeyeceği, gerçek işçilik / kurulum / km fiyatları, Google Maps hesabı ve anahtarı (yol ücreti; sahibi gerçek sunucu ve veritabanı BT'den gelince yapacak), garantiyi bozan ve garanti kapsamına girmeyen nedenler, online siparişte 30 gün kuralının sipariş mi teslim gününden mi sayılacağı, Garanti Koşulları metninin 30 gün kuralına göre güncellenmesi, önerilen ekler, parça siparişinde ödeme | Sahibinin kararı; SAP danışmanının cevapları | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9 |
+| Teknik servis modülünün açık soruları ve gerçek verisi | Sahibinin kararı; SAP danışmanının cevapları | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9 |
 | Yöneticinin kendi şifresini panelden değiştirmesi | Şimdi yapılmıyor (K-105) | [Üyelik, oturum ve şifre](#üyelik-oturum-ve-şifre) 2 |
 | SEO: anti-spatter (C1), ad, başlık ve link kalıbı (C2), ürün gamı fırsatları (C3), Search Console doğrulaması (C4), teslim süresi ve iade kargo ücreti (C5), barkod (C6), videolara ayrı sayfa (C8) | Sahibinin kararı ya da bilgisi; C4 için BT | [SEO — anahtar kelime çalışması](#seo--anahtar-kelime-çalışmasından-kalan-işler) C |
 | Sitenin tasarımı | Sahibi yapacak | [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) |
@@ -808,36 +810,16 @@ formda botlar için görünmez bir tuzak alanı var
 
 ## Next.js 16
 
-2 Kasım 2026'da Next.js 16.4.4 ve React 19.3'e geçildi (KARARLAR K-87).
+Bugünkü sürümler ve bilerek sabitlenenler: [README](../README.md) ›
+Teknoloji. Bekleyenler:
 
-- **Güvenlik taraması (7 Aralık 2026; kod incelemesi 0.1):** siteye giden
-  kütüphanelerde açık yok. Geliştirme araçlarındaki 1 kritik (`cross-spawn`)
-  ve ESLint zincirindeki orta düzey açıklar güncellemeyle kapandı. Kalan 4
-  orta düzey uyarının hepsi tek bir açık: `drizzle-kit`'in içindeki eski
-  `esbuild` (0.18). Açık esbuild'in geliştirme sunucusunda (`serve`);
-  drizzle-kit o sunucuyu çalıştırmaz, yalnızca geliştiricinin
-  bilgisayarında geçiş betiği üretir, siteye ve sunucuya girmez. Bugün
-  drizzle-kit'in bunu gideren kararlı sürümü yok (yalnızca 1.0 ön
-  sürümleri); 1.0 kararlı çıkınca geçilir. Canlıdan önce tarama
-  tekrarlanmalı.
-- **Paket güncellemeleri (7 Aralık 2026; kod incelemesi 0.2):** Next.js
-  16.5, Tailwind 4.3.5, Vitest 5.1, sharp, imapflow 2.12.2, mailparser
-  3.15.2 ve küçük güncellemeler yapıldı; lucide-react 1.77'ye geçildi
-  (1.x'te kaldırılan Instagram, YouTube ve LinkedIn simgeleri aynı
-  şekilleriyle `components/common/SocialIcons.tsx`'te). Playwright 1.63.0'a
-  sabitlendi: 1.65 bu çalışma ortamında hazır olmayan yeni bir Chromium
-  istiyor (başka bilgisayarda `npx playwright install chromium` ile
-  kurulur). Geçilemeyenler ve nedeni:
-  - **TypeScript 7:** kod denetimi araçları (`typescript-eslint`,
-    `eslint-config-next`) en fazla TypeScript 6.0'ı destekliyor. 5.9'da
-    kalındı; araçlar desteklediğinde yeniden denenir.
-  - **ESLint 10:** `eslint-config-next`'in içindeki `eslint-plugin-react`
-    en fazla ESLint 9'u destekliyor. 9'da kalındı.
-  - **read-excel-file 9:** Excel'i ayrı iş parçacığında (web worker)
-    okuyor; sitenin güvenlik başlıkları (CSP) buna göre değişmeli. Son
-    sürümleri birkaç günlük. Bilerek sabitlenen 8.0.3'te kalındı (SUNUCU.md
-    › Stok); 9.x oturunca CSP ile birlikte ayrı iş olarak denenir.
-  - `@types/node` 22'de: sunucu Node 22 kullanıyor.
+- **Güvenlik taraması canlıdan önce tekrarlanmalı.** Bugün tek bilinen
+  uyarı geliştirme aracındadır (`drizzle-kit`'in içindeki eski `esbuild`;
+  siteye ve sunucuya girmez); drizzle-kit 1.0 kararlı çıkınca geçilir.
+- **Geçilemeyen sürümler, hazır olunca denenir:** TypeScript 7 (kod
+  denetimi araçları desteklemiyor), ESLint 10 (`eslint-plugin-react`
+  desteklemiyor), read-excel-file 9 (Excel'i ayrı iş parçacığında okuyor;
+  güvenlik başlıkları (CSP) ile birlikte ayrı iş).
 - **Yeni önbellek (Cache Components) açılmadı:** Next 16'nın yeni önbellek
   yöntemi denendi (2026-11-04). Açılınca Next, gezinirken önceki sayfaları
   silmeyip gizli tutar: formdan çıkıp linkle geri dönünce eski yazılanlar,
@@ -1074,13 +1056,10 @@ K-131–K-135, K-140, K-141).
 - **Yapılacaklar listesi bu dosyada değil,
   [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 8'dedir** (aşama aşama; biten iş
   orada işaretlenir).
-- Sahibinden ve şirketten beklenenler:
-  [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9; SAP danışmanına sorulacaklar
+- Sahibinden ve şirketten beklenenler, canlıdan önce panelden
+  girilecekler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9; SAP danışmanına sorulacaklar
   ayrıca [3](#3-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı ›
   Seri numaraları'nda.
-- Canlıya çıkmadan: yetkili servislerin gerçek hesapları, e-posta
-  adresleri ve teknisyen isimleri panelden girilir; fatura görseli ve
-  servis kayıtları KVKK metinlerine işlenir (hukuk danışmanı).
 
 ## Bayi ve satıcı stokları
 
@@ -1209,7 +1188,7 @@ panelden yazma ve yanıtlama, posta kutusundan gelen yanıtlar. Kalanlar:
    yanıt panele gelmez. Gerekirse Resend'in gönderdiği Message-ID
    okunup saklanır. [Kod]
 3. **E-posta metinleri:** Müşteriye ve servislere gidecek e-postaların
-   metinleri taslaktır; sahibiyle yazılacak ([Servis talebini en yakın yetkili servise yönlendirme](#servis-talebini-en-yakın-yetkili-servise-yönlendirme) 1).
+   metinleri taslaktır; sahibiyle yazılacak ([Servis talebinin akışı](#servis-talebinin-akışı) 1).
 4. **Ekler:** Gelen e-postanın ekleri bugün posta kutusunda kalır; panelde
    yalnızca adları görünür. İstenirse ekler dosya deposuna alınır;
    panelden ek gönderme de istenirse eklenir. [Karar]

@@ -46,22 +46,45 @@ ilgili belge **aynı commit'te** güncellenir:
 | Doğrulanabilir yeni davranış | `docs/KABUL-KONTROL-LISTESI.md` |
 | Stok dosyası biçimi | `docs/STOK.md` |
 | SEO: anahtar kelimeler, sayfa metni önerileri, SEO yol haritası, eski site yönlendirmeleri, yapılan SEO ve hız işlerinin kaydı | `docs/SEO.md` (yönetici özeti PDF'i: `docs/seo/analiz-…/05-Yonetici-ozeti/`) |
-| Sonraya kalan iş | `docs/YAPILACAKLAR.md` |
-| Sıradaki işlerin sırası, sahibinin kararını bekleyenler, kod incelemesinden kalan küçük işler | `docs/PLAN.md` (biten madde silinir; gerekli bilgisi ilgili belgeye yazılır) |
+| Canlıya kadar kalan her iş (tek satır, sırasıyla), sahibinin kararını bekleyenler, kod incelemesinden kalan küçük işler | `docs/PLAN.md` |
+| Kalan işin ayrıntısı | `docs/YAPILACAKLAR.md` (boşalınca silinir) |
 | Teknik servis modülü: kapsam, aşamalar, yapılacaklar listesi, açık konular, servis panelinin ekranları | `docs/TEKNIK-SERVIS.md` |
 | Teknik servis davranışı: hangi durumda ne olur (garanti kaydı, servis talebi, servis paneli, yönetici) | `docs/teknik-servis-durumlar.md` |
 | Kurulum, komutlar, demo hesaplar | `README.md` |
 
-- **SEO ve hız işleri, iki dosya (sahibinin kuralı; atlanmaz):**
+- **Kalan işler: PLAN, YAPILACAKLAR, SEO.md ve TEKNIK-SERVIS.md birlikte
+  (sahibinin kuralı; atlanmaz; KARARLAR K-175):**
+  - `docs/PLAN.md` canlıya kadar kalan **bütün** işlerin sıralı
+    listesidir. Her iş orada tek satırdır; ayrıntısı başka belgedeyse
+    oraya bağlantı verir. Aynı bilgi iki yerde yazılmaz.
+  - **Yeni iş** (bulgu, açık konu, ertelenen iş dahil): aynı commit'te
+    PLAN'a sırasıyla tek satır yazılır; ayrıntısı YAPILACAKLAR'a gider.
+    SEO ya da hız işiyse SEO.md'ye de yazılır; teknik servis işiyse
+    ayrıntısı yalnızca TEKNIK-SERVIS.md'dedir.
+  - **Biten iş:** aynı commit'te PLAN'dan ve YAPILACAKLAR'dan silinir,
+    SEO.md'de yapıldı diye işaretlenir, TEKNIK-SERVIS.md'de `[x]` olur.
+    Gerekli bilgisi kalıcı belgesine (yukarıdaki tablo) yazılır; ona
+    bağlantı veren ya da adını anan yerler düzeltilir.
+  - **Ölçüt:** PLAN'daki her satır ayrıntısına bağlıdır; YAPILACAKLAR,
+    SEO.md ve TEKNIK-SERVIS.md'deki her açık iş PLAN'da bir satırdadır.
+    Kırık bağlantıyı `npm test` yakalar
+    (`tests/unit/belge-baglantilari.test.ts`).
+  - **YAPILACAKLAR'ın sonu:** boşalınca silinir. Ona bağlantı veren ve
+    adını anan her yer (belgeler, kod yorumları; `grep -rn YAPILACAKLAR`)
+    aynı commit'te düzeltilir; bu dosyadaki satırları kaldırılır.
+
+- **SEO ve hız işleri (sahibinin kuralı; atlanmaz):**
   - `docs/SEO.md` **tam kayıttır**, yapılan iş oradan silinmez. Her iş
     tarihi, ne yapıldığı, sonucu (ölçüm varsa öncesi → sonrası) ve
     sahibinin kararıyla yazılır: yol haritasında (16) işaretlenir, hız
     işi 18. bölümde kendi maddesine işlenir. Bulgular, denemeler ("denendi,
     açılmadı") ve sonraya kalanlar da yazılır.
-  - `docs/YAPILACAKLAR.md`'de yalnızca **sıradaki** işler durur; iş
-    yapılınca oradan silinir. Madde numaraları SEO.md'dekiyle aynıdır.
-  - Yeni bir SEO ya da hız işi, bulgusu ya da kararı aynı commit'te iki
-    dosyaya birden yazılır: YAPILACAKLAR'a sıradaki iş, SEO.md'ye kayıt.
+  - Sıradaki SEO ve hız işleri PLAN › 6'da tek satırdır; ayrıntısı
+    YAPILACAKLAR'dadır. Madde numaraları üç dosyada da SEO.md'dekiyle
+    aynıdır. İş yapılınca PLAN'dan ve YAPILACAKLAR'dan silinir, SEO.md'de
+    kalır.
+  - Yeni bir SEO ya da hız işi, bulgusu ya da kararı aynı commit'te
+    SEO.md'ye kayıt, PLAN'a sıradaki iş olarak yazılır.
   - Ölçüt: sahibi yalnızca SEO.md'ye bakarak neyin yapılıp neyin kaldığını
     eksiksiz görebilmeli. Her SEO ya da hız commit'inden önce bu kontrol
     edilir.
@@ -72,8 +95,9 @@ ilgili belge **aynı commit'te** güncellenir:
   - Modülle ilgili her değişiklikte aynı commit'te güncellenir: biten iş
     yapılacaklar listesinde işaretlenir (`[x]`), "Durum" satırı
     yenilenir; yeni iş, karar ve açık konu eklenir.
-  - Modülün yapılacakları yalnızca bu dosyada durur; `YAPILACAKLAR.md`
-    ona bağlantı verir.
+  - Modülün yapılacakları ve açık konuları yalnızca bu dosyada durur;
+    PLAN'da yalnızca tek satır ve bağlantı olur, `YAPILACAKLAR.md` de
+    yalnızca bağlantı verir.
   - Yukarıdaki tablo modül için de geçerlidir: sitede, panelde, kuralda,
     tabloda ya da sunucuda modül yüzünden değişen her şey kendi belgesine
     de yazılır. Eski bir kararı değiştiren aşama bitince KARARLAR'daki
@@ -105,10 +129,10 @@ ilgili belge **aynı commit'te** güncellenir:
   - `npm run typecheck`: TypeScript kontrolü.
   - `npm run lint`: kod denetimi (ESLint). `npm run build` de çalıştırır;
     hata ya da uyarı varsa derleme durur (`--max-warnings 0`).
-  - `npm test`: iş kuralları testleri (`tests/unit`).
+  - `npm test`: iş kuralları ve belge bağlantıları testleri (`tests/unit`).
   - `npm run test:e2e`: tarayıcı testleri (`tests/e2e`); önce `npm run build`.
-  - `npm run test:db`: veritabanı testleri (`tests/db`); çalışan PostgreSQL ve
-    `TEST_DATABASE_URL` gerekir (README › Veritabanı).
+  - `npm run test:db`: veritabanı testleri (`tests/db`); çalışan PostgreSQL,
+    `TEST_DATABASE_URL`, ffmpeg ve ffprobe gerekir (README › Veritabanı).
   - `npm run test:e2e:db`: sitenin veritabanı modunda tarayıcı testleri
     (`tests/e2e-db`); test veritabanını kurar, siteyi `.next-db`'ye derler,
     testleri çalıştırır. `test:db` gibi PostgreSQL ve `TEST_DATABASE_URL`
@@ -129,9 +153,10 @@ ilgili belge **aynı commit'te** güncellenir:
     gönderir / SAP'taki makine seri numaralarını bir kez okutur / posta
     kutusunu okutur (`REVALIDATE_SECRET` / `CRON_SECRET`).
 - **Testler:** `tests/unit`, `docs/IS-KURALLARI.md`'deki kuralları ve
-  örnekleri dener; `tests/e2e` sitenin ve panelin tarayıcıda çalıştığını
-  dener (sayfa taraması, ödeme, seçenekler, filtreler, teklif, belgeler, garanti, servis talebi, hesap, iade, depo stoğu, kupon, ekran genişlikleri, form kayıtları, teknik servis, seri numaraları, yedek parça, fiyat listeleri, iş kaydı, ücret onayı, uçların yetki denetimi). Bir kural ya da
-  ekran değişince ilgili test de aynı commit'te güncellenir.
+  örnekleri ve belgelerdeki bağlantıları dener; `tests/db` veritabanı
+  katmanını dener; `tests/e2e` ve `tests/e2e-db` sitenin, panelin ve servis
+  panelinin tarayıcıda (demo ve veritabanı modunda) çalıştığını dener. Bir
+  kural ya da ekran değişince ilgili test de aynı commit'te güncellenir.
 - **Doğrulama:** Her değişiklikten sonra typecheck, lint, test ve build
   çalıştırılır; davranış değiştiyse tarayıcı testleri de. Veritabanından
   okuma ya da yazma değiştiyse `test:db` ve `test:e2e:db` de.
@@ -150,6 +175,11 @@ ilgili belge **aynı commit'te** güncellenir:
   - `docs/PLAN.md`'deki bir kod incelemesi maddesi düzeltilip oradan
     silinirken o maddenin düzeltmesi (kodu ve testleri) taranır; sonuç
     madde madde yazılır.
+  - Tarama PLAN'ı da denetler (becerideki repo adımı): değişiklik PLAN'daki
+    bir işi bitiriyor ya da yeni iş getiriyorsa PLAN, YAPILACAKLAR, SEO.md
+    ve TEKNIK-SERVIS.md aynı commit'te güncellenmiş mi; değişiklik PLAN › 2'de
+    sahibinin kararını bekleyen bir şeyi kendiliğinden yapıyor mu.
+  - Canlıya çıkmadan önce bütün kod bir kez baştan taranır (PLAN › 8 › 11).
   - Yardımcıya (alt ajan) yaptırılan işi de ana oturum beceriyle tarar;
     yardımcının kendi kontrolü taramanın yerine geçmez.
   - Sonuç, bulgu yoksa "bulgu yok" da, sahibine yazılır. Yalnızca
@@ -171,8 +201,8 @@ ilgili belge **aynı commit'te** güncellenir:
 - Demo modunda panel ve üyelik girişi gerçek güvenlik sağlamaz. Veritabanı
   modunda giriş, oturum ve panelin bütün işlemleri sunucudadır: her işlem
   yönetici oturumuyla denetlenir ve işlem kaydına yazılır.
-  Canlıya çıkmadan `docs/YAPILACAKLAR.md` › Canlıya giden yol'daki işler
-  yapılmalıdır.
+  Canlıya çıkmadan `docs/PLAN.md`'deki işler (özellikle 8. Canlı sunucu ve
+  bağlantılar) yapılmalıdır.
 
 ## Git
 

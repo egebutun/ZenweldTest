@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-174; yeni karar K-175'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-175; yeni karar K-176'dan başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -20,8 +20,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   [ADMIN-KULLANIM.md](ADMIN-KULLANIM.md),
   [IS-KURALLARI.md](IS-KURALLARI.md), [VERITABANI.md](VERITABANI.md),
   [SUNUCU.md](SUNUCU.md), [STOK.md](STOK.md).
-- Henüz karar verilmemiş konular:
-  [YAPILACAKLAR.md](YAPILACAKLAR.md) › 3 ve 4.
+- Henüz karar verilmemiş konular ve şirketten öğrenilecekler:
+  [PLAN.md](PLAN.md) › 2 ve 7.
 
 ---
 
@@ -34,12 +34,12 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169
-8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160
+8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160, K-174
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170
-13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168, K-173
+13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168, K-173, K-175
 
 ---
 
@@ -2251,3 +2251,21 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Sahibinin kararı (kod incelemesi 0.6): sitede bu hatalar
   gerçek çökme riskidir. Testte öğe yoksa test zaten hata verip kırmızı
   olur; testlerdeki 620 yere işaret eklemek yeni bir hata yakalamaz.
+
+### K-175 · Kalan işler PLAN.md'de tek listede; dört belge birlikte güncellenir
+- Canlıya kadar kalan bütün işler `docs/PLAN.md`'de sırasıyla durur;
+  her iş orada tek satırdır. Ayrıntısı YAPILACAKLAR.md'de, SEO ve hız
+  işlerinin tam kaydı SEO.md'de, teknik servis işleri yalnızca
+  TEKNIK-SERVIS.md'dedir.
+- Yeni ya da biten her iş aynı commit'te bu belgelere birlikte işlenir;
+  biten işin gerekli bilgisi kalıcı belgesine yazılır.
+- YAPILACAKLAR.md boşalınca silinir; ona bağlantı veren ve adını anan
+  yerler aynı commit'te düzeltilir.
+- Belgelerdeki göreli bağlantılar birim testiyle denetlenir
+  (`tests/unit/belge-baglantilari.test.ts`).
+- Kod incelemesi (K-168) bu eşzamanlılığı da denetler; canlıya çıkmadan
+  önce bütün kod bir kez baştan taranır.
+- Kural CLAUDE.md › Belgeleri güncel tutma › Kalan işler'dedir.
+- **Neden:** Sahibinin kararı: işler bittikçe YAPILACAKLAR.md tamamen
+  silinsin. Belgeler zamanla birbirinden kayıyordu: PLAN.md'de eksik
+  maddeler ve belgelerde 11 kırık bağlantı bulundu.

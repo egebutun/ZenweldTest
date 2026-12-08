@@ -36,9 +36,10 @@ Sitenin ve panelin bütün özellikleri, kuralları, kararları ve kalan işler
 [docs/00-BASLA-BURADAN.md](docs/00-BASLA-BURADAN.md). Bu projede çalışan
 Claude oturumlarının kuralları: [CLAUDE.md](CLAUDE.md).
 
-Canlıya kadar kalan işlerin sırası ve kararınızı bekleyenler:
-[docs/PLAN.md](docs/PLAN.md); ayrıntıları ve kimi beklediği:
-[docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md) › Canlıya giden yol.
+Canlıya kadar kalan bütün işler (sırasıyla, kimi beklediği) ve kararınızı
+bekleyenler: [docs/PLAN.md](docs/PLAN.md). Ayrıntıları:
+[docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md) (işler bittikçe boşalır,
+sonunda silinir).
 
 ---
 
@@ -69,7 +70,7 @@ npm run build       # üretim derlemesi (kod denetimini de çalıştırır; uyar
 npm run typecheck   # TypeScript kontrolü (site, paketler, testler, betikler;
                     # .mjs betikleri başındaki "// @ts-check" ile)
 npm run lint        # kod denetimi (ESLint; uyarı da hata sayılır)
-npm test            # iş kuralları testleri (tests/unit)
+npm test            # iş kuralları ve belge bağlantıları testleri (tests/unit)
 npm run test:e2e    # tarayıcı testleri (tests/e2e; önce npm run build)
                     # ilk kez ya da Playwright sürümü değişince: npx playwright install chromium
 npm run test:db     # veritabanı testleri (tests/db; PostgreSQL, ffmpeg ve ffprobe gerekir)
@@ -361,3 +362,19 @@ ZenweldTest/
 Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS v4 ·
 PostgreSQL 18 + Drizzle ORM · MiniSearch · Leaflet + OpenStreetMap ·
 lucide-react · ESLint · Vitest · Playwright · npm workspaces.
+
+Bilerek eski sürümde kalanlar (KARARLAR K-87; bekleyenler
+[docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md) › Next.js 16):
+
+- **TypeScript 5.9:** kod denetimi araçları (`typescript-eslint`,
+  `eslint-config-next`) TypeScript 7'yi desteklemiyor.
+- **ESLint 9:** `eslint-config-next`'in içindeki `eslint-plugin-react`
+  ESLint 10'u desteklemiyor.
+- **read-excel-file 8.0.3** (sabit): 9.x Excel'i ayrı iş parçacığında
+  okuyor, güvenlik başlıkları buna göre değişmeli (docs/SUNUCU.md › Stok Matrisi).
+- **Playwright 1.63.0** (sabit): 1.65 bu çalışma ortamında hazır olmayan
+  yeni bir Chromium istiyor; başka bilgisayarda
+  `npx playwright install chromium` ile kurulur.
+- **`@types/node` 22:** sunucu Node 22 kullanıyor.
+- lucide-react 1.x'te kaldırılan Instagram, YouTube ve LinkedIn simgeleri
+  aynı şekilleriyle `apps/zenweld-web/src/components/common/SocialIcons.tsx`'te.

@@ -6,9 +6,17 @@ Canlıya çıkana kadar kalan **bütün** işler burada, yapılacak sırayla.
 
 - Ayrıntısı başka belgede olan iş burada tek satırdır ve ayrıntısına
   bağlantı verilir; aynı bilgi iki yerde yazılmaz.
+- Yeni iş aynı commit'te buraya sırasıyla tek satır olarak yazılır;
+  ayrıntısı [Y]'ye, SEO ya da hız işiyse [S]'ye de, teknik servis işiyse
+  yalnızca [TS]'ye gider.
 - Biten madde buradan ve ayrıntısının durduğu yerden silinir. SEO.md tam
-  kayıttır: orada silinmez, yapıldı diye işaretlenir (CLAUDE.md › Belgeleri
-  güncel tutma).
+  kayıttır: orada silinmez, yapıldı diye işaretlenir; TEKNIK-SERVIS.md'de
+  `[x]` olur. Kural: CLAUDE.md › Belgeleri güncel tutma › Kalan işler
+  (KARARLAR K-175).
+- Kod değiştiren her iş gönderilmeden önce `code-reviewer` ile taranır;
+  tarama bu dosyanın ve ayrıntı belgelerinin aynı commit'te
+  güncellendiğini de denetler (K-168). Canlıya çıkmadan önce bütün kod
+  bir kez baştan taranır (8 › 11).
 - Ayrıntıların yeri:
   - **[Y]** [YAPILACAKLAR.md](YAPILACAKLAR.md)
   - **[S]** [SEO.md](SEO.md)
@@ -142,47 +150,23 @@ K-136 › 8).
    - Öneri: yalnızca o iş kapansın ve nedenini söylesin; anahtar en az 32
      karakter.
 
-**Teknik servis** (ayrıntı [TS](TEKNIK-SERVIS.md) › 9)
+**Teknik servis** (soruların ayrıntısı ve önerilerim [TS](TEKNIK-SERVIS.md)
+› 9 › Sahibinden'de; modülün yapılacakları yalnızca orada durur, K-137)
 
-10. **Hesabı olmayan ya da askıdaki servise talep atanıyor (K-134).**
-    Öneri: aktif hesabı olmayan nokta aday sayılmasın.
-11. **Merkez, devralınan talebi reddedebiliyor.** Öneri: reddedemesin;
-    sürdürsün ya da iptal etsin.
-12. **Atamada iş kaydı, liste ve onay da taşınıyor (K-153).** Öneri: yeni
-    servis garanti dışı işi listeyi yeniden onaya göndermeden
-    tamamlayamasın; teknisyen alanı boşalsın.
-    - **10–12 kararları gelince (Kod):** kodu yapılır;
-      [teknik-servis-durumlar.md](teknik-servis-durumlar.md)'ye senaryolar
-      eklenir (B.2 › 1, C.2, B.2 › 7, B.3, B.7 › 2) ve testleri yazılır
-      (hesapsız ya da askıdaki noktaya atama, merkezin reddi, ücret
-      onayına yöneticinin müdahalesi, onaylı işin yeniden atanması, talep
-      formundan açılan garanti kaydının bildirimi, pasif bayinin açık
-      talepleri). Liste [TS](TEKNIK-SERVIS.md) › 9'da.
-13. **Açık talebi olan bayi silinince** talep servis noktasız kalıyor.
-    - Öneri: açık talebi olan bayi silinemesin, kaç talep olduğu
-      söylensin.
-    - Demo modunda ayrıca talep silinmiş noktaya bağlı kalıyor (9.3;
-      **ertelenen iş**). Karardan sonra demo, veritabanı moduyla aynı
-      yapılır.
-14. **Doğrudan satışta modeli müşteri seçiyor (K-133, K-166):** Force modeli
-    seçilirse kayıt faturasız "Onaylı" olur ve +1 yıl alır. Öneri: model
-    satış kaydından gelmediyse "Bekliyor" olsun, +1 yıl hesaplanmasın,
-    Fatura Kontrol'de görünsün.
-15. **Teknik servisin diğer açık soruları** ([TS](TEKNIK-SERVIS.md) › 9,
-    sahibinden):
-    - garanti kararı sonradan değişirse ne olacağı;
-    - Fatura Kontrol reddinde müşteriye e-posta;
-    - garanti dışı işte ödeme;
-    - onaydan sonra listenin boşaltılması (K-167);
-    - pasif yapılan servisin açık talepleri;
-    - işçilik ücretinin modele göre olması;
-    - yol ücreti (adres bulunamazsa ne olacağı);
-    - değişim nedenlerinin garanti sınıflandırması (K-148, K-149);
-    - Garanti Koşulları metni;
-    - parça siparişinde ödeme ve teslimat;
-    - online siparişte garanti kaydının 30 gün kuralı;
-    - SAP seri okuması başarısızsa panel uyarısı (öneri);
-    - önerilen ekler (makine geçmişi vb.).
+10. Hesabı olmayan ya da askıdaki servise talep atanıyor (K-134).
+11. Merkez, devralınan talebi reddedebiliyor.
+12. Atamada iş kaydı, liste ve onay da taşınıyor (K-153).
+13. Açık talebi olan bayi silinince talep servis noktasız kalıyor; demo
+    modunda ayrıca silinmiş noktaya bağlı kalıyor (9.3; **ertelenen iş**).
+14. Doğrudan satışta modeli müşteri seçiyor; kayıt kontrolsüz "Onaylı" ve
+    +1 yıl alıyor (K-133, K-166).
+15. Diğer açık sorular: garanti kararı sonradan değişirse, Fatura Kontrol
+    reddinde e-posta, garanti dışı işte ödeme, onaydan sonra boşaltılan
+    liste, pasif yapılan servisin talepleri, işçilik ve yol ücreti, değişim
+    nedenleri (K-148, K-149), Garanti Koşulları, parça siparişi, 30 gün
+    kuralı, öneriler.
+    - Kararlar gelince (Kod): kodu, teknik-servis-durumlar.md senaryoları
+      ve testleri ([TS](TEKNIK-SERVIS.md) › 9'daki liste).
 
 **Tarih ve numaralar**
 
@@ -312,17 +296,14 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
   - kullanım kılavuzu PDF'leri;
   - sertifikalar (CE, TSE, ISO) ve parti sertifikaları;
   - blog yazarı (gerçek kişi ve unvan);
+  - gerçek müşteri yorumları ve referans işler (fabrika, tersane
+    uygulama fotoğrafları; [S](SEO.md) › 16 › 5);
   - Hakkımızda'daki fabrika alanı;
   - sosyal medya adresleri.
-- **Teknik servisin gerçek verisi** ([TS](TEKNIK-SERVIS.md) › 9):
-  - yedek parça Excel'i ve şemalar;
-  - işçilik ve km fiyatları;
-  - değişim nedenleri;
-  - Garanti Koşulları metni.
-  - Ardından **6. aşama (Parça siparişi)** kodlanır.
-- **Canlıdan önce panelden girilecekler** ([TS](TEKNIK-SERVIS.md) › 9):
-  yetkili servislerin ve merkez servisin gerçek hesapları ve
-  teknisyenleri; bayilerin gerçek VKN'leri.
+- **Teknik servisin gerçek verisi ve canlıdan önce panelden
+  girilecekler** (yedek parça Excel'i ve şemalar, fiyatlar, değişim
+  nedenleri, Garanti Koşulları, gerçek servis hesapları ve bayi VKN'leri):
+  [TS](TEKNIK-SERVIS.md) › 9. Ardından **6. aşama (Parça siparişi)**.
 
 ---
 
@@ -375,7 +356,14 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
       önbelleği;
     - 49–50 test ve derleme süresi;
     - diğerleri sorgu, panel ve bileşen maliyetleri;
+  - 12 kullanılmayan kod (2 yapılınca yeniden ölçülür);
+  - 14 sunucu ayarları (ilk bayt, sıkıştırma, HTTP/2, sayfa önbelleği; BT,
+    tur 4);
+  - 17 sayfanın çizimini bekleten CSS (yeniden denenir);
+  - 18 eski tarayıcılar için ek kod (Next.js güncellemelerinde);
+  - 19 sayfanın kodunu çalıştırma süresi (7 ile izlenir);
   - LCP 2,5 sn ve kilitlenme 0,2 sn hedefi;
+  - 4 her işten sonra ölç ve kaydet; 11 her turda Lighthouse denetimi;
   - ölçüm turları 3 (gerçek fotoğraflardan sonra), 4 (deneme sunucusu) ve
     5 (canlı).
 - **Yapısal veri:**
@@ -501,10 +489,13 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
      - yeni dış servisler;
      - Vercel araç çubuğu;
      - hata sayfalarında HSTS.
-   - **Next.js 16:**
+   - **Next.js 16** ([Y](YAPILACAKLAR.md) › Next.js 16):
      - canlıdan önce güvenlik taraması tekrarlanır;
      - TypeScript 7, ESLint 10, read-excel-file 9 ve drizzle-kit 1.0
-       hazır olunca denenir.
+       hazır olunca denenir;
+     - yeni önbellek yöntemi (Cache Components): sizin kararınızla ayrı iş;
+     - kapatılan `react-hooks/set-state-in-effect` kuralı, tarayıcı
+       deposunu okuyan bileşenler yeniden yazılınca açılır.
 2. **E-posta servisi ve posta kutusu** — BT:
    - Resend, DNS doğrulaması ve anahtar;
    - posta kutusunun bağlanması;
@@ -546,7 +537,11 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
    - paneldeki sayılar;
    - aktarım açılacak mı (K-136);
    - seri numarası okuma (K-132);
-   - seçeneksiz üründe uzunluk ekli kod.
+   - seçeneksiz üründe uzunluk ekli kod;
+   - SAP ve bayi kodları kararı: sitede türetilen kodlar (ör. torç
+     uzunluğu ekli `-4M`) SAP'ta da açılacak mı; bayinin tek SAP kodu
+     birden çok seçeneğe sayılsın mı ([Y](YAPILACAKLAR.md) › Ürün
+     seçenekleri 3).
 7. **Form güvenliği** — Kod:
    - **Formlar 1–3:** istek sınırı; bot koruması; bildirim ucu.
    - dosya yükleme ucu `Content-Length` yoksa boyutu gövdeyi okuduktan
@@ -581,7 +576,10 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
     - hız ölçüm turu 4;
     - örnek verinin koddan kaldırılması;
     - şifre sıfırlama e-postasının konuşulması ([Y](YAPILACAKLAR.md) ›
-      Üyelik 1).
+      Üyelik 1);
+    - bütün kodun baştan taranması: `code-reviewer` (hata) ve
+      `/security-review` (güvenlik); bulgular düzeltilip yeniden taranır
+      (K-168).
 
 ---
 
@@ -608,7 +606,9 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
   - hız ölçüm turu 5;
   - Search Console ve Önemli Web Verileri ayda bir;
   - Merchant Center;
-  - sıralama izleme ([S](SEO.md) › 16 › 9).
+  - sıralama izleme ([S](SEO.md) › 16 › 9);
+  - SEO analizinin üç ayda bir tekrarı, Search Console'un gerçek
+    verisiyle ([S](SEO.md) › 17).
 - **Site dışı ve yerel SEO** ([S](SEO.md) › 16 › 7–8):
   - bayi sitelerinden bağlantı;
   - online satıcıların ürün adları;
