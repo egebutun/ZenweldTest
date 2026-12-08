@@ -20,6 +20,8 @@ import { fail, saved, type PanelResult, type Saved } from "./panel";
 import { emailMessageOf, logIncomingEmail } from "./email-log";
 import type { ReadDb } from "./read";
 import * as s from "./schema";
+import { iso, opt } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * E-POSTALAR SUNUCUDA (veritabani modu; Panel › E-posta; KARARLAR K-81,
@@ -36,8 +38,6 @@ import * as s from "./schema";
  */
 
 type Input = Record<string, unknown>;
-const iso = (d: Date) => d.toISOString();
-const opt = <T>(value: T | null) => value ?? undefined;
 
 /* ------------------------------ Adresler ------------------------------ */
 
@@ -78,7 +78,7 @@ export async function adminSaveEmailSettings(db: AuditDb, actor: Actor, input: I
   const recipients = parseRecipients(kind.zenweld ? input.recipients : "");
   if (!recipients.ok) return fail(400, `Alıcılar: ${recipients.error ?? tr.panel.invalidRequest}`);
 
-  await db.execute(sql`select pg_advisory_xact_lock(hashtext('email_settings'))`);
+  await lockName(db, "email_settings");
   const current = await readEmailSettings(db);
   if (emailSettingsVersion(current) !== input.version) return fail(409, tr.panel.staleRecord);
 

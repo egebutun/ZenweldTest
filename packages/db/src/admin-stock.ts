@@ -20,10 +20,12 @@ import {
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { writeAudit, type Actor, type AuditDb } from "./audit";
-import { fail, newId, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
+import { checkOptionalRow, checkRow, fail, isFailure, newId, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
 import { dealerStockRow, readCatalog, readDealers, readRetailers, readSettings, retailerStockRow, stockImportRow } from "./read";
 import * as s from "./schema";
 import { newestFirst } from "@zenweld/utils";
+import { iso } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * PANEL › STOK MATRISI SUNUCUDA (veritabani modu; Asama 5, 4. alan, adim
@@ -40,7 +42,6 @@ import { newestFirst } from "@zenweld/utils";
 
 type Input = Record<string, unknown>;
 
-const iso = (value: Date) => value.toISOString();
 const stale = tr.panel.staleRecord;
 const notFound = tr.panel.recordNotFound;
 const invalid = () => fail(400, tr.panel.invalidRequest);
@@ -187,7 +188,7 @@ type Target = NonNullable<Awaited<ReturnType<typeof stockTarget>>>;
  * iki kez eklenmeye kalkilirsa ikincisi beklenir ve "baskasi degistirdi" alir.
  */
 const lockSource = (db: AuditDb, type: StockSourceType, id: string) =>
-  db.execute(sql`select pg_advisory_xact_lock(hashtext(${`stock:${type}:${id}`}))`);
+  lockName(db, `stock:${type}:${id}`);
 
 const ownerColumn = (type: StockSourceType) => (type === "dealer" ? s.dealerStock.dealerId : s.retailerStock.retailerId);
 
@@ -252,9 +253,10 @@ export async function adminSetStockLevel(db: AuditDb, actor: Actor, input: Input
   if (t.variantId && !variant) return fail(404, notFound);
 
   await lockSource(db, t.sourceType, t.sourceId);
-  const row = await lockedRow(db, t);
   const isNew = input.updatedAt === undefined || input.updatedAt === null || input.updatedAt === "";
-  if (row && (isNew || iso(row.updatedAt) !== input.updatedAt)) return fail(409, stale);
+  // Ekran yeni sanarken satir varsa ya da satir ekran acildiktan sonra degistiyse 409.
+  const row = checkOptionalRow(await lockedRow(db, t), input, stale);
+  if (row && isFailure(row)) return row;
   if (!row && !isNew) return fail(404, notFound);
 
   const before = row && { quantity: row.quantity, price: row.price, url: row.url };
@@ -309,9 +311,8 @@ export async function adminDeleteStockLevel(db: AuditDb, actor: Actor, input: In
   const t = await stockTarget(db, input);
   if (!t) return invalid();
   await lockSource(db, t.sourceType, t.sourceId);
-  const row = await lockedRow(db, t);
-  if (!row) return fail(404, notFound);
-  if (iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const row = checkRow(await lockedRow(db, t), input, notFound, stale);
+  if (isFailure(row)) return row;
   const table = stockTable(t.sourceType);
   const owner = ownerColumn(t.sourceType);
   await db.delete(table).where(and(eq(owner, t.sourceId), eq(table.productId, t.productId), eq(table.variantId, t.variantId)));
@@ -339,8 +340,9 @@ export async function adminDeleteStockLevel(db: AuditDb, actor: Actor, input: In
 export async function adminSaveStockSettings(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult<Saved>> {
   const staleDays = input.staleDays;
   if (!Number.isInteger(staleDays) || (staleDays as number) < 0 || (staleDays as number) > 365) return invalid();
-  const [row] = await db.select().from(s.settings).where(eq(s.settings.key, "stock")).for("update");
-  if (row && iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const [found] = await db.select().from(s.settings).where(eq(s.settings.key, "stock")).for("update");
+  const row = checkOptionalRow(found, input, stale);
+  if (row && isFailure(row)) return row;
   const before = (row?.value as { staleDays?: number } | undefined)?.staleDays;
   if (row && before === staleDays) return unchanged(row);
   if (row) await db.update(s.settings).set({ value: { staleDays }, updatedAt: at }).where(eq(s.settings.key, "stock"));

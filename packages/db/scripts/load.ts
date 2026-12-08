@@ -7,6 +7,7 @@ import { createSeedDatabase } from "@zenweld/data";
 import { createDb } from "../src/client";
 import { fileStorageFromEnv } from "../src/file-storage";
 import { loadData, type LoadMode, type LoadTarget } from "../src/load";
+import { isLocalDatabaseUrl } from "../src/local-database";
 import { storeSiteImages } from "../src/site-images";
 
 /**
@@ -56,7 +57,7 @@ if (!storage) {
 
 const { hostname } = new URL(url);
 const name = decodeURIComponent(new URL(url).pathname.slice(1));
-const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+const local = isLocalDatabaseUrl(url);
 
 console.log(`Veritabanı: ${name} (${hostname})`);
 console.log(

@@ -2061,6 +2061,12 @@ yazar.
 | Kupon kodu | Kuponlar | Büyük harfe çevrilerek |
 | Siparişin kupon kullanımı | Siparişler | Siparişte en fazla bir kupon |
 | Sipariş, teklif, servis, iade numarası | Kendi türü içinde | |
+| Aynı sipariş isteği | Üyenin siparişleri | Aynı istek (`request_id`) iki kez gelirse tek sipariş açılır |
+| Yedek parça kodu | Yedek parçalar | Büyük harfe çevrilerek (i ve I aynı sayılır) |
+| İşçilik işlemi adı | İşçilik işlemleri | Türkçe büyük/küçük harf duyarsız |
+| YouTube videosu | Videolar | Aynı YouTube videosu (kimliği) iki kez eklenmez |
+| Kargo firması adı | Kargo firmaları | |
+| Gelen e-posta | Gelen e-postalar | Aynı e-posta (Message-ID) iki kez kaydedilmez |
 | Varsayılan POS | POS'lar | En fazla bir |
 | Varsayılan adres | Üyenin adresleri | Tam olarak bir (adresi varsa) |
 

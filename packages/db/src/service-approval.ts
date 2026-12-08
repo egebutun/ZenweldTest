@@ -10,7 +10,6 @@ import {
   matchesStatusQuery,
   memberServiceRequest,
   sendApprovalError,
-  serviceActor,
   type ApprovalDecision,
   type MemberServiceRequest,
   type ServiceRequest,
@@ -19,10 +18,8 @@ import {
 import { tr } from "@zenweld/i18n";
 import { writeAudit, type AuditDb } from "./audit";
 import { fail, newId, text, type PanelResult } from "./panel";
-import { readServiceRequests } from "./read";
-import { lockRequest, readServicePoints, writeServiceRequest } from "./service-flow";
+import { lockRequest, readServicePoints, rereadRequest, serviceActorOf, writeServiceRequest } from "./service-flow";
 import * as s from "./schema";
-import { single } from "./rows";
 
 /**
  * UCRET ONAYI SUNUCUDA (veritabani modu; 5.2; KARARLAR K-153; kurallar
@@ -36,16 +33,6 @@ import { single } from "./rows";
  */
 
 type Result = PanelResult<{ request: ServiceRequest }>;
-
-async function serviceBy(db: AuditDb, account: ServiceSessionAccount, point: string) {
-  const me = (await readServicePoints(db)).find((p) => p.id === point) ?? { name: account.serviceName };
-  return { point, actor: serviceActor(me, account.contactName) };
-}
-
-async function reread(db: AuditDb, id: string): Promise<ServiceRequest> {
-  const request = single(await readServiceRequests(db, eq(s.serviceRequests.id, id)));
-  return request;
-}
 
 /** Son onayin kararini yazar. */
 async function writeDecision(db: AuditDb, next: ServiceRequest) {
@@ -63,7 +50,7 @@ export async function sendServiceApproval(db: AuditDb, account: ServiceSessionAc
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const problem = sendApprovalError(current, point);
   if (problem) return fail(400, problem);
-  const by = await serviceBy(db, account, point);
+  const by = { point, actor: await serviceActorOf(db, account, point) };
   const next = applySendApproval(current, by, at, newId("sap"));
   const approval = next.approvals!.at(-1)!;
   await db.insert(s.serviceRequestApprovals).values({
@@ -81,7 +68,7 @@ export async function sendServiceApproval(db: AuditDb, account: ServiceSessionAc
     { action: "create", entityType: "service_request_approvals", entityId: approval.id, entityLabel: current.code, changes: { total: [null, approval.total], status: [current.status, next.status] } },
     at,
   );
-  return { ok: true, request: await reread(db, current.id) };
+  return { ok: true, request: await rereadRequest(db, current.id) };
 }
 
 /** {id, approvalId, decision: approved | rejected, channel: phone | in-person}: servis musteri adina. */
@@ -97,7 +84,7 @@ export async function decideServiceApprovalForCustomer(
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const problem = decideApprovalError(current, text(input.approvalId, 100), input.decision, { point, channel: input.channel });
   if (problem) return fail(400, problem);
-  const by = await serviceBy(db, account, point);
+  const by = { point, actor: await serviceActorOf(db, account, point) };
   const next = applyApprovalDecision(current, input.decision as ApprovalDecision, { actor: by.actor, channel: input.channel as "phone" | "in-person", point }, at);
   await writeDecision(db, next);
   await writeServiceRequest(db, current, next, at);
@@ -113,7 +100,7 @@ export async function decideServiceApprovalForCustomer(
     },
     at,
   );
-  return { ok: true, request: await reread(db, current.id) };
+  return { ok: true, request: await rereadRequest(db, current.id) };
 }
 
 /** {id}: ucreti reddedilen is onarilmadan kapanir ("İptal", neden kendiliginden). */
@@ -123,7 +110,7 @@ export async function closeServiceUnrepaired(db: AuditDb, account: ServiceSessio
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const problem = closeUnrepairedError(current, point);
   if (problem) return fail(400, problem);
-  const by = await serviceBy(db, account, point);
+  const by = { point, actor: await serviceActorOf(db, account, point) };
   const next = applyCloseUnrepaired(current, by, at);
   await writeServiceRequest(db, current, next, at);
   await writeAudit(
@@ -132,7 +119,7 @@ export async function closeServiceUnrepaired(db: AuditDb, account: ServiceSessio
     { action: "update", entityType: "service_requests", entityId: current.id, entityLabel: current.code, changes: { status: [current.status, next.status], kapanis: "onarılmadan" } },
     at,
   );
-  return { ok: true, request: await reread(db, current.id) };
+  return { ok: true, request: await rereadRequest(db, current.id) };
 }
 
 /**
@@ -169,5 +156,5 @@ export async function decideServiceApprovalAsCustomer(
     },
     at,
   );
-  return { ok: true, request: memberServiceRequest(await reread(db, current.id), await readServicePoints(db)) };
+  return { ok: true, request: memberServiceRequest(await rereadRequest(db, current.id), await readServicePoints(db)) };
 }

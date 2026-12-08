@@ -1,4 +1,4 @@
-import { and, asc, eq, max, ne, sql } from "drizzle-orm";
+import { and, asc, eq, max, ne } from "drizzle-orm";
 import {
   EMPTY_SLUG_ERROR,
   FAQ_TOPICS,
@@ -25,10 +25,11 @@ import { tr } from "@zenweld/i18n";
 import { slugify } from "@zenweld/utils";
 import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { movePath, parseSeo, releasePath } from "./links";
-import { direction, fail, newId, record, reorder, saved, text, unchanged, type PanelFailure, type PanelResult, type Saved } from "./panel";
+import { checkOptionalRow, checkRow, direction, fail, isFailure, newId, record, reorder, saved, text, unchanged, type PanelFailure, type PanelResult, type Saved } from "./panel";
 import { readContent } from "./read";
 import * as s from "./schema";
-import { single } from "./rows";
+import { iso, single } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * PANEL › ICERIK SUNUCUDA (Asama 5, 5. alan, adim 5.2; KARARLAR K-99, K-101)
@@ -47,14 +48,11 @@ import { single } from "./rows";
 
 type Input = Record<string, unknown>;
 
-const iso = (value: Date) => value.toISOString();
 const stale = tr.panel.staleRecord;
 const notFound = tr.panel.recordNotFound;
 const invalid = () => fail(400, tr.panel.invalidRequest);
 /** Yuklenen dosya kaydedilmez; field: formdaki gorsel alani (haber, blog, etkinlik). */
 const uploadDisabled = (field?: ErrorField) => fail(400, tr.panel.uploadDisabled, field);
-/** Ayni anda iki kayit ayni linki almasin, sira karismasin diye bu kayitlar sirayla yapilir. */
-const serialize = (db: AuditDb, name: string) => db.execute(sql`select pg_advisory_xact_lock(hashtext(${name}))`);
 
 /** Kisa metin, uzun metin ve adres sinirlari (karakter). */
 const SHORT = 300;
@@ -147,7 +145,6 @@ interface ArticleSpec<V extends ArticleBase> {
   remove: (db: AuditDb, id: string) => Promise<unknown>;
 }
 
-const isFailureValue = <T extends object>(value: T | PanelFailure): value is PanelFailure => "ok" in value && value.ok === false;
 
 /** Karsilastirma: alanlar ayni sirayla, SEO bicimi ayni. */
 const comparable = <V extends ArticleBase>(value: V, keys: readonly (keyof V & string)[]) =>
@@ -166,18 +163,17 @@ async function saveArticle<V extends ArticleBase>(
   at: Date,
 ): Promise<PanelResult<{ id: string } & Saved>> {
   const fields = spec.parse(input);
-  if (isFailureValue(fields)) return fields;
+  if (isFailure(fields)) return fields;
   const slug = slugify(text(input.slug, SHORT)) || slugify(fields.title);
   const value = { ...fields, slug } as V;
   const problem = spec.draftError(value);
   if (problem) return fail(400, problem);
   if (!slug) return fail(400, EMPTY_SLUG_ERROR, "slug");
 
-  await serialize(db, `${spec.target}:slug`);
+  await lockName(db, `${spec.target}:slug`);
   const id = text(input.id, 100);
-  const row = id ? await spec.find(db, id) : undefined;
-  if (id && !row) return fail(404, notFound);
-  if (row && iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const row = id ? checkRow(await spec.find(db, id), input, notFound, stale) : undefined;
+  if (row && isFailure(row)) return row;
   const owner = await spec.owner(db, slug, id);
   if (owner) return fail(400, spec.slugTaken(slug, owner.title), "slug");
 
@@ -216,9 +212,8 @@ async function setArticleActive<V extends ArticleBase>(
   at: Date,
 ): Promise<PanelResult<Saved>> {
   if (typeof input.active !== "boolean") return invalid();
-  const row = await spec.find(db, text(input.id, 100));
-  if (!row) return fail(404, notFound);
-  if (iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const row = checkRow(await spec.find(db, text(input.id, 100)), input, notFound, stale);
+  if (isFailure(row)) return row;
   if (row.active === input.active) return unchanged(row);
   await spec.update(db, row.id, { active: input.active } as Partial<V>, at);
   await writeAudit(
@@ -235,9 +230,8 @@ async function setArticleActive<V extends ArticleBase>(
  * (migrations/0001_kurallar.sql › zw_delete_redirects). input: { id, updatedAt }.
  */
 async function deleteArticle<V extends ArticleBase>(spec: ArticleSpec<V>, db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult> {
-  const row = await spec.find(db, text(input.id, 100));
-  if (!row) return fail(404, notFound);
-  if (iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const row = checkRow(await spec.find(db, text(input.id, 100)), input, notFound, stale);
+  if (isFailure(row)) return row;
   await spec.remove(db, row.id);
   const { title, slug, active } = row;
   await writeAudit(
@@ -288,7 +282,7 @@ const NEWS: ArticleSpec<NewsValue> = {
   keys: ["slug", "title", "summary", "body", "coverUrl", "images", "publishedAt", "active", "seo"],
   parse: (input) => {
     const base = parseBase(input);
-    if (isFailureValue(base)) return base;
+    if (isFailure(base)) return base;
     const coverUrl = imageUrl(input.coverUrl);
     const images = imageList(input.images);
     const publishedAt = moment(input.publishedAt);
@@ -355,7 +349,7 @@ const BLOG: ArticleSpec<BlogValue> = {
   keys: ["slug", "title", "excerpt", "body", "coverUrl", "category", "author", "publishedAt", "active", "seo"],
   parse: (input) => {
     const base = parseBase(input);
-    if (isFailureValue(base)) return base;
+    if (isFailure(base)) return base;
     const coverUrl = imageUrl(input.coverUrl);
     const publishedAt = moment(input.publishedAt);
     if (!publishedAt) return invalid();
@@ -438,7 +432,7 @@ const EVENTS: ArticleSpec<EventValue> = {
   keys: ["slug", "title", "summary", "description", "startDate", "endDate", "venue", "city", "country", "logoUrl", "images", "websiteUrl", "active", "seo"],
   parse: (input) => {
     const base = parseBase(input);
-    if (isFailureValue(base)) return base;
+    if (isFailure(base)) return base;
     const logoUrl = imageUrl(input.logoUrl);
     const images = imageList(input.images);
     const startDate = day(input.startDate);
@@ -504,7 +498,7 @@ export async function adminSaveFaq(db: AuditDb, actor: Actor, input: Input, at: 
   const problem = faqDraftError(value);
   if (problem) return fail(400, problem);
 
-  await serialize(db, "faqs");
+  await lockName(db, "faqs");
   const id = text(input.id, 100);
   if (!id) {
     const { last } = single(await db.select({ last: max(s.faqs.position) }).from(s.faqs));
@@ -513,9 +507,9 @@ export async function adminSaveFaq(db: AuditDb, actor: Actor, input: Input, at: 
     await writeAudit(db, actor, { action: "create", entityType: "faqs", entityId: created, entityLabel: value.question, changes: changedFields({} as typeof value, value, FAQ_KEYS) }, at);
     return { ...saved(at), id: created };
   }
-  const [row] = await db.select().from(s.faqs).where(eq(s.faqs.id, id)).for("update");
-  if (!row) return fail(404, notFound);
-  if (iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const [found] = await db.select().from(s.faqs).where(eq(s.faqs.id, id)).for("update");
+  const row = checkRow(found, input, notFound, stale);
+  if (isFailure(row)) return row;
   const changes = changedFields(row as typeof value, value, FAQ_KEYS);
   if (!Object.keys(changes).length) return { ...unchanged(row), id };
   await db.update(s.faqs).set({ ...value, updatedAt: at }).where(eq(s.faqs.id, id));
@@ -526,9 +520,9 @@ export async function adminSaveFaq(db: AuditDb, actor: Actor, input: Input, at: 
 /** Siler. input: { id, updatedAt }. */
 export async function adminDeleteFaq(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult> {
   const id = text(input.id, 100);
-  const [row] = id ? await db.select().from(s.faqs).where(eq(s.faqs.id, id)).for("update") : [];
-  if (!row) return fail(404, notFound);
-  if (iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const [found] = id ? await db.select().from(s.faqs).where(eq(s.faqs.id, id)).for("update") : [];
+  const row = checkRow(found, input, notFound, stale);
+  if (isFailure(row)) return row;
   await db.delete(s.faqs).where(eq(s.faqs.id, id));
   await writeAudit(
     db,
@@ -543,7 +537,7 @@ export async function adminDeleteFaq(db: AuditDb, actor: Actor, input: Input, at
 export async function adminMoveFaq(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult> {
   const step = direction(input.direction);
   if (!step) return invalid();
-  await serialize(db, "faqs");
+  await lockName(db, "faqs");
   const rows = await db
     .select({ id: s.faqs.id, question: s.faqs.question, position: s.faqs.position })
     .from(s.faqs)
@@ -604,7 +598,7 @@ export async function adminSaveVideo(db: AuditDb, actor: Actor, input: Input, at
     : {};
   const label = draft.title || draft.youtubeId || "Video";
 
-  await serialize(db, "videos");
+  await lockName(db, "videos");
   if (draft.source === "youtube") {
     const [taken] = await db
       .select({ id: s.videos.id })
@@ -621,9 +615,9 @@ export async function adminSaveVideo(db: AuditDb, actor: Actor, input: Input, at
     await writeAudit(db, actor, { action: "create", entityType: "videos", entityId: created, entityLabel: label, changes }, at);
     return { ...saved(at), id: created };
   }
-  const [row] = await db.select().from(s.videos).where(eq(s.videos.id, id)).for("update");
-  if (!row) return fail(404, notFound);
-  if (iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const [found] = await db.select().from(s.videos).where(eq(s.videos.id, id)).for("update");
+  const row = checkRow(found, input, notFound, stale);
+  if (isFailure(row)) return row;
   if (row.source !== draft.source) return invalid();
   const changes = changedFields(row as typeof value, value, VIDEO_KEYS);
   if (draft.upload) changes.dosya = [row.fileOriginal ?? row.fileHd, draft.upload];
@@ -640,9 +634,9 @@ export async function adminSaveVideo(db: AuditDb, actor: Actor, input: Input, at
  */
 export async function adminRetryVideo(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult<Saved>> {
   const id = text(input.id, 100);
-  const [row] = id ? await db.select().from(s.videos).where(eq(s.videos.id, id)).for("update") : [];
-  if (!row) return fail(404, notFound);
-  if (iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const [found] = id ? await db.select().from(s.videos).where(eq(s.videos.id, id)).for("update") : [];
+  const row = checkRow(found, input, notFound, stale);
+  if (isFailure(row)) return row;
   if (row.source !== "file" || row.fileStatus === "ready") return invalid();
   if (!row.fileOriginal) return fail(400, VIDEO_NO_ORIGINAL);
   await db.update(s.videos).set({ fileStatus: "processing", updatedAt: at }).where(eq(s.videos.id, id));
@@ -658,9 +652,9 @@ export async function adminRetryVideo(db: AuditDb, actor: Actor, input: Input, a
 /** Siler. input: { id, updatedAt }. */
 export async function adminDeleteVideo(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult> {
   const id = text(input.id, 100);
-  const [row] = id ? await db.select().from(s.videos).where(eq(s.videos.id, id)).for("update") : [];
-  if (!row) return fail(404, notFound);
-  if (iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  const [found] = id ? await db.select().from(s.videos).where(eq(s.videos.id, id)).for("update") : [];
+  const row = checkRow(found, input, notFound, stale);
+  if (isFailure(row)) return row;
   await db.delete(s.videos).where(eq(s.videos.id, id));
   const label = row.title || row.youtubeId || "Video";
   await writeAudit(db, actor, { action: "delete", entityType: "videos", entityId: id, entityLabel: label, changes: { youtubeId: [row.youtubeId, null], title: [row.title, null] } }, at);
@@ -671,7 +665,7 @@ export async function adminDeleteVideo(db: AuditDb, actor: Actor, input: Input, 
 export async function adminMoveVideo(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult> {
   const step = direction(input.direction);
   if (!step) return invalid();
-  await serialize(db, "videos");
+  await lockName(db, "videos");
   const rows = await db
     .select({ id: s.videos.id, title: s.videos.title, youtubeId: s.videos.youtubeId, position: s.videos.position })
     .from(s.videos)
@@ -795,16 +789,17 @@ const ABOUT_KEYS = ["hero", "stats", "story", "offer", "journey", "partnership",
 /** Hakkımızda sayfasini kaydeder (tek kayit). input: { about, updatedAt }. */
 export async function adminSaveAbout(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult<Saved>> {
   const value = parseAbout(input.about);
-  if (isFailureValue(value)) return value;
+  if (isFailure(value)) return value;
   const problem = aboutDraftError(value);
   if (problem) return fail(400, problem);
 
-  await serialize(db, "about");
-  const [row] = await db.select().from(s.aboutPage).where(eq(s.aboutPage.id, 1)).for("update");
-  if (row && iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
+  await lockName(db, "about");
+  const [found] = await db.select().from(s.aboutPage).where(eq(s.aboutPage.id, 1)).for("update");
+  const row = checkOptionalRow(found, input, stale);
+  if (row && isFailure(row)) return row;
   // Kayitli icerik de ayni siraya getirilir; yalnizca degisen bolumler islem kaydina yazilir.
   const stored = row ? parseAbout(row.content) : null;
-  const before = stored && !isFailureValue(stored) ? stored : ({} as typeof value);
+  const before = stored && !isFailure(stored) ? stored : ({} as typeof value);
   const changes = changedFields(before, value, ABOUT_KEYS);
   if (row && !Object.keys(changes).length) return unchanged(row);
   if (row) await db.update(s.aboutPage).set({ content: value, updatedAt: at }).where(eq(s.aboutPage.id, 1));

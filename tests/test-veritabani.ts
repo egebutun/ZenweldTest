@@ -15,27 +15,16 @@
  *   (`?host=…`: pg baglanirken adresteki sunucunun yerine onu kullanir;
  *   denetim localhost gorup uzak sunucudaki veritabanini sildirmesin).
  *
+ * Bilgisayar ve sorgu ayari denetimi db:reset ile ortaktir
+ * (packages/db/src/local-database.ts).
+ *
  * Sorun varsa nedeni doner; yoksa null.
  *
  * Iki test turu ayri veritabani kullanir (ayni anda calisinca birbirini
  * bozmasin): test:e2e:db TEST_E2E_DATABASE_URL'i, o bossa
  * TEST_DATABASE_URL'deki adin sonuna _e2e eklenmisini kullanir.
  */
-
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
-
-/** pg'nin adresteki sunucu, port ya da ad yerine kullandigi sorgu ayarlari. */
-const REDIRECTING_PARAMS = ["host", "hostaddr", "port", "dbname", "database"];
-
-/** Adreste sunucuyu, portu ya da adi degistiren sorgu ayari var mi. */
-const redirects = (url: string) => {
-  try {
-    const params = new URL(url).searchParams;
-    return REDIRECTING_PARAMS.some((key) => params.has(key));
-  } catch {
-    return false;
-  }
-};
+import { LOCAL_HOSTS, REDIRECTING_PARAMS, redirectsConnection } from "../packages/db/src/local-database";
 
 interface Target {
   host: string;
@@ -82,7 +71,7 @@ export function testDatabaseProblem(url: string | undefined, databaseUrl: string
   if (!url) return "TEST_DATABASE_URL tanımlı değil (README › Veritabanı).";
   const test = target(url);
   if (!test?.name) return "TEST_DATABASE_URL bir PostgreSQL adresi değil (ör. postgres://zenweld:zenweld@localhost:5432/zenweld_test).";
-  if (redirects(url)) {
+  if (redirectsConnection(url)) {
     return `Test veritabanının adresinde sunucuyu, portu ya da adı değiştiren ayar (?${REDIRECTING_PARAMS.join("=, ?")}=) olamaz: testler veritabanını siler.`;
   }
   if (test.host !== "localhost") return "Test veritabanı yalnızca bu bilgisayarda olabilir (localhost): testler veritabanını siler.";

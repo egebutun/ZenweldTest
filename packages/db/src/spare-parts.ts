@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
   accountPoint,
   PART_NOTE_MAX,
@@ -9,7 +9,6 @@ import {
   partLine,
   partLineError,
   removeLineError,
-  serviceActor,
   type ServiceRequest,
   type ServiceSessionAccount,
 } from "@zenweld/data";
@@ -17,9 +16,10 @@ import { tr } from "@zenweld/i18n";
 import { writeAudit, type Actor, type AuditDb } from "./audit";
 import { fail, newId, text, type PanelResult } from "./panel";
 import { readServiceRequests, readSpareParts } from "./read";
-import { readServicePoints } from "./service-flow";
+import { lockRequest, serviceActorOf } from "./service-flow";
 import * as s from "./schema";
 import { single } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * MALIYET LISTESI VE PARCA DEGISIM KAYDI SUNUCUDA (veritabani modu;
@@ -32,27 +32,10 @@ import { single } from "./rows";
 
 type PartResult = PanelResult<{ request: ServiceRequest }>;
 
-/** Ayni anda gelen iki yukleme sirayla yapilir (veritabani kilidi). */
-const serialize = (db: AuditDb, name: string) => db.execute(sql`select pg_advisory_xact_lock(hashtext(${name}))`);
-
-/** Talebi kilitler ve okur (maliyet listesi ve is kaydi islemleri). */
-export async function lockServiceRequest(db: AuditDb, id: string): Promise<ServiceRequest | undefined> {
-  const [row] = id ? await db.select({ id: s.serviceRequests.id }).from(s.serviceRequests).where(eq(s.serviceRequests.id, id)).for("update") : [];
-  if (!row) return undefined;
-  const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
-  return request;
-}
-
-/** "<servis noktasi> · <yetkili kisi>". */
-export async function serviceActorOf(db: AuditDb, account: ServiceSessionAccount, point: string): Promise<string> {
-  const me = (await readServicePoints(db)).find((p) => p.id === point) ?? { name: account.serviceName };
-  return serviceActor(me, account.contactName);
-}
-
 /** {id, partId, quantity, reason, note} */
 export async function addServicePart(db: AuditDb, account: ServiceSessionAccount, input: Record<string, unknown>, at: Date, ip?: string): Promise<PartResult> {
   const point = accountPoint(account);
-  const current = await lockServiceRequest(db, text(input.id, 100));
+  const current = await lockRequest(db, text(input.id, 100));
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const partId = text(input.partId, 100);
   const [part] = partId ? (await readSpareParts(db)).filter((p) => p.id === partId) : [];
@@ -89,7 +72,7 @@ export async function addServicePart(db: AuditDb, account: ServiceSessionAccount
 /** {id, lineId} */
 export async function removeServicePart(db: AuditDb, account: ServiceSessionAccount, input: Record<string, unknown>, at: Date, ip?: string): Promise<PartResult> {
   const point = accountPoint(account);
-  const current = await lockServiceRequest(db, text(input.id, 100));
+  const current = await lockRequest(db, text(input.id, 100));
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const lineId = text(input.lineId, 100);
   const problem = removeLineError(current, lineId, point);
@@ -125,7 +108,7 @@ export async function adminImportSpareParts(
   const productIds = new Set((await db.select({ id: s.products.id }).from(s.products)).map((p) => p.id));
   const problem = importRowsError(rows, productIds);
   if (problem) return fail(400, problem);
-  await serialize(db, "service.spare-parts");
+  await lockName(db, "service.spare-parts");
   const existing = await readSpareParts(db);
   const counts = { added: 0, updated: 0, unchanged: 0 };
   for (const raw of rows as SparePartImportRow[]) {

@@ -8,3 +8,9 @@ export function single<T>(rows: readonly T[]): T {
   if (row === undefined) throw new Error("Sorgu beklenen satırı döndürmedi.");
   return row;
 }
+
+/** Tarih kolonunu yanitta ISO metne cevirir. */
+export const iso = (value: Date): string => value.toISOString();
+
+/** Bos (NULL) kolonu yanitta "yok" (undefined) yapar. */
+export const opt = <T>(value: T | null): T | undefined => value ?? undefined;

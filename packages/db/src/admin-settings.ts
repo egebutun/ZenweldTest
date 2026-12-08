@@ -1,4 +1,4 @@
-import { eq, inArray, sql } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import {
   COMPANY_SOCIAL_KEYS,
   RICH_TEXT_COLORS,
@@ -27,6 +27,8 @@ import { changedFields, writeAudit, type Actor, type AuditChanges, type AuditDb 
 import { fail, newId, saved, unchanged, type PanelResult, type Saved } from "./panel";
 import { readSettings } from "./read";
 import * as s from "./schema";
+import { iso } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * PANEL › MAGAZA AYARLARI SUNUCUDA (Asama 5, 5. alan, adim 5.1 ve 5.3; KARARLAR
@@ -54,10 +56,7 @@ type Input = Record<string, unknown>;
 
 const stale = tr.panel.staleRecord;
 const invalid = () => fail(400, tr.panel.invalidRequest);
-const iso = (d: Date) => d.toISOString();
 
-/** Ayni kayda iki islem ayni anda gelmesin: sirayla. */
-const lock = (db: AuditDb, name: string) => db.execute(sql`select pg_advisory_xact_lock(hashtext(${name}))`);
 
 /* ------------------------------ Okuma ------------------------------ */
 
@@ -98,7 +97,7 @@ export async function adminSaveShopSettings(db: AuditDb, actor: Actor, input: In
   if (!parsed.ok) return parsed.error ? fail(400, parsed.error) : invalid();
   const next = parsed.value;
 
-  await lock(db, "settings:shop");
+  await lockName(db, "settings:shop");
   const [row] = await db.select().from(s.settings).where(eq(s.settings.key, "shop"));
   if ((row ? iso(row.updatedAt) : undefined) !== (input.updatedAt || undefined)) return fail(409, stale);
   const before = (await readSettings(db)).shop;
@@ -215,7 +214,7 @@ export async function adminSaveCompany(db: AuditDb, actor: Actor, input: Input, 
   if (!parsed.ok) return parsed.error ? fail(400, parsed.error) : invalid();
   const next = parsed.value;
 
-  await lock(db, "settings:company");
+  await lockName(db, "settings:company");
   const [row] = await db.select().from(s.settings).where(eq(s.settings.key, "company"));
   if ((row ? iso(row.updatedAt) : undefined) !== (input.updatedAt || undefined)) return fail(409, stale);
   const before = (row?.value as CompanySettings | undefined) ?? defaultSettings.company;
@@ -282,7 +281,7 @@ export async function adminSaveRichText(db: AuditDb, actor: Actor, input: Input,
   const error = richTextStyleError(next);
   if (error) return fail(400, error);
 
-  await lock(db, "settings:rich_text");
+  await lockName(db, "settings:rich_text");
   const [row] = await db.select().from(s.settings).where(eq(s.settings.key, "rich_text"));
   if ((row ? iso(row.updatedAt) : undefined) !== (input.updatedAt || undefined)) return fail(409, stale);
   const before = { ...defaultSettings.richText, ...((row?.value ?? {}) as Partial<RichTextValue>) };
@@ -320,7 +319,7 @@ export async function adminSaveHomeHero(db: AuditDb, actor: Actor, input: Input,
   const next = parsed.value;
   if (heroHasUploadedFile(next)) return fail(400, tr.panel.uploadDisabled);
 
-  await lock(db, "settings:home_hero");
+  await lockName(db, "settings:home_hero");
   const [row] = await db.select().from(s.settings).where(eq(s.settings.key, "home_hero"));
   if ((row ? iso(row.updatedAt) : undefined) !== (input.updatedAt || undefined)) return fail(409, stale);
   // jsonb alanlarin sirasini degistirir: onceki deger ayni kurallardan gecirilip karsilastirilir.
@@ -366,7 +365,7 @@ export async function adminSaveHomeVideos(db: AuditDb, actor: Actor, input: Inpu
   if (!parsed.ok) return parsed.error ? fail(400, parsed.error) : invalid();
   const next = parsed.value;
 
-  await lock(db, "settings:home_videos");
+  await lockName(db, "settings:home_videos");
   const [row] = await db.select().from(s.settings).where(eq(s.settings.key, "home_videos"));
   if ((row ? iso(row.updatedAt) : undefined) !== (input.updatedAt || undefined)) return fail(409, stale);
   const before = (row?.value as HomeVideoSettings | undefined) ?? defaultSettings.homeVideos;

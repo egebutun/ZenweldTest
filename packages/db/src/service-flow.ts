@@ -38,6 +38,7 @@ import { readDealers, readSchematics, readServicePrices, readServiceRequests, re
 import * as s from "./schema";
 import { single } from "./rows";
 import { fill } from "@zenweld/utils";
+import { lockName } from "./lock";
 
 /**
  * SERVIS TALEBININ AKISI SUNUCUDA (veritabani modu; 3. asama; KARARLAR
@@ -102,6 +103,17 @@ export async function lockRequest(db: AuditDb, id: string): Promise<Request | un
   if (!row) return undefined;
   const [request] = await readServiceRequests(db, eq(s.serviceRequests.id, id));
   return request;
+}
+
+/** Talebi yazildiktan sonra yeniden okur (yanit guncel talep olur). */
+export async function rereadRequest(db: AuditDb, id: string): Promise<Request> {
+  return single(await readServiceRequests(db, eq(s.serviceRequests.id, id)));
+}
+
+/** Islemi yapan: "<servis noktasi> · <yetkili kisi>" (talep gecmisi ve islem kaydi). */
+export async function serviceActorOf(db: AuditDb, account: ServiceSessionAccount, point: string): Promise<string> {
+  const me = (await readServicePoints(db)).find((p) => p.id === point) ?? { name: account.serviceName };
+  return serviceActor(me, account.contactName);
 }
 
 /** Talebin atandigi nokta: "yeni talebiniz var" e-postasi icin adi ve hesaplarinin adresleri. */
@@ -212,7 +224,7 @@ export async function adminServiceRequestAct(db: AuditDb, actor: Actor, input: R
   // Yeni talep acilisiyla ayni kilit: ayni anda gelen istekler siraya girer.
   if (reopensRequest(current, action) && current.serialNumber) {
     const serial = normalizeSerial(current.serialNumber);
-    await db.execute(sql`select pg_advisory_xact_lock(hashtext(${`servis-seri:${serial}`}))`);
+    await lockName(db, `servis-seri:${serial}`);
     const [other] = await db
       .select({ code: s.serviceRequests.code })
       .from(s.serviceRequests)

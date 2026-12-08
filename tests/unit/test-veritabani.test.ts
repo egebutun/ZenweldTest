@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { e2eDatabaseUrl, sameDatabase, testDatabaseProblem } from "../test-veritabani";
+import { isLocalDatabaseUrl } from "../../packages/db/src/local-database";
 
 /*
  * TEST VERITABANININ DENETIMI (tests/test-veritabani.ts): test:db ve
@@ -75,5 +76,36 @@ describe("test veritabanının denetimi", () => {
     expect(sameDatabase(base, "postgres://x:y@127.0.0.1/zenweld_test")).toBe(true);
     expect(sameDatabase(base, e2eDatabaseUrl({ TEST_DATABASE_URL: base }))).toBe(false);
     expect(sameDatabase(base, undefined)).toBe(false);
+  });
+});
+
+describe("db:reset, db:seed ve db:yukle: yalnızca bu bilgisayardaki veritabanı", () => {
+  it("localhost, 127.0.0.1 ve [::1] kabul edilir; kullanıcı adı olmasa da", () => {
+    for (const url of [
+      "postgres://zenweld:zenweld@localhost:5432/zenweld",
+      "postgresql://u:p@127.0.0.1/zenweld",
+      "postgres://u:p@[::1]:5432/zenweld",
+      "postgres://LOCALHOST/zenweld",
+      "postgres://localhost/zenweld?sslmode=disable",
+    ]) {
+      expect(isLocalDatabaseUrl(url), url).toBe(true);
+    }
+  });
+
+  it("uzak sunucu, sunucuyu değiştiren sorgu ayarı, başka adres türü ve bozuk adres reddedilir", () => {
+    for (const url of [
+      undefined,
+      "",
+      "postgres://u:p@db.example.com:5432/zenweld",
+      "postgres://u:p@localhost.example.com/zenweld",
+      "postgres://u:p@localhost/zenweld?host=db.example.com",
+      "postgres://u:p@localhost/zenweld?hostaddr=10.0.0.5",
+      "postgres://u:p@localhost/zenweld?port=6543",
+      "postgres://u:p@localhost/zenweld?dbname=canli",
+      "mysql://u:p@localhost/zenweld",
+      "localhost/zenweld",
+    ]) {
+      expect(isLocalDatabaseUrl(url), String(url)).toBe(false);
+    }
   });
 });

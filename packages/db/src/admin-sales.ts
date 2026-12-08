@@ -26,6 +26,7 @@ import { readCoupons, readOrders, readReturnRequests, readSettings, userRecord }
 import { queueSapOrder, readSapExports, requeueSapOrder } from "./sap-orders";
 import * as s from "./schema";
 import { single } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * PANEL › SATIS SUNUCUDA (veritabani modu; Asama 5, 1. alan; KARARLAR K-99)
@@ -454,7 +455,7 @@ export async function adminSaveCoupon(
   const id = before?.id ?? newId("cpn");
 
   // Ayni kodla ayni anda iki kayit acilamasin diye kupon kayitlari sirayla yapilir.
-  await db.execute(sql`select pg_advisory_xact_lock(hashtext('coupons.code'))`);
+  await lockName(db, "coupons.code");
   const [taken] = await db
     .select({ id: s.coupons.id })
     .from(s.coupons)

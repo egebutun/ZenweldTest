@@ -79,3 +79,26 @@ test("sepette adet 1 ile 99 arasında tutulur", async ({ page, problems }) => {
   await expect(quantity).toHaveValue("98");
   expect(problems).toEqual([]);
 });
+
+test("sepet başka sekmedeki değişikliği alır; iki sekmenin değişikliği birbirini ezmez (ek not 7.14)", async ({ page, context, problems }) => {
+  await page.goto("/urun/ultimate-255-mma");
+  await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+  const badge = page.getByRole("link", { name: "Sepetim" });
+  await expect(badge).toHaveText("1");
+
+  // Ikinci sekme sepeti depodan okur; orada artirilan adet ilk sekmeye de gelir.
+  const other = await context.newPage();
+  await other.goto("/sepet");
+  const quantity = other.getByLabel("Adet").first();
+  await expect(quantity).toHaveValue("1");
+  await other.getByRole("button", { name: "Artır" }).first().click();
+  await expect(quantity).toHaveValue("2");
+  await expect(badge).toHaveText("2");
+
+  // Ilk sekmedeki ekleme guncel sepete yapilir: ikinci sekmenin artirdigi adet kaybolmaz.
+  await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+  await expect(badge).toHaveText("3");
+  await expect(quantity).toHaveValue("3");
+  await other.close();
+  expect(problems).toEqual([]);
+});

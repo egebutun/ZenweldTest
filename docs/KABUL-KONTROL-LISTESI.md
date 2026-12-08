@@ -154,7 +154,12 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       ve başlıca bağlar; tablolardan geri okunan verinin örnek veriyle
       birebir aynı olması (okuma katmanı); üyelik ve oturum, sipariş ve
       ödeme, formlar ve e-posta yazışmaları, SAP sipariş aktarımı, veri
-      yükleme (`db:yukle`) ve panelin bütün ekranlarının sunucu kuralları.
+      yükleme (`db:yukle`) ve panelin bütün ekranlarının sunucu kuralları;
+      iki bağlantıyla aynı anda gelen istekler (kupon sınırı, aynı sipariş
+      isteği, aynı makineye iki servis talebi, aynı anda iki talebin
+      numarası, ürün kaydı ile stok dosyasının gerçek kilitlenmesinde ürün
+      kaydının bir kez yeniden denenmesi); `db:reset`, `db:seed` ve
+      `db:yukle`'nin "bilgisayarda" denetimi (`npm test`).
 
 ---
 

@@ -1,4 +1,4 @@
-import { asc, eq, max, sql } from "drizzle-orm";
+import { asc, eq, max } from "drizzle-orm";
 import {
   DOCUMENT_SECTIONS,
   TITLE_REQUIRED,
@@ -15,7 +15,8 @@ import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, direction, fail, isFailure, newId, reorder, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
 import { readCatalog, readContent } from "./read";
 import * as s from "./schema";
-import { single } from "./rows";
+import { iso, single } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * PANEL › YASAL METINLER, BELGELER VE SAYFA SEO SUNUCUDA (Asama 5, 5. alan,
@@ -36,12 +37,9 @@ import { single } from "./rows";
 
 type Input = Record<string, unknown>;
 
-const iso = (value: Date) => value.toISOString();
 const stale = tr.panel.staleRecord;
 const notFound = tr.panel.recordNotFound;
 const invalid = () => fail(400, tr.panel.invalidRequest);
-/** Ayni kayda iki islem ayni anda gelmesin, sira karismasin diye bu kayitlar sirayla yapilir. */
-const serialize = (db: AuditDb, name: string) => db.execute(sql`select pg_advisory_xact_lock(hashtext(${name}))`);
 
 /** Kisa metin, adres ve uzun metin sinirlari (karakter). */
 const SHORT = 300;
@@ -121,7 +119,7 @@ export async function adminSavePageSeo(
   if (!allowed(path)) return invalid();
   const next = { title: text(input.title, 200) || null, description: text(input.description, 500) || null };
 
-  await serialize(db, `page_seo:${path}`);
+  await lockName(db, `page_seo:${path}`);
   const [row] = await db.select().from(s.pageSeo).where(eq(s.pageSeo.path, path));
   if (!sameStamp(row, input)) return fail(409, stale);
   const before = { title: row?.title ?? null, description: row?.description ?? null };
@@ -152,7 +150,7 @@ export async function adminSaveDocumentPage(db: AuditDb, actor: Actor, input: In
   const error = documentPageError(next);
   if (error) return fail(400, error);
 
-  await serialize(db, `document_pages:${section}`);
+  await lockName(db, `document_pages:${section}`);
   const [row] = await db.select().from(s.documentPages).where(eq(s.documentPages.section, section));
   if (!sameStamp(row, input)) return fail(409, stale);
   const changes = changedFields(row ?? { title: "", subtitle: "" }, next, ["title", "subtitle"]);
@@ -220,7 +218,7 @@ export async function adminSaveDocument(
   const address = text(input.address, MEDIUM);
   const id = text(input.id, 100);
 
-  await serialize(db, "documents");
+  await lockName(db, "documents");
   const [row] = id ? await db.select().from(s.documents).where(eq(s.documents.id, id)).for("update") : [];
   if (id) {
     const checked = checkRow(row, input, notFound, stale);
@@ -322,7 +320,7 @@ export async function adminDeleteDocument(db: AuditDb, actor: Actor, input: Inpu
 export async function adminMoveDocument(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult> {
   const step = direction(input.direction);
   if (!step) return invalid();
-  await serialize(db, "documents");
+  await lockName(db, "documents");
   const id = text(input.id, 100);
   const [doc] = await db.select({ section: s.documents.section }).from(s.documents).where(eq(s.documents.id, id));
   if (!doc) return fail(404, notFound);

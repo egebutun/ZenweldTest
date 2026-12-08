@@ -142,3 +142,28 @@ test("bozuk teklif listesi kaydı siteyi düşürmez: liste boş başlar; adet 9
   await expect(quantity).toHaveValue("9999");
   expect(problems).toEqual([]);
 });
+
+test("teklif listesi başka sekmedeki değişikliği alır; iki sekmenin değişikliği birbirini ezmez (ek not 7.14)", async ({ page, context, problems }) => {
+  await page.goto("/teklif-al");
+  await toProducts(page);
+  await pickModel(page, /^Kaynak Makineleri/, /^MMA/, "Ultimate 255 MMA Elektrot Kaynak Makinesi");
+  await page.getByRole("button", { name: "Teklif Listesine Ekle" }).click();
+  const quantity = page.getByLabel("Adet").last();
+  await expect(quantity).toHaveValue("1");
+
+  // Ikinci sekme listeyi depodan okur; orada degisen adet ilk sekmeye de gelir.
+  const other = await context.newPage();
+  await other.goto("/teklif-al");
+  await toProducts(other);
+  const otherQuantity = other.getByLabel("Adet").last();
+  await expect(otherQuantity).toHaveValue("1");
+  await otherQuantity.fill("5");
+  await expect(quantity).toHaveValue("5");
+
+  // Ilk sekmedeki ekleme guncel listeye yapilir: ikinci sekmenin yazdigi adet kaybolmaz.
+  await page.getByRole("button", { name: "Teklif Listesine Ekle" }).click();
+  await expect(quantity).toHaveValue("6");
+  await expect(otherQuantity).toHaveValue("6");
+  await other.close();
+  expect(problems).toEqual([]);
+});

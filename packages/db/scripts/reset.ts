@@ -1,5 +1,6 @@
 import "./env";
 import { createDb } from "../src/client";
+import { isLocalDatabaseUrl, LOCAL_ONLY_HINT } from "../src/local-database";
 import { resetDatabase } from "../src/migrate";
 
 /**
@@ -7,8 +8,8 @@ import { resetDatabase } from "../src/migrate";
  * kurar. Canli ya da deneme sunucusunda calistirilmaz.
  */
 const url = process.env.DATABASE_URL ?? "";
-if (!/@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) {
-  console.error("db:reset yalnızca bilgisayardaki veritabanında çalışır (DATABASE_URL localhost olmalı).");
+if (!isLocalDatabaseUrl(url)) {
+  console.error(`db:reset yalnızca bilgisayardaki veritabanında çalışır. ${LOCAL_ONLY_HINT}`);
   process.exit(1);
 }
 const { pool } = createDb(url);

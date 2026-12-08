@@ -17,6 +17,7 @@ import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, fail, isFailure, newId, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
 import { readDealers, serviceAccountRecord as accountRecord, serviceTechnicianRecord as technicianRecord } from "./read";
 import * as s from "./schema";
+import { lockName } from "./lock";
 
 /**
  * PANEL › TEKNIK SERVIS › SERVIS HESAPLARI SUNUCUDA (veritabani modu;
@@ -41,8 +42,6 @@ export type PasswordMaker = (plain: string) => Promise<{ ok: true; hash: string 
 const stale = tr.panel.staleRecord;
 const notFound = tr.panel.recordNotFound;
 const invalid = () => fail(400, tr.panel.invalidRequest);
-/** Ayni anda iki kayit tekil kurala (kullanici adi, teknisyen adi) takilmasin diye sirayla yapilir. */
-const serialize = (db: AuditDb, name: string) => db.execute(sql`select pg_advisory_xact_lock(hashtext(${name}))`);
 
 const KINDS: ServiceAccountKind[] = ["center", "authorized"];
 const STATUSES: ServiceAccountStatus[] = ["active", "suspended"];
@@ -117,7 +116,7 @@ export async function adminSaveServiceAccount(
   };
   const password = typeof input.password === "string" ? input.password : "";
 
-  await serialize(db, "service.accounts");
+  await lockName(db, "service.accounts");
   const isNew = input.id === undefined || input.id === null || input.id === "";
   let row: AccountRow | undefined;
   if (!isNew) {
@@ -223,7 +222,7 @@ export async function adminSaveServiceTechnician(
     return fail(400, SERVICE_ACCOUNT_ERRORS.dealerInvalid);
   }
 
-  await serialize(db, "service.technicians");
+  await lockName(db, "service.technicians");
   const isNew = input.id === undefined || input.id === null || input.id === "";
   let row: TechnicianRow | undefined;
   if (!isNew) {

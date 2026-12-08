@@ -222,7 +222,9 @@ npm run start --workspace apps/zenweld-web
 ### Canlı ve deneme veritabanına veri yükleme
 
 `DATABASE_URL` o veritabanını gösterirken önce `npm run db:migrate`, sonra
-`npm run db:yukle canli` (ya da `deneme`). Canlıya bir kez, boş veritabanına
+`npm run db:yukle canli` (ya da `deneme`). Site bu iki komutun arasında
+açılmaz: tablolar boşken ayarlar ve katalog boş okunur; açıldıysa
+yüklemeden sonra `npm run site:yenile` ile yenilenir. Canlıya bir kez, boş veritabanına
 çalıştırılır; sonrasında veri panelden girilir (KARARLAR K-170). Varsayılan
 olarak yalnızca eksik kayıtlar eklenir; `guncelle` eklenirse paneldeki değişikliklerin üzerine
 yazılır. Üyeler ve satış hareketleri hiç yüklenmez, hiçbir kayıt silinmez;

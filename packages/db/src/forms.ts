@@ -62,6 +62,7 @@ import * as s from "./schema";
 import { single } from "./rows";
 import { newId, record, text } from "./panel";
 import { writeAudit } from "./audit";
+import { lockName } from "./lock";
 
 /**
  * FORMLAR SUNUCUDA (veritabani modu; Asama 5.3)
@@ -235,7 +236,7 @@ async function serviceRequestFields(
  */
 async function hasOpenRequest(db: OrderDb, serialNumber: string | undefined): Promise<boolean> {
   if (!serialNumber) return false;
-  await db.execute(sql`select pg_advisory_xact_lock(hashtext(${`servis-seri:${serialNumber}`}))`);
+  await lockName(db, `servis-seri:${serialNumber}`);
   const [open] = await db
     .select({ id: s.serviceRequests.id })
     .from(s.serviceRequests)

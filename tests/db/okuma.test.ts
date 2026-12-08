@@ -4,12 +4,12 @@ import { createSeedDatabase, type ZenweldDatabase } from "@zenweld/data";
 import * as schema from "../../packages/db/src/schema";
 import {
   readCatalog,
-  readDatabase,
   readMovedPaths,
   readProductStock,
   readPublishedReviews,
   readSettings,
 } from "../../packages/db/src/read";
+import { readWholeDatabase } from "./butun-veri";
 import { hashPassword } from "../../packages/auth/src/server/password";
 import { seedDatabase } from "../../packages/db/src/seed";
 import { category, closePool, expected, group, inTransaction, normalize, optionDefinition, product, sorted, variant } from "./ortak";
@@ -36,7 +36,7 @@ describe("okuma katmanı (gidiş-dönüş)", () => {
     await inTransaction(async (client) => {
       const db = drizzle(client, { schema });
       await seedDatabase(db, data, hashPassword);
-      const read = await readDatabase(db);
+      const read = await readWholeDatabase(db);
       const actual = normalize(sorted(withoutPasswords(read))) as Record<string, unknown>;
       const want = normalize(sorted(withoutPasswords(expected(data)))) as Record<string, unknown>;
       // Kayit turu basina karsilastirilir: fark varsa hangi turde oldugu gorunur.

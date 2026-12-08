@@ -380,8 +380,8 @@ varyantın ürünün her seçeneğinden tam bir değer alması.
 | Komut | Ne yapar |
 |---|---|
 | `npm run db:migrate` | Henüz çalışmamış betikleri çalıştırır |
-| `npm run db:reset` | Bilgisayardaki veritabanını silip tabloları baştan kurar; yalnızca `localhost` adresinde çalışır |
-| `npm run db:seed` | Sitenin örnek verisini boş veritabanına yükler; yalnızca `localhost` adresinde çalışır ([5](#5-örnek-veri-ve-veri-yükleme)) |
+| `npm run db:reset` | Bilgisayardaki veritabanını silip tabloları baştan kurar; yalnızca bilgisayardaki veritabanında çalışır ([5](#5-örnek-veri-ve-veri-yükleme)) |
+| `npm run db:seed` | Sitenin örnek verisini boş veritabanına yükler; yalnızca bilgisayardaki veritabanında çalışır ([5](#5-örnek-veri-ve-veri-yükleme)) |
 | `npm run db:yukle <canli\|deneme> [guncelle]` | Bugünkü veriyi canlı ya da deneme veritabanına yükler; içerik görsellerini önce dosya deposuna kopyalar (`DOSYA_KLASORU` gerekir); varsayılan yalnızca eksik kayıtları ekler; bilgisayar dışındaki veritabanında onay ister. Canlıya bir kez çalışır (K-170; [Veri yükleme](#veri-yükleme)) |
 | `npm run db:generate` | Şema değişince yeni geçiş betiği üretir |
 | `npm run db:studio` | Tabloları tarayıcıda gösterir (Drizzle Studio); veriler bilgisayardaki veritabanından gelir |
@@ -406,7 +406,13 @@ bayiler ve stokları, üyeler, siparişler, teklifler, kuponlar, içerik,
 ayarlar) tablolara yazılır. Ne yazıldığı tablo tablo ekrana basılır.
 
 - Yalnızca **boş** veritabanına yüklenir (`products` boş değilse durur:
-  önce `npm run db:reset`) ve yalnızca bilgisayarda (`localhost`) çalışır.
+  önce `npm run db:reset`) ve yalnızca bilgisayarda çalışır.
+- **"Bilgisayarda" denetimi** (`db:reset`, `db:seed`; `db:yukle`'nin onay
+  sorması da buna göre): `DATABASE_URL` bir PostgreSQL adresi olmalı,
+  sunucusu `localhost`, `127.0.0.1` ya da `[::1]` olmalı ve adreste
+  sunucuyu, portu ya da adı değiştiren ayar (`?host=`, `?hostaddr=`,
+  `?port=`, `?dbname=`, `?database=`) olmamalı (`packages/db/src/local-database.ts`;
+  testlerin veritabanı denetimi de bunu kullanır).
   Örnek üye ve siparişler içerdiği için canlı ya da deneme sunucusuna
   yüklenmez; onlar için `npm run db:yukle`.
 - Tek işlemde yazılır; bir satır kurala takılırsa hiçbir şey yazılmaz.
@@ -445,7 +451,9 @@ geri gelir; başka kategoriye taşınmış ürün varsa yükleme yarıda durur.
 Sitenin bugünkü
 verisi (`packages/data` › `createSeedDatabase`) canlı ya da deneme
 veritabanına yazılır. Tablolar önce `npm run db:migrate` ile kurulur;
-kurulmamışsa komut bunu söyler. Bağlantı `DATABASE_URL`'dir.
+kurulmamışsa komut bunu söyler. Bağlantı `DATABASE_URL`'dir. Site bu iki
+komutun arasında açılmaz: tablolar boşken ayarlar ve katalog boş okunur;
+açıldıysa yüklemeden sonra `npm run site:yenile` ile önbellek yenilenir.
 
 | Kayıtlar | `canli` | `deneme` |
 |---|---|---|
@@ -497,7 +505,8 @@ kurulmamışsa komut bunu söyler. Bağlantı `DATABASE_URL`'dir.
   depo stoğunu SAP okuma işi, bayi stoğunu bayinin dosyası günceller.
 - **Tek işlem:** Bir satır kurala takılırsa (ör. aynı ürün kodu
   veritabanında başka bir üründe) hiçbir şey yazılmaz; hata ekrana basılır.
-- **Onay:** Adres `localhost` değilse veritabanının adı yazılarak onay
+- **Onay:** Adres bilgisayardaki veritabanını göstermiyorsa (yukarıdaki
+  "bilgisayarda" denetimi) veritabanının adı yazılarak onay
   verilir; terminal dışından (otomatik) çalıştırılırsa durur.
 - Ne yapıldığı tablo tablo basılır (eklenen, güncellenen, değişmeyen).
   Deneme verisindeki kuponların tarihleri yükleme anına göre verildiği
@@ -524,8 +533,9 @@ veriyi yazan `seed.ts`'in tersidir. Site ve panel böylece kendi kurallarını
 - Her kayıt türü ayrı fonksiyonla okunur: katalog (gruplar, kategoriler,
   seçenekler, ürünler), bayiler, satıcılar, stok, depo stoğu, ayarlar,
   üyeler, teklifler, siparişler, iadeler, kuponlar, servis/garanti/yorum,
-  içerik, kayıt numaraları. Site sayfaları yalnızca gerekenleri okur;
-  `readDatabase` hepsini birleştirir (panel ve test için).
+  içerik. Site ve panel yalnızca gerekenleri okur. Hepsini birleştiren
+  okuma yalnızca gidiş-dönüş testlerindedir (`tests/db/butun-veri.ts`):
+  örnek veri yazılıp geri okununca aynı kayıtlar dönmeli.
 - Boş kolon alana yazılmaz; tarih-saatler ISO metin (UTC) olarak döner.
 - Silinmiş ürüne ya da üyeye bağlı kopya kayıtlarda (sipariş ve teklif
   satırı, yorum, servis, garanti) kimlik boş metin (`""`) olur; ad ve kod

@@ -19,7 +19,8 @@ import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, direction, fail, isFailure, newId, reorder, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
 import { dealerStockRow, readDealers, readRetailers, readServiceAccounts, readSettings, retailerStockRow } from "./read";
 import * as s from "./schema";
-import { single } from "./rows";
+import { iso, single } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * PANEL › BAYI AGI SUNUCUDA (veritabani modu; Asama 5, 4. alan, adim 4.1;
@@ -34,12 +35,9 @@ import { single } from "./rows";
 
 type Input = Record<string, unknown>;
 
-const iso = (value: Date) => value.toISOString();
 const stale = tr.panel.staleRecord;
 const notFound = tr.panel.recordNotFound;
 const invalid = () => fail(400, tr.panel.invalidRequest);
-/** Ayni anda iki kayit tekil kurala takilmasin diye bu kayitlar sirayla yapilir. */
-const serialize = (db: AuditDb, name: string) => db.execute(sql`select pg_advisory_xact_lock(hashtext(${name}))`);
 const stamps = async (table: typeof s.dealers | typeof s.retailers | typeof s.salesReps, db: AuditDb) =>
   new Map((await db.select({ id: table.id, updatedAt: table.updatedAt }).from(table)).map((r) => [r.id, iso(r.updatedAt)]));
 
@@ -206,7 +204,7 @@ export async function adminSaveDealer(db: AuditDb, actor: Actor, input: Input, a
   if (forceContacts.some((c) => isUploadedFile(c.photoUrl))) return fail(400, tr.panel.uploadDisabled);
 
   // Magaza baglantisinin tekilligi: bayi kayitlari sirayla yapilir.
-  await serialize(db, "network.dealers");
+  await lockName(db, "network.dealers");
   // Baglanan magaza paylasimli kilitle, bayi satirindan once okunur: ayni anda
   // silinirse kayit "bulunamadi" der (500 degil); magazayi silen islemle kilit
   // sirasi ayni oldugu icin birbirini beklemez (kod incelemesi 3.10). Bayi
@@ -403,7 +401,7 @@ export async function adminSaveSalesRep(db: AuditDb, actor: Actor, input: Input,
   if (row) {
     await db.update(s.salesReps).set(columns).where(eq(s.salesReps.id, id));
   } else {
-    await serialize(db, "network.sales_reps");
+    await lockName(db, "network.sales_reps");
     const { last } = single(await db.select({ last: max(s.salesReps.position) }).from(s.salesReps));
     await db.insert(s.salesReps).values({ id, ...columns, position: (last ?? 0) + 1, createdAt: at });
   }
@@ -434,7 +432,7 @@ export async function adminMoveSalesRep(db: AuditDb, actor: Actor, input: Input,
   const step = direction(input.direction);
   if (!step) return invalid();
   const id = text(input.id, 100);
-  await serialize(db, "network.sales_reps");
+  await lockName(db, "network.sales_reps");
   const rows = await db
     .select({ id: s.salesReps.id, name: s.salesReps.name, position: s.salesReps.position })
     .from(s.salesReps)

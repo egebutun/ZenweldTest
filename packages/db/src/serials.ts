@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { and, eq, lt, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import {
   applySerialRead,
@@ -16,7 +16,7 @@ import type { AuditDb } from "./audit";
 import { newId } from "./panel";
 import { readCatalog, readMachineSerials } from "./read";
 import * as s from "./schema";
-import { single } from "./rows";
+import { runSapRead, type SapRunResult } from "./sap-runs";
 
 /**
  * MAKINE SERI NUMARALARI SUNUCUDA (veritabani modu; KARARLAR K-132;
@@ -27,7 +27,7 @@ import { single } from "./rows";
  * arka plan verisidir: veritabani modunda panelde gosterilmez, panelden
  * eklenmez ve duzenlenmez; garanti kaydi ve servis kullanir.
  * - Zamanlanmis is (syncMachineSerials): kaynak bir kez okunur; okuma
- *   sap_sync_runs'a "serials" turuyle yazilir. Gecersiz okumada ya da
+ *   sap_sync_runs'a "serials" turuyle yazilir (ortak iskelet: sap-runs.ts). Gecersiz okumada ya da
  *   kaynaga ulasilamazsa tabloya dokunulmaz.
  * - Okuma kayit silmez: satis gecmisi kaybolmaz. Yeni seri numarasi eklenir,
  *   degisen kayit guncellenir (packages/data › serials.ts › mergeSerial).
@@ -38,11 +38,6 @@ import { single } from "./rows";
  *   okuyan kaynak eklenir, gerisi degismez.
  */
 
-type Database = NodePgDatabase<typeof s>;
-
-/** Ayni anda tek okuma uygulansin diye veritabani kilidinin numarasi. */
-const LOCK_KEY = 82132;
-const ABANDONED_MINUTES = 30;
 const BATCH = 500;
 
 /** Eslemenin baktigi kayitlar: sitenin urunleri ve bayilerin VKN'leri. */
@@ -126,44 +121,19 @@ interface SerialReadSource {
   read(): Promise<SapSerialLine[]>;
 }
 
-type SerialSyncResult =
-  | { status: "success"; runId: number; rowsRead: number; added: number; updated: number }
-  | { status: "failed"; runId: number; error: string };
-
-export async function syncMachineSerials(db: Database, source: SerialReadSource): Promise<SerialSyncResult> {
-  await db
-    .update(s.sapSyncRuns)
-    .set({ status: "failed", finishedAt: new Date(), error: "Yarıda kaldı (okuma tamamlanamadı)." })
-    .where(
-      and(
-        eq(s.sapSyncRuns.kind, "serials"),
-        eq(s.sapSyncRuns.status, "running"),
-        lt(s.sapSyncRuns.startedAt, sql`now() - make_interval(mins => ${ABANDONED_MINUTES})`),
-      ),
-    );
-  const run = single(await db.insert(s.sapSyncRuns).values({ kind: "serials" }).returning({ id: s.sapSyncRuns.id }));
-  const finish = (values: Partial<typeof s.sapSyncRuns.$inferInsert>) =>
-    db
-      .update(s.sapSyncRuns)
-      .set({ finishedAt: new Date(), ...values })
-      .where(eq(s.sapSyncRuns.id, run.id));
-
-  try {
-    const drafts = readSapSerials(await source.read());
-    const counts = await db.transaction(async (tx) => {
-      const lock = await tx.execute<{ locked: boolean }>(sql`SELECT pg_try_advisory_xact_lock(${LOCK_KEY}) AS locked`);
-      if (!single(lock.rows).locked) throw new Error("Başka bir seri numarası okuması sürüyor; bu okuma uygulanmadı.");
-      return importSerials(tx, drafts, new Date(), run.id);
-    });
-    await finish({ status: "success", rowsRead: drafts.length });
-    return { status: "success", runId: run.id, rowsRead: drafts.length, added: counts.added, updated: counts.updated };
-  } catch (error) {
-    // Drizzle sorgu hatasini sarar; asil hata (PostgreSQL) cause'tadir.
-    const cause = (error as { cause?: unknown }).cause ?? error;
-    const message = cause instanceof Error ? cause.message : String(cause);
-    await finish({ status: "failed", error: message });
-    return { status: "failed", runId: run.id, error: message };
-  }
+export function syncMachineSerials(
+  db: NodePgDatabase<typeof s>,
+  source: SerialReadSource,
+): Promise<SapRunResult<{ added: number; updated: number }>> {
+  return runSapRead(
+    db,
+    "serials",
+    async () => readSapSerials(await source.read()),
+    async (tx, drafts, runId) => {
+      const { added, updated } = await importSerials(tx, drafts, new Date(), runId);
+      return { added, updated };
+    },
+  );
 }
 
 /** Deneme dosyasi (SAP baglanmadan once); bicimi packages/data › parseSerialCsv. */

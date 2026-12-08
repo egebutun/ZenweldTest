@@ -9,7 +9,7 @@ import { diskStorage } from "../../packages/db/src/file-storage";
 import { isContentImage, storeSiteImages } from "../../packages/db/src/site-images";
 import * as schema from "../../packages/db/src/schema";
 import { loadableData, loadData, type LoadMode, type LoadResult, type LoadTarget } from "../../packages/db/src/load";
-import { readDatabase } from "../../packages/db/src/read";
+import { readWholeDatabase } from "./butun-veri";
 import { category, closePool, expected, group, inTransaction, normalize, product, sorted, tempDir, user } from "./ortak";
 
 /*
@@ -55,7 +55,7 @@ describe("veri yükleme (db:yukle)", () => {
       for (const table of [...ACTIVITY, ...SAMPLES]) expect(await count(client, table), table).toBe(0);
 
       // Site ve panel veritabanindan okuyunca yuklenen veriyi birebir gorur.
-      const read = normalize(sorted(await readDatabase(drizzle(client, { schema })))) as Record<string, unknown>;
+      const read = normalize(sorted(await readWholeDatabase(drizzle(client, { schema })))) as Record<string, unknown>;
       const want = normalize(sorted(expected(loadableData(data, "canli")))) as Record<string, unknown>;
       for (const key of Object.keys(want)) expect(read[key], key).toEqual(want[key]);
       expect((want.products as unknown[]).length).toBe(data.products.length);

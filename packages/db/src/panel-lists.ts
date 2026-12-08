@@ -13,8 +13,8 @@ import type { ReadDb } from "./read";
  * hesabi @zenweld/utils › paging.ts).
  */
 
-/** LIKE icin: % ve _ harfiyen aranir. */
-const escapeLike = (q: string) => q.replace(/[\\%_]/g, (c) => `\\${c}`);
+/** LIKE deseni: aranan metni iceren; % ve _ harf olarak aranir (islem kaydi, e-posta ve panel listeleri). */
+export const containsPattern = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 /**
  * Alanlardan biri aranan metni iceriyor mu. Iki taraf da ayni bicime
@@ -26,7 +26,7 @@ const escapeLike = (q: string) => q.replace(/[\\%_]/g, (c) => `\\${c}`);
 export function searchLike(columns: SQLWrapper[], query?: string): SQL | undefined {
   const q = searchFold(query?.trim().slice(0, 100) ?? "");
   if (!q) return undefined;
-  const pattern = `%${escapeLike(q)}%`;
+  const pattern = containsPattern(q);
   return or(...columns.map((c) => sql`translate(lower(${c}), ${"ı̇"}, 'i') like ${pattern}`));
 }
 

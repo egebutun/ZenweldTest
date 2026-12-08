@@ -20,7 +20,8 @@ import { checkRow, fail, isFailure, saved, text, unchanged, type PanelResult, ty
 import { countRows, searchLike } from "./panel-lists";
 import { readQuotes, readServiceRequests, readWarranties, reviewRecord } from "./read";
 import * as s from "./schema";
-import { single } from "./rows";
+import { iso, opt, single } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * PANEL › TALEPLER SUNUCUDA (veritabani modu; Asama 5, 2. alan; KARARLAR K-99, K-100)
@@ -33,8 +34,6 @@ import { single } from "./rows";
  * Form kayitlari (basvuru, mesaj) panelden silinmez (K-100).
  */
 
-const opt = <T>(value: T | null): T | undefined => (value === null ? undefined : value);
-const iso = (value: Date) => value.toISOString();
 const NOTE_MAX = 2000;
 /** Bos not: null. */
 const note = (value: unknown) => text(value, NOTE_MAX) || null;
@@ -447,7 +446,7 @@ export async function adminSetReviewFeatured(
   if (isFailure(row)) return row;
   if (input.featured && !row.featured) {
     if (!row.approved) return fail(409, tr.panel.reviewNotApproved);
-    await db.execute(sql`select pg_advisory_xact_lock(hashtext('reviews.featured'))`);
+    await lockName(db, "reviews.featured");
     const { n } = single(
       await db
         .select({ n: count() })

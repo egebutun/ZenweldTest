@@ -379,39 +379,21 @@ olursa (ör. ürün o arada silindiyse) tahsilatın izi kalmaz.
 **Dizin ve sorgu maliyeti (3. parça):** SEO.md › 18 › madde 27'ye
 taşındı (sahibinin kararı, 7 Aralık 2026: hız işleri SEO sohbetinde yapılır).
 
-**Sadeleştirme ve kod kalitesi (3. parça)**
+**Sadeleştirme ve kod kalitesi (3. parça):** Kullanılmayan SQL fonksiyonu
+`next_record_number()` (`0001_kurallar.sql:176`) duruyor: 3.9'un (kayıt
+numarası hızı) çözümü bu fonksiyonun işi; kararı 3.9 ile birlikte verilecek.
+(Kilit yardımcısı, aynı işi yapan çiftler, SAP okuma iskeleti, küçük
+yardımcılar, elle yazılmış satır sürümü denetimleri, yalnızca testlerin
+kullandığı okuma ve "bilgisayarda" denetimi ek notların 8. grubunda
+düzeltildi.)
 
-- Danışma kilidi yardımcısı (`pg_advisory_xact_lock(hashtext(...))`) yedi
-  dosyada ayrı tanımlı, beş yerde satır içinde; `panel.ts`'te tek
-  fonksiyon.
-- Aynı işi yapan çiftler: `service-flow.ts:91` `lockRequest` =
-  `spare-parts.ts:37` `lockServiceRequest`; `reread`
-  (`service-work.ts:38` = `service-approval.ts:43`); `serviceBy` =
-  `serviceActorOf`; `admin-logs.ts:71` `like` = `panel-lists.ts:17`
-  `escapeLike`.
-- `sap-stock.ts` `syncWarehouseStock` ile `serials.ts` `syncMachineSerials`
-  ~40 satırlık aynı iskelet; ortak fonksiyon.
-- `iso`, `opt`, `record` yardımcıları on dosyada yeniden tanımlı.
-- `admin-content.ts` (9 yer) ve `admin-stock.ts` (3 yer) "ekran
-  açıldıktan sonra değişti mi" denetimini `checkRow` yerine elle yazıyor.
-- Kullanılmayan: SQL fonksiyonu `next_record_number()`
-  (`0001_kurallar.sql:176`); `read.ts` `readDatabase`, `readSupport`,
-  `readStock`, `readRecordCounters` yalnızca testlerde.
-- `scripts/reset.ts` ve `seed.ts` "localhost" denetimini düzenli ifadeyle,
-  `load.ts` adres ayrıştırarak yapıyor; tek yardımcı.
-
-**Test boşlukları (3. parça):** `db:yukle`'de panelde değişmiş kayıtlar
-ve `guncelle`'nin ödeme/ayar tablolarına etkisi; açık talebi olan bayinin
-silinmesi; ana sayfanın işlem dışında çalışması; geri almada silinmiş
-ürün; yedek parça i/I; posta kutusunda hata ve aynı anda okuma; iki
-bağlantılı eşzamanlılık testi hiç yok (kupon sınırı, kayıt numarası, açık
-talep, stok kilidi); veritabanı kapalıyken uçların davranışı.
-
-**Belge–kod uyuşmazlıkları (3. parça):** VERITABANI.md › 15 benzersiz alanlar listesinde yedek parça kodu, işçilik
-işlemi adı, YouTube video kimliği, kargo firması adı, gelen e-postanın
-Message-ID'si yok; `readSettings` (`read.ts:434-468`) ayar
-satırları yoksa bazı alanlar varsayılanları eziyor (yalnızca `db:migrate`
-sonrası `db:yukle`'den önce; bu sıra belgede zorunlu yazmıyor).
+**Test boşlukları (3. parça):** `guncelle`'nin ödeme ve ayar tablolarına
+etkisi (bekleyen kararla); açık talebi olan bayinin silinmesi; ana sayfanın
+işlem dışında çalışması; posta kutusunun aynı anda okunması; veritabanı
+kapalıyken uçların davranışı. (İki bağlantılı testler eklendi:
+`tests/db/ayni-anda.test.ts` gerçek kilitlenme, aynı makineye aynı anda
+iki servis talebi ve aynı anda iki talebin numarası; kupon sınırı ve aynı
+sipariş isteği `siparis.test`'te.)
 
 ### 4. İş kuralları
 
@@ -628,24 +610,23 @@ adımında (YAPILACAKLAR › 1) düzelecek. K-125: YouTube kapakları ve harita
 parçaları sayfa açılırken dış adrese gidiyor; SEO.md › 18 madde 13'te
 bekliyor.
 
-**Sadeleştirme ve kod kalitesi (8. parça)**
+**Sadeleştirme ve kod kalitesi (8. parça):** `tr.ts` dışındaki site
+metinleri: kararınızı bekleyen 12. madde. İngilizce: "online" (`tr.ts`'te
+7 yer). (Sepet ile teklif listesi artık aynı depo kancasını kullanıyor:
+`lib/use-stored-list.ts`; ek notlar 7.14.)
 
-- `lib/quote-list.tsx` ile `lib/cart.tsx` aynı işi iki ayrı biçimde
-  yapıyor; ortak yardımcı.
-- `tr.ts` dışındaki site metinleri: kararınızı bekleyen 12. madde.
-  İngilizce: "online" (`tr.ts`'te 7 yer).
-
-**Test boşlukları (8. parça):** sıralama ile sayfalama; bozuk teklif
-listesi kaydıyla açılış. ("Yapısal veride yer tutucu" testi 8.4 kararıyla
-düştü.)
+**Test boşlukları (8. parça):** kalmadı. Sıralama ile sayfalama
+(`sayfalama.spec`), bozuk teklif listesi kaydı (`teklif.spec`), karşılama
+penceresi açıkken ödeme ve giriş, klavye odağı (`pencereler.spec`) ve
+sepetle teklif listesinin başka sekmedeki değişikliği alması
+(`odeme.spec`, `teklif.spec`) deneniyor. ("Yapısal veride yer tutucu"
+testi 8.4 kararıyla düştü.)
 
 **Belge–kod uyuşmazlıkları (8. parça):** SEO.md › 18 madde 1 "ilk sayfanın
 görseli önce indir diye işaretlenir: Yapılacak" diyor, kodda yapılmış
 (`HomeHero.tsx:190`); SEO.md › 18 "Dokunulmayanlar"da demo örnek verisi
 ~47 KB yazıyor, bugün gzip 76 KB; `lib/server/catalog.ts:33` yorumu
-"kataloğun tamamı ~110 KB" diyor, ölçülen fark ~165 KB; WEBSITE-KULLANIM
-› Kategori sayfası sıralamanın sayfa değişince sıfırlandığını yazmıyor
-(8.5).
+"kataloğun tamamı ~110 KB" diyor, ölçülen fark ~165 KB.
 
 ### 9. Demo modu (`packages/store`)
 

@@ -1,17 +1,18 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { and, eq, inArray, lt, sql } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { csvRows, diffWarehouseStock, looksLikePartialSapRead, parseNumber, readSapStock, type SapStockLine } from "@zenweld/data";
 import * as s from "./schema";
-import { single } from "./rows";
+import { runSapRead, type SapRunResult } from "./sap-runs";
 
 /**
  * SAP DEPO STOGU OKUMA ISI (KARARLAR K-82, K-84; docs/SUNUCU.md › 11,
  * IS-KURALLARI › 20)
  *
  * Her calismada stok kaynagi bir kez okunur:
- * 1. Okuma sap_sync_runs'a "running" olarak yazilir.
+ * 1. Okuma sap_sync_runs'a "running" olarak yazilir (ortak iskelet:
+ *    sap-runs.ts).
  * 2. Kaynak okunur ve kurallara gore donusturulur (readSapStock). Okuma
  *    gecersizse ya da kaynaga ulasilamazsa okuma "failed" olur, hata metni
  *    kaydedilir ve warehouse_stock'a dokunulmaz: son iyi stok kalir.
@@ -32,45 +33,18 @@ export interface StockSource {
   read(): Promise<SapStockLine[]>;
 }
 
-type StockSyncResult =
-  | { status: "success"; runId: number; rowsRead: number; added: string[]; removed: string[]; changed: string[] }
-  | { status: "failed"; runId: number; error: string };
-
-type Database = NodePgDatabase<typeof s>;
-
-/** Ayni anda tek okuma uygulansin diye veritabani kilidinin numarasi. */
-const LOCK_KEY = 82084;
-/** Bu sureden uzun "running" kalan okuma yarida kalmis sayilir (dakika). */
-const ABANDONED_MINUTES = 30;
 const BATCH = 500;
 
 export async function syncWarehouseStock(
-  db: Database,
+  db: NodePgDatabase<typeof s>,
   source: StockSource,
   options: { force?: boolean } = {},
-): Promise<StockSyncResult> {
-  await db
-    .update(s.sapSyncRuns)
-    .set({ status: "failed", finishedAt: new Date(), error: "Yarıda kaldı (okuma tamamlanamadı)." })
-    .where(
-      and(
-        eq(s.sapSyncRuns.kind, "stock"),
-        eq(s.sapSyncRuns.status, "running"),
-        lt(s.sapSyncRuns.startedAt, sql`now() - make_interval(mins => ${ABANDONED_MINUTES})`),
-      ),
-    );
-  const run = single(await db.insert(s.sapSyncRuns).values({ kind: "stock" }).returning({ id: s.sapSyncRuns.id }));
-  const finish = (values: Partial<typeof s.sapSyncRuns.$inferInsert>) =>
-    db
-      .update(s.sapSyncRuns)
-      .set({ finishedAt: new Date(), ...values })
-      .where(eq(s.sapSyncRuns.id, run.id));
-
-  try {
-    const rows = readSapStock(await source.read());
-    const diff = await db.transaction(async (tx) => {
-      const lock = await tx.execute<{ locked: boolean }>(sql`SELECT pg_try_advisory_xact_lock(${LOCK_KEY}) AS locked`);
-      if (!single(lock.rows).locked) throw new Error("Başka bir stok okuması sürüyor; bu okuma uygulanmadı.");
+): Promise<SapRunResult<{ added: string[]; removed: string[]; changed: string[] }>> {
+  return runSapRead(
+    db,
+    "stock",
+    async () => readSapStock(await source.read()),
+    async (tx, rows, runId) => {
       const current = await tx
         .select({ sapItemCode: s.warehouseStock.sapItemCode, quantity: s.warehouseStock.quantity })
         .from(s.warehouseStock);
@@ -89,7 +63,7 @@ export async function syncWarehouseStock(
       for (let i = 0; i < rows.length; i += BATCH) {
         await tx
           .insert(s.warehouseStock)
-          .values(rows.slice(i, i + BATCH).map((r) => ({ ...r, itemName: r.itemName ?? null, syncedAt, syncRunId: run.id })))
+          .values(rows.slice(i, i + BATCH).map((r) => ({ ...r, itemName: r.itemName ?? null, syncedAt, syncRunId: runId })))
           .onConflictDoUpdate({
             target: s.warehouseStock.sapItemCode,
             set: {
@@ -101,16 +75,8 @@ export async function syncWarehouseStock(
           });
       }
       return diff;
-    });
-    await finish({ status: "success", rowsRead: rows.length });
-    return { status: "success", runId: run.id, rowsRead: rows.length, ...diff };
-  } catch (error) {
-    // Drizzle sorgu hatasini sarar; asil hata (PostgreSQL) cause'tadir.
-    const cause = (error as { cause?: unknown }).cause ?? error;
-    const message = cause instanceof Error ? cause.message : String(cause);
-    await finish({ status: "failed", error: message });
-    return { status: "failed", runId: run.id, error: message };
-  }
+    },
+  );
 }
 
 /* ---------------------------- Deneme kaynagi ---------------------------- */

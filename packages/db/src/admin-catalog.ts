@@ -45,7 +45,8 @@ import { readCatalog } from "./read";
 import { combinationKey } from "./seed";
 import * as s from "./schema";
 import { SECTIONS } from "./schema/columns";
-import { single } from "./rows";
+import { iso, single } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * PANEL › KATALOG SUNUCUDA (veritabani modu; Asama 5, 3. alan; KARARLAR K-99)
@@ -63,12 +64,9 @@ import { single } from "./rows";
 
 type Input = Record<string, unknown>;
 
-const iso = (value: Date) => value.toISOString();
 const stale = tr.panel.staleRecord;
 const notFound = tr.panel.recordNotFound;
 const invalid = () => fail(400, tr.panel.invalidRequest);
-/** Ayni anda iki kayit tekil kurala (ad, link) takilmasin diye bu kayitlar sirayla yapilir. */
-const serialize = (db: AuditDb, name: string) => db.execute(sql`select pg_advisory_xact_lock(hashtext(${name}))`);
 
 /* ------------------------------ Okuma ------------------------------ */
 
@@ -133,7 +131,7 @@ export async function adminSaveOptionDefinition(
   const values = parseValues(input.values);
   if (!values) return invalid();
   const draft: OptionDefinition = { id: text(input.id, 100), name: text(input.name, 100), values };
-  await serialize(db, "catalog.option_definitions");
+  await lockName(db, "catalog.option_definitions");
   const all = await readDefinitions(db);
   const problem = optionDefinitionError(draft, all);
   if (problem) return fail(400, problem);
@@ -413,7 +411,7 @@ export async function adminSaveCategory(
     if (existing.length !== optionIds.length) return fail(400, tr.panel.optionsMissing, "options");
   }
 
-  await serialize(db, "catalog.categories");
+  await lockName(db, "catalog.categories");
   const isNew = input.id === undefined || input.id === null || input.id === "";
   let row: typeof s.categories.$inferSelect | undefined;
   if (!isNew) {
@@ -615,7 +613,7 @@ export async function adminSaveGroup(
   if (!validSlug(slug)) return invalid();
   if (isUploadedFile(image)) return fail(400, tr.panel.uploadDisabled);
 
-  await serialize(db, "catalog.category_groups");
+  await lockName(db, "catalog.category_groups");
   const isNew = input.id === undefined || input.id === null || input.id === "";
   let row: typeof s.categoryGroups.$inferSelect | undefined;
   if (!isNew) {
@@ -938,7 +936,7 @@ export async function adminSaveProduct(
   }
 
   // Kod ve link tekilligi: urun kayitlari sirayla yapilir.
-  await serialize(db, "catalog.products");
+  await lockName(db, "catalog.products");
   const isNew = input.id === undefined || input.id === null || input.id === "";
   let row: typeof s.products.$inferSelect | undefined;
   if (!isNew) {

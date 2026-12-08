@@ -8,6 +8,7 @@ import { countRows, searchLike } from "./panel-lists";
 import { userRecord } from "./read";
 import * as s from "./schema";
 import { single } from "./rows";
+import { lockName } from "./lock";
 
 /**
  * PANEL › UYELER SUNUCUDA (veritabani modu; Asama 5, 6. alan; KARARLAR K-34,
@@ -76,7 +77,7 @@ type UserRow = typeof s.users.$inferSelect;
 
 async function lockMember(db: AuditDb, input: Record<string, unknown>) {
   // Yonetici sayisini degistirebilecek islemler sirayla (son yonetici korumasi).
-  await db.execute(sql`select pg_advisory_xact_lock(hashtext('users:admins'))`);
+  await lockName(db, "users:admins");
   const id = text(input.id, 100);
   const [row] = id ? await db.select().from(s.users).where(eq(s.users.id, id)).for("update") : [];
   return checkRow(row, input, tr.panel.memberNotFound, tr.panel.staleRecord);

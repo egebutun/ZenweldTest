@@ -16,11 +16,9 @@ import {
 import { tr } from "@zenweld/i18n";
 import { writeAudit, type AuditDb } from "./audit";
 import { fail, newId, text, type PanelResult } from "./panel";
-import { readServicePrices, readServiceRequests } from "./read";
-import { readRequestWarranties } from "./service-flow";
-import { lockServiceRequest, serviceActorOf } from "./spare-parts";
+import { readServicePrices } from "./read";
+import { lockRequest, readRequestWarranties, rereadRequest, serviceActorOf } from "./service-flow";
 import * as s from "./schema";
-import { single } from "./rows";
 
 /**
  * IS KAYDI VE UCRET SATIRLARI SUNUCUDA (veritabani modu; 5.1; KARARLAR
@@ -37,15 +35,10 @@ type Result = PanelResult<{ request: ServiceRequest }>;
 
 const minutesOf = (value: unknown): number | undefined => (value === undefined || value === null || value === "" ? undefined : typeof value === "number" ? value : Number.NaN);
 
-async function reread(db: AuditDb, id: string): Promise<ServiceRequest> {
-  const request = single(await readServiceRequests(db, eq(s.serviceRequests.id, id)));
-  return request;
-}
-
 /** {id, technician, finding, laborMinutes?, coverage?}: is kaydinin tamami gelir, kayittakinin yerine yazilir. */
 export async function saveServiceWork(db: AuditDb, account: ServiceSessionAccount, input: Record<string, unknown>, at: Date, ip?: string): Promise<Result> {
   const point = accountPoint(account);
-  const current = await lockServiceRequest(db, text(input.id, 100));
+  const current = await lockRequest(db, text(input.id, 100));
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const draft = {
     technician: text(input.technician, 120),
@@ -76,7 +69,7 @@ export async function saveServiceWork(db: AuditDb, account: ServiceSessionAccoun
     .where(eq(s.serviceRequests.id, current.id));
   const actor = await serviceActorOf(db, account, point);
   await writeAudit(db, { id: account.id, name: actor, ip }, { action: "update", entityType: "service_requests", entityId: current.id, entityLabel: current.code, changes }, at);
-  return { ok: true, request: await reread(db, current.id) };
+  return { ok: true, request: await rereadRequest(db, current.id) };
 }
 
 /** Ucret satirinin girdisi: {kind: operation, operationId, quantity} | {kind: installation} | {kind: travel, km}. */
@@ -91,7 +84,7 @@ function chargeInput(input: Record<string, unknown>): ChargeInput | null {
 /** {id, kind, ...}: maliyet listesine ucret satiri. */
 export async function addServiceCharge(db: AuditDb, account: ServiceSessionAccount, input: Record<string, unknown>, at: Date, ip?: string): Promise<Result> {
   const point = accountPoint(account);
-  const current = await lockServiceRequest(db, text(input.id, 100));
+  const current = await lockRequest(db, text(input.id, 100));
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const charge = chargeInput(input);
   if (!charge) return fail(400, tr.panel.invalidRequest);
@@ -119,13 +112,13 @@ export async function addServiceCharge(db: AuditDb, account: ServiceSessionAccou
     { action: "create", entityType: "service_request_charges", entityId: line.id, entityLabel: current.code, changes: { name: [null, line.name], quantity: [null, line.quantity] } },
     at,
   );
-  return { ok: true, request: await reread(db, current.id) };
+  return { ok: true, request: await rereadRequest(db, current.id) };
 }
 
 /** {id, lineId} */
 export async function removeServiceCharge(db: AuditDb, account: ServiceSessionAccount, input: Record<string, unknown>, at: Date, ip?: string): Promise<Result> {
   const point = accountPoint(account);
-  const current = await lockServiceRequest(db, text(input.id, 100));
+  const current = await lockRequest(db, text(input.id, 100));
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const lineId = text(input.lineId, 100);
   const problem = removeChargeError(current, lineId, point);
@@ -140,5 +133,5 @@ export async function removeServiceCharge(db: AuditDb, account: ServiceSessionAc
     { action: "delete", entityType: "service_request_charges", entityId: lineId, entityLabel: current.code, changes: { name: [line.name, null], quantity: [line.quantity, null] } },
     at,
   );
-  return { ok: true, request: await reread(db, current.id) };
+  return { ok: true, request: await rereadRequest(db, current.id) };
 }

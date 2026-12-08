@@ -57,6 +57,22 @@ export function checkRow<T extends { updatedAt: Date }>(
   return row;
 }
 
+/**
+ * Yoksa acilabilen kayit (ilk kayit; ornegin ayar satiri, Hakkimizda): kayit
+ * yoksa undefined (yenisi acilir); varsa ekranin gordugu anla ayni olmali,
+ * degilse 409. Ekran kaydi hic gormediyse (updatedAt yok) ama kayit varsa
+ * da 409: bu arada baskasi acmistir (kalan notlar 8.5).
+ */
+export function checkOptionalRow<T extends { updatedAt: Date }>(
+  row: T | undefined,
+  input: Record<string, unknown>,
+  stale: string,
+): T | undefined | PanelFailure {
+  if (!row) return undefined;
+  if (row.updatedAt.toISOString() !== input.updatedAt) return fail(409, stale);
+  return row;
+}
+
 /** Yazildi: yeni son degisiklik ani. */
 export const saved = (at: Date) => ({ ok: true as const, updatedAt: at.toISOString() });
 

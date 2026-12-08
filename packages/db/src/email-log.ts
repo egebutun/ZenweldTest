@@ -2,7 +2,7 @@ import type { EmailMessage } from "@zenweld/data";
 import type { AuditDb } from "./audit";
 import type { ReadDb } from "./read";
 import * as s from "./schema";
-import { single } from "./rows";
+import { iso, opt, single } from "./rows";
 
 /**
  * YAZISMALARIN KAYDI (email_log; KARARLAR K-81, K-116)
@@ -12,8 +12,6 @@ import { single } from "./rows";
  * calisma aninda bir sey almamalidir. Kurallar: emails.ts.
  */
 
-const iso = (d: Date) => d.toISOString();
-const opt = <T>(value: T | null) => value ?? undefined;
 
 export interface EmailLogEntry {
   type: string;

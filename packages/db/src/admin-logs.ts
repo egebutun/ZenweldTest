@@ -2,7 +2,9 @@ import { and, desc, eq, gte, ilike, lt, or, sql, type SQL } from "drizzle-orm";
 import type { EmailMessage } from "@zenweld/data";
 import type { AuditDb } from "./audit";
 import { emailMessageOf } from "./email-log";
+import { containsPattern } from "./panel-lists";
 import * as s from "./schema";
+import { opt } from "./rows";
 
 /**
  * PANEL › ISLEM KAYDI VE E-POSTA YAZISMALARI (veritabani modu; Asama 5,
@@ -67,9 +69,6 @@ const turkeyDayStart = (day: string) => new Date(`${day}T00:00:00+03:00`);
 const nextDay = (day: string) => new Date(turkeyDayStart(day).getTime() + 24 * 60 * 60 * 1000);
 const validDay = (day?: string) => (day && DAY.test(day) && !Number.isNaN(turkeyDayStart(day).getTime()) ? day : undefined);
 
-/** ILIKE icin: % ve _ harfiyen aranir. */
-const like = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-
 function common(column: { at: Parameters<typeof gte>[0]; id: Parameters<typeof lt>[0] }, filter: CommonFilter): (SQL | undefined)[] {
   const from = validDay(filter.from);
   const to = validDay(filter.to);
@@ -80,7 +79,6 @@ function common(column: { at: Parameters<typeof gte>[0]; id: Parameters<typeof l
   ];
 }
 
-const opt = <T>(value: T | null) => value ?? undefined;
 
 export async function readAuditLog(db: AuditDb, filter: AuditLogFilter = {}, limit = LOG_PAGE_SIZE): Promise<LogPage<AuditLogRow>> {
   const t = s.auditLog;
@@ -104,7 +102,7 @@ export async function readAuditLog(db: AuditDb, filter: AuditLogFilter = {}, lim
         filter.entityType ? eq(t.entityType, filter.entityType) : undefined,
         filter.actorUserId ? eq(t.actorUserId, filter.actorUserId) : undefined,
         filter.action ? eq(t.action, filter.action) : undefined,
-        q ? or(ilike(t.entityLabel, like(q)), ilike(t.entityId, like(q)), ilike(t.actorName, like(q))) : undefined,
+        q ? or(ilike(t.entityLabel, containsPattern(q)), ilike(t.entityId, containsPattern(q)), ilike(t.actorName, containsPattern(q))) : undefined,
         ...common({ at: t.at, id: t.id }, filter),
       ),
     )
@@ -158,12 +156,12 @@ export async function readEmailLog(db: AuditDb, filter: EmailLogFilter = {}, lim
         filter.direction ? eq(t.direction, filter.direction) : undefined,
         q
           ? or(
-              ilike(sql`array_to_string(${t.recipients}, ' ')`, like(q)),
-              ilike(t.fromAddress, like(q)),
-              ilike(t.replyTo, like(q)),
-              ilike(t.subject, like(q)),
-              ilike(t.entityId, like(q)),
-              ilike(t.body, like(q)),
+              ilike(sql`array_to_string(${t.recipients}, ' ')`, containsPattern(q)),
+              ilike(t.fromAddress, containsPattern(q)),
+              ilike(t.replyTo, containsPattern(q)),
+              ilike(t.subject, containsPattern(q)),
+              ilike(t.entityId, containsPattern(q)),
+              ilike(t.body, containsPattern(q)),
             )
           : undefined,
         ...common({ at: t.createdAt, id: t.id }, filter),

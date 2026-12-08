@@ -27,6 +27,7 @@ import {
 } from "@zenweld/data";
 import { checkCoupon, getShopSettings, isProductInStock, useDatabase, useNow } from "@zenweld/store";
 import { parseStoredLines } from "./stored-lines";
+import { useStoredList } from "./use-stored-list";
 import { activeVariant } from "./variants";
 
 export { MAX_LINE_QUANTITY };
@@ -89,6 +90,7 @@ interface CartValue {
 }
 
 const STORAGE_KEY = "zenweld.cart.v1";
+const readStoredLines = (raw: string | null): StoredLine[] => parseStoredLines(raw);
 const COUPON_KEY = "zenweld.cart.coupon.v1";
 /** Sunucuda dogrulanamayan kuponun yeniden sorulma araligi (kod incelemesi 1.6). */
 const COUPON_RETRY_MS = 5_000;
@@ -101,38 +103,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { user, api } = useAuth();
   // Veritabani modu: kupon sunucuda degerlendirilir.
   const server = api !== null;
-  const [stored, setStored] = useState<StoredLine[]>([]);
+  // Satirlar: depodan okunur, baska sekmedeki degisiklik alinir (teklif listesiyle ortak: lib/use-stored-list.ts).
+  const { items: stored, update, ready } = useStoredList<StoredLine>(STORAGE_KEY, readStoredLines);
   const [couponCode, setCouponCode] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
-      setStored(parseStoredLines(window.localStorage.getItem(STORAGE_KEY)));
       setCouponCode(window.localStorage.getItem(COUPON_KEY) || null);
     } catch {
       /* yok say */
     }
-    setReady(true);
-    // Baska sekmede degisen sepet buraya da alinir; yoksa bu sekmenin bir
-    // sonraki degisikligi oradaki eklemeyi silerdi.
+    // Baska sekmede degisen kupon buraya da alinir.
     const onStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY || event.key === null) setStored(parseStoredLines(event.newValue));
       if (event.key === COUPON_KEY || event.key === null) setCouponCode(event.newValue || null);
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  const update = useCallback((next: (prev: StoredLine[]) => StoredLine[]) => {
-    setStored((prev) => {
-      const value = next(prev);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-      } catch {
-        /* yok say */
-      }
-      return value;
-    });
   }, []);
 
   const lines = useMemo<CartLine[]>(() => priceCartLines(stored, db, now), [stored, db, now]);

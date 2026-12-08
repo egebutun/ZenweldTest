@@ -1,4 +1,4 @@
-import { and, eq, max, ne, sql } from "drizzle-orm";
+import { and, eq, max, ne } from "drizzle-orm";
 import {
   SCHEMATIC_TITLE_MAX,
   applySchematicImport,
@@ -15,6 +15,7 @@ import { writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkRow, fail, isFailure, newId, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
 import { readSchematics, readSpareParts } from "./read";
 import * as s from "./schema";
+import { lockName } from "./lock";
 
 /**
  * PANEL › YEDEK PARCA VE SEMALAR › PATLAK SEMALAR SUNUCUDA (veritabani
@@ -32,8 +33,6 @@ type Input = Record<string, unknown>;
 const notFound = tr.panel.recordNotFound;
 const stale = tr.panel.staleRecord;
 
-/** Ayni anda gelen iki sema islemi sirayla yapilir (veritabani kilidi). */
-const serialize = (db: AuditDb) => db.execute(sql`select pg_advisory_xact_lock(hashtext('service.schematics'))`);
 
 /** Panel › Yedek Parca ve Semalar: butun parcalar ve semalar (semalar son degisiklik anlariyla). */
 export async function readSparePartsPanel(db: AuditDb) {
@@ -85,7 +84,7 @@ export async function adminSaveSchematic(db: AuditDb, actor: Actor, input: Input
   const rawImage = input.imageUrl;
   if (!parts || (rawImage !== undefined && rawImage !== null && typeof rawImage !== "string")) return fail(400, tr.panel.invalidRequest);
   const imageUrl = typeof rawImage === "string" && rawImage.trim() ? rawImage.trim().slice(0, 500) : undefined;
-  await serialize(db);
+  await lockName(db, "service.schematics");
   const isNew = input.id === undefined || input.id === null || input.id === "";
   let row: typeof s.schematics.$inferSelect | undefined;
   if (!isNew) {
@@ -126,7 +125,7 @@ export async function adminSaveSchematic(db: AuditDb, actor: Actor, input: Input
 
 /** {id, updatedAt}: sema numaralariyla birlikte silinir. Gorsel dosyasi depoda kalir. */
 export async function adminDeleteSchematic(db: AuditDb, actor: Actor, input: Input, at: Date): Promise<PanelResult> {
-  await serialize(db);
+  await lockName(db, "service.schematics");
   const row = await lockSchematic(db, input);
   if (isFailure(row)) return row;
   const numbers = (await partsOf(db, row.id)).length;
@@ -156,7 +155,7 @@ export async function adminImportSchematicNumbers(
   at: Date,
 ): Promise<PanelResult<{ schematics: number; added: number; updated: number; unchanged: number }>> {
   const rows = Array.isArray(input.rows) ? input.rows : [];
-  await serialize(db);
+  await lockName(db, "service.schematics");
   const productIds = new Set((await db.select({ id: s.products.id }).from(s.products)).map((p) => p.id));
   const problem = schematicRowsError(rows, productIds, await readSpareParts(db));
   if (problem) return fail(400, problem);

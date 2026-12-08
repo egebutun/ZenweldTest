@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { clampQuoteQuantity, findVariant, isQuotable, productOptionsView } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { parseStoredLines } from "./stored-lines";
+import { useStoredList } from "./use-stored-list";
 import { resolveVariant } from "./variants";
 
 /**
@@ -26,8 +19,9 @@ import { resolveVariant } from "./variants";
  * varyant da saklanir; ayni urunun farkli varyantlari ayri satirdir.
  * Varyanti artik bulunmayan satir da (sepetteki gibi) gorunmez.
  * Depodaki kayit sepetteki gibi denetlenerek okunur (bozuk kayit siteyi
- * dusurmez), baska sekmedeki degisiklik alinir, adet 1–9.999 (sunucudaki
- * sinirla ayni; kod incelemesi 8.9).
+ * dusurmez), baska sekmedeki degisiklik alinir (ikisi ayni depo kancasini
+ * kullanir: lib/use-stored-list.ts), adet 1–9.999 (sunucudaki sinirla ayni;
+ * kod incelemesi 8.9).
  */
 
 interface QuoteLineItem {
@@ -65,7 +59,7 @@ const QuoteListContext = createContext<QuoteListValue | null>(null);
 
 export function QuoteListProvider({ children }: { children: ReactNode }) {
   const db = useDatabase();
-  const [stored, setItems] = useState<QuoteLineItem[]>([]);
+  const { items: stored, update } = useStoredList(STORAGE_KEY, readStored);
   const items = useMemo(
     () =>
       stored.flatMap((i): QuoteListLine[] => {
@@ -86,72 +80,27 @@ export function QuoteListProvider({ children }: { children: ReactNode }) {
     [stored, db],
   );
 
-  useEffect(() => {
-    try {
-      setItems(readStored(window.localStorage.getItem(STORAGE_KEY)));
-    } catch {
-      /* depo kapali: liste bos baslar */
-    }
-    // Baska sekmede degisen liste buraya da alinir; yoksa bu sekmenin bir
-    // sonraki degisikligi oradaki eklemeyi silerdi.
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY || event.key === null) setItems(readStored(event.newValue));
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  const persist = useCallback((next: QuoteLineItem[]) => {
-    setItems(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* yok say */
-    }
-  }, []);
-
   const add = useCallback<QuoteListValue["add"]>(
     (item, quantity = 1) => {
-      setItems((prev) => {
-        const key = lineKey(item);
-        const existing = prev.find((i) => lineKey(i) === key);
-        const next = existing
-          ? prev.map((i) =>
-              lineKey(i) === key
-                ? { ...i, quantity: clampQuoteQuantity(i.quantity + quantity) }
-                : i,
-            )
-          : [...prev, { ...item, quantity: clampQuoteQuantity(quantity) }];
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          /* yok say */
-        }
-        return next;
-      });
-    },
-    [],
-  );
-
-  const remove = useCallback(
-    (key: string) => {
-      persist(stored.filter((i) => lineKey(i) !== key));
-    },
-    [stored, persist],
-  );
-
-  const setQuantity = useCallback(
-    (key: string, quantity: number) => {
-      persist(
-        stored.map((i) =>
-          lineKey(i) === key ? { ...i, quantity: clampQuoteQuantity(quantity) } : i,
-        ),
+      const key = lineKey(item);
+      update((prev) =>
+        prev.some((i) => lineKey(i) === key)
+          ? prev.map((i) => (lineKey(i) === key ? { ...i, quantity: clampQuoteQuantity(i.quantity + quantity) } : i))
+          : [...prev, { ...item, quantity: clampQuoteQuantity(quantity) }],
       );
     },
-    [stored, persist],
+    [update],
   );
 
-  const clear = useCallback(() => persist([]), [persist]);
+  const remove = useCallback((key: string) => update((prev) => prev.filter((i) => lineKey(i) !== key)), [update]);
+
+  const setQuantity = useCallback(
+    (key: string, quantity: number) =>
+      update((prev) => prev.map((i) => (lineKey(i) === key ? { ...i, quantity: clampQuoteQuantity(quantity) } : i))),
+    [update],
+  );
+
+  const clear = useCallback(() => update(() => []), [update]);
 
   const value = useMemo<QuoteListValue>(
     () => ({

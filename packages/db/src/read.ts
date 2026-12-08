@@ -2,7 +2,6 @@ import { and, asc, desc, eq, gt, inArray, isNotNull, sql, type SQL } from "drizz
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
   warrantyInvoiceAddress,
-  DB_VERSION,
   defaultSettings,
   emptyAboutContent,
   type Category,
@@ -28,6 +27,7 @@ import {
   type ZenweldDatabase,
 } from "@zenweld/data";
 import * as s from "./schema";
+import { iso, opt } from "./rows";
 
 /**
  * VERITABANINDAN OKUMA (docs/SUNUCU.md › 6)
@@ -42,15 +42,14 @@ import * as s from "./schema";
  * - Kopya kayitlarda silinmis urun ya da uyeye bag bos ise kimlik "" olur;
  *   ad ve kod kopyasi durur.
  * - Her kayit turu ayri fonksiyonla okunur; sitenin ihtiyacina gore
- *   bunlarin bir kismi kullanilir (readDatabase hepsini birlestirir).
+ *   bunlarin bir kismi kullanilir. Hepsini birlestiren okuma yalnizca
+ *   gidis-donus testlerindedir (tests/db/butun-veri.ts).
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- hem baglanti hem islem (transaction) kabul edilir
 export type ReadDb = PgDatabase<PgQueryResultHKT, any>;
 
 /** Bos kolonu (null) alan yok sayar. */
-const opt = <T>(value: T | null): T | undefined => (value === null ? undefined : value);
-const iso = (value: Date): string => value.toISOString();
 const isoOpt = (value: Date | null): string | undefined => (value ? value.toISOString() : undefined);
 /** Bos liste alan yok sayilir (urunde secenek ya da filtre yoksa). */
 const list = <T>(items: T[]): T[] | undefined => (items.length > 0 ? items : undefined);
@@ -385,35 +384,6 @@ export const stockImportRow = (i: typeof s.stockImports.$inferSelect): StockImpo
   previous: opt(i.previous),
   revertedAt: isoOpt(i.revertedAt),
 });
-
-/** Bayi ve online satici stoklari ile stok islemleri. */
-async function readStock(db: ReadDb): Promise<{
-  dealerStock: DealerStock[];
-  retailerStock: RetailerStock[];
-  stockImports: StockImport[];
-  skuAliases: ZenweldDatabase["skuAliases"];
-}> {
-  const [dealer, retailer, imports, aliases] = await serial(
-    () => db.select().from(s.dealerStock).orderBy(asc(s.dealerStock.dealerId), asc(s.dealerStock.productId), asc(s.dealerStock.variantId)),
-    () => db
-      .select()
-      .from(s.retailerStock)
-      .orderBy(asc(s.retailerStock.retailerId), asc(s.retailerStock.productId), asc(s.retailerStock.variantId)),
-    () => db.select().from(s.stockImports).orderBy(desc(s.stockImports.createdAt)),
-    () => db.select().from(s.skuAliases),
-  );
-  return {
-    dealerStock: dealer.map(dealerStockRow),
-    retailerStock: retailer.map(retailerStockRow),
-    stockImports: imports.map(stockImportRow),
-    skuAliases: aliases.map((a) => ({
-      sourceId: a.sourceId,
-      code: a.code,
-      productId: a.productId,
-      variantId: a.variantId || undefined,
-    })),
-  };
-}
 
 /** Zenweld depo stogu (SAP). */
 export async function readWarehouseStock(db: ReadDb): Promise<ZenweldDatabase["warehouseStock"]> {
@@ -905,17 +875,6 @@ export async function readCoupons(
 
 /* --------------------- Servis, garanti ve yorumlar --------------------- */
 
-async function readSupport(
-  db: ReadDb,
-): Promise<Pick<ZenweldDatabase, "serviceRequests" | "warranties" | "reviews">> {
-  const reviews = await db.select().from(s.reviews).orderBy(desc(s.reviews.createdAt));
-  return {
-    serviceRequests: await readServiceRequests(db),
-    warranties: await readWarranties(db),
-    reviews: reviews.map(reviewRecord),
-  };
-}
-
 /** Servis talepleri, yeniden eskiye; where verilirse yalnizca o talepler (Asama 5.3). */
 export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowWindow): Promise<ZenweldDatabase["serviceRequests"]> {
   const [services, categories] = await serial(
@@ -1296,63 +1255,5 @@ export async function readContent(db: ReadDb): Promise<Content> {
       createdAt: iso(d.createdAt),
       updatedAt: iso(d.updatedAt),
     })),
-  };
-}
-
-/** Son verilen kayit numaralari. */
-async function readRecordCounters(db: ReadDb): Promise<Record<string, number>> {
-  const rows = await db.select().from(s.recordCounters);
-  return Object.fromEntries(rows.map((r) => [r.prefix, r.lastNumber]));
-}
-
-/**
- * Butun veritabani, sitenin bugun tarayicida tuttugu sekilde. Panel
- * veritabanina baglanirken ve gidis-donus testinde kullanilir; site
- * sayfalari yalnizca ihtiyac duydugu parcalari okur.
- */
-export async function readDatabase(db: ReadDb): Promise<ZenweldDatabase> {
-  const [catalog, dealers, retailers, stock, warehouseStock, settings, people, service, machineSerials, spareParts, schematics, servicePrices, quotes, orders, returns, coupons, support, content, recordCounters] =
-    await serial(
-      () => readCatalog(db),
-      () => readDealers(db),
-      () => readRetailers(db),
-      () => readStock(db),
-      () => readWarehouseStock(db),
-      () => readSettings(db),
-      () => readUsers(db),
-      () => readServiceAccounts(db),
-      () => readMachineSerials(db),
-      () => readSpareParts(db),
-      () => readSchematics(db),
-      () => readServicePrices(db),
-      () => readQuotes(db),
-      () => readOrders(db),
-      () => readReturnRequests(db),
-      () => readCoupons(db),
-      () => readSupport(db),
-      () => readContent(db),
-      () => readRecordCounters(db),
-    );
-  return {
-    version: DB_VERSION,
-    ...catalog,
-    dealers,
-    retailers,
-    ...stock,
-    warehouseStock,
-    ...people,
-    ...service,
-    machineSerials,
-    spareParts,
-    schematics,
-    servicePrices,
-    quotes,
-    orders,
-    ...coupons,
-    ...content,
-    ...support,
-    returnRequests: returns,
-    recordCounters,
-    settings,
   };
 }
