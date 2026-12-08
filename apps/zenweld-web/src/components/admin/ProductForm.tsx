@@ -51,14 +51,18 @@ export function ProductForm({ product }: { product?: Product }) {
   const actions = useCatalogActions();
   // Yeni kayit mi
   const creating = !product;
+  // Yeni urunun bolumu ve kategorisi birbirine uyar: kategori bolumden
+  // secilir (sunucu bolumu kategoriden alir; uymasa urun sessizce baska
+  // bolume kaydolurdu). Ekipmanlarda kategori yoksa ilk kategorinin bolumu.
+  const firstCategory = db.categories.find((c) => c.section === "ekipmanlar") ?? db.categories[0];
   const form = useContentForm<Product>(
     product ?? {
       id: "",
       slug: "",
       sku: "",
       name: "",
-      section: "ekipmanlar",
-      categorySlug: db.categories[0]?.slug ?? "",
+      section: firstCategory?.section ?? "ekipmanlar",
+      categorySlug: firstCategory?.slug ?? "",
       processes: [],
       shortDescription: "",
       description: "",

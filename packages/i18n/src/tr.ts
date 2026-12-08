@@ -1295,6 +1295,7 @@ export const tr = {
     invalidDate: "Geçerli bir tarih girin.",
     reviewNotApproved: "Yalnızca onaylı yorum anasayfada gösterilir.",
     uploadDisabled: "Görsel yükleme dosya deposu kurulunca açılacak; şimdilik görsel adresi girin.",
+    noProductImages: "Henüz görsel eklenmedi. Görsel yoksa Zenweld logolu yer tutucu görsel gösterilir.",
     documentUploadDisabled: "Dosya yükleme dosya deposu kurulunca açılacak; şimdilik dosyanın adresini girin.",
     auditLogNotRecorded: "Panelde yapılan işlemler, site veritabanına bağlandığında burada listelenir.",
     emailNotFound: "Yanıtlanan e-posta bulunamadı; sayfayı yenileyin.",

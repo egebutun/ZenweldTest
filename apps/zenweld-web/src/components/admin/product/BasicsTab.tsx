@@ -4,6 +4,7 @@ import { DEFAULT_BRAND, productNumbersError, type TopLevelSection } from "@zenwe
 import { useDatabase } from "@zenweld/store";
 import { Checkbox, FormRow, Input, Select } from "@zenweld/ui";
 import { priceWithVat, slugify } from "@zenweld/utils";
+import { SECTION_OPTIONS } from "@/lib/catalog";
 import { FormPanel } from "../content-form";
 import { DiscountFields } from "./DiscountFields";
 import type { ProductTabProps } from "./types";
@@ -16,13 +17,6 @@ import type { ProductTabProps } from "./types";
  */
 const numberOf = (text: string) => (text.trim() === "" ? Number.NaN : Number(text));
 const numberText = (value: number) => (Number.isNaN(value) ? "" : value);
-
-const SECTIONS: { id: TopLevelSection; label: string }[] = [
-  { id: "ekipmanlar", label: "Ekipmanlar" },
-  { id: "guvenlik", label: "Güvenlik" },
-  { id: "aksesuarlar", label: "Aksesuarlar" },
-  { id: "dolgu-metalleri", label: "Dolgu Metalleri" },
-];
 
 /** Temel Bilgiler sekmesi: ad, kodlar, marka, bolum/kategori, fiyat, kampanya, durum. */
 export function BasicsTab({ creating, ...props }: ProductTabProps & { creating: boolean }) {
@@ -85,7 +79,7 @@ export function BasicsTab({ creating, ...props }: ProductTabProps & { creating: 
               }));
             }}
           >
-            {SECTIONS.map((s) => (
+            {SECTION_OPTIONS.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.label}
               </option>

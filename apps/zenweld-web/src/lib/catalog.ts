@@ -29,6 +29,9 @@ export const SECTION_TITLES: Record<TopLevelSection, string> = {
   "dolgu-metalleri": tr.nav.fillerMetals,
 };
 
+/** Bolumler, menudeki sirayla (panelde bolum secimi ve suzgeci; Not 6.4). */
+export const SECTION_OPTIONS = (Object.keys(SECTION_TITLES) as TopLevelSection[]).map((id) => ({ id, label: SECTION_TITLES[id] }));
+
 export const SECTION_DESCRIPTIONS: Record<TopLevelSection, string> = {
   ekipmanlar: "Zenweld lazer ve kaynak makinelerini inceleyin, size en yakın yetkili bayiden satın alın.",
   guvenlik: "Zenweld kaynak maskeleri ve koruyucu giyim ürünlerini inceleyin, size en yakın yetkili bayiden satın alın.",

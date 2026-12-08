@@ -5,6 +5,7 @@ import { GripVertical, ImagePlus, Trash2, Upload } from "lucide-react";
 import { Alert, Badge, Button, Input, ProductImage } from "@zenweld/ui";
 import { useUploads } from "@/lib/admin-files";
 import type { ProductTabProps } from "./types";
+import { tr } from "@zenweld/i18n";
 import { swapItems } from "@zenweld/utils";
 
 /**
@@ -129,7 +130,7 @@ export function ImagesTab({
         ))}
         {draft.images.length === 0 && (
           <p className="col-span-full py-6 text-center text-sm text-zw-grey-500">
-            Henüz görsel eklenmedi. Görsel yoksa markalı Zenweld placeholder gösterilir.
+            {tr.panel.noProductImages}
           </p>
         )}
       </div>

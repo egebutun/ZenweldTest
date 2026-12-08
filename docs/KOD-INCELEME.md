@@ -577,32 +577,17 @@ genişlemesi bu parçadan.
    - Yer: `lib/admin-log-labels.ts:61-63, 90`.
    - Düzeltme: `rich_text` → `/yonetim/gorunum`, `stock` → `/yonetim/stok`.
 
-**Yalnızca bir modda olanlar (K-110; 7. parça):** Videolar › "Kendi
-videomuz (dosya yükle)" ve "yeniden hazırla" yalnızca veritabanı modunda
-(ADMIN-KULLANIM girişindeki "yalnızca veritabanı modunda olanlar"
-listesinde yok); stok dosyası uygulanırken "önizlemeden sonra stok
-değişti" denetimi yalnızca sunucuda; stok geçerlilik süresi demo modunda
-sonucu denetlenmeden "Kaydedildi" diyor (`lib/admin-stock.ts`); sipariş
-işlemleri demo modunda her zaman "başarılı" dönüyor (`lib/admin-sales.ts`).
-Belgede yazılı olanlar: Seri Numaraları yalnızca demo (K-132); SAP
-Aktarımı, posta kutusu satırı ve İşlem Kaydı tablosu yalnızca veritabanı.
+**Yalnızca bir modda olanlar (K-110; 7. parça):** Stok geçerlilik süresi
+demo modunda sonucu denetlenmeden "Kaydedildi" diyor (`lib/admin-stock.ts`);
+sipariş işlemleri demo modunda her zaman "başarılı" dönüyor
+(`lib/admin-sales.ts`). Tek modda olan ekranların hepsi ADMIN-KULLANIM
+girişinde yazılı.
 
 **Sadeleştirme ve kod kalitesi (7. parça)**
 
-- İngilizce sözcük: `ImagesTab.tsx` "markalı Zenweld placeholder".
 - Hata metninden sekme tahmini (metin değişirse bozulur): `CouponForm.tsx:97`,
   `ProductForm.tsx`, `CategoryForms.tsx`, `content-form.tsx` (`errorTab`),
   `HeroClient.tsx`; sunucu yanıtına alan ya da sekme kodu eklensin.
-- Kupon durum etiketleri iki yerde (`CouponsClient.tsx`,
-  `EditCouponClient.tsx`); bölüm listesi üç yerde (`ProductsClient.tsx`,
-  `BasicsTab.tsx`, `lib/catalog`).
-- İşlem sürerken kapanmayan liste düğmeleri (çift tıklamada ikinci istek
-  hata alır): `NewsListClient.tsx`, `EventsListClient.tsx`, `VideosClient.tsx`.
-- Yeni üründe varsayılan kategori bölümle uyuşmayabiliyor (`ProductForm.tsx`).
-- `AppearanceClient.tsx` eşitlemesi `updatedAt`'li karşılaştırma yüzünden
-  başka sekmedeki değişikliği forma yansıtmıyor.
-- `StockUpload.tsx` `colLetter` 26'dan sonraki sütunda yanlış harf.
-- `DocumentsClient.tsx` "Sayfayı aç" `siteUrl()` kullanmıyor.
 
 **Hız (7. parça):** SEO.md › 18 › madde 32'ye taşındı.
 
@@ -620,13 +605,6 @@ Aktarımı, posta kutusu satırı ve İşlem Kaydı tablosu yalnızca veritaban�
 - Hata ekran okuyucuya okunmuyor (`packages/ui/src/components/Misc.tsx:77`
   `Alert`'te `role="alert"` yok); uzun formda hata en üstte, Kaydet altta.
 - Pencere (`Modal`) odağı içine almıyor ve tutmuyor.
-
-**Test boşlukları (7. parça):** stok dosyasında tarih hücresi, "1E3",
-şablon.
-
-**Belge–kod uyuşmazlıkları (7. parça):** ADMIN-KULLANIM giriş
-paragrafındaki "yalnızca veritabanı modunda olanlar" listesi (Videolar
-eksik).
 
 ### 8. Site sayfaları ve bileşenleri
 

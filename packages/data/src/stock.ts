@@ -187,6 +187,18 @@ export interface StockColumns {
 }
 
 /**
+ * Sutun numarasinin (0'dan) Excel'deki harfi: 0 -> A, 25 -> Z, 26 -> AA,
+ * 27 -> AB. Stok onizlemesinde hangi sutunun okundugunu gosterir.
+ */
+export function columnLetter(index: number): string {
+  let letters = "";
+  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
+    letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters;
+  }
+  return letters;
+}
+
+/**
  * Ilk 10 satirda basligi arar. Bulunamazsa null: sutun sirasi tahmin
  * edilmez (sablonda 2. sutun urun adi; tahmin adet yerine adi okurdu).
  */

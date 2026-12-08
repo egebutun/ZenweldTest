@@ -5,14 +5,7 @@ import { couponStatusOf, couponUsage, findCoupon, useDatabase, useNow } from "@z
 import { Alert } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { CouponForm } from "@/components/admin/CouponForm";
-
-const STATUS_TEXT = {
-  active: "Geçerli",
-  scheduled: "Planlandı",
-  expired: "Süresi doldu",
-  exhausted: "Sınır doldu",
-  inactive: "Pasif",
-};
+import { COUPON_STATUS } from "@/lib/coupon";
 
 export function EditCouponClient({ id }: { id: string }) {
   const db = useDatabase();
@@ -24,7 +17,7 @@ export function EditCouponClient({ id }: { id: string }) {
     <>
       <AdminPageHeader
         title={coupon.code}
-        description={`${STATUS_TEXT[couponStatusOf(coupon, db, now)]} · ${couponUsage(coupon.id, db)} kullanım`}
+        description={`${COUPON_STATUS[couponStatusOf(coupon, db, now)].label} · ${couponUsage(coupon.id, db)} kullanım`}
         action={
           <Link href="/yonetim/kuponlar" className="text-sm font-semibold text-zw-grey-600 hover:text-zw-ink">
             ← Tüm kuponlar

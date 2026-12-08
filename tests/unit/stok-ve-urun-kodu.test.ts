@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  columnLetter,
   createSeedDatabase,
   diffStock,
   isInStock,
@@ -131,6 +132,12 @@ describe("Örnek stok tarayıcıdaki kayıtta bayatlamaz (demo modu)", () => {
 });
 
 describe("Stok dosyası", () => {
+  it("önizlemedeki sütun harfi Excel'deki gibi: Z'den sonra AA, AB", () => {
+    expect([0, 1, 25, 26, 27, 51, 52, 701, 702].map(columnLetter)).toEqual([
+      "A", "B", "Z", "AA", "AB", "AZ", "BA", "ZZ", "AAA",
+    ]);
+  });
+
   const products = [
     product({ id: "p1", sku: "ZW-TRC MB25" }),
     product({

@@ -15,7 +15,9 @@ sitede ne değiştiği. Tasarım (renk, yerleşim) anlatılmaz.
 
 Ekranlar iki modda büyük ölçüde aynıdır. Yalnızca veritabanı modunda
 olanlar: sipariş detayındaki SAP Aktarımı kutusu, E-posta'daki posta kutusu
-satırı ve **Şimdi oku**, İşlem Kaydı'nın dolu tablosu. Veritabanı modunda
+satırı ve **Şimdi oku**, İşlem Kaydı'nın dolu tablosu, Videolar'da **Kendi
+videomuz** ve **Yeniden hazırla**, Stok'ta dosya önizlemesi açıkken stok
+değiştiyse dosyanın uygulanmaması. Veritabanı modunda
 dosya deposu ayarlı değilse **Dosya Yükle** yerine adres alanı çıkar.
 **Demo notu** ile
 işaretli yerler yalnızca demo modunun sınırıdır (verinin tarayıcıda durması
@@ -1081,8 +1083,8 @@ Adres: `/yonetim/urunler`. Açıklama: "<N> ürün listeleniyor".
   sırayla eklenir).
 - İlk görselde "Kapak" rozeti. Tutamaç görseli bir öne alır; çöp siler.
 - Görselin alt metni ürün adıdır.
-- Boşsa: "Henüz görsel eklenmedi. Görsel yoksa markalı Zenweld placeholder
-  gösterilir."
+- Boşsa: "Henüz görsel eklenmedi. Görsel yoksa Zenweld logolu yer tutucu
+  görsel gösterilir."
 
 #### Teknik Özellikler ve Kutu İçeriği
 

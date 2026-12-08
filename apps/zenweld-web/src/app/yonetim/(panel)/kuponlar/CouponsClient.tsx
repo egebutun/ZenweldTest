@@ -3,12 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "@/components/common/Link";
 import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import type { Coupon, CouponStatus } from "@zenweld/data";
+import type { Coupon } from "@zenweld/data";
 import { couponStatusOf, couponUsage, listCoupons, useDatabase, useNow } from "@zenweld/store";
 import { Alert, Badge, Button, Input, Select } from "@zenweld/ui";
 import { formatDate, formatPrice } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useSalesActions, type PanelAnswer } from "@/lib/admin-sales";
+import { COUPON_STATUS } from "@/lib/coupon";
 import { EmptyRow } from "@/components/admin/PanelParts";
 
 /**
@@ -17,14 +18,6 @@ import { EmptyRow } from "@/components/admin/PanelParts";
  * Kullanilmis kupon silinmez, pasife alinir; kullanimlari siparislerle
  * birlikte saklanir.
  */
-
-const STATUS: Record<CouponStatus, { label: string; tone: "green" | "amber" | "outline" | "grey" }> = {
-  active: { label: "Geçerli", tone: "green" },
-  scheduled: { label: "Planlandı", tone: "amber" },
-  expired: { label: "Süresi doldu", tone: "outline" },
-  exhausted: { label: "Sınır doldu", tone: "outline" },
-  inactive: { label: "Pasif", tone: "grey" },
-};
 
 export function CouponsClient() {
   const db = useDatabase();
@@ -80,7 +73,7 @@ export function CouponsClient() {
         </div>
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="sm:w-56">
           <option value="">Tüm durumlar</option>
-          {Object.entries(STATUS).map(([value, s]) => (
+          {Object.entries(COUPON_STATUS).map(([value, s]) => (
             <option key={value} value={value}>
               {s.label}
             </option>
@@ -120,7 +113,7 @@ export function CouponsClient() {
                   {c.perUserLimit && <div className="text-xs text-zw-grey-500">kişi başı {c.perUserLimit}</div>}
                 </td>
                 <td className="px-4 py-2.5">
-                  <Badge tone={STATUS[s].tone}>{STATUS[s].label}</Badge>
+                  <Badge tone={COUPON_STATUS[s].tone}>{COUPON_STATUS[s].label}</Badge>
                 </td>
                 <td className="px-4 py-2.5">
                   <div className="flex items-center justify-end gap-1">

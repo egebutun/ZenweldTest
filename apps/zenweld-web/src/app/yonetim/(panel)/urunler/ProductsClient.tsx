@@ -7,7 +7,7 @@ import { productWarehouseQuantity, useDatabase, useNow, warehouseSyncedAt } from
 import { Alert, Badge, Button, CampaignBadge, Input, ProductImage, Select } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useCatalogActions, type PanelAnswer } from "@/lib/admin-catalog";
-import { SECTION_TITLES, groupCategories, sectionGroups } from "@/lib/catalog";
+import { SECTION_OPTIONS, SECTION_TITLES, groupCategories, sectionGroups } from "@/lib/catalog";
 import Link from "@/components/common/Link";
 import { formatDateTime, formatPrice, priceWithVat } from "@zenweld/utils";
 
@@ -76,10 +76,11 @@ export function ProductsClient() {
           className="sm:w-56"
         >
           <option value="">Tüm bölümler</option>
-          <option value="ekipmanlar">Ekipmanlar</option>
-          <option value="guvenlik">Güvenlik</option>
-          <option value="aksesuarlar">Aksesuarlar</option>
-          <option value="dolgu-metalleri">Dolgu Metalleri</option>
+          {SECTION_OPTIONS.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.label}
+            </option>
+          ))}
         </Select>
       </div>
 

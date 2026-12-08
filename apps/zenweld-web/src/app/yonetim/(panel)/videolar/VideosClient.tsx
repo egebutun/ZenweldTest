@@ -234,14 +234,14 @@ export function VideosClient() {
                 <tr key={v.id}>
                   <td className="px-4 py-2.5">
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="sm" aria-label={`${i + 1}. videoyu yukarı taşı`} disabled={i === 0} onClick={() => void run(content.moveVideo(v, -1))}>
+                      <Button variant="ghost" size="sm" aria-label={`${i + 1}. videoyu yukarı taşı`} disabled={content.pending || i === 0} onClick={() => void run(content.moveVideo(v, -1))}>
                         <ArrowUp size={14} />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         aria-label={`${i + 1}. videoyu aşağı taşı`}
-                        disabled={i === videos.length - 1}
+                        disabled={content.pending || i === videos.length - 1}
                         onClick={() => void run(content.moveVideo(v, 1))}
                       >
                         <ArrowDown size={14} />
@@ -276,7 +276,7 @@ export function VideosClient() {
                   <td className="px-4 py-2.5">
                     <div className="flex justify-end gap-1">
                       {content.server && v.source === "file" && v.file?.status !== "ready" && (
-                        <Button variant="ghost" size="sm" aria-label={`${i + 1}. videoyu yeniden hazırla`} onClick={() => void run(content.retryVideo(v))}>
+                        <Button variant="ghost" size="sm" aria-label={`${i + 1}. videoyu yeniden hazırla`} disabled={content.pending} onClick={() => void run(content.retryVideo(v))}>
                           <RotateCcw size={14} />
                         </Button>
                       )}
@@ -287,6 +287,7 @@ export function VideosClient() {
                         variant="ghost"
                         size="sm"
                         aria-label={`${i + 1}. videoyu sil`}
+                        disabled={content.pending}
                         onClick={() => {
                           if (confirm("Bu video silinsin mi?")) void run(content.deleteVideo(v));
                         }}

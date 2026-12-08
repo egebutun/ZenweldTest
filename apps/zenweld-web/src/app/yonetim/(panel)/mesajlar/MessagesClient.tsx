@@ -11,6 +11,7 @@ import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { StatusNoteEditor } from "@/components/admin/StatusNoteEditor";
 import { RecordEmails } from "@/components/admin/EmailParts";
 import { ListPager, useListQuery } from "@/components/admin/ListControls";
+import { siteUrl } from "@/lib/admin-links";
 import { messageListFilter, messageListPage } from "@/lib/admin-lists";
 import { useRequestActions } from "@/lib/admin-requests";
 
@@ -219,7 +220,7 @@ function PageLink({ url }: { url: string }) {
   const path = sitePath(url, typeof window === "undefined" ? undefined : window.location.origin);
   if (!path) return <span className="break-all text-zw-grey-600">{url} (sitenin sayfası değil)</span>;
   return (
-    <a href={path} target="_blank" rel="noreferrer" className="text-zw-red-700 hover:underline">
+    <a href={siteUrl(path)} target="_blank" rel="noreferrer" className="text-zw-red-700 hover:underline">
       {path}
     </a>
   );

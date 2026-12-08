@@ -15,7 +15,7 @@ import { tr } from "@zenweld/i18n";
 import { useDatabase } from "@zenweld/store";
 import { FormRow, Input, Select, Textarea } from "@zenweld/ui";
 import { slugify } from "@zenweld/utils";
-import { SECTION_TITLES, categoryHref, groupDescription, groupHref, sectionGroups } from "@/lib/catalog";
+import { SECTION_OPTIONS, categoryHref, groupDescription, groupHref, sectionGroups } from "@/lib/catalog";
 import { categorySeo, groupSeo } from "@/lib/seo";
 import {
   ContentFormShell,
@@ -43,8 +43,6 @@ import { useCatalogActions } from "@/lib/admin-catalog";
  * Veritabani modunda kayit sunucuya gider (lib/admin-catalog.ts); sunucu ayni
  * kurallari yeniden dener.
  */
-
-const SECTIONS = Object.keys(SECTION_TITLES) as TopLevelSection[];
 
 const TEXT_TABS = [
   { id: "temel", label: "Temel Bilgiler" },
@@ -167,9 +165,9 @@ export function CategoryForm({ category, groupId }: { category?: Category; group
                   if (group) form.setDraft((d) => ({ ...d, section: group.section, group: group.slug }));
                 }}
               >
-                {SECTIONS.map((section) => (
-                  <optgroup key={section} label={SECTION_TITLES[section]}>
-                    {sectionGroups(section, db.categoryGroups).map((g) => (
+                {SECTION_OPTIONS.map((section) => (
+                  <optgroup key={section.id} label={section.label}>
+                    {sectionGroups(section.id, db.categoryGroups).map((g) => (
                       <option key={g.id} value={g.id}>
                         {g.name}
                       </option>
@@ -312,9 +310,9 @@ export function GroupForm({ group, section }: { group?: CategoryGroup; section?:
                 disabled={!isNew}
                 onChange={(e) => set("section", e.target.value as TopLevelSection)}
               >
-                {SECTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {SECTION_TITLES[s]}
+                {SECTION_OPTIONS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
                   </option>
                 ))}
               </Select>

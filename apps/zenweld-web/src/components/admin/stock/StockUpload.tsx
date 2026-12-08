@@ -5,6 +5,7 @@ import { AlertTriangle, Link2 } from "lucide-react";
 import {
   STOCK_FILE_NO_HEADER,
   STOCK_FILE_NO_MATCH,
+  columnLetter,
   diffStock,
   looksTruncated,
   matchStockRows,
@@ -18,8 +19,6 @@ import { useStockActions } from "@/lib/admin-stock";
 import { Alert, Badge, Button, Checkbox, Modal, Select } from "@zenweld/ui";
 import { formatPrice } from "@zenweld/utils";
 import { productChoices, productLabel, splitChoice, useAdminName } from "./shared";
-
-const colLetter = (i: number) => String.fromCharCode(65 + i);
 
 type View = "changes" | "unmatched" | "invalid";
 
@@ -111,10 +110,10 @@ export function StockUpload({
         <div className="rounded-[4px] bg-zw-grey-50 px-3 py-2 text-xs text-zw-grey-600">
           {columns ? (
             <>
-              Başlık satırı {columns.headerRow + 1}. Okunan sütunlar: Kod = {colLetter(columns.code)}, Adet ={" "}
-              {colLetter(columns.quantity)}
-              {columns.price !== undefined && <>, Fiyat = {colLetter(columns.price)}</>}
-              {withUrl && columns.url !== undefined && <>, Link = {colLetter(columns.url)}</>}
+              Başlık satırı {columns.headerRow + 1}. Okunan sütunlar: Kod = {columnLetter(columns.code)}, Adet ={" "}
+              {columnLetter(columns.quantity)}
+              {columns.price !== undefined && <>, Fiyat = {columnLetter(columns.price)}</>}
+              {withUrl && columns.url !== undefined && <>, Link = {columnLetter(columns.url)}</>}
               {columns.price === undefined && <> · fiyat sütunu bulunamadı</>}
               {withUrl && columns.url === undefined && <> · link sütunu bulunamadı</>}
             </>

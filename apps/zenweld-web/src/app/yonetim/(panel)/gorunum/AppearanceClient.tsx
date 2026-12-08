@@ -20,6 +20,10 @@ const PREVIEW = `Zenweld olarak, sektörün en prestijli etkinliklerinden birind
 
 Bu bir gövde paragrafıdır. Punto ve renk ayarlarını soldaki alanlardan değiştirdiğinizde bu önizleme anında güncellenir.`;
 
+/** Ayarin degerleri; kayit ani (updatedAt) karsilastirmaya girmez. */
+const RICH_TEXT_KEYS = (Object.keys(defaultSettings.richText) as (keyof RichTextStyle)[]).filter((key) => key !== "updatedAt");
+const styleKey = (style: RichTextStyle) => JSON.stringify(RICH_TEXT_KEYS.map((key) => style[key]));
+
 /**
  * GÖRÜNÜM — bicimli metinlerin (haber, blog, yasal metin...) punto ve
  * renkleri. Veritabani modunda kayit sunucuya yazilir (lib/admin-settings.ts).
@@ -33,12 +37,14 @@ export function AppearanceClient() {
   const [error, setError] = useState<string | null>(null);
 
   // Ayar baska yerde (baska sekmede) kaydedilirse form yenilenir; kaydedilmemis
-  // degisiklik varsa korunur. Baska verinin degismesi formu etkilemez.
-  const storedKey = JSON.stringify(stored);
+  // degisiklik varsa korunur. Baska verinin degismesi formu etkilemez. Kayit
+  // ani karsilastirilmaz: bu sekmedeki kayittan sonra form eski ani tasir ve
+  // sonraki degisiklikler hic gelmezdi (kalan notlar 6.7).
+  const storedKey = styleKey(stored);
   const [syncedKey, setSyncedKey] = useState(storedKey);
   if (syncedKey !== storedKey) {
     setSyncedKey(storedKey);
-    if (JSON.stringify(draft) === syncedKey) setDraft(stored);
+    if (styleKey(draft) === syncedKey) setDraft(stored);
   }
 
   const set = <K extends keyof RichTextStyle>(key: K, value: RichTextStyle[K]) =>

@@ -16,6 +16,7 @@ import { DOCUMENT_EXTENSIONS, documentPage, documentsOfSection, useDatabase, typ
 import { Alert, Badge, Button, Checkbox, FormRow, Input, Modal, Select, Textarea } from "@zenweld/ui";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useUploads } from "@/lib/admin-files";
+import { siteUrl } from "@/lib/admin-links";
 import { usePagesActions, type PanelAnswer } from "@/lib/admin-pages";
 import { formatBytes, openDocument } from "@/lib/documents";
 
@@ -203,7 +204,7 @@ function PageTextForm({ section, href, actions }: { section: DocumentSection; hr
     <div className="mb-5 space-y-3 rounded-[4px] border border-zw-grey-200 bg-white p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-bold uppercase tracking-wide text-zw-grey-700">Sayfa metni</h2>
-        <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-zw-red-600 hover:underline">
+        <a href={siteUrl(href)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-zw-red-600 hover:underline">
           Sayfayı aç <ExternalLink size={13} />
         </a>
       </div>
