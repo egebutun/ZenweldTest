@@ -68,7 +68,12 @@ export async function downloadListCsv(
   return null;
 }
 
-/** Arama kutusu: yazmayi birakinca (0,3 sn) adrese yazar. */
+/**
+ * Arama kutusu: yazmayi birakinca (0,3 sn) adrese yazar. Kutudan cikilinca
+ * (or. listeden bir kayda tiklaninca) bekleyen arama hemen yapilir:
+ * yoksa 0,3 sn sonra gelen arama, acilmakta olan kayit sayfasinin yerine
+ * listeye geri dondururdu (tiklama son gezinme olur ve kazanir).
+ */
 export function ListSearch({
   value,
   onSearch,
@@ -100,6 +105,8 @@ export function ListSearch({
     const q = text.trim();
     if (q === last.current) return;
     const timer = setTimeout(() => {
+      // Kutudan cikilinca arama yapildiysa ikinci kez aranmaz.
+      if (q === last.current) return;
       last.current = q;
       search(q);
     }, 300);
@@ -114,6 +121,12 @@ export function ListSearch({
         aria-label={label}
         value={text}
         onChange={(e) => setText(e.target.value)}
+        onBlur={() => {
+          const q = text.trim();
+          if (q === last.current) return;
+          last.current = q;
+          onSearch(q || undefined);
+        }}
         placeholder={placeholder}
         className="pl-9"
       />

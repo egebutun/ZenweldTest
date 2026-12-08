@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@zenweld/auth";
 import type { ErrorField } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
+import { getWriteFailed } from "@zenweld/store";
 
 /**
  * PANEL ISTEKLERININ ORTAK PARCASI (veritabani modu; Asama 5, KARARLAR K-99)
@@ -60,8 +61,13 @@ export function toPanelLogin(): void {
   window.location.replace(`/yonetim/giris?next=${encodeURIComponent(here)}`);
 }
 
-/** Demo modunda tarayiciya yazilan islemin sonucu. */
-export const localAnswer = (ok = true, id?: string): Promise<PanelAnswer> =>
+/**
+ * Demo modunda tarayiciya yazilan islemin sonucu. ok verilmezse son yazmanin
+ * sonucu kullanilir: tarayici deposu doluysa (kayit yazilamadi) islem
+ * "yapilamadi" der, "kaydedildi" demez (kalan notlar 6.1). Depo islevi
+ * localAnswer'dan once cagrilir; varsayilan deger cagri aninda okunur.
+ */
+export const localAnswer = (ok = !getWriteFailed(), id?: string): Promise<PanelAnswer> =>
   Promise.resolve(ok ? { ok: true, id } : { ok: false, error: tr.panel.failed });
 
 /**

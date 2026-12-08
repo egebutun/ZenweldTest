@@ -125,49 +125,82 @@ function pushStatus(order: Order, status: OrderStatus, at: string, note?: string
 }
 
 /**
- * Havale/EFT odemesi hesaba gecti: siparis hazirlanmaya baslar. Odeme suresi
- * dolmus siparis onaylanmaz, iptal edilir (false doner). Tarayici deposuna
- * yazilamazsa (dolu) null (kod incelemesi 9.5).
+ * Panelin siparis isleminin sonucu (demo modu; sunucuyla ayni kural):
+ * true yapildi; false siparisin simdiki durumunda yapilamaz (siparis yok
+ * ya da baska sekmede degisti); null tarayici deposuna yazilamadi (dolu).
  */
-export function markOrderPaid(id: string): boolean | null {
-  let paid = false;
+export type OrderStep = boolean | null;
+
+/** Islemi yalnizca uygun durumdaki siparise uygular; sonuc OrderStep. */
+function orderStep(id: string, allowed: (order: Order) => boolean, update: (order: Order, at: string, db: ZenweldDatabase) => void): OrderStep {
+  let done = false;
+  const written = updateOrder(id, (o, at, db) => {
+    if (!allowed(o)) return;
+    update(o, at, db);
+    done = true;
+  });
+  return written ? done : null;
+}
+
+/**
+ * Havale/EFT odemesi hesaba gecti: siparis hazirlanmaya baslar. Odeme suresi
+ * dolmus siparis onaylanmaz, iptal edilir ("expired"; sunucuda da islem
+ * basarili sayilir, siparis iptal gorunur). Odeme beklemeyen sipariste
+ * false, tarayici deposuna yazilamazsa null (kod incelemesi 9.5).
+ */
+export function markOrderPaid(id: string): "paid" | "expired" | false | null {
+  let result: "paid" | "expired" | false = false;
   const written = updateOrder(id, (o, at, db) => {
     if (o.status !== "awaiting_payment") return;
     if (isTransferExpired(o)) {
       pushStatus(o, "cancelled", at, PAYMENT_EXPIRED_NOTE);
       releaseRedemption(db, o.id, at);
+      result = "expired";
       return;
     }
     o.payment = { ...o.payment, paidAt: at };
     pushStatus(o, "preparing", at);
-    paid = true;
+    result = "paid";
   });
-  return written ? paid : null;
+  return written ? result : null;
 }
 
-/** Kargoya verildi: firma ve takip numarasi musteriye gosterilir. */
-export function shipOrder(id: string, carrier: string, trackingNumber: string): void {
-  updateOrder(id, (o, at) => {
-    o.shipment = { carrier, trackingNumber, shippedAt: o.shipment?.shippedAt ?? at };
-    if (o.status === "preparing") pushStatus(o, "shipped", at);
-  });
+/**
+ * Kargoya verildi (Hazirlaniyor -> Kargoda) ya da kargodaki siparisin firma
+ * ve takip numarasi duzeltildi: firma ve takip numarasi musteriye gosterilir.
+ */
+export function shipOrder(id: string, carrier: string, trackingNumber: string): OrderStep {
+  return orderStep(
+    id,
+    (o) => o.status === "preparing" || o.status === "shipped",
+    (o, at) => {
+      o.shipment = { carrier, trackingNumber, shippedAt: o.shipment?.shippedAt ?? at };
+      if (o.status === "preparing") pushStatus(o, "shipped", at);
+    },
+  );
 }
 
-export function markOrderDelivered(id: string): void {
-  updateOrder(id, (o, at) => {
-    if (o.status !== "shipped") return;
-    if (o.shipment) o.shipment.deliveredAt = at;
-    pushStatus(o, "delivered", at);
-  });
+export function markOrderDelivered(id: string): OrderStep {
+  return orderStep(
+    id,
+    (o) => o.status === "shipped",
+    (o, at) => {
+      if (o.shipment) o.shipment.deliveredAt = at;
+      pushStatus(o, "delivered", at);
+    },
+  );
 }
 
 /** Siparisi iptal eder; kupon kullanimi geri sayilir. */
-export function cancelOrder(id: string, note?: string): void {
-  updateOrder(id, (o, at, db) => {
-    if (o.status === "delivered" || o.status === "cancelled") return;
-    pushStatus(o, "cancelled", at, note);
-    releaseRedemption(db, o.id, at);
-  });
+export function cancelOrder(id: string, note?: string): OrderStep {
+  return orderStep(
+    id,
+    (o) => o.status !== "delivered" && o.status !== "cancelled",
+    (o, at, db) => {
+      pushStatus(o, "cancelled", at, note);
+      releaseRedemption(db, o.id, at);
+    },
+  );
 }
 
 export function saveOrderAdminNote(id: string, adminNote: string): boolean {

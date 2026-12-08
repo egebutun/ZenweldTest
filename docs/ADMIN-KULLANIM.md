@@ -220,7 +220,8 @@ alan seçilir, ekran okuyucu alanı etiketiyle okur.
   - Düzenlemede düğme **Değişiklikleri Kaydet**'tir. Kayıttan sonra yeşil
     "… kaydedildi." mesajı kısa süre görünür.
 - Hata olursa formun üstünde kırmızı mesaj çıkar ve form hatanın olduğu
-  sekmeye geçer.
+  sekmeye geçer. Kaydet altta olsa da ekran hataya kayar (aynı hata yeniden
+  çıkınca da); Görünüm ve Hakkımızda'da da aynı.
 - Pencereli ekranlarda (bayi, satıcı, temsilci, SSS, seçenek tanımı, belge)
   pencere **Kaydet** ile kapanır, **Vazgeç** ile değişiklik atılır. Mağaza
   Ayarları'ndaki POS ve oran pencereleri **Uygula** ile kapanır; değişiklik
@@ -234,7 +235,14 @@ alan seçilir, ekran okuyucu alanı etiketiyle okur.
   "Kaydedilemedi: tarayıcı deposu dolu, son değişiklik uygulanmadı. Büyük
   görselleri ya da kullanılmayan kayıtları silip tekrar deneyin." Bant
   **Kapat** ile kapatılır.
-- Bu durumda formlar "kaydedildi" mesajı göstermez.
+- Bu durumda formlar "kaydedildi" mesajı göstermez; listedeki ve
+  ekranlardaki işlemler (yayına al, sıra, sil, stok düzeltmesi, stok
+  süresi, sipariş işlemleri) "İşlem yapılamadı. Bağlantınızı kontrol edip
+  tekrar deneyin." der.
+- Demo modunda sipariş işlemleri sunucudaki kuralla aynıdır: siparişin
+  şimdiki durumunda yapılamayan işlem (ör. başka sekmede teslim edilmiş
+  siparişi kargoya verme) "Bu işlem siparişin şimdiki durumunda yapılamaz;
+  sayfayı yenileyin." der, sipariş değişmez.
 
 **Silme:**
 
@@ -254,8 +262,9 @@ Garantiler, Yorumlar, Üyeler, Bayilik Başvuruları ve Mesajlar; kurallar
 - Seçilen durum, arama ve sayfa adreste durur: geri tuşu önceki hale döner,
   adres paylaşılınca aynı liste açılır. Durum ya da arama değişince 1.
   sayfaya dönülür.
-- Arama yazmayı bırakınca (yaklaşık 0,3 saniye) yapılır; I, İ, ı ve i aynı
-  harf sayılır.
+- Arama yazmayı bırakınca (yaklaşık 0,3 saniye) yapılır; arama kutusundan
+  çıkınca (ör. listeden bir kayda tıklanınca) hemen yapılır, tıklanan kayıt
+  açılır. I, İ, ı ve i aynı harf sayılır.
 - Veritabanı modunda sunucu yalnızca o sayfanın kayıtlarını gönderir; yeni
   sayfa gelene kadar tablo soluk görünür.
 - **CSV İndir** (Teklifler, Garantiler, Üyeler) seçili süzgece uyan kayıtların

@@ -7,6 +7,7 @@ import { getRichTextStyle, useDatabase } from "@zenweld/store";
 import { Alert, Button, Checkbox, FormRow, Input, RichText } from "@zenweld/ui";
 import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
 import { useSettingsActions } from "@/lib/admin-settings";
+import { FormError, useFormError } from "@/components/admin/content-form";
 
 /** Ayarların etkisini canlı göstermek için kullanılan örnek metin. */
 const PREVIEW = `Zenweld olarak, sektörün en prestijli etkinliklerinden birinde yerimizi alıyoruz. Bu giriş paragrafıdır ve metnin ilk paragrafı her zaman biraz daha büyük gösterilir.
@@ -34,7 +35,8 @@ export function AppearanceClient() {
   const stored = getRichTextStyle(db);
   const [draft, setDraft] = useState<RichTextStyle>(stored);
   const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Yeni hatada ekran hataya kayar (Kaydet altta, hata ustte; kalan notlar 6.10).
+  const { error, attempt, setError } = useFormError();
 
   // Ayar baska yerde (baska sekmede) kaydedilirse form yenilenir; kaydedilmemis
   // degisiklik varsa korunur. Baska verinin degismesi formu etkilemez. Kayit
@@ -81,11 +83,7 @@ export function AppearanceClient() {
           <Alert tone="success">Görünüm ayarları kaydedildi.</Alert>
         </div>
       )}
-      {error && (
-        <div className="mb-4">
-          <Alert tone="danger">{error}</Alert>
-        </div>
-      )}
+      <FormError error={error} attempt={attempt} />
 
       <div className="mb-4">
         <Alert tone="info">

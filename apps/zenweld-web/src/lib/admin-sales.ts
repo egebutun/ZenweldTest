@@ -14,6 +14,7 @@ import {
   saveOrderAdminNote,
   saveReturnRequest,
   shipOrder,
+  type OrderStep,
 } from "@zenweld/store";
 import { localAnswer, recordRef, usePanelCall, type PanelAnswer } from "./admin-panel";
 
@@ -28,6 +29,12 @@ export type { PanelAnswer };
  * ortak akis: lib/admin-panel.ts). Demo modunda tarayicidaki veriye yazilir
  * (packages/store).
  */
+/** Demo modundaki siparis isleminin yaniti (OrderStep, packages/store › commerce.ts). */
+function orderAnswer(step: OrderStep): Promise<PanelAnswer> {
+  if (step === false) return Promise.resolve({ ok: false, error: tr.panel.wrongState });
+  return localAnswer(step === true);
+}
+
 export function useSalesActions() {
   const { server, pending, call } = usePanelCall("satis");
   const order = (o: Order) => recordRef("orders", o);
@@ -38,16 +45,21 @@ export function useSalesActions() {
     server,
     pending,
 
-    markPaid: (o: Order) =>
-      server ? call("odeme-alindi", order(o), "orders") : localAnswer(markOrderPaid(o.id) !== null),
+    // Demo modunda sonuc sunucuyla ayni: uygun olmayan durumda "yapilamaz",
+    // depoya yazilamazsa "islem yapilamadi" (kalan notlar 6.1).
+    markPaid: (o: Order) => {
+      if (server) return call("odeme-alindi", order(o), "orders");
+      const result = markOrderPaid(o.id);
+      return orderAnswer(result === null ? null : result !== false);
+    },
     ship: (o: Order, carrier: string, trackingNumber: string) =>
       server
         ? call("kargo", { ...order(o), carrier, trackingNumber }, "orders")
-        : (shipOrder(o.id, carrier, trackingNumber), localAnswer()),
+        : orderAnswer(shipOrder(o.id, carrier, trackingNumber)),
     markDelivered: (o: Order) =>
-      server ? call("teslim", order(o), "orders") : (markOrderDelivered(o.id), localAnswer()),
+      server ? call("teslim", order(o), "orders") : orderAnswer(markOrderDelivered(o.id)),
     cancel: (o: Order, note?: string) =>
-      server ? call("iptal", { ...order(o), note }, "orders") : (cancelOrder(o.id, note), localAnswer()),
+      server ? call("iptal", { ...order(o), note }, "orders") : orderAnswer(cancelOrder(o.id, note)),
     saveOrderNote: (o: Order, adminNote: string) =>
       server ? call("siparis-notu", { ...order(o), adminNote }, "orders") : localAnswer(saveOrderAdminNote(o.id, adminNote)),
     /** Basarisiz SAP aktarimini yeniden siraya alir (yalnizca veritabani modunda; demo modunda SAP yok). */

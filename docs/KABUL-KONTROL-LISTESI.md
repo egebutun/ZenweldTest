@@ -194,6 +194,12 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       klavyeden açılıp kapanır; "Dosya Yükle" Tab ile seçilir; simge
       düğmelerinin adı vardır ("2. görseli sil")
       (`tests/e2e/panel-erisilebilirlik.spec.ts`).
+- [ ] Panelde uzun formda (ör. ürün) sayfanın altına inip Kaydet'e basınca
+      hata çıkarsa ekran üstteki hataya kayar; aynı hata yeniden çıkınca da.
+- [ ] Panel listesinde arama yazıp hemen bir kayda tıklayınca o kayıt açılır;
+      bekleyen arama listeye geri döndürmez.
+- [ ] Demo modunda tarayıcı deposu doluyken panel işlemleri (stok süresi,
+      yayına al/kaldır) "İşlem yapılamadı" der, "Kaydedildi" demez.
 - [ ] Telefon genişliğinde menü, ürün sayfası, sepet, ödeme ve panel
       kullanılabilir.
 - [ ] Telefonda, tablette ve dizüstünde hiçbir sayfa yana taşmaz; sekmeler

@@ -11,6 +11,7 @@ import { ImageField } from "@/components/admin/ImageField";
 import { useImagesUploading } from "@/lib/admin-files";
 import { siteUrl } from "@/lib/admin-links";
 import { useContentActions } from "@/lib/admin-content";
+import { FormError, useFormError } from "@/components/admin/content-form";
 
 /**
  * HAKKIMIZDA SAYFASI DUZENLEYICI (KARARLAR K-45, K-160)
@@ -188,7 +189,8 @@ export function AboutClient() {
   const [draft, setDraft] = useState<AboutContent>(() => db.about);
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Yeni hatada ekran hataya kayar (Kaydet altta, hata ustte; kalan notlar 6.10).
+  const { error, attempt, setError } = useFormError();
   // Gorsel kucultulup yuklenirken Kaydet kapali (kod incelemesi 7.5).
   const imagesUploading = useImagesUploading();
 
@@ -250,11 +252,7 @@ export function AboutClient() {
         }
       />
 
-      {error && (
-        <div className="mb-4">
-          <Alert tone="danger">{error}</Alert>
-        </div>
-      )}
+      <FormError error={error} attempt={attempt} />
       {saved && (
         <div className="mb-4">
           <Alert tone="success">Kaydedildi. Hakkımızda sayfası güncellendi.</Alert>

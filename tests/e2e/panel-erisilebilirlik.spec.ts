@@ -12,9 +12,10 @@ test("açılır satır ok düğmesiyle klavyeden açılır ve kapanır; açık o
   await page.goto("/yonetim/mesajlar");
   // Yalnizca ana tablonun satirlari (ayrintida e-postalarin kendi tablosu var).
   const rows = page.locator("table").first().locator(":scope > tbody > tr");
-  const before = await rows.count();
   const toggle = page.getByRole("button", { name: /^Ayrıntılar: / }).first();
+  // Liste cizildikten sonra sayilir (sayim beklemez).
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  const before = await rows.count();
 
   await toggle.focus();
   await page.keyboard.press("Enter");
@@ -55,5 +56,23 @@ test("kayıt hatası ekran okuyucuya hemen okunur (role=alert)", async ({ page, 
   await page.getByRole("button", { name: "Kuponu Oluştur" }).click();
   // Next.js'in sayfa gecis duyurucusu da role="alert" tasir; hata kutusu metniyle secilir.
   await expect(page.getByRole("alert").filter({ hasText: "3–30 karakter" })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("uzun formda Kaydet'e alttan basılınca ekran üstteki hataya kayar; aynı hata yeniden çıkınca da", async ({ page, problems }) => {
+  await page.goto("/yonetim/urunler");
+  const [first, second] = (await readDb(page)).products;
+  // Kisa ekran (dizustu): form ekrana sigmaz, Kaydet altta yapisik kalir.
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await page.goto(`/yonetim/urunler/${first!.id}`);
+  await page.getByLabel("Ürün Kodu (SKU)").fill(second!.sku);
+  const error = page.getByRole("alert").filter({ hasText: "Ürün kodu" });
+  for (let i = 0; i < 2; i++) {
+    await page.mouse.wheel(0, 5000);
+    // Formun ustu (sekmeler; hata kutusu onlarin ustunde) ekranin disinda.
+    await expect(page.getByRole("tablist")).not.toBeInViewport();
+    await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
+    await expect(error).toBeInViewport();
+  }
   expect(problems).toEqual([]);
 });

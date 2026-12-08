@@ -75,8 +75,8 @@ export function getStockSettings(db: ZenweldDatabase = getSnapshot()): StockSett
   return stockSettingsOf(db);
 }
 
-export function saveStockSettings(stock: StockSettings): void {
-  mutate((db) => {
+export function saveStockSettings(stock: StockSettings): boolean {
+  return mutate((db) => {
     db.settings = { ...db.settings, stock };
   });
 }
@@ -362,8 +362,9 @@ export function setStockLevel(args: {
   by?: string;
   /** Gecmiste gorunecek urun adi */
   label: string;
-}): void {
-  mutate((db) => {
+}): boolean {
+  // Tarayici deposuna yazilamazsa false: panel "kaydedildi" demez.
+  return mutate((db) => {
     const at = nowIso();
     const key = stockKey(args);
     const find = () => stockOfSource(args.sourceType, args.sourceId, db).find((l) => stockKey(l) === key);
@@ -417,8 +418,8 @@ export function deleteStockLevel(args: {
   variantId?: string;
   by?: string;
   label: string;
-}): void {
-  mutate((db) => {
+}): boolean {
+  return mutate((db) => {
     const key = stockKey(args);
     const rows = stockOfSource(args.sourceType, args.sourceId, db);
     const row = rows.find((l) => stockKey(l) === key);
@@ -445,9 +446,9 @@ export function deleteStockLevel(args: {
 /* ------------------------------------------------------------------ */
 
 /** Bayinin kendi kodunu bizim urunumuze baglar; bir sonraki dosyada kendiliginden eslesir. */
-export function saveSkuAlias(alias: SkuAlias): void {
+export function saveSkuAlias(alias: SkuAlias): boolean {
   const code = normalizeCode(alias.code);
-  mutate((db) => {
+  return mutate((db) => {
     db.skuAliases = [
       ...db.skuAliases.filter((a) => !(a.sourceId === alias.sourceId && a.code === code)),
       { ...alias, code },

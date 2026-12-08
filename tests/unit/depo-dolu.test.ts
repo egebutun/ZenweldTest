@@ -1,6 +1,21 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { Order } from "@zenweld/data";
-import { addAddress, createReturnRequest, getSnapshot, markOrderPaid, mutate, placeOrder, saveCoupon } from "@zenweld/store";
+import {
+  addAddress,
+  cancelOrder,
+  createReturnRequest,
+  deleteStockLevel,
+  getSnapshot,
+  markOrderDelivered,
+  markOrderPaid,
+  mutate,
+  placeOrder,
+  saveCoupon,
+  saveSkuAlias,
+  saveStockSettings,
+  setStockLevel,
+  shipOrder,
+} from "@zenweld/store";
 
 /**
  * DEMO MODU: TARAYICI DEPOSU DOLUYKEN (kod incelemesi 1.7)
@@ -78,5 +93,57 @@ describe("tarayıcı deposu dolu", () => {
     expect(after.addresses).toEqual(before.addresses);
     expect(after.orders.find((o) => o.id === awaiting.id)).toEqual(awaiting);
     expect(after.coupons).toEqual(before.coupons);
+  });
+
+  it("sipariş işlemleri ve stok düzeltmeleri yazılamazsa null/false döner; panel “kaydedildi” demez (kalan notlar 6.1)", () => {
+    const preparing = getSnapshot().orders.find((o) => o.status === "preparing");
+    const stock = getSnapshot().dealerStock[0];
+    if (!preparing || !stock) throw new Error("Örnek veride hazırlanan sipariş ya da bayi stoğu yok.");
+    const before = structuredClone(getSnapshot());
+    fullBrowserStorage();
+
+    expect(shipOrder(preparing.id, "Yurtiçi Kargo", "T-1")).toBeNull();
+    expect(markOrderDelivered(preparing.id)).toBeNull();
+    expect(cancelOrder(preparing.id)).toBeNull();
+    const target = { sourceType: "dealer" as const, sourceId: stock.dealerId, productId: stock.productId, variantId: stock.variantId, label: "Ürün" };
+    expect(setStockLevel({ ...target, patch: { quantity: 7 } })).toBe(false);
+    expect(deleteStockLevel(target)).toBe(false);
+    expect(saveStockSettings({ staleDays: 9 })).toBe(false);
+    expect(saveSkuAlias({ sourceId: stock.dealerId, code: "BAYI-1", productId: stock.productId })).toBe(false);
+
+    const after = getSnapshot();
+    expect(after.orders).toEqual(before.orders);
+    expect(after.dealerStock).toEqual(before.dealerStock);
+    expect(after.settings).toEqual(before.settings);
+    expect(after.skuAliases).toEqual(before.skuAliases);
+  });
+});
+
+/**
+ * DEMO MODU: SIPARISIN DURUMU UYGUN DEGILSE (kalan notlar 6.1)
+ *
+ * Sunucuyla ayni kural: islem yalnizca uygun durumdaki siparise uygulanir;
+ * degilse false doner (panel "Bu işlem siparişin şimdiki durumunda
+ * yapılamaz" der). Teslim edilmis siparisin kargo bilgisi de degismez.
+ */
+describe("sipariş durumu uygun değilse", () => {
+  it("kargo yalnızca hazırlanan ve kargodaki siparişte; teslim yalnızca kargodakinde; iptal teslim edilmemiş ve iptal edilmemişte", () => {
+    const preparing = getSnapshot().orders.find((o) => o.status === "preparing");
+    const delivered = getSnapshot().orders.find((o) => o.status === "delivered");
+    if (!preparing || !delivered) throw new Error("Örnek veride hazırlanan ya da teslim edilmiş sipariş yok.");
+
+    expect(markOrderDelivered(preparing.id)).toBe(false);
+    expect(markOrderPaid(preparing.id)).toBe(false);
+    expect(shipOrder(preparing.id, "Yurtiçi Kargo", "T-1")).toBe(true);
+    expect(shipOrder(preparing.id, "Yurtiçi Kargo", "T-2")).toBe(true);
+    expect(getSnapshot().orders.find((o) => o.id === preparing.id)?.shipment?.trackingNumber).toBe("T-2");
+    expect(markOrderDelivered(preparing.id)).toBe(true);
+    expect(markOrderDelivered(preparing.id)).toBe(false);
+
+    const shipment = delivered.shipment;
+    expect(shipOrder(delivered.id, "Aras Kargo", "X-9")).toBe(false);
+    expect(getSnapshot().orders.find((o) => o.id === delivered.id)?.shipment).toEqual(shipment);
+    expect(cancelOrder(delivered.id)).toBe(false);
+    expect(cancelOrder("yok")).toBe(false);
   });
 });

@@ -65,24 +65,22 @@ export function useStockActions() {
         const ref = stored ? recordRef(kind(t), { id: key(t), updatedAt: stored.updatedAt }) : undefined;
         return call("satir", { ...body(t), patch: sent, ...(ref && { updatedAt: ref.updatedAt }), id: key(t) }, kind(t));
       }
-      setStockLevel({ sourceType: t.source.type, sourceId: t.source.id, productId: t.productId, variantId: t.variantId, patch, by: t.by, label: t.label });
-      return localAnswer();
+      // Tarayici deposuna yazilamazsa "kaydedildi" denmez (kalan notlar 6.1).
+      return localAnswer(setStockLevel({ sourceType: t.source.type, sourceId: t.source.id, productId: t.productId, variantId: t.variantId, patch, by: t.by, label: t.label }));
     },
     deleteStockLevel: (t: StockTarget, stored: StockRow): Promise<PanelAnswer> => {
       if (server) {
         const ref = recordRef(kind(t), { id: key(t), updatedAt: stored.updatedAt });
         return call("satir-sil", { ...body(t), updatedAt: ref.updatedAt });
       }
-      deleteStockLevel({ sourceType: t.source.type, sourceId: t.source.id, productId: t.productId, variantId: t.variantId, by: t.by, label: t.label });
-      return localAnswer();
+      return localAnswer(deleteStockLevel({ sourceType: t.source.type, sourceId: t.source.id, productId: t.productId, variantId: t.variantId, by: t.by, label: t.label }));
     },
     saveStockSettings: (staleDays: number, stored: StockSettings): Promise<PanelAnswer> => {
       if (server) {
         const ref = recordRef("settings", { id: "stock", updatedAt: stored.updatedAt });
         return call("ayar", { staleDays, ...(ref.updatedAt && { updatedAt: ref.updatedAt }), id: "stock" }, "settings");
       }
-      saveStockSettings({ staleDays });
-      return localAnswer();
+      return localAnswer(saveStockSettings({ staleDays }));
     },
 
     /**
@@ -119,8 +117,7 @@ export function useStockActions() {
     /** Bayinin kendi kodunu bizim urunumuze baglar; sonraki dosyalarda kendiliginden taninir. */
     saveSkuAlias: (source: StockSource, code: string, { productId, variantId }: { productId: string; variantId?: string }): Promise<PanelAnswer> => {
       if (server) return call("eslestir", { sourceType: source.type, sourceId: source.id, code, productId, variantId: variantId ?? "" });
-      saveSkuAlias({ sourceId: source.id, code, productId, variantId });
-      return localAnswer();
+      return localAnswer(saveSkuAlias({ sourceId: source.id, code, productId, variantId }));
     },
   };
 }

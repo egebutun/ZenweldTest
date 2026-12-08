@@ -28,11 +28,40 @@ type TextKeys<T> = { [K in keyof T]-?: T[K] extends string ? K : never }[keyof T
 /* Durum                                                               */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Formun hatasi. Her yeni hatada (ayni metin yeniden ciksa da) attempt
+ * artar; FormError kutuyu yeniden kurar ve ekrani hataya kaydirir: uzun
+ * formda hata ustte, Kaydet altta kalir (sahibinin karari; kalan notlar 6.10).
+ */
+export function useFormError() {
+  const [state, setState] = useState<{ error: string | null; attempt: number }>({ error: null, attempt: 0 });
+  return {
+    error: state.error,
+    attempt: state.attempt,
+    setError: (error: string | null) => setState((s) => ({ error, attempt: error ? s.attempt + 1 : s.attempt })),
+  };
+}
+
+/** Hata kutusu gorununce ekranin ortasina getirilir. */
+const showError = (node: HTMLDivElement | null) => {
+  node?.scrollIntoView({ block: "center" });
+};
+
+/** Formun hata kutusu (useFormError ile); yeni hatada ekran hataya kayar. */
+export function FormError({ error, attempt }: { error: string | null; attempt: number }) {
+  if (!error) return null;
+  return (
+    <div key={attempt} ref={showError} className="mb-4">
+      <Alert tone="danger">{error}</Alert>
+    </div>
+  );
+}
+
 /** Formun taslagi, sekmesi ve uyarilari. */
 export function useContentForm<T extends object>(initial: T, firstTab = "temel") {
   const [draft, setDraft] = useState<T>(initial);
   const [tab, setTab] = useState(firstTab);
-  const [error, setError] = useState<string | null>(null);
+  const { error, attempt, setError } = useFormError();
   const [saved, setSaved] = useState(false);
   // Kayit tarayici deposuna yazilamadiysa "kaydedildi" gosterilmez (panel uyarisi: AdminShell).
   const writeFailed = useWriteFailed();
@@ -43,6 +72,8 @@ export function useContentForm<T extends object>(initial: T, firstTab = "temel")
     tab,
     setTab,
     error,
+    /** Kacinci hata (FormError kutuyu yeniden kurar, ekran hataya kayar). */
+    attempt,
     setError,
     saved: saved && !writeFailed,
     set: <K extends keyof T>(key: K, value: T[K]) => setDraft((d) => ({ ...d, [key]: value })),
@@ -105,7 +136,7 @@ export function ContentFormShell({
   pending = false,
   children,
 }: {
-  form: { tab: string; setTab: (tab: string) => void; error: string | null; saved: boolean };
+  form: { tab: string; setTab: (tab: string) => void; error: string | null; attempt: number; saved: boolean };
   tabs: { id: string; label: string; badge?: number }[];
   savedText: string;
   submitLabel: string;
@@ -123,11 +154,7 @@ export function ContentFormShell({
         onSubmit();
       }}
     >
-      {form.error && (
-        <div className="mb-4">
-          <Alert tone="danger">{form.error}</Alert>
-        </div>
-      )}
+      <FormError error={form.error} attempt={form.attempt} />
       {form.saved && (
         <div className="mb-4">
           <Alert tone="success">{savedText}</Alert>

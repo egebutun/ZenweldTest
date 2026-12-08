@@ -45,6 +45,25 @@ test("siparişler 50'şer sayfalanır; durum, arama ve sayfa adreste durur", asy
   expect(problems).toEqual([]);
 });
 
+test("arama yazılıp hemen bir siparişe tıklanınca sipariş açılır; bekleyen arama listeye geri döndürmez", async ({ page, problems }) => {
+  await page.goto("/yonetim/siparisler");
+  const link = page.locator("tbody tr").first().getByRole("link").first();
+  const code = (await link.innerText()).trim();
+  // Siparis sayfasi yavas acilsin: aramanin 0,3 sn'lik beklemesi tiklamadan sonra dolar.
+  await page.route(/\/yonetim\/siparisler\/[^/?]+/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1000));
+    await route.continue();
+  });
+  await page.getByRole("searchbox", { name: "Siparişlerde ara" }).fill(code);
+  await link.click();
+  await expect(page).toHaveURL(/\/yonetim\/siparisler\/[^/?]+$/);
+  await expect(page.locator("h1")).toContainText(code);
+  // Bekleyen arama sonradan da listeye dondurmez.
+  await page.waitForTimeout(600);
+  await expect(page).toHaveURL(/\/yonetim\/siparisler\/[^/?]+$/);
+  expect(problems).toEqual([]);
+});
+
 test("iade talepleri: sayı ve yeni talep sayısı başlıkta; sayfa bilgisi altta", async ({ page, problems }) => {
   await page.goto("/yonetim/iade-talepleri");
   const db = await readDb(page);

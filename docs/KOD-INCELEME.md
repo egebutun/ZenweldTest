@@ -577,18 +577,10 @@ genişlemesi bu parçadan.
    - Yer: `lib/admin-log-labels.ts:61-63, 90`.
    - Düzeltme: `rich_text` → `/yonetim/gorunum`, `stock` → `/yonetim/stok`.
 
-**Yalnızca bir modda olanlar (K-110; 7. parça):** Stok geçerlilik süresi
-demo modunda sonucu denetlenmeden "Kaydedildi" diyor (`lib/admin-stock.ts`);
-sipariş işlemleri demo modunda her zaman "başarılı" dönüyor
-(`lib/admin-sales.ts`). Tek modda olan ekranların hepsi ADMIN-KULLANIM
-girişinde yazılı.
-
 **Hız (7. parça):** SEO.md › 18 › madde 32'ye taşındı.
 
 **Erişilebilirlik (7. parça)**
 
-- Uzun formda hata en üstte, Kaydet altta (hata ekran okuyucuya artık
-  okunuyor; ekranın hataya kaydırılması sahibine öneri).
 - Pencere (`Modal`) odağı içine almıyor ve tutmuyor (8. parçadaki pencere
   maddesiyle birlikte yapılacak).
 

@@ -100,3 +100,30 @@ test("örnek bayi ve satıcı stoğu sonraki ziyarette de güncel: 4 gün sonra 
   await expect(warning).toHaveText(today!);
   expect(problems).toEqual([]);
 });
+
+test("tarayıcı deposu doluyken stok süresi ve haber yayını “kaydedildi” demez; hata yazar (kalan notlar 6.1)", async ({ page, problems }) => {
+  await page.goto("/yonetim/stok");
+  const days = page.getByLabel("Gün");
+  const current = Number(await days.inputValue());
+  // Depo dolu: bundan sonraki yazmalar hata verir.
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Depo dolu", "QuotaExceededError");
+    };
+  });
+  await days.fill(String(current === 30 ? 31 : 30));
+  await page.getByRole("button", { name: "Kaydet", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "İşlem yapılamadı" })).toBeVisible();
+  await expect(page.getByText("Kaydedildi", { exact: true })).toHaveCount(0);
+
+  // Ortak yol (localAnswer): liste dugmeleri de hata gosterir.
+  await page.goto("/yonetim/haberler");
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Depo dolu", "QuotaExceededError");
+    };
+  });
+  await page.getByRole("button", { name: "Yayından kaldır" }).first().click();
+  await expect(page.getByRole("alert").filter({ hasText: "İşlem yapılamadı" })).toBeVisible();
+  expect(problems).toEqual([]);
+});
