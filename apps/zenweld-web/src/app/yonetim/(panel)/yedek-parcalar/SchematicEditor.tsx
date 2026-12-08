@@ -16,7 +16,7 @@ import {
 } from "@zenweld/data";
 import { Alert, Badge, Button, Input, Select } from "@zenweld/ui";
 import { SchematicView } from "@/components/service/Schematic";
-import { useUploads } from "@/lib/admin-files";
+import { FILE_PICKER_FOCUS, useUploads } from "@/lib/admin-files";
 import type { PanelAnswer } from "@/lib/admin-panel";
 import type { usePriceActions } from "@/lib/admin-prices";
 
@@ -130,14 +130,15 @@ export function SchematicEditor({
           {uploads.imageNote ? (
             <span className="text-xs text-zw-grey-500">{uploads.imageNote}</span>
           ) : (
-            <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-zw-grey-300 px-3 py-1.5 text-xs font-semibold hover:border-zw-ink ${busy ? "pointer-events-none opacity-50" : ""}`}>
+            <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-zw-grey-300 px-3 py-1.5 text-xs font-semibold hover:border-zw-ink ${FILE_PICKER_FOCUS} ${busy ? "pointer-events-none opacity-50" : ""}`}>
               <ImagePlus size={14} />
               {schematic.imageUrl ? "Görseli değiştir" : "Görsel yükle"}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 aria-label={`${schematic.title} görseli`}
-                className="hidden"
+                disabled={busy}
+                className="sr-only"
                 onChange={(e) => {
                   pickImage(e.target.files);
                   e.target.value = "";

@@ -196,6 +196,20 @@ dön** panelin ana ekranına götürür.
 **Form etiketleri:** Alanların etiketi alana bağlıdır; etikete tıklayınca
 alan seçilir, ekran okuyucu alanı etiketiyle okur.
 
+**Klavye ve ekran okuyucu:**
+
+- Açılır satırlar (Mesajlar, Bayilik Başvuruları, Servis Kayıtları, İade
+  Talepleri, E-posta, Stok › Ürün bazında) satırın sonundaki ok
+  düğmesiyle klavyeden de açılır (Tab, sonra Enter ya da boşluk); ekran
+  okuyucu açık ya da kapalı olduğunu söyler. Satıra fareyle tıklamak aynı
+  işi yapar.
+- **Dosya yükle** / **Dosya Yükle** (görsel alanları, ürün görselleri,
+  galeri, şema görseli) Tab ile seçilir; Enter dosya penceresini açar.
+- Yalnızca simgesi olan düğmelerin adı vardır (ör. "2. görseli sil",
+  "1. görseli bir öne al", "3. özelliği sil").
+- Kırmızı hata kutusu ekran okuyucuya hemen okunur; diğer kutular
+  sırası gelince okunur.
+
 **Kaydetme:**
 
 - Formlu ekranlarda (ürün, kategori, grup, haber, etkinlik, blog, yasal

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { AlertTriangle, ChevronDown } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useAuth } from "@zenweld/auth";
 import {
   SERVICE_FLOW_ERRORS,
@@ -33,6 +33,7 @@ import { WorkRecord } from "@/components/service/WorkRecord";
 import { ServiceHistory, ServiceStatusBadge, WarrantyState } from "@/components/service/RequestParts";
 import { pageParam, serviceListPage } from "@/lib/admin-lists";
 import { useRequestActions } from "@/lib/admin-requests";
+import { RowToggle } from "@/components/admin/PanelParts";
 
 /**
  * SERVIS KAYITLARI (Panel › Teknik Servis; KARARLAR K-134, K-143)
@@ -123,7 +124,7 @@ export function ServiceRequestsClient({ page, points: serverPoints }: { page?: S
                     )}
                   </td>
                   <td className="px-4 py-2.5 text-right">
-                    <ChevronDown size={16} className={`inline transition-transform ${open === r.id ? "rotate-180" : ""}`} />
+                    <RowToggle open={open === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)} label={r.code} />
                   </td>
                 </tr>
                 {open === r.id && (

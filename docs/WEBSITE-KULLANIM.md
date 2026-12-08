@@ -69,6 +69,9 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 - **Form etiketleri alanlara bağlıdır:** Etikete tıklayınca alan seçilir;
   ekran okuyucu alanı etiketiyle okur. Ödeme yöntemi gibi düğme
   gruplarında etiket grubun adıdır.
+- **Uyarı kutuları ekran okuyucuya okunur:** Kırmızı hata kutusu çıkınca
+  hemen okunur; bilgi, uyarı ve "kaydedildi" kutuları sırası gelince
+  okunur (sitede ve panelde aynı).
 - **KVKK notu:** Kişisel veri alan her formda "Kişisel verileriniz KVKK
   Aydınlatma Metni kapsamında işlenir." yazar; bağlantı `/yasal/kvkk`'ya gider.
 - **Yasal bağlantılar yeni sekmede açılır:** Formlardaki yasal metin

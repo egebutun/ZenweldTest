@@ -7,7 +7,7 @@ import { EMPTY_SLUG_ERROR, type ErrorField } from "@zenweld/data";
 import { useWriteFailed } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, ProductImage, Tabs, Textarea } from "@zenweld/ui";
 import { fromDateTimeLocal, slugify, toDateTimeLocal } from "@zenweld/utils";
-import { useUploads } from "@/lib/admin-files";
+import { FILE_PICKER_FOCUS, useUploads } from "@/lib/admin-files";
 import { siteUrl } from "@/lib/admin-links";
 import { errorTabOf } from "@/lib/admin-panel";
 import { AdminPageHeader } from "./AdminShell";
@@ -217,8 +217,7 @@ export function ContentTextFields<T>({
   );
 }
 
-const UPLOAD_LABEL =
-  "inline-flex h-11 cursor-pointer items-center gap-2 rounded-[4px] border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink";
+const UPLOAD_LABEL = `inline-flex h-11 cursor-pointer items-center gap-2 rounded-[4px] border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink ${FILE_PICKER_FOCUS}`;
 
 /** Tek gorsel (kapak veya logo): URL ile ya da dosya yukleyerek. */
 export function SingleImageField({
@@ -292,7 +291,7 @@ export function SingleImageField({
               <input
                 type="file"
                 accept="image/*"
-                className="hidden"
+                className="sr-only"
                 onChange={(e) => {
                   uploads.readImages(e.target.files, onChange, onError, { trimEdges });
                   e.target.value = "";
@@ -372,7 +371,7 @@ export function GalleryField({
               type="file"
               accept="image/*"
               multiple
-              className="hidden"
+              className="sr-only"
               onChange={(e) => {
                 uploads.readImages(e.target.files, (url) => onChange((list) => [...list, url]), onError);
                 e.target.value = "";
@@ -396,6 +395,8 @@ export function GalleryField({
             </div>
             <button
               type="button"
+              aria-label={`${i + 1}. fotoğrafı sil`}
+              title="Sil"
               onClick={() => onChange((list) => list.filter((_, x) => x !== i))}
               className="mt-2 w-full rounded-[3px] border border-zw-grey-300 py-1 text-xs text-zw-red-600 hover:border-zw-red-600"
             >

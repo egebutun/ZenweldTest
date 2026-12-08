@@ -587,18 +587,10 @@ girişinde yazılı.
 
 **Erişilebilirlik (7. parça)**
 
-- Yalnızca fareyle açılan satırlar (`<tr onClick>`):
-  `DealerApplicationsClient.tsx:69`, `ServiceRequestsClient.tsx:96`,
-  `MessagesClient.tsx:84`, `ReturnRequestsClient.tsx:70`,
-  `EmailParts.tsx:192`, `stock/StockByProduct.tsx:67`.
-- "Dosya Yükle" klavyeyle ulaşılamıyor (gizli dosya kutusu):
-  `ImageField.tsx:65`, `ImagesTab.tsx:80`, `content-form.tsx:303, 383`,
-  `SchematicEditor.tsx:140`.
-- Adı olmayan simge düğmeleri: `ImagesTab.tsx`, `ListTabs.tsx`,
-  `content-form.tsx` (`GalleryField`).
-- Hata ekran okuyucuya okunmuyor (`packages/ui/src/components/Misc.tsx:77`
-  `Alert`'te `role="alert"` yok); uzun formda hata en üstte, Kaydet altta.
-- Pencere (`Modal`) odağı içine almıyor ve tutmuyor.
+- Uzun formda hata en üstte, Kaydet altta (hata ekran okuyucuya artık
+  okunuyor; ekranın hataya kaydırılması sahibine öneri).
+- Pencere (`Modal`) odağı içine almıyor ve tutmuyor (8. parçadaki pencere
+  maddesiyle birlikte yapılacak).
 
 ### 8. Site sayfaları ve bileşenleri
 

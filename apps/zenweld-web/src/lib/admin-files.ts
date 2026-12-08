@@ -9,6 +9,14 @@ import { usePanelFeatures } from "@/components/admin/PanelFeatures";
 import { toPanelLogin } from "./admin-panel";
 
 /**
+ * "Dosya yükle" etiketinin odak cizgisi: dosya kutusu gorunmez (sr-only) ama
+ * Tab ile secilir; klavyeyle gelinince etiketin cevresi cizilir (kalan
+ * notlar 6.10). Etiket metni kutunun adi olarak okunur.
+ */
+export const FILE_PICKER_FOCUS =
+  "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-zw-red-600";
+
+/**
  * PANELDE DOSYA YUKLEME (KARARLAR K-101, K-104, K-108)
  *
  * Demo modunda gorsel tarayicida kucultulup tarayici deposuna yazilir

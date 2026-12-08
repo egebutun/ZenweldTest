@@ -2,7 +2,6 @@
 
 import { Fragment, useState } from "react";
 import Link from "@/components/common/Link";
-import { ChevronDown } from "lucide-react";
 import type { ReturnReason, ReturnRequest, ReturnRequestStatus } from "@zenweld/data";
 import type { ReturnListPage } from "@zenweld/db";
 import { listReturnRequests, useDatabase } from "@zenweld/store";
@@ -13,6 +12,7 @@ import { StatusNoteEditor } from "@/components/admin/StatusNoteEditor";
 import { ListPager, useListQuery } from "@/components/admin/ListControls";
 import { pageParam, returnListPage } from "@/lib/admin-lists";
 import { useSalesActions } from "@/lib/admin-sales";
+import { RowToggle } from "@/components/admin/PanelParts";
 
 const STATUS: Record<ReturnRequestStatus, { label: string; tone: "amber" | "grey" | "green" | "red" }> = {
   new: { label: "Yeni", tone: "amber" },
@@ -94,7 +94,7 @@ export function ReturnRequestsClient({ page }: { page?: ReturnListPage }) {
                     <Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge>
                   </td>
                   <td className="px-4 py-2.5 text-right">
-                    <ChevronDown size={16} className={`inline transition-transform ${open === r.id ? "rotate-180" : ""}`} />
+                    <RowToggle open={open === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)} label={r.code} />
                   </td>
                 </tr>
                 {open === r.id && (

@@ -60,6 +60,11 @@ export function EmptyState({
   );
 }
 
+/**
+ * Uyari kutusu. Ekran okuyucu icin: hata (danger) role="alert" ile hemen
+ * okunur; digerleri role="status" ile sirasi gelince (teknik servisteki
+ * ServiceNotice ile ayni kural; kalan notlar 6.10).
+ */
 export function Alert({
   tone = "info",
   children,
@@ -74,6 +79,8 @@ export function Alert({
     danger: "bg-zw-red-50 text-zw-red-800 border-zw-red-200",
   };
   return (
-    <div className={`rounded-[4px] border px-4 py-3 text-sm ${tones[tone]}`}>{children}</div>
+    <div role={tone === "danger" ? "alert" : "status"} className={`rounded-[4px] border px-4 py-3 text-sm ${tones[tone]}`}>
+      {children}
+    </div>
   );
 }

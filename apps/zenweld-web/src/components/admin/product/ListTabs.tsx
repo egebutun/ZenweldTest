@@ -43,6 +43,8 @@ export function SpecsTab({ draft, set }: ProductTabProps) {
             />
             <button
               type="button"
+              aria-label={`${i + 1}. özelliği sil`}
+              title="Sil"
               onClick={() => set("specs", draft.specs.filter((_, x) => x !== i))}
               className="self-center px-2 text-zw-grey-400 hover:text-zw-red-600"
             >
@@ -84,6 +86,8 @@ export function InTheBoxTab({ draft, set }: ProductTabProps) {
             />
             <button
               type="button"
+              aria-label={`${i + 1}. kutu içeriği maddesini sil`}
+              title="Sil"
               onClick={() => set("inTheBox", draft.inTheBox.filter((_, x) => x !== i))}
               className="shrink-0 px-2 text-zw-grey-400 hover:text-zw-red-600"
             >

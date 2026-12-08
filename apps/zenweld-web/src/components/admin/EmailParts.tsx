@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "@/components/common/Link";
-import { ChevronDown, Paperclip } from "lucide-react";
+import { Paperclip } from "lucide-react";
 import {
   DEFAULT_EMAIL_ADDRESS,
   EMAIL_STATUS_LABELS,
@@ -20,6 +20,7 @@ import { Alert, Badge, Button, FormRow, Input, Textarea } from "@zenweld/ui";
 import { formatDateTime } from "@zenweld/utils";
 import { entityHref, entityLabel } from "@/lib/admin-log-labels";
 import { useEmailActions, type SendAnswer } from "@/lib/admin-email";
+import { RowToggle } from "./PanelParts";
 
 /**
  * PANEL › E-POSTA PARCALARI (KARARLAR K-116)
@@ -230,7 +231,7 @@ export function EmailList({
                     <Badge tone={STATUS_TONE[m.status]}>{EMAIL_STATUS_LABELS[m.status]}</Badge>
                   </td>
                   <td className="px-4 py-2.5 text-right">
-                    <ChevronDown size={16} className={`inline transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                    <RowToggle open={isOpen} onToggle={() => setOpen(isOpen ? null : m.id)} label={m.subject || "E-posta"} />
                   </td>
                 </tr>
                 {isOpen && (

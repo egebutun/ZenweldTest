@@ -2,11 +2,12 @@
 
 import { Fragment, useMemo, useState } from "react";
 import Link from "@/components/common/Link";
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { isInStock } from "@zenweld/data";
 import { getStockSettings, listStockSources, retailersInStockFor, stockOfProduct, useDatabase, useNow } from "@zenweld/store";
 import { Input, ProductImage } from "@zenweld/ui";
 import { SOURCE_TYPE_LABEL, ageText, productLabel, sourceParam } from "./shared";
+import { RowToggle } from "../PanelParts";
 
 /**
  * Stok Matrisi > Ürün Bazında: bir urun hangi bayide/saticida kac adet.
@@ -77,7 +78,7 @@ export function StockByProduct({ initialProduct }: { initialProduct?: string }) 
                     <td className={`px-4 py-2.5 text-right font-semibold ${dealers === 0 ? "text-amber-700" : ""}`}>{dealers}</td>
                     <td className={`px-4 py-2.5 text-right font-semibold ${retailers === 0 ? "text-amber-700" : ""}`}>{retailers}</td>
                     <td className="px-4 py-2.5 text-right">
-                      <ChevronDown size={16} className={`inline transition-transform ${expanded ? "rotate-180" : ""}`} />
+                      <RowToggle open={expanded} onToggle={() => setOpen(expanded ? null : product.id)} label={product.name} />
                     </td>
                   </tr>
                   {expanded && (

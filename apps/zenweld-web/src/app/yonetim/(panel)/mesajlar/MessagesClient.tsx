@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { ChevronDown } from "lucide-react";
 import { sitePath } from "@zenweld/data";
 import type { CountedListPage, SupportMessageRecord } from "@zenweld/db";
 import { listSupportMessages, useDatabase } from "@zenweld/store";
@@ -14,6 +13,7 @@ import { ListPager, useListQuery } from "@/components/admin/ListControls";
 import { siteUrl } from "@/lib/admin-links";
 import { messageListFilter, messageListPage } from "@/lib/admin-lists";
 import { useRequestActions } from "@/lib/admin-requests";
+import { RowToggle } from "@/components/admin/PanelParts";
 
 type Status = SupportMessageRecord["status"];
 
@@ -104,7 +104,7 @@ export function MessagesClient({ page }: { page?: CountedListPage<SupportMessage
                     <Badge tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Badge>
                   </td>
                   <td className="px-4 py-2.5 text-right">
-                    <ChevronDown size={16} className={`inline transition-transform ${open === m.id ? "rotate-180" : ""}`} />
+                    <RowToggle open={open === m.id} onToggle={() => setOpen(open === m.id ? null : m.id)} label={m.name || m.email || m.phone || "Mesaj"} />
                   </td>
                 </tr>
                 {open === m.id && (

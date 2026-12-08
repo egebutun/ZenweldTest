@@ -188,6 +188,12 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       panelde ürün formunda "Ürün Adı"). Sayfa taraması her sayfada her
       etiketin bir alana bağlı olduğunu da dener
       (`tests/e2e/tarama.spec.ts`).
+- [ ] Kırmızı hata kutusu ekran okuyucuya hemen okunur (`role="alert"`);
+      diğer kutular `role="status"`.
+- [ ] Panelde açılır satırlar (ör. Mesajlar) satır sonundaki ok düğmesiyle
+      klavyeden açılıp kapanır; "Dosya Yükle" Tab ile seçilir; simge
+      düğmelerinin adı vardır ("2. görseli sil")
+      (`tests/e2e/panel-erisilebilirlik.spec.ts`).
 - [ ] Telefon genişliğinde menü, ürün sayfası, sepet, ödeme ve panel
       kullanılabilir.
 - [ ] Telefonda, tablette ve dizüstünde hiçbir sayfa yana taşmaz; sekmeler

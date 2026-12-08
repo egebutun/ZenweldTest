@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { GripVertical, ImagePlus, Trash2, Upload } from "lucide-react";
 import { Alert, Badge, Button, Input, ProductImage } from "@zenweld/ui";
-import { useUploads } from "@/lib/admin-files";
+import { FILE_PICKER_FOCUS, useUploads } from "@/lib/admin-files";
 import type { ProductTabProps } from "./types";
 import { tr } from "@zenweld/i18n";
 import { swapItems } from "@zenweld/utils";
@@ -72,14 +72,14 @@ export function ImagesTab({
           URL Ekle
         </Button>
         {!uploadNote && (
-          <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[4px] border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink">
+          <label className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-[4px] border border-zw-grey-300 px-4 text-sm font-semibold hover:border-zw-ink ${FILE_PICKER_FOCUS}`}>
             <Upload size={16} />
             Dosya Yükle
             <input
               type="file"
               accept="image/*"
               multiple
-              className="hidden"
+              className="sr-only"
               onChange={(e) => {
                 onFileUpload(e.target.files);
                 e.target.value = "";
@@ -108,6 +108,8 @@ export function ImagesTab({
             <div className="mt-2 flex gap-1">
               <button
                 type="button"
+                aria-label={`${i + 1}. görseli bir öne al`}
+                title="Bir öne al"
                 disabled={i === 0}
                 onClick={() => {
                   const next = [...draft.images];
@@ -120,6 +122,8 @@ export function ImagesTab({
               </button>
               <button
                 type="button"
+                aria-label={`${i + 1}. görseli sil`}
+                title="Sil"
                 onClick={() => set("images", draft.images.filter((_, x) => x !== i))}
                 className="flex-1 rounded-[3px] border border-zw-grey-300 py-1 text-xs text-zw-red-600 hover:border-zw-red-600"
               >

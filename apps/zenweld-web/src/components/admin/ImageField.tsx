@@ -2,7 +2,7 @@
 
 import { ImagePlus, X } from "lucide-react";
 import { ProductImage, useFieldId } from "@zenweld/ui";
-import { useUploads } from "@/lib/admin-files";
+import { FILE_PICKER_FOCUS, useUploads } from "@/lib/admin-files";
 
 /**
  * Tek gorsel alani: adres yapistirma veya dosya yukleme (yuklenen dosya
@@ -56,13 +56,13 @@ export function ImageField({
         {uploadNote && <p className="text-xs text-zw-grey-500">{uploadNote}</p>}
         <div className="flex gap-2">
           {!uploadNote && (
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-zw-grey-300 px-3 py-1.5 text-xs font-semibold hover:border-zw-ink">
+            <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-zw-grey-300 px-3 py-1.5 text-xs font-semibold hover:border-zw-ink ${FILE_PICKER_FOCUS}`}>
               <ImagePlus size={14} />
               Dosya yükle
               <input
                 type="file"
                 accept="image/*"
-                className="hidden"
+                className="sr-only"
                 onChange={(e) => {
                   uploads.readImages(e.target.files, (url) => onChange(url), onError);
                   e.target.value = "";

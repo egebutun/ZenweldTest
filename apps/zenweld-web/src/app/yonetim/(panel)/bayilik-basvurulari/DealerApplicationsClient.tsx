@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { ChevronDown } from "lucide-react";
 import type { CountedListPage, DealerApplicationRecord } from "@zenweld/db";
 import { listDealerApplications, useDatabase } from "@zenweld/store";
 import { Alert, Badge } from "@zenweld/ui";
@@ -11,6 +10,7 @@ import { StatusNoteEditor } from "@/components/admin/StatusNoteEditor";
 import { ListPager, useListQuery } from "@/components/admin/ListControls";
 import { dealerApplicationListPage, pageParam } from "@/lib/admin-lists";
 import { useRequestActions } from "@/lib/admin-requests";
+import { RowToggle } from "@/components/admin/PanelParts";
 
 type Status = DealerApplicationRecord["status"];
 
@@ -81,7 +81,7 @@ export function DealerApplicationsClient({ page }: { page?: CountedListPage<Deal
                     <Badge tone={STATUS[a.status].tone}>{STATUS[a.status].label}</Badge>
                   </td>
                   <td className="px-4 py-2.5 text-right">
-                    <ChevronDown size={16} className={`inline transition-transform ${open === a.id ? "rotate-180" : ""}`} />
+                    <RowToggle open={open === a.id} onToggle={() => setOpen(open === a.id ? null : a.id)} label={a.companyName} />
                   </td>
                 </tr>
                 {open === a.id && (
