@@ -28,10 +28,8 @@ kalan küçük işler [PLAN.md](PLAN.md)'dedir.
 
 0. [Sıradaki işler](#sıradaki-işler-sahibinin-sırasıyla)
 1. [Canlıya giden yol](#1-canlıya-giden-yol)
-2. [Sonda ayrı ayrı ele alınacak konular (sahibiyle)](#2-sonda-ayrı-ayrı-ele-alınacak-konular-sahibiyle)
-3. [Şirketten öğrenilecekler (kişiye göre)](#3-şirketten-öğrenilecekler-kişiye-göre)
-4. [Karar ya da bilgi bekleyen site işleri](#4-karar-ya-da-bilgi-bekleyen-site-işleri)
-5. Ayrıntılar, konu konu:
+2. [Şirketten öğrenilecekler (kişiye göre)](#2-şirketten-öğrenilecekler-kişiye-göre)
+3. Ayrıntılar, konu konu:
    - **Altyapı:** [Canlı sunucu](#canlı-sunucu-ve-vercel-temizliği) ·
      [Veriyi canlıya taşıma](#veriyi-canlıya-taşıma) ·
      [Veritabanı](#veritabanı--kalanlar) · [Ölçüm](#ölçüm-hız) ·
@@ -104,43 +102,18 @@ farkları: [README](../README.md) › Demo ve veritabanı modu.
 | 3 | **Müşteriye e-postalar:** sipariş onayı ve sözleşme kopyası (yasal zorunlu), havale hatırlatma, kargo bildirimi; teklif, servis, garanti ve iade durum bildirimleri | Sahibi (hangi e-postalar ve metinleri), sonra kod | [Online satış](#online-satış--canlıya-çıkmadan-önce) 5, [Müşteriye e-posta bildirimleri](#müşteriye-e-posta-bildirimleri-sipariş-dışı) |
 | 4 | **Gerçek ödeme:** sanal POS ya da ödeme kuruluşu, 3D Secure; kart bilgisi sunucumuza gelmez. Ödeme sağlayıcısı parçası hazır (`packages/db/src/payment.ts`, K-108): kuruluşun parçası eklenir, 3D Secure için ödeme iki adıma ayrılır, ödeme sayfası kart programını sunucudan alır; tahsilat işlem içinde yapıldığı için kuruluşa yanıt bekleme süresi 60 sn'den kısa tutulur ([SUNUCU.md](SUNUCU.md) › 6 › Bağlantı sınırları) | Ödeme kuruluşu anlaşması | [Online satış](#online-satış--canlıya-çıkmadan-önce) 1, [SUNUCU.md](SUNUCU.md) › Kartla ödeme |
 | 5 | **SAP stok bağlantısı:** okuma işine SAP'tan okuyan kaynağın eklenmesi (bugün deneme dosyası okunuyor); zamanlayıcının kurulması. Küçük iş; bilgiler gelince sırası beklenmeden yapılır | SAP ekibi; canlı sunucu | [Zenweld depo stoğu (SAP)](#zenweld-depo-stoğu-sap) |
-| 6 | **SAP satış siparişi aktarımı:** siparişi SAP'a yazan aktarıcı parça (`packages/db/src/sap-orders.ts` › `SapOrderExporter`; sıra, iş, yeniden deneme ve panel kutusu hazır, bugün deneme dosyasına yazıyor; SAP'a yanıt bekleme süresi 60 sn'den kısa tutulur, SUNUCU.md › 6 › Bağlantı sınırları), zamanlayıcının kurulması; SAP'a aktarılmış siparişin iptali ve iadesinin SAP'a bildirilmesi | SAP sipariş API'si; cari ve KDV kararları | [Zenweld depo stoğu (SAP)](#zenweld-depo-stoğu-sap), [Şirketten öğrenilecekler](#3-şirketten-öğrenilecekler-kişiye-göre) › SAP |
+| 6 | **SAP satış siparişi aktarımı:** siparişi SAP'a yazan aktarıcı parça (`packages/db/src/sap-orders.ts` › `SapOrderExporter`; sıra, iş, yeniden deneme ve panel kutusu hazır, bugün deneme dosyasına yazıyor; SAP'a yanıt bekleme süresi 60 sn'den kısa tutulur, SUNUCU.md › 6 › Bağlantı sınırları), zamanlayıcının kurulması; SAP'a aktarılmış siparişin iptali ve iadesinin SAP'a bildirilmesi | SAP sipariş API'si; cari ve KDV kararları | [Zenweld depo stoğu (SAP)](#zenweld-depo-stoğu-sap), [Şirketten öğrenilecekler](#2-şirketten-öğrenilecekler-kişiye-göre) › SAP |
 | 7 | **Form güvenliği:** istek sınırı ve bot koruması (canlıdan önce şart, K-98) | Kod; bot koruması seçimi | [Formlar — güvenlik](#formlar--güvenlik) |
 | 8 | **Dosya deposu (depo kararı):** panelden görsel ve belge yükleme hazır (sunucunun diski, `DOSYA_KLASORU`; K-108). Kalan: görsel ve videoların canlıda nerede duracağı (sunucunun diski ya da nesne deposu ve CDN; videolar için öneri Cloudflare R2 + CDN) ve yedeği, kullanılmayan dosyaların temizliği, web sunucusunun istek sınırı, Unsplash yerine gerçek fotoğrafların yüklenmesi (Unsplash fotoğrafları kaldırıldı) | Sahibi ve BT (depo seçimi) | [Görseller ve yüklenen dosyalar](#görseller-ve-yüklenen-dosyalar) |
 | 9 | **Hukuk ve muhasebe:** yasal metinler (bugün taslak), ETBİS kaydı, gerçek MERSİS no, kurumsal alıcının iade hakkının metinlere işlenmesi, KVKK saklama süreleri; e-Arşiv / e-Fatura | Hukuk danışmanı, mali müşavir | [Online satış](#online-satış--canlıya-çıkmadan-önce) 2–4, [Hesap silme](#hesap-silme--açık-konular-kvkk-ve-yasal-saklama) |
 | 10 | **Gerçek içerik ve değerler:** ürün bilgileri, fotoğraflar, fiyatlar; kargo ücreti, POS'lar ve vade farkları, IBAN'lar; blog yazıları | Sahibi | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler), [Ürün fotoğrafları](#ürün-fotoğrafları--eksikler), [Online satış](#online-satış--canlıya-çıkmadan-önce) 9, [Blog yazıları](#blog-yazıları--yayına-girmeden-önce) |
 | 11 | **Canlıya hazırlık (kod):** zamanlanmış işler (havale iptali, işlem kaydı temizliği, kampanya yenilemesi), hata izleme, yedekten geri dönme denemesi, performans ve güvenlik testleri, ölçümün canlıda tekrarı, örnek verinin koddan kaldırılması (canlıya zaten yüklenmez, K-91); oturum çerezinin `Secure` işareti ve yanlış yazılan `DATA_SOURCE`'un hata vermesi | Sunucu kararı | [Canlı sunucu](#canlı-sunucu-ve-vercel-temizliği), [Online satış](#online-satış--canlıya-çıkmadan-önce) 7, [SEO ve link yönlendirme](#seo-alanları-ve-link-yönlendirme), [Ölçüm](#ölçüm-hız) |
 
-Kime ne sorulacağı: [3](#3-şirketten-öğrenilecekler-kişiye-göre).
+Kime ne sorulacağı: [2](#2-şirketten-öğrenilecekler-kişiye-göre).
 
 ---
 
-## 2. Sonda ayrı ayrı ele alınacak konular (sahibiyle)
-
-Sahibinin kararı (2026-11-05, KARARLAR K-106): Aşağıdaki konuların her biri
-ayrı ayrı, derinlemesine ayar ve karar gerektirir; panelin veritabanına
-geçişi bittikten sonra (bitti) sahibiyle tek tek konuşulup düzenlenecek. O
-zamana kadar bugünkü düzen kalır; bu konularda kendiliğinden ayar ya da
-tasarım yapılmaz. Bir adımda bu konulardan biri gerekirse o adımın ihtiyacı
-kadarı, ileride gelecek bağlantılara (API) açık ve genişletilebilir yapılır
-(K-107; ör. kargo takip bağlantısı, K-105).
-
-| Konu | Bugün | Ayrıntılı notlar |
-|---|---|---|
-| **Fotoğraflar** (boyut, sıkıştırma, depolama, hız) | Örnek görseller sitenin klasöründe; veritabanı modunda panelde görsel dosya deposu ayarlıysa yüklenir, değilse adres girilir (K-101, K-108); iyileştirme sahibi söyleyince (K-102) | [Görseller ve yüklenen dosyalar](#görseller-ve-yüklenen-dosyalar), [Ürün fotoğrafları](#ürün-fotoğrafları--eksikler), [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) |
-| **Belgeler** (MSDS, sertifikalar, rehber) | Demo modunda dosya tarayıcıda; veritabanı modunda dosya deposu ayarlıysa yüklenir, değilse adres girilir (K-104, K-108) | [Görseller ve yüklenen dosyalar](#görseller-ve-yüklenen-dosyalar) |
-| **SEO** | Ürün, kategori, grup, blog, haber, etkinlik ve sabit sayfalarda SEO alanları; eski linkler veritabanı modunda sunucuda 301 (K-120), demo modunda tarayıcıda; eski zenweld.com'un 85 adresi 301 (K-121); site haritası, yapısal veri (K-123), sayfalama (K-124) | [SEO ve link yönlendirme](#seo-alanları-ve-link-yönlendirme), [SEO — anahtar kelime çalışması](#seo--anahtar-kelime-çalışmasından-kalan-işler) |
-| **Kargo** (ücret, firmalar, takip, entegrasyon) | Sabit ücret ve ücretsiz kargo sınırı, firma listesi, takip numarası elle girilir; firmaya takip adresi girilince müşteri ve panelde takip bağlantısı (K-105); kargo firması API'si yok | [Online satış](#online-satış--canlıya-çıkmadan-önce) 8–9 |
-| **İade** | Üye (bireysel ya da kurumsal) 14 gün içinde talep açar; panelde durum; para iadesi elle | [İade talebi](#i̇ade-talebi) 2–4 |
-| **SAP ayarları ve stok kontrolü** | Depo stoğu deneme dosyasından 15 dakikada bir okunur; stokta olmayan ürün sepete eklenmez; bayi stoğunda geçerlilik süresi | [Zenweld depo stoğu (SAP)](#zenweld-depo-stoğu-sap), [Bayi ve satıcı stokları](#bayi-ve-satıcı-stokları) |
-| **SAP'a sipariş kaydı** | Veritabanı modunda aktarım sırası hazır (K-108): ödemesi kesinleşen sipariş sıraya girer, iş gönderir, başarısızsa yeniden dener, panelde durum ve **Yeniden sıraya al**; SAP yerine deneme dosyasına yazıyor | [1](#1-canlıya-giden-yol) › 6, [Zenweld depo stoğu (SAP)](#zenweld-depo-stoğu-sap) |
-| **API ayarları** (SAP, ödeme, e-posta, kargo bağlantıları) | Bağlantı bilgileri yalnızca sunucuda ortam değişkeni; panelde yok (güvenlik kuralı) | [SUNUCU.md](SUNUCU.md), [Bağlantıların durumu](#bağlantıların-durumu-panelde--öneri) |
-| **Banka ve ödeme ayarları** | Mağaza Ayarları'nda POS tablosu, taksitler ve havale hesapları; ödeme temsili | [Online satış](#online-satış--canlıya-çıkmadan-önce) 1, 9; [SUNUCU.md](SUNUCU.md) › Kartla ödeme |
-| **E-postalar** (gönderen, metinler, müşteri bildirimleri) | Gönderici ve alıcılar Panel › E-posta › Adresler'de (K-116); servis kurulmadı, hiçbir e-posta gitmiyor | [Üyelik, oturum ve şifre](#üyelik-oturum-ve-şifre) 1, [Müşteriye e-posta bildirimleri](#müşteriye-e-posta-bildirimleri-sipariş-dışı) |
-
----
-
-## 3. Şirketten öğrenilecekler (kişiye göre)
+## 2. Şirketten öğrenilecekler (kişiye göre)
 
 Site canlıya çıkmadan önce şirketteki ilgili kişilerden (BT, SAP
 danışmanı, muhasebe, hukuk, kargo ve ödeme kuruluşu) öğrenilmesi ya da
@@ -437,44 +410,6 @@ kişiye verilir; o kişi doğrudan sunucuya girer
       [Bilgi] [Panel]
 - [ ] Sosyal medya hesaplarının adresleri doğru mu? Panelde Mağaza
       Ayarları › Şirket ve İletişim'de. [Panel]
-
----
-
-## 4. Karar ya da bilgi bekleyen site işleri
-
-Bir karara ya da bilgiye bağlı olduğu için bekleyen site işleri. Ayrıntısı
-olanlar ilgili bölüme bağlanmıştır.
-
-| İş | Neyi bekliyor | Ayrıntı |
-|---|---|---|
-| Çerez ayarları penceresi (analiz ve pazarlama çerezlerini ayrı açıp kapama) ve analiz kodlarının kurulması | Hangi analiz aracının kullanılacağı | [Çerezler ve yasal metinler](#çerezler-ve-yasal-metinler) 1–3, [Online satış](#online-satış--canlıya-çıkmadan-önce) 10 |
-| Kategori filtrelerinin değerleri ve ürünlere eşlenmesi | Ürünlerin kesinleşmesi; Şebeke Voltajı, Amper ve Güç değerleri. Bugünkü filtreler örnek (KARARLAR K-102) | [Kategori filtreleri](#kategori-filtreleri) |
-| Ürün karşılaştırma (bugün yok) | Ürünlerin kesinleşmesi; istenirse (KARARLAR K-102) | — |
-| Menü düzeni, sayfalar, metinler | Sahibinin kararı; bugünkü hepsi örnek (KARARLAR K-102). Dört ana bölüm kodda sabit; yeni bölüm ya da sayfa kod işidir | — |
-| Ürün Seçici'nin yeniden kurulması | Bütün ürünlerin kesinleşmesi; en son ele alınacak (KARARLAR K-69) | [Ürün Seçici ve arama](#ürün-seçici-ve-arama--en-son-yeniden-tasarlanacak) |
-| Site içi aramanın ayarları (çalışma prensibi; hangi kelimede hangi sayfa çıkar) | Sahibiyle sonra ele alınacak | [Ürün Seçici ve arama](#ürün-seçici-ve-arama--en-son-yeniden-tasarlanacak) › Site içi arama |
-| "İlgili Ürünler" öneri mantığı | Bölümdeki kararlar | [Ürün önerileri](#ürün-önerileri--ürün-sayfasındaki-i̇lgili-ürünler-yeniden-kurgulanacak) |
-| Teklif Al formunun soruları | Sahibinin göndereceği gerçek sorular | [Teklif Al formu](#teklif-al-formu--sorular-düzenlenecek) |
-| Ayrı ürünü seçeneğe dönüştürme ekranı | Gerçek ürünler girilmeye başlanınca karar | [Ürün seçenekleri](#ürün-seçenekleri-3-m--5-m-gibi) 2 |
-| Satıcı bilgilerinin sitede gösterilmesi (ETBİS, unvan, MERSİS) | ETBİS kaydı ve şirket bilgileri | [Satıcı bilgileri sitede](#satıcı-bilgileri-sitede-etbi̇s-unvan-mersi̇s) |
-| Kargo firması API'si (etiket, durum) | Kargo firması ve entegrasyon kararı | [Online satış](#online-satış--canlıya-çıkmadan-önce) 8 |
-| Müşterinin siparişini sitede iptal etmesi | İleride düşünülecek | [Müşterinin siparişi iptal etmesi](#müşterinin-siparişi-iptal-etmesi--ileride-düşünülecek) |
-| KVKK başvuru formu (2b) | İleride düşünülecek; hesap silme için 2a (Hesabımı Sil) seçildi | [Hesap silme](#hesap-silme--açık-konular-kvkk-ve-yasal-saklama) 10 |
-| Erişilebilirlik | Sahibin sıralaması; zorunlu değil | [Erişilebilirlik](#erişilebilirlik--önerilen-zorunlu-değil) |
-| Görsel optimizasyonu | Sahibin sıralaması; zorunlu değil. Görseller sahibi söyleyince; dosya deposu, gerçek fotoğraflar ve canlıya hazırlıkta hatırlatılır (KARARLAR K-102) | [Görsel optimizasyonu](#görsel-optimizasyonu--önerilen-zorunlu-değil) |
-| Gerçek fotoğraflar: ürünler (15 ürün ve 4 ürünün bir soğutma hali), blog kapakları, etkinlik fotoğrafları, anasayfa tanıtımındaki atölye fotoğrafı, satış temsilcileri, Force sayfası | Sahibinin bulup göndermesi | [Gerçek fotoğraflar — tam liste](#gerçek-fotoğraflar--tam-liste) |
-| Ekipmanların gerçek içeriği (açıklama, teknik özellikler, kutu içeriği, öne çıkanlar, kılavuz) | Sahibinin göndermesi (Force serisi 9 ürün geldi) | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 2 |
-| Geçici ürün kodlarının (`ZW-GECICI-…`) SAP kodlarıyla değiştirilmesi | SAP kodlarının açılması | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 6 |
-| Ekipmanların gerçek fiyatları ve seçenek fiyat farkları | Sahibinin göndermesi | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 3 |
-| Ara paket uzunluklarının gerçek değerleri | Sahibinin göndermesi | [Ürün içeriği](#ürün-içeriği--gerçek-fotoğraflar-ve-teknik-değerler) 4 |
-| Jasic lazer kaynak ürünleri (2026-10-27 listesindeki 6 model; belki çok sonra) | Sahibinin seçenekleri ayrıntılı açıklaması | [Jasic lazer kaynak ürünleri](#jasic-lazer-kaynak-ürünleri--sahibi-ayrıntılı-açıklayacak) |
-| Teklif, servis, garanti ve iade durumlarında müşteriye e-posta | Hangi bildirimlerin gideceği ve metinleri | [Müşteriye e-posta bildirimleri](#müşteriye-e-posta-bildirimleri-sipariş-dışı) |
-| Teknik servis modülünün açık soruları ve gerçek verisi | Sahibinin kararı; SAP danışmanının cevapları | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9 |
-| Yöneticinin kendi şifresini panelden değiştirmesi | Şimdi yapılmıyor (K-105) | [Üyelik, oturum ve şifre](#üyelik-oturum-ve-şifre) 2 |
-| SEO: anti-spatter (C1), ad, başlık ve link kalıbı (C2), ürün gamı fırsatları (C3), Search Console doğrulaması (C4), teslim süresi ve iade kargo ücreti (C5), barkod (C6), videolara ayrı sayfa (C8) | Sahibinin kararı ya da bilgisi; C4 için BT | [SEO — anahtar kelime çalışması](#seo--anahtar-kelime-çalışmasından-kalan-işler) C |
-| Sitenin tasarımı | Sahibi yapacak | [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) |
-| Anasayfa: kurumsal metin, güven şeridi bilgileri ve sayılarının kontrolü, gerçek metinler, yeni videoların ürünleri | Sahibinin göndermesi | [Anasayfa](#anasayfa--sahibinden-gelecekler-ve-sonraki-işler) |
-| Görsel düzenleyici (önizleme, sürükle, ölçekle) ve sayfa görsellerinin panelden değişmesi | Tasarımın bitmesi (fotoğrafların yeri ve sayısı kesinleşince) | [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) 6 |
 
 ---
 
@@ -913,7 +848,7 @@ deneme dosyalarıyla çalışıyor ([SUNUCU.md](SUNUCU.md) › 11).
   - **Salt okunur veritabanı kullanıcısı:** Görünüme doğrudan bağlanılır. Daha basit; ama sunucudan SAP veritabanına ağ erişimi (VPN ya da güvenlik duvarı izni) gerekir.
 - **Sipariş:** Service Layer üzerinden satış siparişi oluşturulur (müşteri kartı; satırlarda kalem kodu, adet, fiyat, depo).
 
-**Kalanlar** (SAP ekibine sorulacaklar: [3](#3-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı):
+**Kalanlar** (SAP ekibine sorulacaklar: [2](#2-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı):
 
 1. **Stok:** SAP bilgileri gelince yalnızca SAP'a bağlanan küçük kaynak
    parçası yazılır; okuma kuralları ve yazma değişmez.
@@ -1012,7 +947,8 @@ müşteriye elle e-posta yazabilir (K-116).
 Sipariş bildirimleri "Online satış" 5'te. Ayrıca:
 
 1. Teklif talebinin durumu panelde değişince (İnceleniyor, Teklif Gönderildi…).
-2. Servis talebinin durumu değişince.
+2. Servis talebinin durumu değişince (teknik servis modülünün açık
+   konusu: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9).
 3. Garanti kaydı alındığında ve panelde bitiş tarihi değişince.
 4. İade talebinin durumu panelde değişince (İnceleniyor, Onaylandı,
    Reddedildi).
@@ -1020,30 +956,6 @@ Sipariş bildirimleri "Online satış" 5'te. Ayrıca:
 Hangi bildirimlerin gönderileceği ve metinleri kararlaştırılmalı. Yeni tür
 eklenince [VERITABANI.md](VERITABANI.md) › `email_settings` › E-posta
 türleri listesine ve panelin tür sekmelerine (`EMAIL_KINDS`) eklenir.
-
-### Servis talebinin akışı
-
-Teknik servis modülünün 3. aşamasıyla değişti (KARARLAR K-134, K-143;
-[IS-KURALLARI.md › Servis talebi](IS-KURALLARI.md#9-servis-talebi)): talep
-en yakın servis noktasına kendiliğinden atanır, servis kendi panelinden
-üstlenir; paneldeki iki hazır e-posta kalktı. Kalanlar:
-
-1. **E-posta metinleri:** Müşteriye ve servise giden metinler taslaktır
-   (`packages/data/src/service.ts`); sahibiyle birlikte son hali verilir.
-   İmzaya destek e-postası ve telefonu eklenebilir.
-2. **Servis hesaplarının e-posta adresleri:** "Yeni talebiniz var"
-   e-postası servis hesaplarının adresine gider; gerçek hesaplar canlıdan
-   önce Servis Hesapları'ndan girilir ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)
-   › 9).
-3. **Servis noktalarının konumu:** Atama il merkezinden servisin
-   haritadaki konumuna kuş uçuşu uzaklıkla yapılır; bayilerin ve merkez
-   servisin enlem/boylamı gerçek adreslerine göre girilmelidir. İlçe
-   merkezleri listede yok; aynı ildeki servisler arasında uzaklık il
-   merkezine göre ölçülür.
-4. **Servis durumu değişince müşteriye e-posta** (yukarıda 2): bugün
-   yalnızca talep alınınca e-posta gider; ücret onayı ve tamamlandı
-   e-postaları modülün 5. aşamasında ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)
-   › 8).
 
 ## Teknik servis modülü
 
@@ -1058,7 +970,7 @@ K-131–K-135, K-140, K-141).
   orada işaretlenir).
 - Sahibinden ve şirketten beklenenler, canlıdan önce panelden
   girilecekler: [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9; SAP danışmanına sorulacaklar
-  ayrıca [3](#3-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı ›
+  ayrıca [2](#2-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı ›
   Seri numaraları'nda.
 
 ## Bayi ve satıcı stokları
@@ -1188,7 +1100,8 @@ panelden yazma ve yanıtlama, posta kutusundan gelen yanıtlar. Kalanlar:
    yanıt panele gelmez. Gerekirse Resend'in gönderdiği Message-ID
    okunup saklanır. [Kod]
 3. **E-posta metinleri:** Müşteriye ve servislere gidecek e-postaların
-   metinleri taslaktır; sahibiyle yazılacak ([Servis talebinin akışı](#servis-talebinin-akışı) 1).
+   metinleri taslaktır; sahibiyle yazılacak (servis e-postaları:
+   [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) › 9).
 4. **Ekler:** Gelen e-postanın ekleri bugün posta kutusunda kalır; panelde
    yalnızca adları görünür. İstenirse ekler dosya deposuna alınır;
    panelden ek gönderme de istenirse eklenir. [Karar]
@@ -1201,7 +1114,7 @@ panelden yazma ve yanıtlama, posta kutusundan gelen yanıtlar. Kalanlar:
 Alt bilgideki bülten kaydı bugün hiçbir yere gönderilmiyor ve saklanmıyor.
 Üye olurken işaretlenen "haber ve kampanya e-postaları" izni yalnızca üye
 kaydında duruyor (`newsletter` alanı). Hangi bülten servisinin kullanılacağı
-karar bekliyor ([3](#3-şirketten-öğrenilecekler-kişiye-göre) › Pazarlama).
+karar bekliyor ([2](#2-şirketten-öğrenilecekler-kişiye-göre) › Pazarlama).
 
 1. Servis seçilince bülten kayıtları ve üyelerin izinleri bu servise
    gönderilmeli.
@@ -1509,7 +1422,7 @@ deposu kurulurken, gerçek fotoğraflar gelince ve canlıya hazırlıkta
 sahibine hatırlatılır. Kalanlar:
 
 1. **Depo kararı: deponun yeri ve yedeği** sahibi ve BT ile kesinleşir
-   ([3](#3-şirketten-öğrenilecekler-kişiye-göre) › BT):
+   ([2](#2-şirketten-öğrenilecekler-kişiye-göre) › BT):
    - **Sunucunun diski:** hazır, ek ücret yok; klasör yedeğe eklenmeli,
      birden fazla sunucuda ortak disk gerekir.
    - **Nesne deposu ve CDN** (S3 uyumlu, ör. Cloudflare R2): dosyalar
@@ -1737,6 +1650,12 @@ değişikliği bugün Google'da bir şey kaybettirmez.
    (`/videolar/<ad>`) açılırsa videolar video sonuçlarına girebilir
    ([SEO.md](SEO.md) › 16 › 6; K-123, K-125). Yapılırsa her video sayfası
    site haritasına video bilgisiyle girer; `robots.txt` değişmez.
+8. **C9 · Yönlendirme listesindeki iki eşleştirme:** eski Arc 200 ve Arc
+   200S ForceArc 200'e mi gitsin (bugün MMA Elektrot kategorisine)? Eski
+   Ultimate 400 ACDC'nin iPanel'e gitmesi onaylanıyor mu? Karar gelince
+   `apps/zenweld-web/eski-site-yonlendirmeleri.json` ile
+   `docs/seo/yonlendirme-listesi.csv`'deki satırlar değişir ([SEO.md](SEO.md)
+   › 15).
 
 ## Ürün Seçici ve arama — en son yeniden tasarlanacak
 

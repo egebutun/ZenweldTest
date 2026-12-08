@@ -2133,8 +2133,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   derinlemesine konuşulup düzenlenir.
 - O zamana kadar bugünkü düzen kalır; bu konularda kendiliğinden ayar ya
   da tasarım yapılmaz.
-- Liste: [YAPILACAKLAR.md](YAPILACAKLAR.md) › Sonda ayrı ayrı ele
-  alınacak konular.
+- Liste: [PLAN.md](PLAN.md) › 2 › Sonda ayrı ayrı konuşulacaklar.
 - **Neden:** Sahibinin kararı; her biri ayrı ayrı derin ayar gerektiren
   konular.
 

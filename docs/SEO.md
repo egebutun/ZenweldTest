@@ -858,6 +858,11 @@ adres, yeni adres, durum, not, eski site haritasında mı).
 - **Karar bekleyen:** Anti-spatter (çapak önleyici) satılacak mı;
   şirkete sorulacak (YAPILACAKLAR › SEO, C1). Bugün Aksesuarlar'a
   yönleniyor; satılırsa ürün eklenir ve satırı ona çevrilir.
+- **Karar bekleyen (C9):** Eski Arc 200 ve Arc 200S'nin yeni sitedeki
+  karşılığı ForceArc 200 mü? Bugün ürün yeni sitede yok sayılıp MMA
+  Elektrot kategorisine yönleniyor; "zenweld arc 200" Google'da
+  aranıyor. Eski Ultimate 400 ACDC'nin iPanel'e gitmesi eski sayfanın
+  metninden bulundu (yukarıda); sahibinin onayı bekleniyor.
 - Aynı adresler `www.zenweld.com` ile de yönlenmeli; eski site bugün
   `zenweld.com`'u `www.zenweld.com`'a yönlendiriyor.
 - `zenweld.vercel.app` eski sitenin Vercel'deki ikinci adresidir; bu
@@ -961,7 +966,7 @@ Google'da üst sıralara çıkmak için yapılacakların tam listesi. İşaretli
 maddeler bugün hazır; işaretsizler sırayla yapılıp işaretlenir. Her
 maddenin sonunda kimin yapacağı yazar: **Panel** (sahibi, yönetim
 panelinden), **Kod** (sahibinin onayıyla, kod değişikliği), **Sahibi**
-(site dışı işler). SEO işlerinin sırası ve numarası (B1–B7, A1–A8, C1–C8):
+(site dışı işler). SEO işlerinin sırası ve numarası (B1–B8, A1–A8, C1–C9):
 [YAPILACAKLAR.md](YAPILACAKLAR.md) › SEO — anahtar kelime çalışmasından
 kalan işler.
 
@@ -1300,6 +1305,9 @@ sinyal.
       ([17. bölüm](#17-googleın-ücretsiz-araçları-ve-analizin-tekrarlanması)
       › 5). İstanbul ve İzmir profillerinde yönetici yetkisi alındı;
       bilgiler tamamlanacak. **Sahibi**
+- [ ] İki profilin açıklama metinleri (İstanbul merkez, İzmir fabrika)
+      anahtar kelime haritasına göre yazılır; sahibi profile girer.
+      **SEO sohbeti**, sonra **Sahibi**
 - [ ] Şirket adı, adres ve telefon her yerde aynı yazılmalı (site, profil,
       bayi listeleri, pazar yerleri). **Sahibi**
 - [ ] Yetkili bayi ve satış temsilcisi sayfalarında il adları metin olarak

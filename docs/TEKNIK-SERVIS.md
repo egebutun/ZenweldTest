@@ -1177,6 +1177,17 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
 - [ ] Canlıya çıkmadan: yetkili servislerin ve merkez servisin gerçek
       hesapları, e-posta adresleri ve teknisyen isimleri panelden girilir
       (Teknik Servis › Servis Hesapları).
+- [ ] Canlıya çıkmadan: bayilerin ve merkez servisin haritadaki konumu
+      (enlem, boylam) gerçek adreslerine göre girilir. Atama müşterinin
+      il merkezinden bu konuma kuş uçuşu uzaklıkla yapılır; ilçe
+      merkezleri listede yok (K-134).
+- [ ] Servis e-postalarının metinleri (müşteriye ve servise;
+      `packages/data/src/service.ts`) taslaktır; son hali sahibiyle
+      birlikte verilir. İmzaya destek e-postası ve telefonu eklenebilir.
+- [ ] Servisin durumu değişince müşteriye e-posta gitsin mi? Bugün
+      yalnızca talep alındı, ücret onayınızı bekliyor ve tamamlandı
+      e-postaları var ([10](#10-bilinen-sınırlar) › Müşteriye durum
+      e-postası).
 - [ ] Canlıya çıkmadan: bayilerin gerçek VKN'leri Panel › Bayiler'e
       girilir (SAP'taki alıcı bayiyle bu numarayla eşleşir; örnek
       veridekiler temsilidir).
@@ -1189,7 +1200,7 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
       2.1'den beri tutuluyor; ek iş gerekmedi.
 
 **SAP danışmanından** (liste:
-[YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
+[YAPILACAKLAR.md](YAPILACAKLAR.md#2-şirketten-öğrenilecekler-kişiye-göre)
 › SAP danışmanı › Seri numaraları)
 
 - [ ] Seri numarası SAP'ta hangi belgede seçiliyor; "seri numaralı

@@ -107,7 +107,7 @@ cevaplara bağlıdır.
 ## 2. Kararlarınız ve onaylarınız — Sahibi
 
 Her karar gelince kodu yapılır ve KARARLAR'a yazılır. Öneriler benim.
-Başka aşamalardaki kararlar kendi yerinde yazılı (ör. SEO C1–C8 › 6, SAP
+Başka aşamalardaki kararlar kendi yerinde yazılı (ör. SEO C1–C9 › 6, SAP
 K-136 › 8).
 
 **Ödeme ve kupon**
@@ -216,24 +216,38 @@ K-136 › 8).
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
-**Sonda ayrı ayrı konuşulacaklar** (K-106; [Y](YAPILACAKLAR.md) › 2):
-fotoğraflar, belgeler, SEO, kargo, iade, SAP ayarları ve stok kontrolü,
-SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
+**Sonda ayrı ayrı konuşulacaklar** (K-106, K-107): her biri derin ayar
+ister; o zamana kadar bugünkü düzen kalır.
+
+- fotoğraflar ve belgeler ([Y](YAPILACAKLAR.md) › Görseller ve yüklenen
+  dosyalar, Ürün fotoğrafları);
+- SEO (6. aşama);
+- kargo ([Y](YAPILACAKLAR.md) › Online satış 8–9);
+- iade ([Y](YAPILACAKLAR.md) › İade talebi);
+- SAP ayarları, stok kontrolü ve SAP'a sipariş kaydı ([Y](YAPILACAKLAR.md)
+  › Zenweld depo stoğu, Bayi ve satıcı stokları; 8 › 5–6);
+- API ayarları ([SUNUCU.md](SUNUCU.md); [Y](YAPILACAKLAR.md) ›
+  Bağlantıların durumu);
+- banka ve ödeme ayarları ([Y](YAPILACAKLAR.md) › Online satış 1, 9);
+- e-postalar ([Y](YAPILACAKLAR.md) › Üyelik 1, Müşteriye e-posta
+  bildirimleri).
 
 **Onaylarınız ve küçük konular**
 
 - Teknik servisin 2.3, 3, 4, 5 ve 7. aşamaları onayınızı bekliyor
   ([TS](TEKNIK-SERVIS.md) › Durum).
-- Önceki konuşmalardan kalan küçük konular (ayrıntısı sizinle teyit
-  edilecek):
-  - bayilik başvurusunda "E-posta gönder" kutusu;
-  - yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
-  - Hesabım › Değerlendirmelerim;
-  - panelde E-posta menüsünün yeri;
-  - Force ürünlerinin 4a/4b/4c adlandırması;
-  - panel formu hatası (#181; "başla" demenizi bekliyor).
-- Ertelenenler: arama terimleri, Force sayfasının panelden yönetimi,
-  fotoğraf düzenleyici.
+- Önceki konuşmalardan kalan küçük konular:
+  - öneri: Bayilik başvurularına "E-posta gönder" kutusu;
+  - öneri: yazışma satırında iç kimlik yerine kayıt numarası (SRV-…);
+  - Hesabım'a "Değerlendirmelerim" eklensin mi?
+  - Panel › E-posta menüde "Müşteriler ve Servis" altında kalsın mı?
+  - Force sayfası: 4a ürün sayfalarındaki teknik değerler kataloğa
+    uydurulsun mu; 4c Teknik Özellikler tablosundaki makine seçimi kalsın
+    mı ("Makinası / Makinesi" 23'te);
+  - panel formlarındaki kayıt hatası (#181): "Başla" demenizi bekliyor.
+- Ertelenenler (yerleri): site içi aramanın hangi kelimede hangi sayfayı
+  bulacağı (10), Force sayfasının panelden yönetimi, fotoğraf ve videolar
+  (4), fotoğraf düzenleyici (5).
 
 ---
 
@@ -243,7 +257,7 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
   - abone listesi;
   - alt bilgideki kutu gerçekten kaydeder;
   - Profil'de izin kutusu;
-  - Panel › Bülten Aboneleri ve CSV;
+  - Panel › Bülten Aboneleri ve CSV İndir (Excel'de açılır);
   - İYS notu.
 - **Cevabınızı bekleyen sorular:**
   1. Üyelerin bülten izni abone listesine taşınsın mı (tek liste)?
@@ -272,7 +286,9 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
   - blog kapakları ve etkinlik fotoğrafları;
   - anasayfa tanıtımındaki atölye fotoğrafı;
   - grup ve kategori kart görselleri;
-  - fotoğraf boyutu ve kalitesi için standart.
+  - fotoğraf boyutu ve kalitesi için standart;
+  - gerçek fotoğraflar gelince görsel küçültme ve optimizasyon kararı
+    hatırlatılır (K-102; [Y](YAPILACAKLAR.md) › Görsel optimizasyonu).
 - **Jasic lazer kaynak ürünleri** (6 model; seçenekler, adlar, fotoğraf;
   [Y](YAPILACAKLAR.md) › Jasic).
 - **Katalog** ([Y](YAPILACAKLAR.md) › Kategori filtreleri, Ürün grupları
@@ -302,7 +318,8 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
   - sosyal medya adresleri.
 - **Teknik servisin gerçek verisi ve canlıdan önce panelden
   girilecekler** (yedek parça Excel'i ve şemalar, fiyatlar, değişim
-  nedenleri, Garanti Koşulları, gerçek servis hesapları ve bayi VKN'leri):
+  nedenleri, Garanti Koşulları, gerçek servis hesapları, bayi VKN'leri ve
+  servis noktalarının konumları):
   [TS](TEKNIK-SERVIS.md) › 9. Ardından **6. aşama (Parça siparişi)**.
 
 ---
@@ -343,7 +360,7 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
   - A8 iç bağlantılar.
 - **B6 · B7:**
   - B6: analiz kodu (Google Analytics 4) ve çerez onayı; çerez ayarları
-    penceresi;
+    penceresi ([Y](YAPILACAKLAR.md) › Çerezler 1–3);
   - B7: sayfa içi teknik denetim (tek H1, başlık sırası, açıklama, alt
     metin);
   - yeni fotoğraflarda alt metne görünüm.
@@ -373,7 +390,9 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
   - Search Console › Geliştirmeler.
 - **İçerik:**
   - 31 üründe örnek metin;
-  - blog takvimi (ayda 2–4);
+  - blog takvimi (ayda 2–4; konular [S](SEO.md) › 13);
+  - Google İşletme Profili açıklamaları (İstanbul ve İzmir; [S](SEO.md) ›
+    16 › 8);
   - sitedeki bütün yazıların denetimi;
   - ürün kullanım videoları;
   - iç bağlantılar.
@@ -386,13 +405,16 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
   - C4 Search Console doğrulaması (DNS);
   - C5 teslim süresi ve iade kargo ücreti;
   - C6 barkod;
-  - C8 her videoya kendi sayfası.
+  - C8 her videoya kendi sayfası;
+  - C9 yönlendirme listesindeki iki eşleştirme: eski Arc 200 ve Arc 200S
+    ForceArc 200'e mi gitsin (bugün MMA kategorisine), eski Ultimate 400
+    ACDC'nin iPanel'e gitmesi onaylanıyor mu ([S](SEO.md) › 15).
 
 ---
 
 ## 7. Şirketten öğrenilecekler
 
-(kişiye göre; [Y](YAPILACAKLAR.md) › 3)
+(kişiye göre; [Y](YAPILACAKLAR.md) › 2)
 
 - **BT:**
   - sunucu: yeri ve KVKK; kim kuracak; deneme ortamı; derlemede
@@ -505,8 +527,8 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
    - sipariş onayı ve sözleşme (yasal zorunlu);
    - havale hatırlatma, kargo;
    - teklif, servis, garanti ve iade durum bildirimleri;
-   - servis talebi akışı 1–4: metinler, servis e-postaları, servis
-     noktalarının konumu, durum e-postası.
+   - servis e-postaları: metinler, durum e-postası, servis hesaplarının
+     adresleri, servis noktalarının konumu ([TS](TEKNIK-SERVIS.md) › 9).
 4. **Gerçek ödeme** — Sahibi, Kod:
    - **Online satış 1–10:**
      - kuruluş ve 3D Secure; ödeme iki adıma ayrılır (sipariş önce
@@ -555,7 +577,8 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
    - video hazırlama aracı (ffmpeg);
    - videoların ürünleri;
    - yüklenen stok dosyalarının saklanması ve günlük yenileme
-     ([Y](YAPILACAKLAR.md) › Bayi ve satıcı stokları).
+     ([Y](YAPILACAKLAR.md) › Bayi ve satıcı stokları);
+   - görsel küçültme ve optimizasyon kararı hatırlatılır (K-102).
 9. **Hukuk ve muhasebe** — Hukuk, Muhasebe:
    - yasal metinler;
    - ETBİS doğrulama kodu ve gerçek MERSİS no ([Y](YAPILACAKLAR.md) ›
@@ -575,6 +598,7 @@ SAP'a sipariş kaydı, API ayarları, banka ve ödeme ayarları, e-postalar.
     - performans ve güvenlik testleri;
     - hız ölçüm turu 4;
     - örnek verinin koddan kaldırılması;
+    - görsel optimizasyonu kararı son kez hatırlatılır (K-102);
     - şifre sıfırlama e-postasının konuşulması ([Y](YAPILACAKLAR.md) ›
       Üyelik 1);
     - bütün kodun baştan taranması: `code-reviewer` (hata) ve

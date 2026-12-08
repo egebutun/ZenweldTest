@@ -206,7 +206,7 @@ tutulur.
    başarısız görünür.
 2. **SAP'a sipariş aktarımı**, birkaç dakikada bir (KARARLAR K-108;
    [SAP sipariş aktarımı](#sap-sipariş-aktarımı)). Sıklığı SAP ekibiyle
-   kesinleşir ([YAPILACAKLAR.md › Şirketten öğrenilecekler](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı):
+   kesinleşir ([YAPILACAKLAR.md › Şirketten öğrenilecekler](YAPILACAKLAR.md#2-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı):
 
    `*/5 * * * * curl -fsS --max-time 240 -X POST -H "Authorization: Bearer <CRON_SECRET>" https://zenweld.com/api/sap/siparis`
 
@@ -2243,7 +2243,7 @@ Kurallar (dosyanın biçimi, geçersiz okuma, ürün ve alıcı eşleşmesi):
   okunur kullanıcıyla okuyan kaynak eklenir (sahibinin kararı, K-132).
   Alıcının türü SAP'ta kayıtlıdır ve görünümde gelecek; görünümün adı ve
   kolonları SAP ekibinden öğrenilecek
-  ([YAPILACAKLAR.md](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre)
+  ([YAPILACAKLAR.md](YAPILACAKLAR.md#2-şirketten-öğrenilecekler-kişiye-göre)
   › SAP danışmanı); okuma kuralları ve yazma değişmez. Kaynak tanımlı
   değilse iş çalışmaz.
 - **Çalıştırma:** Sitenin `/api/sap/seri` ucu (POST; yalnızca `CRON_SECRET`
@@ -2584,7 +2584,7 @@ listesi [YAPILACAKLAR.md](YAPILACAKLAR.md)'dedir.
 | **Canlı sunucu ve veritabanı** | Veritabanı modu hazır, yayındaki site demo modunda | Sunucunun ve PostgreSQL'in kurulması, tabloların (`db:migrate`) ve verinin (`db:yukle canli`) yüklenmesi, ilk yönetici (`yonetici:olustur`) |
 | **SAP Business One (depo stoğu)** | Okuma işi hazır, SAP yerine deneme dosyasını okuyor (`/api/sap/stok`, `SAP_STOK_DOSYASI`) | SAP ekibinin hazırladığı "kullanılabilir stok" görünümünü (`AVAILABLE_STOCK`, ad kesinleşmedi) okuyan bağlantı parçası (KARARLAR K-82, K-84). Bağlantı yolu (Service Layer ya da veritabanına salt okunur kullanıcı) ve görünümün kolonları SAP ekibinden gelecek; bağlantı bilgileri yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması |
 | **SAP Business One (seri numaraları)** | Okuma işi hazır, SAP yerine deneme dosyasını okuyor (`/api/sap/seri`, `SAP_SERI_DOSYASI`, `machine_serials`; K-132). Panelde Teknik Servis › Seri Numaraları | SAP ekibinin SAP veritabanında hazırlayacağı satış kayıtları görünümünü (view) okuyan bağlantı parçası (`packages/db/src/serials.ts` › `SerialReadSource`). Görünümde alıcının türü (bayi / son kullanıcı) de gelir. Görünümde site sipariş numarası da istenir (şart; K-158). Görünümün adı ve kolonları ve geçmiş satışların kapsamı SAP ekibinden öğrenilecek; bağlantı bilgileri yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması |
-| **SAP Business One (satış siparişi)** | Aktarım sırası ve iş hazır, SAP yerine deneme dosyasına yazıyor (`/api/sap/siparis`, `SAP_SIPARIS_DOSYASI`, `sap_order_exports`; K-108). Panelde sipariş detayında SAP Aktarımı kutusu | Siparişi SAP'a satış siparişi olarak yazan aktarıcı parça (KARARLAR K-84; `packages/db/src/sap-orders.ts` › `SapOrderExporter`). SAP'ın sipariş API'si (ör. `SALES_ORDER`), cari, KDV, kargo, kupon ve vade farkının SAP'ta nasıl yazılacağı, site sipariş numarasının yazılacağı alan (K-158) ve bağlantı bilgileri SAP ekibinden gelecek ([YAPILACAKLAR.md › Şirketten öğrenilecekler](YAPILACAKLAR.md#3-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı); bilgiler yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması. SAP'a geçmiş siparişin iptali ve iadesi ayrıca konuşulur |
+| **SAP Business One (satış siparişi)** | Aktarım sırası ve iş hazır, SAP yerine deneme dosyasına yazıyor (`/api/sap/siparis`, `SAP_SIPARIS_DOSYASI`, `sap_order_exports`; K-108). Panelde sipariş detayında SAP Aktarımı kutusu | Siparişi SAP'a satış siparişi olarak yazan aktarıcı parça (KARARLAR K-84; `packages/db/src/sap-orders.ts` › `SapOrderExporter`). SAP'ın sipariş API'si (ör. `SALES_ORDER`), cari, KDV, kargo, kupon ve vade farkının SAP'ta nasıl yazılacağı, site sipariş numarasının yazılacağı alan (K-158) ve bağlantı bilgileri SAP ekibinden gelecek ([YAPILACAKLAR.md › Şirketten öğrenilecekler](YAPILACAKLAR.md#2-şirketten-öğrenilecekler-kişiye-göre) › SAP danışmanı); bilgiler yalnızca sunucuda ortam değişkeni olur. Zamanlayıcının seçilen sunucuda kurulması. SAP'a geçmiş siparişin iptali ve iadesi ayrıca konuşulur |
 | **Dosya deposu** | Demo modunda görseller kaydın içinde, belgeler tarayıcıda. Veritabanı modunda dosya deposu parçası hazır (K-108): `DOSYA_KLASORU` ayarlıysa panelde görsel ve belge sunucunun diskine yüklenir, `/dosya/…` adresinden sunulur; ayarlı değilse adres girilir (K-101, K-104) | Deponun yeri ve yedeği BT ile kesinleşir (sunucunun diski ya da S3 uyumlu nesne deposu). Nesne deposu seçilirse onun parçası eklenir (`packages/db/src/file-storage.ts` › `FileStorage`). Kullanılmayan dosyaların temizliği |
 | **Ödeme kuruluşu** | Temsili (para çekilmez) | [Kartla ödeme](#kartla-ödeme) › Canlı için gerekenler |
 | **E-posta servisi** | Kodu hazır; anahtar yok, hiçbir e-posta gitmiyor | Resend kurulumu ve `zenweld.com`'un doğrulanması ([9](#9-formlar-ve-e-posta)); şifre sıfırlama ve panelden yazılan e-postalar da buna bağlı |
