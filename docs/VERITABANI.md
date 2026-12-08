@@ -1235,8 +1235,8 @@ Her okumada bütün kayıtların ürün ve bayi eşleşmesi yeniden hesaplanır
 
 Yedek parça listesi ve modellerin patlak şemaları (KARARLAR K-140, K-147,
 K-151; kurallar [IS-KURALLARI.md › 30](IS-KURALLARI.md#30-yedek-parça-ve-maliyet-listesi)).
-Bugün sembolik örnek: tek parça ("Dijital panel") ve her makineye bir
-şema. Gerçek liste sahibinin Excel dosyasıyla panelden yüklenir; dosya
+Bugün sembolik örnek: tek parça ("Dijital panel", bütün makinelerde) ve
+tek şema (ForceMIG 200; K-176). Gerçek liste sahibinin Excel dosyasıyla panelden yüklenir; dosya
 yüklenince satırlar bu tablolara yazılır, parça koduyla eşleşir. Şema
 numaraları da Excel'le (`schematics` ve `schematic_parts`), şema görseli
 panelden dosyayla (dosya deposu; adresi `image_url`), numaranın yeri
@@ -2160,34 +2160,41 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Grup / kategori | 12 / 50 | Aksesuarlar'daki Lazer Aksesuarları grubunun 5 kategorisinde henüz ürün yok (KARARLAR K-05 eki). Ekipmanların 8 alt kategorisinde filtre var (KARARLAR K-76); ürünlere yalnızca Model Serisi eşli |
 | Seçenek tanımı | 4 | Soğutma, Torç Uzunluğu, Ara Paket Uzunluğu (temsili), Tepe Güç |
 | Bayi / online satıcı | 29 / 9 | 9 bayi yetkili servis. Bayilerin VKN'si temsili (`3900000015`–`3900000290`) |
-| Stok satırı (bayi / satıcı) | ~2.750 / ~415 | Veri ilk kurulduğunda o günün tarihiyle üretilir (son yükleme 0–29 saat önce; 1 bayi ve 1 satıcı bilerek 5 gün önce). Demo modunda panelde dokunulmamış kaynakların tarihleri her açılışta bugüne kaydırılır (yukarıda) |
+| Stok satırı (bayi / satıcı) | ~380 / ~205 | Her durumdan bir örnek (K-176): 4 bayinin listesi (online mağazası olan iki Force bayisi, satırlarında ürün linki; Force bayisi olmayan ve dosyasında 2 kodu tanınmayan bayi; 5 gün önce güncellenmiş, online mağazası olmayan Force bayisi) ve kendi listesi olan 2 online satıcının listesi (biri güncel, biri 5 gün önce). Diğer bayilerin listesi yok. Veri ilk kurulduğunda o günün tarihiyle üretilir (son yükleme 0–29 saat önce). Demo modunda panelde dokunulmamış kaynakların tarihleri her açılışta bugüne kaydırılır (yukarıda) |
 | Zenweld depo stoğu (SAP kalemi) | 50 | 3'ü stoksuz ([4](#warehouse_stock-ve-sap_sync_runs--zenweld-depo-stoğu-sap-yeni)) |
-| Üye | 69 | 1 yönetici, 46 bireysel, 22 kurumsal |
-| Teknik servis hesabı / teknisyen | 3 / 7 | 1 merkez servis (İstanbul / Başakşehir, İkitelli O.S.B.; konumuyla, K-143), 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi); teknisyenler: merkez 3, diğerleri 2'şer. `db:seed` yükler, `db:yukle` yüklemez (K-131) |
+| Üye | 4 | 1 yönetici, demo bireysel ve kurumsal üye (giriş bilgileri README'de), 1 askıya alınmış bireysel üye |
+| Teknik servis hesabı / teknisyen | 4 / 4 | 1 merkez servis (İstanbul / Başakşehir, İkitelli O.S.B.; konumuyla, K-143), 2 yetkili servis (Ostim Kaynak Ekipmanları, Ege Kaynak Sanayi), 1 askıya alınmış yetkili servis (Kayseri Metal; giremez); her hesaba bir teknisyen, Ostim'de ayrıca pasif bir teknisyen. `db:seed` yükler, `db:yukle` yüklemez (K-131) |
 | Servis fiyat listeleri | 4 işlem, 40 kurulum, km | Örnek (K-150): Arıza tespiti 750 / 600 ₺, Kart değişimi işçiliği 1.500 / 1.200 ₺, Periyodik bakım 1.250 / 1.000 ₺, Kullanım eğitimi 1.000 / 800 ₺ (müşteri / hakediş); her makineye kurulum 2.000 / 1.600 ₺; km 15 ₺. `db:seed` yükler, `db:yukle` yüklemez |
-| Yedek parça / patlak şema | 1 / 40 | Sembolik (K-147): her makinede "Dijital panel" (YP-0001, 1.000 ₺ KDV dahil); her makineye aynı şema, "1" numarası bu parça. `db:seed` yükler, `db:yukle` yüklemez |
-| Seri numarası | 65 | SAP'tan okunmuş gibi: 54'ü örnek garanti kayıtlarının makineleri (çıkış, kayıttan 5–45 gün önce), 10'u henüz garanti kaydı yapılmamış makine, 1'i ürünü sitede olmayan kalem (eşleşmeyen). Alıcı: 53 bayi (biri Bayiler'de kayıtlı olmayan), 12 son kullanıcı (biri fiziki satış). `db:seed` yükler, `db:yukle` yüklemez (K-132) |
-| Sipariş / teklif | 133 / 48 | |
-| Servis talebi / garanti | 34 / 54 | Servis talebi durumları: 3 servise atandı, 2 servis üstlendi, 1 inceleniyor, 4 işlemde, 24 tamamlandı. Her talep en yakın servis noktasında (13'ü merkez servis); birinde merkez servis reddetmiş, talep sıradaki servise geçmiş. Her talebin değişiklik kaydı ve seri numarası var (23'ü örnek garanti kayıtlarının makineleri, 11'i `ZW-<yıl>-7000xx`). Demo bireysel üyenin servise atandı, servis üstlendi, inceleniyor, işlemde ve tamamlandı birer talebi var (Hesabım › Servis Taleplerim; K-134) |
-| İade talebi | 0 | Hesabım'dan açılır |
+| Yedek parça / patlak şema | 1 / 1 | Sembolik (K-147, K-176): "Dijital panel" (YP-0001, 1.000 ₺ KDV dahil) bütün makinelerde; şema yalnızca ForceMIG 200'de (merkez servisin süren örnek taleplerinin makinesi), "1" numarası bu parça. `db:seed` yükler, `db:yukle` yüklemez |
+| Seri numarası | 28 | SAP'tan okunmuş gibi: 17'si örnek garanti kayıtlarının ve servis taleplerinin makineleri, 10'u henüz garanti kaydı yapılmamış makine, 1'i ürünü sitede olmayan kalem (eşleşmeyen). Alıcı: bayi, Bayiler'de kayıtlı olmayan bayi, son kullanıcı (fiziki satış ve site siparişi). `db:seed` yükler, `db:yukle` yüklemez (K-132) |
+| Sipariş / teklif | 8 / 5 | Sipariş: ödeme bekleniyor (havale), hazırlanıyor (havale; kart, kurumsal fatura), kargoda (6 taksit), teslim edildi (kart; havale; kuponlu, 3 taksitli Force), iptal (havale süresi doldu); demo bireysel ve kurumsal üyenin. Teklif: yeni, inceleniyor (demo kurumsal üyenin), teklif gönderildi, kazanıldı, kaybedildi |
+| Servis talebi / garanti | 12 / 7 | Her durumdan bir talep (K-176): talep alındı (yönetici servisten geri almış), servise atandı (merkez servise yeni atanmış, en yeni talep, demo bireysel üyenin; yetkili serviste 24 saati geçmiş, yanıtsız), servis üstlendi (merkez; biri demo bireysel üyenin, biri ziyaretçinin; garanti kaydı yok), inceleniyor (merkez, garantisi geçerli), ücret onayı bekleniyor, işlemde (servisin kendi açtığı talep, ücret telefonla onaylı), tamamlandı (garantili, parça değişmiş; garanti dışı, ücret sitede onaylı), iptal (müşteri vazgeçmiş; ücret reddedilmiş, onarılmadan iade). Birinde servis reddetmiş, talep sıradaki noktaya geçmiş, yönetici yeniden atamış. Garanti: eski kayıt (dayanaksız), Force bayisinin faturasıyla +1 yıl, SAP'tan doğrudan satış, Fatura Kontrol'de bekliyor (30 günden geç kayıt: garanti fatura tarihinden), reddedildi, yeni fatura istendi, sitedeki siparişten (Force, +1 yıl) |
+| İade talebi | 4 | Her durumdan biri (yeni, inceleniyor, onaylandı, reddedildi); iki teslim edilmiş siparişte |
 | Mesaj | 6 | İletişim formu 3, ürün sorusu 3; durum: 2 yeni, 1 okundu, 3 yanıtlandı. İkisi demo bireysel üyenin (biri yanıtlanmış), biri demo kurumsal üyenin (yanıtlanmış), üçü ziyaretçinin (Hesabım › Mesajlarım; K-130). `db:seed` yükler, `db:yukle` yüklemez |
-| Yazışma | 40 | Örnek kayıtlara bağlı: servis (14 giden: bildirim, müşteriye "talebiniz alındı", servise "yeni talebiniz var", müşteriye soru; 1 gelen: müşterinin yanıtı), teklif (5 giden, 1 gelen), mesaj 9 (her mesajın Zenweld'e bildirimi ve yanıtlanan üç mesajın panelden yazılan yanıtı), sipariş 4, üyelik 3, garanti 2, şifre sıfırlama 1. `db:seed` yükler, `db:yukle` yüklemez (K-116, K-117, K-130) |
-| Kupon / kupon kullanımı | 4 / 0 | HOSGELDIN5 (%5, bütün ürünler, kişi başı 1), LAZER25000 (25.000 ₺, Lazer Kaynak Makineleri, en az 500.000 ₺, 20 kullanım, 60 gün), YAZ10 (%10, süresi dolmuş), OZEL15 (%15, kişiye özel: bir örnek kurumsal üyenin ve henüz üye olmayan bir kişinin e-postası, kişi başı 1, 30 gün); tarihler kurulum anına göre |
-| Yorum | 11 | 10'u onaylı, 1'i onay bekliyor; hepsi ekipmanlarda |
+| Yazışma | 26 | Örnek kayıtlara bağlı, her türden bir örnek: servis (en yeni iki talepte Zenweld'e bildirim, müşteriye "talebiniz alındı", servise "yeni talebiniz var"; ikincisinde müşteriye soru ve müşterinin yanıtı), teklif (bildirim, teklif, müşterinin yanıtı), sipariş, iade, yorum, üyelik, şifre sıfırlama, garanti; mesajların 9 e-postası (her mesajın Zenweld'e bildirimi ve yanıtlanan üç mesajın panelden yazılan yanıtı). `db:seed` yükler, `db:yukle` yüklemez (K-116, K-117, K-130) |
+| Kupon / kupon kullanımı | 5 / 1 | HOSGELDIN5 (%5, bütün ürünler, kişi başı 1; bir siparişte kullanıldı), LAZER25000 (25.000 ₺, Lazer Kaynak Makineleri, en az 500.000 ₺, 20 kullanım, 60 gün), YAZ10 (%10, süresi dolmuş), KIS15 (%15, henüz başlamadı: 10 gün sonra, 30 gün), OZEL15 (%15, kişiye özel: demo kurumsal üyenin ve henüz üye olmayan bir kişinin e-postası, kişi başı 1, 30 gün); tarihler kurulum anına göre |
+| Yorum | 4 | Anasayfa şeridinde (doğrulanmış alıcı), yalnızca ürün sayfasında, fotoğraflı ve doğrulanmış alıcı olmayan (şeritte), onay bekleyen |
 | Video | 5 | Sahibinin YouTube Shorts videoları; hepsi Y300 QCW'ye bağlı, anasayfada; ürün sayfasında değil (K-125) |
 | Blog / haber / etkinlik | 6 / 4 / 9 | Eski sitenin İzmir tesisi ve Hırdavat Fuarı 2026 haberleri ile WIN EURASIA 2026 etkinliği dahil (K-121) |
 | SSS / temsilci / yasal metin | 9 / 11 / 11 | SSS'nin sonuncusu "Zenweld hangi ülkenin markası?" (SEO.md › 11; Hakkımızda'da soru-cevap yok, K-160) |
 | Belge | 0 | Panelden yüklenir |
 | Mağaza ayarları | — | 9 POS, 2 havale hesabı, 6 kargo firması; kargo ücretsiz sınırı 5.000 ₺, kargo 250 ₺, stok geçerlilik süresi 3 gün |
 
-- Son 90 güne yayılmış örnek üye, sipariş, teklif, servis talebi ve garanti
-  kayıtları `sample-activity.seed.ts`'ten gelir (panel grafikleri için);
-  canlıya ve denemeye yüklenmez (`db:yukle`, K-91). Üye olmayan
-  müşterilerin tamamlanan örnek servis işlerinde iş kaydı (teknisyen,
-  tespit, işçilik süresi, garanti kararı), maliyet listesi (sembolik
-  dijital panel, işçilik, kurulum, yol) ve garanti dışı işte onaylanmış
-  ücret listesi vardır (Teknik Servis analizi için). Garantisi geçerli
-  olmayan makinenin işi "Garanti dışı" kapanır (K-153).
+- Örnek kayıtlarda her kayıt türünün her durumundan bir örnek vardır
+  (sahibinin kararı, K-176): siteyi ve paneli anlatırken listeler kısa
+  kalır. Sipariş, iade, kupon kullanımı, garanti ve servis talebi
+  örnekleri `sample-records.seed.ts`'te sitenin kendi kurallarıyla
+  kurulur (sepet, kupon, taksit, garanti süresi, servis ataması);
+  tarihler kurulum anına göre. Canlıya ve denemeye yüklenmez (`db:yukle`,
+  K-91). Panel ana sayfasının grafikleri bu yüzden seyrektir. Servis
+  işlerinde iş kaydı (teknisyen, tespit, işçilik süresi, garanti kararı),
+  maliyet listesi (sembolik dijital panel, işçilik, yol) ve garanti dışı
+  işte ücret listesi vardır; garantisi geçerli olmayan makinenin işi
+  "Garanti dışı" kapanır (K-153).
+- Panel listelerinin 50'şer sayfalama testleri 50'den fazla kaydı kendisi
+  ekler (`tests/liste-hacmi.ts`: demo modunda tarayıcıya, veritabanı
+  modunda `test:e2e:db`'nin test veritabanına); bu kayıtlar örnek veriye
+  girmez.
 - Mağaza ayarları (kargo, POS, IBAN), bayiler, satıcılar, yasal metinler ve
   örnek blog yazıları örnektir; gerçekleriyle değiştirilmelidir.
 - Demo hesaplarının giriş bilgileri yalnızca [README](../README.md)'dedir.

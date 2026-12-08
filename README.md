@@ -102,7 +102,7 @@ Veritabanı gerektiren komutların kurulumu aşağıda
 | **Bireysel** | `bireysel@demo.com` | `demo123` | Site: online alışveriş, sipariş takibi, teklif talepleri, favoriler, garanti kayıtları |
 | **Kurumsal** | `kurumsal@demo.com` | `demo123` | Bireysel ile aynı; ödemede kurumsal fatura önceden seçili gelir |
 | **Merkez Servis** | `merkez` | `servis123` | Yalnızca teknik servis paneli (`/teknik-servis`; Talepler ve Fatura Kontrol dahil); kullanıcı adıyla girilir |
-| **Yetkili Servis** | `ostim` | `servis123` | Yalnızca teknik servis paneli (Talepler); Ostim Kaynak Ekipmanları'nın hesabı (ikinci örnek hesap `ege`, aynı şifre). Ankara'dan açılan servis talebi bu hesaba düşer |
+| **Yetkili Servis** | `ostim` | `servis123` | Yalnızca teknik servis paneli (Talepler); Ostim Kaynak Ekipmanları'nın hesabı (ikinci örnek hesap `ege`, aynı şifre; askıya alınmış örnek hesap `kayseri` giremez). Ankara'dan açılan servis talebi bu hesaba düşer |
 
 - Tarayıcı testleri giriş bilgilerini bu tablodan okur; bilgiler başka
   dosyada tutulmaz. Tablonun biçimi değişirse `tests/e2e/yardimci.ts` ›

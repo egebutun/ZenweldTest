@@ -53,7 +53,8 @@ test.describe("giriş", () => {
     await expect(page).toHaveURL(/\/teknik-servis\/?$/);
     await expect(serviceName(page)).toHaveText("Ostim Kaynak Ekipmanları");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Hoş geldiniz");
-    await expect(page.locator("[data-teknisyenler] li")).toHaveText(["Okan Demirtaş", "Tolga Polat"]);
+    // Yalnizca aktif teknisyenler (ornek veride Tolga Polat pasif).
+    await expect(page.locator("[data-teknisyenler] li")).toHaveText(["Okan Demirtaş"]);
     // Panel ana sitenin sayfalarini icermez.
     await expect(page.getByRole("link", { name: "Ekipmanlar" })).toHaveCount(0);
     await expect(page.locator("footer")).toHaveCount(0);
@@ -238,7 +239,7 @@ test.describe("panel › Servis Hesapları", () => {
     page.on("dialog", (dialog) => dialog.accept());
     await page.goto("/yonetim/servis-hesaplari");
     const list = page.locator("[data-teknisyen-listesi]");
-    await expect(list.locator("li")).toHaveText([/Burak Çelik/, /Cem Yıldız/, /Emre Şahin/]);
+    await expect(list.locator("li")).toHaveText([/Emre Şahin/]);
 
     const service = field(page, "Servis");
     const ostim = (await service.locator("option").allTextContents()).find((o) => o.startsWith("Ostim Kaynak Ekipmanları"))!;
@@ -274,7 +275,7 @@ test.describe("panel › Servis Hesapları", () => {
     await page.getByRole("button", { name: "Ege Kaynak Sanayi sil" }).click();
     await expect.poll(() => messages.length).toBe(1);
     expect(messages[0]).toBe("Ege Kaynak Sanayi silinsin mi? Bu servisin 1 teknik servis hesabı ve teknisyenleri de silinir.");
-    await expect.poll(async () => (await readDb(page)).serviceAccounts.map((a) => a.username).sort()).toEqual(["merkez", "ostim"]);
+    await expect.poll(async () => (await readDb(page)).serviceAccounts.map((a) => a.username).sort()).toEqual(["kayseri", "merkez", "ostim"]);
     expect((await readDb(page)).serviceTechnicians.some((t) => t.dealerId === "d-ege-kaynak")).toBe(false);
 
     const { password } = serviceAccount("Yetkili Servis");

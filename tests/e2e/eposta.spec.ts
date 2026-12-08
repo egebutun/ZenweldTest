@@ -1,6 +1,6 @@
 import { tr } from "@zenweld/i18n";
 import { EMAIL_KINDS } from "@zenweld/data";
-import { SESSION, expect, test } from "./yardimci";
+import { SESSION, expect, readDb, test } from "./yardimci";
 
 /**
  * PANEL › E-POSTA (demo modu; KARARLAR K-116)
@@ -82,9 +82,12 @@ test("Adresler: türün göndericisi ve alıcıları kaydedilir; yanlış adres 
 
 test("Servis Kayıtları: talebin yazışmaları görünür; talepten e-posta gönderilir", async ({ page }) => {
   await page.goto("/yonetim/servis-talepleri");
+  const db = await readDb(page);
   // Ornek yazismasi olan talep: listede ikinci (en yeni ikinci) talep. Yazismalar:
   // Zenweld'e bildirim, musteriye "talebiniz alindi", servise "yeni talebiniz
   // var", musteriye soru ve musterinin yaniti (K-117, K-134).
+  const code = (await page.locator("tbody tr").nth(1).getAttribute("data-servis-kaydi"))!;
+  const request = db.serviceRequests.find((r) => r.code === code)!;
   await page.locator("tbody tr").nth(1).click();
   const box = page.locator("[data-kayit-yazismalari]");
   await expect(box).toContainText("Yazışmalar (5)");
@@ -92,8 +95,10 @@ test("Servis Kayıtları: talebin yazışmaları görünür; talepten e-posta g�
 
   await box.getByRole("button", { name: "E-posta gönder" }).click();
   const composer = box.locator("[data-eposta-yaz]");
-  await expect(composer.getByLabel("Kime")).toHaveValue(/^servis\d+@example\.com$/);
-  await expect(composer.getByLabel("Konu")).toHaveValue(/^Servis talebiniz SRV-\d{4}-\d{4} hakkında$/);
+  // Alici talebi acan musteri (uye olmayan musteri).
+  expect(request.userId).toBeUndefined();
+  await expect(composer.getByLabel("Kime")).toHaveValue(request.email);
+  await expect(composer.getByLabel("Konu")).toHaveValue(`Servis talebiniz ${request.code} hakkında`);
   await composer.getByLabel("Metin").fill(`Servis noktamız yarın arayacak. ${stamp}`);
   await composer.getByRole("button", { name: "Gönder" }).click();
   await expect(box.getByText(tr.panel.emailNotSent)).toBeVisible();

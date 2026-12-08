@@ -11,6 +11,7 @@ import { hashPassword } from "../packages/auth/src/server/password";
 import { resetDatabase } from "../packages/db/src/migrate";
 import * as schema from "../packages/db/src/schema";
 import { seedDatabase } from "../packages/db/src/seed";
+import { addListVolume } from "../tests/liste-hacmi";
 import { EXTERNAL_SERVICES_OFF } from "../tests/test-ortam";
 import { e2eDatabaseUrl, sameDatabase, testDatabaseProblem } from "../tests/test-veritabani";
 
@@ -21,7 +22,8 @@ import { e2eDatabaseUrl, sameDatabase, testDatabaseProblem } from "../tests/test
  *
  * 1. Kendi test veritabanini (TEST_E2E_DATABASE_URL; bossa
  *    TEST_DATABASE_URL'in adina _e2e eklenmisi) silip bastan kurar ve ornek
- *    veriyi yukler. Veritabani yoksa olusturulur.
+ *    veriyi, panel listelerinin sayfalama testleri icin ek kayitlarla
+ *    (tests/liste-hacmi.ts) yukler. Veritabani yoksa olusturulur.
  * 2. Siteyi veritabani moduyla ayri bir klasore derler (.next-db; demo
  *    derlemesi .next bozulmaz).
  * 3. tests/e2e-db altindaki testleri bu siteyle calistirir (port 3100).
@@ -49,7 +51,10 @@ await createIfMissing(url);
 const pool = new Pool({ connectionString: url });
 try {
   await resetDatabase(pool);
-  await drizzle(pool, { schema }).transaction((tx) => seedDatabase(tx, createSeedDatabase(), hashPassword));
+  // Ornek veri ve panel listelerinin sayfalama testleri icin 50'den fazla kayit (tests/liste-hacmi.ts).
+  const data = createSeedDatabase();
+  addListVolume(data);
+  await drizzle(pool, { schema }).transaction((tx) => seedDatabase(tx, data, hashPassword));
 } finally {
   await pool.end();
 }

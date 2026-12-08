@@ -592,7 +592,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Stoksuz ürün için Teklif Al'da teklif istenebilir; stoktaki bayiler
       ürün sayfasında gösterilmeye devam eder.
 
-**Kupon** (örnek veride HOSGELDIN5, LAZER25000, YAZ10, OZEL15;
+**Kupon** (örnek veride HOSGELDIN5, LAZER25000, YAZ10, KIS15 (henüz
+başlamadı), OZEL15;
 [IS-KURALLARI.md › 21](IS-KURALLARI.md#21-kuponlar)):
 
 - [ ] Sepette "hosgeldin5" yazılıp Uygula'ya basılınca "HOSGELDIN5 kuponu
@@ -1151,6 +1152,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 **Siparişler:**
 
 - [ ] Liste 50'şer sayfalanır: altta "1–50 / <toplam>", **Sonraki →** 2.
+      (Örnek veride 8 sipariş var; elle denemek için 50'den fazla sipariş
+      gerekir. Tarayıcı testleri bu kayıtları kendisi ekler:
+      `tests/liste-hacmi.ts`, KARARLAR K-176.)
       sayfayı açar (`?sayfa=2`). Durum sekmesi ya da arama 1. sayfaya
       döner ve adrese yazılır; geri tuşu önceki listeye döner. "ışık"
       araması "IŞIK" adlı müşteriyi bulur. Veritabanı modunda sayfa
@@ -1161,7 +1165,9 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       süzgeç, Yorumlar'da arama ve "Onay bekleyenler" adrese yazılır;
       Servis Kayıtları'nda süzgeç ve arama yoktur. Garantiler'de **CSV indir**
       yalnızca görünen 50 kaydı değil, süzgece uyan kayıtların tamamını
-      indirir (örnek veride 54 kayıt). Oturumsuz
+      indirir (örnek veride 7 garanti kaydı var; 50'den fazlasıyla
+      sayfalamayı ve CSV'yi tarayıcı testleri kendi eklediği kayıtlarla
+      dener: `tests/liste-hacmi.ts`, KARARLAR K-176). Oturumsuz
       `/api/yonetim/csv/garantiler` 401 verir.
 - [ ] Sitede yeni gönderilen servis talebi Servis Kayıtları listesinin en
       üstündedir; aynı günün örnek kayıtlarının altına düşmez (listeler
@@ -1778,8 +1784,8 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
 - [ ] Hesabım › Servis Taleplerim'de üyenin talepleri, seri numarası ve
       durum geçmişi görünür; Servise atandı talepte servisin adı görünmez,
       servis üstlenince **Servisiniz** (ad, adres, telefon) çıkar. Demo
-      bireysel üyede servise atandı, servis üstlendi, inceleniyor, işlemde
-      ve tamamlandı birer talep vardır. Veritabanı modunda
+      bireysel üyede servise atandı, servis üstlendi ve tamamlandı, demo
+      kurumsal üyede inceleniyor birer talep vardır (K-176). Veritabanı modunda
       `/api/formlar/servis-talepleri` yanıtında iç not ve değişiklik kaydı
       yoktur.
 - [ ] Servis Hesapları'nda merkez servis hesabı düzenlenince **Servis
@@ -2076,8 +2082,9 @@ Servis).
       bilgileri: hepsinde "Kullanıcı adı ya da şifre hatalı."
 - [ ] Yetkili servis hesabıyla girilince panel açılır: üstte servisin adı
       (Ostim Kaynak Ekipmanları), hesap türü, ilçe / il ve yetkili kişi;
-      Genel Bakış'ta hesap bilgileri ve teknisyenler (Okan Demirtaş, Tolga
-      Polat). Merkez servis hesabında servis adı "Zenweld Merkez Servis".
+      Genel Bakış'ta hesap bilgileri ve teknisyenler (Okan Demirtaş; pasif
+      teknisyen Tolga Polat görünmez). Merkez servis hesabında servis adı
+      "Zenweld Merkez Servis".
 - [ ] Kullanıcı adı büyük harfle ya da başında/sonunda boşlukla yazılsa da
       girilir.
 - [ ] Giriş yapmadan `/teknik-servis/hesap` açılınca giriş sayfasına
@@ -2149,8 +2156,9 @@ Servis).
 **Seri numaraları** (IS-KURALLARI › 29; KARARLAR K-132)
 
 - [ ] **Demo modu:** Panel › Teknik Servis › Seri Numaraları salt okunur
-      bir listedir: "65 seri numarası · 1 eşleşmeyen" yazar; listede 50
-      kayıt vardır, ikinci sayfada kalanı. Seri no ekle, Düzenle, Sil,
+      bir listedir: "28 seri numarası · 1 eşleşmeyen" yazar; liste 50'şer
+      sayfalanır (örnek veride tek sayfa; sayfalamayı tarayıcı testi
+      eklediği kayıtlarla dener). Seri no ekle, Düzenle, Sil,
       Eşleşmeleri yenile ve Dosya yükle düğmeleri yoktur.
 - [ ] Durum süzgecinde **Eşleşmeyen** seçilince 1 kayıt kalır: "Ürün
       eşleşmedi" (ZW-2026-900011). Süzgeç ve arama adres çubuğuna yazılır.

@@ -145,14 +145,15 @@ describe("giriş yapmış hesabın bilgisi", () => {
 describe("örnek veri", () => {
   const db = createSeedDatabase(Date.parse("2026-11-02T09:00:00Z"));
 
-  it("örnek hesaplar kurallara uyar: bir merkez servis, yetkili servisler gerçek yetkili servislere bağlı", () => {
+  it("örnek hesaplar kurallara uyar: bir merkez servis, yetkili servisler gerçek yetkili servislere bağlı; askıdaki hesap giremez", () => {
     expect(db.serviceAccounts.filter((a) => a.kind === "center")).toHaveLength(1);
     expect(db.serviceAccounts.filter((a) => a.kind === "authorized").length).toBeGreaterThanOrEqual(2);
+    expect(db.serviceAccounts.filter((a) => a.status === "suspended").map((a) => a.username)).toEqual(["kayseri"]);
     for (const account of db.serviceAccounts) {
       const dealer = db.dealers.find((d) => d.id === account.dealerId);
       const usernameTaken = db.serviceAccounts.some((a) => a.id !== account.id && a.username === account.username);
       expect(serviceAccountDraftError(account, { usernameTaken, dealer }), account.username).toBeNull();
-      expect(canServiceAccountSignIn(account, dealer), account.username).toBe(true);
+      expect(canServiceAccountSignIn(account, dealer), account.username).toBe(account.status === "active");
     }
   });
 
@@ -161,5 +162,7 @@ describe("örnek veri", () => {
       if (technician.dealerId) expect(isServiceDealer(db.dealers.find((d) => d.id === technician.dealerId)), technician.name).toBe(true);
     }
     expect(db.serviceTechnicians.some((t) => !t.dealerId)).toBe(true);
+    // Isten ayrilmis (pasif) teknisyen ornegi.
+    expect(db.serviceTechnicians.filter((t) => !t.active).map((t) => t.name)).toEqual(["Tolga Polat"]);
   });
 });

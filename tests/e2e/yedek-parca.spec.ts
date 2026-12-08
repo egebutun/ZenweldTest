@@ -95,7 +95,8 @@ test("panel › Yedek Parça ve Şemalar: Dijital panel 1.000 ₺, bütün makin
   await expect(page).toHaveURL(/\/yonetim\/yedek-parcalar$/);
   const db = await readDb(page);
   const machines = db.products.filter((p) => p.section === "ekipmanlar");
-  await expect(page.getByText(`1 parça · ${machines.length} patlak şema`)).toBeVisible();
+  // Ornek veride bir patlak sema var (merkez servisin suren taleplerinin makinesinde).
+  await expect(page.getByText(`1 parça · ${db.schematics.length} patlak şema`)).toBeVisible();
   await expect(page.locator("[data-ornek-uyarisi]")).toContainText("Excel");
 
   const row = page.locator('[data-yedek-parca="YP-0001"]');
@@ -104,8 +105,9 @@ test("panel › Yedek Parça ve Şemalar: Dijital panel 1.000 ₺, bütün makin
   await row.getByRole("button", { name: `${machines.length} model` }).click();
   await expect(row.locator("[data-parca-modelleri] li")).toHaveCount(machines.length);
 
-  await page.getByLabel("Model").selectOption(machines[0].id);
-  const model = page.locator(`[data-model-parcalari="${machines[0].id}"]`);
+  const sheet = db.schematics[0];
+  await page.getByLabel("Model").selectOption(sheet.productId);
+  const model = page.locator(`[data-model-parcalari="${sheet.productId}"]`);
   await expect(model).toContainText("Dijital panel");
   await model.locator('[data-sema-numara="1"]').hover();
   await expect(model.locator('[data-sema-onizleme="1"]')).toContainText("Dijital panel");
@@ -208,7 +210,8 @@ test("panel › şema: eklenir, görseli yüklenir, numaranın yeri görsele tı
 test("panel › şema numaraları Excel'le: önizleme, hatalı dosya yüklenmez; yeni şema görselsiz açılır; şemanın adı değişir, şema silinir", async ({ page, problems }) => {
   await page.goto("/yonetim/yedek-parcalar");
   const db = await readDb(page);
-  const [m1] = db.products.filter((p) => p.section === "ekipmanlar");
+  // Ornek semasi ("Patlak şema (örnek)", 1 numarasi Dijital panel) olan makine.
+  const m1 = db.products.find((p) => p.id === db.schematics[0].productId)!;
   const box = page.locator("[data-sema-excel]");
   const file = (lines: string[]) => ({ name: "sema.csv", mimeType: "text/csv", buffer: Buffer.from(["Model;Şema Adı;Numara;Parça Kodu", ...lines].join("\n")) });
 

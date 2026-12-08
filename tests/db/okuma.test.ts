@@ -24,11 +24,16 @@ afterAll(closePool);
 
 const data: ZenweldDatabase = createSeedDatabase(Date.parse("2026-11-02T09:00:00Z"));
 
-/** Ornek hesaplarin sifresi tabloya guclu ozetle yazilir (ornek-veri.test.ts); burada ozet karsilastirilmaz. */
+/**
+ * Ornek hesaplarin sifresi tabloya guclu ozetle yazilir (ornek-veri.test.ts);
+ * burada ozet karsilastirilmaz. Veritabaninin kendi verdigi kimlikler de.
+ */
 const withoutPasswords = (db: ZenweldDatabase): ZenweldDatabase => ({
   ...db,
   users: db.users.map((u) => ({ ...u, passwordHash: "" })),
   serviceAccounts: db.serviceAccounts.map((a) => ({ ...a, passwordHash: "" })),
+  // Kupon kullaniminin kimligini veritabani verir (sira numarasi; seed.ts yazmaz).
+  couponRedemptions: db.couponRedemptions.map((r) => ({ ...r, id: "" })),
 });
 
 describe("okuma katmanı (gidiş-dönüş)", () => {

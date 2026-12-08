@@ -1757,8 +1757,9 @@ Makine sayfasında aksesuar önerilmiyor
 7. **Ters yön:** aksesuar sayfasında "Uyumlu makineler" olsun mu? *Karar bekliyor.*
 8. **Ölçüm:** önerilerden tıklama ve sepete ekleme, makine siparişlerinde
    aksesuar ekleme oranı. Panelde grafik olarak da gösterilebilir.
-9. **Demo verisi:** örnek siparişler şu an rastgele. Demoda gösterilecekse
-   "MIG makinesi + torç + tel" gibi gerçekçi birliktelik kalıpları eklenmeli.
+9. **Demo verisi:** örnek veride her durumdan bir sipariş var (K-176).
+   Öneriler demoda gösterilecekse "MIG makinesi + torç + tel" gibi
+   gerçekçi birliktelik kalıpları için ayrıca örnek sipariş gerekir.
 
 ## Bayilik başvurusundan bayi açma — sahibiyle birlikte tasarlanacak
 

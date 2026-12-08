@@ -3,10 +3,10 @@ import type { Coupon } from "../types";
 /**
  * ORNEK KUPONLAR (KARARLAR K-85)
  *
- * Kupon ekranlari denenebilsin diye dort kupon: butun urunlerde gecerli,
- * yalnizca bir kategoride gecerli, suresi dolmus ve kisiye ozel (iki
- * e-postaya: biri ornek uye, biri henuz uye degil; KARARLAR K-86). Tarihler
- * kurulum anina gore verilir.
+ * Her durumdan bir kupon: butun urunlerde gecerli (bir sipariste
+ * kullanildi), yalnizca bir kategoride gecerli, suresi dolmus, henuz
+ * baslamamis ve kisiye ozel (iki e-postaya: biri demo kurumsal uye, biri
+ * henuz uye degil; KARARLAR K-86). Tarihler kurulum anina gore verilir.
  */
 const DAY = 86_400_000;
 
@@ -77,10 +77,27 @@ export function createSampleCoupons(now: number): Coupon[] {
       productIds: [],
       categoryIds: [],
       audience: "customers",
-      customerEmails: ["satinalma@ornekfirma.com", "usta@ornekatolye.com"],
+      customerEmails: ["kurumsal@demo.com", "usta@ornekatolye.com"],
       active: true,
       createdAt: at(-2),
       updatedAt: at(-2),
+    },
+    {
+      id: "cpn-kis15",
+      code: "KIS15",
+      name: "Kış kampanyası",
+      discountType: "percent",
+      discountValue: 15,
+      startsAt: at(10),
+      endsAt: at(40),
+      scope: "all",
+      productIds: [],
+      categoryIds: [],
+      audience: "all",
+      customerEmails: [],
+      active: true,
+      createdAt: at(-1),
+      updatedAt: at(-1),
     },
   ];
 }

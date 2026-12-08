@@ -45,7 +45,9 @@ export function OrderDetailClient({ id }: { id: string }) {
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-6">
+        {/* min-w-0: urunler tablosu (kuponlu satirda "Kupon payi") dar ekranda kendi
+            kutusunda kayar; sutunu ve sayfayi yana tasirmaz. */}
+        <div className="min-w-0 space-y-6">
           {/* Durum ya da kargo bilgisi degisince alanlar kayittan yeniden dolar; ic not
               kaydedilince yazilmakta olan takip numarasi ve iptal nedeni silinmez
               (kod incelemesi 7.15). */}

@@ -50,14 +50,28 @@ export const serviceAccounts: ServiceAccount[] = [
     status: "active",
     createdAt: "2026-11-02T09:20:00+03:00",
   },
+  // Askiya alinmis hesap (giris yapamaz; panelde "Askıda").
+  {
+    id: "sa-kayseri",
+    username: "kayseri",
+    passwordHash: demoHash(SAMPLE_PASSWORDS.service),
+    kind: "authorized",
+    dealerId: "d-kayseri-metal",
+    contactName: "Volkan Özkan",
+    email: "servis@kayseri-metal.example.com",
+    status: "suspended",
+    createdAt: "2026-11-02T09:30:00+03:00",
+  },
 ];
 
+/**
+ * Her hesaba bir teknisyen; Ostim'de ayrica isten ayrilmis (pasif) bir teknisyen.
+ * Ostim'in teknisyenleri bilerek alfabetik sirada degil: panel listesinin adla
+ * siralandigi testte gorulur.
+ */
 export const serviceTechnicians: ServiceTechnician[] = [
-  { id: "st-merkez-1", name: "Cem Yıldız", active: true },
-  { id: "st-merkez-2", name: "Emre Şahin", active: true },
-  { id: "st-merkez-3", name: "Burak Çelik", active: true },
+  { id: "st-merkez-1", name: "Emre Şahin", active: true },
+  { id: "st-ostim-2", dealerId: "d-ostim-kaynak", name: "Tolga Polat", active: false },
   { id: "st-ostim-1", dealerId: "d-ostim-kaynak", name: "Okan Demirtaş", active: true },
-  { id: "st-ostim-2", dealerId: "d-ostim-kaynak", name: "Tolga Polat", active: true },
   { id: "st-ege-1", dealerId: "d-ege-kaynak", name: "Kerem Aksoy", active: true },
-  { id: "st-ege-2", dealerId: "d-ege-kaynak", name: "Deniz Korkmaz", active: true },
 ];

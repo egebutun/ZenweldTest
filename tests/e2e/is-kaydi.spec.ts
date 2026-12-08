@@ -41,7 +41,7 @@ test("garanti dışı iş: iş kaydı, işçilik, kurulum ve yol; müşteri öde
   // Garantisi gecerli olmayan makinede "Garantili" secilemez.
   await expect(work.getByLabel("Garantili")).toBeDisabled();
   await expect(work.locator("[data-garanti-engeli]")).toContainText("Makinenin garantisi geçerli değil");
-  await work.getByLabel("Teknisyen").selectOption("Cem Yıldız");
+  await work.getByLabel("Teknisyen").selectOption("Emre Şahin");
   await work.getByLabel("Tespit").fill("Güç kartında kısa devre");
   await work.getByLabel("Saat").fill("1");
   await work.getByLabel("Dakika").fill("75");
@@ -77,14 +77,14 @@ test("garanti dışı iş: iş kaydı, işçilik, kurulum ve yol; müşteri öde
   await expect(summary.locator("[data-zenweld-odeyecek]")).toHaveAttribute("data-zenweld-odeyecek", "0");
 
   const saved = (await readDb(page)).serviceRequests.find((r) => r.id === request.id)!;
-  expect(saved.work).toEqual({ technician: "Cem Yıldız", finding: "Güç kartında kısa devre", laborMinutes: 90, coverage: "paid" });
+  expect(saved.work).toEqual({ technician: "Emre Şahin", finding: "Güç kartında kısa devre", laborMinutes: 90, coverage: "paid" });
   expect(saved.charges?.map((l) => [l.kind, l.quantity])).toEqual([["operation", 1], ...(installation ? [["installation", 1]] : []), ["travel", 71]]);
 
   // Panel › Servis Kayitlari: salt okunur.
   await page.goto("/yonetim/servis-talepleri");
   await page.locator(`tr[data-servis-kaydi="${request.code}"]`).click();
   const detail = page.locator(`[data-servis-detay="${request.code}"]`);
-  await expect(detail.locator("[data-is-kaydi]")).toContainText("Cem Yıldız");
+  await expect(detail.locator("[data-is-kaydi]")).toContainText("Emre Şahin");
   await expect(detail.locator("[data-garanti-karari]")).toHaveText("Garanti dışı");
   await expect(detail.locator("[data-ucretler]").getByRole("button", { name: "Sil" })).toHaveCount(0);
   await expect(detail.locator("[data-ucret-ekle]")).toHaveCount(0);

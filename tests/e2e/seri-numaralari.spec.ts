@@ -1,6 +1,7 @@
 import { DEALER_TAX_NUMBER_INVALID } from "@zenweld/data";
 import type { Page } from "@playwright/test";
-import { SESSION, expect, field, readDb, test } from "./yardimci";
+import { SESSION, changeDb, expect, field, readDb, test } from "./yardimci";
+import { addListVolume } from "../liste-hacmi";
 import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
@@ -20,6 +21,8 @@ const rows = (page: Page) => page.locator("[data-seri-no]");
 
 test("liste: sayılar; süzgeç ve arama adreste; salt okunur (ekleme, düzenleme, silme, dosya yükleme yok)", async ({ page, problems }) => {
   await page.goto("/yonetim");
+  // Liste 50'ser sayfalanir: ornek veride 50'den az kayit var (tests/liste-hacmi.ts).
+  await changeDb(page, addListVolume);
   const menu = page.locator("#panel-menu");
   await menu.getByRole("button", { name: "Teknik Servis" }).click();
   await menu.getByRole("link", { name: "Seri Numaraları" }).click();

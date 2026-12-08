@@ -4,6 +4,7 @@ import { forwardedClientIp, proxyCount } from "@/lib/server/client-ip";
 import {
   CENTER_POINT,
   SERVICE_FLOW_ERRORS,
+  SERVICE_STATUS_LIST,
   adminServiceActionError,
   applyAdminServiceAction,
   adminStatusOptions,
@@ -644,18 +645,24 @@ describe("müşterinin gördüğü (Hesabım › Servis Taleplerim, durum sorgus
     expect(history).toEqual(["assigned", "accepted"]);
   });
 
-  it("örnek veri: her talebin seri numarası ve geçmişi var; demo bireysel üyenin açık ve kapanmış talepleri var", () => {
+  it("örnek veri: her durumdan bir talep; seri numarası ve geçmişi var; demo bireysel üyenin açık ve kapanmış talepleri var", () => {
     const db = createSeedDatabase();
     const ids = new Set(servicePoints(db.dealers, db.serviceAccounts).map((p) => p.id));
     for (const r of db.serviceRequests) {
-      expect(r.serialNumber).toMatch(/^ZW-\d{4}-\d{6}$/);
+      expect(r.serialNumber).toMatch(/^ZW[A-Z0-9]*-\d{4}-\d{6}$/);
       expect(r.events?.[0]?.action).toBe("created");
-      expect(ids.has(pointOf(r) ?? "")).toBe(true);
+      // "Talep alındı"da servis noktasi yok (yonetici atayacak).
+      if (r.status === "received") expect(pointOf(r)).toBeUndefined();
+      else expect(ids.has(pointOf(r) ?? "")).toBe(true);
       expect(provinceName(r.city)).toBe(r.city);
     }
+    expect(new Set(db.serviceRequests.map((r) => r.status))).toEqual(new Set(SERVICE_STATUS_LIST));
+    // Demo bireysel uye Hesabim'da servis ustlenmeden onceki ve sonraki hali ve kapanmis talebi gorur (K-134).
     const member = new Set(db.serviceRequests.filter((r) => r.userId === "u-bireysel").map((r) => r.status));
-    expect(member.has("assigned") && member.has("done")).toBe(true);
+    expect(member.has("assigned") && member.has("accepted") && member.has("done")).toBe(true);
+    // Servis reddetti, talep sonraki noktaya gecti; servisin kendi actigi talep (elden getirilen makine).
     expect(db.serviceRequests.some((r) => r.events?.some((e) => e.action === "rejected"))).toBe(true);
+    expect(db.serviceRequests.some((r) => r.origin === "service")).toBe(true);
   });
 });
 

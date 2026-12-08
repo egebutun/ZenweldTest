@@ -25,7 +25,8 @@ const PANEL = [
   ...TABBED,
   "/yonetim",
   "/yonetim/siparisler",
-  "/yonetim/siparisler/o-ornek-129",
+  // Iki kalemli, kuponlu, taksitli ornek siparis.
+  "/yonetim/siparisler/o-ornek-8",
   "/yonetim/teklifler",
   "/yonetim/iade-talepleri",
   "/yonetim/kuponlar",

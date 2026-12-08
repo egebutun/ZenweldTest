@@ -20,8 +20,13 @@ export function createSampleSpareParts(products: readonly Product[]): SparePart[
   return [{ id: SAMPLE_PART_ID, code: "YP-0001", name: "Dijital panel", price: 1000, productIds: machines(products).map((p) => p.id).sort() }];
 }
 
+/** Ornek patlak semanin modeli (merkez servisin suren ornek taleplerinin makinesi). */
+const SAMPLE_SCHEMATIC_PRODUCT = "p-forcemig-200";
+
 export function createSampleSchematics(products: readonly Product[]): Schematic[] {
-  return machines(products).map((p) => ({
+  return machines(products)
+    .filter((p) => p.id === SAMPLE_SCHEMATIC_PRODUCT)
+    .map((p) => ({
     id: `sema-${p.id}`,
     productId: p.id,
     title: "Patlak şema (örnek)",

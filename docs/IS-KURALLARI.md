@@ -2779,8 +2779,8 @@ işaretlenir (K-151). Bugünkü parça ve şema semboliktir
   hane). Yeri işaretlenmemiş numara şemada gösterilmez; görseli
   yüklenmemiş şema servise gösterilmez.
 - **Örnek (sembolik, K-147):** her makinede "Dijital panel", kod
-  YP-0001, 1.000 ₺ (KDV dahil); her makinenin şemasında "1" numarası bu
-  parçadır.
+  YP-0001, 1.000 ₺ (KDV dahil); örnek veride tek şema var (ForceMIG 200;
+  K-176), "1" numarası bu parçadır.
 
 **Excel'le yükleme** (panel; K-147)
 

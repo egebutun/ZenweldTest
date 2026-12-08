@@ -1,22 +1,26 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { isUnanswered } from "@zenweld/data";
-import { SESSION, expect, readDb, test } from "./yardimci";
+import { LIST_VOLUME, addListVolume } from "../liste-hacmi";
+import { SESSION, changeDb, expect, readDb, test } from "./yardimci";
 
 /**
  * PANEL › UZUN LISTELER (demo modu; docs/ADMIN-KULLANIM.md › 2)
  *
  * Sayfa basina 50 kayit; durum, arama ve sayfa adreste durur. Demo modunda
  * hesap tarayicidaki veriyle yapilir (lib/admin-lists.ts); veritabani
- * modundaki hali: tests/e2e-db/panel-listeler.spec.ts.
+ * modundaki hali: tests/e2e-db/panel-listeler.spec.ts. Ornek veride her
+ * durumdan bir kayit var; sayfalama testleri 50'den fazla kaydi kendisi
+ * ekler (tests/liste-hacmi.ts).
  */
 test.use({ storageState: SESSION.admin });
 
 test("siparişler 50'şer sayfalanır; durum, arama ve sayfa adreste durur", async ({ page, problems }) => {
   await page.goto("/yonetim/siparisler");
+  await changeDb(page, addListVolume);
   const db = await readDb(page);
   const total = db.orders.length;
-  expect(total).toBeGreaterThan(50);
+  expect(total).toBeGreaterThan(LIST_VOLUME);
   const pager = page.getByRole("navigation", { name: "Sayfalar" });
   const rows = page.locator("tbody tr");
 
@@ -70,7 +74,9 @@ test("iade talepleri: sayı ve yeni talep sayısı başlıkta; sayfa bilgisi alt
   const total = db.returnRequests.length;
   const fresh = db.returnRequests.filter((r) => r.status === "new").length;
   await expect(page.getByText(`${total} talep · ${fresh} yeni`)).toBeVisible();
-  if (total > 0) await expect(page.getByRole("navigation", { name: "Sayfalar" })).toContainText(`1–${Math.min(50, total)} / ${total}`);
+  // Ornek veride her durumdan bir iade talebi var.
+  expect(total).toBeGreaterThan(0);
+  await expect(page.getByRole("navigation", { name: "Sayfalar" })).toContainText(`1–${Math.min(50, total)} / ${total}`);
   expect(problems).toEqual([]);
 });
 
@@ -84,9 +90,10 @@ async function csvOf(page: Page, button: string): Promise<string> {
 
 test("garantiler 50'şer; CSV süzgece uyanların tamamını indirir; durum adreste", async ({ page, problems }) => {
   await page.goto("/yonetim/garantiler");
+  await changeDb(page, addListVolume);
   const db = await readDb(page);
   const total = db.warranties.length;
-  expect(total).toBeGreaterThan(50);
+  expect(total).toBeGreaterThan(LIST_VOLUME);
   const pager = page.getByRole("navigation", { name: "Sayfalar" });
   await expect(pager).toContainText(`1–50 / ${total}`);
   await expect(page.locator("tbody tr")).toHaveCount(50);
@@ -97,9 +104,10 @@ test("garantiler 50'şer; CSV süzgece uyanların tamamını indirir; durum adre
 
   await page.locator("select").filter({ has: page.locator("option[value=expired]") }).selectOption("expired");
   await expect(page).toHaveURL(/\?durum=expired$/);
+  // Eklenen kayitlarin garantisi bitmis.
   const expired = db.warranties.filter((w) => w.expiresAt < today());
-  if (expired.length) await expect(pager).toContainText(`/ ${expired.length}`);
-  else await expect(page.getByText("Aramanıza uygun kayıt yok.")).toBeVisible();
+  expect(expired.length).toBeGreaterThanOrEqual(LIST_VOLUME);
+  await expect(pager).toContainText(`/ ${expired.length}`);
   expect(problems).toEqual([]);
 });
 
@@ -108,6 +116,8 @@ test("teklifler: durum süzgeci adreste; CSV süzgece uyan tekliflerin tamamı",
   const db = await readDb(page);
   await expect(page.getByText(`${db.quotes.length} teklif talebi`)).toBeVisible();
   const fresh = db.quotes.filter((q) => q.status === "new");
+  // Ornek veride "Yeni" teklif var: CSV denetimi bos gecmez.
+  expect(fresh.length).toBeGreaterThan(0);
   await page.locator("select").filter({ has: page.locator("option[value=won]") }).first().selectOption("new");
   await expect(page).toHaveURL(/\?durum=new$/);
   await expect(page.getByText(`${fresh.length} teklif talebi`)).toBeVisible();
@@ -134,8 +144,9 @@ test("yorumlar: onay bekleyenler adreste; servis kayıtları: sayılar", async (
 
 test("üyeler 50'şer; CSV süzgece uyan hesapların tamamı; rol süzgeci adreste", async ({ page, problems }) => {
   await page.goto("/yonetim/uyeler");
+  await changeDb(page, addListVolume);
   const db = await readDb(page);
-  expect(db.users.length).toBeGreaterThan(50);
+  expect(db.users.length).toBeGreaterThan(LIST_VOLUME);
   const pager = page.getByRole("navigation", { name: "Sayfalar" });
   await expect(pager).toContainText(`1–50 / ${db.users.length}`);
   await expect(page.getByText(`${db.users.length} üye listeleniyor`)).toBeVisible();

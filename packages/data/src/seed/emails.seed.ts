@@ -4,14 +4,16 @@ import { pointOf, serviceAssignedMail, serviceCreatedMail, servicePoints } from 
 import { dealers } from "./dealers.seed";
 import { serviceAccounts } from "./service-accounts.seed";
 import { MESSAGE_REPLIES } from "./messages.seed";
-import type { EmailMessage, Order, Quote, ServiceRequest, SupportMessage, User, WarrantyRecord } from "../types";
+import type { EmailMessage, Order, ProductReview, Quote, ReturnRequest, ServiceRequest, SupportMessage, User, WarrantyRecord } from "../types";
 
 /**
  * ORNEK YAZISMALAR (Panel › E-posta; KARARLAR K-116)
  *
- * Panelin E-posta sekmeleri bos gorunmesin diye ornek kayitlara bagli
- * e-postalar: sitenin Zenweld'e gonderdigi bildirimler, panelden musteriye
- * yazilan e-postalar ve posta kutusundan gelen yanitlari. Demo modunda
+ * Ornek kayitlara bagli e-postalar, her turden bir ornek (sahibinin
+ * karari): sitenin Zenweld'e gonderdigi bildirimler, musteriye ve servise
+ * gidenler, panelden musteriye yazilan e-postalar ve posta kutusundan gelen
+ * yanitlari. Ornek mesajlarin e-postalari hepsi icin yazilir (yanitlanan
+ * mesajin yaniti Hesabim › Mesajlarim'da da gorunur). Demo modunda
  * tarayicida, veritabani modunda db:seed ile email_log'da durur; db:yukle
  * yuklemez (ornek hareket).
  */
@@ -29,6 +31,9 @@ export function createSampleEmails(
     users: User[];
     warranties: WarrantyRecord[];
     supportMessages: SupportMessage[];
+    returnRequests: ReturnRequest[];
+    reviews: ProductReview[];
+    products: { id: string; name: string }[];
   },
   now: number,
 ): EmailMessage[] {
@@ -37,8 +42,12 @@ export function createSampleEmails(
   const recent = <T extends { createdAt: string }>(rows: T[], count: number) =>
     [...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, count);
 
-  // Servis talepleri: bildirim; ikinci talepte musteriyle yazisma.
-  const services = recent(data.serviceRequests, 6);
+  // Servis talebi: servis hesabi olan bir noktaya atanmis en yeni iki talep. Ikisinde de
+  // Zenweld'e bildirim, musteriye "alindi" ve servise "yeni talebiniz var"; ikincisinde
+  // musteriyle yazisma da (soru ve yanit).
+  const hasAccount = (r: ServiceRequest) =>
+    serviceAccounts.some((a) => a.status === "active" && (r.serviceCenter ? a.kind === "center" : a.dealerId === r.serviceDealerId));
+  const services = recent(data.serviceRequests.filter((r) => pointOf(r) && hasAccount(r)), 2);
   services.forEach((r, i) => {
     list.push({
       at: at(r.createdAt, 5_000),
@@ -82,7 +91,6 @@ export function createSampleEmails(
       entityId: r.id,
       sourcePath: "/servis-talebi",
     });
-    if (i !== 1) return;
     // Servise "yeni talebiniz var" (KARARLAR K-134): servis talebi panelinden ustlenir.
     const point = servicePoints(dealers, serviceAccounts).find((p) => p.id === pointOf(r));
     const account = serviceAccounts.find((a) => (r.serviceCenter ? a.kind === "center" : a.dealerId === r.serviceDealerId));
@@ -101,6 +109,8 @@ export function createSampleEmails(
         entityId: r.id,
       });
     }
+    // Musteriyle yazisma (soru ve yanit) yalnizca ikinci talepte.
+    if (i !== 1) return;
     const subject = `Servis talebiniz ${r.code} hakkında`;
     const question = `Merhaba ${r.contactName},\n\n${r.code} numaralı servis talebiniz bize ulaştı. Servisimizin hazırlıklı gelebilmesi için mümkünse arızanın bir fotoğrafını bu e-postaya yanıt olarak gönderebilir misiniz?\n\nZenweld`;
     list.push({
@@ -131,8 +141,8 @@ export function createSampleEmails(
     });
   });
 
-  // Teklifler: bildirim; ilk teklifte musteriyle yazisma.
-  recent(data.quotes, 4).forEach((q, i) => {
+  // Teklif: bildirim ve musteriyle yazisma (en yeni teklif).
+  recent(data.quotes, 1).forEach((q, i) => {
     list.push({
       at: at(q.createdAt, 5_000),
       type: "teklif",
@@ -186,8 +196,8 @@ export function createSampleEmails(
     });
   });
 
-  // Siparisler: bildirim.
-  recent(data.orders, 4).forEach((o) =>
+  // Siparis: bildirim (en yeni siparis).
+  recent(data.orders, 1).forEach((o) =>
     list.push({
       at: at(o.createdAt, 5_000),
       type: "siparis",
@@ -214,10 +224,10 @@ export function createSampleEmails(
     }),
   );
 
-  // Uyelik: bildirim; bir uyeye sifre sifirlama.
+  // Uyelik: bildirim ve sifre sifirlama (en yeni aktif uye).
   const members = recent(
-    data.users.filter((u) => u.role !== "admin"),
-    3,
+    data.users.filter((u) => u.role !== "admin" && u.status === "active"),
+    1,
   );
   members.forEach((u) =>
     list.push({
@@ -259,10 +269,10 @@ export function createSampleEmails(
     });
   }
 
-  // Garanti kayitlari: bildirim.
+  // Garanti kaydi: bildirim (en yeni kayit).
   [...data.warranties]
     .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt))
-    .slice(0, 2)
+    .slice(0, 1)
     .forEach((w) =>
       list.push({
         at: at(w.registeredAt, 5_000),
@@ -287,6 +297,63 @@ export function createSampleEmails(
         sourcePath: "/garanti",
       }),
     );
+
+  // Iade talebi: bildirim (en yeni talep).
+  recent(data.returnRequests, 1).forEach((r) =>
+    list.push({
+      at: at(r.createdAt, 5_000),
+      type: "iade",
+      direction: "out",
+      from: ZENWELD,
+      to: [ZENWELD],
+      replyTo: r.email,
+      subject: `Yeni iade talebi — ${r.code} — ${r.orderCode}`,
+      body: notificationText({
+        title: "Yeni iade talebi",
+        rows: [
+          ["Talep no", r.code],
+          ["Sipariş no", r.orderCode],
+          ["Müşteri", r.customerName],
+          ["E-posta", r.email],
+          ["Telefon", r.phone],
+          ["Ürünler", r.items.map((item) => `${item.quantity} × ${item.productName} — ${item.sku}`).join("\n")],
+        ],
+        note: ["Açıklama", r.note ?? ""],
+      }),
+      status: "sent",
+      entityType: "return_requests",
+      entityId: r.id,
+      sourcePath: "/hesabim/siparislerim",
+    }),
+  );
+
+  // Urun yorumu: onay bekleyen yorumun bildirimi.
+  recent(
+    data.reviews.filter((r) => !r.approved),
+    1,
+  ).forEach((r) =>
+    list.push({
+      at: at(r.createdAt, 5_000),
+      type: "yorum",
+      direction: "out",
+      from: ZENWELD,
+      to: [ZENWELD],
+      subject: `Yeni ürün yorumu — ${data.products.find((p) => p.id === r.productId)?.name ?? r.productId}`,
+      body: notificationText({
+        title: "Yeni ürün yorumu (onay bekliyor)",
+        rows: [
+          ["Ürün", data.products.find((p) => p.id === r.productId)?.name ?? r.productId],
+          ["Yazan", r.authorName],
+          ["Puan (5 üzerinden)", String(r.rating)],
+          ["Başlık", r.title ?? ""],
+        ],
+        note: ["Yorum", r.body],
+      }),
+      status: "sent",
+      entityType: "reviews",
+      entityId: r.id,
+    }),
+  );
 
   // Mesajlar: Zenweld'e bildirim; yanitlananlarda panelden yazilan yanit (KARARLAR K-130).
   data.supportMessages.forEach((m) => {

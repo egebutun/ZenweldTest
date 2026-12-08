@@ -5,9 +5,9 @@ import { itemAt } from "./list";
 
 /**
  * ORNEK seri numaralari (KARARLAR K-132): SAP satis kayitlarindan okunmus
- * gibi. Ornek garanti kayitlarinin her birinin makinesi ve henuz garanti
- * kaydi yapilmamis birkac makine. Canliya ve denemeye yuklenmez (K-91);
- * gercek kayitlar SAP'tan okunur.
+ * gibi. Ornek garanti kayitlarinin ve servis taleplerinin makineleri ile
+ * henuz garanti kaydi yapilmamis birkac makine. Canliya ve denemeye
+ * yuklenmez (K-91); gercek kayitlar SAP'tan okunur.
  */
 
 const DAY = 86_400_000;
@@ -18,6 +18,16 @@ const dateKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
  * satisi) ya da VKN'si Bayiler'de olmayan bayi (bayisini yonetici secer).
  */
 type SampleBuyer = "dealer" | "customer" | "unlisted-dealer";
+
+/** Ornek kayitlarin (garanti, servis talebi; sample-records.seed.ts) makinesinin satisi. */
+export interface SoldMachine {
+  serialNumber: string;
+  productId: string;
+  soldAt: Date;
+  buyer: { kind: "dealer"; dealerId: string } | { kind: "customer"; name: string; taxNumber: string };
+  /** Sitedeki siparis (K-152) */
+  orderCode?: string;
+}
 
 /**
  * Garanti kaydi olmayan ornek makineler: [seri no, urun kimligi, kac gun
@@ -41,17 +51,19 @@ const UNREGISTERED: [string, string, number, SampleBuyer, string?][] = [
 ];
 
 export function createSampleSerials(
-  data: { warranties: WarrantyRecord[]; products: Product[]; dealers: Dealer[] },
+  data: { warranties: WarrantyRecord[]; sold: SoldMachine[]; products: Product[]; dealers: Dealer[] },
   now: number,
 ): MachineSerial[] {
   const products = new Map(data.products.map((p) => [p.id, p]));
   const dealers = data.dealers.filter((d) => d.taxNumber);
   const createdAt = new Date(now).toISOString();
   const rows: MachineSerial[] = [];
-  const add = (serialNumber: string, productId: string, soldMs: number, buyer: SampleBuyer, index: number, orderCode?: string) => {
+  const add = (serialNumber: string, productId: string, soldMs: number, buyer: SampleBuyer, index: number, orderCode?: string, buyerOf?: SoldMachine["buyer"]) => {
     const product = products.get(productId);
     if (!product) return;
-    const dealer = itemAt(dealers, index % dealers.length);
+    const dealer = buyerOf?.kind === "dealer" ? dealers.find((d) => d.id === buyerOf.dealerId) : itemAt(dealers, index % dealers.length);
+    if (!dealer) throw new Error(`Örnek veri: ${serialNumber} makinesinin bayisi yok.`);
+    const customer = buyerOf?.kind === "customer" ? buyerOf : undefined;
     const sapItemCode = itemAt(productSapCodes(product), 0);
     rows.push({
       id: `ms-${rows.length + 1}`,
@@ -63,8 +75,8 @@ export function createSampleSerials(
       variantId: productOfSapCode(sapItemCode, data.products)?.variantId,
       soldAt: dateKey(soldMs),
       sapDocNo: `SF-${String(50_000 + rows.length + 1)}`,
-      buyerName: buyer === "dealer" ? dealer.name : buyer === "customer" ? "Örnek Müşteri Sanayi Ltd. Şti." : "Örnek Ticaret A.Ş.",
-      buyerTaxNumber: buyer === "dealer" ? dealer.taxNumber : `48000000${String(10 + (index % 80))}`,
+      buyerName: buyer === "dealer" ? dealer.name : buyer === "customer" ? (customer?.name ?? "Örnek Müşteri Sanayi Ltd. Şti.") : "Örnek Ticaret A.Ş.",
+      buyerTaxNumber: buyer === "dealer" ? dealer.taxNumber : (customer?.taxNumber ?? `48000000${String(10 + (index % 80))}`),
       buyerKind: buyer === "customer" ? "customer" : "dealer",
       dealerId: buyer === "dealer" ? dealer.id : undefined,
       ...(orderCode ? { orderCode } : {}),
@@ -72,11 +84,16 @@ export function createSampleSerials(
     });
   };
 
-  // Garanti kaydi olan makineler: kayittan 5–45 gun once cikmis; cogu bayiye, bir kismi dogrudan musteriye.
-  data.warranties.forEach((w, i) => {
-    const registered = Date.parse(w.registeredAt);
-    add(w.serialNumber, w.productId, registered - (5 + ((i * 7) % 41)) * DAY, i % 6 === 5 ? "customer" : "dealer", i);
-  });
+  // Sabit garanti orneklerinin (w1, w2) makineleri: kayittan 5 ve 12 gun once bayiye satilmis.
+  const soldSerials = new Set(data.sold.map((s) => s.serialNumber));
+  data.warranties
+    .filter((w) => !soldSerials.has(w.serialNumber))
+    .forEach((w, i) => {
+      const seller = data.dealers.find((d) => d.taxNumber && d.taxNumber === w.sellerTaxNumber);
+      add(w.serialNumber, w.productId, Date.parse(w.registeredAt) - (5 + i * 7) * DAY, "dealer", i, undefined, seller ? { kind: "dealer", dealerId: seller.id } : undefined);
+    });
+  // Ornek kayitlarin (garanti, servis talebi) makineleri: satislari o kayitlarla birlikte yazilir.
+  data.sold.forEach((s, i) => add(s.serialNumber, s.productId, s.soldAt.getTime(), s.buyer.kind, i, s.orderCode, s.buyer));
   UNREGISTERED.forEach(([serial, productId, daysAgo, buyer, orderCode], i) => add(serial, productId, now - daysAgo * DAY, buyer, i, orderCode));
 
   // Urunu sitede olmayan bir kalem (panelde "Eşleşmeyen").

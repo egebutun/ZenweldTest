@@ -222,11 +222,13 @@ describe("bayilerde VKN", () => {
 describe("örnek veri", () => {
   const db = createSeedDatabase(Date.parse("2026-11-30T09:00:00Z"));
 
-  it("her örnek garanti kaydının makinesi seri numarası listesinde; seri numaraları tekil", () => {
+  it("her örnek garanti kaydının ve servis talebinin makinesi seri numarası listesinde; seri numaraları tekil", () => {
     const serials = new Set(db.machineSerials.map((m) => m.serialNumber));
     expect(serials.size).toBe(db.machineSerials.length);
-    for (const warranty of db.warranties) expect(serials.has(warranty.serialNumber), warranty.serialNumber).toBe(true);
-    expect(db.machineSerials.length).toBe(db.warranties.length + 11);
+    const machines = new Set([...db.warranties.map((w) => w.serialNumber), ...db.serviceRequests.map((r) => r.serialNumber!)]);
+    for (const serial of machines) expect(serials.has(serial), serial).toBe(true);
+    // Kayitli makinelere ek olarak satilmis ama kaydi olmayan 10 makine ve sitede olmayan bir urun (11).
+    expect(db.machineSerials.length).toBe(machines.size + 11);
   });
 
   it("örnek kayıtlar kurallarla tutarlı: ürün koddan, bayi VKN'den bulunur; türü belli olmayan kayıt yok", () => {

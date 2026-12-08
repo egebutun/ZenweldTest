@@ -39,10 +39,12 @@ describe("örnek veri (sembolik)", () => {
     for (const p of machines) expect(partsForProduct(p.id, db.spareParts).map((x) => x.name)).toEqual(["Dijital panel"]);
   });
 
-  it("her makineye bir patlak şema; “1” numarası Dijital panele bağlı ve görselin içinde", () => {
-    expect(db.schematics).toHaveLength(machines.length);
-    for (const p of machines) {
-      const [schematic] = schematicsForProduct(p.id, db.schematics);
+  it("bir patlak şema: merkez servisin süren örnek taleplerinin makinesinde; “1” numarası Dijital panele bağlı ve görselin içinde", () => {
+    expect(db.schematics).toHaveLength(1);
+    const working = db.serviceRequests.filter((r) => r.serviceCenter && ["accepted", "inspecting", "in-progress"].includes(r.status));
+    expect(working.length).toBeGreaterThan(0);
+    for (const r of working) {
+      const [schematic] = schematicsForProduct(r.productId!, db.schematics);
       expect(schematic.parts).toEqual([{ number: 1, partId: SAMPLE_PART_ID, x: expect.any(Number), y: expect.any(Number) }]);
       expect(schematic.parts[0].x).toBeGreaterThan(0);
       expect(schematic.parts[0].x).toBeLessThan(100);

@@ -199,7 +199,8 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     servise geçmez.
 - **K-147 · Sembolik yedek parça ve şema; gerçek liste Excel'le**
   - Şimdilik her makinede aynı "Dijital panel" (YP-0001, 1.000 ₺, KDV
-    dahil) ve aynı sembolik patlak şema ("1").
+    dahil); sembolik patlak şema ("1") örnek veride yalnızca ForceMIG
+    200'de (K-176).
   - Gerçek liste, fiyatlar, modeller ve şemalar sahibinin Excel
     dosyasıyla panelden yüklenir; yüklenince hemen veritabanına yazılır
     (parça koduyla eşleşir).
@@ -724,8 +725,9 @@ Dört adım planlandı; 2.4'ten vazgeçildi (K-144). Her adım bitince sahibine 
 - [x] Alıcının türü SAP'tan gelir; "Belirsiz" türü ve elle tür belirleme
       kaldırıldı (sahibinin kararı: SAP'ta alıcının bayi mi son kullanıcı
       mı olduğu kayıtlıdır).
-- [x] Örnek veri: 65 seri numarası (örnek garanti kayıtlarının makineleri
-      dahil; 1'i eşleşmeyen); bayilerde temsili VKN.
+- [x] Örnek veri: seri numaraları (örnek garanti kayıtlarının ve servis
+      taleplerinin makineleri, kaydı yapılmamış 10 makine, 1'i
+      eşleşmeyen); bayilerde temsili VKN.
 
 Bu adımda sahibine sorulmadan seçilenler (sahibine bildirildi; istenirse
 değişir):
@@ -885,8 +887,8 @@ değişir):
 - [x] Panelde parçadan kullanıldığı modellere, modelden parçalarına
       bakma (Panel › Yedek Parça ve Şemalar; salt okunur).
 - [x] Patlatılmış şema: modele birden çok şema; şemadaki her parçanın
-      numarası ve yeri, yedek parça listesine bağlı. Bugün her makineye
-      aynı sembolik şema (K-147).
+      numarası ve yeri, yedek parça listesine bağlı. Bugün örnek veride
+      tek sembolik şema (ForceMIG 200; K-147, K-176).
 - [x] Patlak şemaları yükleme (K-151): görsel panelden dosyayla (demo
       modunda tarayıcıya, veritabanı modunda dosya deposuna); numaralar
       Excel'le (Model, Şema Adı, Numara, Parça Kodu; şablon panelden
@@ -1269,8 +1271,9 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
 - **Yeni fatura yükleme:** Garanti sorgulamadan, seri numarası ve kayıttaki
   e-postayla yapılır (K-142). Canlıdan önce bu uç da istek sınırına
   alınmalı ([SUNUCU.md](SUNUCU.md) › 9).
-- **Yedek parça ve şema sembolik:** Bugün tek parça ("Dijital panel") ve
-  her makineye aynı sembolik şema var; fiyatlar ve garantiye etki örnek.
+- **Yedek parça ve şema sembolik:** Bugün tek parça ("Dijital panel",
+  bütün makinelerde) ve tek sembolik şema (ForceMIG 200) var; fiyatlar ve
+  garantiye etki örnek.
   Bunlar canlıya yüklenmez (`db:yukle`); gerçek liste Excel'le panelden
   gelecek (K-147). Müşteri maliyet listesini yalnızca garanti dışı işte,
   servis onaya gönderince görür (5.2); garantili işin listesini görmez.

@@ -23,9 +23,15 @@ test.afterAll(async () => {
 });
 
 test("merkez servis şemadan Dijital paneli seçip nedenle ekler; satır ve işlem kaydı veritabanında; panelde salt okunur", async ({ page, problems }) => {
+  // Ornek semasi olan makinenin talebi (ornek veride tek sema var; baska testlerin actigi
+  // talepler semasiz makinede olabilir).
   const [request] = await sql<{ id: string; code: string }>(
-    "SELECT id, code FROM service_requests WHERE service_center AND status IN ('accepted', 'inspecting', 'in-progress') AND product_id IS NOT NULL ORDER BY created_at DESC LIMIT 1",
+    `SELECT id, code FROM service_requests
+     WHERE service_center AND status IN ('accepted', 'inspecting', 'in-progress')
+       AND product_id IN (SELECT product_id FROM schematics WHERE title = 'Patlak şema (örnek)')
+     ORDER BY created_at DESC LIMIT 1`,
   );
+  if (!request) throw new Error("Örnek veride merkez servisin süren, şemalı makine talebi yok");
   await page.goto("/teknik-servis/giris");
   await field(page, "Kullanıcı adı").fill(center.username);
   await field(page, "Şifre").fill(center.password);

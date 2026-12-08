@@ -5,8 +5,10 @@ import { products } from "./products.seed";
 import { defaultSettings } from "./settings.seed";
 
 /**
- * Ornek online siparisler — sunumda Siparisler sayfasi ve musterinin
- * kargo takibi bos gorunmesin diye. Gercek kullanimda silinir.
+ * Ornek online siparisler: teslim edildi (kartla, iki kalem), kargoda
+ * (taksitle, kurumsal fatura), hazirlaniyor (havaleyle). Diger durumlar
+ * sample-records.seed.ts'te. Testler bu uc siparise dayanir. Gercek
+ * kullanimda silinir.
  */
 
 function item(slug: string, quantity: number): OrderItem {
@@ -37,20 +39,21 @@ function totals(items: OrderItem[], installmentFee = 0) {
   };
 }
 
-const ahmet: OrderAddress = {
+/** Demo uyelerin teslimat adresleri (ornek kayitlar da kullanir: sample-records.seed.ts). */
+export const ahmet: OrderAddress = {
   fullName: "Ahmet Yılmaz",
   phone: "+90 532 111 11 11",
   city: "İstanbul",
   district: "Maltepe",
-  line: "Lorem Mah. 12. Sok. No:5 D:8",
+  line: "Bağlarbaşı Mah. 12. Sok. No:5 D:8",
 };
 
-const elif: OrderAddress = {
+export const elif: OrderAddress = {
   fullName: "Elif Demir",
   phone: "+90 533 222 22 22",
   city: "İstanbul",
   district: "Tuzla",
-  line: "Lorem OSB 3. Cadde No:17",
+  line: "Tuzla OSB 3. Cadde No:17",
 };
 
 const card = (installments: number, last4: string, paidAt: string) => {

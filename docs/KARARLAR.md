@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-175; yeni karar K-176'dan başlar). K-111, K-112, K-113 ve K-129
+  numara K-176; yeni karar K-177'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -38,7 +38,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
-12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170
+12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170, K-176
 13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168, K-173, K-175
 
 ---
@@ -1124,6 +1124,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Sistemi denemek için şimdilik **her makinede aynı tek parça** vardır:
   "Dijital panel", kod YP-0001, **1.000 ₺ (KDV dahil)**. Her makineye aynı
   sembolik patlak şema çizilir: panelden çıkan ok ve "1" numarası.
+  (**Değişti → K-176:** örnek veride şema yalnızca ForceMIG 200'de;
+  parça yine bütün makinelerde.)
 - Servis, üstlendiği talebin **maliyet listesine** parçayı şemadan seçerek
   ekler: fare "1"in üstüne gelince önizleme (numara, ad, kod, fiyat),
   tıklayınca seçim. **Değişim nedeni zorunludur** (K-141).
@@ -2085,6 +2087,25 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   cevaplar ([YAPILACAKLAR.md](YAPILACAKLAR.md) › Şirketten
   öğrenilecekler) yalnızca bağlantı parçasını değiştirsin, sitenin geri
   kalanını değil.
+
+### K-176 · Örnek veride her kayıt türünün her durumundan bir örnek
+- Demo modundaki ve `db:seed`'in kurduğu örnek veride her kayıt türünün
+  (sipariş, iade, kupon kullanımı, teklif, garanti, servis talebi,
+  yazışma, yorum, üye, teknik servis hesabı ve teknisyen, bayi ve satıcı
+  stok listesi) her durumundan **bir** örnek vardır.
+- Son 90 güne yayılmış rastgele örnek hareket üreteci kaldırıldı; panel
+  ana sayfasının grafikleri bu yüzden seyrektir.
+- Örnekler sitenin kendi kurallarıyla kurulur (sepet, kupon, taksit,
+  garanti süresi, servis ataması); tarihler kurulum anına göredir.
+- **Katalog değişmez:** ürünler gerçek ürünlerdir; sadeleştirme ürünlere,
+  kategorilere ve bayilere dokunmaz.
+- Stok listesi yalnızca her durumdan birer bayide ve iki online satıcıda
+  vardır. Sembolik patlak şema tek makinededir (K-147).
+- Panel listelerinin 50'şer sayfalama testleri 50'den fazla kaydı
+  kendisi ekler (`tests/liste-hacmi.ts`); bu kayıtlar örnek veriye
+  girmez.
+- **Neden:** Sahibinin kararı: örnekler çok olunca siteyi ve paneli
+  birine anlatmak zorlaşıyordu; bazı örnekler güncel kurallara uymuyordu.
 
 ---
 

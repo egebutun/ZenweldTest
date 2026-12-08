@@ -49,7 +49,7 @@ export const quotes: Quote[] = [
       },
       { productId: "p-forcearc-200-mma", productName: "ForceArc 200 MMA Elektrot Kaynak Makinesi", sku: "ZW30100000072", quantity: 2 },
     ],
-    message: "Lorem ipsum dolor sit amet, teslimat Eylül sonuna kadar yapılabilir mi?",
+    message: "Teslimat Eylül sonuna kadar yapılabilir mi?",
     assignedTo: "Satış – Mehmet B.",
     adminNote: "Müşteri 60 gün vade talep ediyor, finans onayı bekleniyor.",
     createdAt: "2026-09-12T10:24:00+03:00", updatedAt: "2026-09-14T09:05:00+03:00",
@@ -60,8 +60,33 @@ export const quotes: Quote[] = [
     phone: "+90 535 333 33 33", taxNumber: "1122334455", city: "Bursa",
     paymentPreference: "cek",
     items: [{ productId: "p-multicut-85-cnc", productName: "Multicut 85 CNC Plazma Kesim Makinesi", sku: "ZW30100000043", quantity: 2 }],
-    message: "Lorem ipsum dolor sit amet.",
+    message: "Atölyemiz için iki plazma kesme makinesi düşünüyoruz; çekle ödeme mümkün mü?",
     createdAt: "2026-09-15T15:02:00+03:00", updatedAt: "2026-09-15T15:02:00+03:00",
+  },
+  // Her durumdan bir teklif (sahibinin karari): yeni, inceleniyor (yukarida), teklif gonderildi, kazanildi, kaybedildi.
+  {
+    id: "q3", code: "TKL-2026-0003", status: "sent",
+    companyName: "Konya Tarım Makinaları San. Tic. A.Ş.", contactName: "Murat Koç", email: "murat.koc@example.com",
+    phone: "+90 532 000 30 03", city: "Konya",
+    paymentPreference: "havale",
+    items: [{ productId: "p-forcemig-200", productName: "ForceMIG 200 Çok Fonksiyonlu Kaynak Makinesi", sku: "ZW30100000074", quantity: 6 }],
+    createdAt: "2026-11-24T11:40:00+03:00", updatedAt: "2026-11-25T15:10:00+03:00",
+  },
+  {
+    id: "q4", code: "TKL-2026-0004", status: "won",
+    companyName: "Gebze Çelik Konstrüksiyon Ltd. Şti.", contactName: "Volkan Kurt", email: "volkan.kurt@example.com",
+    phone: "+90 532 000 30 04", city: "Kocaeli",
+    paymentPreference: "vadeli", termDays: 30,
+    items: [{ productId: "p-ultimate-405-cel-mma", productName: "Ultimate 405 CEL MMA Elektrot Kaynak Makinesi", sku: "ZW30100000002", quantity: 3 }],
+    createdAt: "2026-11-03T09:20:00+03:00", updatedAt: "2026-11-10T16:45:00+03:00",
+  },
+  {
+    id: "q5", code: "TKL-2026-0005", status: "lost",
+    companyName: "Akdeniz Tersanecilik A.Ş.", contactName: "Cem Aslan", email: "cem.aslan@example.com",
+    phone: "+90 532 000 30 05", city: "Antalya",
+    paymentPreference: "belirsiz",
+    items: [{ productId: "p-multicut-105-cnc", productName: "Multicut 105 CNC Plazma Kesim Makinesi", sku: "ZW30100000042", quantity: 1 }],
+    createdAt: "2026-10-20T14:05:00+03:00", updatedAt: "2026-10-28T10:30:00+03:00",
   },
 ];
 
@@ -69,14 +94,16 @@ export const warranties: WarrantyRecord[] = [
   {
     id: "w1", serialNumber: "ZW250-2026-004821", categorySlug: "mig-gazalti-kaynak-makineleri", productId: "p-ultimate-250-mtc",
     ownerName: "Ahmet Yılmaz", email: "bireysel@demo.com", phone: "+90 532 111 11 11",
-    city: "İstanbul", postalCode: "34840", address: "Lorem Mah. 12. Sok. No:5 D:8 Maltepe", sellerTaxNumber: "1112223334",
+    city: "İstanbul", postalCode: "34840", address: "Bağlarbaşı Mah. 12. Sok. No:5 D:8 Maltepe", sellerTaxNumber: "1112223334",
     registeredAt: "2026-04-20T12:00:00+03:00", expiresAt: "2028-04-20", extended: false,
   },
   {
     id: "w2", serialNumber: "ZWARC-2025-113407", categorySlug: "mma-ortulu-elektrod-kaynak-makineleri", productId: "p-forcearc-200-mma",
     ownerName: "Zeynep Arslan", email: "hobi@demo.com", phone: "+90 536 444 44 44",
-    // Force serisi, Force bayisinin (Ostim Kaynak Ekipmanlari) faturasi: +1 yil (KARARLAR K-166).
-    city: "Ankara", postalCode: "06370", address: "Lorem Cad. No:3 Yenimahalle", sellerTaxNumber: "3900000031",
+    // Force serisi, Force bayisinin (Ostim Kaynak Ekipmanlari) faturasi, 30 gun icinde kayit: +1 yil (KARARLAR K-166).
+    city: "Ankara", postalCode: "06370", address: "Ostim Cad. No:3 Yenimahalle", sellerTaxNumber: "3900000031",
     registeredAt: "2025-12-05T09:20:00+03:00", expiresAt: "2028-12-05", extended: true,
+    proof: "invoice", check: "approved", purchaseDate: "2025-11-28", startsAt: "2025-12-05", invoiceNo: "OST2025000418",
+    checkedAt: "2025-12-06T10:15:00+03:00", checkedBy: "Merkez servis · Murat Kaya",
   },
 ];

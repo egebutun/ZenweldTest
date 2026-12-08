@@ -55,27 +55,11 @@ export const users: User[] = [
     createdAt: "2026-02-08T14:05:00+03:00",
     newsletter: true,
   },
-  {
-    id: "u-kurumsal-2",
-    role: "business",
-    status: "active",
-    email: "satinalma@ornekfirma.com",
-    passwordHash: demoHash(SAMPLE_PASSWORDS.member),
-    firstName: "Burak",
-    lastName: "Şahin",
-    phone: "+90 535 333 33 33",
-    companyName: "Örnek Makina Ltd. Şti.",
-    taxOffice: "Nilüfer",
-    taxNumber: "1122334455",
-    sector: "Otomotiv Yan Sanayi",
-    city: "Bursa",
-    createdAt: "2026-09-10T16:40:00+03:00",
-    newsletter: false,
-  },
+  // Askiya alinmis uye (giris yapamaz; panelde "Askıda"). Force garanti ornegi w2 onun makinesi.
   {
     id: "u-bireysel-2",
     role: "individual",
-    status: "active",
+    status: "suspended",
     email: "hobi@demo.com",
     passwordHash: demoHash(SAMPLE_PASSWORDS.member),
     firstName: "Zeynep",
@@ -89,6 +73,6 @@ export const users: User[] = [
 ];
 
 export const addresses: Address[] = [
-  { id: "a1", userId: "u-kurumsal", title: "Fabrika", fullName: "Elif Demir", phone: "+90 533 222 22 22", city: "İstanbul", district: "Tuzla", line: "Lorem OSB 3. Cadde No:17", isDefault: true },
-  { id: "a2", userId: "u-bireysel", title: "Ev", fullName: "Ahmet Yılmaz", phone: "+90 532 111 11 11", city: "İstanbul", district: "Maltepe", line: "Lorem Mah. 12. Sok. No:5 D:8", isDefault: true },
+  { id: "a1", userId: "u-kurumsal", title: "Fabrika", fullName: "Elif Demir", phone: "+90 533 222 22 22", city: "İstanbul", district: "Tuzla", line: "Tuzla OSB 3. Cadde No:17", isDefault: true },
+  { id: "a2", userId: "u-bireysel", title: "Ev", fullName: "Ahmet Yılmaz", phone: "+90 532 111 11 11", city: "İstanbul", district: "Maltepe", line: "Bağlarbaşı Mah. 12. Sok. No:5 D:8", isDefault: true },
 ];

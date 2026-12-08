@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, forceDealerTaxNumbers, isForceSeries, isValidDateKey, toggledWarrantyExpiry, turkeyDateKey, type Order, type ZenweldDatabase } from "@zenweld/data";
+import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, forceBonusEligible, forceDealerTaxNumbers, isValidDateKey, toggledWarrantyExpiry, turkeyDateKey, warrantyTerms, type Order, type ZenweldDatabase } from "@zenweld/data";
 import { isTransferExpired, registerWarranty, warrantiesForEmail, warrantyExpiry } from "@zenweld/store";
 
 /* docs/IS-KURALLARI.md › 6. Havale / EFT */
@@ -56,22 +56,36 @@ describe("Garanti bitiş tarihi", () => {
     const seed = createSeedDatabase(Date.parse("2026-11-30T09:00:00Z"));
     expect(new Set(seed.products.map((p) => p.warrantyMonths))).toEqual(new Set([24]));
     for (const w of seed.warranties) {
-      expect(w.expiresAt, `${w.ownerName} (${w.serialNumber})`).toBe(warrantyExpiry(w.registeredAt, w.productId, w.extended, seed));
+      const label = `${w.ownerName} (${w.serialNumber})`;
+      if (!w.proof) {
+        // Eski kayit (dayanaksiz): garanti kayit gununden baslar.
+        expect(w.expiresAt, label).toBe(warrantyExpiry(w.registeredAt, w.productId, w.extended, seed));
+        continue;
+      }
+      // Faturali ya da SAP'li kayit: sitedeki kayit kuraliyla (30 gunden gec kayitta fatura tarihinden).
+      const terms = warrantyTerms({ registeredDay: turkeyDateKey(new Date(w.registeredAt)), purchaseDate: w.purchaseDate, months: DEFAULT_WARRANTY_MONTHS, forceBonus: w.extended });
+      expect([w.startsAt, w.expiresAt, w.extended], label).toEqual([terms.startsAt, terms.expiresAt, terms.extended]);
     }
+    // Her dayanak ve Fatura Kontrol durumundan bir ornek; biri 30 gunden gec kaydedilmis.
+    expect(new Set(seed.warranties.map((w) => `${w.proof ?? "eski"}:${w.check ?? "-"}`))).toEqual(
+      new Set(["eski:-", "invoice:approved", "invoice:pending", "invoice:rejected", "invoice:invoice-requested", "sap:approved"]),
+    );
+    expect(seed.warranties.some((w) => w.purchaseDate && w.startsAt === w.purchaseDate && w.startsAt !== turkeyDateKey(new Date(w.registeredAt)))).toBe(true);
     // Demo bireysel uyenin kaydi (Ultimate, Force serisi degil): 20.04.2026 + 24 ay.
     expect(seed.warranties.find((w) => w.id === "w1")).toMatchObject({ ownerName: "Ahmet Yılmaz", extended: false, expiresAt: "2028-04-20" });
-    // Hobi uyenin ForceArc 200'u Force bayisinin faturasiyla: 05.12.2025 + 24 + 12 ay (K-166).
-    expect(seed.warranties.find((w) => w.id === "w2")).toMatchObject({ extended: true, sellerTaxNumber: "3900000031", expiresAt: "2028-12-05" });
+    // Hobi uyenin ForceArc 200'u Force bayisinin faturasiyla, 30 gun icinde kayit: 05.12.2025 + 24 + 12 ay (K-166).
+    expect(seed.warranties.find((w) => w.id === "w2")).toMatchObject({ extended: true, sellerTaxNumber: "3900000031", proof: "invoice", check: "approved", expiresAt: "2028-12-05" });
   });
 
-  it("örnek veride +1 yıl yalnızca Force serisinde ve Force bayisinin faturasıyla (K-166)", () => {
+  it("örnek veride +1 yıl yalnızca Force serisinde; Force bayisinin faturasıyla ya da Zenweld'in doğrudan (site dahil) satışıyla (K-166)", () => {
     const seed = createSeedDatabase(Date.parse("2026-11-30T09:00:00Z"));
-    const forceVkns = forceDealerTaxNumbers(seed.dealers);
+    const forceTaxNumbers = forceDealerTaxNumbers(seed.dealers);
     const extended = seed.warranties.filter((w) => w.extended);
-    expect(extended.length).toBeGreaterThan(0);
+    // Iki yol da ornekte var: Force bayisinin faturasi (w2) ve sitedeki siparis (w7).
+    expect(extended.map((w) => w.proof ?? "eski").sort()).toEqual(["invoice", "invoice", "sap"]);
     for (const w of extended) {
-      expect(isForceSeries(seed.products.find((p) => p.id === w.productId)), w.serialNumber).toBe(true);
-      expect(forceVkns, w.serialNumber).toContain(w.sellerTaxNumber);
+      const product = seed.products.find((p) => p.id === w.productId);
+      expect(forceBonusEligible({ product, sellerTaxNumber: w.sellerTaxNumber, directSale: w.proof === "sap", forceTaxNumbers }), w.serialNumber).toBe(true);
     }
   });
 

@@ -279,6 +279,11 @@ test("sayfa kayması 0,1 altında: yorum şeridi kayan halkaya geçerken kartlar
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto("/");
+  // Ornek veride seritte iki yorum var; halkaya gecmesi icin ekrana sigmayacak kadar yorum eklenir.
+  await changeDb(page, (db) => {
+    const base = db.reviews.find((r) => r.featured && r.approved)!;
+    for (let i = 1; i <= 8; i++) db.reviews.push({ ...base, id: `rv-serit-${i}`, authorName: `Deneme ${i}` });
+  });
   const strip = page.locator("section", { has: page.getByRole("heading", { name: "Müşterilerimiz Ne Diyor?" }) }).locator("figure").first();
   // Halka donuyor: kartlar kaydirmayla yer degistiriyor.
   await expect.poll(() => strip.evaluate((el) => (el as HTMLElement).style.transform)).toMatch(/translateX/);

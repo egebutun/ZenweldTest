@@ -6,12 +6,16 @@ import { dealers } from "./dealers.seed";
 /**
  * ORNEK STOK LISTELERI
  *
- * Her bayi ve online satici icin, sanki son gunlerde stok dosyasi
- * yuklenmis gibi adet ve fiyatlar uretilir. Tarihler veritabaninin
- * tarayicida kuruldugu ana gore hesaplanir (aksi halde 3 gunluk sinir
- * yuzunden stok hemen gizlenirdi). Bir bayi ve bir satici bilerek 5 gun
- * eski birakilir: panelde "guncellenmedi" uyarisi ve sitede gizlenme boyle
- * gorulur.
+ * Her durumdan bir ornek (sahibinin karari): dort bayi (online magazasi
+ * olan iki Force bayisi, Force bayisi olmayan ve dosyasinda iki kod
+ * taninmayan bayi, bilerek 5 gun eski birakilan ve online magazasi olmayan
+ * Force bayisi) ve kendi listesi
+ * olan iki online satici (biri guncel, biri 5 gun eski). Diger bayilerin
+ * listesi yoktur. Sanki son gunlerde stok dosyasi yuklenmis gibi adet ve
+ * fiyatlar uretilir. Tarihler veritabaninin tarayicida kuruldugu ana gore
+ * hesaplanir (aksi halde 3 gunluk sinir yuzunden stok hemen gizlenirdi).
+ * Eski birakilan kaynaklarda panelde "guncellenmedi" uyarisi ve sitede
+ * gizlenme boyle gorulur.
  *
  * Online magazasi olan bayilerin (Dealer.retailerId) dosyasinda urun
  * linkleri de vardir; bu magazalarin ayrica satici listesi yoktur.
@@ -46,14 +50,17 @@ const productUrl = (websiteUrl: string, product: Product, variantId?: string) =>
 /** Ornek stok yuklemesinin kimligi: "si-ornek-<kaynak>"; panelde yapilan islemlerin kimligi farklidir. */
 const SAMPLE_IMPORT_PREFIX = "si-ornek-";
 
-/** Kendi listesi olan online saticilar (online magazasi bir bayiye bagli olanlarin listesi bayide). */
-function ownListRetailers() {
-  const linked = new Set(dealers.map((d) => d.retailerId).filter(Boolean));
-  return retailers.filter((r) => !linked.has(r.id));
-}
+/** Ornek stok listesi olan bayiler (online magazasi olan bayinin listesinde urun linkleri de var). */
+const SAMPLE_DEALERS = ["d-ostim-kaynak", "d-basak-hirdavat", "d-anadolu-kaynak", "d-siteler-teknik"];
+
+/** Kendi listesi olan online saticilardan ikisi (online magazasi bir bayiye bagli olanlarin listesi bayide). */
+const SAMPLE_RETAILERS = ["r-kaynakmakinem", "r-kaynakekipmanlari"];
+
+/** Dosyasinda iki kod taninmayan bayi (gecmiste "2 satır uygulanmadı"). */
+const UNMATCHED_DEALER = "d-anadolu-kaynak";
 
 /** Bilerek 5 gun eski birakilan bayi ve satici (panelde "guncellenmedi" uyarisi boyle gorulur). */
-const staleSources = () => ({ dealer: dealers[3]?.id, retailer: ownListRetailers()[0]?.id });
+const staleSources = (): Record<StockImport["sourceType"], string> => ({ dealer: "d-siteler-teknik", retailer: "r-kaynakmakinem" });
 
 /** Kaynagin son yukleme zamani: 0-1 gun once, eski birakilanlar 5 gun once */
 const sampleUploadedAt = (sourceId: string, stale: boolean, nowMs: number) =>
@@ -70,7 +77,8 @@ export function createSampleStock(nowMs: number = Date.now()): {
   const stale = staleSources();
   const uploadedAt = (sourceId: string, isStale: boolean) => sampleUploadedAt(sourceId, isStale, nowMs);
 
-  const record = (sourceType: StockImport["sourceType"], sourceId: string, at: number, rows: StockRow[]) =>
+  const record = (sourceType: StockImport["sourceType"], sourceId: string, at: number, rows: StockRow[]) => {
+    const unmatched = sourceId === UNMATCHED_DEALER ? 2 : 0;
     stockImports.push({
       id: `${SAMPLE_IMPORT_PREFIX}${sourceId}`,
       sourceType,
@@ -80,18 +88,19 @@ export function createSampleStock(nowMs: number = Date.now()): {
       createdAt: iso(at),
       createdBy: "Zenweld Yönetici",
       summary: {
-        rows: rows.length,
+        rows: rows.length + unmatched,
         matched: rows.length,
-        unmatched: 0,
+        unmatched,
         invalid: 0,
         added: rows.filter((r) => r.quantity > 0).length,
         changed: 0,
         zeroed: 0,
       },
     });
+  };
 
   // Online saticilar: urun (secenekli urunde secenek) bazinda adet, fiyat ve urun linki
-  ownListRetailers().forEach((retailer) => {
+  retailers.filter((r) => SAMPLE_RETAILERS.includes(r.id)).forEach((retailer) => {
     const at = uploadedAt(retailer.id, retailer.id === stale.retailer);
     const rows: RetailerStock[] = [];
     products.forEach((product) => {
@@ -117,7 +126,7 @@ export function createSampleStock(nowMs: number = Date.now()): {
   });
 
   // Fiziksel bayiler: secenekli urunlerde secenek bazinda (3 m torc var, 5 m yok olabilir)
-  dealers.forEach((dealer) => {
+  dealers.filter((d) => SAMPLE_DEALERS.includes(d.id)).forEach((dealer) => {
     const at = uploadedAt(dealer.id, dealer.id === stale.dealer);
     const store = retailers.find((r) => r.id === dealer.retailerId);
     const rows: DealerStock[] = [];

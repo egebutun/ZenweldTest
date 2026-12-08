@@ -53,7 +53,7 @@ cevaplara bağlıdır.
    - Tahmini komisyon kuralı ekrandan (`OrderDetailClient.tsx`)
      `packages/data`'ya alınır; IS-KURALLARI › 5'e "Kod" satırı ve test.
    - Eski garanti kuralı (`warrantyExpiryDate`, `warrantyExpiry`)
-     kaldırılır; örnek veri ve test `warrantyTerms`'e geçer.
+     kaldırılır; test `warrantyTerms`'e geçer (örnek veri geçti, K-176).
    - Kopyalar tek yere:
      - gün denetimi (`isDay` / `isValidDateKey`);
      - kuruş yuvarlaması;
@@ -100,7 +100,11 @@ cevaplara bağlıdır.
    - **Oynak olabilir:**
      - anasayfa testinde sabit 500 ms bekleme;
      - Hakkımızda'da sayfa kayması ölçümü;
-     - panel videolarında gerçek dönüştürme (150 sn).
+     - panel videolarında gerçek dönüştürme (150 sn);
+     - veritabanı modunda iş kaydı ve ücret onayı testleri "merkez
+       servisin üstlendiği en yeni talebi" seçiyor; aynı anda çalışan
+       başka bir testin açtığı talebi de seçebilir (eskiden beri;
+       `tests/e2e-db/is-kaydi.spec.ts`, `ucret-onayi.spec.ts`).
 
 ---
 

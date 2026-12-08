@@ -481,13 +481,13 @@ panelinde; servis panelinde yoktur.
   kutusu açılır.
 - Panel açılınca ödeme süresi dolan havale siparişleri iptal edilir (iki
   modda da); canlıda bunu ayrıca günlük zamanlanmış bir iş yapacak.
-- Grafiklerdeki örnek hareketler (son 90 güne yayılmış örnek üye, sipariş,
-  teklif, servis talebi ve garanti kaydı; tamamlanan örnek servis
-  işlerinin iş kaydı, parçası, ücretleri ve garanti dışı işte onaylanan
-  ücret listesi) `packages/data/src/seed/sample-activity.seed.ts`
-  dosyasından gelir. Bunlar yalnızca demo modunda ve `db:seed` ile kurulan
-  bilgisayar veritabanında vardır; canlıya ve deneme veritabanına hiç
-  yüklenmez (KARARLAR K-91).
+- Örnek veride her kayıt türünün her durumundan bir örnek vardır
+  (KARARLAR K-176); grafikler bu yüzden seyrektir. Örnek sipariş, iade,
+  garanti ve servis kayıtları (iş kaydı, parça, ücretler, ücret onayı
+  dahil) `packages/data/src/seed/sample-records.seed.ts` dosyasından
+  gelir. Bunlar yalnızca demo modunda ve `db:seed` ile kurulan bilgisayar
+  veritabanında vardır; canlıya ve deneme veritabanına hiç yüklenmez
+  (KARARLAR K-91).
 
 **Veritabanı modunda:** Açık sekmenin kutuları, grafikleri ve listeleri her
 açılışta sunucuda, demo modundakiyle aynı kurallarla hesaplanır;
@@ -3342,7 +3342,8 @@ Açıklama: "<N> parça · <N> patlak şema".
     yazılır (eklenen, silinen, parçası ya da yeri değişen numaralar) ve
     ekran açıldıktan sonra başkası şemayı değiştirdiyse kaydedilmez.
 - Örnek veride 1 parça ("Dijital panel", YP-0001, 1.000 ₺) bütün
-  makinelerde ve her makineye bir sembolik şema ("1") vardır.
+  makinelerde; sembolik şema ("1") yalnızca ForceMIG 200'de vardır
+  (K-176).
 - Veritabanı modunda parçalar, modelleri ve şemalar her açılışta
   veritabanından okunur; şema görseli dosya deposuna yazılır.
 

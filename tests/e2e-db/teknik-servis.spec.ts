@@ -60,7 +60,8 @@ test("giriş sunucuda; oturum çerezi sayfanın koduna kapalı; panel sunucuda k
   await signIn(page, authorized.username, authorized.password);
   await expect(page).toHaveURL(/\/teknik-servis\/?$/);
   await expect(page.locator("[data-servis-adi]")).toHaveText("Ostim Kaynak Ekipmanları");
-  await expect(page.locator("[data-teknisyenler] li")).toHaveText(["Okan Demirtaş", "Tolga Polat"]);
+  // Yalnizca aktif teknisyenler (ornek veride Tolga Polat pasif).
+  await expect(page.locator("[data-teknisyenler] li")).toHaveText(["Okan Demirtaş"]);
 
   const cookies = await context.cookies();
   expect(cookies.find((c) => c.name === "zw_servis")).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/" });

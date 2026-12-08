@@ -78,7 +78,7 @@ import { about, salesReps } from "./seed/company.seed";
 import { emptyAboutContent } from "./content-rules";
 import { legalPages } from "./seed/legal.seed";
 import { documentPages } from "./seed/documents.seed";
-import { createSampleActivity } from "./seed/sample-activity.seed";
+import { createSampleRecords } from "./seed/sample-records.seed";
 import { createSampleWarehouseStock } from "./seed/warehouse.seed";
 import { createSampleCoupons } from "./seed/coupons.seed";
 import { createSampleEmails } from "./seed/emails.seed";
@@ -87,17 +87,19 @@ import { createSampleSerials } from "./seed/serials.seed";
 import { createSampleSchematics, createSampleServicePrices, createSampleSpareParts } from "./seed/spare-parts.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 122;
+export const DB_VERSION = 123;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida
  * kurulum ani; sunucu anlik goruntusunde derleme ani (hydration tutarli kalsin).
  */
 export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
-  // Panel grafikleri icin son 90 gunun ornek hareketleri (bkz. sample-activity.seed.ts)
-  const sample = createSampleActivity(now);
+  // Her kayit turunun her durumundan bir ornek (bkz. sample-records.seed.ts)
+  const coupons = createSampleCoupons(now);
+  const sample = createSampleRecords(now, coupons);
   const stock = createSampleStock(now);
   const supportMessages = createSampleMessages({ users, products }, now);
+  const allWarranties = [...warranties, ...sample.warranties];
   return JSON.parse(
     JSON.stringify({
       version: DB_VERSION,
@@ -112,12 +114,12 @@ export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
       stockImports: stock.stockImports,
       skuAliases: [],
       warehouseStock: createSampleWarehouseStock(now),
-      users: [...users, ...sample.users],
+      users,
       addresses,
-      quotes: [...quotes, ...sample.quotes],
+      quotes,
       orders: [...orders, ...sample.orders],
-      coupons: createSampleCoupons(now),
-      couponRedemptions: [],
+      coupons,
+      couponRedemptions: sample.couponRedemptions,
       blogPosts,
       events,
       news,
@@ -126,27 +128,30 @@ export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
       documentPages,
       documents: [],
       reviews,
-      warranties: [...warranties, ...sample.warranties],
+      warranties: allWarranties,
       about,
       salesReps,
       legalPages,
       serviceRequests: sample.serviceRequests,
       serviceAccounts,
       serviceTechnicians,
-      machineSerials: createSampleSerials({ warranties: [...warranties, ...sample.warranties], products, dealers }, now),
+      machineSerials: createSampleSerials({ warranties: allWarranties, sold: sample.sold, products, dealers }, now),
       spareParts: createSampleSpareParts(products),
       schematics: createSampleSchematics(products),
       servicePrices: createSampleServicePrices(products),
-      returnRequests: [],
+      returnRequests: sample.returnRequests,
       supportMessages,
       emailMessages: createSampleEmails(
         {
           supportMessages,
           serviceRequests: sample.serviceRequests,
-          quotes: [...quotes, ...sample.quotes],
+          quotes,
           orders: [...orders, ...sample.orders],
-          users: [...users, ...sample.users],
-          warranties: [...warranties, ...sample.warranties],
+          users,
+          warranties: allWarranties,
+          returnRequests: sample.returnRequests,
+          reviews,
+          products,
         },
         now,
       ),
