@@ -17,27 +17,8 @@ için kalan her şey ve kimi beklediği). Ayrıntılar konu konu aşağıdadır.
 
 ## Sıradaki işler (sahibinin sırasıyla)
 
-Sahibiyle konuşulup sırası belirlenen işler; biten buradan silinir. Her iş
-bitince test edilir, commit edilir, gönderilir ve Vercel kontrol edilir
-(CLAUDE.md › Doğrulama ve Yayın; toplu düzen K-162 bitti).
-
-1. **Adım 4 – Bülten:** abone listesi; alt bilgideki kutu gerçekten
-   kaydeder; Profil'de izin kutusu; Panel › Bülten Aboneleri ve CSV;
-   İYS notu ([Bülten ve İYS](#bülten-ve-i̇ys)). Sahibine sorulan iki soru
-   cevap bekliyor: (1) tek liste: üyelerin `newsletter` izni abone
-   listesine taşınsın mı (öneri: evet); (2) paneldeki yeri: Müşteriler ve
-   Servis › Bülten Aboneleri.
-2. **Menüdeki grup simgeleri yeniden tasarlanacak** (K-161): bugünkü 12
-   simge geçici; sahibi tam beğenmedi.
-3. **Önceki konuşmalardan kalan küçük konular** (kısa notlar; ayrıntısı
-   sahibiyle teyit edilecek): Bayilik başvurusunda "E-posta gönder" kutusu
-   önerisi; yazışma bağlantısında kayıt kimliği yerine kayıt kodu;
-   Hesabım › Değerlendirmelerim; panelde E-posta menüsünün yeri; Force
-   ürünlerinin 4a/4b/4c adlandırması; panel formu hatası (#181, sahibinin
-   "başla"sını bekliyor). Sahibinden gelecek bilgiler: Teklif Al soruları,
-   avukat metinleri, Force dışı ürünlerin teknik değerleri, BT'nin posta
-   kutusu sağlayıcısı. Ertelenenler: arama terimleri, Force sayfasının
-   panelden yönetimi, fotoğraf düzenleyici.
+Sıradaki işlerin sırası, kararınızı bekleyen maddeler ve kod incelemesinden
+kalan küçük işler [PLAN.md](PLAN.md)'dedir.
 
 ---
 
@@ -1564,7 +1545,9 @@ sahibine hatırlatılır. Kalanlar:
 3. **Web sunucusunun istek sınırı (BT):** Sunucunun önündeki web sunucusu
    (ör. nginx `client_max_body_size`) yorum formundaki dosyalar (~40 MB)
    ve panelden video yükleme (1 GB) için ayarlanmalı; büyük yüklemeler
-   yarıda kesilmesin diye zaman aşımları da uzatılmalı
+   yarıda kesilmesin diye zaman aşımları da uzatılmalı. Site form
+   gövdelerini sınırsız belleğe aldığı için sınır uç bazında konmalı
+   (formlar ~1 MB, yorum ve garanti ~45 MB, video 1 GB)
    ([SUNUCU.md › Görseller ve dosyalar](SUNUCU.md#12-görseller-ve-dosyalar)).
 4. **Gerçek fotoğraflar (sahibi gönderir):** Unsplash fotoğrafları örnek
    veriden kaldırıldı (6 blog kapağı, 8 etkinliğin galerisindeki 15

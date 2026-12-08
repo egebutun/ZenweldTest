@@ -23,6 +23,7 @@ kampanya fiyatının hesabı yalnızca IS-KURALLARI'nda yazar).
 | SEO: hangi sayfa hangi arama terimini hedefler, sayfa metni nasıl yazılır, SEO yol haritası, eski site adresleri nereye yönlenir; SEO ve hız için neler yapıldı, sonuçları? | [SEO.md](SEO.md) (ham analiz verileri: `seo/analiz-2026-11-17/`) |
 | Bir şey neden böyle yapıldı? | [KARARLAR.md](KARARLAR.md) |
 | Bir özellik doğru çalışıyor mu, nasıl denenir? | [KABUL-KONTROL-LISTESI.md](KABUL-KONTROL-LISTESI.md) |
+| Sırada ne var, hangi kararlar bekleniyor? | [PLAN.md](PLAN.md) |
 | Ne kaldı, kimi bekliyor; şirketten ne öğrenilecek? | [YAPILACAKLAR.md](YAPILACAKLAR.md) |
 | Teknik servis modülü: ne kurulacak, hangi kararlar verildi, hangi aşamadayız, ne kaldı? | [TEKNIK-SERVIS.md](TEKNIK-SERVIS.md) |
 | Teknik serviste hangi durumda ne olur (garanti kaydı, servis talebi, servis paneli)? | [teknik-servis-durumlar.md](teknik-servis-durumlar.md) |
@@ -31,7 +32,7 @@ kampanya fiyatının hesabı yalnızca IS-KURALLARI'nda yazar).
 
 İlk kez okuyan için sıra: bu dosya → WEBSITE-KULLANIM → ADMIN-KULLANIM →
 IS-KURALLARI → VERITABANI → SUNUCU → STOK → SEO → KARARLAR →
-KABUL-KONTROL-LISTESI → YAPILACAKLAR → TEKNIK-SERVIS →
+KABUL-KONTROL-LISTESI → PLAN → YAPILACAKLAR → TEKNIK-SERVIS →
 teknik-servis-durumlar.
 
 ---

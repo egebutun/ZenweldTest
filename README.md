@@ -36,7 +36,8 @@ Sitenin ve panelin bütün özellikleri, kuralları, kararları ve kalan işler
 [docs/00-BASLA-BURADAN.md](docs/00-BASLA-BURADAN.md). Bu projede çalışan
 Claude oturumlarının kuralları: [CLAUDE.md](CLAUDE.md).
 
-Canlıya çıkmadan yapılacaklar ve kimi beklediği:
+Canlıya kadar kalan işlerin sırası ve kararınızı bekleyenler:
+[docs/PLAN.md](docs/PLAN.md); ayrıntıları ve kimi beklediği:
 [docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md) › Canlıya giden yol.
 
 ---

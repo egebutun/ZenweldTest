@@ -168,10 +168,9 @@ export const tr = {
   home: {
     // H1 — arama motorunun sayfayi anlamasi icin en guclu sinyal
     heroTitle: "Zenweld Kaynak Makineleri ve Plazma Kesme Sistemleri",
-    hotSaleEyebrow: "Hot Sale",
-    hotSaleTitle: "Kampanyalı Ürünler",
-    hotSaleSubtitle:
-      "Sınırlı süreli fiyatlarla öne çıkan kaynak makineleri ve ekipmanları. Stoklarla sınırlıdır.",
+    // Cok Fonksiyonlu Kaynak Makineleri seridinin ust yazisi (KARARLAR K-174;
+    // basligi ve aciklamasi kategorinin kaydindan).
+    multiprocessEyebrow: "Multiprocess",
     whyTitle: "Neden Zenweld?",
     faqTitle: "Sık Sorulan Sorular",
     dealerTitle: "Size En Yakın Zenweld Bayi ve Yetkili Servisini Bulun",

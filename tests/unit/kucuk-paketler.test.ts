@@ -8,7 +8,7 @@ import { escapeHtml, formatAmount, formatDate, formatDateTime, formatPrice } fro
 import { checkBearer } from "@/lib/server/bearer";
 
 /*
- * KUCUK PAKETLER (ek not 10.8; KOD-INCELEME › 10. parça test bosluklari):
+ * KUCUK PAKETLER (ek not 10.8; kod incelemesi 10. parca test bosluklari):
  * fiyat ve tarih bicimi, HTML kacisi, demo sifre ozeti, RichText, gizli
  * anahtar denetimi (bearer.ts) ve arayuz metinleri (tr.ts).
  */

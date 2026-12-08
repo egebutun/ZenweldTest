@@ -927,7 +927,10 @@ Kurallar (taksit, komisyon, kart programı):
    sayfasına gidip döner. Sipariş önce "ödeme bekleniyor" olarak kaydedilir;
    kuruluşun dönüş (callback) adresi ödemeyi kuruluşa doğrulatıp siparişi
    kesinleştirir. Bunun için sağlayıcının `pay`'i iki adıma ayrılır.
-   Başarısız ödemede sipariş oluşmaz (bugün de öyle).
+   Başarısız ödemede sipariş oluşmaz (bugün de öyle). Bugün tahsilat
+   siparişin kaydından önce, aynı işlemde yapılır; kayıt o arada hata
+   verirse (ör. ürün o anda silindiyse) çekilen paranın izi kalmaz. İki
+   adımlı akış bunu da çözer.
 7. **İade ve iptal:** Bugün panel iade yapmaz ("İadeyi ödeme kuruluşu /
    banka üzerinden ayrıca yapmanız gerekir"). Kuruluşun iade API'si
    bağlanabilir.

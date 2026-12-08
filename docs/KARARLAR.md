@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-173; yeni karar K-174'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-174; yeni karar K-175'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -49,8 +49,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - İngilizce tamamen kaldırıldı: adreslerde dil öneki ve dil seçici yok,
   verilerde İngilizce alan yok. Eski `/tr/...` ve `/en/...` adresleri 404
   verir.
-- Bilerek kalanlar: anasayfadaki **"HOT SALE"** ifadesi (sahibinin
-  tercihi) ve arayüz metinlerinin durduğu `packages/i18n` klasörünün adı
+- Bilerek kalanlar: anasayfadaki **"MULTIPROCESS"** ifadesi (sahibinin
+  tercihi; K-174, eskiden "HOT SALE") ve arayüz metinlerinin durduğu `packages/i18n` klasörünün adı
   (içinde yalnızca Türkçe metin var).
 
 ### K-02 · Sitede "demo" yazısı yok
@@ -1376,7 +1376,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 ### K-47 · Anasayfa düzeni
 - Sıra: kayan tanıtım alanı (Zenweld, Force Serisi, Jasic Lazer), güven
   şeridi, kategori kartları, Force Serisi ve Jasic Lazer Ürünleri
-  şeritleri, Kampanyalı Ürünler, Ürün Seçici bandı, Bayi ve Servis
+  şeritleri, Kampanyalı Ürünler (**Değişti → K-174:** yerine Çok
+  Fonksiyonlu Kaynak Makineleri), Ürün Seçici bandı, Bayi ve Servis
   haritası, Neden Zenweld?, Müşterilerimiz Ne Diyor?, kurumsal teklif ve
   bayilik kartları, Sık Sorulan Sorular ve Blog. **Ek → K-125:** Bayi ve
   Servis haritasının altında videolar.
@@ -1387,6 +1388,16 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Kurumsal sayfanın başlığı ve metni, Neden Zenweld? metinleri ve güven
   şeridine eklenecek bilgiler sahibinden gelecek.
 - Tam sıra: [WEBSITE-KULLANIM.md › Anasayfa](WEBSITE-KULLANIM.md#3-anasayfa).
+
+### K-174 · Anasayfada Kampanyalı Ürünler yerine Çok Fonksiyonlu Kaynak Makineleri
+- Jasic şeridinden sonraki "Hot Sale / Kampanyalı Ürünler" bölümü
+  kaldırıldı; yerine Çok Fonksiyonlu Kaynak Makineleri kategorisinin
+  yayındaki ürünleri yana kayan şerit olarak gelir.
+- Üst yazısı **"Multiprocess"** (sahibinin tercihi; K-01'deki İngilizce
+  istisna "Hot Sale"den buna geçti). Başlığı ve açıklaması kategorinin
+  kaydındandır; "Tümünü Gör" kategori sayfasına gider.
+- Kampanyalı ürünler anasayfada ayrı listelenmez; kampanya ürün kartında
+  ve ürün sayfasında görünmeye devam eder.
 
 ### K-114 · Force serisinin tanıtım sayfası
 - Üst menüde ilk başlık **FORCE**'tur; menüsü yoktur, doğrudan Force
@@ -2218,8 +2229,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Değişikliğin farkı incelenir; her bulgu kodla doğrulanır, düzeltilir ve
   testler yeniden çalıştırılır; bulgunun düzeltmesi de yeniden taranır.
   Sonuç (bulgu yoksa "bulgu yok" da) sahibine yazılır.
-- Kod incelemesi raporundan (KOD-INCELEME) silinen her maddenin
-  düzeltmesi taranır; sonuç madde madde yazılır.
+- Kod incelemesi maddelerinden (eskiden KOD-INCELEME raporu; bugün
+  PLAN.md) silinen her maddenin düzeltmesi taranır; sonuç madde madde
+  yazılır.
 - Yardımcıya (alt ajan) yaptırılan işi de ana oturum tarar; yardımcının
   kendi kontrolü yerine geçmez.
 - Yalnızca belgeler (`.md`) değiştiyse tarama gerekmez.

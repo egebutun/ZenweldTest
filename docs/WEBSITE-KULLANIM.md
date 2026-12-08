@@ -311,12 +311,14 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
 5. **Jasic Lazer Ürünleri:** Markası Jasic olan yayındaki ürünler
    ("Tümünü Gör" `/ekipmanlar/lazer-makineleri`). Seriye ya da markaya ürün
    eklenince kendiliğinden girer; ürün yoksa bölüm görünmez.
-6. **Kampanyalı Ürünler (Hot Sale):**
-   - Kampanyası **şu an geçerli** olan ürünler, en yüksek indirim önce, en
-     fazla 12 tane.
-   - Kampanya başlayınca ürün buraya kendiliğinden girer, bitince çıkar.
-   - Kampanyalı ürün yoksa bölüm görünmez. "Tümünü Gör" `/ekipmanlar`'a
-     gider.
+6. **Çok Fonksiyonlu Kaynak Makineleri** (üst yazısı "Multiprocess";
+   KARARLAR K-174):
+   - Çok Fonksiyonlu Kaynak Makineleri kategorisinin yayındaki ürünleri,
+     kategori sayfasındaki "Önerilen" sırayla (panelde verilen Sıra).
+   - Başlık ve açıklama kategorinin kaydından gelir (panelde değişince
+     burada da değişir); "Tümünü Gör" kategori sayfasını açar.
+   - Kategoriye ürün eklenince kendiliğinden girer; ürün yoksa bölüm
+     görünmez.
 7. **Ürün seçici bandı:** "Hangi kaynak makinesi size uygun?" ve **Teste
    Başla!** (`/urun-secici`).
 8. **Bayi ve servis haritası:** "Size En Yakın Zenweld Bayi ve Yetkili
@@ -389,8 +391,8 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
     soruların cevapları da sayfada (HTML'de) durur, yalnızca gizlidir:
     Google cevapları tıklamadan okur (iki mod).
 
-**Kayan şeritler:** Güven şeridi, Hot Sale, Force Serisi, Jasic Lazer ve
-yorumlar yana doğru yavaşça kayar. Fareyle üzerine gelince durur; ürün
+**Kayan şeritler:** Güven şeridi, Force Serisi, Jasic Lazer, Çok
+Fonksiyonlu Kaynak Makineleri ve yorumlar yana doğru yavaşça kayar. Fareyle üzerine gelince durur; ürün
 şeritleri elle de kaydırılabilir. Şeritte ürün azsa (ör. 4) şerit dolsun
 diye ürünler tekrar edilir. İşletim sisteminde "hareketi azalt" seçiliyse
 şeritler kaymaz, tanıtım alanı kendiliğinden dönmez.

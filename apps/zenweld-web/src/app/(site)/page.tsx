@@ -14,7 +14,7 @@ import {
   DealerStrip,
   FaqAndBlog,
   FinderBand,
-  HotSale,
+  MultiprocessStrip,
   SeriesStrips,
   WhyZenweld,
 } from "@/components/home/HomeSections";
@@ -41,7 +41,7 @@ export default async function HomePage() {
       <TrustStrip />
       <CategoryShowcase />
       <SeriesStrips />
-      <HotSale />
+      <MultiprocessStrip />
       <FinderBand />
       <DealerStrip />
       <HomeVideos />

@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { ArrowRight, Award, Compass, Factory, Flame, Handshake, Headphones, Truck, Wrench } from "lucide-react";
+import { ArrowRight, Award, Compass, Factory, Handshake, Headphones, Layers, Truck, Wrench } from "lucide-react";
 import type { Product } from "@zenweld/data";
-import { listBlogPosts, listProducts, useDatabase, useNow } from "@zenweld/store";
+import { listBlogPosts, listProducts, useDatabase } from "@zenweld/store";
 import { Accordion, ProductImage } from "@zenweld/ui";
-import { discountPercent, HOME_FAQ_COUNT, isDiscountActive, isForceSeries } from "@zenweld/data";
+import { byProductOrder, categoryHref, HOME_FAQ_COUNT, isForceSeries } from "@zenweld/data";
 import { DealerFinder } from "@/components/dealers/DealerFinder";
 import Link from "@/components/common/Link";
 import { ProductMarquee } from "@/components/product/ProductMarquee";
@@ -28,25 +28,27 @@ function ViewAll({ href, label, dark }: { href: string; label: string; dark?: bo
   );
 }
 
+/** Anasayfadaki "Multiprocess" seridinin kategorisi: Cok Fonksiyonlu Kaynak Makineleri. */
+const MULTIPROCESS_CATEGORY_ID = "c1.2.4";
+
 /**
- * Kampanyali urunler. Kampanyasi SU AN gecerli olan urunler listelenir;
- * kampanya baslayinca bolume kendiliginden girer, bitince cikar.
- * En yuksek indirim en basta.
+ * COK FONKSIYONLU KAYNAK MAKINELERI (ust yazisi "Multiprocess"; KARARLAR
+ * K-174). Kategorinin yayindaki urunleri, kategori sayfasindaki "Onerilen"
+ * siraya gore; kategoriye urun eklenince kendiliginden girer, urun yoksa
+ * bolum gorunmez. Kategori kimligiyle bulunur: baslik ve aciklama
+ * kategorinin kaydindan gelir, "Tumunu Gor" kategori sayfasina gider (panelde
+ * adi ya da linki degisse de bolum kalir).
  */
-export function HotSale() {
+export function MultiprocessStrip() {
   const t = useT();
   const db = useDatabase();
-  const now = useNow();
-  const items = useMemo(
-    () =>
-      listProducts(db)
-        .filter((p) => isDiscountActive(p, now))
-        .sort((a, b) => discountPercent(b, now) - discountPercent(a, now))
-        .slice(0, 12),
-    [db, now],
-  );
+  const { category, items } = useMemo(() => {
+    const category = db.categories.find((c) => c.id === MULTIPROCESS_CATEGORY_ID);
+    const items = category ? listProducts(db).filter((p) => p.categorySlug === category.slug).sort(byProductOrder) : [];
+    return { category, items };
+  }, [db]);
 
-  if (items.length === 0) return null;
+  if (!category || items.length === 0) return null;
 
   return (
     <section className="bg-zw-grey-50">
@@ -54,13 +56,13 @@ export function HotSale() {
         <SectionTitle
           eyebrow={
             <span className="flex items-center gap-1.5">
-              <Flame size={15} />
-              {t.home.hotSaleEyebrow}
+              <Layers size={15} />
+              {t.home.multiprocessEyebrow}
             </span>
           }
-          title={t.home.hotSaleTitle}
-          subtitle={t.home.hotSaleSubtitle}
-          action={<ViewAll href="/ekipmanlar" label={t.common.viewAll} />}
+          title={category.name}
+          subtitle={category.description || undefined}
+          action={<ViewAll href={categoryHref(category)} label={t.common.viewAll} />}
         />
         <ProductMarquee products={items} />
       </div>
@@ -70,7 +72,7 @@ export function HotSale() {
 
 /**
  * SERI SERITLERI: Force Serisi (Model Serisi "Force") ve Jasic lazer
- * urunleri (markasi Jasic). Kampanyali urunler gibi yana kayar; seriye
+ * urunleri (markasi Jasic). Cok fonksiyonlu makineler gibi yana kayar; seriye
  * yeni urun eklenince kendiliginden girer.
  */
 export function SeriesStrips() {

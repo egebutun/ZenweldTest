@@ -47,6 +47,7 @@ ilgili belge **aynı commit'te** güncellenir:
 | Stok dosyası biçimi | `docs/STOK.md` |
 | SEO: anahtar kelimeler, sayfa metni önerileri, SEO yol haritası, eski site yönlendirmeleri, yapılan SEO ve hız işlerinin kaydı | `docs/SEO.md` (yönetici özeti PDF'i: `docs/seo/analiz-…/05-Yonetici-ozeti/`) |
 | Sonraya kalan iş | `docs/YAPILACAKLAR.md` |
+| Sıradaki işlerin sırası, sahibinin kararını bekleyenler, kod incelemesinden kalan küçük işler | `docs/PLAN.md` (biten madde silinir; gerekli bilgisi ilgili belgeye yazılır) |
 | Teknik servis modülü: kapsam, aşamalar, yapılacaklar listesi, açık konular, servis panelinin ekranları | `docs/TEKNIK-SERVIS.md` |
 | Teknik servis davranışı: hangi durumda ne olur (garanti kaydı, servis talebi, servis paneli, yönetici) | `docs/teknik-servis-durumlar.md` |
 | Kurulum, komutlar, demo hesaplar | `README.md` |
@@ -95,7 +96,7 @@ ilgili belge **aynı commit'te** güncellenir:
   betikler değiştirilmez), `docs/VERITABANI.md` aynı commit'te güncellenir ve
   `npm run test:db` çalıştırılır.
 - **Metinler:** Arayüz metinleri `packages/i18n/src/tr.ts`'tedir.
-- **Dil:** Site ve panel yalnızca Türkçedir (anasayfadaki "Hot Sale" hariç).
+- **Dil:** Site ve panel yalnızca Türkçedir (anasayfadaki "Multiprocess" hariç; KARARLAR K-174).
 - **"Demo" yazısı:** Sitede ve panelde sitenin demo olduğunu gösteren yazı
   geçmez (ürün tanıtımı anlamındaki "demo" kalır; KARARLAR K-02).
 - **Komutlar:**
@@ -103,7 +104,7 @@ ilgili belge **aynı commit'te** güncellenir:
   - `npm run build`: üretim derlemesi.
   - `npm run typecheck`: TypeScript kontrolü.
   - `npm run lint`: kod denetimi (ESLint). `npm run build` de çalıştırır;
-    hata varsa derleme durur.
+    hata ya da uyarı varsa derleme durur (`--max-warnings 0`).
   - `npm test`: iş kuralları testleri (`tests/unit`).
   - `npm run test:e2e`: tarayıcı testleri (`tests/e2e`); önce `npm run build`.
   - `npm run test:db`: veritabanı testleri (`tests/db`); çalışan PostgreSQL ve
@@ -146,9 +147,9 @@ ilgili belge **aynı commit'te** güncellenir:
   - Değişikliğin farkı incelenir, her bulgu kodla doğrulanır, düzeltilir
     ve testler yeniden çalıştırılır. Bulgunun düzeltmesi de yeniden
     taranır.
-  - Kod incelemesi raporundaki (`docs/KOD-INCELEME.md`) bir madde
-    düzeltilip rapordan silinirken o maddenin düzeltmesi (kodu ve
-    testleri) taranır; sonuç madde madde yazılır.
+  - `docs/PLAN.md`'deki bir kod incelemesi maddesi düzeltilip oradan
+    silinirken o maddenin düzeltmesi (kodu ve testleri) taranır; sonuç
+    madde madde yazılır.
   - Yardımcıya (alt ajan) yaptırılan işi de ana oturum beceriyle tarar;
     yardımcının kendi kontrolü taramanın yerine geçmez.
   - Sonuç, bulgu yoksa "bulgu yok" da, sahibine yazılır. Yalnızca

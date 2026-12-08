@@ -83,18 +83,18 @@ test("güven şeridi sabit yazıdır; bayi ve mağaza ayarı değişse de aynı 
   expect(problems).toEqual([]);
 });
 
-test("bölüm sırası, kategori kartları, Force ve Jasic şeritleri", async ({ page, problems }) => {
+test("bölüm sırası, kategori kartları, Force, Jasic ve çok fonksiyonlu makine şeritleri; Kampanyalı Ürünler yok", async ({ page, problems }) => {
   await page.goto("/");
   const db = await readDb(page);
 
-  // Bolum sirasi (KARARLAR K-47); seritler veri gelince cizilir
-  await expect(page.getByRole("heading", { level: 2, name: "Kampanyalı Ürünler" })).toBeVisible();
+  // Bolum sirasi (KARARLAR K-47, K-174); seritler veri gelince cizilir
+  await expect(page.getByRole("heading", { level: 2, name: "Çok Fonksiyonlu Kaynak Makineleri" })).toBeVisible();
   const titles = await page.locator("main h2").allTextContents();
   const order = [
     "Ne arıyorsunuz?",
     "Force Serisi",
     "Jasic Lazer Ürünleri",
-    "Kampanyalı Ürünler",
+    "Çok Fonksiyonlu Kaynak Makineleri",
     "Hangi kaynak makinesi size uygun?",
     "Size En Yakın Zenweld Bayi ve Yetkili Servisini Bulun",
     "Gerçek İşler, Gerçek Kaynak",
@@ -103,6 +103,7 @@ test("bölüm sırası, kategori kartları, Force ve Jasic şeritleri", async ({
   expect(at.every((i) => i >= 0), titles.join(" | ")).toBe(true);
   expect(at).toEqual([...at].sort((a, b) => a - b));
   expect(titles).toContain("Blog");
+  expect(titles).not.toContain("Kampanyalı Ürünler");
 
   // Ekipmanlar'in kategorileri ve diger uc bolum; kartlarda sira numarasi yok
   const cards = section(page, "Ne arıyorsunuz?");
@@ -125,6 +126,18 @@ test("bölüm sırası, kategori kartları, Force ve Jasic şeritleri", async ({
   expect(jasic.length).toBeGreaterThan(0);
   for (const p of force) await expect(section(page, "Force Serisi")).toContainText(p.name);
   for (const p of jasic) await expect(section(page, "Jasic Lazer Ürünleri")).toContainText(p.name);
+
+  // Cok fonksiyonlu makineler (K-174): kategorinin yayindaki urunleri; ust yazi "Multiprocess"; Tumunu Gor kategoriye
+  const multi = db.categories.find((c) => c.id === "c1.2.4")!;
+  const multiprocess = section(page, multi.name);
+  await expect(multiprocess).toContainText("Multiprocess");
+  await expect(multiprocess.getByRole("link", { name: /Tümünü Gör/ })).toHaveAttribute("href", `/ekipmanlar/${multi.group}/${multi.slug}`);
+  const inCategory = active.filter((p) => p.categorySlug === multi.slug);
+  expect(inCategory.length).toBeGreaterThan(0);
+  for (const p of inCategory) await expect(multiprocess).toContainText(p.name);
+  // Yalnizca bu kategorinin urunleri (serit dolsun diye kartlar tekrar edebilir).
+  const hrefs = await multiprocess.locator('a[href^="/urun/"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+  expect([...new Set(hrefs)].sort()).toEqual(inCategory.map((p) => `/urun/${p.slug}`).sort());
 
   expect(problems).toEqual([]);
 });

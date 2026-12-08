@@ -1059,11 +1059,31 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
 - [ ] Hesabı olmayan ya da askıdaki yetkili servise yeni talep atanıyor
       (atama yalnızca bayinin "Yetkili Servis" rozetine bakıyor); talebi
       üstlenecek kimse olmuyor, yönetici elle atayana kadar bekliyor. Ne
-      olsun? ([KOD-INCELEME.md](KOD-INCELEME.md) › Sahibinin kararını
-      bekleyenler › 13; K-134)
-- [ ] Yetkili servisin merkeze devrettiği talebi merkez reddedebiliyor.
-      Böyle mi kalsın? ([KOD-INCELEME.md](KOD-INCELEME.md) › Sahibinin
-      kararını bekleyenler › 14)
+      olsun? Öneri: aktif servis hesabı olmayan nokta aday sayılmasın,
+      talep hesabı olan en yakın noktaya (ya da merkeze) gitsin
+      ([PLAN.md](PLAN.md) › Kararlar; K-134)
+- [ ] Yetkili servisin merkeze devrettiği talebi merkez reddedebiliyor;
+      talep çoğunlukla devreden servise geri atanıyor, döngü olabiliyor.
+      Öneri: merkez devralınan talebi reddedemesin, yalnızca sürdürsün ya
+      da iptal etsin ([PLAN.md](PLAN.md) › Kararlar)
+- [ ] Yönetici onaylanmış listeli işi başka noktaya atayınca iş kaydı,
+      liste ve onay da taşınıyor: yeni servis hiçbir şey yapmadan
+      "Tamamlandı" diyebiliyor, teknisyen adı eski servisinki kalıyor.
+      Öneri: liste ve geçmiş kalsın; garanti dışı işte yeni servis listeyi
+      yeniden onaya göndermeden tamamlayamasın; teknisyen alanı boşalsın
+      ([PLAN.md](PLAN.md) › Kararlar; K-153)
+- [ ] Yukarıdaki üç karar verilince [teknik-servis-durumlar.md](teknik-servis-durumlar.md)'ye
+      eklenecekler: aday nokta için servis hesabı koşulu (B.2 › 1) ve
+      hesap askıdayken yeni talep (C.2); merkezin devralınan talebi
+      reddetmesi (B.2 › 7); atamada iş kaydı, liste ve onayın taşınması,
+      yeniden atamada servise e-postanın yeniden gitmesi, yeniden açılan
+      işte listenin değişebilmesi, "Tamamlandı → İptal → Tamamlandı"da her
+      seferinde e-posta (B.3); devirden sonra merkezin de onarmadan
+      kapatabilmesi, kapalı durumlar arasında gidip gelince müşterinin
+      gördüğü nedenin kaybolması (B.7 › 2). Testleri de: hesapsız ya da
+      askıdaki noktaya atama, merkezin reddi, yöneticinin ücret onayına
+      müdahalesi ve onaylı işin yeniden atanması, talep formundan açılan
+      garanti kaydının bildirimi, pasif bayinin açık talepleri.
 
 - [ ] Öneri: SAP seri numarası okuması üst üste başarısız olursa (ör. SAP
       görünümüne ulaşılamıyor) panelin ana sayfasında uyarı çıksın mı?
@@ -1113,6 +1133,9 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
       ve hangileri **garanti kapsamına girmez**. Şimdilik örnek
       sınıflandırma var ([6](#6-yedek-parça-şema-ve-parça-değişimi);
       K-148). Garanti Koşulları metni de buna göre gözden geçirilir.
+      K-149 ile birlikte düşünülmeli: "diğer" ve "önleyici değişim"
+      kapsamda sayıldığı için garantili işte servis kendi hakedişini
+      Zenweld'in onayı olmadan belirleyebiliyor.
 - [x] Müşteri ücreti reddederse değişmeyen parça raporda sayılmaz
       (sahibinin kararı, K-148).
 - [ ] Gerçek yedek parça listesi, fiyatlar, parçaların modelleri ve patlak

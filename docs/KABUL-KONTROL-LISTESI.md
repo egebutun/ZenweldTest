@@ -385,8 +385,9 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       gider.
 - [ ] Force Serisi şeridinde Model Serisi Force olan, Jasic şeridinde
       markası Jasic olan yayındaki ürünler vardır.
-- [ ] Kampanyası geçerli ürünler Kampanyalı Ürünler (Hot Sale) bölümünde en
-      yüksek indirim önce görünür; kampanya bitince kendiliğinden çıkar.
+- [ ] Jasic şeridinden sonra Çok Fonksiyonlu Kaynak Makineleri şeridi
+      ("Multiprocess") vardır: o kategorinin yayındaki ürünleri; "Tümünü
+      Gör" kategori sayfasını açar. Kampanyalı Ürünler bölümü yoktur.
 - [ ] Anasayfa yorum şeridinde panelde "Anasayfada göster" denmiş en fazla 10
       onaylı yorum görünür.
 

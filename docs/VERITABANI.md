@@ -237,7 +237,7 @@ Demo modunda veri tarayıcıda tek bir nesnedir (`ZenweldDatabase`) ve
 | Panel değişikliklerinin kaydı yok | `audit_log` | Sahibinin kararı (K-81) |
 | Teknik servis hesapları ve teknisyenler (`serviceAccounts`, `serviceTechnicians`); servis oturumu tarayıcıda | `service_accounts`, `service_technicians`, `service_sessions`, `service_password_reset_tokens` | Giriş, oturum ve şifre sıfırlama sunucuda; şifre özeti tarayıcıya gitmez (K-131) |
 | Seri numaraları (`machineSerials`; örnek kayıtlar) | `machine_serials`; okumaların kaydı `sap_sync_runs` | Seri numaraları SAP satış kayıtlarından zamanlanmış işle okunur (K-132). Kaydı en son yazan okuma (`sync_run_id`) ve son değişiklik anı yalnızca tabloda |
-| Bayi silinince servis taleplerindeki yetkili servis bağı ve bayilik başvurusundaki bayi bağı **kalır** (talep silinmiş noktada görünür; KOD-INCELEME 9.3, kararınızı bekliyor) | Bağ boşalır ([16](#16-silme-kuralları) › Bayi) | Demo ile veritabanı modu arasında bilinen silme farkı (K-110); ürün silmedeki fark giderildi (9.4) |
+| Bayi silinince servis taleplerindeki yetkili servis bağı ve bayilik başvurusundaki bayi bağı **kalır** (talep silinmiş noktada görünür; [PLAN.md](PLAN.md) › Kararlar, demo modu farkı bekliyor) | Bağ boşalır ([16](#16-silme-kuralları) › Bayi) | Demo ile veritabanı modu arasında bilinen silme farkı (K-110); ürün silmedeki fark giderildi (9.4) |
 
 Tarayıcıda kalacaklar (sepet, teklif listesi, çerez tercihi):
 [17](#17-tarayıcıda-tutulanlar).
