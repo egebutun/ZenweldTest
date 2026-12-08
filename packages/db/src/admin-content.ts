@@ -13,6 +13,7 @@ import {
   newsDraftError,
   newsSlugTakenText,
   type AboutContent,
+  type ErrorField,
   type SeoFields,
   type ZenweldDatabase,
   parseVideo,
@@ -50,7 +51,8 @@ const iso = (value: Date) => value.toISOString();
 const stale = tr.panel.staleRecord;
 const notFound = tr.panel.recordNotFound;
 const invalid = () => fail(400, tr.panel.invalidRequest);
-const uploadDisabled = () => fail(400, tr.panel.uploadDisabled);
+/** Yuklenen dosya kaydedilmez; field: formdaki gorsel alani (haber, blog, etkinlik). */
+const uploadDisabled = (field?: ErrorField) => fail(400, tr.panel.uploadDisabled, field);
 /** Ayni anda iki kayit ayni linki almasin, sira karismasin diye bu kayitlar sirayla yapilir. */
 const serialize = (db: AuditDb, name: string) => db.execute(sql`select pg_advisory_xact_lock(hashtext(${name}))`);
 
@@ -169,7 +171,7 @@ async function saveArticle<V extends ArticleBase>(
   const value = { ...fields, slug } as V;
   const problem = spec.draftError(value);
   if (problem) return fail(400, problem);
-  if (!slug) return fail(400, EMPTY_SLUG_ERROR);
+  if (!slug) return fail(400, EMPTY_SLUG_ERROR, "slug");
 
   await serialize(db, `${spec.target}:slug`);
   const id = text(input.id, 100);
@@ -177,7 +179,7 @@ async function saveArticle<V extends ArticleBase>(
   if (id && !row) return fail(404, notFound);
   if (row && iso(row.updatedAt) !== input.updatedAt) return fail(409, stale);
   const owner = await spec.owner(db, slug, id);
-  if (owner) return fail(400, spec.slugTaken(slug, owner.title));
+  if (owner) return fail(400, spec.slugTaken(slug, owner.title), "slug");
 
   if (!row) {
     const newIdValue = newId(spec.idPrefix);
@@ -291,7 +293,7 @@ const NEWS: ArticleSpec<NewsValue> = {
     const images = imageList(input.images);
     const publishedAt = moment(input.publishedAt);
     if (images === undefined || !publishedAt) return invalid();
-    if (coverUrl === null || images === null) return uploadDisabled();
+    if (coverUrl === null || images === null) return uploadDisabled("images");
     return { ...base, summary: text(input.summary, MEDIUM), body: text(input.body, LONG), coverUrl, images, publishedAt: iso(publishedAt) };
   },
   draftError: newsDraftError,
@@ -357,7 +359,7 @@ const BLOG: ArticleSpec<BlogValue> = {
     const coverUrl = imageUrl(input.coverUrl);
     const publishedAt = moment(input.publishedAt);
     if (!publishedAt) return invalid();
-    if (coverUrl === null) return uploadDisabled();
+    if (coverUrl === null) return uploadDisabled("images");
     return {
       ...base,
       excerpt: text(input.excerpt, MEDIUM),
@@ -442,7 +444,7 @@ const EVENTS: ArticleSpec<EventValue> = {
     const startDate = day(input.startDate);
     const endDate = day(input.endDate);
     if (images === undefined || !startDate || !endDate) return invalid();
-    if (logoUrl === null || images === null) return uploadDisabled();
+    if (logoUrl === null || images === null) return uploadDisabled("images");
     return {
       ...base,
       summary: text(input.summary, MEDIUM),

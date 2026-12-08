@@ -153,13 +153,17 @@ function parseSlide(value: unknown, n: number): Parsed<HeroSlide> {
   };
 }
 
+/** Tanitim alaninin okuma sonucu; hata bir sayfadaysa slide o sayfanin sirasi (0'dan). */
+export type HeroParsed = Parsed<HomeHeroSettings> | { ok: false; error: string; slide: number };
+
 /**
  * Tanitim alanini denetler ve temizler: metinler kirpilir, bos maddeler ve
  * etiketler atlanir, bos ikinci dugme ve bos tarihler kaydedilmez. Hata
- * varsa hangi sayfada oldugu yazilir. error null: istek bozuk (ekran boyle
- * bir sey gondermez).
+ * varsa hangi sayfada oldugu yazilir ve slide ile soylenir (panel o sayfayi
+ * acar; metinden tahmin edilmez, kalan notlar 6.3). error null: istek bozuk
+ * (ekran boyle bir sey gondermez).
  */
-export function parseHomeHero(value: unknown): Parsed<HomeHeroSettings> {
+export function parseHomeHero(value: unknown): HeroParsed {
   if (!isRecord(value) || !Array.isArray(value.slides)) return bad;
   const [minSeconds, maxSeconds] = HERO_LIMITS.intervalSeconds;
   const seconds = value.intervalSeconds;
@@ -170,7 +174,7 @@ export function parseHomeHero(value: unknown): Parsed<HomeHeroSettings> {
   const slides: HeroSlide[] = [];
   for (const [i, raw] of value.slides.entries()) {
     const parsed = parseSlide(raw, i + 1);
-    if (!parsed.ok) return parsed;
+    if (!parsed.ok) return parsed.error ? { ok: false, error: parsed.error, slide: i } : parsed;
     slides.push(parsed.value);
   }
   if (new Set(slides.map((s) => s.id)).size !== slides.length) return bad;

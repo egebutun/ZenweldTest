@@ -35,18 +35,19 @@ describe("Tanıtım alanının denetimi", () => {
     expect(slide).not.toHaveProperty("startsOn");
   });
 
-  it("zorunlu alanlar sayfa numarası ve adıyla söylenir", () => {
+  it("zorunlu alanlar sayfa numarası ve adıyla söylenir; panel o sayfayı açar (slide, 0'dan)", () => {
     const missing = (patch: Partial<HomeHeroSettings["slides"][number]>) => {
       const h = hero();
       h.slides[2] = { ...h.slides[2], ...patch };
       return parseHomeHero(h);
     };
-    expect(missing({ title: " " })).toEqual({ ok: false, error: "3. sayfa (Jasic Lazer): başlık yazılmalı." });
-    expect(missing({ tab: "" })).toEqual({ ok: false, error: "3. sayfa (adsız): sekme adı yazılmalı." });
-    expect(missing({ image: "" })).toEqual({ ok: false, error: "3. sayfa (Jasic Lazer): görsel seçilmeli." });
+    expect(missing({ title: " " })).toEqual({ ok: false, error: "3. sayfa (Jasic Lazer): başlık yazılmalı.", slide: 2 });
+    expect(missing({ tab: "" })).toEqual({ ok: false, error: "3. sayfa (adsız): sekme adı yazılmalı.", slide: 2 });
+    expect(missing({ image: "" })).toEqual({ ok: false, error: "3. sayfa (Jasic Lazer): görsel seçilmeli.", slide: 2 });
     expect(missing({ primary: { label: "İncele", href: "" } })).toEqual({
       ok: false,
       error: "3. sayfa (Jasic Lazer): 1. düğmenin yazısı ve bağlantısı yazılmalı.",
+      slide: 2,
     });
     expect(missing({ secondary: { label: "Teklif Al", href: "" } })).toMatchObject({ ok: false, error: expect.stringContaining("birlikte") });
     expect(missing({ primary: { label: "İncele", href: "javascript:alert(1)" } })).toMatchObject({
@@ -56,6 +57,7 @@ describe("Tanıtım alanının denetimi", () => {
     expect(missing({ startsOn: "2026-12-10", endsOn: "2026-12-01" })).toEqual({
       ok: false,
       error: "3. sayfa (Jasic Lazer): bitiş tarihi başlangıçtan önce olamaz.",
+      slide: 2,
     });
   });
 

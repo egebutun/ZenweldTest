@@ -63,7 +63,7 @@ export function BlogForm({ item }: { item?: BlogPost }) {
       active: draft.active !== false,
     };
     const answer = await actions.blog.save(next, item);
-    if (!answer.ok) return form.fail(answer.error, errorTab(answer.error, "gorsel"));
+    if (!answer.ok) return form.fail(answer.error, errorTab(answer, "gorsel"));
     if (isNew) router.push(`/yonetim/blog/${answer.id}`);
     else form.flashSaved();
   };

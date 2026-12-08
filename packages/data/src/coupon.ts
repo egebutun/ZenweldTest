@@ -1,4 +1,4 @@
-import type { Coupon, CouponRedemption } from "./types";
+import type { Coupon, CouponRedemption, ErrorField } from "./types";
 
 /**
  * KUPON KURALLARI — TEK KAYNAK (KARARLAR K-85, IS-KURALLARI › 21)
@@ -90,8 +90,34 @@ export const couponCodeTaken = (code: string) => `"${code}" kodu başka bir kupo
 
 const isPositiveInt = (n: number | undefined) => n === undefined || (Number.isInteger(n) && n >= 1);
 
+/** Kuponun hatasi ve hatali alan (kapsam ya da kisiler; yoksa Genel sekmesi). */
+export interface CouponDraftProblem {
+  error: string;
+  field?: Extract<ErrorField, "scope" | "audience">;
+}
+
 /** Panelde girilen kuponu dogrular; sorun yoksa null. Kodun tekrarini kayit katmani denetler. */
 export function validateCoupon(c: CouponDraft): string | null {
+  return couponDraftProblem(c)?.error ?? null;
+}
+
+/** validateCoupon gibi; hatanin hangi alanda oldugunu da soyler (panel o sekmeyi acar). */
+export function couponDraftProblem(c: CouponDraft): CouponDraftProblem | null {
+  const error = generalCouponError(c);
+  if (error) return { error };
+  if (c.scope === "targets" && c.productIds.length + c.categoryIds.length === 0) {
+    return { error: "Kupon belirli ürünler içinse en az bir ürün ya da kategori seçilmelidir.", field: "scope" };
+  }
+  if (c.audience === "customers") {
+    if (c.customerEmails.length === 0) return { error: "Kişiye özel kupon için en az bir e-posta adresi eklenmelidir.", field: "audience" };
+    const wrong = c.customerEmails.find((e) => !EMAIL_PATTERN.test(e));
+    if (wrong) return { error: `Geçersiz e-posta adresi: ${wrong}`, field: "audience" };
+  }
+  return null;
+}
+
+/** Genel sekmesindeki alanlar: kod, indirim, en az sepet tutari, tarihler, sinirlar. */
+function generalCouponError(c: CouponDraft): string | null {
   if (!COUPON_CODE_PATTERN.test(normalizeCouponCode(c.code))) {
     return "Kupon kodu 3–30 karakter olmalıdır; yalnızca Türkçe karakter içermeyen harf, rakam ve tire kullanılabilir.";
   }
@@ -113,14 +139,6 @@ export function validateCoupon(c: CouponDraft): string | null {
   }
   if (!isPositiveInt(c.totalUsageLimit) || !isPositiveInt(c.perUserLimit)) {
     return "Kullanım sınırları en az 1 ve tam sayı olmalıdır (sınırsız için boş bırakın).";
-  }
-  if (c.scope === "targets" && c.productIds.length + c.categoryIds.length === 0) {
-    return "Kupon belirli ürünler içinse en az bir ürün ya da kategori seçilmelidir.";
-  }
-  if (c.audience === "customers") {
-    if (c.customerEmails.length === 0) return "Kişiye özel kupon için en az bir e-posta adresi eklenmelidir.";
-    const wrong = c.customerEmails.find((e) => !EMAIL_PATTERN.test(e));
-    if (wrong) return `Geçersiz e-posta adresi: ${wrong}`;
   }
   return null;
 }

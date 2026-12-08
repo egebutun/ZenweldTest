@@ -122,6 +122,31 @@ test("iade talebi: durum ve iç not sunucuya yazılır", async ({ page }) => {
   ]);
 });
 
+test("kupon: sunucunun reddettiği alanın sekmesi açılır (kapsam, kişiler); kayıt yapılmaz", async ({ page, problems }) => {
+  // Kalan notlar 6.3: sunucu hatayla birlikte alani soyler; sekme metinden tahmin edilmez.
+  await panelLogin(page);
+  await page.goto("/yonetim/kuponlar/yeni");
+  await page.fill("#coupon-code", "SEKME-DB");
+  await page.fill("#coupon-value", "10");
+  const tab = (name: RegExp) => page.getByRole("tab", { name });
+  await tab(/Kapsam/).click();
+  await page.getByLabel("Yalnızca seçilen ürün ve kategoriler").check();
+  await tab(/Temel Bilgiler/).click();
+  await page.getByRole("button", { name: "Kuponu Oluştur" }).click();
+  await expect(tab(/Kapsam/)).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Kupon belirli ürünler içinse en az bir ürün ya da kategori seçilmelidir.")).toBeVisible();
+
+  await page.getByLabel("Bütün ürünler").check();
+  await tab(/Kimler Kullanabilir/).click();
+  await page.getByLabel("Yalnızca belirli kişiler (kişiye özel)").check();
+  await tab(/Temel Bilgiler/).click();
+  await page.getByRole("button", { name: "Kuponu Oluştur" }).click();
+  await expect(tab(/Kimler Kullanabilir/)).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Kişiye özel kupon için en az bir e-posta adresi eklenmelidir.")).toBeVisible();
+  expect(await sql("SELECT id FROM coupons WHERE code = 'SEKME-DB'")).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
 test("kupon: oluşturma, pasife alma ve silme sunucuya yazılır; çıkış kaydedilir", async ({ page, problems }) => {
   await panelLogin(page);
   await page.goto("/yonetim/kuponlar/yeni");

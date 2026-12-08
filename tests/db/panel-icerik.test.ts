@@ -119,8 +119,9 @@ describe("haber", () => {
         ok: false,
         status: 400,
         error: '"fuar-haberi" adresi "Fuar Haberi" haberinde kullanılıyor.',
+        field: "slug",
       });
-      expect(await adminSaveNews(db, admin, news({ title: "Новости" }), T1)).toEqual({ ok: false, status: 400, error: EMPTY_SLUG_ERROR });
+      expect(await adminSaveNews(db, admin, news({ title: "Новости" }), T1)).toEqual({ ok: false, status: 400, error: EMPTY_SLUG_ERROR, field: "slug" });
       expect(await adminSaveNews(db, admin, news({ title: " " }), T1)).toEqual({ ok: false, status: 400, error: "Haber başlığı zorunludur." });
       expect((await audit(client)).map((r) => [r.action, r.entity_id])).toEqual([["create", id]]);
     });
@@ -146,8 +147,9 @@ describe("haber", () => {
   it("yüklenmiş görsel kaydedilmez (dosya deposu gelene kadar); yayından kaldırılır; silinince yönlendirmesi de silinir", async () => {
     await withContent(async (db, client) => {
       const upload = "data:image/webp;base64,AAAA";
-      expect(await adminSaveNews(db, admin, news({ coverUrl: upload }), T1)).toEqual({ ok: false, status: 400, error: tr.panel.uploadDisabled });
-      expect(await adminSaveNews(db, admin, news({ images: ["/images/a.jpg", upload] }), T1)).toEqual({ ok: false, status: 400, error: tr.panel.uploadDisabled });
+      const noUpload = { ok: false, status: 400, error: tr.panel.uploadDisabled, field: "images" };
+      expect(await adminSaveNews(db, admin, news({ coverUrl: upload }), T1)).toEqual(noUpload);
+      expect(await adminSaveNews(db, admin, news({ images: ["/images/a.jpg", upload] }), T1)).toEqual(noUpload);
 
       expect(await adminSetNewsActive(db, admin, { id: "n1", active: false, updatedAt: T1.toISOString() }, T1)).toEqual(stale);
       expect(await adminSetNewsActive(db, admin, { id: "n1", active: false, updatedAt: T0.toISOString() }, T1)).toEqual({ ok: true, updatedAt: T1.toISOString() });

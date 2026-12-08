@@ -82,6 +82,30 @@ test.describe("panel", () => {
     expect(problems).toEqual([]);
   });
 
+  test("hata kendi sekmesinde gösterilir: kapsam hatası Kapsam, kişi hatası Kimler Kullanabilir sekmesini açar", async ({ page, problems }) => {
+    // Kalan notlar 6.3: sekme hata metninden degil, hatali alandan secilir.
+    await page.goto("/yonetim/kuponlar/yeni");
+    await page.getByLabel("Kupon Kodu").fill("SEKME-E2E");
+    await page.getByLabel("İndirim Oranı (%)").fill("10");
+    const tab = (name: RegExp) => page.getByRole("tab", { name });
+    await tab(/Kapsam/).click();
+    await page.getByLabel("Yalnızca seçilen ürün ve kategoriler").check();
+    await tab(/Temel Bilgiler/).click();
+    await page.getByRole("button", { name: "Kuponu Oluştur" }).click();
+    await expect(tab(/Kapsam/)).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("body")).toContainText("en az bir ürün ya da kategori seçilmelidir");
+
+    await page.getByLabel("Bütün ürünler").check();
+    await tab(/Kimler Kullanabilir/).click();
+    await page.getByLabel("Yalnızca belirli kişiler (kişiye özel)").check();
+    await tab(/Temel Bilgiler/).click();
+    await page.getByRole("button", { name: "Kuponu Oluştur" }).click();
+    await expect(tab(/Kimler Kullanabilir/)).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("body")).toContainText("Kişiye özel kupon için en az bir e-posta adresi eklenmelidir.");
+    await expect(page).toHaveURL(/\/yonetim\/kuponlar\/yeni/);
+    expect(problems).toEqual([]);
+  });
+
   test("yönetici kişiye özel kupon oluşturur", async ({ page, problems }) => {
     await page.goto("/yonetim/kuponlar/yeni");
     await page.getByLabel("Kupon Kodu").fill("OZEL-E2E");

@@ -7,12 +7,13 @@ import {
   evaluateCoupon,
   normalizeCouponCode,
   normalizeCouponDraft,
-  validateCoupon,
+  couponDraftProblem,
   type Coupon,
   type CouponCartLine,
   type CouponDraft,
   type CouponRedemption,
   type CouponResult,
+  type ErrorField,
   type CouponStatus,
   type Order,
   type ZenweldDatabase,
@@ -66,11 +67,11 @@ export function couponStatusOf(coupon: Coupon, db: ZenweldDatabase = getSnapshot
  */
 export function saveCoupon(
   input: CouponDraft & { id?: string },
-): { ok: true; id: string } | { ok: false; error: string } | null {
+): { ok: true; id: string } | { ok: false; error: string; field?: ErrorField } | null {
   const { id: inputId, ...rest } = input;
   const draft = normalizeCouponDraft(rest);
-  const problem = validateCoupon(draft);
-  if (problem) return { ok: false, error: problem };
+  const problem = couponDraftProblem(draft);
+  if (problem) return { ok: false, ...problem };
   if (getSnapshot().coupons.some((c) => c.code === draft.code && c.id !== inputId)) {
     return { ok: false, error: couponCodeTaken(draft.code) };
   }

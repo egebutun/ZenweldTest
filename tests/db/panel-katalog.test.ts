@@ -187,6 +187,7 @@ describe("kategoriler", () => {
         ok: false,
         status: 409,
         error: categorySlugTakenText("kategori-c1", "Kategori"),
+        field: "slug",
       });
       expect(await adminSaveCategory(db, admin, categoryInput({ image: "data:image/png;base64,AAAA" }), T1)).toEqual({
         ok: false,
@@ -197,6 +198,7 @@ describe("kategoriler", () => {
       expect(await adminSaveCategory(db, admin, categoryInput({ optionIds: ["silinmis"] }), T1)).toMatchObject({
         status: 400,
         error: tr.panel.optionsMissing,
+        field: "options",
       });
       expect(await adminSaveCategory(db, admin, categoryInput({ slug: "Boşluklu Link" }), T1)).toMatchObject({
         status: 400,
@@ -356,6 +358,7 @@ describe("gruplar", () => {
         ok: false,
         status: 409,
         error: groupSlugTakenText("plazma", "Grup"),
+        field: "slug",
       });
       expect(await adminSaveGroup(db, admin, { ...input, image: "data:image/png;base64,AAAA" }, T1)).toMatchObject({
         status: 400,
@@ -499,11 +502,13 @@ describe("ürünler", () => {
         ok: false,
         status: 409,
         error: productSlugTakenText("p1", "Ürün p1"),
+        field: "slug",
       });
       expect(await adminSaveProduct(db, admin, productInput({ images: [{ url: "data:image/webp;base64,AAAA", alt: "" }] }), T1)).toEqual({
         ok: false,
         status: 400,
         error: tr.panel.uploadDisabled,
+        field: "images",
       });
       expect(await adminSaveProduct(db, admin, productInput({ categorySlug: "yok" }), T1)).toMatchObject({
         status: 400,

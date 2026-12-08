@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@zenweld/auth";
+import type { ErrorField } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 
 /**
@@ -21,7 +22,21 @@ import { tr } from "@zenweld/i18n";
  * Demo modunda (server: false) ekranlar tarayicidaki veriye yazar.
  */
 
-export type PanelAnswer = { ok: true; id?: string; updatedAt?: string } | { ok: false; error: string };
+/** field: hatali alan (sunucu ya da tarayicidaki kural soyler); form o alanin sekmesini acar. */
+export type PanelAnswer = { ok: true; id?: string; updatedAt?: string } | { ok: false; error: string; field?: ErrorField };
+
+/**
+ * Reddedilen kaydin hatasinin gosterilecegi sekme: hatali alanin sekmesi,
+ * alan yoksa ya da formda o alanin sekmesi yoksa ilk sekme. Sekme hata
+ * metninden tahmin edilmez (kalan notlar 6.3).
+ */
+export function errorTabOf(
+  answer: { field?: ErrorField },
+  tabs: Partial<Record<ErrorField, string>>,
+  firstTab = "temel",
+): string {
+  return (answer.field && tabs[answer.field]) || firstTab;
+}
 
 /** Bu sekmede kaydedilen kayitlarin sunucudaki son degisiklik ani ("tur:kimlik"). */
 const written = new Map<string, string>();

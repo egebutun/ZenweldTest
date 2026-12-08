@@ -1179,9 +1179,11 @@ Ultimate 405 MTS'nin su soğutmalı kalemi stoksuz; [IS-KURALLARI.md ›
       %101, bitişi başlangıçtan önce tarih ve aynı kod kaydedilmez, mesaj
       verir.
 - [ ] Kapsam "Yalnızca seçilen…" iken seçim yapılmadan kaydedilmez; seçilen
-      kategori ve ürünler etiket olarak görünür.
+      kategori ve ürünler etiket olarak görünür. Kuponu Oluştur başka
+      sekmedeyken basılsa da hata Kapsam sekmesinde açılır (iki modda).
 - [ ] Kimler Kullanabilir › "Yalnızca belirli kişiler" seçilip e-posta
-      eklenmeden kaydedilmez; geçersiz e-posta eklenmez; üye olan e-postanın
+      eklenmeden kaydedilmez (hata Kimler Kullanabilir sekmesinde açılır);
+      geçersiz e-posta eklenmez; üye olan e-postanın
       yanında adı, olmayanın yanında "henüz üye değil" yazar; listede
       "kişiye özel (<n> e-posta)" görünür.
 - [ ] Pasife alınan kupon sepette "Bu kupon kodu geçerli değil." verir.

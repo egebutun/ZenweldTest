@@ -1971,3 +1971,12 @@ export interface ServicePriceList {
   kmPrice: number;
   kmUpdatedAt?: string;
 }
+
+/**
+ * Panelde reddedilen kaydin hatali alani (demo ve veritabani modu; kalan
+ * notlar 6.3). Form hatayi bu alanin sekmesinde gosterir; hata metninden
+ * sekme tahmin edilmez. slug: link/adres; images: gorseller; options:
+ * secenekler; filters: filtreler; scope: kuponun kapsami (urun ve
+ * kategoriler); audience: kuponun kisileri. Alan yoksa formun ilk sekmesi.
+ */
+export type ErrorField = "slug" | "images" | "options" | "filters" | "scope" | "audience";

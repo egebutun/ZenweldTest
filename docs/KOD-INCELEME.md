@@ -583,12 +583,6 @@ sipariş işlemleri demo modunda her zaman "başarılı" dönüyor
 (`lib/admin-sales.ts`). Tek modda olan ekranların hepsi ADMIN-KULLANIM
 girişinde yazılı.
 
-**Sadeleştirme ve kod kalitesi (7. parça)**
-
-- Hata metninden sekme tahmini (metin değişirse bozulur): `CouponForm.tsx:97`,
-  `ProductForm.tsx`, `CategoryForms.tsx`, `content-form.tsx` (`errorTab`),
-  `HeroClient.tsx`; sunucu yanıtına alan ya da sekme kodu eklensin.
-
 **Hız (7. parça):** SEO.md › 18 › madde 32'ye taşındı.
 
 **Erişilebilirlik (7. parça)**

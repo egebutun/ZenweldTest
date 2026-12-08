@@ -357,6 +357,7 @@ describe("kuponlar", () => {
       expect(await adminSaveCoupon(db, admin, draft({ code: "YENI", productIds: ["yok"] }), at)).toMatchObject({
         status: 400,
         error: tr.panel.couponTargetsMissing,
+        field: "scope",
       });
       expect(await adminSaveCoupon(db, admin, draft({ code: "YENI", discountValue: "25" }), at)).toMatchObject({
         status: 400,

@@ -1266,6 +1266,10 @@ yazılır. Kuralların yöneticinin gördüğü hali:
   kullanır: `panelWriter`); tarayıcı: `apps/zenweld-web/src/lib/admin-panel.ts`.
   Uçlar istek gövdesini tek yardımcıyla okur (`readJsonObject`,
   `lib/server/session-cookie.ts`): nesne olmayan gövde boş istek sayılır.
+  Reddedilen istek `{ ok: false, error }` döner; hata bir alana aitse
+  `field` da gelir (`slug`, `images`, `options`, `filters`, `scope`,
+  `audience`; `ErrorField`, `packages/data` › `types.ts`). Panel hatayı o
+  alanın sekmesinde gösterir; sekme hata metninden tahmin edilmez.
   Ürün kaydı ile stok dosyası aynı anda çalışınca veritabanı birini
   kilitlenme (deadlock) yüzünden durdurabilir; bu iki işlem o durumda bir
   kez yeniden denenir (`retryOnDeadlock`; dışarıya etkisi olmayan, e-posta

@@ -397,7 +397,7 @@ export async function adminSaveCategory(
   if (!validSlug(slug)) return invalid();
   if (isUploadedFile(image) || isUploadedFile(icon)) return fail(400, tr.panel.uploadDisabled);
   const filterProblem = categoryFiltersError(filters);
-  if (filterProblem) return fail(400, filterProblem);
+  if (filterProblem) return fail(400, filterProblem, "filters");
   const optionIds = Array.isArray(input.optionIds)
     ? [...new Set(input.optionIds.filter((x): x is string => typeof x === "string"))]
     : [];
@@ -410,7 +410,7 @@ export async function adminSaveCategory(
       .select({ id: s.optionDefinitions.id })
       .from(s.optionDefinitions)
       .where(inArray(s.optionDefinitions.id, optionIds));
-    if (existing.length !== optionIds.length) return fail(400, tr.panel.optionsMissing);
+    if (existing.length !== optionIds.length) return fail(400, tr.panel.optionsMissing, "options");
   }
 
   await serialize(db, "catalog.categories");
@@ -428,7 +428,7 @@ export async function adminSaveCategory(
     .select({ name: s.categories.name })
     .from(s.categories)
     .where(and(eq(s.categories.slug, slug), ne(s.categories.id, id)));
-  if (clash) return fail(409, categorySlugTakenText(slug, clash.name));
+  if (clash) return fail(409, categorySlugTakenText(slug, clash.name), "slug");
 
   const catalog = await readCatalog(db);
   const before = catalog.categories.find((c) => c.id === id);
@@ -632,7 +632,7 @@ export async function adminSaveGroup(
     .select({ name: s.categoryGroups.name })
     .from(s.categoryGroups)
     .where(and(eq(s.categoryGroups.section, section), eq(s.categoryGroups.slug, slug), ne(s.categoryGroups.id, id)));
-  if (clash) return fail(409, groupSlugTakenText(slug, clash.name));
+  if (clash) return fail(409, groupSlugTakenText(slug, clash.name), "slug");
 
   const catalog = await readCatalog(db);
   const before = catalog.categoryGroups.find((g) => g.id === id);
@@ -931,7 +931,7 @@ export async function adminSaveProduct(
   if (!name) return fail(400, "Ürün adı zorunludur.");
   if (!normalizeCode(sku)) return fail(400, "Ürün kodu zorunludur.");
   if (!validSlug(slug)) return invalid();
-  if (images.some((i) => isUploadedFile(i.url))) return fail(400, tr.panel.uploadDisabled);
+  if (images.some((i) => isUploadedFile(i.url))) return fail(400, tr.panel.uploadDisabled, "images");
   if (discount) {
     const problem = validateDiscount(discount);
     if (problem) return fail(400, problem);
@@ -987,9 +987,9 @@ export async function adminSaveProduct(
   const codeProblem = productCodeError(draft, catalog.products);
   if (codeProblem) return fail(409, codeProblem);
   const clash = catalog.products.find((p) => p.id !== id && p.slug === slug);
-  if (clash) return fail(409, productSlugTakenText(slug, clash.name));
+  if (clash) return fail(409, productSlugTakenText(slug, clash.name), "slug");
   const optionsProblem = optionsError(draft, catalog.optionDefinitions, catalog.products);
-  if (optionsProblem) return fail(400, optionsProblem);
+  if (optionsProblem) return fail(400, optionsProblem, "options");
 
   // Eski ayri urunlerin linkleri (kombinasyona yonlenenler) kayitli halden alinir.
   const tidy = tidyOptions(draft);

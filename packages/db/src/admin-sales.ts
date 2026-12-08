@@ -5,7 +5,7 @@ import {
   isTransferExpired,
   normalizeCouponDraft,
   PAYMENT_EXPIRED_NOTE,
-  validateCoupon,
+  couponDraftProblem,
   type Coupon,
   type CouponDraft,
   type Order,
@@ -382,7 +382,7 @@ const COUPON_FIELDS = [
 
 const MAX_LIST = 1000;
 
-/** Bos: sinir yok. Sayi olmayan deger NaN olur; validateCoupon reddeder. */
+/** Bos: sinir yok. Sayi olmayan deger NaN olur; couponDraftProblem reddeder. */
 const optionalNumber = (value: unknown) =>
   value === undefined || value === null || value === "" ? undefined : typeof value === "number" ? value : NaN;
 const stringList = (value: unknown) =>
@@ -446,8 +446,8 @@ export async function adminSaveCoupon(
   const parsed = parseCouponDraft(input);
   if (!parsed) return fail(400, tr.panel.invalidRequest);
   const draft = normalizeCouponDraft(parsed);
-  const problem = validateCoupon(draft);
-  if (problem) return fail(400, problem);
+  const problem = couponDraftProblem(draft);
+  if (problem) return fail(400, problem.error, problem.field);
 
   const before = input.id === undefined || input.id === null ? undefined : await lockCoupon(db, input);
   if (before && isFailure(before)) return before;
@@ -468,7 +468,7 @@ export async function adminSaveCoupon(
     ? await db.select({ id: s.categories.id }).from(s.categories).where(inArray(s.categories.id, draft.categoryIds))
     : [];
   if (products.length !== draft.productIds.length || categories.length !== draft.categoryIds.length) {
-    return fail(400, tr.panel.couponTargetsMissing);
+    return fail(400, tr.panel.couponTargetsMissing, "scope");
   }
 
   const columns = {

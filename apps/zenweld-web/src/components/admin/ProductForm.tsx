@@ -14,7 +14,6 @@ import {
   validateDiscount,
   type Product,
 } from "@zenweld/data";
-import { tr } from "@zenweld/i18n";
 import { useDatabase } from "@zenweld/store";
 import { ContentFormShell, EMPTY_SLUG_ERROR, findSlugClash, resolveSlug, useContentForm } from "./content-form";
 import { BasicsTab } from "./product/BasicsTab";
@@ -26,6 +25,7 @@ import { OptionsTab } from "./product/OptionsTab";
 import { SeoPanel, storedLinks } from "./SeoPanel";
 import { productSeo } from "@/lib/seo";
 import { useCatalogActions } from "@/lib/admin-catalog";
+import { errorTabOf } from "@/lib/admin-panel";
 
 /**
  * URUN FORMU
@@ -37,14 +37,8 @@ import { useCatalogActions } from "@/lib/admin-catalog";
  * ayni kurallari yeniden dener.
  */
 
-/** Sunucunun reddettigi kaydin hangi sekmede duzeltilecegi. */
-function errorTab(error: string): string {
-  if (error.startsWith("Ürün kodu")) return "temel";
-  if (error.includes(" adresi ")) return "seo";
-  if (/kombinasyon|seçenek/.test(error)) return "secenekler";
-  if (error === tr.panel.uploadDisabled) return "gorseller";
-  return "temel";
-}
+/** Sunucunun reddettigi kaydin hatali alani hangi sekmede duzeltilir; digerleri Temel Bilgiler. */
+const FIELD_TABS = { slug: "seo", images: "gorseller", options: "secenekler" } as const;
 export function ProductForm({ product }: { product?: Product }) {
   const db = useDatabase();
   const router = useRouter();
@@ -116,7 +110,7 @@ export function ProductForm({ product }: { product?: Product }) {
     };
     const stored = product && db.products.find((p) => p.id === product.id);
     const answer = await actions.saveProduct(record, stored);
-    if (!answer.ok) return form.fail(answer.error, errorTab(answer.error));
+    if (!answer.ok) return form.fail(answer.error, errorTabOf(answer, FIELD_TABS));
     if (creating && answer.id) router.push(`/yonetim/urunler/${answer.id}`);
     else form.flashSaved();
   };

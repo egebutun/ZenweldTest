@@ -91,8 +91,7 @@ export function HeroClient() {
     setSaved(false);
     const parsed = parseHomeHero(draft);
     if (!parsed.ok) {
-      const n = /^(\d+)\. sayfa/.exec(parsed.error ?? "")?.[1];
-      if (n) setSelected(Number(n) - 1);
+      if ("slide" in parsed) setSelected(parsed.slide);
       return setError(parsed.error ?? "Bilgiler okunamadı; sayfayı yenileyip tekrar deneyin.");
     }
     const answer = await actions.saveHomeHero(parsed.value, stored);

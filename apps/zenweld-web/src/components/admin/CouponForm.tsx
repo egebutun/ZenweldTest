@@ -8,6 +8,7 @@ import { byProductOrder, normalizeEmail, type Coupon, type CouponDiscountType } 
 import { couponRedemptions, useDatabase } from "@zenweld/store";
 import { Badge, Button, Checkbox, FormRow, Input, Select } from "@zenweld/ui";
 import { formatDateTime, formatPrice, fromDateTimeLocal, toDateTimeLocal } from "@zenweld/utils";
+import { errorTabOf } from "@/lib/admin-panel";
 import { useSalesActions } from "@/lib/admin-sales";
 import { ContentFormShell, FormPanel, useContentForm } from "./content-form";
 
@@ -93,10 +94,8 @@ export function CouponForm({ coupon }: { coupon?: Coupon }) {
       active: draft.active,
     };
     const result = await actions.saveCoupon(draftCoupon, coupon);
-    if (!result.ok) {
-      const tab = /ürün ya da kategori/.test(result.error) ? "kapsam" : /e-posta/.test(result.error) ? "kisiler" : "temel";
-      return form.fail(result.error, tab);
-    }
+    // Hata kapsamdaysa Kapsam, kisilerdeyse Kişiler sekmesi acilir (kalan notlar 6.3).
+    if (!result.ok) return form.fail(result.error, errorTabOf(result, { scope: "kapsam", audience: "kisiler" }));
     if (isNew && result.id) router.push(`/yonetim/kuponlar/${result.id}`);
     else form.flashSaved();
   };

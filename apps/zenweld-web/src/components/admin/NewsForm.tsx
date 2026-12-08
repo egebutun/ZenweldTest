@@ -55,7 +55,7 @@ export function NewsForm({ item }: { item?: NewsItem }) {
     if (clash) return form.fail(newsSlugTakenText(slug, clash.title), "seo");
 
     const answer = await actions.news.save({ ...draft, slug }, item);
-    if (!answer.ok) return form.fail(answer.error, errorTab(answer.error, "gorsel"));
+    if (!answer.ok) return form.fail(answer.error, errorTab(answer, "gorsel"));
     if (isNew) router.push(`/yonetim/haberler/${answer.id}`);
     else form.flashSaved();
   };

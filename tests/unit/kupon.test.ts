@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cartTotals,
+  couponDraftProblem,
   couponStatus,
   couponUsageCount,
   couponView,
@@ -93,6 +94,16 @@ describe("Kuponun panelde girilmesi", () => {
   it("belirli ürünler için olan kuponda en az bir ürün ya da kategori seçilir", () => {
     expect(validateCoupon(coupon({ scope: "targets" }))).toMatch(/en az bir ürün/);
     expect(validateCoupon(coupon({ scope: "targets", categoryIds: ["kat-a"] }))).toBeNull();
+  });
+
+  it("hata hangi alandaysa söylenir: panel Kapsam ya da Kişiler sekmesini açar, diğerleri Genel (kalan notlar 6.3)", () => {
+    expect(couponDraftProblem(coupon({ scope: "targets" }))).toMatchObject({ field: "scope" });
+    expect(couponDraftProblem(coupon({ audience: "customers" }))).toMatchObject({ field: "audience" });
+    expect(couponDraftProblem(coupon({ audience: "customers", customerEmails: ["ali@firma"] }))).toMatchObject({ field: "audience" });
+    expect(couponDraftProblem(coupon({ discountValue: 101 }))).toEqual({ error: expect.stringMatching(/%1 ile %100/) });
+    // Genel sekmesindeki hata once soylenir (eski sira korunur).
+    expect(couponDraftProblem(coupon({ code: "AB", scope: "targets" }))).toEqual({ error: expect.stringMatching(/3–30/) });
+    expect(couponDraftProblem(coupon({}))).toBeNull();
   });
 
   it("kayıttan önce biçim: kod büyük harf, tekrarlar atılır; bütün ürünlerde hedefler, herkese açıkta e-postalar silinir", () => {

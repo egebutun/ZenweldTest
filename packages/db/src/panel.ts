@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { swapItems } from "@zenweld/utils";
+import type { ErrorField } from "@zenweld/data";
 
 /**
  * PANEL YAZMALARININ ORTAK PARCALARI (veritabani modu; Asama 5, KARARLAR K-99)
@@ -21,6 +22,8 @@ export interface PanelFailure {
   ok: false;
   status: 400 | 404 | 409;
   error: string;
+  /** Hatali alan: panel hatayi o alanin sekmesinde gosterir (kalan notlar 6.3). */
+  field?: ErrorField;
 }
 
 export type PanelResult<T extends object = object> = ({ ok: true } & T) | PanelFailure;
@@ -28,7 +31,8 @@ export type PanelResult<T extends object = object> = ({ ok: true } & T) | PanelF
 /** Basarili yazmanin yaniti: kaydin yeni son degisiklik ani (silmede yok). */
 export type Saved = { updatedAt?: string };
 
-export const fail = (status: PanelFailure["status"], error: string): PanelFailure => ({ ok: false, status, error });
+export const fail = (status: PanelFailure["status"], error: string, field?: ErrorField): PanelFailure =>
+  field ? { ok: false, status, error, field } : { ok: false, status, error };
 
 export const isFailure = (value: object): value is PanelFailure => "ok" in value && value.ok === false;
 

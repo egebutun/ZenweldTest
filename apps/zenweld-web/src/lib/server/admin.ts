@@ -81,7 +81,7 @@ export async function runPanelAction(
   if (!body) return json({ ok: false, error: tr.panel.invalidRequest }, 400);
   const run = () => database().transaction((tx) => action(tx, actor, body, new Date()));
   const result = retryOnDeadlockFor.includes(name) ? await retryOnDeadlock(run) : await run();
-  if (!result.ok) return json({ ok: false, error: result.error }, result.status);
+  if (!result.ok) return json({ ok: false, error: result.error, ...(result.field && { field: result.field }) }, result.status);
   afterSuccess?.(name, result as { ok: true } & Record<string, unknown>);
   return json(result);
 }

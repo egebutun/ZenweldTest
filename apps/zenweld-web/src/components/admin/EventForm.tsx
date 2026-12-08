@@ -77,7 +77,7 @@ export function EventForm({ event }: { event?: ZenweldEvent }) {
     if (clash) return form.fail(eventSlugTakenText(slug, clash.title), "seo");
 
     const answer = await actions.events.save({ ...draft, slug }, event);
-    if (!answer.ok) return form.fail(answer.error, errorTab(answer.error, "gorseller"));
+    if (!answer.ok) return form.fail(answer.error, errorTab(answer, "gorseller"));
     if (isNew) router.push(`/yonetim/etkinlikler/${answer.id}`);
     else form.flashSaved();
   };

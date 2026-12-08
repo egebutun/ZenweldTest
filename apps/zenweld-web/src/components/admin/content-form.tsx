@@ -3,13 +3,13 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Trash2, Upload } from "lucide-react";
-import { EMPTY_SLUG_ERROR } from "@zenweld/data";
-import { tr } from "@zenweld/i18n";
+import { EMPTY_SLUG_ERROR, type ErrorField } from "@zenweld/data";
 import { useWriteFailed } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, ProductImage, Tabs, Textarea } from "@zenweld/ui";
 import { fromDateTimeLocal, slugify, toDateTimeLocal } from "@zenweld/utils";
 import { useUploads } from "@/lib/admin-files";
 import { siteUrl } from "@/lib/admin-links";
+import { errorTabOf } from "@/lib/admin-panel";
 import { AdminPageHeader } from "./AdminShell";
 
 /**
@@ -74,13 +74,13 @@ export const resolveSlug = (slug: string, title: string) => slugify(slug) || slu
 export { EMPTY_SLUG_ERROR };
 
 /**
- * Kayit hatasinin gosterilecegi sekme: link hatasi SEO sekmesinde, gorsel
- * yukleme hatasi gorsel sekmesinde, digerleri ilk sekmede.
+ * Sunucunun reddettigi kaydin hatasinin gosterilecegi sekme (haber, blog,
+ * etkinlik): link hatasi SEO sekmesinde, gorsel yukleme hatasi gorsel
+ * sekmesinde, digerleri ilk sekmede. Sekme sunucunun soyledigi hatali
+ * alandan bulunur, hata metninden tahmin edilmez (kalan notlar 6.3).
  */
-export function errorTab(error: string, imageTab: string, firstTab = "temel"): string {
-  if (error === EMPTY_SLUG_ERROR || error.endsWith("kullanılıyor.")) return "seo";
-  if (error === tr.panel.uploadDisabled) return imageTab;
-  return firstTab;
+export function errorTab(answer: { field?: ErrorField }, imageTab: string, firstTab = "temel"): string {
+  return errorTabOf(answer, { slug: "seo", images: imageTab }, firstTab);
 }
 
 /** Ayni adresi kullanan baska kayit varsa onu dondurur. */

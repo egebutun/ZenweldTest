@@ -11,7 +11,6 @@ import {
   type CategoryGroup,
   type TopLevelSection,
 } from "@zenweld/data";
-import { tr } from "@zenweld/i18n";
 import { useDatabase } from "@zenweld/store";
 import { FormRow, Input, Select, Textarea } from "@zenweld/ui";
 import { slugify } from "@zenweld/utils";
@@ -32,6 +31,7 @@ import { CategoryOptionsPanel } from "./CategoryOptions";
 import { CategoryFiltersPanel, type FilterMapping } from "./CategoryFilters";
 import { siteUrl } from "@/lib/admin-links";
 import { useCatalogActions } from "@/lib/admin-catalog";
+import { errorTabOf } from "@/lib/admin-panel";
 
 /**
  * KATEGORI VE GRUP FORMLARI (Urunler > Kategoriler)
@@ -51,9 +51,8 @@ const TEXT_TABS = [
 const SEO_TAB = { id: "seo", label: "SEO" };
 const TABS = [...TEXT_TABS, SEO_TAB];
 
-/** Sunucunun reddettigi kaydin hangi sekmede duzeltilecegi. */
-const errorTab = (error: string) =>
-  error.includes("linki") ? "seo" : error === tr.panel.optionsMissing ? "secenekler" : "temel";
+/** Sunucunun reddettigi kaydin hatali alani hangi sekmede duzeltilir (kategori ve grup); digerleri Temel Bilgiler. */
+const FIELD_TABS = { slug: "seo", options: "secenekler", filters: "filtreler" } as const;
 
 const ABOUT_INTRO =
   "Tanıtım metni sayfanın altında \"… Hakkında\" başlığıyla görünür; boş bırakılırsa gösterilmez.";
@@ -117,7 +116,7 @@ export function CategoryForm({ category, groupId }: { category?: Category; group
       filters: filters.length ? filters : undefined,
     };
     const answer = await actions.saveCategory(next, currentGroup.id, stored, mapping, products);
-    if (!answer.ok) return form.fail(answer.error, errorTab(answer.error));
+    if (!answer.ok) return form.fail(answer.error, errorTabOf(answer, FIELD_TABS));
     if (isNew && answer.id) {
       router.push(`/yonetim/kategoriler/${answer.id}`);
     } else {
@@ -276,7 +275,7 @@ export function GroupForm({ group, section }: { group?: CategoryGroup; section?:
       description: draft.description?.trim() || undefined,
     };
     const answer = await actions.saveGroup(next, stored);
-    if (!answer.ok) return form.fail(answer.error, errorTab(answer.error));
+    if (!answer.ok) return form.fail(answer.error, errorTabOf(answer, FIELD_TABS));
     if (isNew && answer.id) router.push(`/yonetim/kategoriler/grup/${answer.id}`);
     else form.flashSaved();
   };
