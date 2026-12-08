@@ -118,9 +118,13 @@ describe("depodaki anahtar ve sitedeki adres", () => {
       "baska/2026/11/0123456789abcdef.png",
       "gorsel/2026/11/0123456789ABCDEF.png",
       "/gorsel/2026/11/0123456789abcdef.png",
+      // Adinda ".." gecen belge (kalip izin verir, ".." denetimi reddeder; ek not 11.5).
+      "belge/2026/11/0123456789abcdef/a..pdf",
+      "belge/2026/11/0123456789abcdef/Katalog..2026.pdf",
     ]) {
       expect(isUploadKey(key), key).toBe(false);
     }
+    expect(isUploadKey("belge/2026/11/0123456789abcdef/Katalog.2026.pdf")).toBe(true);
   });
 });
 

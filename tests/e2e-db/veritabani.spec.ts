@@ -27,7 +27,6 @@ import {
  * ornek veri tarayiciya gonderilmez (Asama 5.6), uye kartla satin alabilir.
  * Veriyi degistiren testler sonunda eski haline dondurur.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const ONLINE = "https://schema.org/InStock";

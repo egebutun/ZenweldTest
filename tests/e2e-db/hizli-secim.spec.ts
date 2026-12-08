@@ -1,4 +1,5 @@
 import { catalog, closeDatabase, expect, expectedOffer, test } from "./yardimci";
+import { FORCE_MACHINE } from "../ornek-veri";
 
 /**
  * KARTTA SEPETE EKLE VERITABANINDA (KARARLAR K-126, K-110)
@@ -32,8 +33,8 @@ test("kartta Sepete Ekle: hızlı seçim penceresi ve karttaki adet; sepette se�
   await expect(card.getByRole("button", { name: "Sepete eklendi" })).toBeVisible();
 
   // Seceneksiz urun: pencere acilmaz, karttaki adet eklenir.
-  const plain = products.find((p) => p.slug === "forcemig-200")!;
-  expect(expectedOffer(plain, warehouseStock).inStock, "ForceMIG 200 depoda olmalı").toBe(true);
+  const plain = products.find((p) => p.slug === FORCE_MACHINE.slug)!;
+  expect(expectedOffer(plain, warehouseStock).inStock, `${plain.name} depoda olmalı`).toBe(true);
   await page.goto("/ekipmanlar/kaynak-makineleri/cok-fonksiyonlu-kaynak-makineleri");
   const plainCard = page.locator("div.group").filter({ has: page.getByRole("heading", { name: plain.name, exact: true }) });
   await plainCard.getByRole("button", { name: "Artır" }).click();

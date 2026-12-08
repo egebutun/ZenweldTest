@@ -1,6 +1,5 @@
-import type { Locator, Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { SESSION, expect, test } from "./yardimci";
+import { SESSION, expect, field, test } from "./yardimci";
 
 /**
  * FORM KAYITLARI DEMO MODUNDA (KARARLAR K-109)
@@ -16,22 +15,14 @@ test.use({ storageState: SESSION.admin });
 
 const stamp = Date.now();
 
-/** Formdaki alan: etiketi verilen satirin girisi. */
-const field = (page: Page, label: string): Locator =>
-  page
-    .locator("main div")
-    .filter({ has: page.locator("label", { hasText: label }) })
-    .last()
-    .locator("input, textarea, select")
-    .first();
 
 test("formlar tarayıcıya kaydedilir; panelde görünür, durum ve not kaydedilir", async ({ page }) => {
   // Iletisim
   await page.goto("/iletisim");
-  await field(page, tr.support.name).fill("Ayşe Demo");
-  await field(page, tr.support.email).fill(`ayse-${stamp}@ornek.com`);
-  await field(page, tr.support.subject).fill(`Bayi bilgisi ${stamp}`);
-  await field(page, tr.support.message).fill("Konya'da en yakın bayi?");
+  await field(page.locator("main"), tr.support.name).fill("Ayşe Demo");
+  await field(page.locator("main"), tr.support.email).fill(`ayse-${stamp}@ornek.com`);
+  await field(page.locator("main"), tr.support.subject).fill(`Bayi bilgisi ${stamp}`);
+  await field(page.locator("main"), tr.support.message).fill("Konya'da en yakın bayi?");
   await page.locator("main form button[type=submit]").click();
   await expect(page.getByText(tr.support.sent)).toBeVisible();
   // Ziyaretcinin mesaji hesaba baglanmaz: Mesajlarim baglantisi yok (K-130).
@@ -47,15 +38,15 @@ test("formlar tarayıcıya kaydedilir; panelde görünür, durum ve not kaydedil
 
   // Bayilik basvurusu
   await page.goto("/bayilik-basvurusu");
-  await field(page, tr.dealerApply.company).fill(`Demo Hırdavat ${stamp}`);
-  await field(page, tr.dealerApply.city).fill("Bursa");
-  await field(page, tr.dealerApply.contactName).fill("Mehmet Bayi");
+  await field(page.locator("main"), tr.dealerApply.company).fill(`Demo Hırdavat ${stamp}`);
+  await field(page.locator("main"), tr.dealerApply.city).fill("Bursa");
+  await field(page.locator("main"), tr.dealerApply.contactName).fill("Mehmet Bayi");
   // Tarayicinin kabul ettigi "ad@alan" bicimi sunucudaki kurala uymaz; form gonderilmez.
-  await field(page, tr.dealerApply.email).fill(`bayi-${stamp}@ornek`);
-  await field(page, tr.dealerApply.phone).fill("05551112233");
+  await field(page.locator("main"), tr.dealerApply.email).fill(`bayi-${stamp}@ornek`);
+  await field(page.locator("main"), tr.dealerApply.phone).fill("05551112233");
   await page.locator("main form button[type=submit]").click();
   await expect(page.getByText(tr.dealerApply.invalidEmail)).toBeVisible();
-  await field(page, tr.dealerApply.email).fill(`bayi-${stamp}@ornek.com`);
+  await field(page.locator("main"), tr.dealerApply.email).fill(`bayi-${stamp}@ornek.com`);
   await page.locator("main form button[type=submit]").click();
   await expect(page.getByText(tr.dealerApply.thanksTitle)).toBeVisible();
 
@@ -88,10 +79,9 @@ test("servis talebi: gönderilen talep panelde Servis Kayıtları listesinin en 
   // saate gore siralanir (ayni gunun ornek taleplerinin altina dusmez).
   await page.goto("/servis-talebi");
   const form = page.locator("main form");
-  const input = (label: string) => form.getByLabel(new RegExp(`^${label}\\s*\\*?$`));
-  await input(tr.service.serial).fill(`ZW-FORM-${stamp}`);
-  await input(tr.service.machine).selectOption({ index: 1 });
-  await input(tr.service.model).selectOption({ index: 1 });
+  await field(form, tr.service.serial).fill(`ZW-FORM-${stamp}`);
+  await field(form, tr.service.machine).selectOption({ index: 1 });
+  await field(form, tr.service.model).selectOption({ index: 1 });
   await form.getByLabel(tr.service.reasons.onarim).check();
   for (const [label, value] of [
     [tr.service.complaint, "Makine açılmıyor."],
@@ -103,9 +93,9 @@ test("servis talebi: gönderilen talep panelde Servis Kayıtları listesinin en 
     [tr.service.contactName, "Ali Deneme"],
     [tr.service.contactGsm, "05325550000"],
   ]) {
-    await input(label).fill(value);
+    await field(form, label).fill(value);
   }
-  await input(tr.service.city).selectOption("İstanbul");
+  await field(form, tr.service.city).selectOption("İstanbul");
   await form.getByRole("checkbox", { name: new RegExp(tr.service.consentLink) }).check();
   await form.getByRole("button", { name: tr.service.submit }).click();
   await expect(page.getByRole("heading", { name: tr.service.successTitle })).toBeVisible();

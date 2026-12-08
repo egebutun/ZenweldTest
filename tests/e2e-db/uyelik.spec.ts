@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { demoAccount, field } from "../e2e/yardimci";
-import { closeDatabase, expect, newVisitor, sql, test } from "./yardimci";
+import { demoAccount, field, newEmail } from "../e2e/yardimci";
+import { closeDatabase, expect, loginViaForm, newVisitor, sql, test } from "./yardimci";
 
 /**
  * SITE UYELIGI SUNUCUDA (Asama 4.2; IS-KURALLARI › 16, KARARLAR K-94)
@@ -12,12 +12,10 @@ import { closeDatabase, expect, newVisitor, sql, test } from "./yardimci";
  * sunucunun okuyabildigi cerezdedir.
  * Her test kendi uyesini olusturur.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const INVALID = "E-posta ya da şifre hatalı.";
 const LOCKED = "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.";
-const newEmail = (name: string) => `${name}-${Date.now()}@ornek.com`;
 
 async function registerViaForm(page: Page, email: string, password: string) {
   await page.goto("/kayit");
@@ -30,14 +28,6 @@ async function registerViaForm(page: Page, email: string, password: string) {
   await field(main, "Şifre (Tekrar)").fill(password);
   await page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]').check();
   await page.getByRole("button", { name: "Hesap Oluştur" }).click();
-}
-
-async function loginViaForm(page: Page, email: string, password: string) {
-  await page.goto("/giris");
-  const form = page.locator("main form").filter({ has: page.locator("input[type=password]") });
-  await form.locator("input[type=email]").fill(email);
-  await form.locator("input[type=password]").fill(password);
-  await form.locator("button[type=submit]").click();
 }
 
 const registerViaApi = (request: APIRequestContext, email: string, password: string) =>

@@ -12,7 +12,7 @@
     "build": "eslint . && npm run build --workspace=@zenweld/web",
     "build:web": "eslint . && npm run build --workspace=@zenweld/web",
     "lint": "eslint .",
-    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p tests",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p tests && tsc --noEmit -p scripts",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:db": "tsx scripts/e2e-db.mts",

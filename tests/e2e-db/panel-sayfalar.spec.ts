@@ -10,7 +10,6 @@ import { closeDatabase, expect, panelLogin, rowField, sql, test } from "./yardim
  * Belgenin dosyasi dosya deposuna yuklenir (DOSYA_KLASORU,
  * scripts/e2e-db.mts; K-108); depo ayarli degilse adres girilir (K-104).
  */
-test.describe.configure({ mode: "serial" });
 
 const stamp = Date.now();
 const DOC = { title: `Deneme MSDS ${stamp}`, file: `Deneme MSDS ${stamp}.pdf` };

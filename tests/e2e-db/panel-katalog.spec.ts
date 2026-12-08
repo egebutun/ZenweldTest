@@ -9,6 +9,8 @@ import { closeDatabase, expect, firstAnswer, offerOnPage, panelLogin, rowField, 
  * adrese yonlenir ve degisiklik hemen gorunur. Gorsel dosya deposuna
  * yuklenir (DOSYA_KLASORU, scripts/e2e-db.mts; KARARLAR K-108).
  */
+// Sonraki testler oncekilerin olusturdugu kayitlari kullanir: biri dusunce
+// kalanlar atlanir (ayri ayri calistirilamazlar).
 test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 

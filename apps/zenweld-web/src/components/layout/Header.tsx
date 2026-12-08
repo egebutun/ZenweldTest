@@ -61,11 +61,15 @@ export function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
-  useEffect(() => {
+  // Sayfa degisince acik menu, cekmece ve hesap menusu kapanir. Ilk acilista
+  // calismaz: fare sayfa yuklenirken menunun uzerine gelirse menu acik kalir.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
     setOpenMenu(null);
     setDrawerOpen(false);
     setAccountOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

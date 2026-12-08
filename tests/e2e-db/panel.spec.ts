@@ -9,7 +9,6 @@ import { closeDatabase, expect, memberLogin, registerMember, sql, test } from ".
  * olmadan /yonetim sayfalari sunucuda gonderilmez. Panel oturumu 8 saat
  * surer, uzamaz.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const admin = demoAccount("Yönetici");

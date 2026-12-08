@@ -11,6 +11,8 @@ import { closeDatabase, expect, newVisitor, sql, test } from "./yardimci";
  * kayittaki e-posta) yukler. Merkez servis kendi panelinden karar verir;
  * yetkili servis ve ziyaretci karar veremez.
  */
+// Sonraki testler oncekilerin olusturdugu kayitlari kullanir: biri dusunce
+// kalanlar atlanir (ayri ayri calistirilamazlar).
 test.describe.configure({ mode: "serial" });
 
 // Ornek veride garanti kaydi olmayan, bayiye satilmis makine (packages/data › serials.seed.ts).

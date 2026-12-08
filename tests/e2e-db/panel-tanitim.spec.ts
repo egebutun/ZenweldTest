@@ -10,7 +10,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * girer; kayit anasayfada hemen gorunur. Test sonunda "Varsayılana Dön" ile
  * ornek veriye geri doner. Demo modundaki hali: tests/e2e/tanitim.spec.ts.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const TITLE = `Lazerle kusursuz dikiş ${Date.now() % 100000}`;

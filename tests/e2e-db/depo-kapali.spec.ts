@@ -1,4 +1,5 @@
 import { expect, test } from "./yardimci";
+import { FORCE_MACHINE } from "../ornek-veri";
 
 /**
  * TARAYICI DEPOSU KAPALI (veritabani modu)
@@ -21,13 +22,13 @@ test.beforeEach(async ({ context }) => {
 });
 
 test("depo kapalıyken sayfalar açılır; sepete ekleme çalışır", async ({ page, problems }) => {
-  for (const path of ["/", "/force", "/ekipmanlar", "/urun/forcemig-200", "/sepet", "/yonetim/giris"]) {
+  for (const path of ["/", "/force", "/ekipmanlar", `/urun/${FORCE_MACHINE.slug}`, "/sepet", "/yonetim/giris"]) {
     await page.goto(path);
     await expect(page.locator("body")).not.toContainText("Bir sorun oluştu");
     await expect(page.locator("main, form").first()).toBeVisible();
   }
 
-  await page.goto("/urun/forcemig-200");
+  await page.goto(`/urun/${FORCE_MACHINE.slug}`);
   await page.getByRole("dialog").getByRole("button", { name: "Kapat" }).click();
   await page.getByRole("button", { name: "Tümünü Kabul Et" }).click();
   await page.getByRole("button", { name: /Sepete Ekle/i }).first().click();

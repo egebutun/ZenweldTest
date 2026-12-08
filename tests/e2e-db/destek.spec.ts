@@ -1,3 +1,4 @@
+import { openMenu } from "../e2e/yardimci";
 import { closeDatabase, expect, sql, test } from "./yardimci";
 
 /**
@@ -37,7 +38,7 @@ test("/destek: İletişim kartı ilk sırada; İletişim sayfasındaki bilgiler 
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator("header nav > *")).toHaveText(["FORCE", "Ekipmanlar", "Güvenlik", "Aksesuarlar", "Dolgu Metalleri", "Destek ve Garanti", "Keşfet"]);
   const title = page.locator("header nav").getByRole("link", { name: "Destek ve Garanti" });
-  await title.hover();
+  await openMenu(page, title, page.locator(".zw-mega").getByRole("link", { name: "Tümünü Gör" }));
   await expect(page.locator(".zw-mega").getByRole("link", { name: "Tümünü Gör" })).toHaveAttribute("href", "/destek");
   await expect(page.locator(".zw-mega").getByRole("link", { name: /^İletişim/ })).toHaveAttribute("href", "/iletisim");
   expect(problems).toEqual([]);

@@ -9,7 +9,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * duzeltme, satir ekleme ve silme ve "kac gunden eski stok gosterilmez"
  * ayari sunucuya yazilir, stok gecmisine ve islem kaydina duser.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 /** Aktif bir bayinin, seceneksiz ve yayindaki bir urunde adedi olan satiri. */

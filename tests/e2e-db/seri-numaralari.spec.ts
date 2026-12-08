@@ -2,6 +2,7 @@ import { DEALER_TAX_NUMBER_INVALID } from "@zenweld/data";
 import { writeFile } from "node:fs/promises";
 import { field } from "../e2e/yardimci";
 import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * TEKNIK SERVIS MODULU SUNUCUDA, ADIM 2.1: SERI NUMARALARI (docs/SUNUCU.md ›
@@ -11,7 +12,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * (deneme dosyasi) gelir; sistemin arka plan verisidir, panelde ekrani
  * yoktur. Testler kendi seri numaralarini kullanir ve arkasini temizler.
  */
-test.describe.configure({ mode: "serial" });
 
 const stamp = Date.now();
 const S = (n: number | string) => `E2E-${stamp}-${n}`;
@@ -38,7 +38,7 @@ test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okuma
   await writeFile(
     process.env.SAP_SERI_DOSYASI!,
     "seri;kod;ad;tarih;belge;alici;vkn;siparis;tur\n" +
-      `${S(1)};ZW30100000001;Ultimate 255 MMA;05.11.2026;SF-1;Bayi;${dealer.tax_number};;bayi\n` +
+      `${S(1)};${PLAIN_EQUIPMENT.sku};Ultimate 255 MMA;05.11.2026;SF-1;Bayi;${dealer.tax_number};;bayi\n` +
       `${S(2)};ZW39900000009;Sitede Olmayan Makine;06.11.2026;SF-2;Örnek A.Ş.;4800000116;;son kullanıcı\n`,
   );
   const read = await request.post("/api/sap/seri", { headers: key });
@@ -48,11 +48,11 @@ test("SAP okuma ucu: anahtarla çalışır; deneme dosyasını okur; bozuk okuma
   expect(await stored(S(2))).toEqual([{ product_id: null, buyer_kind: "customer", dealer_id: null, sold_at: "2026-11-06" }]);
 
   // Bozuk okuma (okunamayan tarih; alici turu yazmayan satir): hata doner, kayitlar oldugu gibi kalir.
-  await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;tur\n${S(1)};ZW30100000001;31.02.2026;bayi\n${S(3)};ZW30100000001;;bayi\n`);
+  await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;tur\n${S(1)};${PLAIN_EQUIPMENT.sku};31.02.2026;bayi\n${S(3)};${PLAIN_EQUIPMENT.sku};;bayi\n`);
   const failed = await request.post("/api/sap/seri", { headers: key });
   expect(failed.status()).toBe(502);
   expect((await failed.json()).error).toBe(`${S(1)}: tarih okunamadı (31.02.2026).`);
-  await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;tur\n${S(1)};ZW30100000001;05.11.2026;bayi\n${S(3)};ZW30100000001;;\n`);
+  await writeFile(process.env.SAP_SERI_DOSYASI!, `seri;kod;tarih;tur\n${S(1)};${PLAIN_EQUIPMENT.sku};05.11.2026;bayi\n${S(3)};${PLAIN_EQUIPMENT.sku};;\n`);
   const untyped = await request.post("/api/sap/seri", { headers: key });
   expect(untyped.status()).toBe(502);
   expect((await untyped.json()).error).toBe(`${S(3)}: alıcı türü boş (bayi ya da son kullanıcı).`);

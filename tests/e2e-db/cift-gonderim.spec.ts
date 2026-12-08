@@ -1,6 +1,7 @@
 import type { Page, Route } from "@playwright/test";
-import { field } from "../e2e/yardimci";
+import { field, newEmail } from "../e2e/yardimci";
 import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * CIFT GONDERIM ENGELI (kod incelemesi 8.11)
@@ -11,7 +12,6 @@ import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
  */
 test.afterAll(closeDatabase);
 
-const newEmail = (name: string) => `${name}-${Date.now()}@ornek.com`;
 
 /** Adrese giden istekleri sayar ve bekletir. */
 async function slow(page: Page, url: string): Promise<{ count: number }> {
@@ -70,7 +70,7 @@ test("adres formunda çift tıklama tek adres ekler", async ({ page, problems })
 });
 
 test("kupon kutusunda çift tıklama sunucuya tek istek gönderir", async ({ page, problems }) => {
-  await page.goto("/urun/ultimate-255-mma");
+  await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
   await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("zenweld.cart.v1") ?? "[]")).not.toBe("[]");
   await page.goto("/sepet");

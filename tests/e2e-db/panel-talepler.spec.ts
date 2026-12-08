@@ -9,7 +9,6 @@ import { catalog, closeDatabase, expect, panelLogin, sql, test } from "./yardimc
  * Mesajlar veritabanindan okunur ve yazilir.
  * Onaylanan yorum sitede hemen gorunur.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const stamp = Date.now();

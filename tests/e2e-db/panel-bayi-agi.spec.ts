@@ -8,7 +8,6 @@ import { closeDatabase, expect, panelLogin, rowField, sql, test } from "./yardim
  * yazilir; degisiklik sitede (Bayi Bul, Satış Temsilcilerimiz) hemen
  * gorunur. Temsilci fotografi dosya deposuna yuklenebilir (K-108).
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const stamp = Date.now();

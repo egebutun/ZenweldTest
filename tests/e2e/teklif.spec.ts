@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { SESSION, TEST_PHOTO, addTestOptions, changeDb, expect, field, readDb, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * TEKLIF AL VE KAYIT NUMARASI (docs/IS-KURALLARI.md › 8 ve 17, KARARLAR K-64, K-79)
@@ -67,7 +68,7 @@ test("ürün eklenmeden teklif gönderilmez", async ({ page }) => {
 
 test("seçenekli modelde seçenek seçilir; fotoğraf ve kod seçime göre değişir", async ({ page, problems }) => {
   // Urunlerin gercek secenekleri degil, deneme secenekleri (yardimci.ts).
-  const slug = "ultimate-255-mma";
+  const slug = PLAIN_EQUIPMENT.slug;
   await page.goto("/teklif-al");
   await addTestOptions(page, slug);
   const name = (await readDb(page)).products.find((p) => p.slug === slug)!.name;
@@ -100,10 +101,10 @@ test("Teklif Al ürün listesinde Ekipmanlar'daki yayındaki ürünlerin hepsi v
   // KARARLAR K-79: bir ekipman Aksesuarlar'a tasininca listeden cikar.
   await page.goto("/teklif-al");
   await changeDb(page, (d) => {
-    d.products.find((p) => p.slug === "ultimate-255-mma")!.section = "aksesuarlar";
+    d.products.find((p) => p.slug === PLAIN_EQUIPMENT.slug)!.section = "aksesuarlar";
   });
   const db = await readDb(page);
-  const moved = db.products.find((p) => p.slug === "ultimate-255-mma")!;
+  const moved = db.products.find((p) => p.slug === PLAIN_EQUIPMENT.slug)!;
   const equipment = db.products.filter((p) => p.active && p.section === "ekipmanlar");
   await toProducts(page);
 

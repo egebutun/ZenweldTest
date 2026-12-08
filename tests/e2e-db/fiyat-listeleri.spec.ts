@@ -6,7 +6,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * km ucreti tablolara ve islem kaydina yazilir; test sonunda eski degerler
  * geri konur. (Demo modundaki hali: tests/e2e/fiyat-listeleri.spec.ts.)
  */
-test.describe.configure({ mode: "serial" });
 
 const NAME = `Deneme işlemi ${Date.now()}`;
 let km = 0;

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { turkeyDateKey } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { field } from "../e2e/yardimci";
+import { field, newEmail } from "../e2e/yardimci";
 import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
 
 /**
@@ -13,11 +13,9 @@ import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
  * sunucuda kaydedilir; iletisim, bayilik ve urun sorusu kendi tablolarina
  * da yazilir; gonderilen her e-posta email_log'a yazilir.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const PASSWORD = "uzun-sifre-1";
-const newEmail = (name: string) => `${name}-${Date.now()}@ornek.com`;
 
 /** Kaydin bildirim e-postasi kaydi (yanit e-postayi beklemez; biraz sonra yazilir). */
 const mailLog = (entityType: string, entityId: string) =>

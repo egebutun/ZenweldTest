@@ -397,6 +397,14 @@ varyantın ürünün her seçeneğinden tam bir değer alması.
 | `npm run sap:seri` | SAP'taki makine seri numaralarını beklemeden bir kez okutur (sitenin `/api/sap/seri` ucunu çağırır) |
 | `npm run posta:oku` | Posta kutusunu beklemeden bir kez okutur (sitenin `/api/posta/oku` ucunu çağırır; `CRON_SECRET`) |
 
+`site:yenile`, `sap:*` ve `posta:oku` aynı iskeleti kullanır
+(`scripts/site-ucu.mjs`): siteye ulaşılamadıysa "Siteye ulaşılamadı", site
+hata kodu döndüyse nedeni, yanıt sitenin ucundan gelmediyse (JSON değil;
+hata kodunda da) ya da beklenen biçimde değilse "Site beklenmeyen bir yanıt
+verdi" yazar: 5xx'te site ya da önündeki sunucu hata vermiştir (sunucu
+kayıtlarına bakılır), diğerlerinde adres başka bir siteyi gösteriyor
+olabilir. Başarısızlıkta 1 ile çıkar, anahtarı ekrana yazmaz.
+
 ---
 
 ## 5. Örnek veri ve veri yükleme

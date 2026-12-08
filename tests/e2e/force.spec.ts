@@ -1,4 +1,4 @@
-import { SESSION, changeDb, expect, openDrawer, readDb, setWarehouseStock, test } from "./yardimci";
+import { SESSION, changeDb, expect, openDrawer, openMenu, readDb, setWarehouseStock, test } from "./yardimci";
 
 /**
  * FORCE SAYFASI (/force; demo modu; docs/WEBSITE-KULLANIM.md › Force Serisi)
@@ -26,6 +26,8 @@ test("üst menü: FORCE ilk başlık, menü açmadan /force'a gider", async ({ p
   await page.goto("/");
   const nav = page.locator("header nav");
   await expect(nav.locator("> *").first()).toHaveText("FORCE");
+  // Once bir menu acilir (sayfa hazir); FORCE'un uzerine gelince menu kapanir, yenisi acilmaz.
+  await openMenu(page, nav.getByText("Ekipmanlar", { exact: true }).first(), page.locator(".zw-mega"));
   await nav.getByRole("link", { name: "FORCE" }).hover();
   await expect(page.locator(".zw-mega")).toHaveCount(0);
   await nav.getByRole("link", { name: "FORCE" }).click();
@@ -437,6 +439,7 @@ test("anasayfa: Force Serisi şeridinin Tümünü Gör'ü ve tanıtım alanında
   // Force sayfasinda Teklif Al dugmesi yok (yalnizca Force Serisini Incele).
   await expect(cta.locator("..").getByRole("link")).toHaveCount(1);
   await cta.click();
-  await expect(page).toHaveURL(/\/force$/);
+  // Adres, Force sayfasi cizilince degisir; yavas makinede 5 sn'yi gecebilir.
+  await expect(page).toHaveURL(/\/force$/, { timeout: 15_000 });
   expect(problems).toEqual([]);
 });

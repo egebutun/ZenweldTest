@@ -13,7 +13,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * POSTA_KLASORU) "Şimdi oku" ile okunur; kayit numarasi tasiyan yanit
  * talebin yazismalarina girer. (Demo modundaki hali: tests/e2e/eposta.spec.ts.)
  */
-test.describe.configure({ mode: "serial" });
 
 const stamp = Date.now();
 const CONTACT = `iletisim-${stamp}@zenweld.com`;

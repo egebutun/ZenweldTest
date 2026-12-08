@@ -382,18 +382,11 @@ taşındı (sahibinin kararı, 7 Aralık 2026: hız işleri SEO sohbetinde yapı
 **Sadeleştirme ve kod kalitesi (3. parça):** Kullanılmayan SQL fonksiyonu
 `next_record_number()` (`0001_kurallar.sql:176`) duruyor: 3.9'un (kayıt
 numarası hızı) çözümü bu fonksiyonun işi; kararı 3.9 ile birlikte verilecek.
-(Kilit yardımcısı, aynı işi yapan çiftler, SAP okuma iskeleti, küçük
-yardımcılar, elle yazılmış satır sürümü denetimleri, yalnızca testlerin
-kullandığı okuma ve "bilgisayarda" denetimi ek notların 8. grubunda
-düzeltildi.)
 
 **Test boşlukları (3. parça):** `guncelle`'nin ödeme ve ayar tablolarına
 etkisi (bekleyen kararla); açık talebi olan bayinin silinmesi; ana sayfanın
 işlem dışında çalışması; posta kutusunun aynı anda okunması; veritabanı
-kapalıyken uçların davranışı. (İki bağlantılı testler eklendi:
-`tests/db/ayni-anda.test.ts` gerçek kilitlenme, aynı makineye aynı anda
-iki servis talebi ve aynı anda iki talebin numarası; kupon sınırı ve aynı
-sipariş isteği `siparis.test`'te.)
+kapalıyken uçların davranışı.
 
 ### 4. İş kuralları
 
@@ -474,24 +467,7 @@ bazında sınır gerekir (formlar ~1 MB, yorum ve garanti ~45 MB, video 1 GB).
 `/api/yonetim/dosya:41-44`'te `Content-Length` yoksa denetim geçiyor. Bot
 tuzağına düşen her istek e-posta kaydına satır yazıyor (`mail.ts:185-191`).
 
-**Sadeleştirme ve kod kalitesi (5. parça):** kalmadı (ek notların 9.
-grubunda düzeltildi: video hazırlanınca site yenileme ucuyla yenileniyor,
-e-posta biçimi tek kural `packages/data` › `email-address.ts`, gelen
-e-postanın kaydına kendi tarihi yazılıyor, bayilik sayfasının yorumu, yenileme
-ucu gövdeyi anahtardan sonra okuyor).
-
 **Hız (5. parça):** SEO.md › 18 › madde 30'a taşındı.
-
-**Test boşlukları (5. parça):** kalmadı. (`bearer.ts` doğrudan
-`kucuk-paketler.test.ts`'te; `/api/bildirim`'in eksik alanla 400 dönüp
-kayıt yazmaması `e2e-db/formlar.spec.ts`'te; e-posta servisinin hatası, alan okuma, HTML kaçışı, yarıda
-kalan yüklemenin ve video işleyicisinin geçici dosyası, `/dosya`'da 416 ve
-indirme/açma ayrımı, posta kutusunda büyük e-posta ve çok numaralı metin
-deneniyor.)
-
-**Belge–kod uyuşmazlıkları (5. parça):** kalmadı (video süreleri, konunun
-tek satır olması ve zamanlanmış işlerin `curl --max-time` sınırı SUNUCU'ya
-yazıldı).
 
 ### 6. Teknik servis modülü
 
@@ -602,15 +578,7 @@ bekliyor.
 
 **Sadeleştirme ve kod kalitesi (8. parça):** `tr.ts` dışındaki site
 metinleri: kararınızı bekleyen 12. madde. İngilizce: "online" (`tr.ts`'te
-7 yer). (Sepet ile teklif listesi artık aynı depo kancasını kullanıyor:
-`lib/use-stored-list.ts`; ek notlar 7.14.)
-
-**Test boşlukları (8. parça):** kalmadı. Sıralama ile sayfalama
-(`sayfalama.spec`), bozuk teklif listesi kaydı (`teklif.spec`), karşılama
-penceresi açıkken ödeme ve giriş, klavye odağı (`pencereler.spec`) ve
-sepetle teklif listesinin başka sekmedeki değişikliği alması
-(`odeme.spec`, `teklif.spec`) deneniyor. ("Yapısal veride yer tutucu"
-testi 8.4 kararıyla düştü.)
+7 yer).
 
 **Belge–kod uyuşmazlıkları (8. parça):** SEO.md › 18 madde 1 "ilk sayfanın
 görseli önce indir diye işaretlenir: Yapılacak" diyor, kodda yapılmış
@@ -653,20 +621,13 @@ görmüyor (`commerce.ts:147-152`, `users.ts:40-56`, `stock.ts:366-409`).
 **Hız (9. parça; yalnızca demo):** SEO.md › 18 › madde 45'e taşındı.
 
 **Sadeleştirme ve kod kalitesi (9. parça):** `warehouse.ts:13`: alan yoksa
-önbellek hiç tutmuyor (yalnızca demo). (Sahipsiz yorum, kayıt nesnesinin
-bellekteki veriyle aynı nesne olması, kullanılmayan dışa aktarımlar ve
-`database.ts`'in depo yorumu ek notların 10. grubunda düzeltildi; döndürülen
-kaydın bellekten ayrı olduğu `tests/unit/depo-dolu.test.ts`'te deneniyor.)
+önbellek hiç tutmuyor (yalnızca demo).
 
 **Test boşlukları (9. parça):** `database.ts`'in tarayıcı yolu hiç
 denenmiyor (sürüm farkı, bozuk kayıt, depo dolu, başka sekme olayı); depo
 doluyken işlemlerin sonucu (sipariş, iade talebi, adres, "Ödeme alındı" ve
 kupon dışında); bayi silme temizliği; ilerletilmiş tarihle stok
 görünürlüğü.
-
-**Belge–kod uyuşmazlıkları (9. parça):** kalmadı. Bayi silmedeki demo
-farkı (9.3) VERITABANI › 2 ve › 16'ya yazıldı; ürün silmedeki fark 9.4 ile
-giderildi; örnek stoğun 3 gün kuralı eb349b1 ile yazıldı.
 
 ### 10. Küçük paketler (`ui`, `utils`, `i18n`, `auth`)
 
@@ -688,14 +649,9 @@ eşleşiyor. Kararınızı bekleyen 19. ve 20. madde bu parçadan; 16 genişledi
   `packages/ui/src/components/CampaignBadge.tsx`) → "Bitiş: {tarih}";
   rozet metni `tr.ts` dışında (kararınızı bekleyen 12. madde).
 - `service.statusTooMany` ile `auth.errors.tooManyAttempts` aynı metin;
-  ikisi ayrı sayaç olduğu için ayrı kaldı (süreleri artık kuraldan
-  doluyor).
+  ikisi ayrı sayaç olduğu için ayrı kaldı.
 - İngilizce ve katalog yazımı: kararınızı bekleyen 20. madde; çerez metni:
   19; "demo" ima eden metinler: 16.
-- (Ek notların 10. grubunda düzeltildi: kullanılmayan metinler silindi,
-  `reviews.sending` gönderim sırasında gösteriliyor; "Firma Unvanı";
-  "Size … adresinden dönüş yapacağız"; yorum ortalaması "4,5"; "8 karakter"
-  ve "15 dakika" kuraldan dolduruluyor; panel metinlerinin açıklaması yerinde.)
 
 **Karara dokunanlar (10. parça):** K-94'ün "e-posta ele verilmesin" ilkesine
 uymayan kayıt mesajı ve hesap kilidi kararınızı bekleyen 5. ve 6. maddede
@@ -703,26 +659,13 @@ yazılı (yanıt süresindeki fark 2.2'yle düzeltildi). K-47: güven şeridi sa
 "12 taksit"); panelde kargo sınırı ya da taksit değişirse şerit eski kalır
 (karar gereği; bilginize).
 
-**Sadeleştirme ve kod kalitesi (10. parça):** kalmadı (e-posta deseni
-9. grupta tek kurala alındı; sha256 özeti tek yerde, `tokenDigest`;
-`@zenweld/ui`'den `Label`, `placeholderDataUri` ve 5 tip,
-`@zenweld/auth`'tan `verifyPassword` dışa verilmiyor; `ApiAnswer` dışa açık
-`callAuthApi`'nin dönüş tipi olduğu için kaldı; ProductReviews yorumu ve
-CampaignBadge'deki `startsAt!` düzeltildi).
-
 **Test boşlukları (10. parça):** `toDateTimeLocal`, `fromDateTimeLocal`,
 `localDateKey`, `addMonthsToDate` (ay sonu, bozuk girdi) ve `slugify`
 (iş kurallarıyla, ek notların 4. grubunda); saat dilimine bağlı
 fonksiyonların başka saat dilimiyle denenmesi; `tr.ts` için "kullanılmayan
 metin yok" otomatik denetimi: metinlerin bir kısmı çalışırken seçilen
 anahtarla (`tr.warranty[sorun]`, Force makineleri) okunduğu için metin
-aramasıyla güvenilir yapılamadı; bu turda elle denetlendi. (`formatPrice`,
-`formatAmount`, `formatDate`, `formatDateTime`, `escapeHtml`,
-`isValidEmail`, `demoHash`, `RichText`, `bearer.ts` ve `tr.ts`'in yer
-tutucuları `tests/unit/kucuk-paketler.test.ts` ve `eposta-adresi.test.ts`'te.)
-
-**Belge–kod uyuşmazlıkları (10. parça):** kalmadı (`tr.ts` ve
-`packages/utils/src/index.ts` başlıkları düzeltildi).
+aramasıyla güvenilir yapılamadı; bu turda elle denetlendi.
 
 ### 11. Testler ve betikler
 
@@ -734,37 +677,23 @@ yakalandı), ama para hesabındaki yuvarlamalar, sunucu uçlarının oturum
 denetimi ve bazı ekranlar denenmiyor; birkaç ayar yalnızca bu makinede
 çalışıyor.
 
-**Başarısız olamayan ya da yanlış şeyi deneyen testler (11. parça):**
-kartla satın alma testi tutarı hiç denetlemiyor (`tests/e2e/odeme.spec.ts:20-43`);
-`tests/e2e/tarama.spec.ts:162-170` 401 ya da 404 kabul ediyor, demo
-derlemesinde hep 404 döndüğü için 401 yolu orada denenmiyor (veritabanı
-modunda deneniyor).
+**Oynaklık (muhtemel):** sabit 500 ms bekleme ve sayfa kayması ölçümü
+(`tests/e2e/anasayfa.spec.ts:268`, `hakkimizda.spec.ts:65-79`); gerçek
+video dönüştürmesi, 150 sn bekleme (`panel-videolar.spec.ts:68-91`);
+`networkidle` 7 yerde. `genislik.spec.ts:65`'teki gerekli: ölçümden önce
+sayfanın oturmasını bekliyor; yerine "ölçüm iki kez aynı çıkana kadar"
+bekleme denendi, yüklemeden 0,3 sn sonra beliren taşmayı kaçırdı
+(`networkidle` 1,2 sn sonrakini de yakaladı). Tarih: birim testleri sahte
+saatle (yılbaşı, 29 Şubat, ay sonları) ve `TZ=UTC` ile denendi, hepsi geçti.
 
-**Oynaklık (muhtemel):** `tests/e2e/destek.spec.ts:41` (Destek ve Garanti
-menüsü) 8 denemenin birinde düşüyor (denendi): bağlantılar sayılırken açılır
-menü kendiliğinden kapanıyor ("element(s) not found"); muhtemelen menü sayfa
-canlanmadan açılıyor. Kök nedeni bulunup düzeltilecek. Sabit 500 ms bekleme ve sayfa kayması
-ölçümü (`tests/e2e/anasayfa.spec.ts:268`, `hakkimizda.spec.ts:65-79`);
-gerçek video dönüştürmesi, 150 sn bekleme (`panel-videolar.spec.ts:68-91`);
-`networkidle` 7 yerde. Tarih: birim testleri sahte saatle (yılbaşı, 29
-Şubat, ay sonları) ve `TZ=UTC` ile denendi, hepsi geçti.
+**Test boşlukları:** demo deposunun işlemlerinin çoğunun birim testi yok.
 
-**Test boşlukları (öncelik sırasıyla):** ödeme ekranında taksit seçimi ve
-vade farkı hiçbir tarayıcı testinde yok, demo modunda havaleyle sipariş
-denenmiyor; demo modunda sipariş durumları (Kargoya Ver, İptal ve kuponun
-geri sayılması, Ödeme Alındı) hiç denenmiyor; demo deposunun işlemlerinin
-çoğunun birim testi yok; yüklenen dosya anahtarındaki `..` denetimi
-kaldırılınca hiçbir test düşmüyor (`file-rules.ts:154`).
-
-**Tekrar ve bakım (11. parça):** `field` 6, `newEmail` 4,
-`loginViaForm` 3 dosyada; `tests/e2e-db`'de 32 dosya sıralı (`serial`)
-çalışıyor, ilk hata dosyanın kalanını atlatıyor (11.7 düzeltmesinin
-dışında kaldı); dört SAP / posta betiği
-(`scripts/sap-stok.mjs`, `sap-seri.mjs`, `sap-siparis.mjs`, `posta-oku.mjs`)
-aynı iskeletin kopyası; testlerde örnek veriye bağlı sabitler
-(`/urun/forcemig-200` 6 yerde vb.); `scripts/e2e-db.mts`, `playwright*.ts`,
-`vitest*.mts` hiçbir TypeScript denetiminde değil. `DB_VERSION` artışı
-testleri bozmuyor.
+**Tekrar ve bakım (11. parça):** görsel (`prepare-images`,
+`optimize-images`, `make-brand-images`) ve hız ölçümü
+(`lighthouse-denetimi`, `sayfa-olcumu`, `olcum-sayfalari`) betikleri tür
+denetiminde yalnızca söz dizimiyle denetleniyor (başlarında `// @ts-check`
+yok; yaklaşık 25 tür notu ister; hız betikleri SEO işi). `DB_VERSION`
+artışı testleri bozmuyor.
 
 **Hız (11. parça):** SEO.md › 18 › madde 49'a taşındı.
 
@@ -772,9 +701,7 @@ testleri bozmuyor.
 `yonetici:olustur` korumalı ve doğru (yalnızca localhost / terminal onayı /
 tek işlem / şifre ekrana basılmıyor).
 `site:yenile`, `sap:*`, `posta:oku` başarısızlıkta 1 ile çıkıyor, anahtar
-yazdırmıyor; yanıt beklenen biçimde değilse hata yanlışlıkla "Siteye
-ulaşılamadı" diye bildiriliyor (`scripts/site-yenile.mjs:44-47` ve
-ötekiler). `test:e2e:db` derlemede `prepare-images` adımını atlıyor (bugün
+yazdırmıyor. `test:e2e:db` derlemede `prepare-images` adımını atlıyor (bugün
 görseller depoda hazır olduğu için fark yok).
 
 ### 12. Yapılandırma, paketler ve güvenlik başlıkları

@@ -17,6 +17,8 @@ import { closeDatabase, expect, panelLogin, refreshSite, registerMember, service
  * deneme sinirli. Servis oturumlari test sonunda kapatilir (teknik-servis
  * testi oturum sayar). (Demo modundaki hali: tests/e2e/servis-talebi.spec.ts.)
  */
+// Sonraki testler oncekilerin olusturdugu kayitlari kullanir: biri dusunce
+// kalanlar atlanir (ayri ayri calistirilamazlar).
 test.describe.configure({ mode: "serial" });
 
 const ostim = serviceAccount("Yetkili Servis");

@@ -14,7 +14,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * sunucuda korunur. Yonetim panelindeki Servis Hesaplari ekrani veritabanina
  * yazar. Testler ornek hesaplari eski haline dondurur.
  */
-test.describe.configure({ mode: "serial" });
 
 const admin = demoAccount("Yönetici");
 const authorized = serviceAccount("Yetkili Servis");

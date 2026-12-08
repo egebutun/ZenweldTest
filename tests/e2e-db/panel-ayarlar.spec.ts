@@ -8,7 +8,6 @@ import { closeDatabase, expect, panelLogin, rowField, sql, test } from "./yardim
  * Kargo ve Ödeme sekmesi sunucuya yazilir ve sitede hemen gecerli olur.
  * E-posta adresleri: eposta.spec.ts.
  */
-test.describe.configure({ mode: "serial" });
 
 const shippingFee = async () =>
   (await sql<{ value: { shippingFee: number } }>("SELECT value FROM settings WHERE key = 'shop'"))[0].value.shippingFee;

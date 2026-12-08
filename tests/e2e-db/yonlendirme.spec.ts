@@ -11,7 +11,6 @@ import { closeDatabase, catalog, expect, firstAnswer, refreshSite, sql, test } f
  * haber, etkinlik. Paneldeki link degisikligiyle ayni akis
  * panel-katalog.spec.ts ve panel-icerik.spec.ts'te de denenir.
  */
-test.describe.configure({ mode: "serial" });
 
 const stamp = Date.now();
 const old = (prefix: string) => `${prefix}/eski-link-${stamp}`;

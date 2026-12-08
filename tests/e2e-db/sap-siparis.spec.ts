@@ -11,6 +11,8 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * gosterir. Basarisiz siparis panelden yeniden siraya alinir. Deneme
  * aktaricisi siparisi dosyaya yazar (SAP_SIPARIS_DOSYASI, scripts/e2e-db.mts).
  */
+// Sonraki testler oncekilerin olusturdugu kayitlari kullanir: biri dusunce
+// kalanlar atlanir (ayri ayri calistirilamazlar).
 test.describe.configure({ mode: "serial" });
 
 const stamp = Date.now();

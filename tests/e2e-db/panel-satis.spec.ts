@@ -10,7 +10,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * acildiktan sonra degismisse kaydedilmez. Her degisiklik ve panel girisi /
  * cikisi islem kaydina (audit_log) yazilir.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const admin = demoAccount("Yönetici");

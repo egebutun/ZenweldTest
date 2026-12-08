@@ -1,4 +1,5 @@
 import { addTestOptions, expect, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * BIRDEN COK SECENEKLI URUN (docs/IS-KURALLARI.md › 3, KABUL-KONTROL-LISTESI › 5)
@@ -9,7 +10,7 @@ import { addTestOptions, expect, test } from "./yardimci";
  * kombinasyonu secilince galeri onun fotografina gecer.
  */
 test("iki seçenekli üründe kombinasyon seçilir ve sepete o kodla girer", async ({ page, problems }) => {
-  const slug = "ultimate-255-mma";
+  const slug = PLAIN_EQUIPMENT.slug;
   await page.goto(`/urun/${slug}`);
   await addTestOptions(page, slug);
 

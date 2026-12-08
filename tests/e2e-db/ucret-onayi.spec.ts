@@ -13,7 +13,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * haline doner, servis oturumu kapatilir. (Demo modundaki hali:
  * tests/e2e/ucret-onayi.spec.ts.)
  */
-test.describe.configure({ mode: "serial" });
 
 const center = serviceAccount("Merkez Servis");
 type Before = { id: string; code: string; phone: string; status: string; last_event: number };

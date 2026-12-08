@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
-import { demoAccount } from "../e2e/yardimci";
+import { demoAccount, field } from "../e2e/yardimci";
 import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
 
 /**
@@ -14,6 +14,8 @@ import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
  * yanitta ic not, Zenweld'e giden bildirim ve yoneticinin adi yok. (Demo
  * modundaki hali: tests/e2e/mesajlar.spec.ts.)
  */
+// Sonraki testler oncekilerin olusturdugu kayitlari kullanir: biri dusunce
+// kalanlar atlanir (ayri ayri calistirilamazlar).
 test.describe.configure({ mode: "serial" });
 
 const admin = demoAccount("Yönetici");
@@ -39,11 +41,10 @@ test("üye: girişliyken gönderilen mesaj hesabına bağlanır; Mesajlarım'da 
   await registerMember(page.request, email, PASSWORD);
   await page.goto("/iletisim");
   const form = page.locator("main form");
-  const input = (label: string) => form.getByLabel(new RegExp(`^${label}\\s*\\*?$`));
-  await input(tr.support.name).fill("Deneme Üye");
-  await input(tr.support.email).fill(email);
-  await input(tr.support.subject).fill(subject);
-  await input(tr.support.message).fill("Multicut 105 CNC kaç mm sac keser?");
+  await field(form, tr.support.name).fill("Deneme Üye");
+  await field(form, tr.support.email).fill(email);
+  await field(form, tr.support.subject).fill(subject);
+  await field(form, tr.support.message).fill("Multicut 105 CNC kaç mm sac keser?");
   await form.locator("button[type=submit]").click();
   await expect(page.getByText(tr.support.sent)).toBeVisible();
   await expect(page.getByText(tr.support.inAccount)).toBeVisible();

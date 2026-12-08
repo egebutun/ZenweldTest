@@ -65,7 +65,8 @@ vardır. Ortam değişkenlerinin tamamı:
 ```bash
 npm run dev:web     # geliştirme sunucusu (http://localhost:3000)
 npm run build       # üretim derlemesi (kod denetimini de çalıştırır)
-npm run typecheck   # TypeScript kontrolü
+npm run typecheck   # TypeScript kontrolü (site, paketler, testler, betikler;
+                    # .mjs betikleri başındaki "// @ts-check" ile)
 npm run lint        # kod denetimi (ESLint)
 npm test            # iş kuralları testleri (tests/unit)
 npm run test:e2e    # tarayıcı testleri (tests/e2e; önce npm run build)

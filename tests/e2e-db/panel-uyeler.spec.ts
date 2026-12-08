@@ -9,7 +9,6 @@ import { closeDatabase, expect, newVisitor, panelLogin, registerMember, sql, tes
  * degisikligi ve silme sunucuya yazilir ve islem kaydina duser. Askiya
  * alinan uye siteye giremez. Yonetici kendi rolunu degistiremez.
  */
-test.describe.configure({ mode: "serial" });
 
 const admin = demoAccount("Yönetici");
 const stamp = Date.now();

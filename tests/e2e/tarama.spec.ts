@@ -84,13 +84,14 @@ test.describe("ziyaretçi", () => {
     expect((await request.get("/")).headers()["cache-control"]).not.toContain("max-age=604800");
   });
 
-  test("yenileme ve SAP uçları anahtarsız ya da yanlış anahtarla çalışmaz", async ({ request }) => {
-    // Anahtar tanimli degilse uc kapali (404), tanimliysa yetkisiz (401).
-    const attempts: Record<string, string>[] = [{}, { authorization: "Bearer yanlis-anahtar" }];
-    for (const headers of attempts) {
-      expect([401, 404]).toContain((await request.post("/api/yenile", { headers, data: {} })).status());
-      expect([401, 404]).toContain((await request.post("/api/sap/stok", { headers })).status());
-      expect([401, 404]).toContain((await request.post("/api/sap/siparis", { headers })).status());
+  test("yenileme, SAP ve posta uçları anahtarı tanımlı olmayan sunucuda kapalı (404)", async ({ request }) => {
+    // Demo test sunucusunda anahtarlar bos (tests/test-ortam.ts › DEMO_TEST_ENV): uclar kapali.
+    // Anahtar tanimliyken yanlis anahtarin 401'i: tests/e2e-db/api-yetki.spec.ts ve unit/kucuk-paketler.test.ts.
+    const why = "401 dönüyorsa test, gerçek anahtarla açık kalmış bir yerel sunucuya bağlanmış (DEMO_TEST_ENV kullanılmadı)";
+    for (const headers of [{}, { authorization: "Bearer yanlis-anahtar" }] as Record<string, string>[]) {
+      for (const path of ["/api/yenile", "/api/sap/stok", "/api/sap/siparis", "/api/sap/seri", "/api/posta/oku"]) {
+        expect((await request.post(path, { headers, data: {} })).status(), `${path}: ${why}`).toBe(404);
+      }
     }
   });
 });

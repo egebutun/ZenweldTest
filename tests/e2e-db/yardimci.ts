@@ -16,6 +16,18 @@ import { demoAccount, expect, field, newVisitor, test } from "../e2e/yardimci";
  */
 export { expect, newVisitor, test };
 
+/**
+ * Giris sayfasindaki formla oturum acar; sonucu cagiran denetler. Yalnizca
+ * sayfanin formu doldurulur: alt bilgideki bulten kutusu da e-posta alanidir.
+ */
+export async function loginViaForm(page: Page, email: string, password: string): Promise<void> {
+  await page.goto("/giris");
+  const form = page.locator("main form").filter({ has: page.locator("input[type=password]") });
+  await form.locator("input[type=email]").fill(email);
+  await form.locator("input[type=password]").fill(password);
+  await form.locator("button[type=submit]").click();
+}
+
 let pool: Pool | undefined;
 
 export function database(): Pool {

@@ -110,6 +110,23 @@ export async function selectTab(page: Page, name: string): Promise<void> {
 }
 
 /**
+ * Ust menudeki basligin uzerine gelip menu panelini acar; `shown` acik
+ * panelde gorunene kadar dener. Sayfa henuz hazir degilken gelen fare olayi
+ * bosa gider; o zaman fare basliktan cekilip yeniden getirilir.
+ */
+export async function openMenu(page: Page, title: Locator, shown: Locator): Promise<void> {
+  await expect(async () => {
+    await page.mouse.move(1, 500);
+    await title.hover();
+    await expect(page.locator('.zw-mega[data-state="open"]')).toBeVisible({ timeout: 1500 });
+    await expect(shown).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+}
+
+/** Her testte yeni bir uye e-postasi (ad ve o anki zamanla). */
+export const newEmail = (name: string): string => `${name}-${Date.now()}@ornek.com`;
+
+/**
  * Formdaki alani etiketiyle bulur. Etiketler alanlara baglidir (FormRow);
  * zorunlu alanin etiketinde "*" vardir. Ad tam eslesir: "Ad" Soyad'i bulmaz.
  */

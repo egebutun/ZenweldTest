@@ -1,4 +1,5 @@
 import { SESSION, expect, readDb, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * BELGELER (MSDS) — panelden yukleme, sitede gosterme, acma ve indirme
@@ -38,7 +39,7 @@ test("MSDS belgesi yüklenir, sitede görünür, açılır ve indirilir", async 
   const title = modal.locator("input:not([type=file]):not([type=checkbox])").first();
   await expect(title).toHaveValue("ZW-DENEME-MSDS");
   await title.fill("Deneme Ürünü MSDS");
-  const product = (await readDb(page)).products.find((p) => p.slug === "ultimate-255-mma")!;
+  const product = (await readDb(page)).products.find((p) => p.slug === PLAIN_EQUIPMENT.slug)!;
   await modal.locator("select").selectOption(product.id);
   await save();
   await expect(page.locator("body")).toContainText("MSDS (1)");

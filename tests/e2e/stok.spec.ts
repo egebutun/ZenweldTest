@@ -1,4 +1,5 @@
 import { SESSION, addTestOptions, changeDb, expect, readDb, setWarehouseStock, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * ZENWELD DEPO STOGU (docs/IS-KURALLARI.md › 20, KARARLAR K-82)
@@ -10,9 +11,9 @@ import { SESSION, addTestOptions, changeDb, expect, readDb, setWarehouseStock, t
 test.use({ storageState: SESSION.admin });
 
 test("depoda olmayan ürün STOKTA YOK gösterir ve sepete eklenmez", async ({ page, problems }) => {
-  await page.goto("/urun/ultimate-255-mma");
+  await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
   const db = await readDb(page);
-  const product = db.products.find((p) => p.slug === "ultimate-255-mma")!;
+  const product = db.products.find((p) => p.slug === PLAIN_EQUIPMENT.slug)!;
   await setWarehouseStock(page, { [product.sku]: 0 });
 
   const main = page.locator("main");
@@ -30,7 +31,7 @@ test("depoda olmayan ürün STOKTA YOK gösterir ve sepete eklenmez", async ({ p
 });
 
 test("seçenekli üründe yalnızca stoksuz seçenek sepete eklenmez", async ({ page, problems }) => {
-  const slug = "ultimate-255-mma";
+  const slug = PLAIN_EQUIPMENT.slug;
   await page.goto(`/urun/${slug}`);
   await addTestOptions(page, slug);
   await setWarehouseStock(page, { "ZW-E2E-S4": 0 });
@@ -45,12 +46,12 @@ test("seçenekli üründe yalnızca stoksuz seçenek sepete eklenmez", async ({ 
 });
 
 test("sepete eklendikten sonra stoğu biten ürünle ödemeye geçilmez", async ({ page, problems }) => {
-  await page.goto("/urun/ultimate-255-mma");
+  await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
   // İlk "Sepete Ekle" sayfanın kendi düğmesidir (önerilen ürünler altta).
   await page.locator("main").getByRole("button", { name: "Sepete Ekle" }).first().click();
   await expect(page.locator("main")).toContainText("Sepete eklendi");
   const db = await readDb(page);
-  const sku = db.products.find((p) => p.slug === "ultimate-255-mma")!.sku;
+  const sku = db.products.find((p) => p.slug === PLAIN_EQUIPMENT.slug)!.sku;
   await setWarehouseStock(page, { [sku]: 0 });
 
   await page.goto("/sepet");
@@ -69,7 +70,7 @@ test("sepete eklendikten sonra stoğu biten ürünle ödemeye geçilmez", async 
 test("panelde Ürünler listesinde depo stoğu görünür", async ({ page, problems }) => {
   await page.goto("/yonetim/urunler");
   const db = await readDb(page);
-  const product = db.products.find((p) => p.slug === "ultimate-255-mma")!;
+  const product = db.products.find((p) => p.slug === PLAIN_EQUIPMENT.slug)!;
   await changeDb(page, (d) => {
     d.warehouseStock = d.warehouseStock.filter((r) => r.sapItemCode !== product.sku);
     d.warehouseStock.push({ sapItemCode: product.sku, quantity: 7, syncedAt: new Date().toISOString() });

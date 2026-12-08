@@ -1,6 +1,7 @@
 import { DEALER_TAX_NUMBER_INVALID } from "@zenweld/data";
 import type { Page } from "@playwright/test";
 import { SESSION, expect, field, readDb, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * TEKNIK SERVIS MODULU, ADIM 2.1: SERI NUMARALARI (docs/TEKNIK-SERVIS.md,
@@ -81,7 +82,7 @@ test("bayi ya da ürün silinince seri numarası kalır, bağı boşalır; ürü
   await page.goto("/yonetim/seri-numaralari");
   const before = await readDb(page);
   const ofDealer = before.machineSerials.filter((m) => m.dealerId === "d-ege-kaynak").map((m) => m.serialNumber);
-  const ofProduct = before.machineSerials.filter((m) => m.productId === "p-ultimate-255-mma").map((m) => m.serialNumber);
+  const ofProduct = before.machineSerials.filter((m) => m.productId === PLAIN_EQUIPMENT.id).map((m) => m.serialNumber);
   expect(ofDealer.length).toBeGreaterThan(0);
   expect(ofProduct).toContain("ZW-2026-900005");
 
@@ -96,7 +97,7 @@ test("bayi ya da ürün silinince seri numarası kalır, bağı boşalır; ürü
 
   await page.goto("/yonetim/urunler");
   await page.getByRole("button", { name: "Ultimate 255 MMA Elektrot Kaynak Makinesi sil" }).click();
-  await expect.poll(async () => (await readDb(page)).products.some((x) => x.id === "p-ultimate-255-mma")).toBe(false);
+  await expect.poll(async () => (await readDb(page)).products.some((x) => x.id === PLAIN_EQUIPMENT.id)).toBe(false);
   serials = (await readDb(page)).machineSerials;
   expect(serials).toHaveLength(before.machineSerials.length);
   expect(serials.filter((m) => ofProduct.includes(m.serialNumber)).every((m) => !m.productId && !m.variantId)).toBe(true);

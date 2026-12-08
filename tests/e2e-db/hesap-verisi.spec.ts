@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { closeDatabase, expect, newVisitor, registerMember, sql, test } from "./yardimci";
+import { newEmail } from "../e2e/yardimci";
+import { closeDatabase, expect, loginViaForm, newVisitor, registerMember, sql, test } from "./yardimci";
 
 /**
  * UYENIN ADRESLERI VE FAVORILERI VERITABANINDA (Asama 5.1; KARARLAR K-96)
@@ -9,23 +10,11 @@ import { closeDatabase, expect, newVisitor, registerMember, sql, test } from "./
  * (Odeme sayfasinin kayitli adresi sunucudan almasi veritabani.spec.ts'deki
  * satin alma testinde denenir.)
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const PASSWORD = "uzun-sifre-1";
 const CATEGORY = "/ekipmanlar/kaynak-makineleri/mig-gazalti-kaynak-makineleri";
 const STORAGE_KEY = "zenweld.favourites.v1";
-const newEmail = (name: string) => `${name}-${Date.now()}@ornek.com`;
-
-async function loginViaForm(page: Page, email: string) {
-  await page.goto("/giris");
-  // Yalnizca sayfanin formu: alt bilgideki bulten kutusu da e-posta alanidir.
-  const form = page.locator("main form").filter({ has: page.locator("input[type=password]") });
-  await form.locator("input[type=email]").fill(email);
-  await form.locator("input[type=password]").fill(PASSWORD);
-  await form.locator("button[type=submit]").click();
-  await expect(page).toHaveURL(/\/hesabim/);
-}
 
 const heading = (page: Page, title: string) => page.getByRole("heading", { name: title, exact: true });
 /** Adres karti: basligin iki ust kutusu. */
@@ -85,7 +74,8 @@ test("adresler sunucuda: eklenir, varsayılan değişir, silinir; başka cihazda
   const other = await newVisitor(browser);
   try {
     const second = await other.newPage();
-    await loginViaForm(second, email);
+    await loginViaForm(second, email, PASSWORD);
+    await expect(second).toHaveURL(/\/hesabim/);
     await second.goto("/hesabim/adreslerim");
     await expect(heading(second, "İş")).toBeVisible();
     await expect(card(second, "İş")).toContainText("Ankara");
@@ -110,7 +100,8 @@ test("favoriler: misafirinkiler girişte hesaba eklenir; her cihazda aynı; çı
   await expect.poll(stored).toBe(2);
 
   // Giriste hesaba eklenir, tarayicidan silinir.
-  await loginViaForm(page, email);
+  await loginViaForm(page, email, PASSWORD);
+  await expect(page).toHaveURL(/\/hesabim/);
   await expect.poll(() => favouriteCount(email)).toBe(2);
   await expect.poll(stored).toBe(0);
   await page.goto("/hesabim/favorilerim");
@@ -120,7 +111,8 @@ test("favoriler: misafirinkiler girişte hesaba eklenir; her cihazda aynı; çı
   const other = await newVisitor(browser);
   try {
     const second = await other.newPage();
-    await loginViaForm(second, email);
+    await loginViaForm(second, email, PASSWORD);
+    await expect(second).toHaveURL(/\/hesabim/);
     await second.goto("/hesabim/favorilerim");
     const cards = second.getByRole("button", { name: "Favori", exact: true });
     await expect(cards).toHaveCount(2);

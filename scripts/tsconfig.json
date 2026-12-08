@@ -1,0 +1,7 @@
+{
+  // Betikler ve kok ayar dosyalari (npm run typecheck). .mjs betikleri
+  // basindaki "// @ts-check" ile denetlenir.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["*.mts", "*.mjs", "../playwright*.ts", "../vitest*.mts"]
+}

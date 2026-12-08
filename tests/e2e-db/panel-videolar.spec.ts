@@ -14,7 +14,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * hemen gorunur. Test sonunda ornek veriye geri doner. Demo modundaki hali:
  * tests/e2e/videolar.spec.ts.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const tempDirs: string[] = [];

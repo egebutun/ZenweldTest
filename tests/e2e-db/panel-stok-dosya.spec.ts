@@ -10,7 +10,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * yeniden eslestirip uygular. Son yukleme geri alininca stok eski haline
  * doner. Test bittiginde stok ilk haline donmus olur.
  */
-test.describe.configure({ mode: "serial" });
 
 const CODE = `BAYI-KOD-${Date.now()}`;
 

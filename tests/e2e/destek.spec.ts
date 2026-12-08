@@ -1,4 +1,4 @@
-import { changeDb, expect, openDrawer, test } from "./yardimci";
+import { changeDb, expect, openDrawer, openMenu, test } from "./yardimci";
 
 /**
  * DESTEK VE GARANTI VE KESFET: UST MENU, /destek VE /yasal/iade (demo modu;
@@ -43,9 +43,8 @@ test("Destek ve Garanti menüsü: iki kolonda sekiz sembollü bağlantı; Tümü
   const title = page.locator("header nav").getByRole("link", { name: "Destek ve Garanti" });
   await expect(title).toHaveAttribute("href", "/destek");
 
-  await title.hover();
   const panel = page.locator(".zw-mega");
-  await expect(panel.getByRole("link", { name: "Tümünü Gör" })).toBeVisible();
+  await openMenu(page, title, panel.getByRole("link", { name: "Tümünü Gör" }));
   const links = panel.locator("ul a");
   await expect(links).toHaveCount(LINKS.length);
   for (const [i, [label, href]] of LINKS.entries()) {
@@ -80,9 +79,9 @@ test("Keşfet menüsü: başlığı sayfa açmaz; solda açıklama, sağda Kurum
   const title = page.locator("header nav").getByRole("button", { name: "Keşfet" });
   await expect(page.locator("header nav").getByRole("link", { name: "Keşfet" })).toHaveCount(0);
 
-  await title.hover();
   const panel = page.locator(".zw-mega");
   const intro = panel.getByText("Zenweld'i tanıyın; haberler, etkinlikler, rehberler ve belgeler tek yerde.");
+  await openMenu(page, title, intro);
   // Fare panelin icine gecer: yavas makinede ust menu kayarsa baska basligin uzerine dusmesin.
   await intro.hover();
   await expect(panel.getByRole("link", { name: "Tümünü Gör" })).toHaveCount(0);
@@ -117,7 +116,7 @@ test("ürün menüleri: her grubun yanında kendi simgesi; panelden eklenen grup
   const nav = page.locator("header nav");
   const panel = page.locator(".zw-mega");
   for (const [menu, slugs] of GROUPS) {
-    await nav.getByText(menu, { exact: true }).first().hover();
+    await openMenu(page, nav.getByText(menu, { exact: true }).first(), panel.locator(`[data-grup-simge="${slugs[0]}"]`));
     const icons = panel.locator("[data-grup-simge]");
     await expect(icons).toHaveCount(slugs.length);
     expect(await icons.evaluateAll((els) => els.map((e) => e.getAttribute("data-grup-simge")))).toEqual(slugs);
@@ -128,9 +127,8 @@ test("ürün menüleri: her grubun yanında kendi simgesi; panelden eklenen grup
   await changeDb(page, (db) => {
     db.categoryGroups.push({ id: "g-deneme", slug: "deneme-grubu", section: "ekipmanlar", name: "Deneme Grubu", order: 99 });
   });
-  await nav.getByText("Ekipmanlar", { exact: true }).first().hover();
   const fallback = panel.locator('[data-grup-simge="deneme-grubu"]');
-  await expect(fallback).toBeVisible();
+  await openMenu(page, nav.getByText("Ekipmanlar", { exact: true }).first(), fallback);
   expect(await fallback.innerHTML()).toContain("M3.75 7.5 12 3.25");
   await expect(kaynak).toBeVisible();
   expect(await kaynak.innerHTML()).not.toContain("M3.75 7.5 12 3.25");

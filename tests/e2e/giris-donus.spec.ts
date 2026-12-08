@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { demoAccount, expect, field, test } from "./yardimci";
+import { demoAccount, expect, field, newEmail, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * GIRISTEN VE UYELIKTEN SONRA GELINEN YERE DONUS (kod incelemesi 8.10)
@@ -20,10 +21,9 @@ async function register(page: Page, email: string) {
   await page.getByRole("button", { name: "Hesap Oluştur" }).click();
 }
 
-const newEmail = (name: string) => `${name}-${Date.now()}@ornek.com`;
 
 test("ödemede Üye Ol: üyelikten sonra ödeme sayfasına dönülür", async ({ page, problems }) => {
-  await page.goto("/urun/ultimate-255-mma");
+  await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
   await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
   await page.goto("/odeme");
   await page.locator("main").getByRole("link", { name: "Üye Ol" }).click();

@@ -9,7 +9,6 @@ import { closeDatabase, expect, firstAnswer, panelLogin, rowField, sql, test } f
  * degisince eski adres yeni adrese yonlenir. Gorsel dosyasi yukleme dosya
  * deposu gelene kadar kapalidir (K-101).
  */
-test.describe.configure({ mode: "serial" });
 
 const stamp = Date.now();
 const NEWS = { title: `Deneme Haber ${stamp}`, slug: `deneme-haber-${stamp}`, renamed: `deneme-haber-yeni-${stamp}` };

@@ -2,6 +2,7 @@ import type { Coupon } from "@zenweld/data";
 import { withLuhn } from "../unit/ornek";
 import { SESSION, changeDb, demoAccount, expect, readDb, test } from "./yardimci";
 import type { Page } from "@playwright/test";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * KUPONLAR (docs/IS-KURALLARI.md › 21, KARARLAR K-85)
@@ -12,7 +13,7 @@ import type { Page } from "@playwright/test";
  * odemeye gecilmez.
  */
 
-const SLUG = "ultimate-255-mma";
+const SLUG = PLAIN_EQUIPMENT.slug;
 const card = withLuhn("440000000000123");
 const expiry = `12/${String((new Date().getFullYear() + 2) % 100).padStart(2, "0")}`;
 const TEST_TC = "10000000146";

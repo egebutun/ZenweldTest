@@ -11,7 +11,6 @@ import { closeDatabase, expect, newVisitor, panelLogin, rowField, sql, test } fr
  * girilen takip adresiyle musteri sipariş detayinda "Kargoyu takip et"
  * baglantisini gorur.
  */
-test.describe.configure({ mode: "serial" });
 
 const member = demoAccount("Kurumsal");
 const MERSIS = "0123456789012345";

@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import { formatPrice } from "@zenweld/utils";
 import { withLuhn } from "../unit/ornek";
-import { catalog, closeDatabase, expect, expectedOffer, newVisitor, plainProductInStock, refreshSite, registerMember, sql, test } from "./yardimci";
+import { newEmail } from "../e2e/yardimci";
+import { catalog, closeDatabase, expect, expectedOffer, loginViaForm, newVisitor, plainProductInStock, refreshSite, registerMember, sql, test } from "./yardimci";
 
 /**
  * SIPARISLER SUNUCUDA (Asama 5.2; KARARLAR K-97, IS-KURALLARI › Sipariş)
@@ -10,20 +11,9 @@ import { catalog, closeDatabase, expect, expectedOffer, newVisitor, plainProduct
  * sunucuda yeniden hesaplanir; Siparislerim sunucudan okunur; odeme suresi
  * dolan havale okunurken iptal edilir; iade talebi sunucuda acilir.
  */
-test.describe.configure({ mode: "serial" });
 test.afterAll(closeDatabase);
 
 const PASSWORD = "uzun-sifre-1";
-const newEmail = (name: string) => `${name}-${Date.now()}@ornek.com`;
-
-async function loginViaForm(page: Page, email: string) {
-  await page.goto("/giris");
-  const form = page.locator("main form").filter({ has: page.locator("input[type=password]") });
-  await form.locator("input[type=email]").fill(email);
-  await form.locator("input[type=password]").fill(PASSWORD);
-  await form.locator("button[type=submit]").click();
-  await expect(page).toHaveURL(/\/hesabim/);
-}
 
 async function addToCart(page: Page, slug: string) {
   await page.goto(`/urun/${slug}`);
@@ -113,7 +103,8 @@ test("kartla sipariş sunucuda; sepette kupon sunucuda denetlenir; başka cihazd
   const other = await newVisitor(browser);
   try {
     const second = await other.newPage();
-    await loginViaForm(second, email);
+    await loginViaForm(second, email, PASSWORD);
+    await expect(second).toHaveURL(/\/hesabim/);
     await second.goto("/hesabim/siparislerim");
     await expect(second.locator("main")).toContainText(code);
   } finally {

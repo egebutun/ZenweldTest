@@ -11,7 +11,6 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * doner, servis oturumu kapatilir. (Demo modundaki hali:
  * tests/e2e/is-kaydi.spec.ts.)
  */
-test.describe.configure({ mode: "serial" });
 
 const center = serviceAccount("Merkez Servis");
 let requestId = "";

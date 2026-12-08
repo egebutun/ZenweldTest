@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+// @ts-check
+import { callSite, site } from "./site-ucu.mjs";
 
 /**
  * npm run site:yenile [kayit turleri]
@@ -14,35 +14,18 @@ import { fileURLToPath } from "node:url";
  * calistigi sunucudakiyle ayni) ve SITE_URL (bossa NEXT_PUBLIC_SITE_URL,
  * o da bossa http://localhost:3000).
  */
-const envFile = fileURLToPath(new URL("../apps/zenweld-web/.env.local", import.meta.url));
-if (existsSync(envFile)) process.loadEnvFile(envFile);
-
-const secret = process.env.REVALIDATE_SECRET;
-const site = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-if (!secret) {
-  console.error("REVALIDATE_SECRET tanımlı değil (apps/zenweld-web/.env.local; README › Veritabanı).");
-  process.exit(1);
-}
-
 const kinds = process.argv.slice(2);
-try {
-  const response = await fetch(`${site}/api/yenile`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
-    body: JSON.stringify(kinds.length ? { kayitlar: kinds } : {}),
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const reasons = {
-      404: "Yenileme ucu kapalı: sitenin çalıştığı sunucuda REVALIDATE_SECRET tanımlı değil (tanımlayıp siteyi yeniden başlatın).",
-      401: "Anahtar uyuşmuyor: buradaki REVALIDATE_SECRET sitenin sunucusundakiyle aynı olmalı.",
-      400: "Bilinmeyen kayıt türü. Geçerli türler: katalog, depo-stogu, stok, bayiler, yorumlar, icerik.",
-    };
-    console.error(reasons[response.status] ?? `Yenileme başarısız (HTTP ${response.status}).`);
-    process.exit(1);
-  }
-  console.log(`Yenilendi: ${result.yenilenen.join(", ")}. Değişiklik sayfa bir sonraki açılışta görünür (${site}).`);
-} catch {
-  console.error(`Siteye ulaşılamadı: ${site} (site çalışıyor mu?)`);
-  process.exit(1);
-}
+await callSite({
+  secretName: "REVALIDATE_SECRET",
+  readme: "Veritabanı",
+  path: "/api/yenile",
+  body: kinds.length ? { kayitlar: kinds } : {},
+  failure: "Yenileme başarısız",
+  reasons: () => ({
+    404: "Yenileme ucu kapalı: sitenin çalıştığı sunucuda REVALIDATE_SECRET tanımlı değil (tanımlayıp siteyi yeniden başlatın).",
+    401: "Anahtar uyuşmuyor: buradaki REVALIDATE_SECRET sitenin sunucusundakiyle aynı olmalı.",
+    400: "Bilinmeyen kayıt türü. Geçerli türler: katalog, depo-stogu, stok, bayiler, yorumlar, icerik.",
+  }),
+  fields: ["yenilenen"],
+  report: (result) => console.log(`Yenilendi: ${result.yenilenen.join(", ")}. Değişiklik sayfa bir sonraki açılışta görünür (${site}).`),
+});

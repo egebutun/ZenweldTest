@@ -82,7 +82,7 @@ mkdirSync(env.POSTA_KLASORU, { recursive: true });
 
 // Next ayri klasore derlerken bu iki dosyayi o klasore gore yeniden yazar;
 // derlemeden sonra eski haline dondurulur (Git'te degisiklik gorunmesin).
-const kept = ["tsconfig.json", "next-env.d.ts"].map((file) => [`${app}/${file}`, readFileSync(`${app}/${file}`, "utf8")]);
+const kept = ["tsconfig.json", "next-env.d.ts"].map((file) => [`${app}/${file}`, readFileSync(`${app}/${file}`, "utf8")] as const);
 let restored = false;
 function restoreAppFiles(): void {
   if (restored) return;

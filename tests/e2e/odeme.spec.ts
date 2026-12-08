@@ -1,5 +1,7 @@
 import { withLuhn } from "../unit/ornek";
+import { salePriceExVat } from "@zenweld/data";
 import { SESSION, expect, readDb, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * SEPET VE ODEME (docs/IS-KURALLARI.md › 3–5, KABUL-KONTROL-LISTESI › 7–8)
@@ -18,13 +20,13 @@ test.describe("üye", () => {
 
   // Odeme akisini dener; urunun icerigi ve fiyati onemli degil (seceneksiz bir ekipman).
   test("ürün kartla satın alınır", async ({ page, problems }) => {
-    await page.goto("/urun/ultimate-255-mma");
+    await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
     const main = page.locator("main");
-    await expect(main).toContainText("ZW30100000001");
+    await expect(main).toContainText(PLAIN_EQUIPMENT.sku);
     await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
 
     await page.goto("/sepet");
-    await expect(main).toContainText("ZW30100000001");
+    await expect(main).toContainText(PLAIN_EQUIPMENT.sku);
 
     await page.goto("/odeme");
     // Bireysel uyede fatura her zaman T.C. kimlik no ister. Kutu sayfa
@@ -41,11 +43,72 @@ test.describe("üye", () => {
 
     await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}/, { timeout: 15_000 });
     await expect(main).toContainText("Hazırlanıyor");
+
+    // Tutar: urunun KDV dahil satis fiyati (kampanya dahil, tam liraya) + kargo (esigin altindaysa); tek cekim.
+    const code = decodeURIComponent(new URL(page.url()).pathname.split("/").pop()!);
+    const db = await readDb(page);
+    const order = db.orders.find((o) => o.code === code);
+    const product = db.products.find((p) => p.slug === PLAIN_EQUIPMENT.slug);
+    if (!order || !product) throw new Error(`Sipariş (${code}) ya da ürün bulunamadı.`);
+    const price = Math.round(salePriceExVat(product, new Date()) * (1 + product.vatRate / 100));
+    const { freeShippingThreshold, shippingFee } = db.settings.shop;
+    const shipping = price >= freeShippingThreshold ? 0 : shippingFee;
+    expect({ subtotal: order.subtotal, shipping: order.shipping, installmentFee: order.installmentFee, total: order.total }).toEqual({
+      subtotal: price,
+      shipping,
+      installmentFee: 0,
+      total: price + shipping,
+    });
+    expect(problems).toEqual([]);
+  });
+
+  test("taksitle ödeme: 6 taksitte vade farkı (Bonus %4,5) toplama eklenir ve siparişe yazılır (ek not 11.5)", async ({ page, problems }) => {
+    await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
+    await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+    await page.goto("/odeme");
+    await page.locator("input[maxlength='11']").first().fill(TEST_TC);
+    await page.fill("input[autocomplete=cc-name]", "Deneme Kişi");
+    await page.fill("input[autocomplete=cc-number]", card);
+    await page.fill("input[autocomplete=cc-exp]", expiry);
+    await page.fill("input[autocomplete=cc-csc]", "123");
+    await page.locator("label", { hasText: "6 Taksit" }).locator("input[type=radio]").check();
+    const main = page.locator("main");
+    await expect(main).toContainText("Vade farkı");
+    await page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]').check();
+    await page.locator("button:has-text('Öde')").last().click();
+    await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}/, { timeout: 15_000 });
+
+    const code = decodeURIComponent(new URL(page.url()).pathname.split("/").pop()!);
+    const db = await readDb(page);
+    const order = db.orders.find((o) => o.code === code)!;
+    const goods = order.subtotal - (order.coupon?.discount ?? 0) + order.shipping;
+    const fee = Math.round((goods * 4.5) / 100);
+    expect([order.payment.method, order.payment.installments, order.installmentFee, order.total]).toEqual(["card", 6, fee, goods + fee]);
+    expect(fee).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+  });
+
+  test("havale/EFT ile sipariş: ödeme bekleniyor, son ödeme günü ayardaki gün sayısı kadar sonra (demo; ek not 11.5)", async ({ page, problems }) => {
+    await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
+    await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+    await page.goto("/odeme");
+    await page.locator("input[maxlength='11']").first().fill(TEST_TC);
+    await page.getByText("Havale / EFT", { exact: true }).click();
+    await page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]').check();
+    await page.getByRole("button", { name: "Siparişi Tamamla" }).click();
+    await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}/, { timeout: 15_000 });
+
+    const code = decodeURIComponent(new URL(page.url()).pathname.split("/").pop()!);
+    const db = await readDb(page);
+    const order = db.orders.find((o) => o.code === code)!;
+    expect([order.status, order.payment.method, order.installmentFee, order.payment.cardLast4]).toEqual(["awaiting_payment", "transfer", 0, undefined]);
+    const days = (new Date(order.payment.dueAt!).getTime() - new Date(order.createdAt).getTime()) / 86_400_000;
+    expect(Math.round(days)).toBe(db.settings.shop.transferDueDays);
     expect(problems).toEqual([]);
   });
 
   test("3D Secure beklenirken Sepete dön'e basılırsa sipariş verilmez, sepet boşalmaz (kod incelemesi 8.6)", async ({ page }) => {
-    await page.goto("/urun/ultimate-255-mma");
+    await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
     await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
     await page.goto("/odeme");
     const before = (await readDb(page)).orders.length;
@@ -63,12 +126,12 @@ test.describe("üye", () => {
     await page.waitForTimeout(2_500);
     await expect(page).toHaveURL(/\/sepet$/);
     expect((await readDb(page)).orders.length).toBe(before);
-    await expect(page.locator("main")).toContainText("ZW30100000001");
+    await expect(page.locator("main")).toContainText(PLAIN_EQUIPMENT.sku);
   });
 });
 
 test("sepette adet 1 ile 99 arasında tutulur", async ({ page, problems }) => {
-  await page.goto("/urun/ultimate-255-mma");
+  await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
   await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
   await page.goto("/sepet");
   const quantity = page.getByLabel("Adet").first();
@@ -81,7 +144,7 @@ test("sepette adet 1 ile 99 arasında tutulur", async ({ page, problems }) => {
 });
 
 test("sepet başka sekmedeki değişikliği alır; iki sekmenin değişikliği birbirini ezmez (ek not 7.14)", async ({ page, context, problems }) => {
-  await page.goto("/urun/ultimate-255-mma");
+  await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
   await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
   const badge = page.getByRole("link", { name: "Sepetim" });
   await expect(badge).toHaveText("1");

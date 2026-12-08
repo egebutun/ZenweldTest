@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
 import { SESSION, expect, field, test } from "./yardimci";
+import { FORCE_MACHINE } from "../ornek-veri";
 
 /**
  * HESABIM › PROFIL: SIFRE DEGISTIRME VE HESABI SILME
@@ -75,7 +76,7 @@ test.describe("giriş yapmış demo üye", () => {
   test.use({ storageState: SESSION.member });
 
   test("ürün sayfası doğrudan açılınca yorum formunda üyenin adı dolu gelir (kod incelemesi 10.2)", async ({ page, problems }) => {
-    await page.goto("/urun/forcemig-200");
+    await page.goto(`/urun/${FORCE_MACHINE.slug}`);
     // Uye bilgisi sayfanin ilk ciziminden sonra gelir; ust menude adi gorunene kadar beklenir.
     await expect(page.locator("header")).toContainText("Ahmet");
     await page.getByRole("button", { name: tr.reviews.writeCta }).click();

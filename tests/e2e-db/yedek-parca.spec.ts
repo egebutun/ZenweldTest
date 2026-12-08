@@ -12,7 +12,6 @@ import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
  * numaranin yeri isaretlenir; numaralar Excel'le de yuklenir (K-151).
  * (Demo modundaki hali: tests/e2e/yedek-parca.spec.ts.)
  */
-test.describe.configure({ mode: "serial" });
 
 const center = serviceAccount("Merkez Servis");
 

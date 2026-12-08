@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { turkeyDateKey } from "@zenweld/data";
 import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
 import { closeDatabase, expect, memberLogin, newVisitor, registerMember, sql, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * GARANTI KAYDI SUNUCUDA, ADIM 2.2 (KARARLAR K-133, K-139; IS-KURALLARI › 10)
@@ -12,7 +13,6 @@ import { closeDatabase, expect, memberLogin, newVisitor, registerMember, sql, te
  * fatura dosyasi depoya yazilir ve herkese acik adresle sunulmaz: yalnizca
  * kaydin sahibi uye, yonetici ve teknik servis hesaplari acar.
  */
-test.describe.configure({ mode: "serial" });
 
 // Ornek veride garanti kaydi olmayan makineler (packages/data › serials.seed.ts).
 const DEALER_SERIAL = "ZW-2026-900002";
@@ -148,7 +148,7 @@ test("bayiden alınan makine: model seri numarasından; fatura depoya; kayıt Ko
 
 test("Zenweld'in doğrudan sattığı makine: fatura istenmez; başkasının siparişindeki makine kaydedilmez; kayıt onaylı; satış kaydında alıcı bilgisi gelmez", async ({ page }) => {
   const lookup = await (await page.request.get(`/api/formlar/seri?no=${DIRECT_SERIAL.toLowerCase()}`)).json();
-  expect(lookup.serial).toMatchObject({ direct: true, productId: "p-ultimate-255-mma" });
+  expect(lookup.serial).toMatchObject({ direct: true, productId: PLAIN_EQUIPMENT.id });
   expect(Object.keys(lookup.serial).sort()).toEqual(["categorySlug", "direct", "productId", "productName", "saleDate"]);
   expect((await (await page.request.get("/api/formlar/seri?no=YOK-123")).json()).serial).toBeNull();
 
