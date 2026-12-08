@@ -1,5 +1,6 @@
 import { and, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
 import {
+  accountPoint,
   CENTER_POINT,
   SERVICE_FLOW_ERRORS,
   normalizeSerial,
@@ -123,8 +124,6 @@ type ServiceActResult = PanelResult<{ request: Request; assigned?: AssignedPoint
 /* ------------------------------ Servisin islemi ------------------------------ */
 
 /** Hesabin servis noktasi: yetkili serviste bayi, merkez serviste "merkez". */
-export const accountPoint = (account: Pick<ServiceSessionAccount, "kind" | "dealerId">): string | undefined =>
-  account.kind === "center" ? CENTER_POINT : account.dealerId;
 
 function parseServiceAction(input: Record<string, unknown>): ServiceAction | null {
   const note = text(input.note, 600);

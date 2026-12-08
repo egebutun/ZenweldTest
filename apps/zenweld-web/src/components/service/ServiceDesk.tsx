@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useServiceAuth } from "@zenweld/auth";
 import {
+  accountPoint,
   CENTER_POINT,
   PROVINCE_NAMES,
   SERVICE_FLOW_ERRORS,
@@ -31,7 +32,6 @@ import {
   type ServicePoint,
   type ServiceReason,
   type ServiceRequest,
-  type ServiceSessionAccount,
   type WorkInput,
   isServiceableProduct,
 } from "@zenweld/data";
@@ -78,8 +78,6 @@ import { WorkRecord } from "./WorkRecord";
  */
 
 const SERVER_DATA = process.env.NEXT_PUBLIC_DATA_SOURCE === "database";
-
-const accountPoint = (a: Pick<ServiceSessionAccount, "kind" | "dealerId">) => (a.kind === "center" ? CENTER_POINT : a.dealerId);
 
 type Answer = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -497,10 +495,11 @@ function CustomerDecisionForm({ busy, onDecide }: { busy: boolean; onDecide: (de
             <option value="in-person">Yüz yüze</option>
           </select>
         </label>
-        <ServiceButton disabled={busy} onClick={() => void onDecide("approved", channel as "phone")}>
+        {/* Kanal secilmeden dugmeler kapali (Not 5.1); sunucu da bos kanali reddeder. */}
+        <ServiceButton disabled={busy || !channel} onClick={() => channel && void onDecide("approved", channel)}>
           Müşteri onayladı
         </ServiceButton>
-        <ServiceButton variant="quiet" disabled={busy} onClick={() => void onDecide("rejected", channel as "phone")}>
+        <ServiceButton variant="quiet" disabled={busy || !channel} onClick={() => channel && void onDecide("rejected", channel)}>
           Müşteri reddetti
         </ServiceButton>
       </div>

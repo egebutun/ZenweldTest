@@ -540,24 +540,14 @@ fonksiyonla. Kararınızı bekleyen 13, 14 ve 15. maddeler bu parçadan.
   e-postanın yeniden gitmesi; yeniden açılan işte listenin yeniden
   değişebilmesi ve "Tamamlandı → İptal → Tamamlandı"da her seferinde
   "tamamlandı" e-postası.
-- B.4 › 5, B.8 › 3: iş önce garanti dışı gönderilip sonra "Garantili"ye
-  çevrilirse müşteri eski listeyi görmeye devam eder.
-- B.7 › 2: "Onarmadan kapat" sunucuda garanti kararına bakmıyor (son
-  liste reddedilmiş + iş sürüyor yeter; düğme yalnızca "Garanti dışı"da);
-  devirden sonra merkez de kapatabilir; yönetici talebi başka kapalı
-  duruma alıp geri getirirse müşterinin gördüğü neden kaybolur.
-- B.1 › 2 (elden kayıt): gizlilik onayı istenmez; veritabanı modunda
-  sunucu SAP'taki modeli yazar; sonraki e-postalar elden kayıt
-  müşterisine de gider.
-- C.4: servis ve merkez değişiklik kaydını tam görür (önceki
-  servislerin ret nedenleri, yöneticinin adı ve notu dahil).
+- B.7 › 2: devirden sonra merkez de onarmadan kapatabilir; yönetici
+  talebi başka kapalı duruma alıp geri getirirse müşterinin gördüğü neden
+  kaybolur.
+- B.1 › 2 (elden kayıt): veritabanı modunda sunucu SAP'taki modeli yazar;
+  sonraki e-postalar elden kayıt müşterisine de gider.
 
-**Sadeleştirme ve kod kalitesi (6. parça):** `ServiceDesk.tsx:491,494`
-`channel as "phone"` (boş seçim sunucuya gidiyor; istemcide denetlensin);
-`ServiceDesk.tsx:76` `accountPoint` = `packages/db/src/service-flow.ts:118`
-(`packages/data`'ya alınsın); `upper(code)` ile iki ayrı arama (tek
-yardımcı); `app/api/teknik-servis/talep/[islem]/route.ts:59` "yeni"
-işleminde IP işlem kaydına verilmiyor.
+**Sadeleştirme ve kod kalitesi (6. parça):** `upper(code)` ile iki ayrı
+arama (tek yardımcı; seri ve talep numarası kararıyla birlikte).
 
 **Hız (6. parça):** SEO.md › 18 › madde 31'e taşındı.
 
@@ -566,11 +556,6 @@ merkezin devralınan talebi reddi; yöneticinin ücret onayına
 müdahalesi ve onaylı işin yeniden atanması; talep formundan açılan
 garanti kaydının bildirimi; pasif bayinin açık talepleri; durum sorgusu
 sayacı (`attempts.ts`).
-
-**Belge–kod uyuşmazlıkları (6. parça):** TEKNIK-SERVIS › 9 açık
-konularda "askıdaki hesaba yeni talep" ve "merkez reddi" yok;
-ADMIN-KULLANIM › Servis Kayıtları pasif bayideki talebin "Atanmadı"
-görünmesini yazmıyor.
 
 **Sahibinden beklenen (6. parça):** K-149: garantili işte servisin
 hakedişi Zenweld'in onayı olmadan kesinleşiyor; "diğer" ve "önleyici

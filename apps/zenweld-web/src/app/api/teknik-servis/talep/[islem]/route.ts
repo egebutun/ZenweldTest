@@ -55,7 +55,7 @@ export async function POST(request: NextRequest, context: Context) {
   if (islem === "yeni") {
     const catalog = await getDatabaseCatalog();
     if (!catalog) return notFound();
-    const result = await db.transaction((tx) => createServiceWalkIn(tx, session.account, body, at, catalog));
+    const result = await db.transaction((tx) => createServiceWalkIn(tx, session.account, body, at, catalog, clientInfo(request).ip));
     return result.ok ? json({ ok: true, id: result.request.id, code: result.request.code }) : json({ ok: false, error: result.error }, result.status);
   }
 

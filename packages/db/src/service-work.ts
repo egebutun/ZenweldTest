@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import {
+  accountPoint,
   WORK_FINDING_MAX,
   chargeLine,
   chargeLineError,
@@ -16,7 +17,7 @@ import { tr } from "@zenweld/i18n";
 import { writeAudit, type AuditDb } from "./audit";
 import { fail, newId, text, type PanelResult } from "./panel";
 import { readServicePrices, readServiceRequests } from "./read";
-import { accountPoint, readRequestWarranties } from "./service-flow";
+import { readRequestWarranties } from "./service-flow";
 import { lockServiceRequest, serviceActorOf } from "./spare-parts";
 import * as s from "./schema";
 import { single } from "./rows";

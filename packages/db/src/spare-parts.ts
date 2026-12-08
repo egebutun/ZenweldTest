@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import {
+  accountPoint,
   PART_NOTE_MAX,
   importRowsError,
   partCodeKey,
@@ -16,7 +17,7 @@ import { tr } from "@zenweld/i18n";
 import { writeAudit, type Actor, type AuditDb } from "./audit";
 import { fail, newId, text, type PanelResult } from "./panel";
 import { readServiceRequests, readSpareParts } from "./read";
-import { accountPoint, readServicePoints } from "./service-flow";
+import { readServicePoints } from "./service-flow";
 import * as s from "./schema";
 import { single } from "./rows";
 

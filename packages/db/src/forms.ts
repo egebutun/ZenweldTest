@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull, ne, notInArray, sql } from "drizzle-orm";
 import {
+  accountPoint,
   checkInvoiceFile,
   checkReviewMedia,
   INVOICE_FILE,
@@ -56,10 +57,11 @@ import type { FileStorage } from "./file-storage";
 import { cleanReviewImage, cleanReviewVideo } from "./media-clean";
 import type { Member, OrderDb } from "./orders";
 import { readQuotes, readServiceRequests, readWarranties, reviewRecord } from "./read";
-import { accountPoint, assignedPoint, insertEvents, readServicePoints, type AssignedPoint } from "./service-flow";
+import { assignedPoint, insertEvents, readServicePoints, type AssignedPoint } from "./service-flow";
 import * as s from "./schema";
 import { single } from "./rows";
 import { newId, record, text } from "./panel";
+import { writeAudit } from "./audit";
 
 /**
  * FORMLAR SUNUCUDA (veritabani modu; Asama 5.3)
@@ -355,6 +357,7 @@ export async function createServiceWalkIn(
   input: Record<string, unknown>,
   at: Date,
   catalog: FormCatalog,
+  ip?: string,
 ): Promise<{ ok: true; request: ServiceRequest } | FormFailure> {
   const point = accountPoint(account);
   if (!point) return fail(404, tr.panel.recordNotFound);
@@ -376,6 +379,19 @@ export async function createServiceWalkIn(
     updatedAt: at.toISOString(),
     events: [{ at: at.toISOString(), actor, action: "created", status: "accepted", point }],
   });
+  // Servisin diger islemleri gibi islem kaydina yazilir: kim, hangi IP (Not 5.4).
+  await writeAudit(
+    db,
+    { id: account.id, name: actor, ip },
+    {
+      action: "create",
+      entityType: "service_requests",
+      entityId: request.id,
+      entityLabel: request.code,
+      changes: { serialNumber: request.serialNumber, productId: request.productId, status: request.status, origin: "service" },
+    },
+    at,
+  );
   return { ok: true, request };
 }
 

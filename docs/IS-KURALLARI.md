@@ -3039,8 +3039,9 @@ kopyalanır; [31](#31-servis-fiyat-listeleri); TL, KDV dahil):
   artık geçerli değil; sayfayı yenileyin."
 - **Servis müşteri adına:** müşteri kararını telefonla ya da yüz yüze
   bildirdiyse servis **Müşteri onayladı** / **Müşteri reddetti** ile işler;
-  nasıl bildirdiği seçilir ("Müşterinin kararını nasıl bildirdiğini
-  seçin."). Kim, ne zaman, nasıl kaydedilir.
+  nasıl bildirdiği seçilir (seçilmeden düğmeler kapalıdır; sunucu da
+  "Müşterinin kararını nasıl bildirdiğini seçin." der). Kim, ne zaman,
+  nasıl kaydedilir.
 - **Onay:** talep **İşlemde** olur. **Ret:** talep **İnceleniyor**'a
   döner; servis listeyi değiştirip yeniden gönderebilir ya da **Onarmadan
   kapat** der.

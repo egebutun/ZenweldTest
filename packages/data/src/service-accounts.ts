@@ -1,3 +1,4 @@
+import { CENTER_POINT } from "./service";
 import type { Dealer, ServiceAccount, ServiceAccountKind, ServiceTechnician } from "./types";
 
 /**
@@ -85,6 +86,14 @@ export function canServiceAccountSignIn(
 ): boolean {
   return account.status === "active" && (account.kind === "center" || isServiceDealer(dealer));
 }
+
+/**
+ * Hesabin talep atamasindaki servis noktasi: merkez serviste "merkez"
+ * (CENTER_POINT), yetkili serviste bayi kimligi. Servis paneli ve sunucu
+ * ayni kurali kullanir (Not 5.2).
+ */
+export const accountPoint = (account: Pick<ServiceAccount, "kind" | "dealerId">): string | undefined =>
+  account.kind === "center" ? CENTER_POINT : account.dealerId;
 
 /** Teknisyenler servis noktasina baglidir: yetkili serviste bayi kimligi, merkez serviste bos. */
 export const servicePointOf = (account: Pick<ServiceAccount, "kind" | "dealerId">): string | undefined =>

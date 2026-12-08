@@ -39,6 +39,10 @@ karar verilmemiş liste "geri çekildi" olur (K-134); servis formundan
 açılan garanti kaydının bildirimi; yayından kalkan bayinin süren işinde
 adı görünür; merkez adresi ilk açılan hesaptan; demo modunda atama
 e-postası yazışmalarda.
+Ek notlar (5. grup): servisin elden kaydı işlem kaydına (kim, hangi IP)
+yazılır; müşteri adına karar, nasıl bildirildiği seçilmeden işlenemez;
+servis noktası kuralı tek yerde (`accountPoint`). Talep koduyla arama 4.
+grupla birlikte yapılacak; 13–15 kararınızı bekliyor.
 Garanti süresi 24 ay (K-139).
 
 ---
@@ -587,8 +591,8 @@ Bugün olanlar (1., 2.3 ve 3. aşama):
   kararına göre müşteriden alınacak ve Zenweld'in servise ödeyeceği.
 - **Ücret onayı** (5.2; K-153): garanti dışı işte İşlem kutusunda
   **Müşteriye onaya gönder**; onay beklerken liste kilitli, **Müşteri adına
-  işle** (Nasıl bildirdi: Telefonla / Yüz yüze; **Müşteri onayladı** /
-  **Müşteri reddetti**); ret sonrası **Onarmadan kapat**. "Ücret onayı"
+  işle** (Nasıl bildirdi: Telefonla / Yüz yüze; seçilince açılan
+  **Müşteri onayladı** / **Müşteri reddetti**); ret sonrası **Onarmadan kapat**. "Ücret onayı"
   kutusunda gönderilen bütün listeler ve kararları. Talepler listesinde
   onay bekleyen iş "Üstlendiklerim"dedir.
 - **Elden gelen makine** (`/teknik-servis/talepler/yeni`): seri numarası
@@ -1052,6 +1056,14 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
       kaldırılınca ya da hesabı askıya alınınca üzerindeki açık talepler
       kendiliğinden başka servise geçsin mi? Bugün geçmez; yönetici elle
       atar.
+- [ ] Hesabı olmayan ya da askıdaki yetkili servise yeni talep atanıyor
+      (atama yalnızca bayinin "Yetkili Servis" rozetine bakıyor); talebi
+      üstlenecek kimse olmuyor, yönetici elle atayana kadar bekliyor. Ne
+      olsun? ([KOD-INCELEME.md](KOD-INCELEME.md) › Sahibinin kararını
+      bekleyenler › 13; K-134)
+- [ ] Yetkili servisin merkeze devrettiği talebi merkez reddedebiliyor.
+      Böyle mi kalsın? ([KOD-INCELEME.md](KOD-INCELEME.md) › Sahibinin
+      kararını bekleyenler › 14)
 
 - [ ] Öneri: SAP seri numarası okuması üst üste başarısız olursa (ör. SAP
       görünümüne ulaşılamıyor) panelin ana sayfasında uyarı çıksın mı?

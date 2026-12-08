@@ -369,9 +369,22 @@ describe("servisin elden kaydı", () => {
         contactName: "Ad",
         contactGsm: "0532",
       };
-      const created = await createServiceWalkIn(db, konya, input, T1, catalog);
+      const created = await createServiceWalkIn(db, konya, input, T1, catalog, "203.0.113.9");
       if (!created.ok) throw new Error(created.error);
       expect(created.request).toMatchObject({ status: "accepted", serviceDealerId: "d-konya", origin: "service", serialNumber: "ZW-ELDEN-1" });
+      // Islem kaydina yazilir: kim, hangi IP (Not 5.4).
+      expect(
+        (await client.query("SELECT action, actor_user_id, actor_name, ip, entity_label, changes FROM audit_log WHERE entity_id = $1", [created.request.id])).rows,
+      ).toEqual([
+        {
+          action: "create",
+          actor_user_id: konya.id,
+          actor_name: "Servis d-konya · Usta",
+          ip: "203.0.113.9",
+          entity_label: created.request.code,
+          changes: { serialNumber: "ZW-ELDEN-1", productId: "p1", status: "accepted", origin: "service" },
+        },
+      ]);
       expect(created.request.events).toEqual([{ at: T1.toISOString(), actor: "Servis d-konya · Usta", action: "created", status: "accepted", point: "d-konya" }]);
       const mine = (await readServicePanel(db, konya)).serviceRequests.find((r) => r.id === created.request.id);
       expect(mine).toMatchObject({ email: "elden@ornek.com" });

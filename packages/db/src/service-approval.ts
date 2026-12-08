@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import {
+  accountPoint,
   applyApprovalDecision,
   applyCloseUnrepaired,
   applySendApproval,
@@ -19,7 +20,7 @@ import { tr } from "@zenweld/i18n";
 import { writeAudit, type AuditDb } from "./audit";
 import { fail, newId, text, type PanelResult } from "./panel";
 import { readServiceRequests } from "./read";
-import { accountPoint, lockRequest, readServicePoints, writeServiceRequest } from "./service-flow";
+import { lockRequest, readServicePoints, writeServiceRequest } from "./service-flow";
 import * as s from "./schema";
 import { single } from "./rows";
 

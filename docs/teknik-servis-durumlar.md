@@ -198,7 +198,8 @@ eski kayıt girmez).
      yazılan metin yok; aynı adrese saatte en çok 3; K-171),
      Zenweld'e bildirim gider. Talep hemen atanır (B.2).
 2. **Serviste (elden gelen makine).** Müşteri makineyi servise kendisi
-   getirir; kaydı servis kendi panelinden açar. Aynı alanlar istenir.
+   getirir; kaydı servis kendi panelinden açar. Aynı alanlar istenir;
+   yalnızca gizlilik onayı istenmez (müşteri formu kendisi doldurmaz).
    Talep doğrudan o servisin "Servis üstlendi" işi olarak başlar (atama ve
    üstlenme yok). Bu yoldan garanti kaydı açılmaz; müşteriye ve servise
    e-posta gitmez.
@@ -361,7 +362,11 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
    onaylanan tutar. Liste boşsa, onaylanan liste yoksa ya da liste
    onaydan sonra değiştiyse (yönetici onaysız tamamladı) tutar yazılmaz.
    Yönetici tamamlasa da gider.
-6. **Geri çekilen liste:** karar verilmemiş liste, talep artık "Ücret
+6. **Liste gönderildikten sonra iş "Garantili" yapılırsa** (ör. müşteri
+   listeyi onayladı ya da reddetti, sonra garanti kabul edildi): müşteri
+   son gönderilen listeyi ve kararını görmeye devam eder; ekran garanti
+   kararına bakmaz. Tamamlama kuralı garantili işe göre işler (› 4).
+7. **Geri çekilen liste:** karar verilmemiş liste, talep artık "Ücret
    onayı bekleniyor"da değilse (yönetici tamamladı, iptal etti ya da başka
    servise atadı; servis yeni liste gönderdi) geri çekilmiş sayılır:
    müşteri "Bu liste geri çekildi; sizden karar beklenmiyor." notuyla,
@@ -378,7 +383,9 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
    ücreti reddetti; makine onarılmadan iade edildi."), müşteri sitede
    görür, ayrı e-posta yok. Müşteriden inceleme ya da tespit ücreti
    alınmaz; bu işin parçaları parça raporunda sayılmaz; analizde
-   "onarılmadan kapandı" ayrı sayılır.
+   "onarılmadan kapandı" ayrı sayılır. Sunucu yalnızca son listenin
+   reddedildiğine bakar; iş bu arada "Garantili" yapıldıysa da onarmadan
+   kapatılabilir.
 3. **Müşteri iptal etmek istiyor:** sitede iptal edemez; servisi ya da
    Zenweld'i arar, servis ya da yönetici iptal eder.
 4. **Yönetici kapalı talebi yeniden açar** (bir noktaya atayarak ya da,
@@ -422,7 +429,11 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
    üstlenince) görür. Servise garanti kaydının yalnızca durumu ve faturası
    gider (sahibinin bilgileri ve satıcı VKN gitmez); fatura yetkili
    servise yalnızca üstlendiği talepte, merkez servise her talepte gider
-   (K-133). Fatura Kontrol'ü yalnızca merkez servis görür.
+   (K-133). Fatura Kontrol'ü yalnızca merkez servis görür. Talebin
+   **değişiklik kaydını** (kim, ne zaman, hangi durum, not; önceki
+   servislerin kayıtları dahil) talebi gören servis ve yönetici görür;
+   müşteri yalnızca durum değişimlerini görür (B.8 › 1). İşlem kaydını
+   (kim, hangi IP) yalnızca yönetici görür.
 5. **Yetkili servis pasif yapılıyor.** Bayi kaydı pasif yapılırsa ya da
    "Yetkili Servis" rozeti kaldırılırsa ona yeni talep atanmaz (sıraya
    girmez, yönetici de atayamaz). Üzerindeki açık talepler kendiliğinden

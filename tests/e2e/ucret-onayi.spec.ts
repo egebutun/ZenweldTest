@@ -112,8 +112,9 @@ test.describe("üye olmayan müşteri", () => {
     await preparePaidJob(page, request.id);
     await page.getByRole("button", { name: "Müşteriye onaya gönder" }).click();
     const onBehalf = page.locator("[data-musteri-adina]");
-    await onBehalf.getByRole("button", { name: "Müşteri onayladı" }).click();
-    await expect(page.locator("[data-servis-talep-detayi]").getByRole("alert")).toContainText("Müşterinin kararını nasıl bildirdiğini seçin.");
+    // Nasil bildirdigi secilmeden dugmeler kapali (Not 5.1).
+    await expect(onBehalf.getByRole("button", { name: "Müşteri onayladı" })).toBeDisabled();
+    await expect(onBehalf.getByRole("button", { name: "Müşteri reddetti" })).toBeDisabled();
     await onBehalf.getByLabel("Nasıl bildirdi").selectOption({ label: "Telefonla" });
     await onBehalf.getByRole("button", { name: "Müşteri onayladı" }).click();
     await expect(page.locator("[data-talep-durumu]").first()).toHaveText("İşlemde");
