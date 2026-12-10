@@ -1125,7 +1125,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   "Dijital panel", kod YP-0001, **1.000 ₺ (KDV dahil)**. Her makineye aynı
   sembolik patlak şema çizilir: panelden çıkan ok ve "1" numarası.
   (**Değişti → K-176:** örnek veride şema yalnızca ForceMIG 200'de;
-  parça yine bütün makinelerde.)
+  parça yine bütün makinelerde; sahibi onayladı.)
 - Servis, üstlendiği talebin **maliyet listesine** parçayı şemadan seçerek
   ekler: fare "1"in üstüne gelince önizleme (numara, ad, kod, fiyat),
   tıklayınca seçim. **Değişim nedeni zorunludur** (K-141).
@@ -1138,6 +1138,9 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   değişiklik kendiliğinden gelmez, dosya yeniden yüklenir.
 - Sembolik parça ve şema canlıya yüklenmez (`db:yukle`); gerçek liste
   panelden gelir.
+- **İleride (sahibinin bilgisi):** her modelin kendi patlak şemaları
+  yüklenecek; sahibi her şemadaki parçaların adlarını ve fiyatlarını da
+  verecek.
 - **Neden:** Sahibinin kararı: kurulan sistem gerçek liste gelmeden
   denenip çalışır görülsün.
 

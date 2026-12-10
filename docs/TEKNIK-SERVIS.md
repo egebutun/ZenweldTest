@@ -19,7 +19,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
 | 1. Giriş ve çerçeve | Bitti, sahibi onayladı. |
 | 2. Seri numarası, fatura ve garanti | 2.1 seri numarası kaydı, 2.2 garanti kaydı, 2.3 Fatura Kontrol bitti; 2.4'ten (siparişte seri numarası) vazgeçildi (K-144). 2.3 sahibinin onayını bekliyor. |
 | 3. Talep akışı | Bitti (atama, üstlen / reddet, durum, merkeze devir, elden kayıt, müşteride durum, durum sorgulama); sahibinin onayını bekliyor. |
-| 4. Fiyat listeleri ve patlak şemalar | Bitti, sembolik örnekle (K-147, K-148, K-150, K-151); gerçek liste ve şemalar sahibinden gelecek; sahibinin onayını bekliyor. |
+| 4. Fiyat listeleri ve patlak şemalar | Bitti, sembolik örnekle (K-147, K-148, K-150, K-151; örnek şema tek makinede, sahibi onayladı, K-176); her modelin patlak şemaları, şemalardaki parçaların adları ve fiyatları sahibinden gelecek; sahibinin onayını bekliyor. |
 | 5. İş kaydı ve ücret onayı | 5.1 iş kaydı ve tutarlar, 5.2 ücret onayı, 5.3'ün e-postaları bitti (K-153–K-155); Google Maps km'si sunucu gelince. Sahibinin onayını bekliyor. |
 | 6. Parça siparişi | Sırada en son (sahibinin isteğiyle sıra değişti). |
 | 7. Analiz | Bitti (panel ana sayfasında Teknik Servis sekmesi; K-156, K-157); sahibinin onayını bekliyor. |
@@ -1156,7 +1156,8 @@ aynı aşamada yeniden düzenlendi (ana sitenin işi; bu dosyaya girmez).
       (sahibinin kararı, K-148).
 - [ ] Gerçek yedek parça listesi, fiyatlar, parçaların modelleri ve patlak
       şemalar: sahibi Excel dosyasıyla verecek; kolonları dosyaya göre
-      kesinleşir. Şema görselleri ayrı dosya olarak (JPG ya da PNG; PDF ise
+      kesinleşir. Her modelin kendi şemaları gelecek; her şemadaki
+      parçaların adları ve fiyatları da sahibinden (K-147). Şema görselleri ayrı dosya olarak (JPG ya da PNG; PDF ise
       sayfa sayfa görsele çevrilerek) gelecek.
 - [ ] Garanti Koşulları metni (`/garanti/kosullar`; panelden
       düzenlenir) "garanti fatura tarihinden itibaren başlar" diyor; 2.2'deki

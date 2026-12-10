@@ -1,6 +1,6 @@
 # Plan — Canlıya Kadar Kalan İşler (Sıralı)
 
-Son güncelleme: 2026-12-08.
+Son güncelleme: 2026-12-10.
 
 Canlıya çıkana kadar kalan **bütün** işler burada, yapılacak sırayla.
 
@@ -324,8 +324,8 @@ ister; o zamana kadar bugünkü düzen kalır.
   - Hakkımızda'daki fabrika alanı;
   - sosyal medya adresleri.
 - **Teknik servisin gerçek verisi ve canlıdan önce panelden
-  girilecekler** (yedek parça Excel'i ve şemalar, fiyatlar, değişim
-  nedenleri, Garanti Koşulları, gerçek servis hesapları, bayi VKN'leri ve
+  girilecekler** (yedek parça Excel'i; her modelin patlak şemaları,
+  şemalardaki parçaların adları ve fiyatları (K-147); değişim nedenleri, Garanti Koşulları, gerçek servis hesapları, bayi VKN'leri ve
   servis noktalarının konumları):
   [TS](TEKNIK-SERVIS.md) › 9. Ardından **6. aşama (Parça siparişi)**.
 
