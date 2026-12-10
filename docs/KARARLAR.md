@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-176; yeni karar K-177'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-177; yeni karar K-178'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -39,7 +39,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170, K-176
-13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168, K-173, K-175
+13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168, K-173, K-175, K-177
 
 ---
 
@@ -2292,3 +2292,15 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Sahibinin kararı: işler bittikçe YAPILACAKLAR.md tamamen
   silinsin. Belgeler zamanla birbirinden kayıyordu: PLAN.md'de eksik
   maddeler ve belgelerde 11 kırık bağlantı bulundu.
+
+### K-177 · Teknik servisle ilgili her şey tek dosyada
+- Teknik servis modülünün özeti, kararları, aşamaları, yapılacakları,
+  açık konuları ve **bütün durumları** (garanti kaydında, servis
+  talebinde ve servis panelinde hangi durumda ne olur) tek dosyada,
+  `docs/TEKNIK-SERVIS.md`'de durur; durumlar 11. bölümdedir. Ayrı
+  `teknik-servis-durumlar.md` kaldırıldı, içeriği aynen taşındı.
+- Modül için yeni belge dosyası açılmaz. Site, panel, kurallar,
+  veritabanı ve sunucudaki değişiklikler yine kendi belgelerine yazılır
+  (K-137).
+- **Neden:** Sahibinin kararı: dosya kalabalığı olmasın; teknik servis
+  konuları tek dosya üzerinden yürüsün.

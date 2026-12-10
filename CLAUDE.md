@@ -48,8 +48,7 @@ ilgili belge **aynı commit'te** güncellenir:
 | SEO: anahtar kelimeler, sayfa metni önerileri, SEO yol haritası, eski site yönlendirmeleri, yapılan SEO ve hız işlerinin kaydı | `docs/SEO.md` (yönetici özeti PDF'i: `docs/seo/analiz-…/05-Yonetici-ozeti/`) |
 | Canlıya kadar kalan her iş (tek satır, sırasıyla), sahibinin kararını bekleyenler, kod incelemesinden kalan küçük işler | `docs/PLAN.md` |
 | Kalan işin ayrıntısı | `docs/YAPILACAKLAR.md` (boşalınca silinir) |
-| Teknik servis modülü: kapsam, aşamalar, yapılacaklar listesi, açık konular, servis panelinin ekranları | `docs/TEKNIK-SERVIS.md` |
-| Teknik servis davranışı: hangi durumda ne olur (garanti kaydı, servis talebi, servis paneli, yönetici) | `docs/teknik-servis-durumlar.md` |
+| Teknik servis modülü: kapsam, aşamalar, yapılacaklar listesi, açık konular, servis panelinin ekranları; hangi durumda ne olur (garanti kaydı, servis talebi, servis paneli, yönetici) | `docs/TEKNIK-SERVIS.md` (durumlar: 11. bölüm; teknik servisle ilgili her şey bu tek dosyada) |
 | Kurulum, komutlar, demo hesaplar | `README.md` |
 
 - **Kalan işler: PLAN, YAPILACAKLAR, SEO.md ve TEKNIK-SERVIS.md birlikte
@@ -91,7 +90,10 @@ ilgili belge **aynı commit'te** güncellenir:
 
 - **Teknik servis modülü (sahibinin kuralı; atlanmaz; KARARLAR K-137):**
   - `docs/TEKNIK-SERVIS.md` modülün özetidir; **kısa ve anlaşılır
-    maddelerle** yazılır.
+    maddelerle** yazılır. Teknik servisle ilgili her şey bu tek dosyadadır;
+    hangi durumda ne olduğu 11. bölümdedir (Durumlar); modül için ayrı
+    dosya açılmaz (KARARLAR K-177). Bir davranış değişince Durumlar aynı
+    commit'te güncellenir.
   - Modülle ilgili her değişiklikte aynı commit'te güncellenir: biten iş
     yapılacaklar listesinde işaretlenir (`[x]`), "Durum" satırı
     yenilenir; yeni iş, karar ve açık konu eklenir.

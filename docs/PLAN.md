@@ -170,8 +170,8 @@ K-136 › 8).
     kuralı, öneriler (SAP seri numarası okuması başarısız olunca panelde
     uyarı; servis için önerilen ekler: makine geçmişi, fotoğraf, servis
     formu …).
-    - Kararlar gelince (Kod): kodu, teknik-servis-durumlar.md senaryoları
-      ve testleri ([TS](TEKNIK-SERVIS.md) › 9'daki liste).
+    - Kararlar gelince (Kod): kodu, [TS](TEKNIK-SERVIS.md) › 11 Durumlar'daki
+      senaryoları ve testleri ([TS](TEKNIK-SERVIS.md) › 9'daki liste).
 
 **Tarih ve numaralar**
 
