@@ -1,5 +1,6 @@
 import { field, serviceAccount } from "../e2e/yardimci";
 import { closeDatabase, expect, sql, test } from "./yardimci";
+import { SAMPLE_REQUEST_IDS } from "../ornek-veri";
 
 /**
  * IS KAYDI VE UCRET SATIRLARI VERITABANINDA (teknik servis 5.1; KARARLAR
@@ -25,13 +26,16 @@ test.afterAll(async () => {
 });
 
 test("merkez servis iş kaydını ve ücretleri girer; veritabanına ve işlem kaydına yazılır; garantisi olmayan makinede “Garantili” yok", async ({ page, problems }) => {
-  // Garanti kaydi olmayan makinenin, merkez servisin ustlendigi talebi.
+  // Garanti kaydi olmayan makinenin, merkez servisin ustlendigi ornek talebi
+  // (onceki testlerin actigi talepler secilmez).
   const [request] = await sql<{ id: string; code: string }>(
     `SELECT r.id, r.code FROM service_requests r
-     WHERE r.service_center AND r.status = 'accepted'
+     WHERE r.service_center AND r.status = 'accepted' AND r.id LIKE $1
        AND NOT EXISTS (SELECT 1 FROM warranties w WHERE upper(w.serial_number) = upper(r.serial_number))
      ORDER BY r.created_at DESC LIMIT 1`,
+    [SAMPLE_REQUEST_IDS],
   );
+  if (!request) throw new Error("Örnek veride merkez servisin üstlendiği, garantisi olmayan talep yok");
   requestId = request.id;
   await page.goto("/teknik-servis/giris");
   await field(page, "Kullanıcı adı").fill(center.username);

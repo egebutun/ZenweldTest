@@ -103,11 +103,7 @@ cevaplara bağlıdır.
    - **Oynak olabilir:**
      - anasayfa testinde sabit 500 ms bekleme;
      - Hakkımızda'da sayfa kayması ölçümü;
-     - panel videolarında gerçek dönüştürme (150 sn);
-     - veritabanı modunda iş kaydı ve ücret onayı testleri "merkez
-       servisin üstlendiği en yeni talebi" seçiyor; aynı anda çalışan
-       başka bir testin açtığı talebi de seçebilir (eskiden beri;
-       `tests/e2e-db/is-kaydi.spec.ts`, `ucret-onayi.spec.ts`).
+     - panel videolarında gerçek dönüştürme (150 sn).
 
 ---
 

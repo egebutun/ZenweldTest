@@ -1,5 +1,6 @@
 import { field, serviceAccount } from "../e2e/yardimci";
 import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
+import { SAMPLE_REQUEST_IDS } from "../ornek-veri";
 
 /**
  * YEDEK PARCA, PATLAK SEMA VE MALIYET LISTESI VERITABANINDA (KARARLAR
@@ -23,13 +24,14 @@ test.afterAll(async () => {
 });
 
 test("merkez servis şemadan Dijital paneli seçip nedenle ekler; satır ve işlem kaydı veritabanında; panelde salt okunur", async ({ page, problems }) => {
-  // Ornek semasi olan makinenin talebi (ornek veride tek sema var; baska testlerin actigi
-  // talepler semasiz makinede olabilir).
+  // Ornek semasi olan makinenin ornek talebi (ornek veride tek sema var; onceki testlerin
+  // actigi talepler secilmez).
   const [request] = await sql<{ id: string; code: string }>(
     `SELECT id, code FROM service_requests
-     WHERE service_center AND status IN ('accepted', 'inspecting', 'in-progress')
+     WHERE service_center AND status IN ('accepted', 'inspecting', 'in-progress') AND id LIKE $1
        AND product_id IN (SELECT product_id FROM schematics WHERE title = 'Patlak şema (örnek)')
      ORDER BY created_at DESC LIMIT 1`,
+    [SAMPLE_REQUEST_IDS],
   );
   if (!request) throw new Error("Örnek veride merkez servisin süren, şemalı makine talebi yok");
   await page.goto("/teknik-servis/giris");

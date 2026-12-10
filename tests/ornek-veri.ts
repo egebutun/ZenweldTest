@@ -21,3 +21,11 @@ export const PLAIN_EQUIPMENT = seedProduct("ultimate-255-mma");
 
 /** Depoda stoklu, seceneksiz bir Force makinesi (urun sayfasi denemeleri). */
 export const FORCE_MACHINE = seedProduct("forcemig-200");
+
+/**
+ * Ornek servis taleplerinin kimlik kalibi (SQL LIKE; sample-records.seed.ts).
+ * Veritabani modunda testler ayni veritabanini sirayla kullanir; "en yeni
+ * talep" aranirken onceki bir testin actigi talep secilmesin diye secim
+ * ornek taleplerle sinirlanir.
+ */
+export const SAMPLE_REQUEST_IDS = "sr-ornek-%";

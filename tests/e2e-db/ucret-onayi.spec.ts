@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { field, serviceAccount } from "../e2e/yardimci";
 import { closeDatabase, expect, sql, test } from "./yardimci";
+import { SAMPLE_REQUEST_IDS } from "../ornek-veri";
 
 /**
  * UCRET ONAYI VERITABANINDA (teknik servis 5.2; KARARLAR K-153)
@@ -33,15 +34,18 @@ test.afterAll(async () => {
   await closeDatabase();
 });
 
-/** Merkez servisin ustlendigi, garantisi olmayan talep; uyenin ya da uye olmayanin (sonda eski haline doner). */
+/**
+ * Merkez servisin ustlendigi, garantisi olmayan ornek talep; uyenin ya da uye
+ * olmayanin (sonda eski haline doner; onceki testlerin actigi talepler secilmez).
+ */
 async function paidRequest(member: boolean): Promise<Before> {
   const [request] = await sql<Before>(
     `SELECT r.id, r.code, r.phone, r.status, (SELECT coalesce(max(e.id), 0)::int FROM service_request_events e WHERE e.request_id = r.id) AS last_event
      FROM service_requests r
-     WHERE r.service_center AND r.status = 'accepted' AND (r.user_id IS NOT NULL) = $1
+     WHERE r.service_center AND r.status = 'accepted' AND (r.user_id IS NOT NULL) = $1 AND r.id LIKE $2
        AND NOT EXISTS (SELECT 1 FROM warranties w WHERE upper(w.serial_number) = upper(r.serial_number))
      ORDER BY r.created_at DESC LIMIT 1`,
-    [member],
+    [member, SAMPLE_REQUEST_IDS],
   );
   if (!request) throw new Error("Örnek veride merkez servisin üstlendiği, garantisi olmayan talep yok");
   touched.push(request);
