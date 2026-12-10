@@ -167,7 +167,9 @@ K-136 › 8).
     reddinde e-posta, garanti dışı işte ödeme, onaydan sonra boşaltılan
     liste, pasif yapılan servisin talepleri, işçilik ve yol ücreti, değişim
     nedenleri (K-148, K-149), Garanti Koşulları, parça siparişi, 30 gün
-    kuralı, öneriler.
+    kuralı, öneriler (SAP seri numarası okuması başarısız olunca panelde
+    uyarı; servis için önerilen ekler: makine geçmişi, fotoğraf, servis
+    formu …).
     - Kararlar gelince (Kod): kodu, teknik-servis-durumlar.md senaryoları
       ve testleri ([TS](TEKNIK-SERVIS.md) › 9'daki liste).
 
@@ -297,6 +299,8 @@ ister; o zamana kadar bugünkü düzen kalır.
 - **Katalog** ([Y](YAPILACAKLAR.md) › Kategori filtreleri, Ürün grupları
   2–3):
   - filtre değerleri (Şebeke Voltajı, Amper, Güç) ve ürünlere eşlenmesi;
+  - Güvenlik, Aksesuarlar ve Dolgu Metalleri kategorilerine filtre
+    istenirse değişkenleri ([Y](YAPILACAKLAR.md) › Kategori filtreleri 3);
   - Lazer Aksesuarları ürünleri;
   - grup ve kategori tanıtım metinleri.
 - **Force sayfası** ([Y](YAPILACAKLAR.md) › Force sayfası): panelden
@@ -470,6 +474,8 @@ ister; o zamana kadar bugünkü düzen kalır.
   - çerezler;
   - İYS;
   - Force yetkilileri (K-164);
+  - garanti faturası görselinin ve servis kayıtlarının KVKK metinleri ve
+    saklama süresi ([TS](TEKNIK-SERVIS.md) › 9);
   - AB'ye satış.
 - **Satış ve müşteri hizmetleri:**
   - iade süreci;
@@ -521,6 +527,10 @@ ister; o zamana kadar bugünkü düzen kalır.
      - yeni önbellek yöntemi (Cache Components): sizin kararınızla ayrı iş;
      - kapatılan `react-hooks/set-state-in-effect` kuralı, tarayıcı
        deposunu okuyan bileşenler yeniden yazılınca açılır.
+   - **Yol ücreti için Google Maps** — Sahibi, BT, Kod: Google Cloud
+     hesabı ve anahtarı sunucuya girilince müşterinin adresinden servis
+     noktasına karayolu km'si hesaplanır; o zamana kadar servis km'yi
+     elle yazar (K-150; [TS](TEKNIK-SERVIS.md) › 8 › 5).
 2. **E-posta servisi ve posta kutusu** — BT:
    - Resend, DNS doğrulaması ve anahtar;
    - posta kutusunun bağlanması;
@@ -529,7 +539,9 @@ ister; o zamana kadar bugünkü düzen kalır.
 3. **Müşteriye e-postalar** — Sahibi, sonra Kod:
    - sipariş onayı ve sözleşme (yasal zorunlu);
    - havale hatırlatma, kargo;
-   - teklif, servis, garanti ve iade durum bildirimleri;
+   - teklif, servis, garanti ve iade durum bildirimleri (garantide Fatura
+     Kontrol'ün ret ve yeni fatura isteme kararı: [TS](TEKNIK-SERVIS.md) ›
+     8 › 2);
    - servis e-postaları: metinler, durum e-postası, servis hesaplarının
      adresleri, servis noktalarının konumu ([TS](TEKNIK-SERVIS.md) › 9).
 4. **Gerçek ödeme** — Sahibi, Kod:
