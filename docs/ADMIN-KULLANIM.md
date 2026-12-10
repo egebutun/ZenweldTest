@@ -2916,6 +2916,9 @@ veritabanına bağlandığında burada listelenir." yazar.
 
 Menüde Bayi ve Satış Ağı grubundadır (KARARLAR K-100). Sitedeki "Bayimiz
 Olun" formundan gelen başvurular. Başlık altı: "<n> başvuru · <n> yeni".
+Örnek veride her durumdan bir başvuru vardır (Yeni, İnceleniyor,
+Onaylandı, Reddedildi; K-176); en yeninin bildirim e-postası E-posta ›
+Bayilik'te görünür.
 
 - **Tablo:** Firma (ad, tarih-saat), Yetkili (ad, e-posta), Şehir, Durum.
   En yeni başvuru üstte; sayfa başına 50 (bkz.

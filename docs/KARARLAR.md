@@ -1995,8 +1995,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   sahibi zamanla tek tek verir. Sitedeki sabit yazılar
   (`packages/i18n/src/tr.ts`) da değişebilir.
 - Bu yüzden veri yükleme komutu bugünkü verinin tamamını yükler; örnek
-  satış hareketleri (panel grafikleri için üretilen üye, sipariş, teklif,
-  servis ve garanti kayıtları) yüklenmez. Canlıya ve denemeye ne
+  satış hareketleri (örnek üye, sipariş, teklif, servis ve garanti
+  kayıtları; K-176) yüklenmez. Canlıya ve denemeye ne
   yüklendiği K-91 ve K-122'dedir.
 
 ### K-91 · Canlıya ve denemeye ne yüklenir

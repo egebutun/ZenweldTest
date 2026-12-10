@@ -70,9 +70,19 @@ describe("Bayilik başvurusu ve ürün sorusunun zorunlu alanları", () => {
 });
 
 describe("Form kayıtları tarayıcı verisinde isteğe bağlıdır", () => {
-  it("bayilik başvurusu örnek veride yok; örnek mesajlar var (K-130); alanı olmayan eski veri boş liste okunur", () => {
+  it("örnek veride her durumdan bir bayilik başvurusu (K-176) ve örnek mesajlar (K-130); alanı olmayan eski veri boş liste okunur", () => {
     const db: ZenweldDatabase = createSeedDatabase();
-    expect(db.dealerApplications).toBeUndefined();
+    expect((db.dealerApplications ?? []).map((a) => a.status).sort()).toEqual(["approved", "new", "rejected", "reviewing"]);
+    // Kayitlar formun kuraliyla tutarli: zorunlu alanlar dolu, yil listedeki secenek.
+    for (const a of db.dealerApplications ?? []) {
+      expect([a.companyName, a.city, a.contactName, a.phone, a.email].every(Boolean), a.id).toBe(true);
+      expect(["0-2", "3-5", "6-10", "10+"], a.id).toContain(a.yearsInSector);
+    }
+    // En yeni basvurunun Zenweld'e giden bildirimi ornek yazismalarda.
+    const newest = listDealerApplications(db)[0]!;
+    expect(db.emailMessages?.filter((m) => m.type === "bayilik").map((m) => [m.entityType, m.entityId, m.subject])).toEqual([
+      ["dealer_applications", newest.id, `Bayilik başvurusu — ${newest.companyName}`],
+    ]);
     expect(db.supportMessages).toHaveLength(6);
     const old: ZenweldDatabase = { ...db, dealerApplications: undefined, supportMessages: undefined };
     expect([listDealerApplications(old), listSupportMessages(old)]).toEqual([[], []]);

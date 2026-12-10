@@ -83,11 +83,12 @@ import { createSampleWarehouseStock } from "./seed/warehouse.seed";
 import { createSampleCoupons } from "./seed/coupons.seed";
 import { createSampleEmails } from "./seed/emails.seed";
 import { createSampleMessages } from "./seed/messages.seed";
+import { createSampleApplications } from "./seed/applications.seed";
 import { createSampleSerials } from "./seed/serials.seed";
 import { createSampleSchematics, createSampleServicePrices, createSampleSpareParts } from "./seed/spare-parts.seed";
 
 /** localStorage'a yuklenecek baslangic veritabani. */
-export const DB_VERSION = 123;
+export const DB_VERSION = 124;
 
 /**
  * now: ornek hareketlerin (siparis, stok ...) tarihlendigi an. Tarayicida
@@ -99,6 +100,7 @@ export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
   const sample = createSampleRecords(now, coupons);
   const stock = createSampleStock(now);
   const supportMessages = createSampleMessages({ users, products }, now);
+  const dealerApplications = createSampleApplications(now);
   const allWarranties = [...warranties, ...sample.warranties];
   return JSON.parse(
     JSON.stringify({
@@ -140,10 +142,12 @@ export function createSeedDatabase(now: number = Date.now()): ZenweldDatabase {
       schematics: createSampleSchematics(products),
       servicePrices: createSampleServicePrices(products),
       returnRequests: sample.returnRequests,
+      dealerApplications,
       supportMessages,
       emailMessages: createSampleEmails(
         {
           supportMessages,
+          dealerApplications,
           serviceRequests: sample.serviceRequests,
           quotes,
           orders: [...orders, ...sample.orders],

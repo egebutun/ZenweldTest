@@ -1262,7 +1262,9 @@ başlamadı), OZEL15;
       Başvuruları'nda; iletişim formu ve ürün sayfasındaki destek sorusu
       Müşteriler ve Servis › Mesajlar'da görünür. Demo modunda da (aynı
       tarayıcıda) görünür; durum ve not çalışır (KARARLAR K-109; tarayıcı
-      testi: `tests/e2e/form-kayitlari.spec.ts`).
+      testi: `tests/e2e/form-kayitlari.spec.ts`). Bayilik Başvuruları'nda
+      örnek veriden dört başvuru (her durumdan bir) vardır: "4 başvuru · 1
+      yeni" (K-176).
 - [ ] Başvurunun ve mesajın durumu ve iç notu kaydedilir; başvuru ve mesaj
       için silme düğmesi yoktur.
 - [ ] Mesajlar'da bir mesaja **E-posta gönder**'den yazılınca (iki modda)

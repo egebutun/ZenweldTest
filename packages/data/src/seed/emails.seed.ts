@@ -4,7 +4,7 @@ import { pointOf, serviceAssignedMail, serviceCreatedMail, servicePoints } from 
 import { dealers } from "./dealers.seed";
 import { serviceAccounts } from "./service-accounts.seed";
 import { MESSAGE_REPLIES } from "./messages.seed";
-import type { EmailMessage, Order, ProductReview, Quote, ReturnRequest, ServiceRequest, SupportMessage, User, WarrantyRecord } from "../types";
+import type { DealerApplication, EmailMessage, Order, ProductReview, Quote, ReturnRequest, ServiceRequest, SupportMessage, User, WarrantyRecord } from "../types";
 
 /**
  * ORNEK YAZISMALAR (Panel › E-posta; KARARLAR K-116)
@@ -34,6 +34,7 @@ export function createSampleEmails(
     returnRequests: ReturnRequest[];
     reviews: ProductReview[];
     products: { id: string; name: string }[];
+    dealerApplications: DealerApplication[];
   },
   now: number,
 ): EmailMessage[] {
@@ -324,6 +325,42 @@ export function createSampleEmails(
       entityType: "return_requests",
       entityId: r.id,
       sourcePath: "/hesabim/siparislerim",
+    }),
+  );
+
+  // Bayilik basvurusu: bildirim (en yeni basvuru). Alanlar sitedeki gibi (app/api/bayilik):
+  // evet/hayir secimleri formdan geldigi gibi yazilir.
+  const yesNo = (value?: boolean) => (value === undefined ? "" : value ? "evet" : "hayir");
+  recent(data.dealerApplications, 1).forEach((a) =>
+    list.push({
+      at: at(a.createdAt, 5_000),
+      type: "bayilik",
+      direction: "out",
+      from: ZENWELD,
+      to: [ZENWELD],
+      replyTo: a.email,
+      subject: `Bayilik başvurusu — ${a.companyName}`,
+      body: notificationText({
+        title: "Bayilik başvurusu",
+        rows: [
+          ["Firma unvanı", a.companyName],
+          ["Vergi dairesi / no", a.taxInfo ?? ""],
+          ["Şehir", a.city ?? ""],
+          ["Faaliyet alanı", a.sector ?? ""],
+          ["Sektördeki yıl", a.yearsInSector ?? ""],
+          ["Çalıştığı markalar", a.brands ?? ""],
+          ["Showroom var mı", yesNo(a.hasShowroom)],
+          ["Servis kabiliyeti", yesNo(a.hasService)],
+          ["Yetkili kişi", a.contactName ?? ""],
+          ["E-posta", a.email],
+          ["Telefon", a.phone ?? ""],
+          ["Not", a.message ?? ""],
+        ],
+      }),
+      status: "sent",
+      entityType: "dealer_applications",
+      entityId: a.id,
+      sourcePath: "/bayilik-basvurusu",
     }),
   );
 

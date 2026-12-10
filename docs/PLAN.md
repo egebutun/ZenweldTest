@@ -83,6 +83,9 @@ cevaplara bağlıdır.
      Mağaza Ayarları'nı açıyor; doğrusu Görünüm ve Stok ekranları
      (`lib/admin-log-labels.ts`; yalnızca veritabanı modunda görünür).
    - Favorilerim açılırken liste bir an boş görünüyor (eskiden beri).
+   - Bayilik başvurusu e-postasında "Showroom var mı" ve "Servis
+     kabiliyeti" formdan geldiği gibi "evet" / "hayir" yazıyor; panelde
+     "Evet" / "Hayır" (`app/api/bayilik/route.ts`; eskiden beri).
    - Demo modunda depo stoğu satırı yoksa önbellek hiç tutmuyor
      (`packages/store/src/repo/warehouse.ts`).
    - Görsel betiklerine tür denetimi (`prepare-images`, `optimize-images`,

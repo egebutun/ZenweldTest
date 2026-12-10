@@ -475,7 +475,7 @@ açıldıysa yüklemeden sonra `npm run site:yenile` ile önbellek yenilenir.
 | Katalog (gruplar, kategoriler, seçenekler, filtreler, ürünler, eski linkler), içerik (blog, haber, etkinlik, SSS, yasal metinler, Hakkımızda, Sayfa SEO, belge sayfaları, satış temsilcileri), mağaza ayarları (POS, havale hesapları, kargo firmaları, ayarlar), bayiler, satıcılar | Yüklenir | Yüklenir |
 | Zenweld depo stoğu (canlıda yalnızca SAP okumasından gelir, K-122) | — | Yüklenir |
 | Örnek yorumlar, kuponlar (kapsam ve kişiye özel e-postalarıyla), bayi ve satıcı stok listeleri ve yükleme geçmişi | — | Yüklenir |
-| Demo hesaplar ve örnek üyeler, adresler, teknik servis hesapları ve teknisyenleri, örnek seri numaraları (gerçekleri SAP'tan okunur, K-132), teklifler, siparişler, iadeler, kupon kullanımları, servis talepleri, mesajlar, garantiler, kayıt numarası sayaçları | — | — |
+| Demo hesaplar ve örnek üyeler, adresler, teknik servis hesapları ve teknisyenleri, örnek seri numaraları (gerçekleri SAP'tan okunur, K-132), teklifler, siparişler, iadeler, kupon kullanımları, servis talepleri, bayilik başvuruları, mesajlar, garantiler, kayıt numarası sayaçları | — | — |
 
 - **Görseller dosya deposuna** (`src/site-images.ts`): Ürün, haber,
   etkinlik, anasayfa tanıtım ve Hakkımızda görselleri (bugün 55 adres, 52

@@ -12,8 +12,8 @@ import { seedTables } from "./seed";
  * - Satis hareketleri hic yuklenmez: demo hesaplar ve ornek uyeler, adresler,
  *   teknik servis hesaplari ve teknisyenleri, ornek seri numaralari (gercekleri
  *   SAP'tan okunur), teklifler, siparisler, iadeler,
- *   kupon kullanimlari, servis talepleri, garantiler, kayit numarasi
- *   sayaclari.
+ *   kupon kullanimlari, servis talepleri, garantiler, bayilik basvurulari,
+ *   mesajlar, kayit numarasi sayaclari.
  * - Ornek yorumlar, kuponlar ve bayi/satici stok listeleri yalnizca deneme
  *   veritabanina yuklenir.
  * - Zenweld depo stogu da yalnizca denemeye yuklenir; canlida yalnizca
@@ -56,6 +56,7 @@ export function loadableData(data: ZenweldDatabase, target: LoadTarget): Zenweld
     returnRequests: [],
     couponRedemptions: [],
     serviceRequests: [],
+    dealerApplications: [],
     supportMessages: [],
     warranties: [],
     recordCounters: {},

@@ -558,6 +558,28 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
 
   /* --------------------- Servis, garanti ve yorumlar --------------------- */
 
+  // Ornek bayilik basvurulari (her durumdan bir; K-176). db:yukle yuklemez.
+  const dealerApplications = (data.dealerApplications ?? []).map((a) => ({
+    id: a.id,
+    status: a.status,
+    companyName: a.companyName,
+    taxInfo: a.taxInfo ?? null,
+    city: a.city ?? null,
+    sector: a.sector ?? null,
+    yearsInSector: a.yearsInSector ?? null,
+    brands: a.brands ?? null,
+    hasShowroom: a.hasShowroom ?? null,
+    hasService: a.hasService ?? null,
+    contactName: a.contactName ?? null,
+    email: a.email,
+    phone: a.phone ?? null,
+    message: a.message ?? null,
+    userId: userOf(a.userId),
+    adminNote: a.adminNote ?? null,
+    createdAt: required(a.createdAt),
+    updatedAt: required(a.updatedAt),
+  }));
+
   // Ornek mesajlar (iletisim formu, urun sorusu; K-130). db:yukle yuklemez.
   const supportMessages = (data.supportMessages ?? []).map((m) => ({
     id: m.id,
@@ -879,6 +901,7 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     entry(s.serviceOperations, serviceOperations),
     entry(s.installationPrices, installationPrices),
     entry(s.serviceRates, serviceRates),
+    entry(s.dealerApplications, dealerApplications),
     entry(s.supportMessages, supportMessages),
     entry(s.warranties, warranties),
     entry(s.reviews, reviews),
