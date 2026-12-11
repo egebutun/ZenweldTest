@@ -132,18 +132,15 @@ K-136 › 8).
 
 **SEO, erişilebilirlik ve veri**
 
-14. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
-    haritasındaki 147 adresin 55'i ürünsüz. Öneri: ürün gelene kadar
-    `noindex` ve haritada yok.
-15. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
+14. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
     B8.3): bağlantılar sayfada nerede dursun?
-16. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
+15. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
     YAPILACAKLAR "önerilen, zorunlu değil" diyor. Hangisi esas?
-17. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+16. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-18. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+17. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-19. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+18. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -278,7 +275,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 15);
+  - B8.3 menü bağlantıları (karar 2 › 14);
   - B8.4 kapaksız video;
   - B8.6 SEO.md'deki eski bilgiler.
 - **A1–A8 · Sayfa sayfa düzenleme:**

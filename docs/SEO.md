@@ -139,6 +139,10 @@ elektrodu (rutil, bazik; her biri 1.000–10.000), kaynak gözlüğü
   "… fiyatları"); fiyat ve taksit sayfada görünür olmalıdır.
 - Teknik değerler (gaz, kalınlık, güç, sınıf kodu) teknik ekiple
   doğrulanmadan yazılmaz.
+- **Ürünsüz kategori, grup ve bölümler aramaya açık kalır** (11 Aralık
+  2026, sahibinin kararı, KARARLAR K-188): site haritasındaki 147 adresin
+  55'i ürünsüzdü; "ürün gelene kadar `noindex` ve haritada yok" önerisi
+  uygulanmadı. Canlıya çıkmadan önce bu sayfalara gerçek ürünler girilir.
 
 ## 3. Arama sayıları ve eğilimler
 

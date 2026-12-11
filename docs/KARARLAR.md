@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-187; yeni karar K-188'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-188; yeni karar K-189'dan başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -36,7 +36,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169, K-178
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160, K-174, K-187
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
-10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
+10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124, K-188
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170, K-176
 13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168, K-173, K-175, K-177
@@ -353,7 +353,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 ### K-78 · Güvenlik, Aksesuarlar ve Dolgu Metalleri'ndeki örnek ürünler silindi
 - Bu üç bölümdeki 48 ürünün hepsi örnekti; sahibinin isteğiyle silindi.
   Bölümler, gruplar, kategoriler ve menüler kalır; kategoriler gerçek
-  ürünler girilene kadar boştur.
+  ürünler girilene kadar boştur. Boş sayfalar aramaya açık kalır (K-188).
 - Yalnızca bu ürünler için konmuş seçenek tanımları (Hortum Uzunluğu,
   Paket) ve genel ürün fotoğrafı (`zenweld-urun.webp`) da kaldırıldı.
 - Örnek sipariş, teklif, stok ve yorumlar ekipmanlara göre yeniden
@@ -1971,6 +1971,13 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Aksesuar ve tel ürünleri girilince kategoriler uzayacak;
   Google'ın önerisine göre her sayfanın kendi adresi olmalı ve sonraki
   sayfalardaki ürünler bağlantıyla bulunabilmeli.
+
+### K-188 · Ürünsüz kategori, grup ve bölümler aramaya açık kalır
+- Henüz ürünü olmayan kategori, grup ve bölüm sayfaları (K-78 sonrası
+  Güvenlik, Aksesuarlar ve Dolgu Metalleri'nde) bugünkü gibi arama
+  motorlarına açıktır ve site haritasında kalır; `noindex` eklenmez.
+- Canlıya çıkmadan önce bu sayfalara gerçek ürünler girilir.
+- **Neden:** Sahibinin kararı: sayfalar zaten gerçek ürünlerle dolacak.
 
 ---
 
