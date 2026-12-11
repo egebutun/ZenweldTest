@@ -2271,8 +2271,9 @@ sitedeki garanti sorgulamaya anında yansır (aynı veri). Kurallar:
 - Boşsa: "Henüz garanti kaydı yok." / "Aramanıza uygun kayıt yok."
 - Ekranın altında bu kuralları hatırlatan bir not vardır (Force serisinde
   "+12 ay" kendiliğinden işaretli gelir; müşteri bunu seçemez).
-- 29 Şubat'a denk gelen tarihler bilinçli olarak olduğu gibi bırakıldı (bkz.
-  [KARARLAR.md](KARARLAR.md)).
+- "+12 ay" eklenirken gün o ayda yoksa ayın son günü alınır: 29 Şubat 2028
+  + 12 ay = 28 Şubat 2029; işaret kaldırılınca 28 Şubat 2028 olur (bkz.
+  [KARARLAR.md](KARARLAR.md) K-40, K-192).
 
 Veritabanı modunda bu ekran veritabanıyla çalışır: [Veritabanı modunda Talepler ekranları](#veritabanı-modunda-talepler-ekranları).
 

@@ -128,8 +128,8 @@ interface WarrantyTerms {
 /**
  * Garanti baslangici ve bitisi. purchaseDate yoksa (satis tarihi
  * bilinmiyor) garanti kayit gununden baslar. forceBonus: +1 yil hakki
- * (forceBonusEligible); 30 gunden gec kayitta verilmez. 29 Subat + 12 ay
- * 1 Mart olur (K-40).
+ * (forceBonusEligible); 30 gunden gec kayitta verilmez. Gun bitis ayinda
+ * yoksa ayin son gunu alinir (29 Subat + 24 ay = 28 Subat; K-192).
  */
 export function warrantyTerms(input: { registeredDay: string; purchaseDate?: string; months: number; forceBonus: boolean }): WarrantyTerms {
   const days = input.purchaseDate ? daysBetween(input.purchaseDate, input.registeredDay) : undefined;

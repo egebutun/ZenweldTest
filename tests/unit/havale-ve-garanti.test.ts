@@ -121,9 +121,24 @@ describe("Garanti bitiş tarihi", () => {
     expect(toggledWarrantyExpiry("2030-03-15", false)).toBe("2029-03-15");
   });
 
-  it("29 Şubat + 12 ay → 1 Mart; geri alınca 1 Mart'tan çıkar (karar: bir gün kayar)", () => {
-    expect(toggledWarrantyExpiry("2028-02-29", true)).toBe("2029-03-01");
+  it("29 Şubat + 12 ay → 28 Şubat (ayın son günü); geri alınca 28 Şubat'tan çıkar (K-40, K-192)", () => {
+    expect(toggledWarrantyExpiry("2028-02-29", true)).toBe("2029-02-28");
+    expect(toggledWarrantyExpiry("2029-02-28", false)).toBe("2028-02-28");
+    // Artık yıla giderken 28 Şubat 29'a çekilmez; 1 Mart 1 Mart kalır.
+    expect(toggledWarrantyExpiry("2027-02-28", true)).toBe("2028-02-28");
     expect(toggledWarrantyExpiry("2029-03-01", false)).toBe("2028-03-01");
+  });
+
+  it("bitiş ayında başlangıç günü yoksa ayın son günü alınır (K-192)", () => {
+    // 29.02.2028 kayıt: 24 ay → 28.02.2030 (eskiden 01.03.2030); Force +1 yılla 28.02.2031.
+    expect(expiry("2028-02-29T10:00:00+03:00", 24, false)).toBe("2030-02-28");
+    expect(expiry("2028-02-29T10:00:00+03:00", 24, true)).toBe("2031-02-28");
+    // Garantisi 6 ay olan ürün: 31.08.2026 → 28.02.2027; 31.03.2026 → 30.09.2026; 15.05.2026 → 15.11.2026.
+    expect(expiry("2026-08-31T10:00:00+03:00", 6, false)).toBe("2027-02-28");
+    expect(expiry("2026-03-31T10:00:00+03:00", 6, false)).toBe("2026-09-30");
+    expect(expiry("2026-05-15T10:00:00+03:00", 6, false)).toBe("2026-11-15");
+    // Gün Türkiye saatine göre: 31.08 00:30 Türkiye = 30.08 21:30 UTC; yine 31.08'den sayılır.
+    expect(expiry(new Date("2026-08-31T00:30:00+03:00").toISOString(), 6, false)).toBe("2027-02-28");
   });
 
   it("panelde elle girilen bitiş tarihi geçerli bir gün olmalı", () => {

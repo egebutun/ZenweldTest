@@ -1010,7 +1010,8 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
 - Satış tarihi bilinmiyorsa (doğrudan satışta SAP'ta tarih yoksa) garanti
   kayıt gününden başlar.
 - Bitiş = başlangıç + ürünün garanti süresi (ay; ürün bulunamazsa 24) +
-  Force serisinin +1 yılı hak edildiyse 12 ay.
+  Force serisinin +1 yılı hak edildiyse 12 ay. Başlangıcın günü bitiş
+  ayında yoksa ayın son günü alınır; sonraki aya taşmaz (KARARLAR K-192).
 
 **Force serisinin +1 yılı** (KARARLAR K-166):
 
@@ -1054,6 +1055,10 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
   +1 yıl yok (30 günden geç).
 - Sitemizden ya da doğrudan Zenweld'den alınan Force makinesi, satış
   10.11.2026, kayıt 20.11.2026 → başlangıç 20.11.2026, bitiş 20.11.2029.
+- Kayıt 29.02.2028 (24 ay garanti) → bitiş 28.02.2030; Force serisinin +1
+  yılıyla 28.02.2031.
+- Garanti süresi 6 ay olan üründe başlangıç 31.08.2026 → bitiş 28.02.2027;
+  31.03.2026 → 30.09.2026; 15.05.2026 → 15.11.2026.
 - Sitede SIP-2026-00001 siparişiyle (ad@ornek.com) satılan makine:
   "AD@ornek.com" ile kayıt alınır; "baskasi@ornek.com" ile alınmaz.
 
@@ -1121,10 +1126,10 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
 - Bitiş tarihi elle değiştirilebilir.
 - "+12 ay" işaretlenince bitiş tarihine 12 ay eklenir, kaldırılınca 12 ay
   çıkarılır; elle girilmiş tarih bu şekilde korunur.
-- **29 Şubat (karar):** Bitiş 29 Şubat ise +12 ay 1 Mart olur (ertesi yıl 29
-  Şubat yoktur); işaret kaldırılınca 1 Mart'tan 12 ay çıkar. Böylece tarih bir
-  gün kayar. Bu nadir durum bilinçli olarak olduğu gibi bırakıldı
-  ([KARARLAR.md](KARARLAR.md)).
+- **29 Şubat (karar):** Bitiş 29 Şubat ise +12 ay 28 Şubat olur (ertesi yıl
+  29 Şubat yoktur; ayın son günü alınır); işaret kaldırılınca 28 Şubat'tan 12
+  ay çıkar ve tarih 28 Şubat'ta kalır. Bu nadir bir günlük kayma elle
+  düzeltilir ([KARARLAR.md](KARARLAR.md) K-40, K-192).
 - Değişiklik müşterinin Garantilerim sayfasına ve garanti sorgulamaya anında
   yansır.
 - Veritabanı modunda değişiklik sunucuda yapılır: "+12 ay" kayıttaki güncel

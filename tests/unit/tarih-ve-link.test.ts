@@ -54,12 +54,36 @@ describe("panelin tarih-saat alanı (kampanya, kupon, yayın tarihi)", () => {
 });
 
 describe("tarihe ay ekleme", () => {
-  it("ay ekler ve çıkarır; ayın günü taşarsa sonraki aya geçer", () => {
+  it("ay ekler ve çıkarır; gün o ayda varsa değişmez", () => {
     expect(addMonthsToDate("2026-11-25", 24)).toBe("2028-11-25");
     expect(addMonthsToDate("2027-03-01", -12)).toBe("2026-03-01");
-    expect(addMonthsToDate("2026-01-31", 1)).toBe("2026-03-03");
+    expect(addMonthsToDate("2026-05-15", 6)).toBe("2026-11-15");
+    expect(addMonthsToDate("2026-01-31", 0)).toBe("2026-01-31");
     process.env.TZ = "America/Los_Angeles";
     expect(addMonthsToDate("2026-03-08", 12)).toBe("2027-03-08");
+  });
+
+  it("gün o ayda yoksa ayın son günü alınır; sonraki aya taşmaz (K-192)", () => {
+    expect(addMonthsToDate("2026-08-31", 6)).toBe("2027-02-28");
+    expect(addMonthsToDate("2027-01-31", 1)).toBe("2027-02-28");
+    // Artık yıl: Şubat 29 gün.
+    expect(addMonthsToDate("2028-01-31", 1)).toBe("2028-02-29");
+    expect(addMonthsToDate("2026-03-31", 6)).toBe("2026-09-30");
+    expect(addMonthsToDate("2028-02-29", 12)).toBe("2029-02-28");
+    // Yıl geçişi ve 30 çeken ay.
+    expect(addMonthsToDate("2026-12-31", 2)).toBe("2027-02-28");
+    expect(addMonthsToDate("2026-10-31", 1)).toBe("2026-11-30");
+    expect(addMonthsToDate("2026-01-30", 1)).toBe("2026-02-28");
+    // Ay sonu olmayan gün ay sonuna çekilmez: 28.02 + 1 ay = 28.03.
+    expect(addMonthsToDate("2027-02-28", 1)).toBe("2027-03-28");
+  });
+
+  it("ay çıkarınca da gün o ayda yoksa ayın son günü alınır", () => {
+    expect(addMonthsToDate("2027-03-31", -1)).toBe("2027-02-28");
+    expect(addMonthsToDate("2028-03-31", -1)).toBe("2028-02-29");
+    expect(addMonthsToDate("2028-02-29", -12)).toBe("2027-02-28");
+    expect(addMonthsToDate("2027-02-28", -12)).toBe("2026-02-28");
+    expect(addMonthsToDate("2027-01-31", -2)).toBe("2026-11-30");
   });
 
   it("okunamayan tarih ya da ay sayısı hata verir (\"NaN-NaN-NaN\" dönmez)", () => {

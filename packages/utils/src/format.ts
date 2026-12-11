@@ -121,13 +121,17 @@ export function slugifyDraft(value: string): string {
 }
 
 /**
- * "YYYY-AA-GG" tarihine ay ekler (eksi deger cikarir). Okunamayan tarih ya da
- * ay sayisi hata firlatir ("NaN-NaN-NaN" gibi gecersiz bir tarih donmez).
+ * "YYYY-AA-GG" tarihine ay ekler (eksi deger cikarir). Gun hedef ayda yoksa
+ * ayin son gunu alinir, sonraki aya tasmaz: 31.08.2026 + 6 ay = 28.02.2027,
+ * 29.02.2028 + 12 ay = 28.02.2029 (K-192). Okunamayan tarih ya da ay sayisi
+ * hata firlatir ("NaN-NaN-NaN" gibi gecersiz bir tarih donmez).
  */
 export function addMonthsToDate(date: string, months: number): string {
   // Eksik parca NaN olur; sonuc gecersiz tarihse hata.
   const [y = NaN, m = NaN, d = NaN] = date.split("-").map(Number);
-  const end = new Date(Date.UTC(y, m - 1 + months, d));
+  // Hedef ayin son gunu: bir sonraki ayin 0. gunu.
+  const lastDay = new Date(Date.UTC(y, m + months, 0)).getUTCDate();
+  const end = new Date(Date.UTC(y, m - 1 + months, Math.min(d, lastDay)));
   if (Number.isNaN(end.getTime())) throw new Error(`Tarihe ay eklenemedi: "${date}" + ${months}`);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${end.getUTCFullYear()}-${pad(end.getUTCMonth() + 1)}-${pad(end.getUTCDate())}`;

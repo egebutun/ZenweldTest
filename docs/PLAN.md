@@ -78,20 +78,15 @@ K-136 › 8).
    - Öneri: yalnızca o iş kapansın ve nedenini söylesin; anahtar en az 32
      karakter.
 
-**Tarih ve numaralar**
-
-2. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
-    03.03.2027 (28.02.2027 olmalı). Öneri: ayın son gününe sabitlensin.
-
 **Metinler ve görünüm**
 
-3. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
+2. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
     kural mesajları `packages/data`'da, panel metinleri ekranlarda.
     - Öneri: kural gerçek düzene göre yazılsın.
     - Kampanya rozetindeki "'e kadar" eki saatlerde yanlış düşüyor ("00:30'e
       kadar"; **ertelenen iş**). Öneri: "Bitiş: {tarih}". Rozetin metni de
       bu karara bağlı.
-4. **Taslak ve örnek uyarıları (K-186'dan kalan):** bu metinler sitenin
+3. **Taslak ve örnek uyarıları (K-186'dan kalan):** bu metinler sitenin
     değil, verinin geçici olduğunu söylüyor; kalsın mı?
     - Yasal metinlerin başındaki "Bu metin örnek bir taslaktır; yayına
       almadan önce hukuk danışmanınız tarafından hazırlanmalıdır." (11
@@ -101,21 +96,21 @@ K-136 › 8).
       "(örnek sınıflandırma; Zenweld'in listesi gelince değişecek)";
       örnek şemanın adı "Patlak şema (örnek)". Öneri: gerçek veri gelince
       kalksın.
-5. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
+4. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-6. **"online" yazımı (K-114):** "Showroom" ve "Full Dijital" kalır,
+5. **"online" yazımı (K-114):** "Showroom" ve "Full Dijital" kalır,
     "Makinası" "Makinesi" oldu (K-189); "online" (ör. online satıcı)
     kalsın mı, "çevrim içi" mi olsun?
 
 **SEO ve veri**
 
-7. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
+6. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
     B8.3): bağlantılar sayfada nerede dursun?
-8. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+7. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-9. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+8. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-10. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+9. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -250,7 +245,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 7);
+  - B8.3 menü bağlantıları (karar 2 › 6);
   - B8.4 kapaksız video;
   - B8.6 SEO.md'deki eski bilgiler.
 - **A1–A8 · Sayfa sayfa düzenleme:**

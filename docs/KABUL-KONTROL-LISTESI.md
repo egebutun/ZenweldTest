@@ -1630,6 +1630,8 @@ başlamadı), OZEL15;
 - [ ] Garantiler: bitiş tarihi değişikliği sitedeki sorgulamaya yansır; "+12
       ay" bitişe 12 ay ekler, kaldırılınca çıkarır; elle girilen tarih
       korunur.
+- [ ] Garantiler: bitişi 29.02.2028 olan kayıtta "+12 ay" 28.02.2029 yapar;
+      kaldırılınca 28.02.2028 olur (ayın son günü; K-192).
 
 **Veritabanı modunda Üyeler (KARARLAR K-35, K-36, K-99):**
 

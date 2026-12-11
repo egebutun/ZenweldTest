@@ -52,8 +52,9 @@ export const DEFAULT_WARRANTY_MONTHS = 24;
 
 /**
  * Panelde "uzatilmis garanti" acilip kapaninca bitis tarihine 12 ay eklenir
- * ya da cikarilir; elle girilmis tarih korunur (YYYY-AA-GG). 29 Subat + 12
- * ay 1 Mart olur (karar; IS-KURALLARI › 10).
+ * ya da cikarilir; elle girilmis tarih korunur (YYYY-AA-GG). Gun o ayda
+ * yoksa ayin son gunu alinir: 29 Subat + 12 ay 28 Subat olur, geri alininca
+ * 28 Subat'tan 12 ay cikar (K-40, K-192; IS-KURALLARI › 10).
  */
 export function toggledWarrantyExpiry(expiresAt: string, extended: boolean): string {
   return addMonthsToDate(expiresAt, extended ? 12 : -12);
