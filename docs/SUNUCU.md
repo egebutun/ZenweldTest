@@ -2493,7 +2493,8 @@ boyut, adres): [IS-KURALLARI.md › 23](IS-KURALLARI.md#23-yüklenen-dosyalar).
   alınmadan depoya yazılır (en fazla 1 GB, aşılırsa silinir, 413); tür ilk
   baytlardan bulunur (MP4, MOV, M4V, WebM, MKV; başka tür silinir, 400).
   Boş gövde (0 bayt) de silinir, 400.
-  Depo ya da ffmpeg yoksa 503. Yanıt `{ ok, upload, size }`; `upload`
+  Depo ya da ffmpeg yoksa 503: "Kendi videolarımız şu an yüklenemiyor;
+  YouTube videosu ekleyin." (panelin Videolar ekranındaki mesaj). Yanıt `{ ok, upload, size }`; `upload`
   videonun kaydında gönderilir ([Video hazırlama](#video-hazırlama)).
 - **Sunma:** `GET` ve `HEAD /dosya/<anahtar>`
   (`apps/zenweld-web/src/app/dosya/[...yol]/route.ts`): depodaki dosya

@@ -51,14 +51,6 @@ cevaplara bağlıdır.
    `Order.payment` havale ve kart alanlarını birlikte kabul ediyor;
    `ServiceRequest` hem merkez hem bayi noktası taşıyabiliyor. Tipler
    ikisini ayıracak şekilde sıkılaştırılır.
-2. **Oynak test: ana sayfa › "bayi haritası yakınlaşırken sayfadan çıkılınca
-   hata vermez"** (`tests/e2e/anasayfa.spec.ts`): toplu turda bir kez
-   düştü, tek başına 5/5 geçti. Makine yüklüyken yakınlaşma sayfadan
-   çıkılmadan bitebiliyor; testin ön koşulu ("çıkarken yakınlaşma
-   sürüyor") tutmuyor. Çıkış, yakınlaşma sürerken yapılmalı.
-3. **Video yüklemede yanlış mesaj:** dosya deposu ayarlı değilken
-   `/api/yonetim/video-yukle` "Görsel yükleme şu an kullanılamıyor…"
-   döndürüyor; video için "görsel" diyor. Kendi mesajı olmalı.
 
 ---
 
@@ -96,17 +88,14 @@ K-136 › 8).
       kalksın.
 4. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-5. **"online" yazımı (K-114):** "Showroom" ve "Full Dijital" kalır,
-    "Makinası" "Makinesi" oldu (K-189); "online" (ör. online satıcı)
-    kalsın mı, "çevrim içi" mi olsun?
 
 **Veri ve kod**
 
-6. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+5. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-7. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+6. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-8. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+7. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 

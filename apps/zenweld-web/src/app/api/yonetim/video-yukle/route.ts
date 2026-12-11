@@ -22,7 +22,8 @@ import { videoToolsAvailable } from "@/lib/server/video-worker";
  * hazirlamaya baslar (lib/server/video-worker.ts).
  *
  * Yalnizca gecerli panel oturumuyla (401) ve ayni siteden (403). Depo ayarli
- * degilse ya da sunucuda ffmpeg yoksa 503. Yukleme audit_log'a (files)
+ * degilse ya da sunucuda ffmpeg yoksa 503 ("Kendi videolarimiz su an
+ * yuklenemiyor; YouTube videosu ekleyin."). Yukleme audit_log'a (files)
  * yazilir.
  */
 
@@ -33,8 +34,8 @@ export async function POST(request: NextRequest) {
   const actor = await panelWriter(request);
   if (actor instanceof Response) return actor;
   const storage = fileStorage();
-  if (!storage) return json({ ok: false, error: tr.panel.uploadDisabled }, 503);
-  if (!(await videoToolsAvailable())) return json({ ok: false, error: VIDEO_TOOL_MISSING }, 503);
+  // Depo yoksa da ffmpeg yoksa da panelin Videolar ekranindaki ayni mesaj (gorsel degil, video).
+  if (!storage || !(await videoToolsAvailable())) return json({ ok: false, error: VIDEO_TOOL_MISSING }, 503);
 
   const { maxBytes } = UPLOAD_RULES.video;
   if (Number(request.headers.get("content-length") ?? 0) > maxBytes) return json({ ok: false, error: uploadSizeError("video") }, 413);

@@ -172,15 +172,18 @@ test("kategori kartları aynı boyda; görsel alanı her kartta aynı, lazer kay
 test("bayi haritası yakınlaşırken sayfadan çıkılınca hata vermez", async ({ page, problems }) => {
   // Leaflet yakinlasirken haritaya leaflet-zoom-anim ekler; yakinlasmayi CSS
   // gecisi bitince ya da 250 ms sonra bir zamanlayiciyla bitirir. Harita o
-  // arada kaldirildiysa zamanlayicinin adimi hata vermemeli (DealerMap'in
-  // temizligi). Eskiden test acilistaki 250 ms'lik yakinlasmayi yakalamaya
-  // calisiyordu; tarayici o sirada mesgulse kaciriyor, ara sira zaman asimina
-  // dusuyordu. Simdi: sayfa acildiktan sonra (+) ile yakinlasilir; gecis ve
-  // zamanlayici yalnizca bu testte 5 sn'ye uzatilir (makine yukluyken Force'a
-  // gecis 2 sn'yi asabiliyordu); yakinlasma surerken
-  // Force'a gecilir (harita kaldirilir) ve zamanlayicinin adiminin hatasiz
-  // calistigi beklenir.
-  type Olcum = { zoomingWhenRemoved?: boolean; leafletStepRan?: boolean };
+  // arada kaldirildiysa (map.remove) zamanlayicinin adimi hata vermemeli
+  // (DealerMap'in temizligi; yoksa "_leaflet_pos" hatasi). Testin on kosulu
+  // "harita kaldirilirken yakinlasma suruyor": eskiden gecis ve zamanlayici
+  // 5 sn'ye uzatiliyordu; makine yukluyken Force'a gecis bundan uzun surunce
+  // yakinlasma bitiyor, test ara sira dusuyordu. Simdi saate bagli degil:
+  // gecis bitmeyecek kadar uzun (10 dk), Leaflet'in 250 ms'lik zamanlayicisi
+  // da bekletilir. Harita sayfadan kalkinca (Force'a gecilince) yakinlasmanin
+  // surdugu kaydedilir; Leaflet haritayi kaldirinca (kabin _leaflet_id'si
+  // silinir; React'in temizligi sayfa degistikten biraz sonra calisir)
+  // bekletilen adim calistirilir ve hatasiz calistigi beklenir. Temizlik
+  // kapatilinca test duser (denendi).
+  type Olcum = { zoomingWhenRemoved?: boolean; leafletStepRan?: boolean; leafletStepHeld?: boolean };
   for (let i = 0; i < 3; i++) {
     await page.goto("/");
     // Isaretler cizildi (isaretin kutusu 0x0, gorunen kisim icindeki cizim).
@@ -188,34 +191,47 @@ test("bayi haritası yakınlaşırken sayfadan çıkılınca hata vermez", async
     const pane = page.locator(".leaflet-map-pane").first();
     // Acilistaki cerceveleme yakinlasmasi bitsin.
     await expect(pane).not.toHaveClass(/leaflet-zoom-anim/);
-    await page.addStyleTag({ content: ".leaflet-zoom-anim .leaflet-zoom-animated { transition-duration: 5s !important; }" });
+    await page.addStyleTag({ content: ".leaflet-zoom-anim .leaflet-zoom-animated { transition-duration: 600s !important; }" });
     await page.evaluate(() => {
       const w = window as unknown as Olcum;
       const pane = document.querySelector(".leaflet-map-pane")!;
+      const box = pane.closest(".leaflet-container") as (Element & { _leaflet_id?: number }) | null;
       const original = window.setTimeout;
-      // Leaflet'in yakinlasmayi bitiren 250 ms'lik zamanlayicisi 5 sn olur.
+      let held: (() => void) | undefined;
+      // Leaflet'in yakinlasmayi bitiren 250 ms'lik zamanlayicisi harita kalkana kadar bekler.
       window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => {
         if (ms === 250 && typeof fn === "function" && pane.classList.contains("leaflet-zoom-anim")) {
           window.setTimeout = original;
-          return original(() => {
-            try {
-              fn();
-            } finally {
-              w.leafletStepRan = true;
-            }
-          }, 5000);
+          held = () => fn(...args);
+          w.leafletStepHeld = true;
+          return original(() => {}, 0);
         }
         return original(fn, ms, ...args);
       }) as typeof window.setTimeout;
+      // Harita leaflet tarafindan kaldirilinca bekletilen adim calisir (hata
+      // verirse sayfa hatasi olarak yakalanir).
+      const runWhenRemoved = () => {
+        if (box?._leaflet_id !== undefined) {
+          original(runWhenRemoved, 20);
+          return;
+        }
+        try {
+          held?.();
+        } finally {
+          w.leafletStepRan = held !== undefined;
+        }
+      };
       // Harita sayfadan kaldirildigi an yakinlasma suruyor muydu?
       new MutationObserver((_, obs) => {
         if (pane.isConnected) return;
         obs.disconnect();
         w.zoomingWhenRemoved = pane.classList.contains("leaflet-zoom-anim");
+        runWhenRemoved();
       }).observe(document.body, { childList: true, subtree: true });
     });
     await page.locator(".leaflet-control-zoom-in").first().click();
     await expect(pane).toHaveClass(/leaflet-zoom-anim/);
+    await page.waitForFunction(() => (window as unknown as Olcum).leafletStepHeld === true);
     await page.locator("header nav").getByRole("link", { name: "FORCE" }).click();
     await expect(page).toHaveURL(/\/force$/);
     await page.waitForFunction(() => (window as unknown as Olcum).leafletStepRan === true);
