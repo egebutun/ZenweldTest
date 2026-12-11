@@ -96,6 +96,7 @@ const PAGES = {
   "/kayit": { name: "Üye Ol", title: "Üye Ol", description: "Zenweld hesabı oluşturun.", noindex: true },
   "/sifremi-unuttum": { name: "Şifremi Unuttum", title: "Şifremi Unuttum", description: "Şifre sıfırlama.", noindex: true },
   "/sifre-sifirla": { name: "Yeni Şifre", title: "Yeni Şifre", description: "Yeni şifre belirleyin.", noindex: true },
+  "/eposta-dogrula": { name: "E-posta Doğrulama", title: "E-posta Doğrulama", description: "Zenweld hesabınızın e-posta adresini doğrulayın.", noindex: true },
   "/cikis": { name: "Çıkış", title: "Çıkış", description: "Oturum kapatılıyor.", noindex: true },
   "/sepet": { name: "Sepetim", title: "Sepetim", description: "Zenweld alışveriş sepeti.", noindex: true },
   "/odeme": { name: "Ödeme", title: "Ödeme", description: "Siparişinizi tamamlayın.", noindex: true },

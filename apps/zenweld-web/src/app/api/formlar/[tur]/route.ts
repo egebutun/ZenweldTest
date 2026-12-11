@@ -121,9 +121,10 @@ export async function GET(request: NextRequest, context: Context) {
   if (!member) return json({ ok: false, error: tr.auth.errors.sessionEnded }, 401);
   if (tur === "servis-talepleri") return json({ ok: true, serviceRequests: await memberServiceRequests(db, member.id) });
   if (tur === "mesajlar") return json({ ok: true, messages: await memberSupportMessages(db, member.id) });
-  return tur === "teklifler"
-    ? json({ ok: true, quotes: await memberQuotes(db, member.id) })
-    : json({ ok: true, warranties: await withProductNames(await memberWarranties(db, member.email)) });
+  if (tur === "teklifler") return json({ ok: true, quotes: await memberQuotes(db, member.id) });
+  // Garantiler uyenin e-postasiyla eslesir: e-posta dogrulanana kadar liste bos (KARARLAR K-184).
+  if (member.emailVerified === false) return json({ ok: true, warranties: [] });
+  return json({ ok: true, warranties: await withProductNames(await memberWarranties(db, member.email)) });
 }
 
 /**

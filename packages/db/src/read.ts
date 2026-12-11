@@ -460,6 +460,8 @@ export function userRecord(u: typeof s.users.$inferSelect): ZenweldDatabase["use
     createdAt: iso(u.createdAt),
     lastLoginAt: isoOpt(u.lastLoginAt),
     newsletter: u.newsletter,
+    // Dogrulanmis uyede alan yazilmaz (demo kaydiyla ayni bicim; K-184).
+    ...(u.emailVerifiedAt ? {} : { emailVerified: false as const }),
   };
 }
 

@@ -714,7 +714,8 @@ başlamadı), OZEL15;
       e-postası kutusu isteğe bağlı ve boş gelir.
 - [ ] Kayıt olan üye **hemen** giriş yapmış olur ve Hesabım'a gider; panel
       onayı gerekmez; "Onay Bekliyor" yazısı hiçbir yerde yoktur.
-- [ ] Aynı e-postayla ikinci kayıt: "Bu e-posta adresi zaten kayıtlı."
+- [ ] Aynı e-postayla ikinci kayıt: "Bu e-postayla hesap açılamadı. Hesabınız
+      varsa giriş yapın ya da şifrenizi sıfırlayın."
 - [ ] Yönetici hesabıyla sitede giriş: "E-posta ya da şifre hatalı." (olmayan
       hesapla ve yanlış şifreyle de aynı mesaj).
 - [ ] Panelde askıya alınan üye giriş yapamaz; açık oturumu kapanır.
@@ -725,7 +726,7 @@ başlamadı), OZEL15;
       bağlantısı da `?next=` adresini taşır.
 - [ ] Veritabanı modunda Üye Ol'da **Hesap Oluştur**'a, Adreslerim'de
       **Kaydet**'e, sepette kupon **Uygula**'ya çift tıklama tek istek
-      gönderir (tek üye, tek adres; "zaten kayıtlı" hatası çıkmaz).
+      gönderir (tek üye, tek adres; "hesap açılamadı" hatası çıkmaz).
 - [ ] `/giris`'te Teknik Servis Girişi'nin altında "Bayi ya da satış
       temsilcisi misiniz? **B2B Girişi**"; bağlantı `/b2b`'yi açar:
       bembeyaz sayfa, üst menü, alt bilgi ve çerez kutusu yok, yalnızca
@@ -758,6 +759,27 @@ başlamadı), OZEL15;
       Gönderilen talep `IAD-<yıl>-<4 hane>` numarası ve "Yeni" durumuyla
       görünür; açık talep varken düğme görünmez.
 - [ ] Site ve panel oturumu ayrıdır; birinden çıkış diğerini etkilemez.
+- [ ] (Veritabanı modu, K-184) Yeni üye olunca Hesabım'ın üstünde "E-posta
+      adresiniz (…) henüz doğrulanmadı…" uyarısı çıkar; `users`'ta
+      `email_verified_at` boştur. Garantilerim "Garanti kayıtlarınızı görmek
+      için e-posta adresinizi doğrulayın." der (e-postaya kayıtlı garanti
+      olsa da). **Bağlantıyı Yeniden Gönder** hemen basılınca "Yeni bağlantı
+      15 dakikada bir istenebilir…" çıkar.
+- [ ] (Veritabanı modu, K-184) E-postadaki bağlantı `/eposta-dogrula`'yı
+      açar; sayfa açılınca doğrulamaz, **E-postamı Doğrula**'ya basınca
+      "E-posta adresiniz doğrulandı…" çıkar, Hesabım'daki uyarı kalkar ve
+      Garantilerim kayıtları gösterir. Aynı bağlantı ikinci kez "Bağlantı
+      geçersiz ya da süresi dolmuş…" verir. Yazışmalar › Üyelik'te
+      doğrulama e-postası bağlantısız görünür.
+- [ ] (Veritabanı modu, K-184) Kişiye özel kupon, e-postası doğrulanmamış
+      üyede "Bu kişiye özel kuponu kullanmak için e-posta adresinizi
+      doğrulayın…" der; doğrulanınca uygulanır.
+- [ ] Kayıtlı bir e-postayla Üye Ol denenince "Bu e-postayla hesap
+      açılamadı. Hesabınız varsa giriş yapın ya da şifrenizi sıfırlayın."
+      çıkar (e-postanın kayıtlı olduğu söylenmez). Veritabanı modunda
+      hesabın sahibine "Zenweld hesabınızla yeniden kayıt denendi" gider
+      (Yazışmalar › Üyelik); 15 dakika içinde tekrar denenince ikincisi
+      gitmez.
 - [ ] Veritabanı modunda üyelik: üye olunca `db:studio`'da
       `users`'ta görünür, şifre özeti `$argon2id$` ile başlar. Tarayıcının
       geliştirici araçlarında `zw_oturum` çerezi HttpOnly'dir; sayfa

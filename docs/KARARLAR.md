@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-183; yeni karar K-184'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-184; yeni karar K-185'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -32,7 +32,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 3. [Ürün seçenekleri](#3-ürün-seçenekleri) — K-13–K-19, K-70, K-126
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97, K-179, K-180, K-182
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136, K-181
-6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96, K-183
+6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96, K-183, K-184
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169, K-178
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160, K-174
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
@@ -579,6 +579,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kuponu kullanır.
 - Başka e-postayla giriş yapan üye kuponu kullanamaz: "Bu kupon
   hesabınıza tanımlı değil…".
+- Veritabanı modunda üyenin e-postası doğrulanmış olmalı (K-184).
 - Sepette ziyaretçiye uygulanır; e-posta ödeme adımında, giriş yapan
   üyeye göre denetlenir (sipariş yalnızca üyeden, K-21).
 - **Neden:** Sahibinin isteği; satış ekibinin yüz yüze verdiği indirim
@@ -852,6 +853,25 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Sahibinin kararı: e-postayı bilen biri hesabı (yöneticiyi de)
   tek adresten sürekli kilitli tutamasın; çok sayıda adresten deneyen de
   sınırsız tahmin yapamasın.
+
+### K-184 · E-posta doğrulaması
+- Veritabanı modunda:
+  - Yeni üye kayıttan hemen sonra giriş yapmış olur ve siteyi kullanır
+    (K-34 sürer). E-postasına tek kullanımlık doğrulama bağlantısı gider;
+    bağlantı 24 saat geçerlidir, Hesabım'dan 15 dakikada bir yeniden
+    istenir.
+  - E-posta doğrulanana kadar e-postaya bağlı bilgiler kapalıdır:
+    Hesabım › Garantilerim, garanti faturası ve kişiye özel kupon (K-86).
+  - Kayıtlı bir e-postayla kayıt denenince mesaj e-postanın kayıtlı
+    olduğunu açıkça söylemez ("Bu e-postayla hesap açılamadı…"); hesap
+    aktif bir site üyesininse sahibine "bu adresle kayıt denendi" e-postası
+    gider (aynı adrese 15 dakikada bir).
+  - Şifre sıfırlama bağlantısıyla şifresini yenileyen üye de doğrulanmış
+    sayılır. Bu kararın öncesinde açılmış hesaplar doğrulanmış sayılır.
+- Demo modunda doğrulama yoktur.
+- **Neden:** Sahibinin kararı: başkasının e-postasıyla kaydolan, o kişinin
+  garanti kaydını, faturasını ve kişiye özel kuponunu görüp kullanamasın;
+  site yine hemen kullanılsın.
 
 ---
 

@@ -16,6 +16,7 @@ import { useAuth, ROLE_LABELS } from "@zenweld/auth";
 import { Badge, EmptyState } from "@zenweld/ui";
 import Link from "@/components/common/Link";
 import { ButtonLink } from "@/components/common/ButtonLink";
+import { EmailVerifyNotice } from "./EmailVerifyNotice";
 import { useT } from "@/lib/i18n-client";
 import { fill } from "@zenweld/utils";
 
@@ -65,6 +66,8 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           <Badge tone="dark">{ROLE_LABELS[user.role]}</Badge>
         </p>
       </div>
+
+      <EmailVerifyNotice />
 
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
         <aside>

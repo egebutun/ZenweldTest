@@ -533,6 +533,11 @@ export interface User {
   newsletter: boolean;
   /** Son degisiklik ani; yalnizca veritabani modunda panelin okudugu uyede (K-99) */
   updatedAt?: string;
+  /**
+   * E-posta dogrulanmadiysa false (yalnizca veritabani modu; KARARLAR K-184).
+   * Yoksa dogrulanmis sayilir: demo modunda dogrulama yoktur.
+   */
+  emailVerified?: false;
 }
 
 export interface Address {

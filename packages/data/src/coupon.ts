@@ -156,6 +156,8 @@ export interface CouponCartLine {
 /**
  * Kuponun neden uygulanmadigi. invalid: kod yok ya da kupon pasif;
  * notForYou: kisiye ozel kupon giris yapan uyenin e-postasina tanimli degil;
+ * unverified: kupon uyenin e-postasina tanimli ama e-posta dogrulanmamis
+ * (yalnizca veritabani modu; KARARLAR K-184);
  * unavailable: yalnizca tarayicida, kupon sunucuda denetlenemedi (baglanti
  * ya da sunucu hatasi; gecici, yeniden sorulur; kod incelemesi 1.6).
  */
@@ -165,6 +167,7 @@ type CouponProblem =
   | "expired"
   | "exhausted"
   | "notForYou"
+  | "unverified"
   | "userLimit"
   | "minTotal"
   | "noEligible"
@@ -206,8 +209,9 @@ export function evaluateCoupon(
     redemptions,
     userId,
     userEmail,
+    emailVerified = true,
     at = new Date(),
-  }: { redemptions: CouponRedemption[]; userId?: string; userEmail?: string; at?: Date },
+  }: { redemptions: CouponRedemption[]; userId?: string; userEmail?: string; emailVerified?: boolean; at?: Date },
 ): CouponResult {
   if (!coupon) return { ok: false, problem: "invalid" };
   const status = couponStatus(coupon, couponUsageCount(coupon.id, redemptions), at);
@@ -215,6 +219,10 @@ export function evaluateCoupon(
   if (status !== "active") return { ok: false, coupon, problem: status };
   if (userEmail !== undefined && !couponAllowsEmail(coupon, userEmail)) {
     return { ok: false, coupon, problem: "notForYou" };
+  }
+  // Kisiye ozel kupon e-postasi dogrulanmis uyede gecer (K-184): baskasinin e-postasiyla acilan hesap kullanamasin.
+  if (userEmail !== undefined && coupon.audience !== "all" && !emailVerified) {
+    return { ok: false, coupon, problem: "unverified" };
   }
   if (coupon.perUserLimit && userId && couponUsageCount(coupon.id, redemptions, userId) >= coupon.perUserLimit) {
     return { ok: false, coupon, problem: "userLimit" };

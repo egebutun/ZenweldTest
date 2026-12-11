@@ -442,7 +442,8 @@ export const tr = {
         "Üyelik oluşturulamadı: tarayıcınızın deposu dolu. Tarayıcının bu siteye ait verilerini temizleyip tekrar deneyin.",
       tooManyAttempts: "Çok fazla deneme yapıldı. {minutes} dakika sonra tekrar deneyin.",
       suspended: "Hesabınız askıya alınmış. Lütfen bizimle iletişime geçin.",
-      emailTaken: "Bu e-posta adresi zaten kayıtlı.",
+      // Kayitli e-postayla kayit: e-postanin kayitli oldugu acikca soylenmez (KARARLAR K-184).
+      emailTaken: "Bu e-postayla hesap açılamadı. Hesabınız varsa giriş yapın ya da şifrenizi sıfırlayın.",
       invalidEmail: "Geçerli bir e-posta adresi girin.",
       missingFields: "Zorunlu alanları doldurun.",
       passwordTooShort: "Şifre en az {min} karakter olmalıdır.",
@@ -452,6 +453,7 @@ export const tr = {
       failed: "İşlem yapılamadı. Lütfen tekrar deneyin.",
       unreachable: "Sunucuya ulaşılamadı. Lütfen tekrar deneyin.",
       resetLinkInvalid: "Bağlantı geçersiz ya da süresi dolmuş. Lütfen yeniden şifre sıfırlama isteyin.",
+      verifyLinkInvalid: "Bağlantı geçersiz ya da süresi dolmuş. Hesabım'dan yeni doğrulama bağlantısı isteyebilirsiniz.",
     },
     /** Sifre sifirlama (KARARLAR K-95) */
     reset: {
@@ -468,6 +470,30 @@ export const tr = {
         "Merhaba,\n\nZenweld hesabınız için şifre sıfırlama istendi. Yeni şifre belirlemek için aşağıdaki bağlantıyı açın. Bağlantı 1 saat geçerlidir ve bir kez kullanılabilir.\n\n{link}\n\nBu isteği siz yapmadıysanız bu e-postayı dikkate almayın; şifreniz değişmez.",
       /** Yazismalarda baglantinin yerine (baglanti saklanmaz) */
       linkHidden: "(sıfırlama bağlantısı; güvenlik için saklanmaz)",
+    },
+    /** E-posta dogrulama (KARARLAR K-184; yalnizca veritabani modu) */
+    verify: {
+      title: "E-posta Doğrulama",
+      intro: "Zenweld hesabınızın e-posta adresini doğrulamak için aşağıdaki düğmeye basın.",
+      submit: "E-postamı Doğrula",
+      done: "E-posta adresiniz doğrulandı. Garanti kayıtlarınız ve size özel kuponlar artık açık.",
+      goAccount: "Hesabıma Git",
+      banner:
+        "E-posta adresiniz ({email}) henüz doğrulanmadı. Garanti kayıtlarınız ve size özel kuponlar doğrulayınca açılır. Doğrulama bağlantısı e-postanıza gönderildi.",
+      resend: "Bağlantıyı Yeniden Gönder",
+      resent: "Doğrulama bağlantısı {email} adresine gönderildi. Gelen kutunuzda yoksa istenmeyen e-postalara bakın.",
+      tooSoon: "Yeni bağlantı 15 dakikada bir istenebilir. Lütfen biraz sonra tekrar deneyin.",
+      alreadyVerified: "E-posta adresiniz zaten doğrulanmış.",
+      warrantiesLocked: "Garanti kayıtlarınızı görmek için e-posta adresinizi doğrulayın.",
+      mailSubject: "Zenweld e-posta doğrulama",
+      mailBody:
+        "Merhaba,\n\nZenweld hesabınızın e-posta adresini doğrulamak için aşağıdaki bağlantıyı açın. Bağlantı 24 saat geçerlidir ve bir kez kullanılabilir.\n\n{link}\n\nDoğrulayınca garanti kayıtlarınız ve size özel kuponlar Hesabım'da açılır. Bu hesabı siz açmadıysanız bu e-postayı dikkate almayın.",
+      /** Yazismalarda baglantinin yerine (baglanti saklanmaz) */
+      linkHidden: "(doğrulama bağlantısı; güvenlik için saklanmaz)",
+      /** Kayitli e-postayla kayit denenince hesabin sahibine (K-184) */
+      noticeSubject: "Zenweld hesabınızla yeniden kayıt denendi",
+      noticeBody:
+        "Merhaba,\n\nBu e-posta adresiyle Zenweld'de yeni bir hesap açılmak istendi. Bu adresle zaten bir hesabınız olduğu için yeni hesap açılmadı; hesabınızda bir değişiklik olmadı.\n\nŞifrenizi hatırlamıyorsanız yeni şifreyi buradan belirleyebilirsiniz: {link}\n\nBu isteği siz yapmadıysanız bu e-postayı dikkate almayın.",
     },
   },
   account: {
@@ -941,6 +967,7 @@ export const tr = {
       userLimit: "Bu kuponu kullanım hakkınız dolmuş.",
       minTotal: "Bu kupon {amount} ve üzeri sepetlerde geçerlidir.",
       noEligible: "Sepetinizde bu kuponun geçerli olduğu ürün yok.",
+      unverified: "Bu kişiye özel kuponu kullanmak için e-posta adresinizi doğrulayın. Doğrulama bağlantısını Hesabım'dan yeniden isteyebilirsiniz.",
       unavailable: "Kupon şu an doğrulanamadı; birkaç saniye içinde yeniden denenecek.",
     },
     couponBlock: "Kupon uygulanamıyor: {reason} Kuponu kaldırarak devam edebilirsiniz.",

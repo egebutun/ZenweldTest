@@ -189,16 +189,21 @@ export interface ResetTokens {
   replace(ownerId: string, token: { tokenHash: string; createdAt: Date; expiresAt: Date }): Promise<void>;
 }
 
-/** Yeni sifirlama baglantisi; hesabin son baglantisindan 15 dakika gecmediyse null. */
+/**
+ * Yeni tek kullanimlik baglanti (sifre sifirlama; e-posta dogrulamada
+ * rules: VERIFY_RULES); hesabin son baglantisindan bekleme suresi
+ * gecmediyse null.
+ */
 export async function issueResetToken(
   tokens: ResetTokens,
   ownerId: string,
   now: Date,
+  rules: { lifetimeMs: number; cooldownMs: number } = RESET_RULES,
 ): Promise<{ token: string; expiresAt: Date } | null> {
   const latest = await tokens.latestCreatedAt(ownerId);
-  if (latest && now.getTime() - latest.getTime() < RESET_RULES.cooldownMs) return null;
+  if (latest && now.getTime() - latest.getTime() < rules.cooldownMs) return null;
   const { token, digest } = newToken();
-  const expiresAt = new Date(now.getTime() + RESET_RULES.lifetimeMs);
+  const expiresAt = new Date(now.getTime() + rules.lifetimeMs);
   await tokens.replace(ownerId, { tokenHash: digest, createdAt: now, expiresAt });
   return { token, expiresAt };
 }

@@ -365,6 +365,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0039_basarisiz-panel-girisi.sql` | `audit_log.action` başarısız panel girişini de kabul eder (`login_failed`) |
 | `0040_gonderen-kayitta-degil.sql` | `email_log.sender_mismatch`: yalnızca kayıt numarasıyla eşleşen gelen e-postanın göndereni kayıttaki adres değil (panelde uyarı) |
 | `0041_giris-kilidi-adres-basina.sql` | Yanlış şifre sayacı hesap + adres başına: `login_attempts` tablosu; `users` ve `service_accounts`'taki `failed_login_count`, `failed_login_since`, `login_locked_until` kaldırıldı (K-183; içlerindeki en çok 15 dakikalık kilitler düşer) |
+| `0042_eposta-dogrulama.sql` | E-posta doğrulaması: `users.email_verified_at` ve `email_verification_tokens` (K-184); o günkü hesaplar doğrulanmış sayılır |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -722,6 +723,26 @@ dosyaları derlemede atılır.
   dakika kapatıldı" eklenir). Sayaç sunucunun belleğindedir (birden çok
   sunucuda her biri ayrı sayar; sunucu yeniden başlayınca sıfırlanır);
   adres bilinmiyorsa sayılmaz ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi).
+- **E-posta doğrulaması (K-184; `packages/auth/src/server/email-verification.ts`):**
+  Kayıtta (`register`) üye doğrulanmamış açılır ve 32 baytlık anahtar
+  üretilir; özeti `email_verification_tokens`'a (bağlantının gittiği
+  adresle) yazılır. Bağlantı (`<NEXT_PUBLIC_SITE_URL>/eposta-dogrula?anahtar=…`)
+  yanıttan sonra üyeye gider ("Zenweld e-posta doğrulama", tür `uye`);
+  yazışmalara bağlantısız kaydedilir. `POST /api/uyelik/eposta-dogrula`
+  anahtarı alır (oturum gerekmez): 24 saat içinde, kullanılmamışsa ve üyenin
+  bugünkü e-postasına gitmişse `users.email_verified_at` yazılır.
+  `POST /api/uyelik/dogrulama-gonder` (oturumla) yeni bağlantı üretir; 15
+  dakikada bir (erken: 429), yenisi eskilerini siler; doğrulanmış üyede
+  `{verified: true}`. Doğrulanana kadar `/api/formlar/garantiler` boş liste,
+  `/api/garanti/fatura` 404 döner; kişiye özel kupon (`checkCartCoupon`,
+  `placeOrder`) `unverified` sorunuyla uygulanmaz (`siteMember` ›
+  `emailVerified`). Şifre sıfırlama bağlantısıyla yeni şifre belirlenince
+  üye doğrulanmış sayılır. Kayıtlı e-postayla kayıt 409 ve genel mesaj alır;
+  şifre yine özetlenir (yanıt süresi aynı); hesap aktif bir site üyesininse
+  yanıttan sonra sahibine "Zenweld hesabınızla yeniden kayıt denendi"
+  e-postası gider (aynı adrese 15 dakikada bir; sayaç sunucunun belleğinde,
+  `lib/server/attempts.ts` › `registerNoticeDue`). Tarayıcıya giden üye
+  kaydında doğrulanmamış üyede `emailVerified: false` vardır.
 - **Şifre sıfırlama (K-95; `packages/auth/src/server/password-reset.ts`):**
   `POST /api/uyelik/sifre-unuttum` hesap olsa da olmasa da aynı yanıtı
   verir; hesap aktif bir üyeyse 32 baytlık anahtar üretilir, özeti
@@ -735,7 +756,8 @@ dosyaları derlemede atılır.
   bağlantı yazılmaz. `POST /api/uyelik/sifre-sifirla` anahtarı ve yeni
   şifreyi alır: 1 saat içinde ve kullanılmamışsa şifre değişir, bağlantı
   kullanılmış olur, üyenin bütün oturumları silinir, yanlış şifre
-  sayaçları (her adreste) silinir. Demo modunda e-posta gitmez.
+  sayaçları (her adreste) silinir, e-posta doğrulanmış sayılır (K-184).
+  Demo modunda e-posta gitmez.
 - **`npm run yonetici:olustur`:** `DATABASE_URL`'deki veritabanında e-posta,
   ad, soyad, telefon ve şifre (ekrana yazılmaz, iki kez) sorup yönetici
   hesabı açar. Canlıya hiç hesap yüklenmediği için (K-91) ilk yönetici

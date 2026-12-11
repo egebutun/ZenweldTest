@@ -295,6 +295,8 @@ export function seedTables(data: ZenweldDatabase): SeedTable[] {
     createdAt: required(u.createdAt),
     updatedAt: required(u.createdAt),
     lastLoginAt: date(u.lastLoginAt),
+    // Ornek hesaplar e-postasi dogrulanmis yuklenir (KARARLAR K-184).
+    emailVerifiedAt: u.emailVerified === false ? null : required(u.createdAt),
   }));
   // Teknik servis paneli (KARARLAR K-131): bayisi olmayan kayit yazilmaz.
   const serviceAccounts = data.serviceAccounts

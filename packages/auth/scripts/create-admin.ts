@@ -126,6 +126,8 @@ async function main() {
       firstName,
       lastName,
       phone,
+      // Yoneticide e-posta dogrulamasi gerekmez (uyelikteki bilgiler yoktur; K-184).
+      emailVerifiedAt: new Date(),
     });
     console.log(`Yönetici hesabı açıldı: ${email}.`);
   } catch (error) {

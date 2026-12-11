@@ -67,6 +67,12 @@ interface AuthContextValue {
   requestPasswordReset: (email: string) => Promise<AuthResult>;
   /** E-postadaki baglantinin anahtariyla yeni sifre. */
   resetPassword: (token: string, password: string) => Promise<AuthResult>;
+  /**
+   * E-postadaki dogrulama baglantisinin anahtariyla e-posta dogrulanir
+   * (KARARLAR K-184; yalnizca veritabani modu). Giris yapilmissa uye
+   * yeniden okunur (dogrulanmis olarak).
+   */
+  verifyEmail: (token: string) => Promise<AuthResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -175,6 +181,13 @@ function ServerAuth({ children, api }: { children: ReactNode; api: string }) {
         const answer = await call(api, "sifre-sifirla", { token, password });
         if (!answer.ok) return { ok: false, error: answer.error };
         setUser(null);
+        return { ok: true };
+      },
+      verifyEmail: async (token) => {
+        const answer = await call(api, "eposta-dogrula", { token });
+        if (!answer.ok) return { ok: false, error: answer.error ?? AUTH_ERRORS.verifyLinkInvalid };
+        const me = await call(api, "ben");
+        if (me.ok) setUser(me.user ?? null);
         return { ok: true };
       },
     }),
@@ -327,6 +340,11 @@ function BrowserAuth({
     async () => ({ ok: false, error: AUTH_ERRORS.resetLinkInvalid }),
     [],
   );
+  // Demo modunda e-posta dogrulamasi yoktur (K-184); dogrulama baglantisi da yoktur.
+  const verifyEmail = useCallback<AuthContextValue["verifyEmail"]>(
+    async () => ({ ok: false, error: AUTH_ERRORS.verifyLinkInvalid }),
+    [],
+  );
 
   const value = useMemo(
     () => ({
@@ -341,8 +359,9 @@ function BrowserAuth({
       deleteAccount,
       requestPasswordReset,
       resetPassword,
+      verifyEmail,
     }),
-    [user, ready, login, logout, register, updateProfile, changePassword, deleteAccount, requestPasswordReset, resetPassword],
+    [user, ready, login, logout, register, updateProfile, changePassword, deleteAccount, requestPasswordReset, resetPassword, verifyEmail],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

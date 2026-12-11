@@ -1461,6 +1461,32 @@ adreslerden toplam 50 yanlışta hesap herkese 15 dakika kapalı. Site oturumu
 - **Kayıt:** E-posta benzersizdir (büyük/küçük harf duyarsız), şifre en az 8
   karakter (KARARLAR K-94; var olan şifreler etkilenmez). Yeni üye **hemen
   aktiftir**; panelden onay gerekmez (karar).
+  - Kayıtlı bir e-postayla kayıt denenince: "Bu e-postayla hesap açılamadı.
+    Hesabınız varsa giriş yapın ya da şifrenizi sıfırlayın." Mesaj
+    e-postanın kayıtlı olduğunu açıkça söylemez. Veritabanı modunda hesap
+    aktif bir site üyesininse sahibine "Zenweld hesabınızla yeniden kayıt
+    denendi" e-postası gider (aynı adrese 15 dakikada bir; K-184).
+- **E-posta doğrulaması (veritabanı modu; K-184):** Yeni üye kayıttan hemen
+  sonra giriş yapmış olur ve siteyi kullanır (sipariş, teklif, servis
+  talebi). E-postasına doğrulama bağlantısı gider.
+  - Bağlantı 24 saat geçerli ve tek kullanımlıktır; `/eposta-dogrula`
+    sayfasında düğmeye basınca e-posta doğrulanır (oturum gerekmez).
+    Bağlantı üyenin bugünkü e-postasına gitmemişse doğrulamaz.
+  - Doğrulanana kadar kapalı: Hesabım › Garantilerim (garantiler üyenin
+    e-postasıyla eşleşir), garanti faturasının indirilmesi ve kişiye özel
+    kupon ("Bu kişiye özel kuponu kullanmak için e-posta adresinizi
+    doğrulayın…"; [21](#21-kuponlar)).
+  - Hesabım'ın üstünde uyarı ve **Bağlantıyı Yeniden Gönder**: 15 dakikada
+    bir; yeni bağlantı eskisini geçersiz kılar. Erken istenirse "Yeni
+    bağlantı 15 dakikada bir istenebilir…".
+  - Şifre sıfırlama bağlantısıyla yeni şifre belirleyen üye de doğrulanmış
+    sayılır (bağlantı e-postasına gitti).
+  - K-184'ten önce açılmış hesaplar ve örnek veri hesapları doğrulanmış
+    sayılır; yönetici hesaplarında doğrulama gerekmez.
+  - **Örnek:** 09:00'da kaydolan üyenin bağlantısı ertesi gün 09:00'a kadar
+    geçerli; 09:10'da yeniden istenirse verilmez, 09:15'te verilir ve
+    09:00'daki bağlantı geçersiz olur.
+  - Demo modunda doğrulama yoktur; herkes doğrulanmış sayılır.
 - **Giriş (K-94):** Hesap yoksa, bu bölüme ait değilse ya da şifre yanlışsa
   tek mesaj: "E-posta ya da şifre hatalı."
 - **Yanlış şifre sınırı (veritabanı modu; K-183):**
@@ -2027,7 +2053,10 @@ saymaz.
 2. **Kişiye özel kupon:** Giriş yapan üyenin e-postası (büyük/küçük harf
    fark etmez) kuponun e-postalarından biri değilse uygulanmaz: "Bu kupon
    hesabınıza tanımlı değil. Kuponun verildiği e-posta adresiyle giriş
-   yapın."
+   yapın." Veritabanı modunda e-posta tanımlı ama doğrulanmamışsa: "Bu
+   kişiye özel kuponu kullanmak için e-posta adresinizi doğrulayın.
+   Doğrulama bağlantısını Hesabım'dan yeniden isteyebilirsiniz." (K-184;
+   [16](#16-üyelik-ve-oturum)).
 3. **Kişi başı sınır:** Üyenin geçerli kullanım sayısı sınıra ulaştıysa
    kupon uygulanmaz.
    - 2 ve 3 sepette ziyaretçiyken denetlenmez (kupon uygulanır; kişiye

@@ -35,7 +35,13 @@ export const EMAIL_KINDS = [
   },
   { type: "garanti", label: "Garanti", zenweld: true, sends: "Garanti kaydında kayıt bilgileri Zenweld'e gider." },
   { type: "yorum", label: "Yorum", zenweld: true, sends: "Ürün yorumu yazılınca onay bekleyen yorum Zenweld'e gider." },
-  { type: "uye", label: "Üyelik", zenweld: true, sends: "Yeni üyelikte üyenin bilgileri Zenweld'e gider." },
+  {
+    type: "uye",
+    label: "Üyelik",
+    zenweld: true,
+    sends:
+      "Yeni üyelikte üyenin bilgileri Zenweld'e, üyeye e-posta doğrulama bağlantısı gider; kayıtlı bir e-postayla kayıt denenince hesabın sahibine bilgi gider.",
+  },
   { type: "iletisim", label: "İletişim", zenweld: true, sends: "İletişim formundaki mesaj Zenweld'e gider." },
   { type: "urun-destek", label: "Ürün Sorusu", zenweld: true, sends: "Ürün sayfasından sorulan soru Zenweld'e gider." },
   { type: "bayilik", label: "Bayilik", zenweld: true, sends: "Bayilik başvurusu Zenweld'e gider." },

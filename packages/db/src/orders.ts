@@ -88,7 +88,8 @@ import { newId, record, text } from "./panel";
 export type OrderDb = PgDatabase<NodePgQueryResultHKT, typeof s>;
 
 /** Siparisi veren uye (oturumdan; tarayicidan gelen kimlik kullanilmaz). */
-export type Member = Pick<User, "id" | "role" | "email" | "firstName" | "lastName" | "phone">;
+/** Siparis veren uye; emailVerified: false ise e-postasi dogrulanmamis (kisiye ozel kupon kapali; K-184). */
+export type Member = Pick<User, "id" | "role" | "email" | "firstName" | "lastName" | "phone" | "emailVerified">;
 
 export interface OrderFailure {
   ok: false;
@@ -158,6 +159,7 @@ async function evaluate(
     redemptions: couponRedemptions,
     userId: member?.id,
     userEmail: member?.email,
+    emailVerified: member?.emailVerified !== false,
     at,
   });
 }

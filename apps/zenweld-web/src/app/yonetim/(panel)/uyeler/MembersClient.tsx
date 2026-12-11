@@ -110,6 +110,8 @@ export function MembersClient({ page }: { page?: ListPage<User> }) {
                     {u.firstName} {u.lastName}
                   </div>
                   <div className="text-xs text-zw-grey-500">{u.email}</div>
+                  {/* Veritabani modunda e-postasi dogrulanmamis uye (KARARLAR K-184). */}
+                  {u.emailVerified === false && <div className="text-[11px] font-semibold text-amber-700">E-posta doğrulanmadı</div>}
                   <div className="text-xs text-zw-grey-400">{u.phone}</div>
                 </td>
                 <td className="px-4 py-2.5 text-zw-grey-600">

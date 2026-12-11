@@ -7,5 +7,6 @@ export * from "./accounts";
 export * from "./password";
 export * from "./session";
 export * from "./password-reset";
+export * from "./email-verification";
 export * from "./account-data";
 export * from "./service";

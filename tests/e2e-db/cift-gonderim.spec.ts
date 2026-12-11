@@ -1,4 +1,5 @@
 import type { Page, Route } from "@playwright/test";
+import { tr } from "@zenweld/i18n";
 import { field, newEmail } from "../e2e/yardimci";
 import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
 import { PLAIN_EQUIPMENT } from "../ornek-veri";
@@ -39,7 +40,7 @@ test("üyelik formunda çift tıklama tek kayıt; 'e-posta kayıtlı' hatası ç
   await page.getByRole("button", { name: "Hesap Oluştur" }).dblclick();
   await expect(page).toHaveURL(/\/hesabim$/);
   expect(hits.count).toBe(1);
-  await expect(main).not.toContainText("zaten kayıtlı");
+  await expect(main).not.toContainText(tr.auth.errors.emailTaken);
   expect(problems).toEqual([]);
 });
 

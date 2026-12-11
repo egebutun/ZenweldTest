@@ -1091,8 +1091,11 @@ Adres: `/sepet`. Sepet için giriş gerekmez; ödeme adımında istenir.
       değil.", "Bu kupon <tarih> tarihinde başlıyor.", "Bu kuponun süresi
       dolmuş.", "Bu kuponun kullanım sınırı dolmuş.", "Bu kupon hesabınıza
       tanımlı değil. Kuponun verildiği e-posta adresiyle giriş yapın."
-      (kişiye özel kupon, başka e-postayla giriş yapmış üyede), "Bu kuponu
-      kullanım hakkınız dolmuş." (giriş yapmış üyede), "Bu kupon <tutar> ve
+      (kişiye özel kupon, başka e-postayla giriş yapmış üyede), "Bu kişiye
+      özel kuponu kullanmak için e-posta adresinizi doğrulayın. Doğrulama
+      bağlantısını Hesabım'dan yeniden isteyebilirsiniz." (veritabanı
+      modunda, kupon üyenin e-postasına tanımlı ama e-posta doğrulanmamış;
+      K-184), "Bu kuponu kullanım hakkınız dolmuş." (giriş yapmış üyede), "Bu kupon <tutar> ve
       üzeri sepetlerde geçerlidir.", "Sepetinizde bu kuponun geçerli olduğu
       ürün yok."
     - Kişiye özel kupon giriş yapmamış ziyaretçiye de uygulanır; altında
@@ -1389,8 +1392,13 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
     boş gelir.
 - KVKK notu ve bot tuzağı vardır.
 - **Hata mesajları:** "Şifreler eşleşmiyor.", "Üye olmak için Kullanım
-  Koşulları'nı kabul etmelisiniz.", "Bu e-posta adresi zaten kayıtlı.", "Şifre
-  en az 8 karakter olmalıdır."
+  Koşulları'nı kabul etmelisiniz.", "Bu e-postayla hesap açılamadı.
+  Hesabınız varsa giriş yapın ya da şifrenizi sıfırlayın." (kayıtlı
+  e-posta; e-postanın kayıtlı olduğu açıkça söylenmez, K-184), "Şifre en az
+  8 karakter olmalıdır."
+  - Veritabanı modunda kayıtlı e-postayla kayıt denenince hesap aktif bir
+    site üyesininse sahibine "Zenweld hesabınızla yeniden kayıt denendi"
+    e-postası gider (aynı adrese 15 dakikada bir).
 - **Hesap Oluştur** istek sürerken kapalıdır; iki kez basılınca ikinci
   kayıt denenmez.
 - **Kayıt sonrası:**
@@ -1402,6 +1410,28 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
     adresi giriş sayfasına taşır.
   - `info@zenweld.com`'a "Yeni üye" e-postası gider: ad, e-posta, telefon,
     şehir, tür, firma ve bülten izni.
+  - **Veritabanı modunda** üyenin e-postasına "Zenweld e-posta doğrulama"
+    bağlantısı gider (24 saat geçerli, tek kullanımlık; K-184). E-posta
+    doğrulanana kadar Garantilerim, garanti faturası ve kişiye özel kupon
+    kapalıdır; site ve diğer işlemler açıktır. Demo modunda doğrulama
+    yoktur.
+
+### E-posta Doğrulama (`/eposta-dogrula`; veritabanı modu)
+
+E-postadaki doğrulama bağlantısı bu sayfayı açar
+(`/eposta-dogrula?anahtar=…`). Oturum gerekmez.
+
+- "Zenweld hesabınızın e-posta adresini doğrulamak için aşağıdaki düğmeye
+  basın." ve **E-postamı Doğrula**. Sayfanın açılması doğrulamaz; düğmeye
+  basınca doğrulanır.
+- Başarılıysa: "E-posta adresiniz doğrulandı. Garanti kayıtlarınız ve size
+  özel kuponlar artık açık." ve **Hesabıma Git** (girişsizse giriş
+  sayfasına, oradan Hesabım'a).
+- Bağlantı yoksa, süresi dolmuşsa, kullanılmışsa ya da yerine yenisi
+  istendiyse: "Bağlantı geçersiz ya da süresi dolmuş. Hesabım'dan yeni
+  doğrulama bağlantısı isteyebilirsiniz."
+- Demo modunda bağlantı yoktur; düğme aynı hatayı verir.
+- Sayfa arama motorlarına kapalıdır.
 
 ### Şifremi Unuttum (`/sifremi-unuttum`)
 
@@ -1460,6 +1490,17 @@ Adres: `/hesabim/...`.
   sayfaya dönülür (ör. bir sipariş detayı).
 - **Üst kısım:** "Hoş geldiniz, <Ad Soyad>" ve hesap türü rozeti (Bireysel /
   Kurumsal).
+- **E-posta doğrulanmadıysa** (veritabanı modu; K-184): bütün Hesabım
+  sayfalarının üstünde uyarı: "E-posta adresiniz (<e-posta>) henüz
+  doğrulanmadı. Garanti kayıtlarınız ve size özel kuponlar doğrulayınca
+  açılır. Doğrulama bağlantısı e-postanıza gönderildi." ve **Bağlantıyı
+  Yeniden Gönder**.
+  - Gönderilince: "Doğrulama bağlantısı <e-posta> adresine gönderildi. Gelen
+    kutunuzda yoksa istenmeyen e-postalara bakın." Yeni bağlantı eskisini
+    geçersiz kılar.
+  - 15 dakika dolmadan: "Yeni bağlantı 15 dakikada bir istenebilir. Lütfen
+    biraz sonra tekrar deneyin."
+  - Doğrulanınca uyarı kalkar.
 - **Menü:** Genel Bakış, Profil, Tekliflerim, Siparişlerim, Favorilerim,
   Garantilerim, Servis Taleplerim, Mesajlarım, Adreslerim. Alt sayfalarda da (ör. sipariş
   detayı) ilgili menü seçili kalır.
@@ -1600,6 +1641,9 @@ gelir; gelene kadar "…" yazar.
 
 - **Kapsam:** Üyenin e-posta adresiyle yapılmış garanti kayıtları
   (büyük/küçük harf farkı gözetilmez).
+- **E-posta doğrulanmadıysa** (veritabanı modu; K-184): kayıtlar
+  gösterilmez; "Garanti kayıtlarınızı görmek için e-posta adresinizi
+  doğrulayın." yazar. Faturası da açılmaz.
 - **Kart:** Ürün, seri numarası, kayıt tarihi, garanti başlangıcı (kayıt
   gününden farklıysa, geç kayıtta), garanti bitişi ve +12 ay eklenmiş
   garantide (Force serisinin +1 yılı ya da panelde verilen) "Uzatılmış

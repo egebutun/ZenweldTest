@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
+import { fill } from "@zenweld/utils";
 import { demoAccount, field, newEmail } from "../e2e/yardimci";
 import { closeDatabase, expect, loginViaForm, newVisitor, sql, test } from "./yardimci";
 
@@ -61,9 +62,9 @@ test("kayıt, çıkış ve giriş sunucuda; oturum çerezi sayfanın koduna kapa
   expect(await page.evaluate(() => localStorage.getItem("zenweld.session.v1"))).toBeNull();
   expect(await sessionsOf(email)).toBe(1);
 
-  // Ayni e-postayla ikinci kayit olmaz.
+  // Ayni e-postayla ikinci kayit olmaz; mesaj e-postanin kayitli oldugunu acikca soylemez (K-184).
   expect((await (await registerViaApi(page.request, email.toUpperCase(), "uzun-sifre-1")).json()).error).toBe(
-    "Bu e-posta adresi zaten kayıtlı.",
+    tr.auth.errors.emailTaken,
   );
 
   await page.goto("/cikis");
@@ -78,6 +79,72 @@ test("kayıt, çıkış ve giriş sunucuda; oturum çerezi sayfanın koduna kapa
   await page.reload();
   await expect(page.locator("main")).toContainText("Deneme");
   expect(problems).toEqual([]);
+});
+
+test("e-posta doğrulaması: yeni üye uyarıyı görür, e-postasına kayıtlı garantiler kapalı; bağlantıyla doğrulayınca açılır; kayıtlı e-postayla kayıtta sahibine bilgi gider (K-184)", async ({
+  page,
+  problems,
+}) => {
+  // Baskasinin e-postasiyla acilan hesap: bu e-postaya kayitli garanti var, uye yok.
+  const [owner] = await sql<{ email: string }>(
+    "SELECT w.email FROM warranties w WHERE NOT EXISTS (SELECT 1 FROM users u WHERE lower(u.email) = lower(w.email)) ORDER BY w.email LIMIT 1",
+  );
+  const email = owner.email.toLowerCase();
+  const warranties = async () => (await (await page.request.get("/api/formlar/garantiler")).json()).warranties as unknown[];
+  try {
+    await registerViaForm(page, email, "uzun-sifre-1");
+    await expect(page).toHaveURL(/\/hesabim/);
+    const notice = page.locator("[data-dogrulama]");
+    await expect(notice).toContainText(fill(tr.auth.verify.banner, { email }));
+    expect(await warranties()).toEqual([]);
+    await page.goto("/hesabim/garantilerim");
+    await expect(page.locator("main")).toContainText(tr.auth.verify.warrantiesLocked);
+
+    // Dogrulama e-postasi yazismalara baglantisiz yazilir; yeni baglanti 15 dakikada bir.
+    const mailLog = () =>
+      sql<{ body: string }>("SELECT body FROM email_log WHERE type = 'uye' AND subject = $2 AND $1 = ANY(recipients)", [email, tr.auth.verify.mailSubject]);
+    await expect.poll(async () => (await mailLog()).length).toBe(1);
+    const [logged] = await mailLog();
+    expect(logged.body).toContain(tr.auth.verify.linkHidden);
+    expect(logged.body).not.toContain("anahtar=");
+    await notice.getByRole("button", { name: tr.auth.verify.resend }).click();
+    await expect(notice).toContainText(tr.auth.verify.tooSoon);
+
+    // E-posta bu ortamda gitmez: bilinen bir anahtar dogrudan yazilir.
+    const token = `e2e-dogrula-${Date.now()}`;
+    await sql("DELETE FROM email_verification_tokens WHERE user_id = (SELECT id FROM users WHERE email = $1)", [email]);
+    await sql(
+      `INSERT INTO email_verification_tokens (token_hash, user_id, email, expires_at)
+       SELECT $2, id, email, now() + interval '1 day' FROM users WHERE email = $1`,
+      [email, createHash("sha256").update(token).digest("hex")],
+    );
+    // Sayfanin acilmasi dogrulamaz; dugmeye basinca dogrulanir.
+    await page.goto(`/eposta-dogrula?anahtar=${token}`);
+    await expect(page.locator("main")).toContainText(tr.auth.verify.intro);
+    expect((await sql("SELECT 1 FROM users WHERE email = $1 AND email_verified_at IS NULL", [email])).length).toBe(1);
+    await page.getByRole("button", { name: tr.auth.verify.submit }).click();
+    await expect(page.locator("main")).toContainText(tr.auth.verify.done);
+    await page.getByRole("link", { name: tr.auth.verify.goAccount }).click();
+    await expect(page).toHaveURL(/\/hesabim$/);
+    await expect(page.locator("[data-dogrulama]")).toHaveCount(0);
+    expect((await warranties()).length).toBeGreaterThan(0);
+
+    // Ayni baglanti ikinci kez calismaz.
+    await page.goto(`/eposta-dogrula?anahtar=${token}`);
+    await page.getByRole("button", { name: tr.auth.verify.submit }).click();
+    await expect(page.locator("main")).toContainText(tr.auth.errors.verifyLinkInvalid);
+
+    // Kayitli e-postayla kayit: genel mesaj, hesabin sahibine bilgi e-postasi (15 dakikada bir).
+    for (let i = 0; i < 2; i++) {
+      expect((await (await registerViaApi(page.request, email, "uzun-sifre-1")).json()).error).toBe(tr.auth.errors.emailTaken);
+    }
+    const notices = () =>
+      sql("SELECT 1 FROM email_log WHERE type = 'uye' AND subject = $2 AND $1 = ANY(recipients)", [email, tr.auth.verify.noticeSubject]);
+    await expect.poll(async () => (await notices()).length).toBe(1);
+    expect(problems).toEqual([]);
+  } finally {
+    await sql("DELETE FROM users WHERE email = $1", [email]);
+  }
 });
 
 test("yanlış şifre, olmayan hesap ve yönetici hesabı aynı mesajı alır; aynı adresten 10 yanlışta o adresten 15 dakika bekleme, başka adresten girilir (K-94)", async ({

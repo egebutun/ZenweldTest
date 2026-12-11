@@ -20,6 +20,10 @@ export default function MyWarrantiesPage() {
   const { warranties: records, ready, failed, retry } = useMemberRecords();
 
   if (!user) return null;
+  // Garantiler uyenin e-postasiyla eslesir: e-posta dogrulanana kadar kapali (KARARLAR K-184; yalnizca veritabani modu).
+  if (user.emailVerified === false) {
+    return <EmptyState icon={<ShieldCheck size={38} />} title={t.auth.verify.warrantiesLocked} />;
+  }
   if (!ready) return <div className="py-10 text-center text-zw-grey-500">{t.common.loading}</div>;
   if (failed.warranties) {
     return <EmptyState icon={<ShieldCheck size={38} />} title={t.account.loadFailed} action={<Button onClick={retry}>{t.errorPage.retry}</Button>} />;

@@ -16,7 +16,8 @@ import { SERVICE_SESSION_COOKIE } from "@/lib/server/session-cookie";
  * Fatura herkese acik /dosya adresinden sunulmaz. Yalnizca su kisiler acar:
  * panel yoneticisi, merkez servis (Fatura Kontrol), makinenin talebini
  * ustlenmis yetkili servis (K-134; talep ona atanmis olmali) ve kaydin
- * sahibi uye (kayittaki e-postayla girmis). Yetkisi olmayana,
+ * sahibi uye (kayittaki e-postayla girmis ve e-postasi dogrulanmis;
+ * K-184). Yetkisi olmayana,
  * dosyasi olmayan kayitta ve demo modunda "bulunamadi" (404) doner; kaydin
  * var olup olmadigi soylenmez. Tarayici ve ara bellekler saklamaz.
  */
@@ -32,7 +33,8 @@ async function allowed(request: NextRequest, warrantyId: string, ownerEmail: str
   const service = await readServiceSession(database(), request.cookies.get(SERVICE_SESSION_COOKIE)?.value);
   if (service && (await serviceSeesInvoice(database(), service.account, warrantyId))) return true;
   const member = await siteMember(request);
-  return Boolean(member && member.email.trim().toLowerCase() === ownerEmail);
+  // Uyenin e-postasi dogrulanmis olmali (KARARLAR K-184).
+  return Boolean(member && member.emailVerified !== false && member.email.trim().toLowerCase() === ownerEmail);
 }
 
 export async function GET(request: NextRequest, context: Context) {

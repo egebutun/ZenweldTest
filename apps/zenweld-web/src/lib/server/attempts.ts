@@ -25,6 +25,11 @@ import { fill } from "@zenweld/utils";
  * Adres bilinmiyorsa (sunucu ayari eksik ya da yanlis) adres sayilmaz:
  * bilinmeyenler tek sayacta toplanip birinin yanlislari herkesi kilitlemesin.
  *
+ * KAYITLI E-POSTAYLA KAYIT: HESABIN SAHIBINE BILGI E-POSTASI (KARARLAR K-184)
+ *
+ * Ayni e-postaya 15 dakikada en cok bir bilgi e-postasi gider: art arda
+ * kayit denemesi hesabin sahibinin e-posta kutusunu doldurmasin.
+ *
  * Sayaclar bu sunucunun belleginde tutulur; birden cok sunucu calisirsa her
  * biri ayri sayar (canlidan once paylasilan depoda istek siniri kurulacak:
  * docs/YAPILACAKLAR.md › Formlar — güvenlik; sayaclarin anlatimi
@@ -114,4 +119,19 @@ export function countPanelLogin(ip: string | undefined, now = Date.now()): boole
 /** Basarili giris: bu adresin yanlis deneme sayaci sifirlanir. */
 export function panelLoginSucceeded(ip: string | undefined): void {
   if (ip) panelByIp.entries.delete(ip);
+}
+
+const registerNotices: Counter = { entries: new Map(), sweptAt: 0 };
+
+/**
+ * Kayitli e-postayla kayit denendi: hesabin sahibine bilgi e-postasi gitsin
+ * mi (bu e-postaya son 15 dakikada gitmediyse evet; gidecekse sayilir).
+ */
+export function registerNoticeDue(email: string, now = Date.now()): boolean {
+  const key = email.trim().toLowerCase();
+  if (!key) return false;
+  const entry = registerNotices.entries.get(key);
+  if (entry && now - entry.since <= WINDOW_MS) return false;
+  failed(registerNotices, key, now);
+  return true;
 }

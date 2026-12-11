@@ -6,6 +6,7 @@ import {
   deleteAccount,
   deleteAddress,
   deleteSession,
+  issueEmailVerification,
   listAddresses,
   listFavourites,
   login,
@@ -18,9 +19,11 @@ import {
   saveAddress,
   setDefaultAddress,
   updateProfile,
+  verifyEmail,
 } from "@zenweld/auth/server";
 import { tr } from "@zenweld/i18n";
 import { getSiteUrl } from "@/lib/seo";
+import { registerNoticeDue } from "@/lib/server/attempts";
 import { database, usesDatabase } from "@/lib/server/db";
 import { sendCustomerMail, sourcePath } from "@/lib/server/mail";
 import { SESSION_COOKIES, clearSessionCookie, clientInfo, failure, json, notFound, sameOrigin, setSessionCookie, readJsonObject } from "@/lib/server/session-cookie";
@@ -40,6 +43,10 @@ import { fill } from "@zenweld/utils";
  *   POST /api/uyelik/sifre-unuttum  {email}: hesap olsa da olmasa da ayni
  *                               yanit; varsa sifirlama baglantisi e-postayla
  *   POST /api/uyelik/sifre-sifirla  {token, password}
+ *   POST /api/uyelik/eposta-dogrula {token}: e-postadaki dogrulama
+ *                               baglantisi (oturum gerekmez; K-184)
+ *   POST /api/uyelik/dogrulama-gonder  dogrulama baglantisini yeniden
+ *                               gonderir (15 dakikada bir)
  *   GET  /api/uyelik/adresler   uyenin adresleri (Asama 5.1, K-96)
  *   POST /api/uyelik/adres-kaydet     {id?, title, fullName, ...}
  *   POST /api/uyelik/adres-sil        {id}
@@ -56,6 +63,41 @@ export const runtime = "nodejs";
 
 const SCOPE = "site";
 type Context = { params: Promise<{ islem: string }> };
+
+/**
+ * E-posta dogrulama baglantisi uyeye gider (KARARLAR K-184). Yanittan
+ * sonra gonderilir; yazismalara baglantisiz yazilir (kaydi goren kimse
+ * baskasinin e-postasini dogrulayamasin).
+ */
+function sendVerificationMail(verification: { token: string; email: string }, page: string | undefined) {
+  // Baglanti sitenin tanimli adresiyle kurulur (istegin Host basligiyla degil).
+  const link = `${getSiteUrl()}/eposta-dogrula?anahtar=${verification.token}`;
+  const body = tr.auth.verify.mailBody;
+  after(async () => {
+    const mail = await sendCustomerMail({
+      to: verification.email,
+      subject: tr.auth.verify.mailSubject,
+      text: fill(body, { link }),
+      logText: fill(body, { link: tr.auth.verify.linkHidden }),
+      log: { type: "uye", sourcePath: page },
+    });
+    if (!mail.delivered) console.warn(`E-posta doğrulama e-postası gönderilemedi (${mail.reason}).`);
+  });
+}
+
+/**
+ * Kayitli e-postayla kayit denendi: hesabin sahibine bilgi e-postasi
+ * (ayni adrese 15 dakikada bir; K-184). Yanittan sonra gider: yanit suresi
+ * e-postanin kayitli olup olmadigini ele vermesin.
+ */
+function sendRegisterNotice(email: string, page: string | undefined) {
+  if (!registerNoticeDue(email)) return;
+  const text = fill(tr.auth.verify.noticeBody, { link: `${getSiteUrl()}/sifremi-unuttum` });
+  after(async () => {
+    const mail = await sendCustomerMail({ to: email, subject: tr.auth.verify.noticeSubject, text, log: { type: "uye", sourcePath: page } });
+    if (!mail.delivered) console.warn(`Kayıt denemesi bilgi e-postası gönderilemedi (${mail.reason}).`);
+  });
+}
 
 export async function GET(request: NextRequest, context: Context) {
   const { islem } = await context.params;
@@ -87,13 +129,25 @@ export async function POST(request: NextRequest, context: Context) {
   const db = database();
   const token = request.cookies.get(SESSION_COOKIES[SCOPE])?.value;
 
-  if (islem === "giris" || islem === "kayit") {
-    const result = await db.transaction((tx) =>
-      islem === "giris" ? login(tx, body, SCOPE, clientInfo(request)) : register(tx, body, clientInfo(request)),
-    );
+  if (islem === "giris") {
+    const result = await db.transaction((tx) => login(tx, body, SCOPE, clientInfo(request)));
     if (!result.ok) return failure(result);
     await deleteSession(db, token);
     return setSessionCookie(json({ ok: true, user: result.user }), request, SESSION_COOKIES[SCOPE], result.session);
+  }
+  if (islem === "kayit") {
+    const result = await db.transaction((tx) => register(tx, body, clientInfo(request)));
+    if (!result.ok) {
+      if (result.noticeTo) sendRegisterNotice(result.noticeTo, sourcePath(request));
+      return failure(result);
+    }
+    if (result.verification) sendVerificationMail(result.verification, sourcePath(request));
+    await deleteSession(db, token);
+    return setSessionCookie(json({ ok: true, user: result.user }), request, SESSION_COOKIES[SCOPE], result.session);
+  }
+  if (islem === "eposta-dogrula") {
+    const result = await db.transaction((tx) => verifyEmail(tx, { token: body.token }));
+    return result.ok ? json({ ok: true }) : failure(result);
   }
   if (islem === "cikis") {
     await deleteSession(db, token);
@@ -133,6 +187,16 @@ export async function POST(request: NextRequest, context: Context) {
   if (!session) return clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SESSION_COOKIES[SCOPE]);
   const userId = session.user.id;
   switch (islem) {
+    case "dogrulama-gonder": {
+      const issued = await db.transaction((tx) => issueEmailVerification(tx, userId));
+      if (!issued.ok) {
+        if (issued.reason === "verified") return json({ ok: true, verified: true });
+        if (issued.reason === "tooSoon") return json({ ok: false, error: tr.auth.verify.tooSoon }, 429);
+        return clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SESSION_COOKIES[SCOPE]);
+      }
+      sendVerificationMail(issued, sourcePath(request));
+      return json({ ok: true, email: issued.email });
+    }
     case "profil": {
       const result = await updateProfile(db, userId, body);
       return result.ok ? json({ ok: true, user: result.user }) : failure(result);

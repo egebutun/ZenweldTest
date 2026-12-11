@@ -2034,7 +2034,10 @@ listelenir. Bayiler ana sitenin üyesi değildir.
 - En yeni hesap önce (aynı anda açılanlar e-postaya göre); sayfa başına 50
   (bkz. [Uzun listeler](#2-ortak-davranışlar)).
 - **Tablo:**
-  - Üye: ad soyad, e-posta, telefon.
+  - Üye: ad soyad, e-posta, telefon. Veritabanı modunda e-postasını henüz
+    doğrulamamış üyede e-postanın altında "E-posta doğrulanmadı" yazar
+    (KARARLAR K-184; doğrulanana kadar Garantilerim ve kişiye özel kupon
+    kapalı). Panelden doğrulanmış sayılamaz.
   - Firma / Vergi No (yoksa —).
   - **Rol:** Liste; seçilince onay sorulur, onaylanınca kaydedilir;
     Yönetici yapılırken ayrıca "DİKKAT: Yönetici, yönetim panelinin
@@ -2995,7 +2998,9 @@ vardır."
   (adreste `?tur=`). Sekmenin altında sitenin bu türde bugün gönderdiği
   e-posta yazar (ör. Servis: "Servis talebi formu gönderilince talep
   bilgileri Zenweld'e, talebin alındığı müşteriye gider; yetkili servise
-  panelden yazılır."; Bülten: "Site bugün bülten e-postası
+  panelden yazılır."; Üyelik: "Yeni üyelikte üyenin bilgileri Zenweld'e,
+  üyeye e-posta doğrulama bağlantısı gider; kayıtlı bir e-postayla kayıt
+  denenince hesabın sahibine bilgi gider."; Bülten: "Site bugün bülten e-postası
   göndermez. Kampanya e-postası için İYS kaydı ve abonelikten çıkma
   bağlantısı gerekir.") ve türün adresleri: "Gönderen: <adres> · Zenweld'e
   giden e-postanın alıcıları: <adresler>" (yalnızca müşteriye giden türlerde

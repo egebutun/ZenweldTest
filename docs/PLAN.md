@@ -67,16 +67,10 @@ K-136 › 8).
 
 **Üyelik ve güvenlik**
 
-1. **Üyelikte e-posta doğrulaması yok (K-34, K-86):** başkasının
-   e-postasıyla kaydolan, o kişinin garanti kaydını, faturasını ve kişiye
-   özel kuponunu görüp kullanabiliyor. Öneri:
-   - site hemen kullanılsın;
-   - e-postaya bağlı bilgiler doğrulanana kadar kapalı kalsın;
-   - kayıt mesajı e-postanın kayıtlı olduğunu ele vermesin.
-2. **Servis durum sorgusu (K-134):** ücret onayı gibi para sonuçlu işlem
+1. **Servis durum sorgusu (K-134):** ücret onayı gibi para sonuçlu işlem
    son 4 hane yerine müşteriye e-postayla giden tek kullanımlık
    bağlantıyla mı yapılsın?
-3. **Ortam değişkenleri:** gizli anahtar olarak "1" kabul ediliyor;
+2. **Ortam değişkenleri:** gizli anahtar olarak "1" kabul ediliyor;
    `VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT` geçersizse sessizce varsayılana
    dönüyor.
    - Geçersiz değerde site hiç mi açılmasın, yalnızca o iş mi kapansın?
@@ -87,14 +81,14 @@ K-136 › 8).
 **Teknik servis** (soruların ayrıntısı ve önerilerim [TS](TEKNIK-SERVIS.md)
 › 9 › Sahibinden'de; modülün yapılacakları yalnızca orada durur, K-137)
 
-4. Hesabı olmayan ya da askıdaki servise talep atanıyor (K-134).
-5. Merkez, devralınan talebi reddedebiliyor.
-6. Atamada iş kaydı, liste ve onay da taşınıyor (K-153).
-7. Açık talebi olan bayi silinince talep servis noktasız kalıyor; demo
+3. Hesabı olmayan ya da askıdaki servise talep atanıyor (K-134).
+4. Merkez, devralınan talebi reddedebiliyor.
+5. Atamada iş kaydı, liste ve onay da taşınıyor (K-153).
+6. Açık talebi olan bayi silinince talep servis noktasız kalıyor; demo
     modunda ayrıca silinmiş noktaya bağlı kalıyor (9.3; **ertelenen iş**).
-8. Doğrudan satışta modeli müşteri seçiyor; kayıt kontrolsüz "Onaylı" ve
+7. Doğrudan satışta modeli müşteri seçiyor; kayıt kontrolsüz "Onaylı" ve
     +1 yıl alıyor (K-133, K-166).
-9. Diğer açık sorular: garanti kararı sonradan değişirse, Fatura Kontrol
+8. Diğer açık sorular: garanti kararı sonradan değişirse, Fatura Kontrol
     reddinde e-posta, garanti dışı işte ödeme, onaydan sonra boşaltılan
     liste, pasif yapılan servisin talepleri, işçilik ve yol ücreti, değişim
     nedenleri (K-148, K-149), Garanti Koşulları, parça siparişi, 30 gün
@@ -106,46 +100,46 @@ K-136 › 8).
 
 **Tarih ve numaralar**
 
-10. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
+9. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
     03.03.2027 (28.02.2027 olmalı). Öneri: ayın son gününe sabitlensin.
 
 **Metinler ve görünüm**
 
-11. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
+10. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
     kural mesajları `packages/data`'da, panel metinleri ekranlarda.
     - Öneri: kural gerçek düzene göre yazılsın.
     - Kampanya rozetindeki "'e kadar" eki saatlerde yanlış düşüyor ("00:30'e
       kadar"; **ertelenen iş**). Öneri: "Bitiş: {tarih}". Rozetin metni de
       bu karara bağlı.
-12. **"Anasayfaya Dön" mü "Ana sayfaya dön" mü** (**ertelenen iş**)? Panelde
+11. **"Anasayfaya Dön" mü "Ana sayfaya dön" mü** (**ertelenen iş**)? Panelde
     ve KARARLAR'da "Anasayfa" yaygın.
-13. **Henüz canlıda olmadığını ima eden metinler (K-02).** Öneri: durumu
+12. **Henüz canlıda olmadığını ima eden metinler (K-02).** Öneri: durumu
     söylemeyen metin.
     - Panelde: "site veritabanına bağlandığında", "kurulunca açılacak",
       "E-posta servisi bu sitede ayarlı olmadığı için".
     - Garanti Sorgulama'da: "Örnek sorgulama için: ZW250-2026-004821".
-14. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
+13. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
     giriş dahil). Öneri: yalnızca anasayfada.
-15. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
+14. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-16. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
+15. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
     "Makinası", "online". Öneri: "Mağaza / Teşhir Salonu", "Tam Dijital",
     "Makinesi".
 
 **SEO, erişilebilirlik ve veri**
 
-17. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
+16. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
     haritasındaki 147 adresin 55'i ürünsüz. Öneri: ürün gelene kadar
     `noindex` ve haritada yok.
-18. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
+17. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
     B8.3): bağlantılar sayfada nerede dursun?
-19. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
+18. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
     YAPILACAKLAR "önerilen, zorunlu değil" diyor. Hangisi esas?
-20. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+19. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-21. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+20. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-22. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+21. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -176,7 +170,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - Panel › E-posta menüde "Müşteriler ve Servis" altında kalsın mı?
   - Force sayfası: 4a ürün sayfalarındaki teknik değerler kataloğa
     uydurulsun mu; 4c Teknik Özellikler tablosundaki makine seçimi kalsın
-    mı ("Makinası / Makinesi" 16'da);
+    mı ("Makinası / Makinesi" 15'te);
   - panel formlarındaki kayıt hatası (#181): "Başla" demenizi bekliyor.
 - Ertelenenler (yerleri): site içi aramanın hangi kelimede hangi sayfayı
   bulacağı (10), Force sayfasının panelden yönetimi, fotoğraf ve videolar
@@ -280,7 +274,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 18);
+  - B8.3 menü bağlantıları (karar 2 › 17);
   - B8.4 kapaksız video;
   - B8.6 SEO.md'deki eski bilgiler.
 - **A1–A8 · Sayfa sayfa düzenleme:**

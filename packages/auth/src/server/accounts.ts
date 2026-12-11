@@ -4,6 +4,7 @@ import { isValidEmail, type User } from "@zenweld/data";
 import { schema, userRecord } from "@zenweld/db";
 import { AUTH_ERRORS, passwordProblem } from "../rules";
 import { clearAccountAttempts, clearAttempts, fail, newPasswordColumns, passwordAttempt, type AccountFailure } from "./credentials";
+import { issueEmailVerification } from "./email-verification";
 import { hashPassword } from "./password";
 import { SESSION_RULES, createSession, deleteUserSessions, type AuthDb, type NewSession, type SessionScope } from "./session";
 
@@ -94,13 +95,26 @@ export async function setAdminPassword(db: AuthDb, userId: string, password: str
   await deleteUserSessions(db, userId);
 }
 
-/** Siteye uye olma: bireysel ya da kurumsal; hemen aktif ve oturum acik. */
+/**
+ * Siteye uye olma: bireysel ya da kurumsal; hemen aktif ve oturum acik
+ * (K-34). E-postasi dogrulanmamis baslar; dogrulama baglantisi doner
+ * (verification; cagiran e-postayla gonderir; K-184).
+ *
+ * E-posta kayitliysa genel bir mesaj doner ("hesap acilamadi"; e-postanin
+ * kayitli oldugu acikca soylenmez) ve hesap bir site uyesininse
+ * noticeTo: cagiran hesabin sahibine "bu adresle kayit denendi" e-postasi
+ * gonderir. Sifre her durumda ozetlenir: yanit suresi e-postanin kayitli
+ * olup olmadigini ele vermesin.
+ */
 export async function register(
   db: AuthDb,
   input: Record<string, unknown>,
   client: ClientInfo = {},
   now = new Date(),
-): Promise<{ ok: true; user: User; session: NewSession } | AccountFailure> {
+): Promise<
+  | { ok: true; user: User; session: NewSession; verification: { token: string; email: string } | null }
+  | (AccountFailure & { noticeTo?: string })
+> {
   const role = input.role === "business" ? "business" : input.role === "individual" ? "individual" : null;
   const email = text(input.email, 254).toLowerCase();
   const fields = {
@@ -122,8 +136,12 @@ export async function register(
   const problem = passwordProblem(password);
   if (problem) return fail(400, problem);
 
-  const [taken] = await db.select({ id: schema.users.id }).from(schema.users).where(byEmail(email));
-  if (taken) return fail(409, AUTH_ERRORS.emailTaken);
+  const passwordHash = await hashPassword(password);
+  const [taken] = await db.select({ email: schema.users.email, role: schema.users.role, status: schema.users.status }).from(schema.users).where(byEmail(email));
+  if (taken) {
+    const member = taken.status === "active" && SESSION_RULES.site.roles.includes(taken.role);
+    return { ...fail(409, AUTH_ERRORS.emailTaken), ...(member ? { noticeTo: taken.email } : {}) };
+  }
   const [user] = await db
     .insert(schema.users)
     .values({
@@ -131,7 +149,7 @@ export async function register(
       role,
       status: "active",
       email,
-      passwordHash: await hashPassword(password),
+      passwordHash,
       ...fields,
       newsletter: input.newsletter === true,
       createdAt: now,
@@ -140,7 +158,13 @@ export async function register(
     })
     .returning();
   if (!user) return fail(400, AUTH_ERRORS.failed);
-  return { ok: true, user: publicUser(user), session: await createSession(db, user.id, "site", client, now) };
+  const issued = await issueEmailVerification(db, user.id, now);
+  return {
+    ok: true,
+    user: publicUser(user),
+    session: await createSession(db, user.id, "site", client, now),
+    verification: issued.ok ? { token: issued.token, email: issued.email } : null,
+  };
 }
 
 /** Profil: ad, soyad, telefon, sehir; kurumsal uyede firma bilgileri. E-posta degismez. */

@@ -29,6 +29,12 @@ export const users = pgTable(
     lastLoginAt: tstz("last_login_at"),
     /** Sifre degisince diger oturumlar kapanir */
     passwordChangedAt: tstz("password_changed_at"),
+    /**
+     * E-postanin dogrulandigi an (KARARLAR K-184); bossa dogrulanmamis:
+     * e-postaya bagli bilgiler (garanti kayitlari, faturasi, kisiye ozel
+     * kupon) kapali.
+     */
+    emailVerifiedAt: tstz("email_verified_at"),
   },
   (t) => [
     uniqueIndex("users_email").on(sql`lower(${t.email})`),
@@ -89,6 +95,27 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
   /** Tek kullanimlik */
   usedAt: tstz("used_at"),
 });
+
+/**
+ * E-posta dogrulama baglantilari (KARARLAR K-184): anahtarin ozeti; uye
+ * basina en fazla bir gecerli baglanti. email: baglantinin gittigi adres
+ * (uyenin e-postasi o adresse dogrulanir).
+ */
+export const emailVerificationTokens = pgTable(
+  "email_verification_tokens",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    expiresAt: tstz("expires_at").notNull(),
+    /** Tek kullanimlik */
+    usedAt: tstz("used_at"),
+  },
+  (t) => [index("email_verification_tokens_user").on(t.userId)],
+);
 
 export const favourites = pgTable(
   "favourites",

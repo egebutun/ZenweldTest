@@ -13,6 +13,7 @@ export async function siteMember(request: NextRequest): Promise<Member | null> {
   if (!usesDatabase()) return null;
   const session = await readSession(database(), request.cookies.get(SESSION_COOKIES.site)?.value, "site");
   if (!session) return null;
-  const { id, role, email, firstName, lastName, phone } = session.user;
-  return { id, role: role as Member["role"], email, firstName, lastName, phone };
+  const { id, role, email, firstName, lastName, phone, emailVerifiedAt } = session.user;
+  // E-postasi dogrulanmamis uye (K-184): e-postaya bagli bilgiler kapali.
+  return { id, role: role as Member["role"], email, firstName, lastName, phone, ...(emailVerifiedAt ? {} : { emailVerified: false as const }) };
 }

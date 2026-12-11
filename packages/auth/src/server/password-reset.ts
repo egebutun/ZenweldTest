@@ -2,6 +2,7 @@ import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { schema } from "@zenweld/db";
 import { AUTH_ERRORS, passwordProblem } from "../rules";
 import { clearUserAttempts } from "./accounts";
+import { markEmailVerified } from "./email-verification";
 import { fail, issueResetToken, newPasswordColumns, tokenDigest, type AccountFailure, type ResetTokens } from "./credentials";
 import { SESSION_RULES, deleteUserSessions, type AuthDb } from "./session";
 
@@ -18,7 +19,8 @@ import { SESSION_RULES, deleteUserSessions, type AuthDb } from "./session";
  * - Istek yapan, hesabin olup olmadigini ogrenemez: cagiran her durumda
  *   ayni yaniti verir.
  * - Sifre degisince uyenin butun oturumlari kapanir; yanlis sifre sayaci ve
- *   kilit her adreste silinir.
+ *   kilit her adreste silinir; e-posta dogrulanmamissa dogrulanmis olur
+ *   (baglanti e-postasina gitti; K-184).
  */
 
 export { RESET_RULES } from "./credentials";
@@ -99,6 +101,8 @@ export async function resetPassword(
     .set(await newPasswordColumns(password, now))
     .where(eq(schema.users.id, row.user.id));
   await clearUserAttempts(db, row.user.email);
+  // Baglanti uyenin e-postasina gitti: e-posta dogrulanmis sayilir (K-184).
+  await markEmailVerified(db, row.user.id, now);
   await db
     .update(schema.passwordResetTokens)
     .set({ usedAt: now })

@@ -295,6 +295,13 @@
       "when": 1797006151485,
       "tag": "0041_giris-kilidi-adres-basina",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797015677332,
+      "tag": "0042_eposta-dogrulama",
+      "breakpoints": true
     }
   ]
 }

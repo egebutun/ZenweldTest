@@ -40,6 +40,8 @@ export function useMemberRecords() {
   const db = useDatabase();
   const server = api !== null;
   const userId = user?.id ?? null;
+  // E-posta dogrulaninca garantiler yeniden okunur (K-184).
+  const verified = user?.emailVerified !== false;
   const [remote, setRemote] = useState<{
     quotes: MemberQuote[];
     warranties: MemberWarranty[];
@@ -73,7 +75,7 @@ export function useMemberRecords() {
     return () => {
       active = false;
     };
-  }, [server, userId, version]);
+  }, [server, userId, verified, version]);
 
   /** Okunamayan listeleri yeniden ister (yuklenirken "yukleniyor" gorunur). */
   const retry = useCallback(() => {

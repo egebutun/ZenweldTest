@@ -707,6 +707,7 @@ siparişleri bulması için.
 | `created_at`, `updated_at` | timestamptz | zorunlu (`updated_at` yeni) | |
 | `last_login_at` | timestamptz | | Her girişte yazılır |
 | `password_changed_at` | timestamptz | (yeni) | Son şifre değişikliği. Şifre değişince üyenin diğer oturumları silinir |
+| `email_verified_at` | timestamptz | (yeni) | E-postanın doğrulandığı an (KARARLAR K-184). Boşsa doğrulanmamış: Garantilerim, garanti faturası ve kişiye özel kupon kapalı. `0042` betiği o günkü hesapları doğrulanmış saydı (`created_at`) |
 
 - Yönetici hesapları sitede giriş yapamaz; site hesapları panele giremez.
 - En az bir aktif yönetici her zaman kalmalıdır.
@@ -760,6 +761,24 @@ e-postadadır. Üye başına en fazla bir geçerli bağlantı durur.
 | `user_id` | text | zorunlu; → `users` (zincir) |
 | `created_at`, `expires_at` | timestamptz | zorunlu |
 | `used_at` | timestamptz | Tek kullanımlık |
+
+### `email_verification_tokens` — e-posta doğrulama (yeni)
+
+Veritabanı modunda kullanılır (KARARLAR K-184): `token_hash`
+bağlantıdaki anahtarın sha256 özetidir; anahtarın kendisi yalnızca
+e-postadadır. Üye başına en fazla bir geçerli bağlantı durur (yenisi
+eskilerini siler); 24 saat geçerli, 15 dakikada bir üretilir.
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `token_hash` | text | anahtar | |
+| `user_id` | text | zorunlu; → `users` (zincir); sıralı | |
+| `email` | text | zorunlu | Bağlantının gittiği adres; üyenin bugünkü e-postası değilse bağlantı doğrulamaz |
+| `created_at`, `expires_at` | timestamptz | zorunlu | |
+| `used_at` | timestamptz | | Tek kullanımlık |
+
+- Şifre sıfırlama bağlantısıyla yeni şifre belirlenince üye doğrulanmış
+  sayılır ve bekleyen bağlantıları silinir.
 
 ### `login_attempts` — yanlış şifre sayacı (yeni)
 
@@ -1854,7 +1873,7 @@ info@zenweld.com'dur. Panelde E-posta › (tür) › Adresler'den değişir.
 | `servis` | Servis | Servis Talebi (Zenweld'e; müşteriye "talebiniz alındı"); yetkili servise panelden yazılır (K-117) |
 | `garanti` | Garanti | Garanti Kaydı (Zenweld'e) |
 | `yorum` | Yorum | Ürün değerlendirmesi (Zenweld'e) |
-| `uye` | Üyelik | Üye Ol (Zenweld'e) |
+| `uye` | Üyelik | Üye Ol (Zenweld'e); e-posta doğrulama bağlantısı ve kayıtlı e-postayla kayıt denemesinin bilgisi (üyeye; K-184; bağlantı yazışmalarda saklanmaz) |
 | `iletisim` | İletişim | İletişim formu (Zenweld'e) |
 | `urun-destek` | Ürün Sorusu | Ürün sayfasındaki destek sorusu (Zenweld'e) |
 | `bayilik` | Bayilik | Bayilik Başvurusu (Zenweld'e) |
@@ -1977,7 +1996,7 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Katalog | `category_groups`, `categories`, `category_option_definitions`, `category_filters`, `category_filter_values`, `option_definitions`, `option_values`, `products`, `product_options`, `product_variants`, `product_variant_values`, `product_filter_values`, `sku_codes`, `redirects` | 14 |
 | Bayi ve stok | `dealers`, `retailers`, `dealer_stock`, `retailer_stock`, `stock_imports`, `sku_aliases` | 6 |
 | Zenweld depo stoğu ve sipariş aktarımı (SAP) | `warehouse_stock`, `sap_sync_runs`, `sap_order_exports` | 3 |
-| Üyeler | `users`, `addresses`, `sessions`, `password_reset_tokens`, `login_attempts`, `favourites` | 6 |
+| Üyeler | `users`, `addresses`, `sessions`, `password_reset_tokens`, `email_verification_tokens`, `login_attempts`, `favourites` | 7 |
 | Teklif | `quotes`, `quote_items` | 2 |
 | Sipariş, kargo ve iade | `orders`, `order_items`, `order_status_history`, `payment_transactions`, `shipments`, `return_requests`, `return_request_items` | 7 |
 | Kuponlar | `coupons`, `coupon_targets`, `coupon_customers`, `coupon_redemptions` | 4 |
@@ -1987,7 +2006,7 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Ayarlar, ödeme ve kargo | `settings`, `payment_pos`, `bank_accounts`, `carriers` | 4 |
 | Formlar | `dealer_applications`, `support_messages` | 2 |
 | Sistem | `email_settings`, `email_log`, `mailbox_state`, `record_counters`, `audit_log` | 5 |
-| **Toplam** | | **83** |
+| **Toplam** | | **84** |
 
 ---
 

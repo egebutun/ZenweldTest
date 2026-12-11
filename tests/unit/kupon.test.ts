@@ -305,6 +305,20 @@ describe("Kişiye özel kupon (KARARLAR K-86)", () => {
     expect(evaluateCoupon(personal, [line("a", 1000)], at).ok).toBe(true);
   });
 
+  it("e-postası doğrulanmamış üye kişiye özel kuponu kullanamaz; herkese açık kupon etkilenmez (K-184)", () => {
+    const lines = [line("a", 1000)];
+    expect(evaluateCoupon(personal, lines, { ...at, userId: "u1", userEmail: "ali@firma.com", emailVerified: false })).toMatchObject({
+      ok: false,
+      problem: "unverified",
+    });
+    // Baskasinin kuponunda yine "tanimli degil" denir (dogrulama durumu one cikmaz).
+    expect(evaluateCoupon(personal, lines, { ...at, userId: "u2", userEmail: "veli@firma.com", emailVerified: false })).toMatchObject({
+      problem: "notForYou",
+    });
+    expect(evaluateCoupon(coupon(), lines, { ...at, userId: "u1", userEmail: "ali@firma.com", emailVerified: false }).ok).toBe(true);
+    expect(evaluateCoupon(personal, lines, { ...at, userId: "u1", userEmail: "ali@firma.com", emailVerified: true }).ok).toBe(true);
+  });
+
   it("süresi dolmuş kişiye özel kuponda önce süre söylenir", () => {
     const expired = { ...personal, endsAt: "2026-11-01T00:00:00Z" };
     expect(evaluateCoupon(expired, [line("a", 1000)], { ...at, userEmail: "veli@firma.com" })).toMatchObject({
