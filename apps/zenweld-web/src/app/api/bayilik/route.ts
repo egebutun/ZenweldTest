@@ -1,6 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
-import { DEALER_FORM_LIMITS, dealerApplicationProblem } from "@zenweld/data";
+import { DEALER_FORM_LIMITS, dealerApplicationFields, dealerApplicationProblem } from "@zenweld/data";
 import { saveDealerApplication } from "@zenweld/db";
+import { tr } from "@zenweld/i18n";
 import { database, usesDatabase } from "@/lib/server/db";
 import { botResult, isBot, readFields, recordBot, savedResult, sendMail, sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
@@ -17,9 +18,13 @@ import { sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
  * Sunucu tarayicidaki formla ayni kurali denetler (packages/data ›
  * dealerApplicationProblem): firma, sehir, yetkili, telefon ve gecerli
  * e-posta zorunlu (400); alanlar en fazla DEALER_FORM_LIMITS kadar alinir.
+ * E-postada Showroom ve Servis kabiliyeti paneldeki gibi "Evet" / "Hayır"
+ * yazar (formdan "evet" / "hayir" gelir; secilmediyse bos).
  */
 
 export const runtime = "nodejs";
+
+const yesNoText = (value: boolean | undefined) => (value === undefined ? "" : value ? tr.common.yes : tr.common.no);
 
 const FIELDS = [
   ["company", "Firma unvanı"],
@@ -53,11 +58,14 @@ export async function POST(request: NextRequest) {
   const id = usesDatabase()
     ? await saveDealerApplication(database(), await siteMember(request), values, new Date())
     : undefined;
+  const fields = dealerApplicationFields(values);
+  const text = (key: (typeof FIELDS)[number][0]) =>
+    key === "hasShowroom" || key === "hasService" ? yesNoText(fields[key]) : values[key];
   const mail = () =>
     sendMail({
       subject: `Bayilik başvurusu — ${values.company}`,
       title: "Bayilik başvurusu",
-      rows: FIELDS.map(([key, label]) => [label, values[key]]),
+      rows: FIELDS.map(([key, label]) => [label, text(key)]),
       replyTo: values.email,
       log: { type: "bayilik", sourcePath: page, entity: id ? { type: "dealer_applications", id } : undefined },
     });

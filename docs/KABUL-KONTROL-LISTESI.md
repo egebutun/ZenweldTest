@@ -757,7 +757,8 @@ başlamadı), OZEL15;
       giriş yapınca ikisi `favourites`'a yazılır ve Favorilerim'de görünür.
       Başka tarayıcıda biri çıkarılınca ilk tarayıcıda sayfa yenilenince o da
       gider. Çıkış yapınca kalpler boş görünür; tekrar girişte favoriler
-      geri gelir.
+      geri gelir. Favorilerim açılırken liste gelene kadar "Yükleniyor…"
+      yazar; bir an "Henüz favori ürününüz yok." görünmez.
 - [ ] Siparişler (veritabanı modu, K-97): sepette veritabanına
       eklenen bir kuponun kodu uygulanır, olmayan kod "Bu kupon kodu geçerli
       değil." der. Kartla verilen sipariş `orders`'ta "preparing" durumunda,
@@ -789,7 +790,8 @@ başlamadı), OZEL15;
       sorgulamada seri numarası küçük harf ve boşlukla yazılsa da bulunur;
       Garantilerim'de görünür. Değerlendirme `reviews`'ta onaysız durur.
       İletişim formu `support_messages`'ta, bayilik başvurusu
-      `dealer_applications`'ta görünür. Her form için `email_log`'da bir satır vardır (Resend
+      `dealer_applications`'ta görünür; başvurunun e-postasında Showroom ve
+      Servis kabiliyeti "Evet" / "Hayır" yazar. Her form için `email_log`'da bir satır vardır (Resend
       tanımlı değilse durumu `skipped`).
 - [ ] Veritabanı modunda panel: oturumsuz `/yonetim/urunler`
       giriş ekranına (`?next=%2Fyonetim%2Furunler`) gider; yönetici girişinden
@@ -1589,6 +1591,9 @@ başlamadı), OZEL15;
 - [ ] Panelde bir siparişin iç notu kaydedilince İşlem Kaydı'nda en üstte
       "Değiştirdi · Sipariş · SIP-…" satırı çıkar; "1 alan" açılınca eski
       ve yeni not görünür; sipariş adına tıklanınca sipariş açılır.
+- [ ] Görünüm'de punto ya da Stok'ta "kaç günden eski" ayarı kaydedilince
+      İşlem Kaydı'ndaki "Görünüm" / "Stok ayarı" satırının bağlantısı
+      Görünüm / Stok ekranını açar (Mağaza Ayarları'nı değil).
 - [ ] İşlem "Giriş yaptı" seçilip **Süz**'e basılınca yalnızca girişler
       kalır; adres çubuğunda `islem=login` vardır, sayfa yenilenince süzgeç
       kalır. Bugünün tarihi başlangıç ve bitişe yazılınca yalnızca bugünün

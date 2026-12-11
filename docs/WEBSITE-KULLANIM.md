@@ -1543,7 +1543,9 @@ gelir; gelene kadar "…" yazar.
 
 - **Liste:** Favorilere eklenen ürünlerin kartları. Yayından kaldırılan ürün
   görünmez.
-- **Boşsa:** "Henüz favori ürününüz yok."
+- **Boşsa:** "Henüz favori ürününüz yok." Liste okunana kadar (tarayıcıdan
+  ya da veritabanı modunda hesaptan) "Yükleniyor…" yazar; liste bir an boş
+  görünmez.
 - **Nerede tutulur** (KARARLAR K-96):
   - Giriş yapmadan eklenen favoriler tarayıcıda durur.
   - Veritabanı modunda giriş yapmış üyenin favorileri hesabındadır; her

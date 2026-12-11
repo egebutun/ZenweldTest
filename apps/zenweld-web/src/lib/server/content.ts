@@ -1,6 +1,6 @@
 import { createSeedDatabase, type LegalPageId } from "@zenweld/data";
 import { readContent, type Content } from "@zenweld/db";
-import type { ServerData } from "@zenweld/store";
+import type { ServerData } from "@zenweld/data";
 import { CONTRACT_PAGE_IDS } from "@/lib/legal-documents";
 import { buildTime, cached, usesDatabase } from "./db";
 import { CACHE_TAGS } from "./tags";

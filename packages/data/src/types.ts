@@ -1764,6 +1764,19 @@ export interface ZenweldDatabase {
 }
 
 /**
+ * Veritabani modunda sunucudan sayfaya giden veri (KARARLAR K-88;
+ * packages/store › server-data.tsx). Tur burada durur ki sitenin sunucu
+ * kodu tarayici deposunu (packages/store) ice almadan kullanabilsin.
+ */
+export type ServerData = Partial<ZenweldDatabase>;
+
+/** Sayfa cercevesinin verdigi katalog. */
+export type CatalogData = Pick<
+  ZenweldDatabase,
+  "products" | "categories" | "categoryGroups" | "optionDefinitions" | "warehouseStock" | "settings"
+>;
+
+/**
  * Panel ana sayfasi › Ana site sekmesinin hesabinda kullanilan kayitlar
  * (demo modunda tarayicidaki veri, veritabani modunda readDashboardPanel;
  * kod incelemesi 0.5: iki modda tek tip).

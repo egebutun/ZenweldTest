@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * MARKA GORSELLERI URETICI
  *
@@ -29,7 +30,10 @@ const INK = "#141619";
 const W = 1200;
 const H = 630;
 
-/** Logoyu istenen genislikte PNG'ye cevirir. */
+/**
+ * Logoyu istenen genislikte PNG'ye cevirir.
+ * @param {number} width
+ */
 async function renderLogo(width) {
   const svg = join(ROOT, "apps/zenweld-web/public/images/brand/zenweld-logo-light.svg");
   return sharp(svg, { density: 400 }).resize({ width }).png().toBuffer();
@@ -51,6 +55,7 @@ function backgroundSvg() {
 /**
  * Paylasim karti: koyu zemin uzerinde ortalanmis Zenweld logosu.
  * Sitenin ana sayfasindaki logonun aynisi kullanilir.
+ * @param {{ app: string; logoWidth: number }} card
  */
 async function buildCard({ app, logoWidth }) {
   const logo = await renderLogo(logoWidth);
@@ -102,6 +107,7 @@ console.log("Bitti.");
  */
 const CROWN = { left: 243, top: 0, width: 374, height: 179 };
 
+/** @param {number} size */
 async function crownOnRed(size) {
   const pad = Math.round(size * 0.18);
   const inner = size - pad * 2;
@@ -143,7 +149,10 @@ async function crownOnRed(size) {
     .toBuffer();
 }
 
-/** PNG tasiyan ICO kabi — tum modern tarayicilar destekler. */
+/**
+ * PNG tasiyan ICO kabi — tum modern tarayicilar destekler.
+ * @param {Buffer} png @param {number} size
+ */
 function pngToIco(png, size) {
   const header = Buffer.alloc(6);
   header.writeUInt16LE(0, 0); // ayrilmis

@@ -1,0 +1,10 @@
+{
+  // Sitenin sunucu kodu (src/lib/server) tarayici tipleri olmadan denetlenir:
+  // window, document, localStorage gibi adlar burada derleme hatasi verir.
+  // npm run typecheck calistirir. Sunucu kodu tarayici deposunu
+  // (packages/store) ice almaz; ortak turler packages/data'dadir.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["es2023"], "types": ["node"], "incremental": false, "plugins": [] },
+  "include": ["src/lib/server/**/*.ts", "src/lib/server/**/*.tsx"],
+  "exclude": ["node_modules"]
+}

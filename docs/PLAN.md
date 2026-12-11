@@ -53,21 +53,7 @@ cevaplara bağlıdır.
    - Stok dosyasında "0.500" 500 okunuyor (noktadan sonra 3 rakam binlik
      sayılıyor); 0 ile başlayan sayı binlik olamaz, 0,5 okunmalı
      (`packages/data/src/stock.ts` › `parseNumber`; testte bulundu).
-2. **Küçük kod işleri:**
-   - İşlem Kaydı'nda "Görünüm" ve "Stok ayarı" kayıtlarının bağlantısı
-     Mağaza Ayarları'nı açıyor; doğrusu Görünüm ve Stok ekranları
-     (`lib/admin-log-labels.ts`; yalnızca veritabanı modunda görünür).
-   - Favorilerim açılırken liste bir an boş görünüyor (eskiden beri).
-   - Bayilik başvurusu e-postasında "Showroom var mı" ve "Servis
-     kabiliyeti" formdan geldiği gibi "evet" / "hayir" yazıyor; panelde
-     "Evet" / "Hayır" (`app/api/bayilik/route.ts`; eskiden beri).
-   - Demo modunda depo stoğu satırı yoksa önbellek hiç tutmuyor
-     (`packages/store/src/repo/warehouse.ts`).
-   - Görsel betiklerine tür denetimi (`prepare-images`, `optimize-images`,
-     `make-brand-images`).
-   - Sitenin sunucu kodunda (`apps/zenweld-web/src/lib/server`) tarayıcı
-     tipleri açık; kapatmak ayrı bir tür ayarı ister.
-3. **Eksik ya da oynak olabilecek testler:**
+2. **Eksik ya da oynak olabilecek testler:**
    - **Demo deposu** (`packages/store`):
      - işlemlerin çoğunun birim testi yok;
      - `database.ts`'in tarayıcı yolu denenmiyor (sürüm farkı, bozuk
@@ -78,7 +64,12 @@ cevaplara bağlıdır.
    - **Oynak olabilir:**
      - anasayfa testinde sabit 500 ms bekleme;
      - Hakkımızda'da sayfa kayması ölçümü;
-     - panel videolarında gerçek dönüştürme (150 sn).
+     - panel videolarında gerçek dönüştürme (150 sn);
+     - Görünüm testi (veritabanı modu; toplu turda bir kez düştü): kayıttan
+       hemen sonra eski değere dönülürse, sunucudan geç gelen yeni değer
+       formdaki düzeltmeyi eziyor (kaydedilmemiş değişiklik sanılmıyor).
+       Aynı eşitleme Anasayfa Tanıtım, Mağaza Ayarları, Şirket ve İletişim
+       ve stok kaynağı ekranlarında da var (eskiden beri).
 
 ---
 

@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { readSession, type SessionUser } from "@zenweld/auth/server";
 import { retryOnDeadlock, type Actor, type PanelResult } from "@zenweld/db";
 import { tr } from "@zenweld/i18n";
-import type { CatalogData } from "@zenweld/store";
+import type { CatalogData } from "@zenweld/data";
 import { getDatabaseCatalog } from "./catalog";
 import { database, usesDatabase } from "./db";
 import { clientInfo, json, notFound, readJsonObject, sameOrigin, SESSION_COOKIES } from "./session-cookie";

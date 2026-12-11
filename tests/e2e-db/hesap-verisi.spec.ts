@@ -134,6 +134,23 @@ test("favoriler: misafirinkiler girişte hesaba eklenir; her cihazda aynı; çı
   expect(await favouriteCount(email)).toBe(1);
 });
 
+test("Favorilerim liste okunana kadar “favori yok” demez (bir an boş görünmez)", async ({ page }) => {
+  await registerMember(page.request, newEmail("favori-bekle"), PASSWORD);
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/uyelik/favoriler", async (route) => {
+    await released;
+    await route.continue();
+  });
+  const main = page.locator("main");
+  await page.goto("/hesabim/favorilerim");
+  await expect(main).toContainText("Yükleniyor…");
+  await expect(main).not.toContainText("Henüz favori ürününüz yok.");
+  release();
+  await expect(main).toContainText("Henüz favori ürününüz yok.");
+  await expect(main).not.toContainText("Yükleniyor…");
+});
+
 test("okunamayan liste “kayıt yok” demez: adres, favori ve teklif sayfası hata ve Tekrar Dene gösterir; Hesabım'da sayı “—” (kalan notlar 7.11)", async ({ page }) => {
   // registerMember sayfanin cerez kavanozuyla oturum acar.
   await registerMember(page.request, newEmail("liste-okunamadi"), PASSWORD);

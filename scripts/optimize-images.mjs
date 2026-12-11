@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Public klasorundeki buyuk gorselleri web icin optimize eder.
  *
@@ -17,7 +18,12 @@ const QUALITY = 80;
 
 const roots = ["apps/zenweld-web/public/images"];
 
+/**
+ * @param {string} dir
+ * @returns {string[]}
+ */
 function walk(dir) {
+  /** @type {string[]} */
   const out = [];
   let entries;
   try {

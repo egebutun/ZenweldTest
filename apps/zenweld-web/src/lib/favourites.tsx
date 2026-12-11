@@ -12,6 +12,8 @@ const LIMIT_ERROR = fill(tr.account.errors.favouriteLimit, { max: ACCOUNT_LIMITS
 
 interface FavouritesValue {
   ids: string[];
+  /** Liste okundu (tarayicidan ya da sunucudan); okunana kadar Favorilerim "favori yok" demez. */
+  ready: boolean;
   toggle: (id: string) => void;
   has: (id: string) => boolean;
   /** Uyenin listesi okunamadi (veritabani modu): Favorilerim "favori yok" yerine hata gosterir. */
@@ -65,6 +67,7 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
   const { user, api } = useAuth();
   const member = api && user ? user.id : null;
   const [local, setLocal] = useState<string[]>([]);
+  const [localReady, setLocalReady] = useState(false);
   const [remote, setRemote] = useState<string[] | null>(null);
   // Liste okunamadiysa "favori yok" gosterilmez (kalan notlar 7.11).
   const [failed, setFailed] = useState(false);
@@ -72,6 +75,7 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setLocal(readStored());
+    setLocalReady(true);
     const onStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY || event.key === null) setLocal(parse(event.newValue));
     };
@@ -111,6 +115,7 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const ids = useMemo(() => (member ? (remote ?? NONE) : local), [member, remote, local]);
+  const ready = member ? remote !== null : localReady;
 
   const toggle = useCallback(
     (id: string) => {
@@ -144,8 +149,8 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<FavouritesValue>(
-    () => ({ ids, toggle, has: (id) => ids.includes(id), failed: member !== null && failed, retry }),
-    [ids, toggle, member, failed, retry],
+    () => ({ ids, ready, toggle, has: (id) => ids.includes(id), failed: member !== null && failed, retry }),
+    [ids, ready, toggle, member, failed, retry],
   );
 
   return <FavouritesContext.Provider value={value}>{children}</FavouritesContext.Provider>;

@@ -60,9 +60,14 @@ export const ACTION_LABELS: Record<string, string> = {
 
 /** Kaydin paneldeki sayfasi (silinmemisse); bilinmeyen tur icin yok. */
 export function entityHref(type: string, id: string): string | undefined {
-  // Tanitim alani ayari kendi ekranindadir.
-  if (type === "settings" && id === "home_hero") return "/yonetim/tanitim";
-  if (type === "settings" && id === "home_videos") return "/yonetim/videolar";
+  // Kendi ekrani olan ayarlar (oteki ayarlar Magaza Ayarlari'ndadir).
+  const ownScreen: Record<string, string> = {
+    home_hero: "/yonetim/tanitim",
+    home_videos: "/yonetim/videolar",
+    rich_text: "/yonetim/gorunum",
+    stock: "/yonetim/stok",
+  };
+  if (type === "settings" && ownScreen[id]) return ownScreen[id];
   const detail: Record<string, string> = {
     orders: "/yonetim/siparisler/",
     coupons: "/yonetim/kuponlar/",

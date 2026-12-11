@@ -14,6 +14,8 @@ export default function FavouritesPage() {
   // Yayindan kaldirilan urun favorilerde de gorunmez.
   const products = visibleProducts(favourites.ids, db);
 
+  // Liste okunana kadar "favori yok" yazmaz (bir an bos gorunmesin).
+  if (!favourites.ready) return <div className="py-10 text-center text-zw-grey-500">{t.common.loading}</div>;
   if (favourites.failed) {
     return <EmptyState icon={<Heart size={38} />} title={t.account.loadFailed} action={<Button onClick={favourites.retry}>{t.errorPage.retry}</Button>} />;
   }

@@ -329,8 +329,8 @@ export function createSampleEmails(
   );
 
   // Bayilik basvurusu: bildirim (en yeni basvuru). Alanlar sitedeki gibi (app/api/bayilik):
-  // evet/hayir secimleri formdan geldigi gibi yazilir.
-  const yesNo = (value?: boolean) => (value === undefined ? "" : value ? "evet" : "hayir");
+  // evet/hayir secimleri paneldeki gibi "Evet" / "Hayır" yazilir.
+  const yesNo = (value?: boolean) => (value === undefined ? "" : value ? "Evet" : "Hayır");
   recent(data.dealerApplications, 1).forEach((a) =>
     list.push({
       at: at(a.createdAt, 5_000),

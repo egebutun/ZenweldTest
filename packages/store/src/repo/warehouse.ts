@@ -8,9 +8,11 @@ import { getSnapshot } from "../database";
  * icin saklanir; katalog sayfasindaki her kart ayni sozlugu kullanir.
  */
 const cache = new WeakMap<ZenweldDatabase["warehouseStock"], Map<string, number>>();
+/** Stok satiri yoksa hep ayni bos liste: her cagrida yeni [] onbellekte bulunmazdi. */
+const NO_ROWS: ZenweldDatabase["warehouseStock"] = [];
 
 function stockOf(db: ZenweldDatabase): Map<string, number> {
-  const rows = db.warehouseStock ?? [];
+  const rows = db.warehouseStock ?? NO_ROWS;
   let map = cache.get(rows);
   if (!map) {
     map = warehouseStockMap(rows);

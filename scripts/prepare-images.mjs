@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * GORSELLERI YAYINA HAZIRLAR — ELLE CALISTIRMAYA GEREK YOK
  *
@@ -26,6 +27,7 @@ import { fileURLToPath } from "node:url";
 
 // sharp bulunamazsa dagitimi ASLA dusurme: gorseller depoda zaten
 // hazirlanmis halde duruyor, betik yalnizca YENI eklenenler icin gerekli.
+/** @type {typeof import("sharp").default} */
 let sharp;
 try {
   ({ default: sharp } = await import("sharp"));
@@ -37,17 +39,22 @@ try {
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIRS = [join(ROOT, "apps/zenweld-web/public/images/events")];
 
-/** Piksel beyaz mi? */
+/**
+ * Piksel beyaz mi?
+ * @param {number} r @param {number} g @param {number} b
+ */
 const isWhite = (r, g, b) => r > 240 && g > 240 && b > 240;
 
 /**
  * Dosyanin kenarinin kesilebilir olup olmadigini soyler.
  * Donen deger trim()'e verilecek arka plan, ya da kesilmeyecekse null.
+ * @param {string} file
  */
 async function blankBackground(file) {
   const { width, height } = await sharp(file).metadata();
   if (!width || !height) return null;
 
+  /** @type {[number, number][]} */
   const corners = [
     [0, 0],
     [width - 1, 0],
@@ -64,7 +71,8 @@ async function blankBackground(file) {
       .raw()
       .toBuffer({ resolveWithObject: true });
 
-    const [r, g, b, a] = data;
+    // Tek piksel, dort kanal (ensureAlpha): degerler hep var.
+    const [r = 0, g = 0, b = 0, a = 255] = data;
     if (a < 10) {
       transparent = true;
       continue;

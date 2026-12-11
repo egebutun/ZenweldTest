@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import type { ZenweldDatabase } from "@zenweld/data";
+import type { ServerData } from "@zenweld/data";
 
 /**
  * SUNUCUDAN GELEN VERI (KARARLAR K-88)
@@ -20,15 +20,9 @@ import type { ZenweldDatabase } from "@zenweld/data";
  * - Uyeler, siparisler, teklifler ve icerik bu asamada tarayicida kalir.
  *
  * Demo modunda veri null'dir; site bugunku gibi tarayicidaki veriyle
- * calisir.
+ * calisir. Turler (ServerData, CatalogData) packages/data'dadir.
  */
-export type ServerData = Partial<ZenweldDatabase>;
-
-/** Sayfa cercevesinin verdigi katalog. */
-export type CatalogData = Pick<
-  ZenweldDatabase,
-  "products" | "categories" | "categoryGroups" | "optionDefinitions" | "warehouseStock" | "settings"
->;
+export type { CatalogData, ServerData } from "@zenweld/data";
 
 const ServerDataContext = createContext<ServerData | null>(null);
 

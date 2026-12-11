@@ -1699,7 +1699,8 @@ kaydedilmez; adları görünür, dosyalar posta kutusunda kalır.
   `packages/data/src/forms.ts` › `dealerApplicationFields`): boş alan
   kaydedilmez; "Sektördeki yıl" yalnızca 0-2, 3-5, 6-10, 10+ seçeneklerinden
   biriyse alınır; Showroom ve Servis "evet" / "hayır" ise evet / hayır,
-  seçilmediyse boş kalır.
+  seçilmediyse boş kalır. Bildirim e-postasında bu iki alan paneldeki gibi
+  "Evet" / "Hayır" yazar (seçilmediyse boş).
 - **Veritabanı modunda** teklif, servis talebi, garanti kaydı, yorum,
   sipariş ve iade talebinin kaydını ve bildirimini sunucu yapar; bildirim kayıttan sonra gider.
 - **Yazışmalar** (veritabanı modu, K-81, K-116): gönderilen ya da

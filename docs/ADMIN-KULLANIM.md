@@ -2862,6 +2862,10 @@ veritabanına bağlandığında burada listelenir." yazar.
     yöneticinin adı içinde geçen metin).
 - **Tablo:** Zaman; Yönetici (altında IP adresi); İşlem; Kayıt (türü ve
   adı; kayıt silinmediyse paneldeki sayfasına bağlantı); Değişiklik.
+  Ayar kayıtlarının bağlantısı ayarın yapıldığı ekranı açar: Görünüm →
+  Görünüm, Stok ayarı → Stok, Anasayfa Tanıtım → Anasayfa Tanıtım,
+  Anasayfa video bölümü → Videolar; Mağaza Ayarları ile Şirket ve İletişim
+  → Mağaza Ayarları.
 - **Değişiklik:** "<N> alan" açılınca alanlar görünür: değiştirmede
   "eski → yeni", eklemede ve silmede kaydın hali. Uzun değerler kırpılır.
   Giriş ve çıkışta değişiklik yoktur (—).

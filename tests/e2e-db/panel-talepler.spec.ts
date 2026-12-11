@@ -93,9 +93,20 @@ test("yorum: onaylanınca ürün sayfasında hemen görünür; yayından kaldır
 });
 
 test("sitedeki bayilik başvurusu ve ürün sorusu panelde görünür; durumu kaydedilir", async ({ page, request }) => {
-  const dealer = { company: COMPANY, email: "basvuru-deneme@ornek.com", city: "Konya", contactName: "Başvuru Deneme", phone: "05551112233" };
+  const dealer = { company: COMPANY, email: "basvuru-deneme@ornek.com", city: "Konya", contactName: "Başvuru Deneme", phone: "05551112233", hasShowroom: "evet", hasService: "hayir" };
   const application = await request.post("/api/bayilik", { data: dealer });
   expect((await application.json()).saved).toBe(true);
+  // E-postada evet/hayir paneldeki gibi "Evet" / "Hayır" yazar.
+  await expect
+    .poll(async () =>
+      (
+        await sql<{ body: string }>(
+          "SELECT l.body FROM email_log l JOIN dealer_applications a ON a.id = l.entity_id WHERE l.entity_type = 'dealer_applications' AND a.company_name = $1",
+          [COMPANY],
+        )
+      )[0]?.body,
+    )
+    .toMatch(/Showroom var mı: Evet[\s\S]*Servis kabiliyeti: Hayır/);
   // Isteyen uye oldugunu yazsa da e-postadaki "Uye mi" oturumdan bulunur.
   const question = await request.post("/api/destek", {
     data: { message: MESSAGE, name: "Soru Deneme", email: "soru-deneme@ornek.com", productName: "Makine", productSku: "ZW-1", isMember: true },

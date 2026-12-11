@@ -17,7 +17,7 @@ import {
   readSettings,
   readWarehouseStock,
 } from "@zenweld/db";
-import type { CatalogData, ServerData } from "@zenweld/store";
+import type { CatalogData, ServerData } from "@zenweld/data";
 import { getLayoutContent } from "./content";
 import { buildTime, cached, usesDatabase } from "./db";
 import { CACHE_TAGS } from "./tags";
