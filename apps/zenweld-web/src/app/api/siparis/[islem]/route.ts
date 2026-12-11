@@ -9,7 +9,7 @@ import { database, usesDatabase } from "@/lib/server/db";
 import { sourcePath } from "@/lib/server/mail";
 import { siteMember } from "@/lib/server/member";
 import { sendNotification } from "@/lib/server/notify";
-import { paymentProvider } from "@/lib/server/payment";
+import { cardPaymentOpen, paymentProvider } from "@/lib/server/payment";
 import { SESSION_COOKIES, clearSessionCookie, json, notFound, sameOrigin, readJsonObject } from "@/lib/server/session-cookie";
 import { fill } from "@zenweld/utils";
 
@@ -71,7 +71,9 @@ export async function POST(request: NextRequest, context: Context) {
   const db = database();
   if (islem === "ver") {
     const pricing = await readPricingData(db);
-    const result = await db.transaction((tx) => placeOrder(tx, member, body, new Date(), pricing, paymentProvider()));
+    const result = await db.transaction((tx) =>
+      placeOrder(tx, member, body, new Date(), pricing, paymentProvider(), { cardOpen: cardPaymentOpen() }),
+    );
     if (!result.ok) return orderFailure(result);
     const { order } = result;
     // Ayni istegin kopyasi: siparis zaten kayitli, bildirimi ilk istekte gitti.

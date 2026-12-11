@@ -123,6 +123,15 @@ export function estimatedCommission(total: number, ratePercent: number) {
   return { fee, net: round2(total - fee) };
 }
 
+/**
+ * Kartla odeme acik mi (KARARLAR K-182): canli adreste (arama motorlarina
+ * acik alan adi) odeme saglayicisi hala "temsili" ise kart kapalidir; para
+ * cekilmeden siparis "odendi" sayilmasin. Yalnizca havale kalir. Kurulus
+ * baglaninca (ODEME_SAGLAYICI) kendiliginden acilir. Demo ve deneme
+ * adreslerinde temsili saglayiciyla kart acik kalir.
+ */
+export const cardPaymentOpen = ({ live, provider }: { live: boolean; provider: string }): boolean => !(live && provider === "temsili");
+
 /** Vade farki dahil toplam ve aylik taksit tutari (kurusuyla; K-180). */
 export function installmentQuote(total: number, option: InstallmentOption) {
   const fee = round2((total * option.ratePercent) / 100);

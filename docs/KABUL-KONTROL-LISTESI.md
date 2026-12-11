@@ -647,6 +647,12 @@ başlamadı), OZEL15;
       1234567891): "Vergi numarası geçersiz: 10 haneli olmalı; haneleri
       kontrol edin." 1234567890 kabul edilir.
 - [ ] Geçersiz kart numarası, son kullanma ya da CVC hata verir.
+- [ ] Kart kapalı (K-182; canlı sunucuda, `ODEME_SAGLAYICI` boşken):
+      zenweld.com'da ödeme sayfasında Kredi / Banka Kartı görünmez, Havale
+      / EFT seçili gelir ve "Kartla ödeme şu an kullanılamıyor…" yazar;
+      kartlı sipariş isteği 409 ile reddedilir. `ODEME_SAGLAYICI`'ya
+      kuruluşun adı yazılınca kart görünür. Demo ve deneme adresinde kart
+      açıktır.
 - [ ] Test kartı girilince kart programı ve banka görünür; Tek Çekim her
       zaman vardır; taksitler o bankanın açık taksitleridir.
 - [ ] Toplam 1.000 ₺ altındaysa yalnızca tek çekim sunulur. (Örnek fiyatlar

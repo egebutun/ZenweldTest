@@ -988,8 +988,12 @@ export const tr = {
     installmentMin: "Taksit seçenekleri {amount} ve üzeri siparişlerde geçerlidir.",
     singleOnly: "Bu kartla yalnızca tek çekim yapılabilir.",
     noPos: "Bu kartla şu an ödeme alınamıyor. Havale / EFT ile ödeyebilirsiniz.",
+    cardClosed: "Kartla ödeme şu an kullanılamıyor. Siparişinizi Havale / EFT ile verebilirsiniz.",
     transferLimit:
       "Ödemesi beklenen {count} havale / EFT siparişiniz var. Yeni bir havale siparişi için önce bunların ödemesini yapın ya da kartla ödeyin.",
+    // Kart kapaliyken (K-182) karta yonlendirmez.
+    transferLimitNoCard:
+      "Ödemesi beklenen {count} havale / EFT siparişiniz var. Yeni bir sipariş için önce bunların ödemesini yapın.",
     transferInfo:
       "Siparişiniz oluşturulduktan sonra aşağıdaki hesaplardan birine ödeme yapın ve açıklamaya sipariş numaranızı yazın. Ödeme {days} gün içinde hesabımıza geçmezse sipariş iptal edilir.",
     bankName: "Banka",

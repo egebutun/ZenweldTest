@@ -1,4 +1,6 @@
+import { cardPaymentOpen as isCardOpen } from "@zenweld/data";
 import { TEMSILI_ODEME, type PaymentProvider } from "@zenweld/db";
+import { isNoIndex } from "@/lib/seo";
 
 /**
  * KARTLA ODEMENIN SAGLAYICISI (yalnizca sunucu; KARARLAR K-97, K-108)
@@ -13,9 +15,19 @@ const PROVIDERS: Record<string, PaymentProvider> = {
   temsili: TEMSILI_ODEME,
 };
 
+const providerName = () => process.env.ODEME_SAGLAYICI || "temsili";
+
 export function paymentProvider(): PaymentProvider {
-  const name = process.env.ODEME_SAGLAYICI || "temsili";
+  const name = providerName();
   const provider = PROVIDERS[name];
   if (!provider) throw new Error(`Bilinmeyen ödeme sağlayıcısı (ODEME_SAGLAYICI): ${name}`);
   return provider;
+}
+
+/**
+ * Kartla odeme acik mi (KARARLAR K-182): canli adres (arama motorlarina acik
+ * alan adi; lib/seo.ts › isNoIndex) ve saglayici temsiliyse kapali.
+ */
+export function cardPaymentOpen(): boolean {
+  return isCardOpen({ live: !isNoIndex(), provider: providerName() });
 }

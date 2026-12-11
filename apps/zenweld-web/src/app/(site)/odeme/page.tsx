@@ -30,6 +30,7 @@ import { KvkkNotice } from "@/components/legal/LegalLink";
 import { useBotTrap } from "@/components/common/BotTrap";
 import { accountRequest } from "@/lib/account-api";
 import { useAddresses } from "@/lib/addresses";
+import { useCardPaymentOpen } from "@/lib/card-payment";
 import { AddressFields, EMPTY_ADDRESS, addressComplete } from "@/components/shop/AddressFields";
 import { BankAccounts } from "@/components/shop/BankAccounts";
 import { CardPayment, EMPTY_CARD, type CardDraft } from "@/components/shop/CardPayment";
@@ -100,7 +101,9 @@ export default function CheckoutPage() {
   const [sameAddress, setSameAddress] = useState(true);
   const [invoiceAddress, setInvoiceAddress] = useState<OrderAddress>(EMPTY_ADDRESS);
 
-  const [method, setMethod] = useState<PaymentMethod>("card");
+  // Kart kapaliysa (K-182: canli adreste saglayici temsili) yalnizca havale.
+  const cardOpen = useCardPaymentOpen();
+  const [method, setMethod] = useState<PaymentMethod>(cardOpen ? "card" : "transfer");
   const [card, setCard] = useState<CardDraft>(EMPTY_CARD);
   const [note, setNote] = useState("");
   const [consent, setConsent] = useState(false);
@@ -242,7 +245,7 @@ export default function CheckoutPage() {
     }
     // Odemesi beklenen havale siparisi sinirda (K-179); veritabani modunda sunucu denetler.
     if (!server && method === "transfer" && user && transferLimitReached(db.orders.filter((o) => o.userId === user.id), new Date())) {
-      return fill(t.checkout.transferLimit, { count: MAX_OPEN_TRANSFERS });
+      return fill(cardOpen ? t.checkout.transferLimit : t.checkout.transferLimitNoCard, { count: MAX_OPEN_TRANSFERS });
     }
     if (!addressComplete(shipping)) return t.checkout.required;
     if (!addressComplete(billingAddress)) return t.checkout.required;
@@ -254,6 +257,7 @@ export default function CheckoutPage() {
       if (!isValidTaxNumber(inv.taxNumber)) return t.checkout.invalidTax;
     }
     if (method === "card") {
+      if (!cardOpen) return t.checkout.cardClosed;
       if (!card.holder.trim()) return t.checkout.required;
       if (!isValidCardNumber(card.number)) return t.checkout.invalidCard;
       if (!isValidExpiry(card.expiry)) return t.checkout.invalidExpiry;
@@ -491,17 +495,20 @@ export default function CheckoutPage() {
           {/* 3. Odeme */}
           <Step n={3} title={t.checkout.payment}>
             <div className="mb-5 grid gap-3 sm:grid-cols-2">
-              <Choice selected={method === "card"} onSelect={() => setMethod("card")}>
-                <span className="flex items-center gap-2 font-semibold">
-                  <CreditCard size={17} /> {t.checkout.card}
-                </span>
-              </Choice>
+              {cardOpen && (
+                <Choice selected={method === "card"} onSelect={() => setMethod("card")}>
+                  <span className="flex items-center gap-2 font-semibold">
+                    <CreditCard size={17} /> {t.checkout.card}
+                  </span>
+                </Choice>
+              )}
               <Choice selected={method === "transfer"} onSelect={() => setMethod("transfer")}>
                 <span className="flex items-center gap-2 font-semibold">
                   <Landmark size={17} /> {t.checkout.transfer}
                 </span>
               </Choice>
             </div>
+            {!cardOpen && <p className="-mt-2 mb-4 text-sm text-zw-grey-700">{t.checkout.cardClosed}</p>}
 
             {method === "card" ? (
               <CardPayment

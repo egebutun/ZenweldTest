@@ -1191,6 +1191,12 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
 
 ### 3. Ödeme Yöntemi
 
+- **Kart kapalıysa (K-182):** canlı adreste ödeme kuruluşu henüz
+  bağlanmadıysa Kredi / Banka Kartı seçeneği görünmez; Havale / EFT seçili
+  gelir ve altında "Kartla ödeme şu an kullanılamıyor. Siparişinizi Havale
+  / EFT ile verebilirsiniz." yazar. Demo ve deneme adreslerinde kart
+  açıktır.
+
 **Kredi / Banka Kartı:**
 
 - **Kart alanları:**
@@ -1233,7 +1239,9 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
   siparişi varsa **Siparişi Tamamla**'ya basınca sipariş alınmaz ve
   "Ödemesi beklenen 2 havale / EFT siparişiniz var. Yeni bir havale
   siparişi için önce bunların ödemesini yapın ya da kartla ödeyin." yazar.
-  Sepet ve form kalır; kartla ödeme seçilince aynı sipariş verilir.
+  Sepet ve form kalır; kartla ödeme seçilince aynı sipariş verilir. Kart
+  kapalıysa (K-182) mesajın ikinci cümlesi "Yeni bir sipariş için önce
+  bunların ödemesini yapın." olur.
   Kural: [IS-KURALLARI.md](IS-KURALLARI.md) › 6.
 
 **Sipariş notu:** İsteğe bağlıdır.

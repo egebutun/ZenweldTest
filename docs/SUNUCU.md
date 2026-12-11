@@ -95,7 +95,7 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `REVALIDATE_SECRET` | Yönetici (gizli) | Siteyi beklemeden yenileme anahtarı. Tanımlıysa `/api/yenile` ucu açılır; `npm run site:yenile` aynı anahtarla siteyi o anda yeniler. Boşsa uç kapalıdır. Panel ve SAP stok okuma işi siteyi kendi içinden yeniler, bu anahtara ihtiyaç duymaz. Video hazırlama işi ise (istek bittikten sonra çalıştığı için) siteyi bu uçla yeniler (`http://127.0.0.1:<PORT>/api/yenile`); anahtar boşsa hazırlanan video sitede en geç bir dakikada görünür |
 | `CRON_SECRET` | Yönetici (gizli) | Zamanlanmış işlerin anahtarı. Tanımlıysa SAP stok okuma (`/api/sap/stok`), SAP sipariş aktarımı (`/api/sap/siparis`), SAP seri numarası okuma (`/api/sap/seri`) ve posta kutusu okuma (`/api/posta/oku`) uçları açılır; zamanlayıcı, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku` bu anahtarla çağırır. Boşsa uçlar kapalıdır |
 | `VEKIL_SUNUCU_SAYISI` | BT | Sitenin önündeki sunucu sayısı; ziyaretçinin adresi (IP) `X-Forwarded-For` başlığının sondan bu sayıdaki değeridir ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi). Boşsa 1 (canlıda nginx, demoda Vercel); iki katmanda (ör. Cloudflare + nginx) 2; 0 ise adres okunmaz |
-| `ODEME_SAGLAYICI` | Yönetici | Kartla ödemenin sağlayıcısı (K-108). Boşsa `temsili` (para çekilmez, sipariş ödenmiş sayılır; K-97). Ödeme kuruluşu bağlanınca onun adı yazılır (ör. `iyzico`); bilinmeyen ad yazılırsa sipariş alınmaz ve sunucu hata verir. Kuruluşun anahtarları ayrı değişkenlerde, yalnızca sunucuda durur |
+| `ODEME_SAGLAYICI` | Yönetici | Kartla ödemenin sağlayıcısı (K-108). Boşsa `temsili` (para çekilmez, sipariş ödenmiş sayılır; K-97). Canlı adreste (`NEXT_PUBLIC_SITE_URL` zenweld.com) boş ya da `temsili` ise kartla ödeme kapalıdır: ödeme sayfasında kart görünmez, sunucu kartlı siparişi almaz (K-182). Ödeme kuruluşu bağlanınca onun adı yazılır (ör. `iyzico`); bilinmeyen ad yazılırsa sipariş alınmaz ve sunucu hata verir. Kuruluşun anahtarları ayrı değişkenlerde, yalnızca sunucuda durur |
 | `FFMPEG_PATH`, `FFPROBE_PATH` | BT (isteğe bağlı) | Kendi videolarımızı hazırlayan aracın yolu (K-125); tanımlı değilse `ffmpeg` ve `ffprobe` komutları. Sunucuda ffmpeg yoksa panelde kendi videomuz yüklenemez |
 | `DOSYA_KLASORU` | Yönetici | Panelde yüklenen görsel, belge ve videoların, yorum fotoğraflarının ve garanti faturalarının yazıldığı klasör (dosya deposu, K-108). Göreli yol sitenin çalıştığı klasöre göredir (belgedeki başlatma komutuyla, `npm run start --workspace apps/zenweld-web`, `apps/zenweld-web`; site başka klasörden başlatılırsa oraya); canlıda tam yol yazılması önerilir; sunucunun yedeğine eklenmeli. Boşsa veritabanı modunda panelde dosya yüklenmez, adres girilir; faturalı garanti kaydı alınmaz |
 | `SAP_STOK_DOSYASI` | Yönetici / geliştirici | SAP bağlanana kadar depo stoğunun okunacağı deneme dosyası (CSV; örnek `packages/db/deneme/sap-stok.csv`). Göreli yol sitenin çalıştığı klasöre göredir (belgedeki başlatma komutuyla, `npm run start --workspace apps/zenweld-web`, `apps/zenweld-web`; site başka klasörden başlatılırsa oraya); canlıda tam yol yazılması önerilir. Boşsa ve SAP bağlantısı da yoksa okuma işi çalışmaz |
@@ -906,7 +906,11 @@ Kurallar (taksit, komisyon, kart programı):
   bir parçadır (`packages/db/src/payment.ts` › `PaymentProvider`). Hangisinin
   kullanılacağını sunucudaki `ODEME_SAGLAYICI` ayarı seçer
   (`apps/zenweld-web/src/lib/server/payment.ts`); bugün tek sağlayıcı
-  `temsili`dir: para çekilmez, sipariş ödenmiş sayılır (K-97). Her kartlı
+  `temsili`dir: para çekilmez, sipariş ödenmiş sayılır (K-97). Canlı
+  adreste temsili sağlayıcıyla kart kapalıdır: ödeme sayfasının layout'u
+  kararı sayfaya verir (`lib/card-payment.tsx`), sipariş ucu `placeOrder`'a
+  `cardOpen: false` geçer ve kartlı sipariş 409 ile reddedilir (K-182).
+  Her kartlı
   siparişte sağlayıcının sonucu `payment_transactions`'a yazılır (satış,
   başarılı, sağlayıcının işlem numarası). Sağlayıcı tahsilatı reddederse
   sipariş alınmaz ve sağlayıcının verdiği neden müşteriye gösterilir.

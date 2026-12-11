@@ -337,6 +337,15 @@ Kod: `packages/data/src/cart.ts` (`priceCartLines`),
 çekilir; eşleşmeyen kart tek çekim ödenir. Vade farkı toplamın üstüne
 eklenir. Kart bilgisi saklanmaz; bugün ödeme temsilidir.
 
+**Kart kapalı (K-182):** Canlı adreste (arama motorlarına açık alan adı)
+ödeme sağlayıcısı temsiliyse kartla ödeme kapalıdır; ödeme sayfasında
+yalnızca Havale / EFT görünür ve "Kartla ödeme şu an kullanılamıyor.
+Siparişinizi Havale / EFT ile verebilirsiniz." yazar. Sunucu kartlı
+siparişi almaz (409). Ödeme kuruluşu bağlanınca kart kendiliğinden açılır;
+demo ve deneme adreslerinde temsili kart açıktır. Kod:
+`packages/data/src/checkout.ts` › `cardPaymentOpen`,
+`apps/zenweld-web/src/lib/server/payment.ts` › `cardPaymentOpen`.
+
 **Kart kontrolleri** (ödeme sayfasında):
 
 - Kart numarası 15–19 hane ve Luhn kontrolünden geçmeli.
@@ -437,7 +446,9 @@ Kod: `packages/data/src/checkout.ts` (`posForCard`, `cardInstallments`,
 - **Açık havale sınırı (K-179):** üyenin ödemesi beklenen havale siparişi
   aynı anda en çok **2** olur. Üçüncüsünde sipariş alınmaz: "Ödemesi
   beklenen 2 havale / EFT siparişiniz var. Yeni bir havale siparişi için
-  önce bunların ödemesini yapın ya da kartla ödeyin."
+  önce bunların ödemesini yapın ya da kartla ödeyin." Kart kapalıysa
+  (K-182) ikinci cümle "Yeni bir sipariş için önce bunların ödemesini
+  yapın." olur.
   - Sayılmaz: kartla sipariş, ödenen (Hazırlanıyor ve sonrası), iptal
     edilen ve son ödeme günü geçen (henüz iptal edilmemiş olsa da)
     sipariş.

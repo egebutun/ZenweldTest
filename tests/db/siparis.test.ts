@@ -197,6 +197,32 @@ describe("sipariş verme", () => {
     });
   });
 
+  it("kart kapalıyken (canlı adreste sağlayıcı temsili; K-182) kartlı sipariş alınmaz, tahsilat denenmez; havale alınır", async () => {
+    await withShop(async (db, client, data) => {
+      const at = new Date();
+      let pays = 0;
+      const counting: PaymentProvider = { ...TEMSILI_ODEME, pay: (request, when) => ((pays += 1), TEMSILI_ODEME.pay(request, when)) };
+      const card = { payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2782.5 };
+      expect(await placeOrder(db, memberA, order(card), at, data, counting, { cardOpen: false })).toEqual({
+        ok: false,
+        status: 409,
+        error: tr.checkout.cardClosed,
+      });
+      expect(pays).toBe(0);
+      expect((await client.query("SELECT count(*)::int AS n FROM orders")).rows[0].n).toBe(0);
+      expect(await placeOrder(db, memberA, order(), at, data, counting, { cardOpen: false })).toMatchObject({ ok: true, order: { status: "awaiting_payment" } });
+      expect(await placeOrder(db, memberA, order(), at, data, counting, { cardOpen: false })).toMatchObject({ ok: true });
+      // Havale sinirinda (K-179) mesaj karta yonlendirmez.
+      expect(await placeOrder(db, memberA, order(), at, data, counting, { cardOpen: false })).toEqual({
+        ok: false,
+        status: 409,
+        error: fill(tr.checkout.transferLimitNoCard, { count: 2 }),
+      });
+      // Kart acikken (varsayilan) ayni kartli siparis alinir.
+      expect(await placeOrder(db, memberB, order(card), at, data, counting)).toMatchObject({ ok: true, order: { status: "preparing" } });
+    });
+  });
+
   it("havale: üyenin ödemesi beklenen en çok 2 havale siparişi olur; üçüncüsü alınmaz, kartla alınır; süresi dolan sayılmaz; başka üye etkilenmez (K-179)", async () => {
     await withShop(async (db, client, data) => {
       const at = new Date();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardInstallments, cartTotals, estimatedCommission, installmentQuote, orderItemsFromLines, posCommission, posForCard, priceCartLines } from "@zenweld/data";
+import { cardInstallments, cardPaymentOpen, cartTotals, estimatedCommission, installmentQuote, orderItemsFromLines, posCommission, posForCard, priceCartLines } from "@zenweld/data";
 import { cardBrand, isValidCardNumber, isValidExpiry } from "@/lib/payment";
 import { hoseLength, options, pos, product, shop, withLuhn } from "./ornek";
 
@@ -159,6 +159,12 @@ describe("Sunulan taksitler ve vade farkı", () => {
     // Kuruslu toplam: 1.500,60 ₺ × %3 = 45,018 → 45,02 ₺.
     expect(installmentQuote(1500.6, { count: 3, ratePercent: 3, enabled: true })).toMatchObject({ fee: 45.02, grandTotal: 1545.62 });
     expect(installmentQuote(9999, { count: 2, ratePercent: 0, enabled: true }).grandTotal).toBe(9999);
+  });
+
+  it("kart kapalı yalnızca canlı adreste sağlayıcı temsiliyse (K-182); kuruluş bağlanınca ya da demo/deneme adresinde açık", () => {
+    expect(cardPaymentOpen({ live: true, provider: "temsili" })).toBe(false);
+    expect(cardPaymentOpen({ live: true, provider: "iyzico" })).toBe(true);
+    expect(cardPaymentOpen({ live: false, provider: "temsili" })).toBe(true);
   });
 
   it("banka komisyonu taksit sayısına göre okunur (tek çekim dahil)", () => {

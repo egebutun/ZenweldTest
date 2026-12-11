@@ -73,28 +73,21 @@ Her karar gelince kodu yapılır ve KARARLAR'a yazılır. Öneriler benim.
 Başka aşamalardaki kararlar kendi yerinde yazılı (ör. SEO C1–C9 › 6, SAP
 K-136 › 8).
 
-**Ödeme ve kupon**
-
-1. **Kartla ödemede "temsili" sağlayıcı canlı adreste de açık (K-97):**
-   `ODEME_SAGLAYICI` boş kalırsa canlıda kartla sipariş para çekilmeden
-   "ödendi" olur. Öneri: canlı adreste sağlayıcı temsiliyse kart kapansın,
-   yalnızca havale kalsın.
-
 **Üyelik ve güvenlik**
 
-2. **Üyelikte e-posta doğrulaması yok (K-34, K-86):** başkasının
+1. **Üyelikte e-posta doğrulaması yok (K-34, K-86):** başkasının
    e-postasıyla kaydolan, o kişinin garanti kaydını, faturasını ve kişiye
    özel kuponunu görüp kullanabiliyor. Öneri:
    - site hemen kullanılsın;
    - e-postaya bağlı bilgiler doğrulanana kadar kapalı kalsın;
    - kayıt mesajı e-postanın kayıtlı olduğunu ele vermesin.
-3. **Hesap kilidi dışarıdan tetiklenebiliyor (K-94):** e-postayı bilen biri
+2. **Hesap kilidi dışarıdan tetiklenebiliyor (K-94):** e-postayı bilen biri
    yöneticiyi panelden sürekli kilitli tutabilir. Öneri: kilit hesap +
    ziyaretçi adresi (IP) ile sayılsın; olmayan hesapta da aynı yanıt.
-4. **Servis durum sorgusu (K-134):** ücret onayı gibi para sonuçlu işlem
+3. **Servis durum sorgusu (K-134):** ücret onayı gibi para sonuçlu işlem
    son 4 hane yerine müşteriye e-postayla giden tek kullanımlık
    bağlantıyla mı yapılsın?
-5. **Ortam değişkenleri:** gizli anahtar olarak "1" kabul ediliyor;
+4. **Ortam değişkenleri:** gizli anahtar olarak "1" kabul ediliyor;
    `VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT` geçersizse sessizce varsayılana
    dönüyor.
    - Geçersiz değerde site hiç mi açılmasın, yalnızca o iş mi kapansın?
@@ -105,14 +98,14 @@ K-136 › 8).
 **Teknik servis** (soruların ayrıntısı ve önerilerim [TS](TEKNIK-SERVIS.md)
 › 9 › Sahibinden'de; modülün yapılacakları yalnızca orada durur, K-137)
 
-6. Hesabı olmayan ya da askıdaki servise talep atanıyor (K-134).
-7. Merkez, devralınan talebi reddedebiliyor.
-8. Atamada iş kaydı, liste ve onay da taşınıyor (K-153).
-9. Açık talebi olan bayi silinince talep servis noktasız kalıyor; demo
+5. Hesabı olmayan ya da askıdaki servise talep atanıyor (K-134).
+6. Merkez, devralınan talebi reddedebiliyor.
+7. Atamada iş kaydı, liste ve onay da taşınıyor (K-153).
+8. Açık talebi olan bayi silinince talep servis noktasız kalıyor; demo
     modunda ayrıca silinmiş noktaya bağlı kalıyor (9.3; **ertelenen iş**).
-10. Doğrudan satışta modeli müşteri seçiyor; kayıt kontrolsüz "Onaylı" ve
+9. Doğrudan satışta modeli müşteri seçiyor; kayıt kontrolsüz "Onaylı" ve
     +1 yıl alıyor (K-133, K-166).
-11. Diğer açık sorular: garanti kararı sonradan değişirse, Fatura Kontrol
+10. Diğer açık sorular: garanti kararı sonradan değişirse, Fatura Kontrol
     reddinde e-posta, garanti dışı işte ödeme, onaydan sonra boşaltılan
     liste, pasif yapılan servisin talepleri, işçilik ve yol ücreti, değişim
     nedenleri (K-148, K-149), Garanti Koşulları, parça siparişi, 30 gün
@@ -124,46 +117,46 @@ K-136 › 8).
 
 **Tarih ve numaralar**
 
-12. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
+11. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
     03.03.2027 (28.02.2027 olmalı). Öneri: ayın son gününe sabitlensin.
 
 **Metinler ve görünüm**
 
-13. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
+12. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
     kural mesajları `packages/data`'da, panel metinleri ekranlarda.
     - Öneri: kural gerçek düzene göre yazılsın.
     - Kampanya rozetindeki "'e kadar" eki saatlerde yanlış düşüyor ("00:30'e
       kadar"; **ertelenen iş**). Öneri: "Bitiş: {tarih}". Rozetin metni de
       bu karara bağlı.
-14. **"Anasayfaya Dön" mü "Ana sayfaya dön" mü** (**ertelenen iş**)? Panelde
+13. **"Anasayfaya Dön" mü "Ana sayfaya dön" mü** (**ertelenen iş**)? Panelde
     ve KARARLAR'da "Anasayfa" yaygın.
-15. **Henüz canlıda olmadığını ima eden metinler (K-02).** Öneri: durumu
+14. **Henüz canlıda olmadığını ima eden metinler (K-02).** Öneri: durumu
     söylemeyen metin.
     - Panelde: "site veritabanına bağlandığında", "kurulunca açılacak",
       "E-posta servisi bu sitede ayarlı olmadığı için".
     - Garanti Sorgulama'da: "Örnek sorgulama için: ZW250-2026-004821".
-16. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
+15. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
     giriş dahil). Öneri: yalnızca anasayfada.
-17. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
+16. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-18. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
+17. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
     "Makinası", "online". Öneri: "Mağaza / Teşhir Salonu", "Tam Dijital",
     "Makinesi".
 
 **SEO, erişilebilirlik ve veri**
 
-19. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
+18. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
     haritasındaki 147 adresin 55'i ürünsüz. Öneri: ürün gelene kadar
     `noindex` ve haritada yok.
-20. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
+19. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
     B8.3): bağlantılar sayfada nerede dursun?
-21. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
+20. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
     YAPILACAKLAR "önerilen, zorunlu değil" diyor. Hangisi esas?
-22. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+21. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-23. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+22. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-24. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+23. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -194,7 +187,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - Panel › E-posta menüde "Müşteriler ve Servis" altında kalsın mı?
   - Force sayfası: 4a ürün sayfalarındaki teknik değerler kataloğa
     uydurulsun mu; 4c Teknik Özellikler tablosundaki makine seçimi kalsın
-    mı ("Makinası / Makinesi" 18'de);
+    mı ("Makinası / Makinesi" 17'de);
   - panel formlarındaki kayıt hatası (#181): "Başla" demenizi bekliyor.
 - Ertelenenler (yerleri): site içi aramanın hangi kelimede hangi sayfayı
   bulacağı (10), Force sayfasının panelden yönetimi, fotoğraf ve videolar
@@ -298,7 +291,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 20);
+  - B8.3 menü bağlantıları (karar 2 › 19);
   - B8.4 kapaksız video;
   - B8.6 SEO.md'deki eski bilgiler.
 - **A1–A8 · Sayfa sayfa düzenleme:**

@@ -235,6 +235,8 @@ export async function placeOrder(
   at: Date,
   { catalog, shop }: PricingData,
   provider: PaymentProvider = TEMSILI_ODEME,
+  /** Kartla odeme acik mi (K-182; site cardPaymentOpen ile verir). Kapaliysa kartli siparis alinmaz. */
+  { cardOpen = true }: { cardOpen?: boolean } = {},
 ): Promise<{ ok: true; order: Order; repeated?: true } | OrderFailure> {
   const requestId = typeof input.requestId === "string" && REQUEST_ID.test(input.requestId) ? input.requestId : null;
   if (requestId) {
@@ -261,8 +263,9 @@ export async function placeOrder(
   const pay = record(input.payment);
   const method = pay.method === "card" ? "card" : pay.method === "transfer" ? "transfer" : null;
   if (!method) return fail(400, tr.checkout.required);
+  if (method === "card" && !cardOpen) return fail(409, tr.checkout.cardClosed);
   if (method === "transfer" && (await openTransferLimitReached(db, member.id, at))) {
-    return fail(409, fill(tr.checkout.transferLimit, { count: MAX_OPEN_TRANSFERS }));
+    return fail(409, fill(cardOpen ? tr.checkout.transferLimit : tr.checkout.transferLimitNoCard, { count: MAX_OPEN_TRANSFERS }));
   }
   const bin = text(pay.cardBin, 6);
   const last4 = text(pay.cardLast4, 4);
