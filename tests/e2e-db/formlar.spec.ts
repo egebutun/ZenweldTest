@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { turkeyDateKey } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { field, newEmail } from "../e2e/yardimci";
-import { closeDatabase, expect, registerMember, sql, test } from "./yardimci";
+import { closeDatabase, expect, markEmailVerified, registerMember, sql, test } from "./yardimci";
 
 /**
  * FORMLAR SUNUCUDA (Asama 5.3; KARARLAR K-81, IS-KURALLARI › Form e-postaları)
@@ -170,7 +170,11 @@ test("servis talebi, garanti kaydı ve ürün yorumu sunucuda; garanti sorgulama
   await page.getByRole("button", { name: "Sorgula", exact: true }).click();
   await expect(page.locator("main")).toContainText(serial);
   await expect(page.locator("main")).toContainText(p.name);
+  // E-postasi dogrulanmamis uye garantisini goremez (K-184); dogrulayinca gorur.
   await page.goto("/hesabim/garantilerim");
+  await expect(page.locator("main")).toContainText(tr.auth.verify.warrantiesLocked);
+  await markEmailVerified(email);
+  await page.reload();
   await expect(page.locator("main")).toContainText(serial);
 
   const review = await page.request.post("/api/formlar/yorum", {

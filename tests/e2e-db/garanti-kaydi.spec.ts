@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import { turkeyDateKey } from "@zenweld/data";
 import { demoAccount, field, serviceAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, memberLogin, newVisitor, registerMember, sql, test } from "./yardimci";
+import { tr } from "@zenweld/i18n";
+import { closeDatabase, expect, markEmailVerified, memberLogin, newVisitor, registerMember, sql, test } from "./yardimci";
 import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
@@ -189,15 +190,22 @@ test("üye olmadan kaydedilen garanti, sonradan aynı e-postayla açılan hesab�
     [`w-sonra-uye-${stamp}`, LATER_SERIAL, product.category_id, product.id, product.name, email.toUpperCase()],
   );
 
-  // Ayni e-postayla yeni uyelik: kayit Hesabim › Garantilerim'de.
+  // Ayni e-postayla yeni uyelik: e-posta dogrulanana kadar kayit gorunmez
+  // (baskasinin e-postasiyla acilan hesap goremesin; K-184); dogrulaninca
+  // Hesabim › Garantilerim'de.
   await registerMember(page.request, email, "uzun-sifre-1");
   await page.goto("/hesabim/garantilerim");
+  await expect(page.locator("main")).toContainText(tr.auth.verify.warrantiesLocked);
+  await expect(page.locator(`[data-garanti="${LATER_SERIAL}"]`)).toHaveCount(0);
+  await markEmailVerified(email);
+  await page.reload();
   await expect(page.locator(`[data-garanti="${LATER_SERIAL}"]`)).toBeVisible();
 
   // Baska e-postayla acilan uye gormez: listesi bos.
   const other = await newVisitor(browser);
   const otherPage = await other.newPage();
   await registerMember(otherPage.request, `baska-uye-${stamp}@ornek.com`, "uzun-sifre-1");
+  await markEmailVerified(`baska-uye-${stamp}@ornek.com`);
   await otherPage.goto("/hesabim/garantilerim");
   await expect(otherPage.getByText("Kayıtlı garanti bulunamadı.")).toBeVisible();
   await expect(otherPage.locator(`[data-garanti="${LATER_SERIAL}"]`)).toHaveCount(0);

@@ -43,6 +43,7 @@ const PUBLIC: Record<string, string> = {
   "POST /api/uyelik/cikis": "çıkış (oturum yoksa bir şey yapmaz)",
   "POST /api/uyelik/sifre-unuttum": "şifre sıfırlama bağlantısı isteği",
   "POST /api/uyelik/sifre-sifirla": "e-postadaki anahtarla yeni şifre",
+  "POST /api/uyelik/eposta-dogrula": "e-postadaki anahtarla e-posta doğrulama (K-184)",
   "POST /api/yonetim/oturum/giris": "panel girişi",
   "POST /api/yonetim/oturum/cikis": "panel çıkışı (oturum yoksa bir şey yapmaz)",
   "POST /api/teknik-servis/oturum/giris": "servis paneli girişi",

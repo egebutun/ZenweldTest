@@ -137,6 +137,15 @@ export async function registerMember(request: APIRequestContext, email: string, 
   expect(answer.status()).toBe(200);
 }
 
+/**
+ * Uyenin e-postasi dogrulanmis sayilir (KARARLAR K-184). Dogrulama akisinin
+ * kendisi tests/e2e-db/uyelik.spec.ts'te denenir; garanti gibi e-postaya
+ * bagli bilgileri deneyen testler bununla dogrulanmis uyeye gecer.
+ */
+export async function markEmailVerified(email: string): Promise<void> {
+  await sql("UPDATE users SET email_verified_at = now() WHERE lower(email) = lower($1)", [email]);
+}
+
 /** Panelin oturum cerezi (apps/zenweld-web › lib/server/session-cookie.ts › SESSION_COOKIES.admin). */
 const PANEL_COOKIE = "zw_panel";
 let panelCookie: Cookie | undefined;
