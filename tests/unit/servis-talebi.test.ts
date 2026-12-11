@@ -37,9 +37,11 @@ import {
   serviceWarrantyView,
   tookOver,
   visibleToService,
+  pointFields,
   type Dealer,
   type ServicePoint,
   type ServiceRequest,
+  type ServiceRequestPoint,
   type WarrantyRecord,
 } from "@zenweld/data";
 import { createServiceRequest, getSnapshot, mutate, runAdminServiceAction, runServiceAction, servicePointsOf } from "@zenweld/store";
@@ -746,5 +748,24 @@ describe("ziyaretçinin adresi (IP)", () => {
     } finally {
       log.mockRestore();
     }
+  });
+});
+
+/* Kod incelemesi 4. parca: talep ya merkez servise ya bir yetkili servise bagli; ikisi birden olamaz. */
+describe("talebin servis noktası", () => {
+  it("nokta değişince eski nokta silinir: merkezden bayiye, bayiden merkeze", () => {
+    expect(pointFields(CENTER_POINT)).toEqual({ serviceCenter: true, serviceDealerId: undefined });
+    expect(pointFields("d1")).toEqual({ serviceCenter: false, serviceDealerId: "d1" });
+    expect(pointFields(undefined)).toEqual({ serviceCenter: false, serviceDealerId: undefined });
+    const atCenter: ServiceRequestPoint = { serviceCenter: true };
+    const moved: ServiceRequestPoint = { ...atCenter, ...pointFields("d1") };
+    expect(moved).toEqual({ serviceCenter: false, serviceDealerId: "d1" });
+    expect({ ...moved, ...pointFields(CENTER_POINT) }).toEqual({ serviceCenter: true, serviceDealerId: undefined });
+  });
+
+  it("tip iki noktayı birden kabul etmez (derleyici denetler)", () => {
+    // @ts-expect-error merkez servis ve bayi noktasi birlikte olamaz
+    const both: ServiceRequestPoint = { serviceCenter: true, serviceDealerId: "d1" };
+    expect(both.serviceCenter).toBe(true);
   });
 });

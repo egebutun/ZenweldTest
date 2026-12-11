@@ -32,7 +32,7 @@ import {
   memberQuote,
   memberWarranty,
   memberSupportMessage,
-  CENTER_POINT,
+  pointFields,
   CUSTOMER_ACTOR,
   SERVICE_FLOW_ERRORS,
   autoAssign,
@@ -45,6 +45,7 @@ import {
   type ReviewMedia,
   type Quote,
   type ServiceRequest,
+  type ServiceRequestFields,
   type WarrantyRecord,
   type ZenweldDatabase,
   isServiceableProduct,
@@ -193,7 +194,7 @@ async function serviceRequestFields(
   db: OrderDb,
   input: Record<string, unknown>,
   catalog: FormCatalog,
-): Promise<{ ok: true; fields: Omit<ServiceRequest, "id" | "code" | "status" | "createdAt" | "updatedAt" | "userId"> & { categoryId: string } } | FormFailure> {
+): Promise<{ ok: true; fields: Omit<ServiceRequestFields, "id" | "code" | "status" | "createdAt" | "updatedAt" | "userId"> & { categoryId: string } } | FormFailure> {
   const fields = {
     complaint: text(input.complaint, SERVICE_COMPLAINT_MAX),
     companyName: text(input.companyName),
@@ -372,8 +373,7 @@ export async function createServiceWalkIn(
     ...checked.fields,
     id: newId("srv"),
     status: "accepted",
-    serviceCenter: point === CENTER_POINT,
-    serviceDealerId: point === CENTER_POINT ? undefined : point,
+    ...pointFields(point),
     assignedAt: at.toISOString(),
     origin: "service",
     createdAt: at.toISOString(),

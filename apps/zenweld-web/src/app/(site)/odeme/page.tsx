@@ -337,7 +337,7 @@ export default function CheckoutPage() {
       placeOrder({
         ...draft,
         payment:
-          method === "card"
+          draft.payment.method === "card"
             ? { ...draft.payment, paidAt: new Date().toISOString() }
             : { ...draft.payment, dueAt: transferDueAt(now, shop.transferDueDays) },
         termsAcceptedAt: now.toISOString(),

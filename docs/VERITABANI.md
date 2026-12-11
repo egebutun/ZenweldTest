@@ -895,9 +895,13 @@ Siparişi yalnızca üye verir (K-21). Durum akışı ve tutar hesapları:
 | `request_id` | text | üye içinde benzersiz | Ödeme sayfasının istek kimliği: aynı istek yeniden gelirse (yanıt tarayıcıya ulaşmadı) ikinci sipariş açılmaz, bu sipariş döner (IS-KURALLARI › 4). Kimliksiz gelen istekte boş |
 | `created_at`, `updated_at` | timestamptz | zorunlu | |
 
-Koddaki `payment` nesnesi (`method`, `installments`, `cardBrand`,
-`cardProgram`, `cardLast4`, `posId`, `posName`, `commissionPercent`,
-`paidAt`, `dueAt`) bu kolonlara yazılır. Kargo bilgisi `shipments`'tadır.
+Koddaki `payment` nesnesi bu kolonlara yazılır. Nesne ya kart ya
+havaledir (`OrderPayment` = `CardPayment` | `TransferPayment`): kartta
+`method: "card"`, `installments`, `cardBrand`, `cardProgram`, `cardLast4`,
+`posId`, `posName`, `commissionPercent`, `paidAt`; havalede
+`method: "transfer"`, `dueAt`, `paidAt`. İki yöntemin alanları birlikte
+taşınamaz; veritabanından okunurken de yalnızca o yöntemin alanları
+alınır. Kargo bilgisi `shipments`'tadır.
 Silme: panelde silinmez.
 
 ### `shipments` — kargo gönderileri (yeni)
@@ -2067,7 +2071,7 @@ yazar.
 | Kişiye özel kupon | Üye (e-postayla) | `customerEmails[]` | Kimlikle değil e-postayla eşleşir; kişi henüz üye olmayabilir |
 | Kupon kullanımı | Kupon, sipariş, üye | `couponId`, `orderId`, `userId` | Siparişte en fazla bir |
 | Servis talebi | Kategori, ürün, üye (isteğe bağlı) | `categorySlug`, `productId`, `userId` | Tabloda kategori kimliğiyle |
-| Servis talebi | Servis noktası: bayi ya da merkez (isteğe bağlı) | `serviceDealerId`, `serviceCenter` | İkisi birden olmaz; merkez servisin yeri ilk aktif merkez servis hesabından okunur |
+| Servis talebi | Servis noktası: bayi ya da merkez (isteğe bağlı) | `serviceDealerId`, `serviceCenter` | İkisi birden olmaz (kodda da tip buna izin vermez: `ServiceRequestPoint`); merkez servisin yeri ilk aktif merkez servis hesabından okunur |
 | Servis talebi | Seri numarası, garanti kaydı | `serialNumber` | Kimlikle değil seri numarasıyla (boşluksuz, büyük harf; K-178) eşleşir |
 | Maliyet satırı | Servis talebi, yedek parça | `parts[]`, `partId` | Kod, ad ve fiyat kopya |
 | Yedek parça | Modeller (ürünler) | `productIds[]` | Çoka çok |

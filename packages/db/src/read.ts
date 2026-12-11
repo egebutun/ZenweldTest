@@ -746,18 +746,21 @@ export async function readOrders(db: ReadDb, where?: SQL, window?: RowWindow): P
       shipping: o.shipping,
       installmentFee: o.installmentFee,
       total: o.total,
-      payment: {
-        method: o.paymentMethod as Order["payment"]["method"],
-        installments: opt(o.installments),
-        cardBrand: opt(o.cardBrand),
-        cardProgram: opt(o.cardProgram),
-        cardLast4: opt(o.cardLast4),
-        posId: opt(o.posId),
-        posName: opt(o.posName),
-        commissionPercent: opt(o.commissionPercent),
-        paidAt: isoOpt(o.paidAt),
-        dueAt: isoOpt(o.dueAt),
-      },
+      // Kart ya da havale: yalnizca o yontemin alanlari (OrderPayment).
+      payment:
+        o.paymentMethod === "transfer"
+          ? { method: "transfer", paidAt: isoOpt(o.paidAt), dueAt: isoOpt(o.dueAt) }
+          : {
+              method: "card",
+              installments: opt(o.installments),
+              cardBrand: opt(o.cardBrand),
+              cardProgram: opt(o.cardProgram),
+              cardLast4: opt(o.cardLast4),
+              posId: opt(o.posId),
+              posName: opt(o.posName),
+              commissionPercent: opt(o.commissionPercent),
+              paidAt: isoOpt(o.paidAt),
+            },
       shipment: shipment
         ? {
             carrier: shipment.carrierName,
@@ -1015,8 +1018,8 @@ export async function readServiceRequests(db: ReadDb, where?: SQL, window?: RowW
     contactGsm: r.contactGsm,
     userId: opt(r.userId),
     serialNumber: opt(r.serialNumber),
-    serviceDealerId: opt(r.serviceDealerId),
-    serviceCenter: r.serviceCenter,
+    // Merkez servis ya da yetkili servis; ikisi birden olamaz (ServiceRequestPoint).
+    ...(r.serviceCenter ? { serviceCenter: true as const } : { serviceCenter: false as const, serviceDealerId: opt(r.serviceDealerId) }),
     assignedAt: isoOpt(r.assignedAt),
     origin: r.origin as Request["origin"],
     events: eventsOf.get(r.id) ?? [],

@@ -170,7 +170,8 @@ export async function adminMarkOrderPaid(
   if (isFailure(order)) return order;
   if (order.status !== "awaiting_payment") return fail(409, tr.panel.wrongState);
 
-  const payment = { method: order.paymentMethod as Order["payment"]["method"], dueAt: iso(order.dueAt) };
+  // Havalede son odeme tarihi; kart siparisi odeme beklemez (OrderPayment kart ya da havaledir).
+  const payment: Order["payment"] = order.paymentMethod === "transfer" ? { method: "transfer", dueAt: iso(order.dueAt) } : { method: "card" };
   if (isTransferExpired({ status: "awaiting_payment", payment }, at)) {
     await cancelOrderRecord(db, order.id, at, PAYMENT_EXPIRED_NOTE, actor.id);
     await auditOrder(db, actor, order, { status: [order.status, "cancelled"] }, at);

@@ -1,5 +1,5 @@
 import { priceWithVat, round2 } from "@zenweld/utils";
-import type { Order, OrderAddress, OrderItem, PaymentMethod } from "../types";
+import type { Order, OrderAddress, OrderItem } from "../types";
 import { salePriceExVat } from "../discount";
 import { posCommission, posForCard } from "../checkout";
 import { products } from "./products.seed";
@@ -61,7 +61,7 @@ export const elif: OrderAddress = {
 const card = (installments: number, last4: string, paidAt: string) => {
   const pos = posForCard("World", defaultSettings.shop).pos!;
   return {
-    method: "card" as PaymentMethod,
+    method: "card" as const,
     installments,
     cardBrand: "Mastercard",
     cardProgram: "World",

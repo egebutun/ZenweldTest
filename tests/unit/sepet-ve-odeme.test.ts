@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { OrderPayment } from "@zenweld/data";
 import { cardInstallments, cardPaymentOpen, cartTotals, estimatedCommission, installmentQuote, orderItemsFromLines, posCommission, posForCard, priceCartLines } from "@zenweld/data";
 import { cardBrand, isValidCardNumber, isValidExpiry } from "@/lib/payment";
 import { hoseLength, options, pos, product, shop, withLuhn } from "./ornek";
@@ -258,5 +259,18 @@ describe("Sepet satırlarının fiyatı", () => {
     expect(items[1]).toMatchObject({ sku: "ZW-TORC-3M", quantity: 1, unitPrice: 1080 });
     expect("couponDiscount" in items[1]!).toBe(false);
     expect(orderItemsFromLines(lines).every((i) => !("couponDiscount" in i))).toBe(true);
+  });
+});
+
+/* Kod incelemesi 4. parca: siparisin odemesi ya kart ya havale; iki yontemin alanlari birlikte olamaz. */
+describe("siparişin ödeme tipi", () => {
+  it("kartta kart alanları, havalede son ödeme tarihi; ikisi birlikte tipte reddedilir", () => {
+    const card: OrderPayment = { method: "card", installments: 3, cardLast4: "4417", paidAt: "2026-12-11T10:00:00+03:00" };
+    const transfer: OrderPayment = { method: "transfer", dueAt: "2026-12-14T10:00:00+03:00" };
+    // @ts-expect-error havalede kart alani olamaz
+    const mixedTransfer: OrderPayment = { method: "transfer", dueAt: "2026-12-14T10:00:00+03:00", installments: 3 };
+    // @ts-expect-error kartta havalenin son odeme tarihi olamaz
+    const mixedCard: OrderPayment = { method: "card", installments: 1, dueAt: "2026-12-14T10:00:00+03:00" };
+    expect([card.method, transfer.method, mixedTransfer.method, mixedCard.method]).toEqual(["card", "transfer", "transfer", "card"]);
   });
 });

@@ -652,25 +652,49 @@ export interface OrderInvoice {
 
 export type PaymentMethod = "card" | "transfer";
 
-export interface OrderPayment {
-  method: PaymentMethod;
-  /** Kart: taksit sayisi (1 = tek cekim) */
+/** Kart ve havalede ortak: odeme alindigi an. */
+interface PaymentCommon {
+  /** Odeme alindigi an. Havalede yonetici "Odeme alindi" deyince dolar. */
+  paidAt?: string;
+}
+
+/** Kartla odeme: kartin ve cekimin bilgileri; havalenin son odeme tarihi yok. */
+export interface CardPayment extends PaymentCommon {
+  method: "card";
+  /** Taksit sayisi (1 = tek cekim) */
   installments?: number;
-  /** Kart: "Visa", "Mastercard", "Troy" */
+  /** "Visa", "Mastercard", "Troy" */
   cardBrand?: string;
-  /** Kart: banka kart programi (Bonus, World ...) */
+  /** Banka kart programi (Bonus, World ...) */
   cardProgram?: string;
   cardLast4?: string;
-  /** Kart: cekimin yapildigi POS (siparis anindaki adi ve komisyon orani saklanir) */
+  /** Cekimin yapildigi POS (siparis anindaki adi ve komisyon orani saklanir) */
   posId?: string;
   posName?: string;
   /** Bankanin bu cekimden kestigi komisyon (%), siparis anindaki firma taksit orani */
   commissionPercent?: number;
-  /** Odeme alindigi an. Havalede yonetici "Odeme alindi" deyince dolar. */
-  paidAt?: string;
-  /** Havale: bu tarihe kadar odenmezse siparis iptal edilir. */
-  dueAt?: string;
+  dueAt?: undefined;
 }
+
+/** Havale/EFT: son odeme tarihi; kart alanlari yok. */
+export interface TransferPayment extends PaymentCommon {
+  method: "transfer";
+  /** Bu tarihe kadar odenmezse siparis iptal edilir. */
+  dueAt?: string;
+  installments?: undefined;
+  cardBrand?: undefined;
+  cardProgram?: undefined;
+  cardLast4?: undefined;
+  posId?: undefined;
+  posName?: undefined;
+  commissionPercent?: undefined;
+}
+
+/**
+ * Siparisin odemesi: ya kart ya havale (kod incelemesi 4. parca). Iki
+ * yontemin alanlari birlikte tasinamaz; method'a bakilarak ayrilir.
+ */
+export type OrderPayment = CardPayment | TransferPayment;
 
 export interface OrderShipment {
   carrier: string;
@@ -1222,7 +1246,17 @@ export interface ServiceRequestEvent {
   note?: string;
 }
 
-export interface ServiceRequest {
+/**
+ * Talebin servis noktasi: ya merkez servis (serviceCenter) ya bir yetkili
+ * servis (serviceDealerId) ya da henuz atanmamis; ikisi birden olamaz (kod
+ * incelemesi 4. parca; veritabaninda service_requests_point kurali).
+ */
+export type ServiceRequestPoint =
+  | { serviceCenter: true; serviceDealerId?: undefined }
+  | { serviceCenter?: false; serviceDealerId?: string };
+
+/** Servis talebinin nokta disindaki alanlari. */
+export interface ServiceRequestFields {
   id: string;
   code: string;
   status: ServiceRequestStatus;
@@ -1244,12 +1278,6 @@ export interface ServiceRequest {
   userId?: string;
   /** Makinenin seri numarasi (3. asamadan once acilan taleplerde yok) */
   serialNumber?: string;
-  /**
-   * Talebin servis noktasi: yetkili servis (Bayiler'deki kayit) ya da merkez
-   * servis (serviceCenter). Servis ustlenmeden musteriye gosterilmez.
-   */
-  serviceDealerId?: string;
-  serviceCenter?: boolean;
   /** Servise atandigi an (yanitsiz talep uyarisi; 24 saat) */
   assignedAt?: string;
   origin?: ServiceRequestOrigin;
@@ -1267,6 +1295,13 @@ export interface ServiceRequest {
   createdAt: string;
   updatedAt: string;
 }
+
+/**
+ * Servis talebi. Servis noktasi (ServiceRequestPoint) yetkili servis
+ * (Bayiler'deki kayit) ya da merkez servistir; servis ustlenmeden musteriye
+ * gosterilmez.
+ */
+export type ServiceRequest = ServiceRequestFields & ServiceRequestPoint;
 
 /* ------------------------------------------------------------------ */
 /* Teknik servis modulu (docs/TEKNIK-SERVIS.md; KARARLAR K-131)        */

@@ -1,4 +1,4 @@
-import type { ApprovalChannel, Dealer, ServiceAccount, ServiceApprovalLine, ServiceReason, ServiceRequest, ServiceRequestStatus } from "./types";
+import type { ApprovalChannel, Dealer, ServiceAccount, ServiceApprovalLine, ServiceReason, ServiceRequest, ServiceRequestPoint, ServiceRequestStatus } from "./types";
 
 /**
  * SERVIS TALEPLERI (KARARLAR K-134; docs/IS-KURALLARI.md › 9. Servis talebi)
@@ -253,8 +253,13 @@ export function tookOver(r: Pick<ServiceRequest, "events" | "serviceCenter" | "s
   return taken;
 }
 
-/** Nokta kimligini talebin alanlarina cevirir. */
-export const pointFields = (point: string | undefined): Pick<ServiceRequest, "serviceCenter" | "serviceDealerId"> =>
+/**
+ * Nokta kimligini talebin alanlarina cevirir. Iki alan da her zaman yazilir:
+ * talebin uzerine yayilinca (...pointFields) eski noktayi siler.
+ */
+export const pointFields = (
+  point: string | undefined,
+): Extract<ServiceRequestPoint, { serviceCenter: true }> & { serviceDealerId: undefined } | { serviceCenter: false; serviceDealerId: string | undefined } =>
   point === CENTER_POINT ? { serviceCenter: true, serviceDealerId: undefined } : { serviceCenter: false, serviceDealerId: point };
 
 type ServiceMatch = "district" | "city" | "distance";

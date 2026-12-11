@@ -47,10 +47,7 @@ cevaplara bağlıdır.
 
 ## 1. Kod işleri (karar beklemeyen) — Kod
 
-1. **Büyük tipler** (kod incelemesinin 4. parçasından kalan; en sona):
-   `Order.payment` havale ve kart alanlarını birlikte kabul ediyor;
-   `ServiceRequest` hem merkez hem bayi noktası taşıyabiliyor. Tipler
-   ikisini ayıracak şekilde sıkılaştırılır.
+Bugün karar beklemeyen kod işi yok.
 
 ---
 
