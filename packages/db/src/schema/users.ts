@@ -29,12 +29,6 @@ export const users = pgTable(
     lastLoginAt: tstz("last_login_at"),
     /** Sifre degisince diger oturumlar kapanir */
     passwordChangedAt: tstz("password_changed_at"),
-    /** Yanlis sifre sayaci (KARARLAR K-94): son 15 dakikadaki yanlis deneme */
-    failedLoginCount: integer("failed_login_count").notNull().default(0),
-    /** Sayilan ilk yanlis denemenin ani */
-    failedLoginSince: tstz("failed_login_since"),
-    /** Bu ana kadar giris yapilamaz */
-    loginLockedUntil: tstz("login_locked_until"),
   },
   (t) => [
     uniqueIndex("users_email").on(sql`lower(${t.email})`),
@@ -108,4 +102,38 @@ export const favourites = pgTable(
     createdAt: tstz("created_at").notNull().defaultNow(),
   },
   (t) => [primaryKey({ name: "favourites_pk", columns: [t.userId, t.productId] })],
+);
+
+/**
+ * Yanlis sifre sayaci ve kilit (KARARLAR K-94): hesap + ziyaretcinin adresi
+ * (IP) basina. Bir adresten yapilan yanlis denemeler hesabi baska adresler
+ * icin kilitlemez. Anahtar girilen e-posta ya da kullanici adidir; hesap
+ * olmasa da sayilir (olmayan hesapta da ayni yanit). Site uyeleri, panel ve
+ * teknik servis hesaplari ayni tabloyu kullanir (scope). Son yanlis
+ * denemeden 15 dakika sonra satirin bir etkisi kalmaz ve silinir
+ * (packages/auth › credentials.ts).
+ */
+export const loginAttempts = pgTable(
+  "login_attempts",
+  {
+    /** Hangi giris: site, admin (panel) ya da service (teknik servis paneli) */
+    scope: text("scope").notNull(),
+    /** Girilen e-posta ya da kullanici adi; bosluksuz, kucuk harfle */
+    login: text("login").notNull(),
+    /** Ziyaretcinin adresi; bilinmiyorsa bos (bilinmeyenler tek sayacta) */
+    ip: text("ip").notNull(),
+    /** Penceredeki yanlis deneme sayisi */
+    failedCount: integer("failed_count").notNull().default(0),
+    /** Sayilan ilk yanlis denemenin ani; 15 dakikalik pencere buradan baslar */
+    failedSince: tstz("failed_since"),
+    /** Bu ana kadar bu adresten bu hesaba giris yapilamaz */
+    lockedUntil: tstz("locked_until"),
+    /** Son yanlis deneme */
+    updatedAt: tstz("updated_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ name: "login_attempts_pk", columns: [t.scope, t.login, t.ip] }),
+    index("login_attempts_updated").on(t.updatedAt),
+    check("login_attempts_scope", oneOf(t.scope, ["site", "admin", "service"])),
+  ],
 );

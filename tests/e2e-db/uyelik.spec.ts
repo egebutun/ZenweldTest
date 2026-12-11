@@ -80,8 +80,9 @@ test("kayıt, çıkış ve giriş sunucuda; oturum çerezi sayfanın koduna kapa
   expect(problems).toEqual([]);
 });
 
-test("yanlış şifre, olmayan hesap ve yönetici hesabı aynı mesajı alır; 10 yanlışta 15 dakika bekleme", async ({
+test("yanlış şifre, olmayan hesap ve yönetici hesabı aynı mesajı alır; aynı adresten 10 yanlışta o adresten 15 dakika bekleme, başka adresten girilir (K-94)", async ({
   page,
+  request,
 }) => {
   const email = newEmail("deneme-siniri");
   await registerViaApi(page.request, email, "uzun-sifre-1");
@@ -106,8 +107,22 @@ test("yanlış şifre, olmayan hesap ve yönetici hesabı aynı mesajı alır; 1
   await loginViaForm(page, email, "uzun-sifre-1");
   await expect(page.locator("main")).toContainText(LOCKED);
 
+  // Kilit hesap + adres basina: baska adresten ayni hesaba girilir (ayri istek baglami; sayfanin cerezi degismez).
+  const elsewhere = { "x-forwarded-for": "203.0.113.77" };
+  const other = await request.post("/api/uyelik/giris", { data: { email, password: "uzun-sifre-1" }, headers: elsewhere });
+  expect(other.status()).toBe(200);
+
+  // Olmayan hesapta da ayni yanitlar: 10. yanlista ayni kilit mesaji.
+  const nobody = newEmail("olmayan");
+  for (let i = 0; i < 9; i++) {
+    const answer = await request.post("/api/uyelik/giris", { data: { email: nobody, password: "yanlis" }, headers: elsewhere });
+    expect([answer.status(), (await answer.json()).error]).toEqual([401, INVALID]);
+  }
+  const tenthNobody = await request.post("/api/uyelik/giris", { data: { email: nobody, password: "yanlis" }, headers: elsewhere });
+  expect([tenthNobody.status(), (await tenthNobody.json()).error]).toEqual([429, LOCKED]);
+
   // 15 dakika gecmis gibi: dogru sifreyle girilir.
-  await sql("UPDATE users SET login_locked_until = now() - interval '1 second' WHERE email = $1", [email]);
+  await sql("UPDATE login_attempts SET locked_until = now() - interval '1 second' WHERE login = lower($1)", [email]);
   await loginViaForm(page, email, "uzun-sifre-1");
   await expect(page).toHaveURL(/\/hesabim/);
 });

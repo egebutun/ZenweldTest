@@ -7,8 +7,20 @@ import { fill } from "@zenweld/utils";
  * Tarayicida ve sunucuda ayni kurallar ve ayni mesajlar kullanilir.
  */
 
-/** Bir hesaba 15 dakikada 10 yanlis denemeden sonra 15 dakika giris yok (K-94). */
+/**
+ * Bir hesaba ayni adresten (IP) 15 dakikada 10 yanlis denemeden sonra o
+ * adresten 15 dakika giris yok (K-94; sayac: server/credentials.ts).
+ */
 export const LOGIN_LIMIT = { attempts: 10, windowMs: 15 * 60_000, lockMs: 15 * 60_000 };
+
+/**
+ * Hesap basina ust sinir (KARARLAR K-183): bir hesaba butun adreslerden 15
+ * dakikada toplam 50 yanlis denemede hesap herkese (sahibine de) 15 dakika
+ * kapanir. Cok sayida adresten deneyen de sinirsiz tahmin yapamaz.
+ */
+export const ACCOUNT_LOGIN_LIMIT = { attempts: 50, windowMs: 15 * 60_000, lockMs: 15 * 60_000 };
+
+export type LoginLimit = typeof LOGIN_LIMIT;
 
 /** Uyelik mesajlari; sure gibi sayilar kuraldan doldurulur (metin kuralla birlikte degisir). */
 export const AUTH_ERRORS = {
@@ -50,15 +62,16 @@ export const NO_FAILED_LOGINS: LoginAttempts = { failedCount: 0, failedSince: nu
 export const isLoginLocked = (state: LoginAttempts, now: Date) => Boolean(state.lockedUntil && state.lockedUntil > now);
 
 /**
- * Yanlis denemeden sonraki durum. 15 dakikalik pencere ilk yanlis denemeyle
- * baslar; pencere icinde 10. yanlis denemede hesap 15 dakika kilitlenir ve
- * sayac sifirlanir. Pencere gecmisse sayac bastan baslar.
+ * Yanlis denemeden sonraki durum (hesap + adres basina bir sayac). 15
+ * dakikalik pencere ilk yanlis denemeyle baslar; pencere icinde 10. yanlis
+ * denemede 15 dakika kilitlenir ve sayac sifirlanir. Pencere gecmisse sayac
+ * bastan baslar.
  */
-export function afterFailedLogin(state: LoginAttempts, now: Date): LoginAttempts {
-  const inWindow = state.failedSince !== null && now.getTime() - state.failedSince.getTime() < LOGIN_LIMIT.windowMs;
+export function afterFailedLogin(state: LoginAttempts, now: Date, limit: LoginLimit = LOGIN_LIMIT): LoginAttempts {
+  const inWindow = state.failedSince !== null && now.getTime() - state.failedSince.getTime() < limit.windowMs;
   const failedCount = inWindow ? state.failedCount + 1 : 1;
-  if (failedCount >= LOGIN_LIMIT.attempts) {
-    return { failedCount: 0, failedSince: null, lockedUntil: new Date(now.getTime() + LOGIN_LIMIT.lockMs) };
+  if (failedCount >= limit.attempts) {
+    return { failedCount: 0, failedSince: null, lockedUntil: new Date(now.getTime() + limit.lockMs) };
   }
   return { failedCount, failedSince: inWindow ? state.failedSince : now, lockedUntil: null };
 }

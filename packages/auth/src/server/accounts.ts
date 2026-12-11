@@ -3,15 +3,8 @@ import { eq, sql } from "drizzle-orm";
 import { isValidEmail, type User } from "@zenweld/data";
 import { schema, userRecord } from "@zenweld/db";
 import { AUTH_ERRORS, passwordProblem } from "../rules";
-import {
-  clearedAttempts,
-  fail,
-  newPasswordColumns,
-  passwordAttempt,
-  type AccountFailure,
-  type AttemptColumns,
-} from "./credentials";
-import { checkPasswordWithoutAccount, hashPassword } from "./password";
+import { clearAccountAttempts, clearAttempts, fail, newPasswordColumns, passwordAttempt, type AccountFailure } from "./credentials";
+import { hashPassword } from "./password";
 import { SESSION_RULES, createSession, deleteUserSessions, type AuthDb, type NewSession, type SessionScope } from "./session";
 
 /**
@@ -19,8 +12,9 @@ import { SESSION_RULES, createSession, deleteUserSessions, type AuthDb, type New
  *
  * Giris, kayit, profil, sifre degistirme ve hesap silme. Giris ve kayit
  * oturum da actigi icin cagiran bir islem (transaction) icinde cagirir;
- * giriste uye satiri kilitlenir, ayni anda gelen yanlis denemeler dogru
- * sayilir. Girdiler tarayicidan geldigi icin burada yeniden denetlenir.
+ * yanlis sifre sayaci hesap + ziyaretcinin adresi basinadir ve ayni anda
+ * gelen yanlis denemeler dogru sayilir (credentials.ts). Girdiler
+ * tarayicidan geldigi icin burada yeniden denetlenir.
  */
 
 type UserRow = typeof schema.users.$inferSelect;
@@ -43,14 +37,17 @@ const optional = (value: unknown) => text(value) || null;
 
 const byEmail = (email: string) => sql`lower(${schema.users.email}) = ${email.trim().toLowerCase()}`;
 
-/** Uyenin yanlis deneme sayacini yazar (credentials.ts › passwordAttempt). */
-const saveAttempts = (db: AuthDb, userId: string) => (columns: AttemptColumns) =>
-  db.update(schema.users).set(columns).where(eq(schema.users.id, userId));
+/**
+ * Uyenin sifresi degisti: site ve panel girisindeki sayaci ve kilidi her
+ * adreste silinir (credentials.ts › clearAccountAttempts).
+ */
+export const clearUserAttempts = (db: AuthDb, email: string) => clearAccountAttempts(db, ["site", "admin"], email);
 
 /**
  * Giris. Hesap yoksa, bu bolume ait degilse (siteye yonetici, panele uye)
- * ya da sifre yanlissa ayni mesaj doner. Yanlis denemeler sayilir; 15
- * dakikada 10 yanlistan sonra hesap 15 dakika kilitlenir (K-94).
+ * ya da sifre yanlissa ayni mesaj doner. Yanlis denemeler girilen e-posta
+ * ve ziyaretcinin adresi basina sayilir (hesap olmasa da); 15 dakikada 10
+ * yanlistan sonra o adresten o e-postayla 15 dakika girilemez (K-94).
  */
 export async function login(
   db: AuthDb,
@@ -61,20 +58,20 @@ export async function login(
 ): Promise<{ ok: true; user: User; session: NewSession } | AccountFailure> {
   const email = text(input.email, 254);
   if (!email) return fail(401, AUTH_ERRORS.invalidLogin);
+  // Hesap satiri kilitlenir: sifre degistirme ve sifirlamayla ayni sira (once hesap, sonra sayac).
   const [found] = await db.select().from(schema.users).where(byEmail(email)).for("update");
-  if (!found || !SESSION_RULES[scope].roles.includes(found.role)) {
-    // Hesap varken ve yokken yanit suresi ayni olsun (kimin uye oldugu anlasilmasin).
-    await checkPasswordWithoutAccount(typeof input.password === "string" ? input.password : "");
-    return fail(401, AUTH_ERRORS.invalidLogin);
-  }
-  const wrong = await passwordAttempt(found, input.password, fail(401, AUTH_ERRORS.invalidLogin), saveAttempts(db, found.id), now);
-  if (wrong) return wrong;
-  if (found.status !== "active") return fail(403, AUTH_ERRORS.suspended);
+  // Bu bolumun hesabi degilse hesap yokmus gibi: ayni denetim, ayni sayac, ayni yanit.
+  const account = found && SESSION_RULES[scope].roles.includes(found.role) ? found : undefined;
+  const key = { scope, login: email, ip: client.ip };
+  const checked = await passwordAttempt(db, key, account, input.password, fail(401, AUTH_ERRORS.invalidLogin), now);
+  if (!checked.ok) return checked;
+  if (checked.account.status !== "active") return fail(403, AUTH_ERRORS.suspended);
 
+  await clearAttempts(db, key);
   const [user] = await db
     .update(schema.users)
-    .set({ ...clearedAttempts(), lastLoginAt: now })
-    .where(eq(schema.users.id, found.id))
+    .set({ lastLoginAt: now })
+    .where(eq(schema.users.id, checked.account.id))
     .returning();
   // Hesap bu arada silindiyse.
   if (!user) return fail(401, AUTH_ERRORS.invalidLogin);
@@ -84,14 +81,16 @@ export async function login(
 /**
  * Yoneticinin sifresini komutla degistirir (npm run yonetici:olustur;
  * yonetici sifre sifirlamasi yok, K-105): yanlis deneme sayaci ve kilit
- * sifirlanir, acik oturumlar kapanir. Kilitlenen yonetici boylece hemen
- * girebilir.
+ * her adreste silinir, acik oturumlar kapanir. Kilitlenen yonetici boylece
+ * hemen girebilir.
  */
 export async function setAdminPassword(db: AuthDb, userId: string, password: string, now = new Date()): Promise<void> {
-  await db
+  const [user] = await db
     .update(schema.users)
     .set(await newPasswordColumns(password, now))
-    .where(eq(schema.users.id, userId));
+    .where(eq(schema.users.id, userId))
+    .returning({ email: schema.users.email });
+  if (user) await clearUserAttempts(db, user.email);
   await deleteUserSessions(db, userId);
 }
 
@@ -175,21 +174,23 @@ export async function updateProfile(
 }
 
 /**
- * Sifre degistirme: mevcut sifre dogru olmali (yanlis denemeler girisle
- * ayni sayacta); uyenin diger oturumlari kapanir, bu oturum acik kalir.
- * Islem icinde cagrilir.
+ * Sifre degistirme: mevcut sifre dogru olmali (yanlis denemeler ayni
+ * adresten girisle ayni sayacta); uyenin diger oturumlari kapanir, bu
+ * oturum acik kalir. Islem icinde cagrilir.
  */
 export async function changePassword(
   db: AuthDb,
   userId: string,
   sessionId: string,
   input: { current?: unknown; next?: unknown },
+  client: ClientInfo = {},
   now = new Date(),
 ): Promise<{ ok: true } | AccountFailure> {
   const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId)).for("update");
   if (!user) return fail(401, AUTH_ERRORS.sessionEnded);
-  const wrong = await passwordAttempt(user, input.current, fail(400, AUTH_ERRORS.wrongCurrentPassword), saveAttempts(db, userId), now);
-  if (wrong) return wrong;
+  const key = { scope: "site" as const, login: user.email, ip: client.ip };
+  const checked = await passwordAttempt(db, key, user, input.current, fail(400, AUTH_ERRORS.wrongCurrentPassword), now);
+  if (!checked.ok) return checked;
   const next = typeof input.next === "string" ? input.next : "";
   const problem = passwordProblem(next);
   if (problem) return fail(400, problem);
@@ -197,6 +198,7 @@ export async function changePassword(
     .update(schema.users)
     .set(await newPasswordColumns(next, now))
     .where(eq(schema.users.id, userId));
+  await clearUserAttempts(db, user.email);
   await deleteUserSessions(db, userId, sessionId);
   return { ok: true };
 }
@@ -205,18 +207,20 @@ export async function changePassword(
  * Uye kendi hesabini siler (sifresiyle). Adresleri, oturumlari ve
  * favorileri silinir; siparis, teklif, servis, iade, garanti ve
  * yorumlardaki bag bosalir (VERITABANI.md › users). Yanlis sifre denemeleri
- * girisle ayni sayacta. Islem icinde cagrilir.
+ * ayni adresten girisle ayni sayacta. Islem icinde cagrilir.
  */
 export async function deleteAccount(
   db: AuthDb,
   userId: string,
   input: { password?: unknown },
+  client: ClientInfo = {},
   now = new Date(),
 ): Promise<{ ok: true } | AccountFailure> {
   const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId)).for("update");
   if (!user) return fail(401, AUTH_ERRORS.sessionEnded);
-  const wrong = await passwordAttempt(user, input.password, fail(400, AUTH_ERRORS.wrongPassword), saveAttempts(db, userId), now);
-  if (wrong) return wrong;
+  const key = { scope: "site" as const, login: user.email, ip: client.ip };
+  const checked = await passwordAttempt(db, key, user, input.password, fail(400, AUTH_ERRORS.wrongPassword), now);
+  if (!checked.ok) return checked;
   await db.delete(schema.users).where(eq(schema.users.id, userId));
   return { ok: true };
 }

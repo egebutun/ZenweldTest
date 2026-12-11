@@ -96,9 +96,12 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
     doldu, hesap askıya alındı) menüden geçilen ekran da kaydedilen işlem
     de giriş ekranına götürür; girişten sonra aynı ekrana dönülür (kod
     incelemesi 7.2).
-  - Bir hesaba 15 dakikada 10 yanlış şifre girilirse o hesaba 15 dakika
-    giriş yapılamaz: "Çok fazla deneme yapıldı. 15 dakika sonra tekrar
-    deneyin."
+  - Bir hesaba aynı adresten (IP) 15 dakikada 10 yanlış şifre girilirse o
+    adresten o hesaba 15 dakika giriş yapılamaz: "Çok fazla deneme yapıldı.
+    15 dakika sonra tekrar deneyin." Başka adresten giriş sürer. Bütün
+    adreslerden toplam 50 yanlışta hesaba herkese 15 dakika giriş yapılamaz
+    (KARARLAR K-183). Sitede yönetici e-postasıyla yapılan denemeler panel
+    girişini kilitlemez.
   - Aynı adresten (IP) 15 dakikada 10 başarısız giriş olursa o adresten
     15 dakika giriş denenemez (farklı e-postalarla denense de; doğru
     şifreyle de): aynı mesaj (KARARLAR K-94).
@@ -2852,7 +2855,7 @@ Adres: `/yonetim/islem-kaydi` (Ayarlar › **İşlem Kaydı**). Açıklama:
 Panele başarısız giriş denemeleri de yazılır: Yönetici "Bilinmiyor"
 (altında denemenin IP adresi), İşlem "Başarısız giriş", Kayıt "Panel
 girişi" ve yazılan e-posta; "1 alan" açılınca sonuç (E-posta ya da şifre
-hatalı / Çok fazla yanlış deneme: hesap kilitli / Hesap askıda). Adresi
+hatalı / Çok fazla yanlış deneme: giriş kilitli / Hesap askıda). Adresi
 kapatan denemenin sonucuna "· bu adresten giriş 15 dakika kapatıldı"
 eklenir; adres kapalıyken gelen denemeler yazılmaz.
 (KARARLAR K-81, K-99) Kayıt yalnızca veritabanı modunda tutulur; demo

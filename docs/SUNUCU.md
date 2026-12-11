@@ -185,7 +185,8 @@ solundaki değerleri ziyaretçi kendisi yazabilir, sondaki değeri sitenin
   sunucusunun adresini (127.0.0.1) yazar: bütün ziyaretçiler tek adres
   sayılır ve panel girişinin ya da durum sorgusunun yanlış deneme sınırı
   herkes için birden kapanır (biri 10 yanlış denemeyle bütün yöneticileri
-  15 dakika dışarıda bırakabilir).
+  15 dakika dışarıda bırakabilir); hesap + adres başına yanlış şifre
+  sayacı (K-183) da herkes için tek sayaç olur.
 - Demoda (Vercel) başlığı Vercel yazar; ayar gerekmez.
 
 **Zamanlanmış işler:** Dört iş var; dördü de sitenin ucudur (POST,
@@ -363,6 +364,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0038_siparis-istek-kimligi.sql` | `orders.request_id` ve üye içinde benzersizliği: aynı sipariş isteği iki kez gelirse ikinci sipariş açılmaz. Var olan siparişlerde boş |
 | `0039_basarisiz-panel-girisi.sql` | `audit_log.action` başarısız panel girişini de kabul eder (`login_failed`) |
 | `0040_gonderen-kayitta-degil.sql` | `email_log.sender_mismatch`: yalnızca kayıt numarasıyla eşleşen gelen e-postanın göndereni kayıttaki adres değil (panelde uyarı) |
+| `0041_giris-kilidi-adres-basina.sql` | Yanlış şifre sayacı hesap + adres başına: `login_attempts` tablosu; `users` ve `service_accounts`'taki `failed_login_count`, `failed_login_since`, `login_locked_until` kaldırıldı (K-183; içlerindeki en çok 15 dakikalık kilitler düşer) |
 
 **Veritabanındaki kurallar** (`0001_kurallar.sql`):
 
@@ -688,11 +690,21 @@ dosyaları derlemede atılır.
   tarafı `AuthProvider`'ın sunucu modudur. Oturum çerezi `zw_oturum`:
   HttpOnly, SameSite=Lax, gerçek alan adında Secure; sayfa her açılışta
   `/api/uyelik/ben` ile üyeyi okur. Başka siteden gelen istek (Origin
-  farklı) reddedilir. Girişte üye satırı kilitlenir: aynı anda gelen yanlış
-  denemeler de doğru sayılır (`failed_login_*`, `login_locked_until`).
-  Hesap yoksa (ya da bu bölümün hesabı değilse) da sahte bir özetle şifre
-  denetimi yapılır (`checkPasswordWithoutAccount`): yanıt süresinden bir
-  e-postanın üye olup olmadığı anlaşılmaz. Teknik servis girişi de aynı.
+  farklı) reddedilir.
+- **Yanlış şifre sayacı (K-183; `packages/auth/src/server/credentials.ts`
+  › `checkAttempt`):** `login_attempts` tablosunda giriş türü (`site`,
+  `admin`, `service`), girilen e-posta ya da kullanıcı adı (küçük harf) ve
+  ziyaretçinin adresi başına bir satır; ayrıca hesabın bütün adreslerdeki
+  toplamı (`ip` = `*`). Adresin 10. ya da toplamın 50. yanlışında 15
+  dakika kilit. Hesap yoksa da sayılır ve sahte bir özetle şifre denetimi
+  yapılır (`checkPasswordWithoutAccount`): yanıt, kilit ve yanıt süresinden
+  bir e-postanın üye olup olmadığı anlaşılmaz. Aynı anda gelen denemeler
+  doğru sayılır: önce hesap satırı (varsa), sonra toplamın, sonra adresin
+  kilidi alınır (`pg_advisory_xact_lock`). Başarılı giriş yalnızca o
+  adresin satırını siler; şifre değişince hesabın bütün satırları silinir.
+  Son yanlıştan 15 dakika sonra etkisi kalmayan satırlar her yanlış
+  denemede silinir (en çok 100). Adres bilinmiyorsa boş adres tek sayaçtır.
+  Teknik servis girişi de aynı.
   Tarayıcıya giden üye kaydında şifre özeti boştur.
 - **Panel girişi:** Veritabanı modunda panelin girişi ve çıkışı
   `apps/zenweld-web/src/app/api/yonetim/oturum/[islem]/route.ts` ucundan
@@ -702,7 +714,7 @@ dosyaları derlemede atılır.
   giriş ekranına yönlendirilir. Çerez ve istek denetimi iki uçta ortak:
   `lib/server/session-cookie.ts`. Başarılı giriş ve çıkış işlem kaydına
   yazılır; başarısız giriş de (`writeFailedLogin`): deneyen bilinmez,
-  yazılan e-posta, ziyaretçinin adresi ve sonuç (şifre hatalı, hesap
+  yazılan e-posta, ziyaretçinin adresi ve sonuç (şifre hatalı, giriş
   kilitli, askıda). Aynı adresten 15 dakikada 10 başarısız girişten sonra
   o adres 15 dakika kapanır (`lib/server/attempts.ts` › `panelLoginBlocked`;
   KARARLAR K-94): kapalıyken gelen istek 429 alır, hesabına bakılmaz ve
@@ -722,13 +734,13 @@ dosyaları derlemede atılır.
   sunucu kaydına "Şifre sıfırlama e-postası gönderilemedi" yazılır,
   bağlantı yazılmaz. `POST /api/uyelik/sifre-sifirla` anahtarı ve yeni
   şifreyi alır: 1 saat içinde ve kullanılmamışsa şifre değişir, bağlantı
-  kullanılmış olur, üyenin bütün oturumları silinir, yanlış şifre sayacı
-  sıfırlanır. Demo modunda e-posta gitmez.
+  kullanılmış olur, üyenin bütün oturumları silinir, yanlış şifre
+  sayaçları (her adreste) silinir. Demo modunda e-posta gitmez.
 - **`npm run yonetici:olustur`:** `DATABASE_URL`'deki veritabanında e-posta,
   ad, soyad, telefon ve şifre (ekrana yazılmaz, iki kez) sorup yönetici
   hesabı açar. Canlıya hiç hesap yüklenmediği için (K-91) ilk yönetici
   bununla açılır. E-posta bir yöneticiye aitse şifresini değiştirir
-  (`setAdminPassword`; yanlış deneme sayacı ve kilit de sıfırlanır,
+  (`setAdminPassword`; yanlış deneme sayaçları ve kilit de her adreste silinir,
   yöneticinin açık oturumları kapanır; kilitlenen yönetici böylece hemen
   girer); bir üyeye aitse hesap açmaz. Terminal dışından
   çalışmaz.
@@ -1603,8 +1615,9 @@ K-132).
   yapılır (veritabanı kilidi).
 - Şifreyi `packages/auth` özetler (`serviceAccountPassword`; uç bu parçayı
   `adminSaveServiceAccount`'a verir): `packages/db`, `packages/auth`'a bağlı
-  değildir. Şifre değişince hesabın oturumları silinir, yanlış şifre sayacı
-  ve kilit sıfırlanır.
+  değildir. Şifre değişince hesabın oturumları silinir, yanlış şifre
+  sayaçları ve kilit her adreste silinir (kullanıcı adı değiştiyse eski ve
+  yeni adın sayaçları).
 - İşlem kaydı: `service_accounts` ve `service_technicians`; şifre ve özeti
   yazılmaz (şifre değişikliği "değiştirildi" olarak görünür).
 - Sitenin önbelleği yenilenmez (bu kayıtlar sitede gösterilmez).

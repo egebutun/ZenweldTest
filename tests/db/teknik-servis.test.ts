@@ -74,6 +74,10 @@ async function withService(run: (db: Db, client: PoolClient) => Promise<void>) {
   });
 }
 
+/** Ziyaretcinin adresleri (yanlis sifre sayaci hesap + adres basina; K-94). */
+const IP_A = "203.0.113.10";
+const IP_B = "203.0.113.20";
+
 const count = async (client: PoolClient, table: string, where = "true") =>
   (await client.query(`SELECT count(*)::int AS n FROM ${table} WHERE ${where}`)).rows[0].n as number;
 
@@ -126,15 +130,34 @@ describe("giriş", () => {
     });
   });
 
-  it("15 dakikada 10 yanlış denemeden sonra hesap 15 dakika kilitlenir", async () => {
+  it("aynı adresten 15 dakikada 10 yanlış denemeden sonra o adresten 15 dakika girilemez; başka adresten girilir (K-94)", async () => {
     await withService(async (db) => {
+      const from = (ip: string) => ({ ip });
       for (let i = 0; i < 9; i++) {
-        expect(await serviceLogin(db, { username: "ostim", password: "yanlis" }, {}, later(i * 1000))).toMatchObject({ status: 401 });
+        expect(await serviceLogin(db, { username: "ostim", password: "yanlis" }, from(IP_A), later(i * 1000))).toMatchObject({ status: 401 });
       }
       const locked = { ok: false, status: 429, error: AUTH_ERRORS.tooManyAttempts };
-      expect(await serviceLogin(db, { username: "ostim", password: "yanlis" }, {}, later(10_000))).toEqual(locked);
-      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, {}, later(14 * MIN))).toEqual(locked);
-      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, {}, later(16 * MIN))).toMatchObject({ ok: true });
+      expect(await serviceLogin(db, { username: " OSTIM ", password: "yanlis" }, from(IP_A), later(10_000))).toEqual(locked);
+      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, from(IP_A), later(14 * MIN))).toEqual(locked);
+      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, from(IP_B), later(14 * MIN))).toMatchObject({ ok: true });
+      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, from(IP_A), later(16 * MIN))).toMatchObject({ ok: true });
+    });
+  });
+
+  it("olmayan kullanıcı adı da aynı sayılır: aynı yanıtlar, 10. yanlışta aynı 429 (K-94)", async () => {
+    await withService(async (db) => {
+      const answers = async (username: string) => {
+        const seen: unknown[] = [];
+        for (let i = 0; i < 11; i++) seen.push(await serviceLogin(db, { username, password: "yanlis" }, { ip: IP_A }, later(i * 1000)));
+        return seen;
+      };
+      const expected = [
+        ...Array.from({ length: 9 }, () => ({ ok: false, status: 401, error: SERVICE_AUTH_ERRORS.invalidLogin })),
+        { ok: false, status: 429, error: AUTH_ERRORS.tooManyAttempts },
+        { ok: false, status: 429, error: AUTH_ERRORS.tooManyAttempts },
+      ];
+      expect(await answers("ostim")).toEqual(expected);
+      expect(await answers("olmayan")).toEqual(expected);
     });
   });
 
@@ -189,7 +212,7 @@ describe("şifre", () => {
       const second = await serviceLogin(db, { username: "ostim", password: "servis123" }, {}, later(MIN));
       if (!first.ok || !second.ok) throw new Error("giriş yapılamadı");
       const session = (await readServiceSession(db, second.session.token, later(2 * MIN)))!;
-      const change = (current: string, next: string) => changeServicePassword(db, "sa-ostim", session.sessionId, { current, next }, later(3 * MIN));
+      const change = (current: string, next: string) => changeServicePassword(db, "sa-ostim", session.sessionId, { current, next }, {}, later(3 * MIN));
       expect(await change("yanlis", "yenisifre2")).toEqual({ ok: false, status: 400, error: AUTH_ERRORS.wrongCurrentPassword });
       expect(await change("servis123", "kisa")).toEqual({ ok: false, status: 400, error: "Şifre en az 8 karakter olmalıdır." });
       expect(await change("servis123", "yenisifre2")).toEqual({ ok: true });
@@ -201,19 +224,23 @@ describe("şifre", () => {
     });
   });
 
-  it("şifre değiştirmede yanlış mevcut şifre girişle aynı sayaçta: 10. yanlışta 15 dakika kilit, giriş de kapanır (kod incelemesi 2.4)", async () => {
-    await withService(async (db) => {
-      const login = await serviceLogin(db, { username: "ostim", password: "servis123" }, {}, T0);
+  it("şifre değiştirmede yanlış mevcut şifre aynı adresten girişle aynı sayaçta: 10. yanlışta o adresten 15 dakika kilit, giriş de kapanır (kod incelemesi 2.4)", async () => {
+    await withService(async (db, client) => {
+      const login = await serviceLogin(db, { username: "ostim", password: "servis123" }, { ip: IP_A }, T0);
       if (!login.ok) throw new Error(login.error);
       const session = (await readServiceSession(db, login.session.token, T0))!;
       const change = (current: string, minute: number) =>
-        changeServicePassword(db, "sa-ostim", session.sessionId, { current, next: "yenisifre2" }, later(minute * MIN));
+        changeServicePassword(db, "sa-ostim", session.sessionId, { current, next: "yenisifre2" }, { ip: IP_A }, later(minute * MIN));
       for (let i = 0; i < 9; i++) expect(await change("yanlis", i)).toMatchObject({ status: 400, error: AUTH_ERRORS.wrongCurrentPassword });
       expect(await change("yanlis", 9)).toMatchObject({ status: 429, error: AUTH_ERRORS.tooManyAttempts });
       expect(await change("servis123", 10)).toMatchObject({ status: 429 });
-      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, {}, later(10 * MIN))).toMatchObject({ status: 429 });
+      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, { ip: IP_A }, later(10 * MIN))).toMatchObject({ status: 429 });
+      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, { ip: IP_B }, later(10 * MIN))).toMatchObject({ ok: true });
+      expect(await serviceLogin(db, { username: "ostim", password: "yanlis" }, { ip: IP_B }, later(11 * MIN))).toMatchObject({ status: 401 });
+      // Sure dolunca dogru sifreyle degisir; hesabin butun adreslerdeki sayaci silinir.
       expect(await change("servis123", 25)).toEqual({ ok: true });
-      expect(await serviceLogin(db, { username: "ostim", password: "yenisifre2" }, {}, later(26 * MIN))).toMatchObject({ ok: true });
+      expect(await count(client, "login_attempts", "login = 'ostim'")).toBe(0);
+      expect(await serviceLogin(db, { username: "ostim", password: "yenisifre2" }, { ip: IP_A }, later(26 * MIN))).toMatchObject({ ok: true });
     });
   });
 
@@ -233,7 +260,14 @@ describe("şifre", () => {
       expect(await resetServicePassword(db, { token: "yanlis", password: "yenisifre2" }, later(2 * MIN))).toEqual(invalid);
       expect(await resetServicePassword(db, { token: request!.token, password: "kisa" }, later(2 * MIN))).toMatchObject({ status: 400 });
       expect(await resetServicePassword(db, { token: request!.token, password: "yenisifre2" }, later(62 * MIN))).toEqual(invalid);
+      // Sifirlanan sifreyle kilit de her adreste kalkar.
+      await client.query(
+        `INSERT INTO login_attempts (scope, login, ip, failed_count, failed_since, locked_until, updated_at)
+         VALUES ('service', 'ostim', $1, 0, NULL, $2, $3), ('service', 'ostim', $4, 3, $3, NULL, $3)`,
+        [IP_A, later(30 * MIN), later(15 * MIN), IP_B],
+      );
       expect(await resetServicePassword(db, { token: request!.token, password: "yenisifre2" }, later(20 * MIN))).toEqual({ ok: true });
+      expect(await count(client, "login_attempts", "login = 'ostim'")).toBe(0);
       // Tek kullanimlik; hesabin oturumlari kapanir.
       expect(await resetServicePassword(db, { token: request!.token, password: "baskasifre3" }, later(21 * MIN))).toEqual(invalid);
       expect(await readServiceSession(db, login.session.token, later(21 * MIN))).toBeNull();
@@ -336,6 +370,24 @@ describe("panel › Servis Hesapları", () => {
 
       const audits = (await client.query("SELECT changes FROM audit_log WHERE entity_id = 'sa-ostim' ORDER BY id")).rows;
       expect(audits.map((a) => a.changes)).toEqual([{ contactName: ["Hakan Aydın", "Yeni Kişi"] }, { password: [null, "değiştirildi"] }]);
+    });
+  });
+
+  it("panelden yeni şifre verilince yanlış şifre kilidi her adreste kalkar (eski ve yeni kullanıcı adıyla; K-94)", async () => {
+    await withService(async (db, client) => {
+      await client.query("UPDATE service_accounts SET updated_at = $1 WHERE id = 'sa-ostim'", [T0]);
+      await client.query(
+        `INSERT INTO login_attempts (scope, login, ip, failed_count, failed_since, locked_until, updated_at)
+         VALUES ('service', 'ostim', $1, 0, NULL, $3, $4), ('service', 'ostim', $2, 0, NULL, $3, $4),
+                ('service', 'ostim2', $1, 0, NULL, $3, $4), ('service', 'merkez', $1, 0, NULL, $3, $4)`,
+        [IP_A, IP_B, later(15 * MIN), T0],
+      );
+      expect(await serviceLogin(db, { username: "ostim", password: "servis123" }, { ip: IP_A }, later(MIN))).toMatchObject({ status: 429 });
+      const input = { ...form({ username: "Ostim2", contactName: "Hakan Aydın", email: "servis@ornek.com", password: "paneldenyeni4" }), ...ref("sa-ostim") };
+      expect((await save(db, input, later(2 * MIN))).ok).toBe(true);
+      // Baska hesabin kilidi kalir.
+      expect((await client.query("SELECT login FROM login_attempts ORDER BY login")).rows.map((r) => r.login)).toEqual(["merkez"]);
+      expect(await serviceLogin(db, { username: "ostim2", password: "paneldenyeni4" }, { ip: IP_A }, later(3 * MIN))).toMatchObject({ ok: true });
     });
   });
 

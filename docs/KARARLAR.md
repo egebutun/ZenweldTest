@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-182; yeni karar K-183'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-183; yeni karar K-184'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -32,7 +32,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 3. [Ürün seçenekleri](#3-ürün-seçenekleri) — K-13–K-19, K-70, K-126
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97, K-179, K-180, K-182
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136, K-181
-6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
+6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96, K-183
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169, K-178
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160, K-174
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
@@ -802,7 +802,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
     olmadığını ele veriyordu.)
   - **Yanlış şifre sınırı:** Bir hesaba 15 dakikada 10 yanlış denemeden
     sonra o hesaba 15 dakika giriş yapılamaz: "Çok fazla deneme yapıldı.
-    15 dakika sonra tekrar deneyin."
+    15 dakika sonra tekrar deneyin." (**Değişti → K-183:** sınır hesap +
+    ziyaretçinin adresi başına; ayrıca hesap başına üst sınır.)
   - **Panelde adres sınırı (sahibinin kararı):** Aynı adresten (IP) 15
     dakikada 10 başarısız panel girişinden sonra o adresten panele 15
     dakika giriş denenemez (hangi e-postayla olursa olsun; aynı mesaj).
@@ -832,6 +833,25 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   - Üye başına en fazla **20 adres** ve **500 favori**.
 - **Neden:** Üye favorisini telefonda da bilgisayarda da görsün; sınırlar
   tek bir hesabın sınırsız kayıtla veritabanını şişirmesini önler.
+
+### K-183 · Yanlış şifre sınırı hesap + adres başına; hesap başına üst sınır
+- Veritabanı modunda; site üyeliği, panel ve teknik servis paneli girişinde
+  (şifre değiştirme ve hesap silmedeki şifre denemesi de):
+  - **Hesap + adres:** Bir hesaba aynı adresten (IP) 15 dakikada 10 yanlış
+    denemeden sonra o adresten o hesaba 15 dakika giriş yapılamaz. Başka
+    adresten giriş sürer.
+  - **Hesap başına üst sınır:** Bir hesaba bütün adreslerden toplam 15
+    dakikada 50 yanlış denemede hesap herkese (sahibine de) 15 dakika
+    kapanır. Arada yapılan başarılı giriş bu toplamı silmez.
+  - Mesaj ikisinde de aynı: "Çok fazla deneme yapıldı. 15 dakika sonra
+    tekrar deneyin."
+  - Olmayan hesap da aynı sayılır: yanıtlar ve kilit hesabın olup
+    olmadığını ele vermez.
+  - Şifre değişince (değiştirme, sıfırlama, yöneticinin komutu, panelde
+    servis hesabının şifresi) hesabın bütün sayaçları ve kilidi silinir.
+- **Neden:** Sahibinin kararı: e-postayı bilen biri hesabı (yöneticiyi de)
+  tek adresten sürekli kilitli tutamasın; çok sayıda adresten deneyen de
+  sınırsız tahmin yapamasın.
 
 ---
 

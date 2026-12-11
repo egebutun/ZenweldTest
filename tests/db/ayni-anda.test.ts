@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool, type PoolClient } from "pg";
 import { serviceCodePrefix } from "@zenweld/data";
 import { adminSaveProduct, createServiceRequest, pgErrorCode, readCatalog, retryOnDeadlock, type Actor } from "../../packages/db/src";
+import { login } from "../../packages/auth/src/server";
 import * as schema from "../../packages/db/src/schema";
 import { category, group, optionDefinition, product, testDatabaseUrl, variant } from "./ortak";
 
@@ -216,5 +217,31 @@ describe("aynı anda gelen servis talepleri", () => {
       const numberOf = (code: string) => Number(code.slice(serviceCodePrefix(new Date()).length));
       expect(numberOf(two.request.code)).toBe(numberOf(one.request.code) + 1);
     });
+  });
+});
+
+/* ---------------------- Ayni anda yanlis sifre denemesi ---------------------- */
+
+describe("aynı anda gelen yanlış şifre denemeleri (K-94)", () => {
+  it("aynı e-posta ve adresten aynı anda gelen 10 yanlış deneme doğru sayılır: biri 429 alır, o adres kilitlenir", async () => {
+    const pool = new Pool({ connectionString: testDatabaseUrl(), max: 10 });
+    // Hesap gerekmez: olmayan hesapta da ayni sayilir.
+    const email = `ayni-anda-${Date.now()}@ornek.com`;
+    const db = drizzle(pool, { schema });
+    try {
+      const answers = await Promise.all(
+        Array.from({ length: 10 }, () => db.transaction((tx) => login(tx, { email, password: "yanlis" }, "site", { ip: "203.0.113.30" }))),
+      );
+      expect(answers.map((a) => (a.ok ? 200 : a.status)).sort((x, y) => x - y)).toEqual([...Array<number>(9).fill(401), 429]);
+      const rows = (await pool.query("SELECT ip, failed_count, locked_until FROM login_attempts WHERE login = $1 ORDER BY ip", [email])).rows;
+      // Adresin sayaci kilitlendi (sayac sifirlanir); hesabin toplami (K-183) 10 yanlisi da saydi.
+      expect(rows.map((r) => [r.ip, r.failed_count, r.locked_until !== null])).toEqual([
+        ["*", 10, false],
+        ["203.0.113.30", 0, true],
+      ]);
+    } finally {
+      await pool.query("DELETE FROM login_attempts WHERE login = $1", [email]);
+      await pool.end();
+    }
   });
 });

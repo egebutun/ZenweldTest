@@ -1355,8 +1355,11 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
     mesaj; bir e-postanın üye olup olmadığı belli olmaz.
   - "Hesabınız askıya alınmış. Lütfen bizimle iletişime geçin."
   - "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.": bir hesaba
-    15 dakikada 10 yanlış şifre girilince o hesaba 15 dakika giriş
-    yapılamaz (doğru şifreyle de). Yalnızca veritabanı modunda.
+    aynı adresten (IP) 15 dakikada 10 yanlış şifre girilince o adresten o
+    hesaba 15 dakika giriş yapılamaz (doğru şifreyle de); başka adresten
+    girilir. Bütün adreslerden toplam 50 yanlışta hesaba herkese 15 dakika
+    giriş yapılamaz. Olmayan hesapta da aynı mesaj çıkar. Yalnızca
+    veritabanı modunda (KARARLAR K-183).
 - E-posta büyük/küçük harf duyarsızdır.
 - Hesabını silen üye buraya gelir (`/giris?hesap=silindi`); formun üstünde
   "Hesabınız silindi." yazar.

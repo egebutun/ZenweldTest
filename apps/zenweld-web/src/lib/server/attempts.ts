@@ -17,9 +17,10 @@ import { fill } from "@zenweld/utils";
  *
  * Ayni adresten (IP) 15 dakikada 10 basarisiz panel girisinden sonra o
  * adresten panele 15 dakika giris denenemez (hangi e-postayla olursa
- * olsun). Hesap kilidi (K-94) yalnizca var olan hesabi korur; bu sinir
- * farkli e-postalarla art arda denemeyi ve Islem Kaydi'nin basarisiz giris
- * satirlariyla dolmasini durdurur (kod incelemesi 2.3).
+ * olsun). Hesap kilidi (K-94; veritabaninda, hesap + adres basina) bir
+ * e-postayi korur; bu sinir farkli e-postalarla art arda denemeyi ve Islem
+ * Kaydi'nin basarisiz giris satirlariyla dolmasini durdurur (kod incelemesi
+ * 2.3).
  *
  * Adres bilinmiyorsa (sunucu ayari eksik ya da yanlis) adres sayilmaz:
  * bilinmeyenler tek sayacta toplanip birinin yanlislari herkesi kilitlemesin.

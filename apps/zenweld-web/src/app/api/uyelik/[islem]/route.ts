@@ -138,11 +138,11 @@ export async function POST(request: NextRequest, context: Context) {
       return result.ok ? json({ ok: true, user: result.user }) : failure(result);
     }
     case "sifre": {
-      const result = await db.transaction((tx) => changePassword(tx, userId, session.sessionId, body));
+      const result = await db.transaction((tx) => changePassword(tx, userId, session.sessionId, body, clientInfo(request)));
       return result.ok ? json({ ok: true }) : failure(result);
     }
     case "hesap-sil": {
-      const result = await db.transaction((tx) => deleteAccount(tx, userId, body));
+      const result = await db.transaction((tx) => deleteAccount(tx, userId, body, clientInfo(request)));
       return result.ok ? clearSessionCookie(json({ ok: true }), request, SESSION_COOKIES[SCOPE]) : failure(result);
     }
     case "adres-kaydet":

@@ -1726,7 +1726,9 @@ Yalnızca talep servise atanmış ve "Servis üstlendi", "İnceleniyor" ya da
 2. **Askıya alınan hesap** giriş yapamaz; açık oturumu hemen kapanır.
 3. **Şifre.** Sıfırlama bağlantısı hesabın e-postasına gider, bir kez
    kullanılır; şifre değişince bütün oturumlar kapanır. Yanlış şifre sınırı
-   ve 12 saatlik oturum süresi var (veritabanı modunda).
+   (aynı adresten 10, bütün adreslerden toplam 50 yanlışta 15 dakika;
+   olmayan kullanıcı adında da aynı; K-183) ve 12 saatlik oturum süresi var
+   (veritabanı modunda).
 4. **Kim neyi görür.** Yetkili servis yalnızca kendisine atanan talepleri
    görür. Merkez servis bütün talepleri görür ama yalnızca kendisine
    atananlarda işlem yapar ve müşteri bilgisini (talebi kendisi

@@ -246,8 +246,8 @@ Neyin nereye yüklendiği: KARARLAR K-91, K-122 ve
 `npm run yonetici:olustur` veritabanında yönetici hesabı açar: e-posta, ad,
 soyad, telefon ve şifre sorar (şifre ekranda görünmez, en az 8 karakter).
 Aynı komut var olan yöneticinin şifresini değiştirir; çok fazla yanlış
-denemeyle kilitlenen yöneticinin kilidini de açar ve açık oturumlarını
-kapatır.
+denemeyle kilitlenen yöneticinin kilidini de (her adreste) açar ve açık
+oturumlarını kapatır.
 
 ### SAP stok okuma
 

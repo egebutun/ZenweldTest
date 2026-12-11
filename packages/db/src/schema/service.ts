@@ -41,10 +41,6 @@ export const serviceAccounts = pgTable(
     ...timestamps(),
     lastLoginAt: tstz("last_login_at"),
     passwordChangedAt: tstz("password_changed_at"),
-    /** Yanlis sifre sayaci (uyelikteki kural, KARARLAR K-94) */
-    failedLoginCount: integer("failed_login_count").notNull().default(0),
-    failedLoginSince: tstz("failed_login_since"),
-    loginLockedUntil: tstz("login_locked_until"),
   },
   (t) => [
     uniqueIndex("service_accounts_username").on(sql`lower(${t.username})`),

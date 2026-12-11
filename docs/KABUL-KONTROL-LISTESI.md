@@ -762,8 +762,12 @@ başlamadı), OZEL15;
       `users`'ta görünür, şifre özeti `$argon2id$` ile başlar. Tarayıcının
       geliştirici araçlarında `zw_oturum` çerezi HttpOnly'dir; sayfa
       yenilense de oturum açık kalır. Çıkışta `sessions`'taki satır silinir.
-      Bir hesaba 10 kez yanlış şifre girilince "Çok fazla deneme yapıldı. 15
-      dakika sonra tekrar deneyin." çıkar, doğru şifreyle de girilmez. İki
+      Bir hesaba aynı tarayıcıdan 10 kez yanlış şifre girilince "Çok fazla
+      deneme yapıldı. 15 dakika sonra tekrar deneyin." çıkar, doğru şifreyle
+      de girilmez; başka bir ağdan (ör. telefonun mobil verisi) aynı hesaba
+      girilir. `login_attempts`'ta e-posta + adres satırı ve `*` (toplam)
+      satırı görünür. Olmayan bir e-postayla 10 kez denenince de aynı
+      mesajlar çıkar (K-183). İki
       tarayıcıda aynı üyeyle girilip birinde şifre değiştirilince diğerinde
       Hesabım "Giriş Yap" kutusunu gösterir. `db:seed` ile yüklenen örnek
       hesapların `password_hash`'i `$argon2id$` ile başlar (`zw1$` yok).
@@ -1645,6 +1649,14 @@ başlamadı), OZEL15;
       tekrar deneyin." çıkar; İşlem Kaydı'nda 10 satır vardır, sonuncusunda
       "bu adresten giriş 15 dakika kapatıldı" yazar, sonraki denemeler
       yazılmaz. Başka adresten giriş yapılabilir.
+- [ ] (Veritabanı modu) Sitede yönetici e-postasıyla 10 kez yanlış şifre
+      denenince sitede "Çok fazla deneme yapıldı…" çıkar; aynı adresten
+      panele o yöneticiyle doğru şifreyle girilir (sayaçlar ayrı; K-183).
+- [ ] (Veritabanı modu) `db:studio`'da bir hesabın `login_attempts`
+      satırlarından `*` olanın `locked_until`'u 15 dakika sonraya yazılınca
+      o hesaba hiçbir adresten (doğru şifreyle de) girilmez, aynı mesaj
+      çıkar; şifre sıfırlanınca hesabın bütün satırları silinir ve girilir
+      (hesap başına üst sınır; K-183).
 - [ ] Kilitlenen yöneticinin şifresi `npm run yonetici:olustur` ile
       değiştirilince yönetici 15 dakika beklemeden yeni şifreyle girer.
 
@@ -2177,9 +2189,10 @@ Servis).
       yeni şifre belirlenir, aynı bağlantı ikinci kez çalışmaz, hesabın
       oturumları kapanır.
 - [ ] Veritabanı modunda: oturum çerezi `zw_servis` sayfanın koduna
-      kapalıdır; girişten 12 saat sonra yeniden giriş istenir; 10 yanlış
-      şifreden sonra "Çok fazla deneme yapıldı. 15 dakika sonra tekrar
-      deneyin."
+      kapalıdır; girişten 12 saat sonra yeniden giriş istenir; aynı
+      adresten 10 yanlış şifreden sonra "Çok fazla deneme yapıldı. 15
+      dakika sonra tekrar deneyin." (olmayan kullanıcı adında da; başka
+      adresten girilir; K-183).
 
 **Panel › Teknik Servis › Servis Hesapları**
 

@@ -707,12 +707,12 @@ siparişleri bulması için.
 | `created_at`, `updated_at` | timestamptz | zorunlu (`updated_at` yeni) | |
 | `last_login_at` | timestamptz | | Her girişte yazılır |
 | `password_changed_at` | timestamptz | (yeni) | Son şifre değişikliği. Şifre değişince üyenin diğer oturumları silinir |
-| `failed_login_count` | int | zorunlu; varsayılan 0 (yeni) | Yanlış şifre sayacı (KARARLAR K-94) |
-| `failed_login_since` | timestamptz | (yeni) | Sayılan ilk yanlış denemenin anı; 15 dakikalık pencere buradan başlar |
-| `login_locked_until` | timestamptz | (yeni) | Bu ana kadar giriş yapılamaz (10 yanlış denemeden sonra 15 dakika) |
 
 - Yönetici hesapları sitede giriş yapamaz; site hesapları panele giremez.
 - En az bir aktif yönetici her zaman kalmalıdır.
+- Yanlış şifre sayacı ve kilit hesapta değil, `login_attempts`'tadır
+  (K-183; `0041` betiği eski `failed_login_count`, `failed_login_since`,
+  `login_locked_until` kolonlarını kaldırdı).
 
 Silme: adresleri, oturumları ve favorileri silinir; sipariş, teklif, servis,
 iade, yorum, kupon kullanımı, bayilik başvurusu ve mesajlardaki bağ boşalır;
@@ -760,6 +760,31 @@ e-postadadır. Üye başına en fazla bir geçerli bağlantı durur.
 | `user_id` | text | zorunlu; → `users` (zincir) |
 | `created_at`, `expires_at` | timestamptz | zorunlu |
 | `used_at` | timestamptz | Tek kullanımlık |
+
+### `login_attempts` — yanlış şifre sayacı (yeni)
+
+Veritabanı modunda site, panel ve teknik servis paneli girişinin yanlış
+şifre sayacı ve kilidi (KARARLAR K-94, K-183). Satır hesaba değil, girilen
+e-postaya ya da kullanıcı adına bağlıdır: olmayan hesap da aynı sayılır.
+Satır başına bir sayaç: hesap + ziyaretçinin adresi; ayrıca hesabın bütün
+adreslerdeki toplamı (`ip` = `*`). Kural: [IS-KURALLARI.md](IS-KURALLARI.md)
+› 16.
+
+| Kolon | Tür | Kural | Açıklama |
+|---|---|---|---|
+| `scope` | text | anahtar; `site`, `admin` (panel), `service` (teknik servis paneli) | Hangi giriş |
+| `login` | text | anahtar | Girilen e-posta ya da kullanıcı adı; boşluksuz, küçük harf |
+| `ip` | text | anahtar | Ziyaretçinin adresi; bilinmiyorsa boş; `*` hesabın bütün adreslerdeki toplamı |
+| `failed_count` | integer | zorunlu; varsayılan 0 | Penceredeki yanlış deneme sayısı (adreste 10., toplamda 50. yanlışta kilit; sayaç sıfırlanır) |
+| `failed_since` | timestamptz | | Sayılan ilk yanlış denemenin anı; 15 dakikalık pencere buradan başlar |
+| `locked_until` | timestamptz | | Bu ana kadar giriş yapılamaz (bu adresten ya da, `*` satırında, hiçbir adresten) |
+| `updated_at` | timestamptz | zorunlu; sıralı | Son yanlış deneme |
+
+- Başarılı giriş yalnızca o adresin satırını siler; toplam (`*`) kalır.
+- Şifre değişince (değiştirme, sıfırlama, `yonetici:olustur`, panelde
+  servis hesabının şifresi) hesabın bütün satırları silinir.
+- Son yanlıştan 15 dakika sonra etkisi kalmayan satırlar her yanlış
+  denemede silinir (en çok 100).
 
 ### `favourites` — favoriler (yeni)
 
@@ -1164,7 +1189,8 @@ Teknik servis panelinin (`/teknik-servis`) hesapları. Site üyeliğinden
 | `lat`, `lng` | numeric(9,6) | (yeni) | Merkez servisin konumu (en yakın servis sıralaması). İkisi birlikte girilir (sunucu denetler). `0028` betiği merkez hesaplarına İstanbul / Başakşehir (İkitelli O.S.B.) yazdı |
 | `created_at`, `updated_at` | timestamptz | zorunlu | |
 | `last_login_at`, `password_changed_at` | timestamptz | | |
-| `failed_login_count`, `failed_login_since`, `login_locked_until` | integer, timestamptz | | Yanlış şifre sayacı ve kilit (üyelikteki kural, K-94) |
+
+Yanlış şifre sayacı ve kilit hesapta değil, [`login_attempts`](#login_attempts--yanlış-şifre-sayacı-yeni)'tadır (`scope` = `service`).
 
 **`service_technicians`** — teknisyen isimleri (giriş yapmazlar)
 
@@ -1927,7 +1953,7 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | `actor_user_id` | text | bağlantısız | İşlemi yapan yönetici; kayıt değiştirilemediği için yönetici silinse de kimlik kalır. Başarısız panel girişinde boş (deneyen bilinmez) |
 | `actor_name` | text | zorunlu | Kopya; yönetici silinse de okunur. Başarısız girişte "Bilinmiyor" |
 | `action` | text | zorunlu; `create`, `update`, `delete`, `login`, `logout`, `login_failed` | Panele giriş ve çıkışlar da yazılır; başarısız panel girişi `login_failed` |
-| `entity_type` | text | zorunlu | Tablo adı (`products`, `orders`…); giriş/çıkışta `users`; başarısız girişte `admin_login` (`entity_id` ve `entity_label` yazılan e-posta, `changes` `{ Sonuç }`: şifre hatalı, hesap kilitli ya da askıda); panelden dosya yüklemede `files` (`entity_id` depodaki anahtar, `entity_label` dosyanın yüklenirkenki adı) |
+| `entity_type` | text | zorunlu | Tablo adı (`products`, `orders`…); giriş/çıkışta `users`; başarısız girişte `admin_login` (`entity_id` ve `entity_label` yazılan e-posta, `changes` `{ Sonuç }`: şifre hatalı, giriş kilitli ya da askıda); panelden dosya yüklemede `files` (`entity_id` depodaki anahtar, `entity_label` dosyanın yüklenirkenki adı) |
 | `entity_id` | text | zorunlu | Girişte yöneticinin kendi kimliği |
 | `entity_label` | text | | Okunur ad (ürün adı, sipariş no) |
 | `changes` | jsonb | | Değişen alanlar: `{ alan: [eski, yeni] }`; oluşturmada kaydın ilk hali, silmede son hali |
@@ -1951,7 +1977,7 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Katalog | `category_groups`, `categories`, `category_option_definitions`, `category_filters`, `category_filter_values`, `option_definitions`, `option_values`, `products`, `product_options`, `product_variants`, `product_variant_values`, `product_filter_values`, `sku_codes`, `redirects` | 14 |
 | Bayi ve stok | `dealers`, `retailers`, `dealer_stock`, `retailer_stock`, `stock_imports`, `sku_aliases` | 6 |
 | Zenweld depo stoğu ve sipariş aktarımı (SAP) | `warehouse_stock`, `sap_sync_runs`, `sap_order_exports` | 3 |
-| Üyeler | `users`, `addresses`, `sessions`, `password_reset_tokens`, `favourites` | 5 |
+| Üyeler | `users`, `addresses`, `sessions`, `password_reset_tokens`, `login_attempts`, `favourites` | 6 |
 | Teklif | `quotes`, `quote_items` | 2 |
 | Sipariş, kargo ve iade | `orders`, `order_items`, `order_status_history`, `payment_transactions`, `shipments`, `return_requests`, `return_request_items` | 7 |
 | Kuponlar | `coupons`, `coupon_targets`, `coupon_customers`, `coupon_redemptions` | 4 |
@@ -1961,7 +1987,7 @@ Ayarlar › İşlem Kaydı'nda listelenir; demo modunda kayıt tutulmaz (K-109).
 | Ayarlar, ödeme ve kargo | `settings`, `payment_pos`, `bank_accounts`, `carriers` | 4 |
 | Formlar | `dealer_applications`, `support_messages` | 2 |
 | Sistem | `email_settings`, `email_log`, `mailbox_state`, `record_counters`, `audit_log` | 5 |
-| **Toplam** | | **82** |
+| **Toplam** | | **83** |
 
 ---
 

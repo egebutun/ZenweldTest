@@ -41,7 +41,7 @@ export async function GET(request: NextRequest, context: Context) {
 const FAILED_LOGIN_RESULT: Record<number, string> = {
   401: "E-posta ya da şifre hatalı",
   403: "Hesap askıda",
-  429: "Çok fazla yanlış deneme: hesap kilitli",
+  429: "Çok fazla yanlış deneme: giriş kilitli",
 };
 
 /** Bu denemeyle adres kapandiysa sonucun sonuna eklenir (Islem Kaydi). */

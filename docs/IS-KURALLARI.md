@@ -1446,8 +1446,10 @@ panel `packages/db/src/admin-requests.ts`.
 ## 16. Üyelik ve oturum
 
 **Kısaca:** E-posta benzersiz, şifre en az 8 karakter, yeni üye hemen aktif.
-Girişte tek hata mesajı; veritabanı modunda 15 dakikada 10 yanlış denemede
-hesap 15 dakika kilitlenir. Site oturumu 30 gün, panel oturumu 8 saat.
+Girişte tek hata mesajı; veritabanı modunda bir hesaba aynı adresten 15
+dakikada 10 yanlış denemede o adresten 15 dakika giriş yok, bütün
+adreslerden toplam 50 yanlışta hesap herkese 15 dakika kapalı. Site oturumu
+30 gün, panel oturumu 8 saat.
 
 - **Roller:** Bireysel, Kurumsal, Yönetici.
   - Bireysel ve kurumsal üye sitede aynı işlemleri yapar; kurumsal üyede
@@ -1460,19 +1462,35 @@ hesap 15 dakika kilitlenir. Site oturumu 30 gün, panel oturumu 8 saat.
   karakter (KARARLAR K-94; var olan şifreler etkilenmez). Yeni üye **hemen
   aktiftir**; panelden onay gerekmez (karar).
 - **Giriş (K-94):** Hesap yoksa, bu bölüme ait değilse ya da şifre yanlışsa
-  tek mesaj: "E-posta ya da şifre hatalı." Veritabanı modunda bir hesaba 15
-  dakikada 10 yanlış şifre girilirse o hesaba 15 dakika giriş yapılamaz
-  (doğru şifreyle de): "Çok fazla deneme yapıldı. 15 dakika sonra tekrar
-  deneyin." 15 dakikalık pencere ilk yanlış denemeyle başlar; doğru girişte
-  sayaç sıfırlanır.
+  tek mesaj: "E-posta ya da şifre hatalı."
+- **Yanlış şifre sınırı (veritabanı modu; K-183):**
+  - **Hesap + adres:** Bir hesaba aynı adresten (IP) 15 dakikada 10 yanlış
+    şifre girilirse o adresten o hesaba 15 dakika giriş yapılamaz (doğru
+    şifreyle de): "Çok fazla deneme yapıldı. 15 dakika sonra tekrar
+    deneyin." Başka adresten giriş sürer. Pencere ilk yanlış denemeyle
+    başlar; o adresten doğru girişte o adresin sayacı silinir.
+  - **Hesap başına üst sınır:** Bir hesaba bütün adreslerden toplam 15
+    dakikada 50 yanlış şifre girilirse hesap herkese (sahibine de) 15
+    dakika kapanır; mesaj aynı. Arada yapılan doğru giriş bu toplamı
+    silmez.
+  - Sayaç girilen e-postaya göredir (boşluksuz, küçük harf): hesap yoksa ya
+    da bu bölümün hesabı değilse de aynı sayılır; yanıt ve kilit hesabın
+    olup olmadığını ele vermez. Site, panel ve teknik servis panelinin
+    sayaçları ayrıdır: sitede yönetici e-postasıyla yapılan denemeler panel
+    girişini kilitlemez.
+  - Adres bilinmiyorsa (sunucu ayarı eksik) bilinmeyen adresler tek
+    sayaçta toplanır: hesap başına 10 yanlışta kilit.
+  - Şifre değişince (değiştirme, sıfırlama, `npm run yonetici:olustur`)
+    hesabın bütün sayaçları ve kilidi silinir.
   - **Şifre değiştirme ve hesap silme:** Hesabım'da istenen mevcut şifrenin
-    yanlış denemeleri de aynı sayaçta sayılır; 10. yanlışta hesap 15 dakika
-    kilitlenir, giriş de kapanır. Doğru şifreyle değiştirince sayaç
-    sıfırlanır (veritabanı modu; kod incelemesi 2.4). Teknik servis
+    yanlış denemeleri de aynı sayaçlarda sayılır; 10. yanlışta o adresten
+    15 dakika kilit, giriş de kapanır (kod incelemesi 2.4). Teknik servis
     panelinde şifre değiştirmede de aynı kural.
-  - **Örnek:** 09:00–09:09 arası 9 yanlış, 09:10'da 10. yanlış → 09:25'e
-    kadar giriş yok. 09:00–09:08 arası 9 yanlış, 09:15'te yanlış → sayaç
-    baştan (1).
+  - **Örnek:** Aynı adresten 09:00–09:09 arası 9 yanlış, 09:10'da 10. yanlış
+    → o adresten 09:25'e kadar giriş yok; başka adresten girilir. 09:00–09:08
+    arası 9 yanlış, 09:15'te yanlış → sayaç baştan (1).
+  - **Örnek (üst sınır):** 09:00–09:05 arası 50 farklı adresten birer
+    yanlış → hesaba 09:20'ye kadar hiçbir adresten giriş yok.
   - **Panelde adres sınırı:** Aynı adresten (IP) 15 dakikada 10 başarısız
     panel girişinden sonra o adresten panele 15 dakika giriş denenemez
     (farklı e-postalarla da, doğru şifreyle de); aynı mesaj. Pencere aynı
@@ -1499,7 +1517,8 @@ hesap 15 dakika kilitlenir. Site oturumu 30 gün, panel oturumu 8 saat.
   kurumsal üyeyse e-postasına tek kullanımlık bağlantı gider; bağlantı 1 saat
   geçerlidir. Aynı hesap için 15 dakikada en fazla bir bağlantı; yeni bağlantı
   eskisini geçersiz kılar. Yeni şifre en az 8 karakter; değişince üyenin
-  bütün oturumları kapanır, yanlış şifre sayacı ve kilit sıfırlanır.
+  bütün oturumları kapanır, yanlış şifre sayaçları ve kilit (her adreste)
+  silinir.
   Yöneticinin şifresi `npm run yonetici:olustur` ile değişir.
   - **Örnek:** 09:00'da istenen bağlantı 10:00'a kadar geçerli; 09:10'daki
     ikinci istek bağlantı üretmez, 09:15'teki üretir ve 09:00'daki
@@ -2648,10 +2667,11 @@ saattir (KARARLAR K-131). Modülün bütünü:
   servis hesabı da siteye ve yönetim paneline giremez.
 - Şifre doğru ama hesap giriş yapamaz durumdaysa: "Hesabınız kapalı. Lütfen
   Zenweld ile iletişime geçin."
-- Veritabanı modunda bir hesaba 15 dakikada 10 yanlış şifre girilirse o
-  hesaba 15 dakika giriş yapılamaz: "Çok fazla deneme yapıldı. 15 dakika
-  sonra tekrar deneyin." (üyelikteki kural ve örnek:
-  [16](#16-üyelik-ve-oturum)).
+- Veritabanı modunda bir hesaba aynı adresten 15 dakikada 10 yanlış şifre
+  girilirse o adresten 15 dakika, bütün adreslerden toplam 50 yanlışta
+  hesaba herkese 15 dakika giriş yapılamaz: "Çok fazla deneme yapıldı. 15
+  dakika sonra tekrar deneyin." Olmayan kullanıcı adı da aynı sayılır
+  (üyelikteki kural ve örnek: [16](#16-üyelik-ve-oturum); K-183).
 - Girişten sonra `?next=` yalnızca `/teknik-servis` ile başlayan bir
   adresse oraya gidilir; yoksa panelin ana sayfasına.
 
@@ -2671,7 +2691,8 @@ saattir (KARARLAR K-131). Modülün bütünü:
   olmalı. Oturum açık kalır; veritabanı modunda hesabın diğer oturumları
   kapanır.
 - Yönetici panelden yeni şifre verirse hesabın bütün oturumları kapanır,
-  yanlış şifre kilidi kalkar.
+  yanlış şifre kilidi her adreste kalkar (kullanıcı adı değiştiyse eski ve
+  yeni adın sayaçları).
 
 **Şifre sıfırlama (veritabanı modu)**
 

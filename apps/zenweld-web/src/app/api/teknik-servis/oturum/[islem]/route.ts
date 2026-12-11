@@ -97,7 +97,9 @@ export async function POST(request: NextRequest, context: Context) {
   if (islem === "sifre") {
     const session = await readServiceSession(db, token);
     if (!session) return clearSessionCookie(json({ ok: false, error: AUTH_ERRORS.sessionEnded }, 401), request, SERVICE_SESSION_COOKIE);
-    const result = await db.transaction((tx) => changeServicePassword(tx, session.account.id, session.sessionId, body));
+    const result = await db.transaction((tx) =>
+      changeServicePassword(tx, session.account.id, session.sessionId, body, clientInfo(request)),
+    );
     return result.ok ? json({ ok: true }) : failure(result);
   }
   return notFound();

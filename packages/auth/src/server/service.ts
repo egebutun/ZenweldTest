@@ -11,7 +11,8 @@ import { schema, serviceAccountRecord, serviceTechnicianRecord, type PasswordMak
 import { AUTH_ERRORS, SERVICE_AUTH_ERRORS, passwordProblem } from "../rules";
 import type { ClientInfo } from "./accounts";
 import {
-  clearedAttempts,
+  clearAccountAttempts,
+  clearAttempts,
   fail,
   issueResetToken,
   newPasswordColumns,
@@ -19,10 +20,9 @@ import {
   passwordAttempt,
   tokenDigest,
   type AccountFailure,
-  type AttemptColumns,
   type ResetTokens,
 } from "./credentials";
-import { checkPasswordWithoutAccount, hashPassword } from "./password";
+import { hashPassword } from "./password";
 import type { AuthDb, NewSession } from "./session";
 
 /**
@@ -33,8 +33,8 @@ import type { AuthDb, NewSession } from "./session";
  * (service_accounts); oturumlari da ayri tablodadir (service_sessions).
  * Kurallar uyelikle aynidir ve ayni yerden gelir (credentials.ts; K-94, K-95):
  * - Giris kullanici adiyla yapilir. Hesap yoksa da sifre yanlissa da ayni
- *   mesaj doner; 15 dakikada 10 yanlis denemeden sonra hesap 15 dakika
- *   kilitlenir.
+ *   mesaj doner; ayni adresten (IP) 15 dakikada 10 yanlis denemeden sonra o
+ *   adresten 15 dakika girilemez (hesap yoksa da; baska adresten girilir).
  * - Oturum anahtarinin ozeti saklanir; oturum girisinden 12 saat sonra
  *   biter, uzamaz.
  * - Hesap askiya alinirsa ya da bagli oldugu bayi artik yetkili servis
@@ -49,9 +49,8 @@ type AccountRow = typeof schema.serviceAccounts.$inferSelect;
 /** Oturum girisinden 12 saat sonra biter; kullanildikca uzamaz. */
 export const SERVICE_SESSION_MS = 12 * 3_600_000;
 
-/** Hesabin yanlis deneme sayacini yazar (credentials.ts › passwordAttempt). */
-const saveAttempts = (db: AuthDb, accountId: string) => (columns: AttemptColumns) =>
-  db.update(schema.serviceAccounts).set(columns).where(eq(schema.serviceAccounts.id, accountId));
+/** Sifre degisti: hesabin sayaci ve kilidi her adreste silinir (credentials.ts › clearAccountAttempts). */
+const clearServiceAttempts = (db: AuthDb, username: string) => clearAccountAttempts(db, ["service"], username);
 
 /** Servis hesaplarinin sifirlama baglantilari (service_password_reset_tokens). */
 const resetTokens = (db: AuthDb): ResetTokens => {
@@ -112,7 +111,7 @@ async function createServiceSession(db: AuthDb, accountId: string, client: Clien
   return { token, expiresAt };
 }
 
-/** Giris. Cagiran bir islem (transaction) icinde cagirir; hesap satiri kilitlenir. */
+/** Giris. Cagiran bir islem (transaction) icinde cagirir; yanlis denemeler kullanici adi + adres basina sayilir. */
 export async function serviceLogin(
   db: AuthDb,
   input: { username?: unknown; password?: unknown },
@@ -121,25 +120,24 @@ export async function serviceLogin(
 ): Promise<{ ok: true; account: ServiceSessionAccount; session: NewSession } | AccountFailure> {
   const username = typeof input.username === "string" ? normalizeUsername(input.username).slice(0, 64) : "";
   if (!username) return fail(401, SERVICE_AUTH_ERRORS.invalidLogin);
+  // Hesap satiri kilitlenir: sifre degistirme ve sifirlamayla ayni sira (once hesap, sonra sayac).
   const [found] = await db
     .select()
     .from(schema.serviceAccounts)
     .where(sql`lower(${schema.serviceAccounts.username}) = ${username}`)
     .for("update");
-  if (!found) {
-    // Hesap varken ve yokken yanit suresi ayni olsun (kimin hesabi oldugu anlasilmasin).
-    await checkPasswordWithoutAccount(typeof input.password === "string" ? input.password : "");
-    return fail(401, SERVICE_AUTH_ERRORS.invalidLogin);
-  }
-  const wrong = await passwordAttempt(found, input.password, fail(401, SERVICE_AUTH_ERRORS.invalidLogin), saveAttempts(db, found.id), now);
-  if (wrong) return wrong;
-  const dealer = await dealerOf(db, found);
-  if (!canServiceAccountSignIn(serviceAccountRecord(found), dealer)) return fail(403, SERVICE_AUTH_ERRORS.closed);
+  // Hesap yoksa da ayni denetim, ayni sayac, ayni yanit (credentials.ts).
+  const key = { scope: "service" as const, login: username, ip: client.ip };
+  const checked = await passwordAttempt(db, key, found, input.password, fail(401, SERVICE_AUTH_ERRORS.invalidLogin), now);
+  if (!checked.ok) return checked;
+  const dealer = await dealerOf(db, checked.account);
+  if (!canServiceAccountSignIn(serviceAccountRecord(checked.account), dealer)) return fail(403, SERVICE_AUTH_ERRORS.closed);
 
+  await clearAttempts(db, key);
   const [row] = await db
     .update(schema.serviceAccounts)
-    .set({ ...clearedAttempts(), lastLoginAt: now })
-    .where(eq(schema.serviceAccounts.id, found.id))
+    .set({ lastLoginAt: now })
+    .where(eq(schema.serviceAccounts.id, checked.account.id))
     .returning();
   // Hesap bu arada silindiyse.
   if (!row) return fail(401, SERVICE_AUTH_ERRORS.invalidLogin);
@@ -176,21 +174,23 @@ export async function deleteServiceSession(db: AuthDb, token: string | undefined
 
 /**
  * Sifre degistirme: mevcut sifre dogru olmali; hesabin diger oturumlari
- * kapanir, bu oturum acik kalir. Yanlis mevcut sifre girisle ayni sayacta:
- * 15 dakikada 10. yanlista hesap 15 dakika kilitlenir (kod incelemesi
- * 2.4). Islem icinde cagrilir.
+ * kapanir, bu oturum acik kalir. Yanlis mevcut sifre ayni adresten girisle
+ * ayni sayacta: 15 dakikada 10. yanlista o adresten 15 dakika kilit (kod
+ * incelemesi 2.4). Islem icinde cagrilir.
  */
 export async function changeServicePassword(
   db: AuthDb,
   accountId: string,
   sessionId: string,
   input: { current?: unknown; next?: unknown },
+  client: ClientInfo = {},
   now = new Date(),
 ): Promise<{ ok: true } | AccountFailure> {
   const [account] = await db.select().from(schema.serviceAccounts).where(eq(schema.serviceAccounts.id, accountId)).for("update");
   if (!account) return fail(401, AUTH_ERRORS.sessionEnded);
-  const wrong = await passwordAttempt(account, input.current, fail(400, AUTH_ERRORS.wrongCurrentPassword), saveAttempts(db, accountId), now);
-  if (wrong) return wrong;
+  const key = { scope: "service" as const, login: account.username, ip: client.ip };
+  const checked = await passwordAttempt(db, key, account, input.current, fail(400, AUTH_ERRORS.wrongCurrentPassword), now);
+  if (!checked.ok) return checked;
   const next = typeof input.next === "string" ? input.next : "";
   const problem = passwordProblem(next);
   if (problem) return fail(400, problem);
@@ -198,6 +198,7 @@ export async function changeServicePassword(
     .update(schema.serviceAccounts)
     .set(await newPasswordColumns(next, now))
     .where(eq(schema.serviceAccounts.id, accountId));
+  await clearServiceAttempts(db, account.username);
   await db
     .delete(schema.serviceSessions)
     .where(and(eq(schema.serviceSessions.accountId, accountId), ne(schema.serviceSessions.id, sessionId)));
@@ -254,6 +255,7 @@ export async function resetServicePassword(
     .update(schema.serviceAccounts)
     .set(await newPasswordColumns(password, now))
     .where(eq(schema.serviceAccounts.id, row.account.id));
+  await clearServiceAttempts(db, row.account.username);
   await db.update(tokens).set({ usedAt: now }).where(eq(tokens.tokenHash, row.reset.tokenHash));
   await db.delete(schema.serviceSessions).where(eq(schema.serviceSessions.accountId, row.account.id));
   return { ok: true };

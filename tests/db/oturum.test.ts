@@ -5,6 +5,7 @@ import { demoHash } from "../../packages/auth/src/hash";
 import {
   AUTH_ERRORS,
   changePassword,
+  clearUserAttempts,
   checkPassword,
   createSession,
   deleteAccount,
@@ -34,6 +35,14 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const start = new Date("2026-11-04T09:00:00Z");
 const later = (ms: number) => new Date(start.getTime() + ms);
+
+/** Ziyaretcinin adresleri (yanlis sifre sayaci hesap + adres basina; K-94). */
+const IP_A = "203.0.113.10";
+const IP_B = "203.0.113.20";
+
+/** E-postanin yanlis sifre sayaci satirlari (butun girisler ve adresler). */
+const attemptRows = async (client: PoolClient, login: string) =>
+  (await client.query("SELECT scope, ip, failed_count, locked_until FROM login_attempts WHERE login = $1 ORDER BY scope, ip", [login])).rows;
 
 async function withUsers(run: (db: NodePgDatabase<typeof schema>, client: PoolClient) => Promise<void>) {
   await inTransaction(async (client) => {
@@ -159,10 +168,18 @@ describe("üyelik işlemleri (site)", () => {
       for (const attempt of [login1("yok@ornek.com", "dogru-sifre"), login1("yonetici@ornek.com", "dogru-sifre"), login1("uye@ornek.com", "yanlis")]) {
         expect(await attempt).toEqual({ ok: false, status: 401, error: AUTH_ERRORS.invalidLogin });
       }
+      // Hesap yokken de yanlis sayilir (girilen e-postayla): adresin sayaci ("": adres bilinmiyor) ve
+      // hesabin toplami ("*"; K-183). Dogru giriste o adresin sayaci silinir, toplam kalir.
+      expect((await client.query("SELECT login, ip, failed_count FROM login_attempts ORDER BY login, ip")).rows).toEqual(
+        ["uye@ornek.com", "yok@ornek.com", "yonetici@ornek.com"].flatMap((login) => [
+          { login, ip: "", failed_count: 1 },
+          { login, ip: "*", failed_count: 1 },
+        ]),
+      );
       const ok = await login1(" UYE@ornek.com ", "dogru-sifre");
       expect(ok.ok && ok.user.id).toBe("u-uye");
-      const [row] = (await client.query("SELECT failed_login_count, last_login_at FROM users WHERE id = 'u-uye'")).rows;
-      expect(row.failed_login_count).toBe(0);
+      expect(await attemptRows(client, "uye@ornek.com")).toEqual([{ scope: "site", ip: "*", failed_count: 1, locked_until: null }]);
+      const [row] = (await client.query("SELECT last_login_at FROM users WHERE id = 'u-uye'")).rows;
       expect(row.last_login_at).toEqual(start);
 
       // Panelde yonetici girer, uye giremez.
@@ -194,40 +211,110 @@ describe("üyelik işlemleri (site)", () => {
     });
   });
 
-  it("10 yanlış denemede 15 dakika giriş yapılamaz (doğru şifreyle de); süre dolunca girilir", async () => {
+  it("aynı adresten 10 yanlış denemede o adresten 15 dakika giriş yapılamaz (doğru şifreyle de); başka adresten girilir; süre dolunca girilir (K-94)", async () => {
     await withUsers(async (db, client) => {
       await client.query("UPDATE users SET password_hash = $1 WHERE id = 'u-uye'", [await hashPassword("dogru-sifre")]);
-      const attempt = (password: string, minute: number) =>
-        login(db, { email: "uye@ornek.com", password }, "site", {}, new Date(start.getTime() + minute * 60_000));
+      const attempt = (password: string, minute: number, ip = IP_A) =>
+        login(db, { email: "uye@ornek.com", password }, "site", { ip }, new Date(start.getTime() + minute * 60_000));
       for (let i = 0; i < 9; i++) expect((await attempt("yanlis", i)).ok).toBe(false);
-      expect(await attempt("yanlis", 9)).toMatchObject({ status: 429, error: AUTH_ERRORS.tooManyAttempts });
+      // Yazilisi farkli e-posta ayni sayacta.
+      expect(await login(db, { email: " UYE@Ornek.com ", password: "yanlis" }, "site", { ip: IP_A }, later(9 * 60_000))).toMatchObject({
+        status: 429,
+        error: AUTH_ERRORS.tooManyAttempts,
+      });
       expect(await attempt("dogru-sifre", 10)).toMatchObject({ status: 429, error: AUTH_ERRORS.tooManyAttempts });
+      // Baska adresten ayni hesaba girilir; kilitli adresin kilidi surer.
+      expect((await attempt("dogru-sifre", 10, IP_B)).ok).toBe(true);
+      expect(await attempt("dogru-sifre", 11)).toMatchObject({ status: 429 });
+      // Adres bilinmiyorsa (sunucu ayari eksik) bilinmeyenler kendi sayacinda: kilitli adres onu etkilemez.
+      expect((await login(db, { email: "uye@ornek.com", password: "dogru-sifre" }, "site", {}, later(11 * 60_000))).ok).toBe(true);
       expect((await attempt("dogru-sifre", 25)).ok).toBe(true);
     });
   });
 
-  it("şifre değiştirme ve hesap silmede de yanlış mevcut şifre girişle aynı sayaçta: 10. yanlışta 15 dakika kilit, giriş de kapanır (kod incelemesi 2.4)", async () => {
+  it("hesap başına üst sınır: bütün adreslerden toplam 50. yanlışta hesap herkese 15 dakika kapanır; başarılı giriş toplamı silmez; şifre değişince açılır (K-183)", async () => {
+    await withUsers(async (db, client) => {
+      await client.query("UPDATE users SET password_hash = $1 WHERE id = 'u-uye'", [await hashPassword("dogru-sifre")]);
+      const attempt = (password: string, minute: number, ip: string) =>
+        login(db, { email: "uye@ornek.com", password }, "site", { ip }, new Date(start.getTime() + minute * 60_000));
+      // Her yanlis ayri adresten: hicbir adresin sayaci dolmaz.
+      for (let n = 1; n <= 30; n++) expect(await attempt("yanlis", 1, `198.51.100.${n}`)).toMatchObject({ status: 401 });
+      expect((await attempt("dogru-sifre", 2, IP_A)).ok).toBe(true);
+      for (let n = 31; n <= 49; n++) expect(await attempt("yanlis", 3, `198.51.100.${n}`)).toMatchObject({ status: 401 });
+      expect(await attempt("yanlis", 3, "198.51.100.50")).toMatchObject({ status: 429, error: AUTH_ERRORS.tooManyAttempts });
+      // Kilit hesabin kendisinde: yeni adresten dogru sifreyle de girilmez; panel girisi ayri sayilir.
+      expect(await attempt("dogru-sifre", 4, IP_B)).toMatchObject({ status: 429 });
+      expect(await attempt("dogru-sifre", 17, IP_B)).toMatchObject({ status: 429 });
+      expect((await attempt("dogru-sifre", 18, IP_B)).ok).toBe(true);
+      // Yeniden kilitlenir; sifre degisince (sifirlama, degistirme) toplam da silinir.
+      for (let n = 1; n <= 50; n++) await attempt("yanlis", 19, `198.51.100.${n}`);
+      expect(await attempt("dogru-sifre", 20, IP_B)).toMatchObject({ status: 429 });
+      await clearUserAttempts(db, "uye@ornek.com");
+      expect(await attemptRows(client, "uye@ornek.com")).toEqual([]);
+      expect((await attempt("dogru-sifre", 20, IP_B)).ok).toBe(true);
+    });
+  });
+
+  it("olmayan hesap ve bu bölümün hesabı olmayan e-posta da aynı sayılır: aynı yanıtlar, 10. yanlışta aynı 429 (K-94)", async () => {
+    await withUsers(async (db, client) => {
+      await client.query("UPDATE users SET password_hash = $1", [await hashPassword("dogru-sifre")]);
+      const answers = async (email: string) => {
+        const seen: unknown[] = [];
+        for (let i = 0; i < 11; i++) seen.push(await login(db, { email, password: "yanlis" }, "site", { ip: IP_A }, later(i * 60_000)));
+        return seen;
+      };
+      const expected = [
+        ...Array.from({ length: 9 }, () => ({ ok: false, status: 401, error: AUTH_ERRORS.invalidLogin })),
+        { ok: false, status: 429, error: AUTH_ERRORS.tooManyAttempts },
+        { ok: false, status: 429, error: AUTH_ERRORS.tooManyAttempts },
+      ];
+      for (const email of ["uye@ornek.com", "yok@ornek.com", "yonetici@ornek.com"]) expect(await answers(email), email).toEqual(expected);
+      // Sitede yonetici e-postasiyla yapilan denemeler panel girisini kilitlemez (sayac giris basina).
+      expect((await login(db, { email: "yonetici@ornek.com", password: "dogru-sifre" }, "admin", { ip: IP_A }, later(11 * 60_000))).ok).toBe(true);
+    });
+  });
+
+  it("eskiyen sayaç satırları (son yanlıştan 15 dakika sonra) yeni yanlış denemede silinir", async () => {
+    await withUsers(async (db, client) => {
+      await client.query(
+        `INSERT INTO login_attempts (scope, login, ip, failed_count, failed_since, locked_until, updated_at)
+         VALUES ('site', 'eski@ornek.com', $1, 3, $2, NULL, $2), ('service', 'eski', $1, 0, NULL, $3, $3), ('site', 'yeni@ornek.com', $1, 2, $4, NULL, $4)`,
+        [IP_A, later(-16 * 60_000), later(-15 * 60_000 - 1), later(-14 * 60_000)],
+      );
+      expect((await login(db, { email: "yok@ornek.com", password: "yanlis" }, "site", { ip: IP_B }, start)).ok).toBe(false);
+      expect((await client.query("SELECT login, ip FROM login_attempts ORDER BY login, ip")).rows).toEqual([
+        { login: "yeni@ornek.com", ip: IP_A },
+        { login: "yok@ornek.com", ip: "*" },
+        { login: "yok@ornek.com", ip: IP_B },
+      ]);
+    });
+  });
+
+  it("şifre değiştirme ve hesap silmede de yanlış mevcut şifre aynı adresten girişle aynı sayaçta: 10. yanlışta o adresten 15 dakika kilit, giriş de kapanır (kod incelemesi 2.4)", async () => {
     await withUsers(async (db, client) => {
       await client.query("UPDATE users SET password_hash = $1 WHERE id = 'u-uye'", [await hashPassword("dogru-sifre")]);
       const at = (minute: number) => new Date(start.getTime() + minute * 60_000);
       const here = await createSession(db, "u-uye", "site", {}, start);
       const sessionId = (await readSession(db, here.token, "site", start))!.sessionId;
-      const change = (current: string, minute: number) => changePassword(db, "u-uye", sessionId, { current, next: "yeni-sifre-1" }, at(minute));
-      const remove = (password: string, minute: number) => deleteAccount(db, "u-uye", { password }, at(minute));
+      const change = (current: string, minute: number) =>
+        changePassword(db, "u-uye", sessionId, { current, next: "yeni-sifre-1" }, { ip: IP_A }, at(minute));
+      const remove = (password: string, minute: number) => deleteAccount(db, "u-uye", { password }, { ip: IP_A }, at(minute));
 
       for (let i = 0; i < 5; i++) expect(await change("yanlis", i)).toMatchObject({ status: 400, error: AUTH_ERRORS.wrongCurrentPassword });
       for (let i = 5; i < 9; i++) expect(await remove("yanlis", i)).toMatchObject({ status: 400, error: AUTH_ERRORS.wrongPassword });
       expect(await remove("yanlis", 9)).toMatchObject({ status: 429, error: AUTH_ERRORS.tooManyAttempts });
-      // Kilitliyken dogru sifre de gecmez; hesap silinmez, giris de kapali.
+      // Kilitliyken dogru sifre de gecmez; hesap silinmez, o adresten giris de kapali.
       expect(await change("dogru-sifre", 10)).toMatchObject({ status: 429 });
       expect(await remove("dogru-sifre", 10)).toMatchObject({ status: 429 });
-      expect(await login(db, { email: "uye@ornek.com", password: "dogru-sifre" }, "site", {}, at(10))).toMatchObject({ status: 429 });
+      expect(await login(db, { email: "uye@ornek.com", password: "dogru-sifre" }, "site", { ip: IP_A }, at(10))).toMatchObject({ status: 429 });
       expect((await client.query("SELECT count(*)::int AS n FROM users WHERE id = 'u-uye'")).rows[0].n).toBe(1);
+      // Baska adresten giris surer; oradaki bir yanlis da sayilir.
+      expect((await login(db, { email: "uye@ornek.com", password: "dogru-sifre" }, "site", { ip: IP_B }, at(10))).ok).toBe(true);
+      expect((await login(db, { email: "uye@ornek.com", password: "yanlis" }, "site", { ip: IP_B }, at(20))).ok).toBe(false);
 
-      // Sure dolunca dogru sifreyle degisir; sayac sifirlanir.
+      // Sure dolunca dogru sifreyle degisir; hesabin butun adreslerdeki sayaci silinir.
       expect(await change("dogru-sifre", 25)).toEqual({ ok: true });
-      const [row] = (await client.query("SELECT failed_login_count, failed_login_since, login_locked_until FROM users WHERE id = 'u-uye'")).rows;
-      expect(row).toEqual({ failed_login_count: 0, failed_login_since: null, login_locked_until: null });
+      expect(await attemptRows(client, "uye@ornek.com")).toEqual([]);
     });
   });
 
@@ -235,18 +322,22 @@ describe("üyelik işlemleri (site)", () => {
     await withUsers(async (db, client) => {
       await client.query("UPDATE users SET password_hash = $1", [await hashPassword("eski-uzun-sifre")]);
       await createSession(db, "u-yonetici", "admin", {}, start);
+      // Iki adreste kilitli (panelde ve sitede ayni e-postayla).
       await client.query(
-        "UPDATE users SET failed_login_count = 10, failed_login_since = $1, login_locked_until = $2 WHERE id = 'u-yonetici'",
-        [start, new Date(start.getTime() + 15 * 60_000)],
+        `INSERT INTO login_attempts (scope, login, ip, failed_count, failed_since, locked_until, updated_at)
+         VALUES ('admin', 'yonetici@ornek.com', $1, 0, NULL, $3, $4), ('admin', 'yonetici@ornek.com', $2, 0, NULL, $3, $4),
+                ('site', 'yonetici@ornek.com', $1, 0, NULL, $3, $4)`,
+        [IP_A, IP_B, later(15 * 60_000), start],
       );
-      const admin = (password: string) => login(db, { email: "yonetici@ornek.com", password }, "admin", {}, start);
+      const admin = (password: string, ip = IP_A) => login(db, { email: "yonetici@ornek.com", password }, "admin", { ip }, start);
       expect(await admin("eski-uzun-sifre")).toMatchObject({ ok: false, status: 429 });
+      expect(await admin("eski-uzun-sifre", IP_B)).toMatchObject({ ok: false, status: 429 });
 
       await setAdminPassword(db, "u-yonetici", "yeni-uzun-sifre", start);
-      const [row] = (await client.query("SELECT failed_login_count, failed_login_since, login_locked_until FROM users WHERE id = 'u-yonetici'")).rows;
-      expect(row).toEqual({ failed_login_count: 0, failed_login_since: null, login_locked_until: null });
+      expect(await attemptRows(client, "yonetici@ornek.com")).toEqual([]);
       expect((await client.query("SELECT count(*)::int AS n FROM sessions WHERE user_id = 'u-yonetici'")).rows[0].n).toBe(0);
       expect((await admin("yeni-uzun-sifre")).ok).toBe(true);
+      expect((await admin("yeni-uzun-sifre", IP_B)).ok).toBe(true);
       expect((await admin("eski-uzun-sifre")).ok).toBe(false);
     });
   });
@@ -322,7 +413,11 @@ describe("şifre sıfırlama (K-95)", () => {
   it("yeni şifre: tek kullanım, 1 saat; bütün oturumlar kapanır, kilit açılır", async () => {
     await withUsers(async (db, client) => {
       const session = await createSession(db, "u-uye", "site", {}, start);
-      await client.query("UPDATE users SET failed_login_count = 4, login_locked_until = $1 WHERE id = 'u-uye'", [minutes(30)]);
+      await client.query(
+        `INSERT INTO login_attempts (scope, login, ip, failed_count, failed_since, locked_until, updated_at)
+         VALUES ('site', 'uye@ornek.com', $1, 0, NULL, $2, $3), ('site', 'uye@ornek.com', $4, 4, $3, NULL, $3)`,
+        [IP_A, minutes(30), start, IP_B],
+      );
       const link = (await requestPasswordReset(db, "uye@ornek.com", start))!;
 
       expect(await resetPassword(db, { token: link.token, password: "kisa" }, minutes(5))).toMatchObject({
@@ -340,9 +435,8 @@ describe("şifre sıfırlama (K-95)", () => {
       });
 
       expect(await readSession(db, session.token, "site", minutes(5))).toBeNull();
-      const [user] = (await client.query("SELECT failed_login_count, login_locked_until FROM users WHERE id = 'u-uye'")).rows;
-      expect(user).toEqual({ failed_login_count: 0, login_locked_until: null });
-      const ok = await login(db, { email: "uye@ornek.com", password: "yeni-sifre-1" }, "site", {}, minutes(7));
+      expect(await attemptRows(client, "uye@ornek.com")).toEqual([]);
+      const ok = await login(db, { email: "uye@ornek.com", password: "yeni-sifre-1" }, "site", { ip: IP_A }, minutes(7));
       expect(ok.ok).toBe(true);
     });
   });

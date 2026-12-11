@@ -1,4 +1,4 @@
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import {
   SERVICE_ACCOUNT_ERRORS,
   isServiceDealer,
@@ -167,14 +167,15 @@ export async function adminSaveServiceAccount(
   if (row) {
     await db
       .update(s.serviceAccounts)
-      .set({
-        ...columns,
-        ...(passwordHash
-          ? { passwordHash, passwordChangedAt: at, failedLoginCount: 0, failedLoginSince: null, loginLockedUntil: null }
-          : {}),
-      })
+      .set({ ...columns, ...(passwordHash ? { passwordHash, passwordChangedAt: at } : {}) })
       .where(eq(s.serviceAccounts.id, id));
-    if (passwordHash) await db.delete(s.serviceSessions).where(eq(s.serviceSessions.accountId, id));
+    if (passwordHash) {
+      await db.delete(s.serviceSessions).where(eq(s.serviceSessions.accountId, id));
+      // Yanlis sifre kilidi her adreste kalkar (eski ve yeni kullanici adiyla; KARARLAR K-94).
+      await db
+        .delete(s.loginAttempts)
+        .where(and(eq(s.loginAttempts.scope, "service"), inArray(s.loginAttempts.login, [normalizeUsername(row.username), draft.username])));
+    }
   } else {
     await db.insert(s.serviceAccounts).values({ id, ...columns, passwordHash: passwordHash!, createdAt: at });
   }
