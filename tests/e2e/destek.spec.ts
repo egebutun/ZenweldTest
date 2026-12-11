@@ -1,3 +1,4 @@
+import { tr } from "@zenweld/i18n";
 import { categoryHref, createSeedDatabase, groupHref } from "@zenweld/data";
 import { PLAIN_EQUIPMENT } from "../ornek-veri";
 import { changeDb, expect, openDrawer, openMenu, test } from "./yardimci";
@@ -204,7 +205,9 @@ test("kapalı menünün bağlantıları görünmez, ekran okuyucuya okunmaz, Tab
   await expect(page.getByRole("link", { name: MIG.name })).toHaveCount(0);
   await expect(page.getByRole("dialog", { name: "Menü" })).toHaveCount(0);
 
-  // Tab ust menunun ogelerinden sonra dogrudan sayfanin icerigine gecer; gizli menude durmaz.
+  // Ilk Tab "Icerige atla" (K-191); sonra ust menunun ogelerinden dogrudan sayfanin icerigine gecer; gizli menude durmaz.
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: tr.common.skipToContent })).toBeFocused();
   let inHeader = true;
   for (let i = 0; i < 30 && inHeader; i++) {
     await page.keyboard.press("Tab");
