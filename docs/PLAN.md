@@ -51,15 +51,7 @@ cevaplara bağlıdır.
    `Order.payment` havale ve kart alanlarını birlikte kabul ediyor;
    `ServiceRequest` hem merkez hem bayi noktası taşıyabiliyor. Tipler
    ikisini ayıracak şekilde sıkılaştırılır.
-2. **Stok kaynağı satırında kayıt sırası** (veritabanı modu): bir satırın
-   adedi, fiyatı ya da bağlantısı kaydedildikten hemen sonra, ekran
-   yenilenmeden eski değere geri alınırsa bu ikinci değişiklik
-   gönderilmiyor (eski değerle karşılaştırılıyor); ekran yenilenince
-   kaydedilen değer geri geliyor
-   (`components/admin/stock/StockSourceDetail.tsx`). Aynı sorun Görünüm,
-   Anasayfa Tanıtım, Mağaza Ayarları ve Şirket ekranlarında düzeltildi;
-   burada kayıtların sırayla gönderilmesi gerekiyor.
-3. **Oynak test: anasayfa › "bayi haritası yakınlaşırken sayfadan çıkılınca
+2. **Oynak test: anasayfa › "bayi haritası yakınlaşırken sayfadan çıkılınca
    hata vermez"** (`tests/e2e/anasayfa.spec.ts`): toplu turda bir kez
    düştü, tek başına 5/5 geçti. Makine yüklüyken yakınlaşma sayfadan
    çıkılmadan bitebiliyor; testin ön koşulu ("çıkarken yakınlaşma

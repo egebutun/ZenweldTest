@@ -6,12 +6,11 @@ import { ArrowLeft, Download, Plus, Search, Trash2, Undo2, Upload } from "lucide
 import {
   STOCK_PRICE_INVALID,
   STOCK_QUANTITY_INVALID,
-  STOCK_QUANTITY_MAX,
-  parseNumber,
   stockTemplateRows,
   type StockImportSummary,
   type StockRow,
 } from "@zenweld/data";
+import { tr } from "@zenweld/i18n";
 import {
   downloadCsvRows,
   getStockSettings,
@@ -28,6 +27,7 @@ import { formatDateTime, formatPrice, slugify } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { readStockFile, StockFileError } from "@/lib/stock-file";
 import { useStockActions, type PanelAnswer } from "@/lib/admin-stock";
+import { baseOf, fieldChange, saveQueue, syncRow, textsOf, type StockField, type StockPatch } from "@/lib/stock-row";
 import { StockUpload } from "./StockUpload";
 import { FreshnessBadge, SOURCE_TYPE_LABEL, ageText, productChoices, productLabel, splitChoice, useAdminName } from "./shared";
 
@@ -264,14 +264,10 @@ export function StockSourceDetail({ source }: { source: StockSource }) {
   );
 }
 
-/** Tek satir: adet, fiyat (ve link) yerinde duzeltilir; alandan cikinca kaydedilir. */
-/** Satirin kutularindaki metinler (kayittaki degerden). */
-const fieldTexts = (level: StockRow) => ({
-  qty: String(level.quantity),
-  price: level.price != null ? String(level.price) : "",
-  url: level.url ?? "",
-});
-
+/**
+ * Tek satir: adet, fiyat (ve link) yerinde duzeltilir; alandan cikinca
+ * kaydedilir. Kayit sirasi ve gelen kaydin alinmasi: lib/stock-row.ts.
+ */
 function StockRow({
   level,
   label,
@@ -288,61 +284,83 @@ function StockRow({
   report: (answer: PanelAnswer) => boolean;
 }) {
   const actions = useStockActions();
-  const [qty, setQty] = useState(String(level.quantity));
-  const [price, setPrice] = useState(level.price != null ? String(level.price) : "");
-  const [url, setUrl] = useState(level.url ?? "");
-  const [focused, setFocused] = useState<"qty" | "price" | "url" | null>(null);
-  // Kayit degisince (dosya yukleme, geri alma, baska sekme, bir alanin
-  // kaydi) alanlar yeni degeri alir; ama yalnizca odakta olmayan ve
-  // yoneticinin o sirada degistirmedigi kutular: Adet kaydedilirken Tab ile
-  // gecilip yazilan Fiyat geri donmez (kod incelemesi 7.4). Satir yeniden
-  // kurulmaz; Tab ile sonraki alana gecilebilir.
-  const [synced, setSynced] = useState(() => ({ at: level.updatedAt, ...fieldTexts(level) }));
-  if (synced.at !== level.updatedAt) {
-    const next = fieldTexts(level);
-    if (focused !== "qty" && qty === synced.qty) setQty(next.qty);
-    if (focused !== "price" && price === synced.price) setPrice(next.price);
-    if (focused !== "url" && url === synced.url) setUrl(next.url);
-    setSynced({ at: level.updatedAt, ...next });
+  const [texts, setTexts] = useState(() => textsOf(level));
+  const [focused, setFocused] = useState<StockField | null>(null);
+  // Satirin dayandigi deger: son alinan kayit ya da bu sekmenin gonderdigi son deger.
+  const [base, setBase] = useState(() => baseOf(level));
+  // Bu sekmenin bu satirdaki son kaydinin ani; daha eski kayit (gec gelen yenileme) alinmaz.
+  const [ownAt, setOwnAt] = useState("");
+  // Sirada ya da yolda olan kayit sayisi; kayit surerken gelen kayit beklenir.
+  const [busy, setBusy] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [queue] = useState(saveQueue);
+  if (failed) {
+    // Sunucu reddetti (or. satir bu arada baska yerde degisti): uyari cikti, kayitli deger geri gelir.
+    setFailed(false);
+    setBase(baseOf(level));
+    setTexts(textsOf(level));
+  } else {
+    // Kayit degisince (dosya yukleme, geri alma, baska sekme, bir alanin
+    // kaydi) yalnizca odakta olmayan ve yoneticinin o sirada degistirmedigi
+    // kutular yeni degeri alir: Adet kaydedilirken Tab ile gecilip yazilan
+    // Fiyat geri donmez (kod incelemesi 7.4). Satir yeniden kurulmaz; Tab ile
+    // sonraki alana gecilebilir.
+    const synced = syncRow({ base, texts }, level, { focused, busy: busy > 0, ownAt });
+    if (synced) {
+      setBase(synced.base);
+      setTexts(synced.texts);
+    }
   }
   const target = { source, productId: level.productId, variantId: level.variantId, by, label };
-  const reset = () => {
-    setQty(String(level.quantity));
-    setPrice(level.price != null ? String(level.price) : "");
-    setUrl(level.url ?? "");
-  };
-  // Sunucu reddederse (or. satir bu arada degisti) uyari cikar ve kayitli deger geri gelir.
-  const save = async (patch: Parameters<typeof actions.setStockLevel>[1]) => {
-    if (!report(await actions.setStockLevel(target, patch, level))) reset();
+  const setText = (field: StockField, value: string) => setTexts((t) => ({ ...t, [field]: value }));
+
+  // Degisiklik hemen satirin dayandigi deger olur; kayitlar sirayla gider.
+  // Istek satirin dayandigi kaydin anini tasir; bu sekmenin onceki kaydinin
+  // ani daha yeniyse o gider (lib/admin-panel › recordRef).
+  const save = (patch: StockPatch) => {
+    const stored = { ...level, updatedAt: base.at };
+    setBase((b) => ({ ...b, ...patch }));
+    setBusy((n) => n + 1);
+    void queue
+      .push(async () => {
+        const answer = await actions.setStockLevel(target, patch, stored);
+        report(answer);
+        if (!answer.ok) {
+          setFailed(true);
+          return false;
+        }
+        const at = answer.updatedAt;
+        if (at) setOwnAt((t) => (at > t ? at : t));
+        return true;
+      })
+      .catch(() => {
+        // Beklenmeyen hata da ret sayilir: sirada bekleyenler gitmez, kayitli deger geri gelir.
+        report({ ok: false, error: tr.panel.failed });
+        setFailed(true);
+      })
+      .finally(() => setBusy((n) => n - 1));
   };
 
-  const commitQty = () => {
-    const n = Number(qty);
-    // Bos birakilan kutu 0 sayilmaz; onceki deger geri gelir.
-    if (qty.trim() === "") return setQty(String(level.quantity));
-    if (!Number.isInteger(n) || n < 0 || n > STOCK_QUANTITY_MAX) {
-      setQty(String(level.quantity));
-      report({ ok: false, error: STOCK_QUANTITY_INVALID });
-      return;
+  const commit = (field: StockField) => {
+    const change = fieldChange(field, texts[field], base);
+    if (!change) return;
+    if ("patch" in change) return save(change.patch);
+    // Bos birakilan adet 0 sayilmaz, okunamayan deger kaydedilmez: onceki deger geri gelir.
+    setText(field, textsOf(base)[field]);
+    if (change.error === "invalid" && field !== "url") {
+      report({ ok: false, error: field === "qty" ? STOCK_QUANTITY_INVALID : STOCK_PRICE_INVALID });
     }
-    if (n !== level.quantity) void save({ quantity: n });
   };
-  const commitPrice = () => {
-    // Dosyadaki okuyucuyla ayni: "1.250" bin iki yuz elli, "1.250,50" kuruslu (kod incelemesi 7.9).
-    const n = price.trim() === "" ? undefined : parseNumber(price);
-    if (n === null || (n !== undefined && (n < 0 || n >= 1e10))) {
-      setPrice(level.price != null ? String(level.price) : "");
-      report({ ok: false, error: STOCK_PRICE_INVALID });
-      return;
-    }
-    if (n !== level.price) void save({ price: n });
-  };
-  const commitUrl = () => {
-    const v = url.trim() || undefined;
-    if (v && !/^https?:\/\//i.test(v)) return setUrl(level.url ?? "");
-    if (v !== level.url) void save({ url: v });
-  };
-  const onEnter = (e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && e.currentTarget.blur();
+  const fieldProps = (field: StockField) => ({
+    value: texts[field],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setText(field, e.target.value),
+    onFocus: () => setFocused(field),
+    onBlur: () => {
+      setFocused(null);
+      commit(field);
+    },
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && e.currentTarget.blur(),
+  });
 
   return (
     <tr className={level.quantity > 0 ? undefined : "text-zw-grey-500"}>
@@ -352,14 +370,7 @@ function StockRow({
         <input
           type="number"
           min={0}
-          value={qty}
-          onChange={(e) => setQty(e.target.value)}
-          onFocus={() => setFocused("qty")}
-          onBlur={() => {
-            setFocused(null);
-            commitQty();
-          }}
-          onKeyDown={onEnter}
+          {...fieldProps("qty")}
           aria-label={`${label} adet`}
           className="w-20 rounded-[3px] border border-zw-grey-300 px-2 py-1 text-right"
         />
@@ -367,14 +378,7 @@ function StockRow({
       <td className="px-3 py-1.5 text-right">
         <input
           inputMode="decimal"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          onFocus={() => setFocused("price")}
-          onBlur={() => {
-            setFocused(null);
-            commitPrice();
-          }}
-          onKeyDown={onEnter}
+          {...fieldProps("price")}
           title={level.price != null ? formatPrice(level.price) : undefined}
           aria-label={`${label} fiyat`}
           className="w-28 rounded-[3px] border border-zw-grey-300 px-2 py-1 text-right"
@@ -383,14 +387,7 @@ function StockRow({
       {source.withUrl && (
         <td className="px-3 py-1.5">
           <input
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            onFocus={() => setFocused("url")}
-            onBlur={() => {
-              setFocused(null);
-              commitUrl();
-            }}
-            onKeyDown={onEnter}
+            {...fieldProps("url")}
             placeholder="https://…"
             aria-label={`${label} link`}
             className="w-56 rounded-[3px] border border-zw-grey-300 px-2 py-1 text-xs"

@@ -1544,6 +1544,13 @@ başlamadı), OZEL15;
 - [ ] Kaynak sayfasında adet 0 yapılınca ürün sayfasında o bayi "stoktaki
       bayiler"den hemen çıkar; geçmişte "Elle" kaydı yöneticinin adıyla
       görünür. Hemen ardından eski adet yazılınca uyarı çıkmaz.
+- [ ] Kaynak sayfasında adet kaydedilip ekran yenilenmeden eski değere
+      döndürülürse bu da kaydedilir (`db:studio`'da eski değer; geçmişte
+      iki "Elle" kaydı); ekran yenilenince kutu eski değerde kalır, uyarı
+      çıkmaz.
+- [ ] Yavaş bağlantıda (tarayıcının ağ ayarından) adet art arda iki kez
+      düzeltilince ikinci kayıt birincinin yanıtından sonra gider; ikisi de
+      geçmişte sırayla görünür, uyarı çıkmaz.
 - [ ] Bir sekmede kaynak sayfası açıkken başka sekmede aynı satır
       düzeltilirse ilk sekmedeki düzeltme kaydedilmez ("Bu kayıt siz
       açtıktan sonra değişti; sayfayı yenileyin.") ve kutudaki değer geri

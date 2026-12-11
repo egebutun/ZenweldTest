@@ -1634,6 +1634,14 @@ Kaynak yoksa "Bayi/satıcı bulunamadı."
     ürün"), Adet, Fiyat (₺), Ürün linki (linkli kaynakta), Güncelleme, sil.
   - Adet, fiyat ve link yerinde düzeltilir; alandan çıkınca ya da Enter ile
     kaydedilir.
+  - Bir satırın kayıtları sırayla gider: önceki kaydın yanıtı gelmeden
+    yapılan düzeltme beklenir, sonra gönderilir. Kaydedip ekran yenilenmeden
+    eski değere dönmek de kaydedilir; geç gelen yenileme kutudaki son
+    değeri ezmez ve kendi kaydı "değişti" uyarısı vermez.
+  - Başka sekmede ya da dosya yüklemesiyle değişen değer, imlecin olmadığı
+    ve değiştirilmemiş kutulara yazılır; o satırın kaydı sürerken beklenir.
+  - Kayıt reddedilirse (ör. satır başka sekmede değişti) uyarı çıkar,
+    kayıtlı değer geri gelir ve sırada bekleyen düzeltmeler gönderilmez.
   - Geçersiz değer (boş ya da eksi adet, kesirli adet, eksi fiyat, `http`
     ile başlamayan link) kaydedilmez, eski değer geri gelir.
   - Fiyat dosyadaki gibi okunur (`1.250` bin iki yüz elli, `1.250,50`).

@@ -1,6 +1,6 @@
 import { STOCK_PRICE_INVALID, STOCK_QUANTITY_INVALID } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { closeDatabase, expect, panelLogin, sql, test } from "./yardimci";
+import { closeDatabase, expect, holdRefresh, panelLogin, sql, test } from "./yardimci";
 
 /**
  * PANEL › STOK MATRISI VERITABANINDA, ADIM 4.2 (Asama 5, 4. alan; KARARLAR K-99, K-103)
@@ -62,6 +62,107 @@ test("kaynak sayfası: adet düzeltilir, hemen ardından geri alınır (kendi ka
     [row.quantity, 0],
     [0, row.quantity],
   ]);
+});
+
+/** Satirin veritabanindaki adedi. */
+const quantityOf = async (row: { dealer_id: string; product_id: string }) =>
+  (
+    await sql<{ quantity: number }>("SELECT quantity FROM dealer_stock WHERE dealer_id = $1 AND product_id = $2 AND variant_id = ''", [
+      row.dealer_id,
+      row.product_id,
+    ])
+  )[0].quantity;
+
+/** Satirin son iki elle duzeltmesinin adet degisimi (islem kaydindan, eskiden yeniye). */
+const lastQuantityChanges = async (row: { dealer_id: string; product_id: string }) =>
+  (
+    await sql<{ changes: { quantity: [number, number] } }>(
+      "SELECT changes FROM audit_log WHERE entity_type = 'dealer_stock' AND entity_id = $1 ORDER BY id DESC LIMIT 2",
+      [`${row.dealer_id}/${row.product_id}|`],
+    )
+  )
+    .map((a) => a.changes.quantity)
+    .reverse();
+
+test("kaynak sayfası: adet kaydedilip ekran yenilenmeden eski değere döndürülürse bu da kaydedilir; geç gelen yenileme düzeltmeyi ezmez", async ({ page }) => {
+  const row = await dealerRow();
+  await panelLogin(page);
+  await page.goto(`/yonetim/stok?kaynak=dealer:${row.dealer_id}`);
+  const quantity = page.getByLabel(`${row.product} adet`);
+  // Kayittan sonraki yenileme (sunucudan yeniden okuma) bekletilir: yavas baglantidaki gibi.
+  const release = await holdRefresh(page, "/yonetim/stok");
+  try {
+    await quantity.fill(String(row.quantity + 3));
+    await quantity.press("Enter");
+    await expect.poll(() => quantityOf(row)).toBe(row.quantity + 3);
+    // Yenileme gelmeden eski degere donulur: ekrandaki kayit henuz eski adedi gosterir.
+    await quantity.fill(String(row.quantity));
+    await quantity.press("Enter");
+    await expect.poll(() => quantityOf(row)).toBe(row.quantity);
+    expect(await lastQuantityChanges(row)).toEqual([
+      [row.quantity, row.quantity + 3],
+      [row.quantity + 3, row.quantity],
+    ]);
+    // Yenileme gelir (gecmiste ikinci kayit gorunur); kutu duzeltilen adette kalir.
+    release();
+    await expect(page.getByText(`${row.product}: adet ${row.quantity + 3} → ${row.quantity}`)).toBeVisible();
+    await expect(quantity).toHaveValue(String(row.quantity));
+    await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);
+  } finally {
+    release();
+    await sql("UPDATE dealer_stock SET quantity = $3 WHERE dealer_id = $1 AND product_id = $2 AND variant_id = ''", [
+      row.dealer_id,
+      row.product_id,
+      row.quantity,
+    ]);
+  }
+});
+
+test("kaynak sayfası: ilk kayıt yanıtlanmadan yapılan ikinci düzeltme sırayla gönderilir; kendi kaydı uyarı vermez", async ({ page }) => {
+  const row = await dealerRow();
+  await panelLogin(page);
+  await page.goto(`/yonetim/stok?kaynak=dealer:${row.dealer_id}`);
+  const quantity = page.getByLabel(`${row.product} adet`);
+  const release = await holdRefresh(page, "/yonetim/stok");
+  // Yavas ag: her kayit gec yanitlanir. Ikinci kayit birincinin yaniti gelince gitmeli.
+  const sent: { quantity: number; at: number }[] = [];
+  const answered: number[] = [];
+  page.on("response", (r) => {
+    if (r.url().endsWith("/api/yonetim/stok/satir")) answered.push(Date.now());
+  });
+  await page.route("**/api/yonetim/stok/satir", async (route) => {
+    sent.push({ quantity: route.request().postDataJSON().patch.quantity, at: Date.now() });
+    await new Promise((done) => setTimeout(done, 1000));
+    await route.continue();
+  });
+  try {
+    await quantity.fill(String(row.quantity + 2));
+    await quantity.press("Enter");
+    // Ilk kayit yolda: hemen eski degere donulur.
+    await quantity.fill(String(row.quantity));
+    await quantity.press("Enter");
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent.map((s) => s.quantity)).toEqual([row.quantity + 2, row.quantity]);
+    expect(answered.length).toBeGreaterThanOrEqual(1);
+    expect(sent[1].at).toBeGreaterThanOrEqual(answered[0]);
+    await expect.poll(() => quantityOf(row)).toBe(row.quantity);
+    expect(await lastQuantityChanges(row)).toEqual([
+      [row.quantity, row.quantity + 2],
+      [row.quantity + 2, row.quantity],
+    ]);
+    release();
+    await expect(page.getByText(`${row.product}: adet ${row.quantity + 2} → ${row.quantity}`)).toBeVisible();
+    await expect(quantity).toHaveValue(String(row.quantity));
+    await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);
+  } finally {
+    release();
+    await page.unroute("**/api/yonetim/stok/satir");
+    await sql("UPDATE dealer_stock SET quantity = $3 WHERE dealer_id = $1 AND product_id = $2 AND variant_id = ''", [
+      row.dealer_id,
+      row.product_id,
+      row.quantity,
+    ]);
+  }
 });
 
 test("kaynak sayfası: adet kaydedilirken Tab ile geçilip yazılan fiyat, yanıt gelince geri dönmez (kod incelemesi 7.4)", async ({ page }) => {
