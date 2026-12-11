@@ -1,13 +1,18 @@
 import type { Page } from "@playwright/test";
 import { SESSION, expect, test } from "./yardimci";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
  * PENCERELER VE KLAVYE ODAGI (demo modu; kalan notlar 6.10, 7.6 ve 7.19)
  *
  * Pencere acilinca odak icine gelir, Tab icinde doner, Esc kapatir ve odak
- * acan dugmeye doner. Karsilama penceresi giris ve odeme sayfasinda da
- * acilabilir: klavyeyle kapatilir, sonra form kullanilir.
+ * acan dugmeye doner. Karsilama penceresi yalnizca anasayfada acilir:
+ * siteye giris, odeme ya da urun sayfasindan girilirse cikmaz, form hemen
+ * kullanilir; ayni oturumda sonra anasayfaya gelinince (kapatilmadiysa)
+ * cikar.
  */
+
+const WELCOME = "Zenweld'e Hoş Geldiniz";
 
 /** Odak su an verilen pencerenin icinde mi. */
 const focusInside = (page: Page, name: string) =>
@@ -21,38 +26,60 @@ async function tabStaysInside(page: Page, name: string, times = 12, key = "Tab")
   }
 }
 
-test.describe("karşılama penceresi (ilk ziyaret)", () => {
-  for (const path of ["/giris", "/odeme"]) {
-    test(`${path}: pencere açılır, odak içinde kalır, Esc kapatır; sonra sayfa kullanılır ve pencere yeniden açılmaz`, async ({ browser }) => {
-      // Karsilama penceresi kapali gelmeyen, yeni bir ziyaretci.
-      const context = await browser.newContext();
-      try {
-        const page = await context.newPage();
-        await page.goto(path);
-        const dialog = page.getByRole("dialog", { name: "Zenweld'e Hoş Geldiniz" });
-        await expect(dialog).toBeVisible();
-        await expect.poll(() => focusInside(page, "Zenweld'e Hoş Geldiniz")).toBe(true);
-        await tabStaysInside(page, "Zenweld'e Hoş Geldiniz", 6);
-        await tabStaysInside(page, "Zenweld'e Hoş Geldiniz", 3, "Shift+Tab");
-        await page.keyboard.press("Escape");
-        await expect(dialog).toHaveCount(0);
+test.describe("karşılama penceresi (ilk ziyaret; yalnızca anasayfada)", () => {
+  test("anasayfa: pencere açılır, odak içinde kalır, Esc kapatır; aynı oturumda yeniden açılmaz", async ({ browser }) => {
+    // Karsilama penceresi kapali gelmeyen, yeni bir ziyaretci.
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      await page.goto("/");
+      const dialog = page.getByRole("dialog", { name: WELCOME });
+      await expect(dialog).toBeVisible();
+      await expect.poll(() => focusInside(page, WELCOME)).toBe(true);
+      await tabStaysInside(page, WELCOME, 6);
+      await tabStaysInside(page, WELCOME, 3, "Shift+Tab");
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
 
-        if (path === "/giris") {
-          const form = page.locator("main form").filter({ has: page.locator("input[type=password]") });
-          await form.locator("input[type=email]").fill("ziyaretci@ornek.com");
-          await expect(form.locator("input[type=email]")).toHaveValue("ziyaretci@ornek.com");
-        } else {
-          await expect(page.locator("main")).toBeVisible();
-        }
-        // Ayni oturumda baska sayfada yeniden acilmaz.
-        await page.goto("/");
-        await page.waitForTimeout(700);
-        await expect(dialog).toHaveCount(0);
-      } finally {
-        await context.close();
+      // Ayni oturumda anasayfa yeniden acilinca pencere cikmaz.
+      await page.reload();
+      await expect(page.locator("main")).toBeVisible();
+      await page.waitForTimeout(1000);
+      await expect(dialog).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("başka sayfadan girilince (ürün, ödeme, giriş) pencere çıkmaz, form hemen kullanılır; aynı oturumda anasayfaya gelince çıkar", async ({ browser }) => {
+    // Karsilama penceresi kapali gelmeyen, yeni bir ziyaretci.
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      const dialog = page.getByRole("dialog", { name: WELCOME });
+      for (const path of [`/urun/${PLAIN_EQUIPMENT.slug}`, "/odeme", "/giris"]) {
+        await page.goto(path);
+        await expect(page.locator("main")).toBeVisible();
+        // Anasayfada pencere yarim saniye sonra acilir; burada bu sure gecse de acilmaz.
+        await page.waitForTimeout(1000);
+        await expect(dialog, path).toHaveCount(0);
       }
-    });
-  }
+
+      const form = page.locator("main form").filter({ has: page.locator("input[type=password]") });
+      await form.locator("input[type=email]").fill("ziyaretci@ornek.com");
+      await expect(form.locator("input[type=email]")).toHaveValue("ziyaretci@ornek.com");
+
+      // Ayni oturumda sitenin icinden anasayfaya gecilir (logo): pencere henuz
+      // gosterilmedigi icin cikar.
+      await page.locator('header a[href="/"]').first().click();
+      await expect(page).toHaveURL(/\/$/);
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
+  });
 });
 
 test("arama penceresi: odak içinde döner; Esc nerede olursa olsun kapatır, odak Ara düğmesine döner", async ({ page, problems }) => {

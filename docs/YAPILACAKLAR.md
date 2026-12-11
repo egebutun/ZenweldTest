@@ -660,8 +660,7 @@ incelemesinden gelen hız maddeleri.
 - **Site (ilk dördü en büyük kazanç):** 33 veritabanı modunda her sayfaya
   gömülen katalog · 34 metin sözlüğü iki kez · 35 ana sayfa şeritlerinin
   ikinci kopyası (erişilebilirlikle birlikte) · 36 ürün kartları sepete
-  bağlı · 37 demo yazma kodu her sayfada · 38 karşılama penceresi temel
-  pakette · 39 mega menü baştan yükleniyor (B8.3 ile karar) · 40 gereksiz
+  bağlı · 37 demo yazma kodu her sayfada · 39 mega menü baştan yükleniyor (B8.3 ile karar) · 40 gereksiz
   tarayıcı bileşenleri · 41 Force'ta 5 öncelikli görsel · 42 yorum
   videoları · 43 görsellerde genişlik ve yükseklik · 44 ödemede her tuşta
   sözleşme hesabı · 45 yalnızca demo: örnek veri ve kayıt maliyeti ·

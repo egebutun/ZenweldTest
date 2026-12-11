@@ -124,28 +124,26 @@ K-136 › 8).
       "(örnek sınıflandırma; Zenweld'in listesi gelince değişecek)";
       örnek şemanın adı "Patlak şema (örnek)". Öneri: gerçek veri gelince
       kalksın.
-12. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
-    giriş dahil). Öneri: yalnızca ana sayfada.
-13. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
+12. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-14. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
+13. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
     "Makinası", "online". Öneri: "Mağaza / Teşhir Salonu", "Tam Dijital",
     "Makinesi".
 
 **SEO, erişilebilirlik ve veri**
 
-15. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
+14. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
     haritasındaki 147 adresin 55'i ürünsüz. Öneri: ürün gelene kadar
     `noindex` ve haritada yok.
-16. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
+15. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
     B8.3): bağlantılar sayfada nerede dursun?
-17. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
+16. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
     YAPILACAKLAR "önerilen, zorunlu değil" diyor. Hangisi esas?
-18. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+17. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-19. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+18. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-20. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+19. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -176,7 +174,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - Panel › E-posta menüde "Müşteriler ve Servis" altında kalsın mı?
   - Force sayfası: 4a ürün sayfalarındaki teknik değerler kataloğa
     uydurulsun mu; 4c Teknik Özellikler tablosundaki makine seçimi kalsın
-    mı ("Makinası / Makinesi" 14'te);
+    mı ("Makinası / Makinesi" 13'te);
   - panel formlarındaki kayıt hatası (#181): "Başla" demenizi bekliyor.
 - Ertelenenler (yerleri): site içi aramanın hangi kelimede hangi sayfayı
   bulacağı (10), Force sayfasının panelden yönetimi, fotoğraf ve videolar
@@ -280,7 +278,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 16);
+  - B8.3 menü bağlantıları (karar 2 › 15);
   - B8.4 kapaksız video;
   - B8.6 SEO.md'deki eski bilgiler.
 - **A1–A8 · Sayfa sayfa düzenleme:**

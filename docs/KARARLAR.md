@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-186; yeni karar K-187'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-187; yeni karar K-188'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -34,7 +34,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136, K-181
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96, K-183, K-184
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169, K-178
-8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160, K-174
+8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160, K-174, K-187
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
@@ -1528,6 +1528,15 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kaydındandır; "Tümünü Gör" kategori sayfasına gider.
 - Kampanyalı ürünler ana sayfada ayrı listelenmez; kampanya ürün kartında
   ve ürün sayfasında görünmeye devam eder.
+
+### K-187 · Karşılama penceresi yalnızca ana sayfada
+- Karşılama penceresi yalnızca ana sayfada çıkar; siteye başka bir
+  sayfadan (ürün, ödeme, giriş…) giren ziyaretçi onu görmez. Ana sayfada
+  kural aynıdır: oturum başına bir kez, kapatılınca o oturumda yeniden
+  çıkmaz.
+- Pencerenin kodu yalnızca ana sayfada yüklenir (hız; SEO.md › 18 › 38).
+- **Neden:** Sahibinin kararı: ödeme ve giriş gibi sayfalarda pencere
+  ziyaretçinin işini kesiyordu.
 
 ### K-114 · Force serisinin tanıtım sayfası
 - Üst menüde ilk başlık **FORCE**'tur; menüsü yoktur, doğrudan Force

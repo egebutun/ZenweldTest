@@ -2165,7 +2165,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | `zenweld.favourites.v1` | localStorage | Favori ürün kimlikleri (giriş yapmamış ziyaretçi ve demo modu) | Giriş yapmış üyenin favorileri `favourites` tablosunda; girişte bu liste hesaba eklenir ve boşaltılır (K-96) |
 | `zenweld.cookie-consent.v1` | localStorage | Çerez tercihi: `{ choice: "all" | "necessary", at }` | Tarayıcıda kalır |
 | `zw_panel_aralik` | çerez (`/yonetim`) | Panel ana sayfasındaki dönem seçimi (`day`, `week`, `month`, `year`; eski değerler `month` sayılır) | Sunucu da okur: özet sunucuda hesaplanır |
-| `zenweld.welcome.seen` | sessionStorage | Karşılama penceresi bu oturumda gösterildi | Tarayıcıda kalır |
+| `zenweld.welcome.seen` | sessionStorage | Karşılama penceresi bu oturumda kapatıldı (yalnızca ana sayfada çıkar; K-187) | Tarayıcıda kalır |
 | `zenweld.files.v1` | IndexedDB (`files`) | Belgelerin dosyaları (demo modu) | Dosya deposu |
 
 - Sepet ve teklif listesindeki ürün yayından kalkarsa ya da seçeneği artık

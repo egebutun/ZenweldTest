@@ -30,9 +30,13 @@ test("depo kapalıyken sayfalar açılır; sepete ekleme bellekte çalışır", 
     await expect(page.locator("main, form").first()).toBeVisible();
   }
 
+  // Karsilama penceresi (yalnizca anasayfada) hatirlanamadigi icin her acilista cikar; kapatilir.
+  await page.goto("/");
+  await page.getByRole("dialog", { name: "Zenweld'e Hoş Geldiniz" }).getByRole("button", { name: "Kapat" }).click();
+  await expect(page.getByRole("dialog", { name: "Zenweld'e Hoş Geldiniz" })).toHaveCount(0);
+
   await page.goto(`/urun/${FORCE_MACHINE.slug}`);
-  // Karsilama penceresi ve cerez bandi hatirlanamadigi icin her acilista cikar.
-  await page.getByRole("dialog").getByRole("button", { name: "Kapat" }).click();
+  // Cerez bandi hatirlanamadigi icin her acilista cikar.
   await page.getByRole("button", { name: "Tümünü Kabul Et" }).click();
   await page.getByRole("button", { name: /Sepete Ekle/i }).first().click();
   await expect(page.getByRole("link", { name: /Sepete Git/i }).first()).toBeVisible();

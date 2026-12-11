@@ -1,6 +1,7 @@
 import { JsonLd } from "@/components/common/JsonLd";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { ReviewMarquee } from "@/components/home/ReviewMarquee";
+import { WelcomeGate } from "@/components/layout/WelcomeGate";
 import { PageData } from "@/components/common/PageData";
 import { defaultSettings } from "@zenweld/data";
 import { getHomePageData, getServerCatalog } from "@/lib/server/catalog";
@@ -35,6 +36,8 @@ export default async function HomePage() {
 
   return (
     <PageData data={pageData}>
+      {/* Karsilama penceresi yalnizca anasayfada; kodu yalnizca acilacaksa iner. */}
+      <WelcomeGate />
       <JsonLd data={websiteJsonLd()} />
       <JsonLd data={organizationJsonLd(company)} />
       <HomeHeroSection />

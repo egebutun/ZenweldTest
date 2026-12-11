@@ -10,43 +10,22 @@ import { useT } from "@/lib/i18n-client";
 /**
  * KARŞILAMA POP-UP'I
  *
- * Site ilk açıldığında bir kez gösterilir; kapatıldıktan sonra o oturum
- * boyunca tekrar çıkmaz (sessionStorage). Sekme kapanıp yeniden açılırsa
- * yeniden gösterilir.
+ * Ne zaman açılacağına WelcomeGate karar verir (yalnızca anasayfada, oturum
+ * başına bir kez); bu bileşen yüklendiğinde açık gelir. Kapatılınca
+ * onClose bildirilir (o oturumda yeniden çıkmaz).
  *
  * Kapatma yolları: buton, ESC, dışarı tıklama.
- * Yönetim paneli ve hesap sayfalarında gösterilmez.
  */
 
-const STORAGE_KEY = "zenweld.welcome.seen";
-
-export function WelcomeOverlay() {
+export function WelcomeOverlay({ onClose }: { onClose: () => void }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [closing, setClosing] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    let seen = false;
-    try {
-      seen = window.sessionStorage.getItem(STORAGE_KEY) === "1";
-    } catch {
-      /* gizli sekme vb. */
-    }
-    if (seen) return;
-
-    // Sayfa yerleşsin, sonra açılsın
-    const timer = window.setTimeout(() => setOpen(true), 450);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   const close = () => {
     setClosing(true);
-    try {
-      window.sessionStorage.setItem(STORAGE_KEY, "1");
-    } catch {
-      /* yok say */
-    }
+    onClose();
     window.setTimeout(() => setOpen(false), 260);
   };
 

@@ -14,7 +14,6 @@ import { renderTime } from "@/lib/server/db";
 import { Providers } from "./providers";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { WelcomeGate } from "@/components/layout/WelcomeGate";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 
 /** Android Chrome ve iOS Safari tarayıcı çubuğunu marka rengine boyar. */
@@ -48,7 +47,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <html lang="tr">
       <body className="min-h-screen bg-white antialiased">
         <Providers data={data} renderedAt={renderTime()}>
-          <WelcomeGate />
           <StaticPageSeoTitle />
           <Header />
           {/* Indirimli kartlarin alev susu bilerek kart disina tasar; ekranin

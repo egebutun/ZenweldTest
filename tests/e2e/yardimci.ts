@@ -49,8 +49,8 @@ async function quiet(context: BrowserContext): Promise<BrowserContext> {
 
 /**
  * Testin icinde acilan ikinci bir tarayici (ornegin "baska cihazda ayni
- * liste"). browser.newContext() yerine bu kullanilir; yoksa karsilama
- * penceresi acilip tiklamalari engeller.
+ * liste"). browser.newContext() yerine bu kullanilir; yoksa anasayfada
+ * karsilama penceresi acilip tiklamalari engeller.
  */
 export async function newVisitor(browser: Browser): Promise<BrowserContext> {
   return quiet(await browser.newContext());

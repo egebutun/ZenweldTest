@@ -1683,7 +1683,7 @@ Kalın: 90 altı.
 | 35 | Ana sayfa şeritlerinin ikinci kopyası | Bekliyor (kod incelemesi; 7 ile ilgili) |
 | 36 | Ürün kartları sepetin bütün değerine bağlı | Bekliyor (kod incelemesi) |
 | 37 | Veritabanı modunda demo yazma kodu her sayfada | Bekliyor (kod incelemesi 9.7) |
-| 38 | Karşılama penceresi temel pakette | Bekliyor (kod incelemesi) |
+| 38 | Karşılama penceresi temel pakette | **Yapıldı**, 11 Aralık 2026 (K-187: pencere yalnızca ana sayfada) |
 | 39 | Mega menü ve menü simgeleri baştan yükleniyor | Bekliyor (kod incelemesi; B8.3 ile) |
 | 40 | Gereksiz tarayıcı bileşenleri | Bekliyor (kod incelemesi) |
 | 41 | Force sayfasında 5 görsel birden öncelikli | Bekliyor (kod incelemesi; 8'e ek) |
@@ -2051,7 +2051,16 @@ bölümde tarihi, sonucu (önce → sonra) ve kararıyla işlenir.
     okunsun (`NEXT_PUBLIC_DATA_SOURCE`, `ServiceDesk.tsx`'teki gibi);
     gerekirse paket okuma ve demo yazma olarak iki girişe bölünsün.
 38. **Karşılama penceresi ve animasyonu her sayfanın temel paketinde**
-    (`WelcomeGate.tsx`); pencere gösterilecekse yüklensin.
+    (`WelcomeGate.tsx`); pencere gösterilecekse yüklensin. **Yapıldı (11
+    Aralık 2026; sahibinin kararı K-187: pencere yalnızca ana sayfada):**
+    `WelcomeGate` site düzeninden ana sayfaya taşındı; pencerenin ve
+    kaynakçı animasyonunun kodu (`WelcomeOverlay`, `WelderAnimation`) ayrı
+    parça oldu, yalnızca ana sayfada ve pencere açılacaksa iner (o oturumda
+    kapatmış ziyaretçiye inmez). Diğer sayfaların paketinden çıktı.
+    Ölçüm yapılmadı; test: `tests/e2e/hiz.spec.ts` (pencerenin kodu giriş,
+    ürün ve ekipmanlar sayfasında inmez, ana sayfada iner). Kalan: animasyonun
+    CSS'i (`packages/ui/src/theme.css`, ~100 satır) hâlâ her sayfada; ortak
+    tema paketinde olduğu için taşınmadı (öneri olarak sorulabilir).
 39. **Mega menü ve menü simgeleri başlıkta baştan yükleniyor**
     (`Header.tsx`, `MenuIcons.tsx` 370 satır); arama penceresi gibi ilk
     açılışta yüklensin. B8.3 (menü bağlantıları HTML'de) ile çelişir;

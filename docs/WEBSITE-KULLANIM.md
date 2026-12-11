@@ -134,7 +134,7 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 - **Tarayıcının deposu kapalıysa** (ziyaretçi çerezleri/site verisini
   engellediyse; ör. iPhone'da "Tüm Çerezleri Engelle") site yine açılır. Bu
   bilgiler yalnızca sayfa açıkken hatırlanır: sayfa yenilenince sepet
-  boşalır, karşılama penceresi ve çerez bandı yeniden çıkar. **Demo notu:**
+  boşalır, ana sayfada karşılama penceresi ve çerez bandı yeniden çıkar. **Demo notu:**
   Demo modunda site verisi de sayfa yenilenince örnek veriye döner.
 - **Bağlantıların önceden yüklenmesi:** Sitedeki bir bağlantının sayfası,
   ziyaretçi bağlantının üzerine gelince (masaüstü), dokununca (telefon) ya
@@ -223,14 +223,20 @@ gösterilmez.
 
 ### Karşılama penceresi
 
-- **Ne zaman çıkar:** Site ilk açıldığında, yaklaşık yarım saniye sonra.
-  Hesabım sayfalarında ve panelde çıkmaz.
+- **Ne zaman çıkar:** Yalnızca ana sayfada (`/`), sayfa açıldıktan
+  yaklaşık yarım saniye sonra (KARARLAR K-187). Siteye başka bir sayfadan
+  (ürün, ödeme, giriş…) girilirse çıkmaz; aynı oturumda sonra ana sayfaya
+  gelinirse, pencere o oturumda kapatılmadıysa çıkar. Panelde çıkmaz.
 - **İçerik:** Kaynakçı animasyonu, logo, "Zenweld'e Hoş Geldiniz" başlığı,
   kısa tanıtım metni ve iki düğme: **Keşfetmeye Başla** (`/ekipmanlar`),
   **Bayi Bul** (bayi haritası).
 - **Kapatma:** Kapat düğmesi, Esc tuşu ya da pencere dışına tıklama.
 - **Tekrar görünme:** Kapatıldıktan sonra o tarayıcı sekmesi açık kaldıkça
-  tekrar çıkmaz; sekme kapanıp yeniden açılırsa yine gösterilir.
+  tekrar çıkmaz; sekme kapanıp yeniden açılırsa yine gösterilir. Kapatmadan
+  ana sayfadan ayrılan ziyaretçi ana sayfaya dönünce pencereyi yeniden
+  görür.
+- Pencerenin kodu ve animasyonu yalnızca ana sayfada, pencere açılacaksa
+  yüklenir (diğer sayfaları yavaşlatmaz).
 
 ### Çerez bandı
 

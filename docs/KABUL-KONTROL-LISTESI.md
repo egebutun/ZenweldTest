@@ -197,9 +197,11 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       diğer kutular `role="status"`.
 - [ ] Pencereler (karşılama, arama, telefon menüsü, telefon filtre,
       panelde ör. Yeni Bayi) açılınca odak içeri gelir, Tab içeride döner,
-      Esc kapatır ve odak açan düğmeye döner; karşılama penceresi giriş ve
-      ödeme sayfasında da klavyeyle kapatılıp form kullanılır
-      (`tests/e2e/pencereler.spec.ts`).
+      Esc kapatır ve odak açan düğmeye döner (`tests/e2e/pencereler.spec.ts`).
+- [ ] Karşılama penceresi yalnızca ana sayfada çıkar (K-187): siteye
+      ürün, ödeme ya da giriş sayfasından girilince çıkmaz, form hemen
+      kullanılır; aynı oturumda logoyla ana sayfaya geçilince çıkar ve Esc
+      ile kapanır; sayfa yenilenince o oturumda yeniden çıkmaz.
 - [ ] Başka sayfaya götüren düğmeler (Ödemeye Geç, Yeni Ürün…) bağlantıdır,
       içlerinde ayrı düğme yoktur; kart kalbi favoride olup olmadığını
       söyler (`aria-pressed`); hesap menüsü Esc ile kapanır.

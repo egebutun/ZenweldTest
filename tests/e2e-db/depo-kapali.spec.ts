@@ -28,8 +28,8 @@ test("depo kapalıyken sayfalar açılır; sepete ekleme çalışır", async ({ 
     await expect(page.locator("main, form").first()).toBeVisible();
   }
 
+  // Karsilama penceresi yalnizca anasayfada cikar (depo kapaliyken her acilista).
   await page.goto(`/urun/${FORCE_MACHINE.slug}`);
-  await page.getByRole("dialog").getByRole("button", { name: "Kapat" }).click();
   await page.getByRole("button", { name: "Tümünü Kabul Et" }).click();
   await page.getByRole("button", { name: /Sepete Ekle/i }).first().click();
   await expect(page.getByRole("link", { name: /Sepete Git/i }).first()).toBeVisible();

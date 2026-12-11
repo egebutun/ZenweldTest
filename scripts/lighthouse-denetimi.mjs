@@ -16,8 +16,9 @@ import { PAGES } from "./olcum-sayfalari.mjs";
  * puanlanir: performans, erisilebilirlik, en iyi uygulamalar, SEO. Altinda
  * gecemeyen denetimler ve hangi sayfalarda gecemedikleri yazar.
  *
- * Lighthouse ilk kez gelen ziyaretci gibi acar (cerez bandi ve karsilama
- * penceresi gorunur). Tarayici: CHROME_PATH (yoksa Playwright'in Chromium'u).
+ * Lighthouse ilk kez gelen ziyaretci gibi acar (cerez bandi gorunur;
+ * anasayfada karsilama penceresi de). Tarayici: CHROME_PATH (yoksa
+ * Playwright'in Chromium'u).
  * Raporlarin tamami (JSON) gecici klasore yazilir; yolu en sonda yazar.
  */
 const LIGHTHOUSE = "lighthouse@13.5.0";

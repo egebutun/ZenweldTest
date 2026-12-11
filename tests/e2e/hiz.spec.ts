@@ -68,3 +68,46 @@ test("yazı tipleri: gövde Inter ile çizilir; Türkçe harfler küçük dosyad
   expect(fonts.filter((f) => f.includes("latin-ext"))).toEqual([]);
   expect(problems).toEqual([]);
 });
+
+/**
+ * Sayfanin indirdigi JavaScript dosyalarinda bir yazi geciyor mu. Dosyalar
+ * indikce okunur; sayfa degismeden once sorulur.
+ */
+function scriptsContain(page: import("@playwright/test").Page) {
+  const bodies: Promise<string>[] = [];
+  page.on("response", (r) => {
+    if (r.request().resourceType() === "script" && r.ok()) bodies.push(r.text().catch(() => ""));
+  });
+  return async (text: string) => (await Promise.all(bodies)).some((body) => body.includes(text));
+}
+
+/** Karsilama penceresinin koduna ozgu yazi (WelcomeOverlay.tsx). */
+const WELCOME_CODE = "zw-welcome-title";
+
+test("karşılama penceresinin kodu yalnızca anasayfada ve pencere açılacaksa iner (SEO.md › 18, madde 38)", async ({ browser, page, problems }) => {
+  // Yeni ziyaretci (pencere kapali gelmez): baska sayfalarda kod inmez, anasayfada iner.
+  const context = await browser.newContext();
+  try {
+    const visitor = await context.newPage();
+    const loaded = scriptsContain(visitor);
+    for (const path of ["/giris", "/urun/evomig-205-p", "/ekipmanlar"]) {
+      await visitor.goto(path);
+      await visitor.waitForLoadState("networkidle");
+      await visitor.waitForTimeout(1000);
+      expect(await loaded(WELCOME_CODE), path).toBe(false);
+    }
+    await visitor.goto("/");
+    await expect(visitor.getByRole("dialog", { name: "Zenweld'e Hoş Geldiniz" })).toBeVisible();
+    expect(await loaded(WELCOME_CODE)).toBe(true);
+  } finally {
+    await context.close();
+  }
+
+  // Pencereyi bu oturumda kapatmis ziyaretci (testlerin tarayicisi): anasayfada da inmez.
+  const loaded = scriptsContain(page);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1000);
+  expect(await loaded(WELCOME_CODE)).toBe(false);
+  expect(problems).toEqual([]);
+});
