@@ -1,8 +1,13 @@
+import { categoryHref, createSeedDatabase, groupHref } from "@zenweld/data";
+import { PLAIN_EQUIPMENT } from "../ornek-veri";
 import { changeDb, expect, openDrawer, openMenu, test } from "./yardimci";
 
 /**
  * DESTEK VE GARANTI VE KESFET: UST MENU, /destek VE /yasal/iade (demo modu;
  * docs/WEBSITE-KULLANIM.md › 2 Ust menu, 19 Destek ve Garanti, 21 Yasal metinler)
+ *
+ * Urun menulerinin grup ve kategori baglantilari sayfanin HTML'inde
+ * bastan durur, kapaliyken gizlidir (docs/SEO.md › 16 › B8.3).
  *
  * Veritabani modundaki hali: tests/e2e-db/destek.spec.ts.
  */
@@ -153,6 +158,107 @@ test("telefon menüsü: Destek ve Garanti'de kolon başlığı yok; Keşfet'te K
 
   await drawer.getByRole("button", { name: "Keşfet" }).click();
   for (const [heading] of EXPLORE) await expect(drawer.getByText(heading, { exact: true })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+/** Urun menulerindeki grup ve kategori baglantilari (ornek veriden). */
+const seed = createSeedDatabase();
+const PRODUCT_SECTIONS = ["ekipmanlar", "guvenlik", "aksesuarlar", "dolgu-metalleri"];
+const menuGroups = seed.categoryGroups.filter((g) => PRODUCT_SECTIONS.includes(g.section));
+const MENU_HREFS = [
+  ...menuGroups.map(groupHref),
+  ...seed.categories.filter((c) => menuGroups.some((g) => g.section === c.section && g.slug === c.group)).map(categoryHref),
+];
+/** Denemelerde kullanilan kategori: Ekipmanlar › Kaynak Makineleri (ilk grup degil). */
+const MIG = seed.categories.find((c) => c.slug === "mig-gazalti-kaynak-makineleri")!;
+const MIG_GROUP = seed.categoryGroups.find((g) => g.slug === MIG.group)!;
+
+test("menü bağlantıları sayfanın HTML'inde: bütün bölüm, grup ve kategori bağlantıları JavaScript çalışmadan da var, gizli (SEO.md › 16 › B8.3)", async ({ browser, request }) => {
+  expect(MENU_HREFS.length).toBeGreaterThan(50);
+  // Sunucunun gonderdigi HTML (tarayici yok, JavaScript calismaz).
+  for (const path of ["/", "/iletisim", `/urun/${PLAIN_EQUIPMENT.slug}`]) {
+    const html = await (await request.get(path)).text();
+    for (const section of PRODUCT_SECTIONS) expect.soft(html, `${path}: /${section}`).toContain(`href="/${section}"`);
+    for (const href of MENU_HREFS) expect.soft(html, `${path}: ${href}`).toContain(`href="${href}"`);
+    expect.soft(html, `${path}: kategori adı`).toContain(`>${MIG.name}</a>`);
+  }
+
+  // JavaScript kapali tarayicida: baglanti telefon menusunun icinde, gizli.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto("/iletisim");
+    const link = page.locator(`[role="dialog"][aria-label="Menü"] a[href="${categoryHref(MIG)}"]`);
+    await expect(link).toHaveCount(1);
+    await expect(link).toBeHidden();
+  } finally {
+    await context.close();
+  }
+});
+
+test("kapalı menünün bağlantıları görünmez, ekran okuyucuya okunmaz, Tab'da durulmaz; menü açılınca kategori görünür ve sayfasını açar", async ({ page, problems }) => {
+  await page.goto("/iletisim");
+  const hidden = page.locator(`a[href="${categoryHref(MIG)}"]`);
+  await expect(hidden).toHaveCount(1);
+  await expect(hidden).toBeHidden();
+  await expect(page.getByRole("link", { name: MIG.name })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Menü" })).toHaveCount(0);
+
+  // Tab ust menunun ogelerinden sonra dogrudan sayfanin icerigine gecer; gizli menude durmaz.
+  let inHeader = true;
+  for (let i = 0; i < 30 && inHeader; i++) {
+    await page.keyboard.press("Tab");
+    inHeader = await page.evaluate(() => !!document.activeElement?.closest("header"));
+  }
+  expect(await page.evaluate(() => !!document.activeElement?.closest("main"))).toBe(true);
+
+  // Menu acilinca: grubun uzerine gelince kategori gorunur, tiklayinca sayfasi acilir.
+  const panel = page.locator(".zw-mega");
+  const group = panel.getByRole("link", { name: MIG_GROUP.name, exact: true });
+  await openMenu(page, page.locator("header nav").getByText("Ekipmanlar", { exact: true }).first(), group);
+  await group.hover();
+  const link = panel.getByRole("link", { name: MIG.name });
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`${categoryHref(MIG)}$`));
+  await expect(panel).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test("telefon menüsü: kapalıyken bağlantıları gizli; açılınca bölümler kapalı gelir, Tab yalnızca görünenlerde durur; bölüm açılınca kategori görünür ve sayfasını açar", async ({ page, problems }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/iletisim");
+  const hidden = page.locator(`a[href="${categoryHref(MIG)}"]`);
+  await expect(hidden).toBeHidden();
+
+  const drawer = await openDrawer(page);
+  const dialog = page.getByRole("dialog", { name: "Menü" });
+  await expect(dialog.getByRole("button", { name: "Kapat" })).toBeFocused();
+  // Bolumler kapali: kategori baglantisi hala gizli, Tab yalnizca basliklarda ve Kapat'ta durur.
+  await expect(hidden).toBeHidden();
+  await expect(drawer.getByRole("link", { name: MIG.name })).toHaveCount(0);
+  const stops: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press("Tab");
+    stops.push(await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      return el.innerText.trim() || el.getAttribute("aria-label") || "";
+    }));
+  }
+  expect(stops).toEqual(["FORCE", "Ekipmanlar", "Güvenlik", "Aksesuarlar", "Dolgu Metalleri", "Destek ve Garanti", "Keşfet", "Kapat"]);
+
+  await drawer.getByRole("button", { name: "Ekipmanlar" }).click();
+  const link = drawer.getByRole("link", { name: MIG.name });
+  await expect(link).toBeVisible();
+  await expect(drawer.getByRole("link", { name: MIG_GROUP.name, exact: true })).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`${categoryHref(MIG)}$`));
+  await expect(dialog).toHaveCount(0);
+
+  // Yeniden acilinca bolumler yine kapali gelir.
+  const again = await openDrawer(page);
+  await expect(again.getByRole("link", { name: MIG.name })).toHaveCount(0);
+  await expect(again.getByRole("button", { name: "Ekipmanlar" })).toBeVisible();
   expect(problems).toEqual([]);
 });
 

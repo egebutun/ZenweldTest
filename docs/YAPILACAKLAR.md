@@ -660,7 +660,7 @@ incelemesinden gelen hız maddeleri.
 - **Site (ilk dördü en büyük kazanç):** 33 veritabanı modunda her sayfaya
   gömülen katalog · 34 metin sözlüğü iki kez · 35 ana sayfa şeritlerinin
   ikinci kopyası (erişilebilirlikle birlikte) · 36 ürün kartları sepete
-  bağlı · 37 demo yazma kodu her sayfada · 39 mega menü baştan yükleniyor (B8.3 ile karar) · 40 gereksiz
+  bağlı · 37 demo yazma kodu her sayfada · 40 gereksiz
   tarayıcı bileşenleri · 41 Force'ta 5 öncelikli görsel · 42 yorum
   videoları · 43 görsellerde genişlik ve yükseklik · 44 ödemede her tuşta
   sözleşme hesabı · 45 yalnızca demo: örnek veri ve kayıt maliyeti ·
@@ -1529,8 +1529,6 @@ K-124) yapıldı.
      önce):** sayfalar ve derleme çöküyor; şema yoksa "https://" eklenir.
    - **B8.2 · Bulunamayan ürün, grup ve kategori sayfası:** önce 404
      döndüğü denenir; değilse noindex.
-   - **B8.3 · Menü bağlantıları sayfanın HTML'inde değil:** bağlantıların
-     nerede duracağı sahibinin kararı; hız 39 ile birlikte.
    - **B8.4 · Kapaksız video site haritasında:** tek satırlık önlem.
    - **B8.6 · SEO.md'deki eski bilgiler:** 18 › 1'in ayrıntısı, örnek veri
      ve katalog boyutları.

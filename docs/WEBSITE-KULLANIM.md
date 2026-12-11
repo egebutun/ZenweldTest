@@ -185,6 +185,10 @@ diğerine geçince menü kapanmadan içeriği değişir.
   henüz ürün eklenmedi." yazar.
 - Gruplar ve kategoriler panelde verilen sırayla dizilir. Menüdeki ürünler
   kayıt sırasıyla gelir; Sıra numarası menüde kullanılmaz.
+- Mega menünün kodu (ürün önizlemeleri ve grup simgeleriyle) sayfa
+  açılırken inmez; fare üst menüye girince, klavyeyle üst menüye gelince ya
+  da bir menü açılınca bir kez iner. Yavaş bağlantıda ilk açılışta menü
+  kısa bir gecikmeyle açılabilir.
 
 **Mobil menü:** Telefonda menü simgesinden yandan açılan çekmecedir. Aynı
 menüler aynı sırada açılıp kapanır; en üstteki FORCE açılmaz, doğrudan
@@ -194,6 +198,15 @@ menüler aynı sırada açılıp kapanır; en üstteki FORCE açılmaz, doğruda
 başlıkları görünür; Destek ve Garanti'nin iki listesi başlıksız alt alta
 durur. Destek ve Garanti ile Keşfet'in sembolleri ve açıklamaları telefonda
 gösterilmez.
+
+**Menü bağlantıları sayfanın HTML'inde** (KARARLAR K-194): telefon menüsü
+her sayfada kapalı ve gizli olarak durur; ürün bölümlerinin "Tümünü Gör",
+grup ve kategori bağlantıları sayfanın sunucudan gelen HTML'indedir (arama
+motorları menüyü açmadan görür). Kapalı menü ve kapalı bölüm ekranda
+görünmez, ekran okuyucu okumaz, Tab'da durulmaz; masaüstünde de aynı.
+Menü her açılışta bölümleri kapalı gelir. Destek ve Garanti ile Keşfet'in
+bağlantıları alt bilgide olduğu için bölüm açılınca çizilir. Grup
+simgeleri menü ilk açılınca iner.
 
 ### Alt bilgi (her sayfada)
 

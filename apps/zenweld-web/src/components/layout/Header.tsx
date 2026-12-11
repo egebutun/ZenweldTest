@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -18,7 +18,7 @@ import Link from "@/components/common/Link";
 import { useT } from "@/lib/i18n-client";
 import { useMainMenu } from "@/lib/menu";
 import { useCart } from "@/lib/cart";
-import { MegaBackdrop, MegaPanel } from "./MegaMenu";
+import type { MegaBackdrop, MegaPanel } from "./MegaMenu";
 import { MobileDrawer } from "./MobileDrawer";
 
 // Arama penceresi ve arama kutuphanesi yalnizca ilk acilista yuklenir.
@@ -26,6 +26,30 @@ const SearchOverlay = dynamic(
   () => import("@/components/search/SearchOverlay").then((m) => m.SearchOverlay),
   { ssr: false },
 );
+
+/**
+ * Masaustu menu paneli (urun onizlemeleri ve menu simgeleriyle) ayri
+ * parcadir: sayfa acilirken inmez, ziyaretci menuye yonelince (fare ust
+ * menuye girince, odak ust menuye gelince ya da bir menu acilinca) bir kez
+ * iner (docs/SEO.md › 18, madde 39). Parca inene kadar acilan menu, parca
+ * inince acilir. Bolum, grup ve kategori baglantilari ise sayfanin HTML'inde
+ * telefon menusunde durur (MobileDrawer; SEO.md › 16 › B8.3).
+ */
+type DesktopMenu = { MegaPanel: typeof MegaPanel; MegaBackdrop: typeof MegaBackdrop };
+
+let desktopMenuLoad: Promise<DesktopMenu> | null = null;
+
+function loadDesktopMenu(): Promise<DesktopMenu> {
+  desktopMenuLoad ??= import("./MegaMenu").then(
+    (m) => ({ MegaPanel: m.MegaPanel, MegaBackdrop: m.MegaBackdrop }),
+    (error: unknown) => {
+      // Parca inemedi (baglanti koptu): menu acilmaz, sonraki yonelimde yeniden denenir.
+      desktopMenuLoad = null;
+      throw error;
+    },
+  );
+  return desktopMenuLoad;
+}
 
 /**
  * Arama kisayolunun yazisi: Mac'te "⌘K", digerlerinde "Ctrl K" (ikisinde de
@@ -52,13 +76,26 @@ export function Header() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   // Panelde gosterilen menu: kapanma efekti bitene kadar son acilan menu kalir.
   const [shownMenu, setShownMenu] = useState<string | null>(null);
+  const [desktopMenu, setDesktopMenu] = useState<DesktopMenu | null>(null);
+  const prepareDesktopMenu = () => {
+    if (!desktopMenu) loadDesktopMenu().then(setDesktopMenu, () => {});
+  };
   const showMenu = (id: string | null) => {
+    if (id) prepareDesktopMenu();
     setOpenMenu(id);
     if (id) setShownMenu(id);
   };
+  // Parca inmeden fare menuden ciktiysa panel hic acilmamistir: inince
+  // kapanma efektiyle belirmesin.
+  const [readyMenu, setReadyMenu] = useState(desktopMenu);
+  if (readyMenu !== desktopMenu) {
+    setReadyMenu(desktopMenu);
+    if (openMenu === null) setShownMenu(null);
+  }
   const [searchOpen, setSearchOpen] = useState(false);
   const shortcut = useSearchShortcut();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const [accountOpen, setAccountOpen] = useState(false);
 
   // Sayfa degisince acik menu, cekmece ve hesap menusu kapanir. Ilk acilista
@@ -91,6 +128,10 @@ export function Header() {
       <header
         className="sticky top-0 z-[100] border-b border-zw-grey-200 bg-white"
         onMouseLeave={() => setOpenMenu(null)}
+        // Fare ust menuye girince panelin parcasi iner (dokunmatik ekranda inmez).
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") prepareDesktopMenu();
+        }}
       >
         {/* Dar telefonda (≤ 375px) tek satira sigsin diye bosluklar daralir. */}
         <div className="zw-container flex h-[72px] items-center gap-2 sm:gap-4">
@@ -109,7 +150,7 @@ export function Header() {
 
           {/* Dar masaustunde (1024-1535px) yer acmak icin ok isareti gizlenir;
               1280px altinda basliklar sikisir, arama kutusu simgeye kuculur. */}
-          <nav className="ml-2 hidden items-center lg:flex xl:ml-4 xl:gap-1">
+          <nav className="ml-2 hidden items-center lg:flex xl:ml-4 xl:gap-1" onFocus={prepareDesktopMenu}>
             {menus.map((menu) => {
               // FORCE: menusu olmayan tek baslik; kirmizi ve kalin, dogrudan /force'a gider.
               if (!menu.columns.length && menu.href) {
@@ -275,8 +316,8 @@ export function Header() {
           </div>
         </div>
 
-        {shownMenu && (
-          <MegaPanel
+        {shownMenu && desktopMenu && (
+          <desktopMenu.MegaPanel
             menu={menus.find((m) => m.id === shownMenu)!}
             closing={openMenu === null}
             onClosed={() => setShownMenu(null)}
@@ -285,9 +326,12 @@ export function Header() {
         )}
       </header>
 
-      {shownMenu && <MegaBackdrop closing={openMenu === null} onClose={() => setOpenMenu(null)} />}
+      {shownMenu && desktopMenu && (
+        <desktopMenu.MegaBackdrop closing={openMenu === null} onClose={() => setOpenMenu(null)} />
+      )}
 
-      {drawerOpen && <MobileDrawer menus={menus} onClose={() => setDrawerOpen(false)} />}
+      {/* Telefon menusu her sayfada cizilir, kapaliyken gizlidir (baglantilari HTML'de; SEO.md › 16 › B8.3). */}
+      <MobileDrawer menus={menus} open={drawerOpen} onClose={closeDrawer} />
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
     </>
   );

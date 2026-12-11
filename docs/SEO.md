@@ -1362,13 +1362,20 @@ olarak durur. Sıradaki iş olarak: [YAPILACAKLAR.md](YAPILACAKLAR.md) › SEO
       veriyor (`urun/[slug]/page.tsx`, `section-routes.tsx`). Önce sayfanın
       404 döndüğü denenir (404'te Next.js noindex'i kendisi ekler); değilse
       üç sayfaya noindex eklenir. **Kod**
-- [ ] **B8.3 · Menü bağlantıları sayfanın HTML'inde değil:** mega menü ve
-      telefon menüsü yalnızca açıkken çiziliyor (`Header.tsx`); alt bilgide
-      kategori bağlantısı yok. Google kategori sayfalarını yalnızca site
-      haritasından ve sayfa içi bağlantılardan buluyor. Bağlantıların
-      sayfada nerede duracağı sahibinin kararı; hız maddesi 39 ("mega menü
-      ilk açılışta yüklensin") ile birlikte düşünülür. **Sahibi**, sonra
-      **Kod**
+- [x] **B8.3 · Menü bağlantıları sayfanın HTML'inde değil:** mega menü ve
+      telefon menüsü yalnızca açıkken çiziliyordu (`Header.tsx`); alt
+      bilgide kategori bağlantısı yok. Google kategori sayfalarını yalnızca
+      site haritasından ve sayfa içi bağlantılardan buluyordu.
+      **Yapıldı, 11 Aralık 2026** (sahibinin kararı, seçenek A; KARARLAR
+      K-194): telefon menüsü (`MobileDrawer.tsx`) her sayfada kapalı ve
+      gizli (`hidden`) çiziliyor; ürün bölümlerinin "Tümünü Gör", grup ve
+      kategori bağlantıları sunucunun HTML'inde. Gizli bağlantılar ekranda
+      görünmüyor, ekran okuyucu okumuyor, Tab'da durulmuyor. Masaüstü mega
+      menüsü listeyi ikinci kez koymuyor (açılınca çiziliyor). Ölçüm (demo
+      derlemesi, örnek veri, sıkıştırılmış): ana sayfanın HTML'i 29,3 →
+      30,9 KB, bağlantı 206 → 273; İletişim'in HTML'i 8,4 → 10,2 KB,
+      bağlantı 51 → 118. Testler: `tests/e2e/destek.spec.ts`,
+      `tests/e2e-db/destek.spec.ts`.
 - [ ] **B8.4 · Kapaksız video site haritasında:** kapak yoksa adres site
       kökü oluyor (`app/sitemap.ts`). Bugün oluşmuyor (haritaya yalnızca
       oynatılabilir videolar giriyor, kapak hep üretiliyor); önlem olarak
@@ -1688,7 +1695,7 @@ Kalın: 90 altı.
 | 36 | Ürün kartları sepetin bütün değerine bağlı | Bekliyor (kod incelemesi) |
 | 37 | Veritabanı modunda demo yazma kodu her sayfada | Bekliyor (kod incelemesi 9.7) |
 | 38 | Karşılama penceresi temel pakette | **Yapıldı**, 11 Aralık 2026 (K-187: pencere yalnızca ana sayfada) |
-| 39 | Mega menü ve menü simgeleri baştan yükleniyor | Bekliyor (kod incelemesi; B8.3 ile) |
+| 39 | Mega menü ve menü simgeleri baştan yükleniyor | **Yapıldı**, 11 Aralık 2026 (B8.3 ile; K-194) |
 | 40 | Gereksiz tarayıcı bileşenleri | Bekliyor (kod incelemesi) |
 | 41 | Force sayfasında 5 görsel birden öncelikli | Bekliyor (kod incelemesi; 8'e ek) |
 | 42 | Yorumlardaki videolar sayfa açılırken iniyor | Bekliyor (kod incelemesi) |
@@ -2068,8 +2075,20 @@ bölümde tarihi, sonucu (önce → sonra) ve kararıyla işlenir.
     tema paketinde olduğu için taşınmadı (öneri olarak sorulabilir).
 39. **Mega menü ve menü simgeleri başlıkta baştan yükleniyor**
     (`Header.tsx`, `MenuIcons.tsx` 370 satır); arama penceresi gibi ilk
-    açılışta yüklensin. B8.3 (menü bağlantıları HTML'de) ile çelişir;
-    birlikte karar verilir.
+    açılışta yüklensin. B8.3 (menü bağlantıları HTML'de) ile çelişiyordu;
+    birlikte karar verildi.
+    - **Yapıldı, 11 Aralık 2026** (sahibinin kararı, seçenek A; KARARLAR
+      K-194): mega menü (`MegaMenu.tsx`, ürün önizlemeleriyle) ve grup
+      simgeleri (`MenuIcons.tsx`) ayrı parça oldu. Masaüstünde fare üst
+      menüye girince, odak üst menüye gelince ya da bir menü açılınca iner;
+      telefonda yalnızca simgeler, menü ilk açılınca iner. Bağlantılar
+      B8.3'teki gibi telefon menüsünde HTML'de kalır.
+    - Ölçüm (demo derlemesi, sıkıştırılmış): ilk açılıştaki JS ana sayfada
+      339,6 → 336,3 KB, İletişim'de 318,5 → 315,1 KB (−3,4 KB). HTML'e
+      eklenen bağlantılarla (B8.3) birlikte sayfa başına toplam indirme
+      ~1,6–1,8 KB azaldı. Test: `tests/e2e/hiz.spec.ts`.
+    - Fark: masaüstünde ilk yönelişte parça henüz inmediyse menü parça
+      inince açılır (yerel ağda birkaç on ms).
 40. **Gereksiz tarayıcı bileşenleri:** `HomeSections.tsx` içinde
     `FinderBand`, `WhyZenweld`, `CtaCards`; `TrustStrip`, `Breadcrumbs`,
     `PageShell`, `CatalogAbout`; `Footer`'ın bülten formu dışı. `useT()`

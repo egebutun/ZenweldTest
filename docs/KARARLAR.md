@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-193; yeni karar K-194'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-194; yeni karar K-195'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -36,7 +36,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169, K-178, K-190, K-192
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160, K-174, K-187, K-189
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
-10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124, K-188
+10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124, K-188, K-194
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
 12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170, K-176, K-193
 13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168, K-173, K-175, K-177
@@ -2029,6 +2029,19 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   motorlarına açıktır ve site haritasında kalır; `noindex` eklenmez.
 - Canlıya çıkmadan önce bu sayfalara gerçek ürünler girilir.
 - **Neden:** Sahibinin kararı: sayfalar zaten gerçek ürünlerle dolacak.
+
+### K-194 · Menü bağlantıları sayfanın HTML'inde, telefon menüsünde gizli
+- Ürün bölümlerinin "Tümünü Gör", grup ve kategori bağlantıları her
+  sayfanın sunucudan gelen HTML'inde durur: telefon menüsü her sayfada
+  kapalı ve gizli olarak çizilir (HTML'in `hidden` özniteliği).
+- Gizli bağlantılar ekranda görünmez, ekran okuyucu okumaz, Tab'da
+  durulmaz; menünün görünüşü ve davranışı değişmez.
+- Masaüstü mega menüsü aynı listeyi ikinci kez HTML'e koymaz; yalnızca
+  açılınca çizilir. Kodu sayfa açılırken inmez, menüye yönelince iner
+  ([SEO.md](SEO.md) › 18 › 39).
+- **Neden:** Sahibinin kararı (seçenek A): Google kategori sayfalarını
+  yalnızca site haritasından değil, her sayfadaki menüden de bulsun
+  ([SEO.md](SEO.md) › 16 › B8.3).
 
 ---
 

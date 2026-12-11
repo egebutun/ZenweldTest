@@ -154,9 +154,10 @@ test("/force Bayi Bul (makine bölümü ve tablo): ürün sayfasındaki gibi mak
   await expect(dialog).toContainText("Aranan ürün: ForceMIG 200");
   await expect.poll(() => count(dialog)).toBe(all);
   await expect(dialog.locator("h3", { hasText: "Ostim Kaynak Ekipmanları" })).toBeVisible();
-  // Pencere ust menunun ustunde acilir; Kapat ile kapanir.
-  const top = await page.evaluate(() => {
-    const d = document.querySelector('[role="dialog"]')!.getBoundingClientRect();
+  // Pencere ust menunun ustunde acilir; Kapat ile kapanir. (Acik pencere olculur:
+  // sayfada gizli telefon menusu de bir penceredir; SEO.md › 16 › B8.3.)
+  const top = await dialog.evaluate((node) => {
+    const d = node.getBoundingClientRect();
     return document.elementFromPoint(d.left + d.width / 2, d.top + 10)?.closest('[role="dialog"]') !== null;
   });
   expect(top).toBe(true);

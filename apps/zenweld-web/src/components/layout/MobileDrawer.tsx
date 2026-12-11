@@ -1,22 +1,56 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, X } from "lucide-react";
 import { ZenweldLogo, useDialog } from "@zenweld/ui";
 import Link from "@/components/common/Link";
-import { GroupIcon } from "@/components/common/MenuIcons";
+import type { GroupIcon as GroupIconComponent } from "@/components/common/MenuIcons";
 import { useT } from "@/lib/i18n-client";
 import type { TopMenu } from "@/lib/menu";
 
-export function MobileDrawer({ menus, onClose }: { menus: TopMenu[]; onClose: () => void }) {
+/**
+ * TELEFON MENUSU
+ *
+ * Her sayfada cizilir; kapaliyken gizlidir (hidden: ekranda yok, ekran
+ * okuyucu okumaz, Tab'da durulmaz). Urun bolumlerinin grup ve kategori
+ * baglantilari boylece sayfanin sunucudan gelen HTML'inde bastan durur;
+ * Google onlari menuyu acmadan gorur (docs/SEO.md › 16 › B8.3). Kapali
+ * bolumun icerigi de gizlidir; menu acilinca ve bolume dokununca bugunku
+ * gibi gorunur. Destek ve Garanti ile Kesfet'in baglantilari alt bilgide de
+ * oldugu icin bugunku gibi yalnizca bolum acilinca cizilir. Masaustu menu
+ * paneli (MegaMenu) ayni baglantilari gosterir ama yalnizca acilinca
+ * cizilir: liste HTML'e iki kez girmez.
+ *
+ * Grup simgeleri (MenuIcons) ayri parcadir: menu ilk acilinca iner
+ * (docs/SEO.md › 18, madde 39); inene kadar yerleri bos durur, yazi kaymaz.
+ *
+ * memo: ust menu fare her basliga geldiginde yeniden cizilir; menu ve
+ * acik/kapali bilgisi degismedikce bu liste yeniden cizilmez (onClose sabit
+ * verilir).
+ */
+export const MobileDrawer = memo(function MobileDrawer({
+  menus,
+  open,
+  onClose,
+}: {
+  menus: TopMenu[];
+  open: boolean;
+  onClose: () => void;
+}) {
   const t = useT();
   const [expanded, setExpanded] = useState<string | null>(null);
+  // Kapaninca bolumler de kapanir: menu her acilista bugunku gibi kapali bolumlerle gelir.
+  if (!open && expanded !== null) setExpanded(null);
+  const [GroupIcon, setGroupIcon] = useState<typeof GroupIconComponent | null>(null);
+  useEffect(() => {
+    if (open && !GroupIcon) import("@/components/common/MenuIcons").then((m) => setGroupIcon(() => m.GroupIcon), () => {});
+  }, [open, GroupIcon]);
   const box = useRef<HTMLDivElement>(null);
   // Pencere: Esc kapatir, odak icinde kalir, kapaninca Menu dugmesine doner (kalan notlar 7.6).
-  useDialog(box, true, onClose);
+  useDialog(box, open, onClose);
 
   return (
-    <div className="fixed inset-0 z-[200] lg:hidden">
+    <div hidden={!open} className="fixed inset-0 z-[200] lg:hidden">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div
         ref={box}
@@ -57,8 +91,9 @@ export function MobileDrawer({ menus, onClose }: { menus: TopMenu[]; onClose: ()
                     className={`text-zw-grey-500 transition-transform ${expanded === menu.id ? "rotate-180" : ""}`}
                   />
                 </button>
-                {expanded === menu.id && (
-                  <div className="bg-zw-grey-50 pb-2">
+                {/* Urun bolumleri (tanitimi olmayan menuler) hep cizilir, kapaliyken gizli. */}
+                {(expanded === menu.id || !menu.intro) && (
+                  <div hidden={expanded !== menu.id} className="bg-zw-grey-50 pb-2">
                     {menu.href && (
                       <Link
                         href={menu.href}
@@ -78,7 +113,12 @@ export function MobileDrawer({ menus, onClose }: { menus: TopMenu[]; onClose: ()
                               onClick={onClose}
                               className="mb-1 flex items-center gap-0.5 text-[11px] font-bold uppercase tracking-wider text-zw-grey-600"
                             >
-                              {col.groupSlug && <GroupIcon slug={col.groupSlug} size={16} className="mr-1.5 shrink-0 text-zw-red-600" />}
+                              {col.groupSlug &&
+                                (GroupIcon ? (
+                                  <GroupIcon slug={col.groupSlug} size={16} className="mr-1.5 shrink-0 text-zw-red-600" />
+                                ) : (
+                                  <span aria-hidden="true" className="mr-1.5 h-4 w-4 shrink-0" />
+                                ))}
                               {col.label}
                               <ChevronRight size={13} />
                             </Link>
@@ -109,4 +149,4 @@ export function MobileDrawer({ menus, onClose }: { menus: TopMenu[]; onClose: ()
       </div>
     </div>
   );
-}
+});

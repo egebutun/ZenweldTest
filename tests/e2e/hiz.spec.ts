@@ -1,4 +1,4 @@
-import { expect, test } from "./yardimci";
+import { expect, openMenu, test } from "./yardimci";
 
 /**
  * HIZ KURALLARI (docs/SEO.md › 18)
@@ -110,4 +110,45 @@ test("karşılama penceresinin kodu yalnızca anasayfada ve pencere açılacaksa
   await page.waitForTimeout(1000);
   expect(await loaded(WELCOME_CODE)).toBe(false);
   expect(problems).toEqual([]);
+});
+
+/**
+ * Masaustu menu panelinin (MegaMenu.tsx: urun onizlemeleri dahil) ve menu
+ * simgelerinin (MenuIcons.tsx: genel kutu simgesi) koduna ozgu yazilar.
+ */
+const MENU_PANEL_CODE = "zw-mega-content";
+const MENU_ICON_CODE = "M3.75 7.5 12 3.25l8.25 4.25v9L12 20.75 3.75 16.5Z";
+
+test("menü paneli ve menü simgelerinin kodu sayfa açılınca inmez; menü açılınca iner (SEO.md › 18, madde 39)", async ({ page, problems }) => {
+  const loaded = scriptsContain(page);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1000);
+  expect(await loaded(MENU_PANEL_CODE)).toBe(false);
+  expect(await loaded(MENU_ICON_CODE)).toBe(false);
+  await openMenu(page, page.locator("header nav").getByText("Ekipmanlar", { exact: true }).first(), page.locator(".zw-mega [data-grup-simge]").first());
+  expect(await loaded(MENU_PANEL_CODE)).toBe(true);
+  expect(await loaded(MENU_ICON_CODE)).toBe(true);
+  expect(problems).toEqual([]);
+});
+
+test.describe("telefon menüsü", () => {
+  test.use({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
+  test("menü simgelerinin kodu telefon menüsü açılınca iner; masaüstü menü panelininki inmez (SEO.md › 18, madde 39)", async ({ page, problems }) => {
+    const loaded = scriptsContain(page);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    expect(await loaded(MENU_ICON_CODE)).toBe(false);
+    // Dokunarak acilir (sayfa hazir degilken dokunus bosa gidebilir; menu gorunene kadar yeniden).
+    const drawer = page.getByRole("dialog", { name: "Menü" });
+    await expect(async () => {
+      await page.getByRole("button", { name: "Menü", exact: true }).tap();
+      await expect(drawer).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 20_000 });
+    await drawer.getByRole("button", { name: "Ekipmanlar" }).tap();
+    await expect(drawer.locator("[data-grup-simge]").first()).toBeVisible();
+    expect(await loaded(MENU_ICON_CODE)).toBe(true);
+    expect(await loaded(MENU_PANEL_CODE)).toBe(false);
+    expect(problems).toEqual([]);
+  });
 });

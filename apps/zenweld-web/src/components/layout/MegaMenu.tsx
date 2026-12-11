@@ -19,6 +19,10 @@ import { fill } from "@zenweld/utils";
  * zw-mega; hareket azaltma tercihinde aninda acilir.
  *
  * closing: kapanma efekti suruyor; bitince onClosed cagrilir.
+ *
+ * Bu dosya (urun onizlemeleri ve menu simgeleriyle) ayri parcadir: Header
+ * ziyaretci menuye yonelince indirir (docs/SEO.md › 18, madde 39). Baska
+ * yerden dogrudan ice alinmaz; alinirsa sayfanin ilk paketine girer.
  */
 export function MegaPanel({
   menu,

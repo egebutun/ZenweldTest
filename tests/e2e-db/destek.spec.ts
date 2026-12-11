@@ -1,5 +1,6 @@
+import { categoryHref, groupHref } from "@zenweld/data";
 import { openMenu } from "../e2e/yardimci";
-import { closeDatabase, expect, sql, test } from "./yardimci";
+import { catalog, closeDatabase, expect, sql, test } from "./yardimci";
 
 /**
  * DESTEK VE GARANTI SAYFASI VE ILETISIM (veritabani modu;
@@ -9,9 +10,26 @@ import { closeDatabase, expect, sql, test } from "./yardimci";
  * tests/e2e/destek.spec.ts); Iletisim sayfasindaki e-posta, adresler ve
  * telefonlar veritabanindaki sirket bilgisinden (settings.company) gelir.
  * Iade ve Degisim sayfasinin basliktan sonraki sabit yazisi da iki modda
- * aynidir; panelden gelen metin onun altindadir.
+ * aynidir; panelden gelen metin onun altindadir. Urun menulerinin grup ve
+ * kategori baglantilari sayfanin HTML'inde, veritabanindaki katalogdan
+ * (docs/SEO.md › 16 › B8.3).
  */
 test.afterAll(closeDatabase);
+
+test("menünün grup ve kategori bağlantıları sayfanın HTML'inde, veritabanındaki katalogdan (SEO.md › 16 › B8.3)", async ({ request }) => {
+  const { categoryGroups, categories } = await catalog();
+  const groups = categoryGroups.filter((g) => ["ekipmanlar", "guvenlik", "aksesuarlar", "dolgu-metalleri"].includes(g.section));
+  const hrefs = [
+    ...groups.map(groupHref),
+    ...categories.filter((c) => groups.some((g) => g.section === c.section && g.slug === c.group)).map(categoryHref),
+  ];
+  expect(hrefs.length).toBeGreaterThan(20);
+  // Sunucunun gonderdigi HTML (tarayici yok, JavaScript calismaz).
+  for (const path of ["/", "/iletisim"]) {
+    const html = await (await request.get(path)).text();
+    for (const href of hrefs) expect.soft(html, `${path}: ${href}`).toContain(`href="${href}"`);
+  }
+});
 
 type Company = { email: string; offices: { city: string; addressLines: string[]; phones: string[] }[] };
 

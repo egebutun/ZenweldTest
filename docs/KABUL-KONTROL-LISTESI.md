@@ -2136,6 +2136,14 @@ başlamadı), OZEL15;
       sonraki açılışta yenidir (beklemeden). Anahtarsız ya da yanlış
       anahtarla yenileme isteği reddedilir; anahtar tanımlı değilse uç
       kapalıdır (tarayıcı testi de dener).
+- [ ] Menü bağlantıları sayfanın HTML'inde (K-194): sayfa kaynağında
+      (Ctrl+U) ürün bölümlerinin grup ve kategori bağlantıları vardır;
+      ekranda görünmezler. Kapalı menüde Tab üst menüden doğrudan sayfa
+      içeriğine geçer. Telefonda menü açılıp bir bölüme dokununca kategoriler
+      görünür ve tıklanınca sayfası açılır; menü yeniden açılınca bölümler
+      kapalı gelir. Masaüstünde mega menünün kodu sayfa açılışında inmez,
+      menüye yönelince iner (geliştirici araçları › Ağ; tarayıcı testi de
+      dener).
 - [ ] Geçersiz ortam değişkeni siteyi durdurmaz, yalnızca o işi kapatır ve
       nedenini sunucu kaydına bir kez yazar (K-193):
       - `REVALIDATE_SECRET` ya da `CRON_SECRET` 32 karakterden kısayken

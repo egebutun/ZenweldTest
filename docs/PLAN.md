@@ -100,15 +100,13 @@ K-136 › 8).
     "Makinası" "Makinesi" oldu (K-189); "online" (ör. online satıcı)
     kalsın mı, "çevrim içi" mi olsun?
 
-**SEO ve veri**
+**Veri ve kod**
 
-6. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
-    B8.3): bağlantılar sayfada nerede dursun?
-7. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+6. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-8. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+7. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-9. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+8. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -243,7 +241,6 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 6);
   - B8.4 kapaksız video;
   - B8.6 SEO.md'deki eski bilgiler.
 - **A1–A8 · Sayfa sayfa düzenleme:**
@@ -266,8 +263,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - 15 sepet sunucuda;
   - kod incelemesinden gelen 21–50:
     - en büyük kazanç 33: veritabanı modunda her sayfaya gömülen katalog;
-    - 35 şerit kopyası, 39 mega menü, 47 görsel küçültme ucu, 48 nginx
-      önbelleği;
+    - 35 şerit kopyası, 47 görsel küçültme ucu, 48 nginx önbelleği;
     - 49–50 test ve derleme süresi;
     - diğerleri sorgu, panel ve bileşen maliyetleri;
   - 12 kullanılmayan kod (2 yapılınca yeniden ölçülür);
