@@ -78,40 +78,20 @@ K-136 › 8).
    - Öneri: yalnızca o iş kapansın ve nedenini söylesin; anahtar en az 32
      karakter.
 
-**Teknik servis** (soruların ayrıntısı ve önerilerim [TS](TEKNIK-SERVIS.md)
-› 9 › Sahibinden'de; modülün yapılacakları yalnızca orada durur, K-137)
-
-2. Hesabı olmayan ya da askıdaki servise talep atanıyor (K-134).
-3. Merkez, devralınan talebi reddedebiliyor.
-4. Atamada iş kaydı, liste ve onay da taşınıyor (K-153).
-5. Açık talebi olan bayi silinince talep servis noktasız kalıyor; demo
-    modunda ayrıca silinmiş noktaya bağlı kalıyor (9.3; **ertelenen iş**).
-6. Doğrudan satışta modeli müşteri seçiyor; kayıt kontrolsüz "Onaylı" ve
-    +1 yıl alıyor (K-133, K-166).
-7. Diğer açık sorular: garanti kararı sonradan değişirse, Fatura Kontrol
-    reddinde e-posta, garanti dışı işte ödeme, onaydan sonra boşaltılan
-    liste, pasif yapılan servisin talepleri, işçilik ve yol ücreti, değişim
-    nedenleri (K-148, K-149), Garanti Koşulları, parça siparişi, 30 gün
-    kuralı, öneriler (SAP seri numarası okuması başarısız olunca panelde
-    uyarı; servis için önerilen ekler: makine geçmişi, fotoğraf, servis
-    formu …).
-    - Kararlar gelince (Kod): kodu, [TS](TEKNIK-SERVIS.md) › 11 Durumlar'daki
-      senaryoları ve testleri ([TS](TEKNIK-SERVIS.md) › 9'daki liste).
-
 **Tarih ve numaralar**
 
-8. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
+2. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
     03.03.2027 (28.02.2027 olmalı). Öneri: ayın son gününe sabitlensin.
 
 **Metinler ve görünüm**
 
-9. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
+3. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
     kural mesajları `packages/data`'da, panel metinleri ekranlarda.
     - Öneri: kural gerçek düzene göre yazılsın.
     - Kampanya rozetindeki "'e kadar" eki saatlerde yanlış düşüyor ("00:30'e
       kadar"; **ertelenen iş**). Öneri: "Bitiş: {tarih}". Rozetin metni de
       bu karara bağlı.
-10. **Taslak ve örnek uyarıları (K-186'dan kalan):** bu metinler sitenin
+4. **Taslak ve örnek uyarıları (K-186'dan kalan):** bu metinler sitenin
     değil, verinin geçici olduğunu söylüyor; kalsın mı?
     - Yasal metinlerin başındaki "Bu metin örnek bir taslaktır; yayına
       almadan önce hukuk danışmanınız tarafından hazırlanmalıdır." (11
@@ -121,21 +101,21 @@ K-136 › 8).
       "(örnek sınıflandırma; Zenweld'in listesi gelince değişecek)";
       örnek şemanın adı "Patlak şema (örnek)". Öneri: gerçek veri gelince
       kalksın.
-11. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
+5. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-12. **"online" yazımı (K-114):** "Showroom" ve "Full Dijital" kalır,
+6. **"online" yazımı (K-114):** "Showroom" ve "Full Dijital" kalır,
     "Makinası" "Makinesi" oldu (K-189); "online" (ör. online satıcı)
     kalsın mı, "çevrim içi" mi olsun?
 
 **SEO ve veri**
 
-13. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
+7. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
     B8.3): bağlantılar sayfada nerede dursun?
-14. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+8. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-15. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+9. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-16. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+10. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -270,7 +250,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 13);
+  - B8.3 menü bağlantıları (karar 2 › 7);
   - B8.4 kapaksız video;
   - B8.6 SEO.md'deki eski bilgiler.
 - **A1–A8 · Sayfa sayfa düzenleme:**
