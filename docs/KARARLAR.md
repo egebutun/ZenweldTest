@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-189; yeni karar K-190'dan başlar). K-111, K-112, K-113 ve K-129
+  numara K-191; yeni karar K-192'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -27,13 +27,13 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 
 ## İçindekiler
 
-1. [Genel](#1-genel) — K-01–K-04, K-83, K-102, K-165, K-185, K-186
+1. [Genel](#1-genel) — K-01–K-04, K-83, K-102, K-165, K-185, K-186, K-191
 2. [Katalog ve ürün](#2-katalog-ve-ürün) — K-05–K-12, K-69, K-71–K-78, K-118, K-161
 3. [Ürün seçenekleri](#3-ürün-seçenekleri) — K-13–K-19, K-70, K-126
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97, K-179, K-180, K-182
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136, K-181
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96, K-183, K-184
-7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169, K-178
+7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169, K-178, K-190
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160, K-174, K-187, K-189
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124, K-188
@@ -135,6 +135,17 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   metinlerin taslak notu, örnek fiyat ve şema uyarıları) ayrı sorulur
   ([PLAN.md](PLAN.md) › 2).
 - **Neden:** Sahibinin kararı: ima eden metin olmamalı.
+
+### K-191 · Erişilebilirlik: araç hataları giderildi, genel işler isteğe bağlı
+- Lighthouse'un bulduğu erişilebilirlik hataları giderildi (puan 96–97;
+  [SEO.md](SEO.md) › 18 › 20).
+- Genel işler ("İçeriğe atla" bağlantısı, her yerde görünen klavye odağı,
+  44 × 44 piksel dokunma alanları) zorunlu değildir; canlıdan sonra
+  yapılır. Renk karşıtlığı sitenin tasarımıyla birlikte ele alınır.
+- AB'ye satış başlarsa zorunluluk yeniden değerlendirilir.
+- **Neden:** Sahibinin kararı: Türkiye'de özel e-ticaret siteleri için
+  genel bir erişilebilirlik zorunluluğu bilinmiyor; canlıya çıkışı
+  bekletmesin.
 
 ---
 
@@ -1087,7 +1098,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   Merkez servis ve yetkili servis de müşteri adına onayı işleyebilir;
   kimin, ne zaman işlediği kaydedilir.
 - **Üye olmayan müşteri** durumu talep numarası ve telefonunun son 4
-  hanesiyle sorgular.
+  hanesiyle sorgular; ücret onayını da böyle verir (K-190).
 - Yönetici bütün kayıtları görür, talebi başka servise atayabilir.
 - **Yöneticinin müdahalesi:** talep üstlenilmeden önce yönetici her duruma
   alabilir. Üstlenildikten sonra işin akışına karışmaz: yalnızca
@@ -1470,6 +1481,18 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Sahibinin kararı: müşteri numarayı etiketten boşluklu ya da
   telefonda Türkçe klavyeyle yazabilir; aynı makine iki ayrı numara gibi
   görünmesin.
+
+### K-190 · Durum sorgusu ve ücret onayı talep numarası ve son 4 haneyle kalır
+- Üye olmayan müşteri servis talebinin durumunu görür, garanti dışı işin
+  ücret listesini onaylar ya da reddeder: talep numarası ve talepteki
+  telefonlardan birinin son 4 hanesiyle (bugünkü gibi).
+- Onay ve ret için müşterinin e-postasına tek kullanımlık bağlantı
+  gönderilmez (önerilmişti, seçilmedi).
+- Bu iki bilgiyi bilen biri (ör. iş yerinden biri) müşteri adına onay
+  verebilir; kayıtta "müşteri onayladı" yazar. Yanlış deneme sınırı
+  sürer (veritabanı modunda 15 dakikada 10).
+- **Neden:** Sahibinin kararı: bugünkü düzen yeterli; müşteri onayı
+  e-postasını açmadan da verebilsin.
 
 ---
 

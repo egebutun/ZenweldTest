@@ -9,7 +9,7 @@ Yetkili servislerin ve merkez servisin kullanacağı teknik servis modülünün
   K-177).
 - Maddeler kısadır. Biten bir özelliğin nasıl çalıştığı ilgili belgeye
   yazılır; hangisine yazıldığı [12](#12-i̇lgili-belgeler)'de.
-- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-159, K-166, K-167, K-169, K-171.
+- Kararların nedeni: [KARARLAR.md](KARARLAR.md) K-131–K-159, K-166, K-167, K-169, K-171, K-190.
 - Bütün durumlar (garanti kaydı, servis talebi, servis paneli; kodla aynı,
   güncel): [11. Durumlar](#11-durumlar). Teknik servisle ilgili her şey
   bu tek dosyadadır.
@@ -168,6 +168,9 @@ Nedenleriyle: [KARARLAR.md](KARARLAR.md) › 7.
     adına işleyebilir.
   - Üye olmayan müşteri durumu talep numarası ve telefonunun son 4
     hanesiyle sorgular.
+- **K-190 · Durum sorgusu ve ücret onayı bugünkü gibi:** üye olmayan
+  müşteri ücret listesini de talep numarası ve son 4 haneyle onaylar ya da
+  reddeder; e-postaya tek kullanımlık bağlantı gönderilmez.
 - **K-135 · İş kaydı, maliyet ve hakediş**
   - İş kaydında yapılanlar, süre, teknisyen ve değişen parçalar tutulur;
     parça patlatılmış şemadan seçilir.

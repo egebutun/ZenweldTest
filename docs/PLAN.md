@@ -70,10 +70,7 @@ K-136 › 8).
 
 **Üyelik ve güvenlik**
 
-1. **Servis durum sorgusu (K-134):** ücret onayı gibi para sonuçlu işlem
-   son 4 hane yerine müşteriye e-postayla giden tek kullanımlık
-   bağlantıyla mı yapılsın?
-2. **Ortam değişkenleri:** gizli anahtar olarak "1" kabul ediliyor;
+1. **Ortam değişkenleri:** gizli anahtar olarak "1" kabul ediliyor;
    `VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT` geçersizse sessizce varsayılana
    dönüyor.
    - Geçersiz değerde site hiç mi açılmasın, yalnızca o iş mi kapansın?
@@ -84,14 +81,14 @@ K-136 › 8).
 **Teknik servis** (soruların ayrıntısı ve önerilerim [TS](TEKNIK-SERVIS.md)
 › 9 › Sahibinden'de; modülün yapılacakları yalnızca orada durur, K-137)
 
-3. Hesabı olmayan ya da askıdaki servise talep atanıyor (K-134).
-4. Merkez, devralınan talebi reddedebiliyor.
-5. Atamada iş kaydı, liste ve onay da taşınıyor (K-153).
-6. Açık talebi olan bayi silinince talep servis noktasız kalıyor; demo
+2. Hesabı olmayan ya da askıdaki servise talep atanıyor (K-134).
+3. Merkez, devralınan talebi reddedebiliyor.
+4. Atamada iş kaydı, liste ve onay da taşınıyor (K-153).
+5. Açık talebi olan bayi silinince talep servis noktasız kalıyor; demo
     modunda ayrıca silinmiş noktaya bağlı kalıyor (9.3; **ertelenen iş**).
-7. Doğrudan satışta modeli müşteri seçiyor; kayıt kontrolsüz "Onaylı" ve
+6. Doğrudan satışta modeli müşteri seçiyor; kayıt kontrolsüz "Onaylı" ve
     +1 yıl alıyor (K-133, K-166).
-8. Diğer açık sorular: garanti kararı sonradan değişirse, Fatura Kontrol
+7. Diğer açık sorular: garanti kararı sonradan değişirse, Fatura Kontrol
     reddinde e-posta, garanti dışı işte ödeme, onaydan sonra boşaltılan
     liste, pasif yapılan servisin talepleri, işçilik ve yol ücreti, değişim
     nedenleri (K-148, K-149), Garanti Koşulları, parça siparişi, 30 gün
@@ -103,18 +100,18 @@ K-136 › 8).
 
 **Tarih ve numaralar**
 
-9. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
+8. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
     03.03.2027 (28.02.2027 olmalı). Öneri: ayın son gününe sabitlensin.
 
 **Metinler ve görünüm**
 
-10. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
+9. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
     kural mesajları `packages/data`'da, panel metinleri ekranlarda.
     - Öneri: kural gerçek düzene göre yazılsın.
     - Kampanya rozetindeki "'e kadar" eki saatlerde yanlış düşüyor ("00:30'e
       kadar"; **ertelenen iş**). Öneri: "Bitiş: {tarih}". Rozetin metni de
       bu karara bağlı.
-11. **Taslak ve örnek uyarıları (K-186'dan kalan):** bu metinler sitenin
+10. **Taslak ve örnek uyarıları (K-186'dan kalan):** bu metinler sitenin
     değil, verinin geçici olduğunu söylüyor; kalsın mı?
     - Yasal metinlerin başındaki "Bu metin örnek bir taslaktır; yayına
       almadan önce hukuk danışmanınız tarafından hazırlanmalıdır." (11
@@ -124,23 +121,21 @@ K-136 › 8).
       "(örnek sınıflandırma; Zenweld'in listesi gelince değişecek)";
       örnek şemanın adı "Patlak şema (örnek)". Öneri: gerçek veri gelince
       kalksın.
-12. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
+11. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-13. **"online" yazımı (K-114):** "Showroom" ve "Full Dijital" kalır,
+12. **"online" yazımı (K-114):** "Showroom" ve "Full Dijital" kalır,
     "Makinası" "Makinesi" oldu (K-189); "online" (ör. online satıcı)
     kalsın mı, "çevrim içi" mi olsun?
 
-**SEO, erişilebilirlik ve veri**
+**SEO ve veri**
 
-14. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
+13. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
     B8.3): bağlantılar sayfada nerede dursun?
-15. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
-    YAPILACAKLAR "önerilen, zorunlu değil" diyor. Hangisi esas?
-16. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+14. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-17. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+15. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-18. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+16. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -275,7 +270,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 14);
+  - B8.3 menü bağlantıları (karar 2 › 13);
   - B8.4 kapaksız video;
   - B8.6 SEO.md'deki eski bilgiler.
 - **A1–A8 · Sayfa sayfa düzenleme:**
@@ -594,5 +589,5 @@ ister; o zamana kadar bugünkü düzen kalır.
   - menü düzeni ve sayfalar (K-102);
   - yöneticinin kendi şifresini değiştirmesi.
 - **Önerilen, zorunlu değil:**
-  - erişilebilirlik ("İçeriğe atla", klavye odağı, dokunma alanları);
+  - erişilebilirlik ("İçeriğe atla", klavye odağı, dokunma alanları; K-191);
   - görsel optimizasyonu (`next/image`).

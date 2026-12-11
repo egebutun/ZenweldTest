@@ -1882,7 +1882,9 @@ Ana sayfa](WEBSITE-KULLANIM.md#3-ana-sayfa)). Kalanlar:
 
 Türkiye'de özel e-ticaret siteleri için genel bir erişilebilirlik
 zorunluluğu bilinmiyor; AB'ye satış yapılırsa durum değişebilir (hukukçuyla
-teyit edilmeli). Yapılacaklar:
+teyit edilmeli). Lighthouse'un bulduğu hatalar giderildi
+([SEO.md](SEO.md) › 18 › 20); aşağıdakiler isteğe bağlıdır, canlıdan sonra
+yapılır (KARARLAR K-191). Yapılacaklar:
 
 1. **"İçeriğe atla" bağlantısı:** Sayfanın en başında, Tab'a basınca
    görünen bir bağlantı; klavyeyle gezen ziyaretçi menüyü atlayıp doğrudan

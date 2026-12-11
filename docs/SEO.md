@@ -1669,7 +1669,7 @@ Kalın: 90 altı.
 | 17 | Sayfanın çizimini bekleten CSS | Denendi, açılmadı, 27 Kasım 2026; tur 2 ve 4'te yeniden |
 | 18 | Eski tarayıcılar için ek kod | İncelendi, 27 Kasım 2026: kaldırılamıyor; Next.js güncellemelerinde yeniden bakılır |
 | 19 | Sayfanın kodunu çalıştırma süresi | İzleniyor (7 ile) |
-| 20 | Erişilebilirlik | **Kod tarafı yapıldı**, 27 Kasım 2026; renk kontrastı tasarımla |
+| 20 | Erişilebilirlik | **Araç hataları giderildi**, 27 Kasım 2026; genel işler isteğe bağlı, canlıdan sonra (K-191, 11 Aralık 2026); renk kontrastı tasarımla |
 | 21 | Kupon denetimi ve kupon kodu araması | Bekliyor (kod incelemesi; SEO sohbetinde) |
 | 22 | Kuponlar paneli ve kupon düzenleme ekranı | Bekliyor (kod incelemesi) |
 | 23 | Siparişlerim bütün siparişleri okuyor | Bekliyor (kod incelemesi) |
@@ -1907,7 +1907,7 @@ Kalın: 90 altı.
     1,9 sn (demo); "zorunlu yeniden düzenleme" küçük (~0,1 sn) ve belli
     bir koda bağlanamıyor. 7. maddeyle birlikte izlenir.
 20. **Erişilebilirlik.**
-    - **Kod tarafı yapıldı (27 Kasım 2026):** ürün sayfasındaki sohbet
+    - **Araç hataları giderildi (27 Kasım 2026):** ürün sayfasındaki sohbet
       düğmesine ad; harita işaretlerine bayinin adı; arama düğmesi ve
       tanıtım sekmelerinin okunan adı görünen yazıyla aynı; başlık sırası
       (alt bilgi başlıkları h2; kategori ve bayi listelerinde ekranda
@@ -1921,8 +1921,9 @@ Kalın: 90 altı.
         Force sayfasında `zw-red-600` 3,0;
       - koyu zemindeki silik büyük süs yazıları: 1,3;
       - ana sayfa video şeridinde soluk gösterilen yan kartlar.
-    - Genel erişilebilirlik işleri ("İçeriğe atla" bağlantısı, klavye
-      odağı, dokunma alanları):
+    - **Genel erişilebilirlik işleri** ("İçeriğe atla" bağlantısı, klavye
+      odağı, dokunma alanları): isteğe bağlı, canlıdan sonra (sahibinin
+      kararı, 11 Aralık 2026; KARARLAR K-191). Liste:
       [YAPILACAKLAR.md](YAPILACAKLAR.md#erişilebilirlik--önerilen-zorunlu-değil).
 
 **Dokunulmayanlar:** React ve Next.js çekirdeği (~115 KB) kaçınılmaz.
