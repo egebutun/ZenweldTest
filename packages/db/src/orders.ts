@@ -14,6 +14,7 @@ import {
   isTransferExpired,
   isValidTaxNumber,
   isValidTcKimlikNo,
+  MAX_OPEN_TRANSFERS,
   memberOrder,
   memberReturnRequest,
   normalizeCouponCode,
@@ -43,6 +44,7 @@ import {
   type ShopSettings,
   type User,
   transferDueAt,
+  transferLimitReached,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { fill, formatPrice } from "@zenweld/utils";
@@ -256,6 +258,9 @@ export async function placeOrder(
   const pay = record(input.payment);
   const method = pay.method === "card" ? "card" : pay.method === "transfer" ? "transfer" : null;
   if (!method) return fail(400, tr.checkout.required);
+  if (method === "transfer" && (await openTransferLimitReached(db, member.id, at))) {
+    return fail(409, fill(tr.checkout.transferLimit, { count: MAX_OPEN_TRANSFERS }));
+  }
   const bin = text(pay.cardBin, 6);
   const last4 = text(pay.cardLast4, 4);
   const installments = Number(pay.installments ?? 1);
@@ -431,6 +436,22 @@ export async function cancelOrderRecord(
     .update(s.couponRedemptions)
     .set({ releasedAt: at })
     .where(and(eq(s.couponRedemptions.orderId, orderId), isNull(s.couponRedemptions.releasedAt)));
+}
+
+/**
+ * Uyenin odemesi beklenen (suresi dolmamis) havale siparisleri sinirda mi
+ * (KARARLAR K-179)? Ayni uyenin ayni anda gelen iki havale siparisi sirayla
+ * sayilir (kilit islem bitene kadar durur): ikisi birden sinirin altinda
+ * gorup gecemez.
+ */
+async function openTransferLimitReached(db: OrderDb, userId: string, at: Date): Promise<boolean> {
+  await db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`order-transfer:${userId}`}, 0))`);
+  const rows = await db
+    .select({ dueAt: s.orders.dueAt })
+    .from(s.orders)
+    .where(and(eq(s.orders.userId, userId), eq(s.orders.status, "awaiting_payment"), eq(s.orders.paymentMethod, "transfer")));
+  const orders = rows.map((o) => ({ status: "awaiting_payment" as const, payment: { method: "transfer" as const, dueAt: o.dueAt?.toISOString() } }));
+  return transferLimitReached(orders, at);
 }
 
 /**

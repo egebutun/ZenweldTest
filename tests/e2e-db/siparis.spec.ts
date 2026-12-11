@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { formatPrice } from "@zenweld/utils";
+import { tr } from "@zenweld/i18n";
+import { fill, formatPrice } from "@zenweld/utils";
 import { withLuhn } from "../unit/ornek";
 import { newEmail } from "../e2e/yardimci";
 import { catalog, closeDatabase, expect, expectedOffer, loginViaForm, newVisitor, plainProductInStock, refreshSite, registerMember, sql, test } from "./yardimci";
@@ -261,6 +262,38 @@ test("fiyat panelde değişince sayfa yeni tutarı gösterir; yeniden basınca s
   } finally {
     await sql("UPDATE products SET price_ex_vat = price_ex_vat - 100 WHERE id = $1", [product.id]);
     await refreshSite(page.request, ["katalog"]);
+  }
+});
+
+test("havale: ödemesi beklenen 2 havale siparişi varken üçüncüsü alınmaz, uyarı çıkar; aynı sepet kartla alınır (K-179)", async ({ page }) => {
+  const { product } = await plainProductInStock();
+  const email = newEmail("havale-siniri");
+  await registerMember(page.request, email, PASSWORD);
+  const [{ id }] = await sql<{ id: string }>("SELECT id FROM users WHERE email = $1", [email]);
+  // Uyenin odemesi beklenen, suresi dolmamis iki havale siparisi.
+  const codes = [1, 2].map((n) => `SIP-E2E-${Date.now()}-${n}`);
+  for (const code of codes) {
+    await sql(
+      `INSERT INTO orders (id, code, user_id, status, customer_name, email, phone, shipping_address, invoice,
+                           subtotal, vat, shipping, total, payment_method, due_at, terms_accepted_at)
+       VALUES ($1, $1, $2, 'awaiting_payment', 'Deneme Üye', $3, '05551112233', '{}', '{}', 0, 0, 0, 100, 'transfer', now() + interval '2 days', now())`,
+      [code, id, email],
+    );
+  }
+  try {
+    await addToCart(page, product.slug);
+    await fillCheckout(page, "transfer");
+    await pay(page, "transfer");
+    await expect(page.locator("main")).toContainText(fill(tr.checkout.transferLimit, { count: 2 }));
+    await expect(page).toHaveURL(/\/odeme$/);
+    expect((await sql("SELECT 1 FROM orders WHERE user_id = $1", [id])).length).toBe(2);
+
+    await fillCheckout(page, "card");
+    await pay(page, "card");
+    await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}\?yeni=1/, { timeout: 15_000 });
+    expect((await sql("SELECT 1 FROM orders WHERE user_id = $1", [id])).length).toBe(3);
+  } finally {
+    await sql("DELETE FROM orders WHERE code = ANY($1)", [codes]);
   }
 });
 

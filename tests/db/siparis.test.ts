@@ -17,7 +17,7 @@ import {
 } from "../../packages/db/src";
 import * as schema from "../../packages/db/src/schema";
 import { tr } from "@zenweld/i18n";
-import { formatPrice } from "@zenweld/utils";
+import { fill, formatPrice } from "@zenweld/utils";
 import { category, closePool, group, inTransaction, product, testDatabaseUrl, user } from "./ortak";
 
 /*
@@ -197,6 +197,28 @@ describe("sipariş verme", () => {
     });
   });
 
+  it("havale: üyenin ödemesi beklenen en çok 2 havale siparişi olur; üçüncüsü alınmaz, kartla alınır; süresi dolan sayılmaz; başka üye etkilenmez (K-179)", async () => {
+    await withShop(async (db, client, data) => {
+      const at = new Date();
+      const card = { payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2783 };
+      const first = await placeOrder(db, memberA, order(), at, data);
+      expect(await placeOrder(db, memberA, order(), at, data)).toMatchObject({ ok: true });
+      expect(await placeOrder(db, memberA, order(), at, data)).toEqual({
+        ok: false,
+        status: 409,
+        error: fill(tr.checkout.transferLimit, { count: 2 }),
+      });
+      expect((await client.query("SELECT count(*)::int AS n FROM orders WHERE user_id = 'u-a'")).rows[0].n).toBe(2);
+      expect(await placeOrder(db, memberA, order(card), at, data)).toMatchObject({ ok: true, order: { status: "preparing" } });
+      expect(await placeOrder(db, memberB, order(), at, data)).toMatchObject({ ok: true, order: { status: "awaiting_payment" } });
+
+      // Son odeme gunu gecen siparis (henuz iptal edilmemis olsa da) sayilmaz.
+      if (!first.ok) throw new Error("İlk sipariş açılamadı.");
+      await client.query("UPDATE orders SET due_at = $2 WHERE id = $1", [first.order.id, new Date(at.getTime() - 5 * 86_400_000)]);
+      expect(await placeOrder(db, memberA, order(), at, data)).toMatchObject({ ok: true, order: { status: "awaiting_payment" } });
+    });
+  });
+
   it("aynı istek yeniden gelirse ikinci sipariş açılmaz: ilk sipariş döner; tahsilat, SAP sırası, kupon ve numara bir kez", async () => {
     await withShop(async (db, client, data) => {
       const at = new Date();
@@ -232,8 +254,10 @@ describe("sipariş verme", () => {
       expect(other).toMatchObject({ ok: true, order: { userId: "u-b" } });
       expect(other.ok && other.repeated).toBeFalsy();
       // Kimliksiz ya da bicimi bozuk kimlikli istek her seferinde yeni siparis (eski sayfa).
+      // Kartla: uyenin acik havale siparisi siniri (K-179) bu testin konusu degil.
+      const card = { payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2783 };
       for (const extra of [{}, {}, { requestId: "kisa" }]) {
-        expect(await placeOrder(db, memberA, order(extra), at, data)).toMatchObject({ ok: true });
+        expect(await placeOrder(db, memberA, order({ ...card, ...extra }), at, data)).toMatchObject({ ok: true });
       }
       expect(await count("orders")).toBe(5);
     });
@@ -412,6 +436,48 @@ describe("aynı anda gelen siparişler", () => {
       await a.query("DELETE FROM coupon_redemptions WHERE coupon_id = $1", [`${p}kupon`]);
       await a.query("DELETE FROM orders WHERE user_id = $1", [`${p}u-a`]);
       await a.query("DELETE FROM coupons WHERE id = $1", [`${p}kupon`]);
+      await a.query("DELETE FROM products WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM categories WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM category_groups WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM users WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM payment_pos WHERE id LIKE $1", [`${p}%`]);
+      await a.query("DELETE FROM record_counters WHERE prefix = $1", [orderCodePrefix(at)]);
+      a.release();
+      b.release();
+      await pool.end();
+    }
+  });
+
+  it("aynı üyenin aynı anda iki havale siparişi: sınırın son hakkını yalnızca biri alır, öteki birincinin bitmesini bekler (K-179)", async () => {
+    const pool = new Pool({ connectionString: testDatabaseUrl(), max: 2 });
+    const [a, b] = [await pool.connect(), await pool.connect()];
+    const p = `hs${Date.now()}-`;
+    const at = new Date();
+    try {
+      await fixtures(a, p);
+      const data = await pricing(drizzle(a, { schema }), p);
+      const input = order({ lines: [{ productId: `${p}p1`, quantity: 2 }], expectedTotal: 2650 });
+      const member = { ...memberA, id: `${p}u-a`, email: `${p}a@ornek.com` };
+      // Uyenin odemesi beklenen bir havale siparisi zaten var.
+      await a.query("BEGIN");
+      expect(await placeOrder(drizzle(a, { schema }), member, input, at, data)).toMatchObject({ ok: true });
+      await a.query("COMMIT");
+
+      await a.query("BEGIN");
+      const second = await placeOrder(drizzle(a, { schema }), member, input, at, data);
+      await b.query("BEGIN");
+      const third = placeOrder(drizzle(b, { schema }), member, input, at, data);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await a.query("COMMIT");
+      const result = await third;
+      await b.query("COMMIT");
+      expect(second).toMatchObject({ ok: true });
+      expect(result).toEqual({ ok: false, status: 409, error: fill(tr.checkout.transferLimit, { count: 2 }) });
+      expect((await a.query("SELECT count(*)::int AS n FROM orders WHERE user_id = $1", [member.id])).rows[0].n).toBe(2);
+    } finally {
+      await a.query("ROLLBACK").catch(() => {});
+      await b.query("ROLLBACK").catch(() => {});
+      await a.query("DELETE FROM orders WHERE user_id = $1", [`${p}u-a`]);
       await a.query("DELETE FROM products WHERE id LIKE $1", [`${p}%`]);
       await a.query("DELETE FROM categories WHERE id LIKE $1", [`${p}%`]);
       await a.query("DELETE FROM category_groups WHERE id LIKE $1", [`${p}%`]);

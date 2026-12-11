@@ -8,11 +8,13 @@ import {
   cardInstallments,
   posCommission,
   installmentQuote,
+  MAX_OPEN_TRANSFERS,
   orderItemsFromLines,
   type OrderAddress,
   type OrderInvoice,
   type PaymentMethod,
   transferDueAt,
+  transferLimitReached,
 } from "@zenweld/data";
 import {
   getShopSettings,
@@ -235,6 +237,10 @@ export default function CheckoutPage() {
     // Kupon siparis aninda yeniden denetlenir (sure, sinirlar, uyenin hakki).
     if (cart.coupon && !cart.coupon.result.ok) {
       return fill(t.cart.couponBlock, { reason: couponProblemText(cart.coupon.result, t) });
+    }
+    // Odemesi beklenen havale siparisi sinirda (K-179); veritabani modunda sunucu denetler.
+    if (!server && method === "transfer" && user && transferLimitReached(db.orders.filter((o) => o.userId === user.id), new Date())) {
+      return fill(t.checkout.transferLimit, { count: MAX_OPEN_TRANSFERS });
     }
     if (!addressComplete(shipping)) return t.checkout.required;
     if (!addressComplete(billingAddress)) return t.checkout.required;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, forceBonusEligible, forceDealerTaxNumbers, isValidDateKey, toggledWarrantyExpiry, turkeyDateKey, warrantyTerms, type Order } from "@zenweld/data";
+import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, forceBonusEligible, forceDealerTaxNumbers, isOpenTransfer, isValidDateKey, MAX_OPEN_TRANSFERS, toggledWarrantyExpiry, transferLimitReached, turkeyDateKey, warrantyTerms, type Order } from "@zenweld/data";
 import { isTransferExpired, registerWarranty, warrantiesForEmail } from "@zenweld/store";
 
 /* docs/IS-KURALLARI.md › 6. Havale / EFT */
@@ -33,6 +33,26 @@ describe("Havale / EFT ödeme süresi", () => {
     const late = new Date(2026, 3, 1);
     expect(isTransferExpired(order({ status: "preparing" }), late)).toBe(false);
     expect(isTransferExpired(order({ status: "cancelled" }), late)).toBe(false);
+  });
+
+  it("üyenin ödemesi beklenen en çok 2 havale siparişi olur (K-179); ödenen, iptal edilen, süresi dolan ve kartla sipariş sayılmaz", () => {
+    const now = new Date("2026-03-18T12:00:00+03:00");
+    const open = order();
+    expect(MAX_OPEN_TRANSFERS).toBe(2);
+    expect(isOpenTransfer(open, now)).toBe(true);
+    expect(transferLimitReached([], now)).toBe(false);
+    expect(transferLimitReached([open], now)).toBe(false);
+    expect(transferLimitReached([open, open], now)).toBe(true);
+    const notCounted = [
+      order({ status: "preparing" }),
+      order({ status: "cancelled" }),
+      order({ payment: { method: "transfer", dueAt: new Date("2026-03-16T15:00:00+03:00").toISOString() } }),
+      order({ payment: { method: "card" } }),
+    ];
+    for (const other of notCounted) expect(isOpenTransfer(other, now)).toBe(false);
+    expect(transferLimitReached([open, ...notCounted], now)).toBe(false);
+    // Son odeme gunu bitince (Persembe 23:59'dan sonra) yeni havale siparisi verilebilir.
+    expect(transferLimitReached([open, open], new Date("2026-03-20T00:00:01+03:00"))).toBe(false);
   });
 });
 

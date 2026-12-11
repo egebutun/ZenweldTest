@@ -850,7 +850,8 @@ KARARLAR K-97; `src/orders.ts`.
   güncel katalog, depo stoğu ve mağaza ayarlarıyla (`readPricingData`;
   önbelleksiz) yeniden hesaplanır. Tutar `expectedTotal`'la tutmazsa,
   ürün satıştan kalktıysa, stoğu bittiyse ya da kupon uygulanamıyorsa
-  sipariş yazılmaz.
+  sipariş yazılmaz. Havale siparişinde üyenin ödemesi beklenen, süresi
+  dolmamış 2 havale siparişi varsa da yazılmaz (409; K-179).
 - **Yazılanlar (tek işlem):** `orders`, `order_items` (seçenek kimliği
   `variant_id` dahil), `order_status_history` (ilk durum), kupon varsa
   `coupon_redemptions`; numara `record_counters` üzerinden
@@ -862,8 +863,11 @@ KARARLAR K-97; `src/orders.ts`.
   harcanmaz. Havalede `due_at` = sipariş anı + mağaza ayarındaki gün.
 - **Kilitler:** Kuponlu siparişte kupon satırı (`coupons`, FOR UPDATE)
   kilitlenir; aynı kuponla aynı anda gelen siparişler sırayla sayılır, sınır
-  aşılmaz. İade talebinde sipariş satırı kilitlenir. Havale iptalinde
-  süresi dolan siparişler kilitlenir.
+  aşılmaz. Havale siparişinde üye başına bir kilit alınır
+  (`pg_advisory_xact_lock`, `order-transfer:<üye>`): aynı üyenin aynı anda
+  gelen havale siparişleri sırayla sayılır, 2 sınırı aşılmaz. İade
+  talebinde sipariş satırı kilitlenir. Havale iptalinde süresi dolan
+  siparişler kilitlenir.
 - **Havale süresi:** Son ödeme gününün sonu Türkiye saatine göredir
   (`packages/data/src/orders.ts`). Süresi dolan sipariş `cancelled` olur,
   geçmişe "Ödeme süresi doldu" notuyla yazılır, `coupon_redemptions.released_at`

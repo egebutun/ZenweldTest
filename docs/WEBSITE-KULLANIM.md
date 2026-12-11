@@ -1207,6 +1207,12 @@ Adres: `/odeme`. Tek sayfada üç adım ve sağda özet vardır.
   hesabımıza geçmezse sipariş iptal edilir."
 - Banka hesapları (banka, alıcı, IBAN; IBAN tek tıkla kopyalanır) Mağaza
   Ayarları'ndan gelir.
+- **En çok 2 ödenmemiş havale (K-179):** üyenin ödemesi beklenen 2 havale
+  siparişi varsa **Siparişi Tamamla**'ya basınca sipariş alınmaz ve
+  "Ödemesi beklenen 2 havale / EFT siparişiniz var. Yeni bir havale
+  siparişi için önce bunların ödemesini yapın ya da kartla ödeyin." yazar.
+  Sepet ve form kalır; kartla ödeme seçilince aynı sipariş verilir.
+  Kural: [IS-KURALLARI.md](IS-KURALLARI.md) › 6.
 
 **Sipariş notu:** İsteğe bağlıdır.
 

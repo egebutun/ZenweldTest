@@ -46,3 +46,18 @@ export function isTransferExpired(order: Pick<Order, "status" | "payment">, now:
   if (order.status !== "awaiting_payment" || !order.payment.dueAt) return false;
   return now.getTime() > turkeyDayEnd(new Date(order.payment.dueAt)).getTime();
 }
+
+/**
+ * Bir uyenin ayni anda en fazla kac odenmemis havale siparisi olabilir
+ * (KARARLAR K-179): odenmeyen havale siparisleri art arda verilerek toplam
+ * sinirli bir kupon tuketilmesin. Kartla siparis sinirsizdir.
+ */
+export const MAX_OPEN_TRANSFERS = 2;
+
+/** Odemesi beklenen, suresi dolmamis havale siparisi. */
+export const isOpenTransfer = (order: Pick<Order, "status" | "payment">, now: Date): boolean =>
+  order.status === "awaiting_payment" && order.payment.method === "transfer" && !isTransferExpired(order, now);
+
+/** Uyenin siparisleri verilir: yeni havale siparisi sinira takilir mi? */
+export const transferLimitReached = (orders: Pick<Order, "status" | "payment">[], now: Date): boolean =>
+  orders.filter((o) => isOpenTransfer(o, now)).length >= MAX_OPEN_TRANSFERS;

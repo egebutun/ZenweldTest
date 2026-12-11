@@ -649,6 +649,11 @@ başlamadı), OZEL15;
 - [ ] Ödemede girişsizken **Üye Ol** → üyelikten sonra ödeme sayfası açılır.
 - [ ] Havaleyle sipariş **Ödeme Bekleniyor** açılır; son ödeme bugün + 3 gün;
       banka hesapları ve IBAN kopyalama görünür.
+- [ ] Ödemesi beklenen 2 havale siparişi olan üye üçüncü havale siparişini
+      veremez: "Ödemesi beklenen 2 havale / EFT siparişiniz var…" yazar,
+      sepet ve form kalır; aynı sepet kartla verilir. Siparişlerden biri
+      panelde **Ödeme Alındı** yapılınca havale siparişi yeniden verilir
+      (iki modda da; K-179).
 - [ ] Sipariş sonrası sepet boşalır ve sipariş detayı açılır.
 - [ ] Sipariş detayında ürün adı, seçenek ve kod sipariş anındaki gibidir;
       ürün panelde değiştirilse de değişmez.

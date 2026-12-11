@@ -424,6 +424,19 @@ Kod: `packages/data/src/checkout.ts` (`posForCard`, `cardInstallments`,
 - Ödeme hesaba geçince panelde **Ödeme Alındı** denir; sipariş
   Hazırlanıyor'a geçer ve ödeme tarihi yazılır.
 - Müşteri ödeme açıklamasına sipariş numarasını yazar.
+- **Açık havale sınırı (K-179):** üyenin ödemesi beklenen havale siparişi
+  aynı anda en çok **2** olur. Üçüncüsünde sipariş alınmaz: "Ödemesi
+  beklenen 2 havale / EFT siparişiniz var. Yeni bir havale siparişi için
+  önce bunların ödemesini yapın ya da kartla ödeyin."
+  - Sayılmaz: kartla sipariş, ödenen (Hazırlanıyor ve sonrası), iptal
+    edilen ve son ödeme günü geçen (henüz iptal edilmemiş olsa da)
+    sipariş.
+  - **Örnek:** Üyenin Pazartesi ve Salı verdiği iki havale siparişi ödeme
+    bekliyor; Çarşamba üçüncü havale siparişi alınmaz, aynı sepet kartla
+    alınır. Pazartesi'ki siparişin ödemesi alınınca (ya da son ödeme günü
+    geçince) yeni havale siparişi verilebilir.
+  - Aynı üyenin aynı anda gelen iki havale siparişi sunucuda sırayla
+    sayılır; ikisi birden sınırı aşamaz.
 - **Süre kontrolü:** Demo modunda sipariş sayfaları (müşterinin
   Siparişlerim sayfası ve panel) açılınca yapılır. Veritabanı modunda üyenin
   siparişleri ve panelin Siparişler ekranı ile ana sayfası sunucudan
@@ -431,10 +444,11 @@ Kod: `packages/data/src/checkout.ts` (`posForCard`, `cardInstallments`,
   (K-97); canlıda ayrıca her gün çalışan zamanlanmış bir iş yapmalıdır
   ([YAPILACAKLAR.md](YAPILACAKLAR.md)).
 
-Kod: `packages/data/src/orders.ts` (`transferDueAt`, `isTransferExpired`),
+Kod: `packages/data/src/orders.ts` (`transferDueAt`, `isTransferExpired`,
+`MAX_OPEN_TRANSFERS`, `transferLimitReached`),
 `packages/store/src/repo/commerce.ts` (`cancelExpiredTransfers`,
 `markOrderPaid`); sunucu: `packages/db/src/orders.ts`
-(`cancelExpiredTransfers`).
+(`cancelExpiredTransfers`; açık havale sınırı `placeOrder` içinde).
 
 ---
 

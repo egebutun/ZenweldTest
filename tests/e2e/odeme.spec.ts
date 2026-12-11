@@ -1,6 +1,8 @@
 import { withLuhn } from "../unit/ornek";
-import { salePriceExVat } from "@zenweld/data";
-import { SESSION, expect, readDb, test } from "./yardimci";
+import { MAX_OPEN_TRANSFERS, salePriceExVat } from "@zenweld/data";
+import { tr } from "@zenweld/i18n";
+import { fill } from "@zenweld/utils";
+import { SESSION, changeDb, expect, readDb, test } from "./yardimci";
 import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
@@ -104,6 +106,38 @@ test.describe("üye", () => {
     expect([order.status, order.payment.method, order.installmentFee, order.payment.cardLast4]).toEqual(["awaiting_payment", "transfer", 0, undefined]);
     const days = (new Date(order.payment.dueAt!).getTime() - new Date(order.createdAt).getTime()) / 86_400_000;
     expect(Math.round(days)).toBe(db.settings.shop.transferDueDays);
+    expect(problems).toEqual([]);
+  });
+
+  test("havale: ödemesi beklenen 2 havale siparişi varken üçüncüsü verilmez, uyarı çıkar; aynı sepet kartla verilir (K-179)", async ({ page, problems }) => {
+    await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
+    await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
+    await page.goto("/odeme");
+    // Uyenin (demo bireysel uye) odemesi beklenen, suresi dolmamis iki havale siparisi.
+    const due = new Date(Date.now() + 2 * 86_400_000).toISOString();
+    await changeDb(page, (db) => {
+      const mine = db.orders.find((o) => o.userId === "u-bireysel")!;
+      for (const n of [1, 2]) {
+        db.orders.push({ ...mine, id: `o-e2e-havale-${n}`, code: `SIP-2026-9999${n}`, status: "awaiting_payment", payment: { method: "transfer", dueAt: due } });
+      }
+    });
+    const before = (await readDb(page)).orders.length;
+    await page.locator("input[maxlength='11']").first().fill(TEST_TC);
+    await page.getByText("Havale / EFT", { exact: true }).click();
+    await page.locator('label:has-text("okudum ve kabul ediyorum") input[type=checkbox]').check();
+    await page.getByRole("button", { name: "Siparişi Tamamla" }).click();
+    await expect(page.locator("main")).toContainText(fill(tr.checkout.transferLimit, { count: MAX_OPEN_TRANSFERS }));
+    await expect(page).toHaveURL(/\/odeme$/);
+    expect((await readDb(page)).orders.length).toBe(before);
+
+    await page.getByText(tr.checkout.card, { exact: true }).click();
+    await page.fill("input[autocomplete=cc-name]", "Deneme Kişi");
+    await page.fill("input[autocomplete=cc-number]", card);
+    await page.fill("input[autocomplete=cc-exp]", expiry);
+    await page.fill("input[autocomplete=cc-csc]", "123");
+    await page.locator("button:has-text('Öde')").last().click();
+    await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}/, { timeout: 15_000 });
+    expect((await readDb(page)).orders.length).toBe(before + 1);
     expect(problems).toEqual([]);
   });
 
