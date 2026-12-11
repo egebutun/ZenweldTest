@@ -239,6 +239,18 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
   - Ana sayfada ve haber sayfasında yüklenirken içerik kaymaz (madde 6).
   - Tarayıcı testleri: `tests/e2e/hiz.spec.ts`, `tests/e2e/anasayfa.spec.ts`,
     `tests/e2e/tarama.spec.ts`.
+- [ ] Erişilebilirlik (K-191; tarayıcı testi `tests/e2e/erisilebilirlik.spec.ts`):
+  - Sayfada ilk **Tab** sol üstte "İçeriğe atla"yı gösterir; Enter'dan sonra
+    Tab menüye değil sayfa içeriğindeki ilk öğeye gider.
+  - Tab ile gezinirken her bağlantı ve düğmenin çevresinde kırmızı çerçeve
+    görünür (ürün sayfasındaki adet kutusu dahil; panelde de); form
+    alanlarında kenarlık kızarır, ikinci çerçeve çıkmaz; fareyle tıklanan
+    düğmede çerçeve çıkmaz.
+  - Telefonda başlıktaki simgelere, ürün kartındaki kalbe, adet artır/azalt
+    düğmelerine, sepetteki **Kaldır**'a ve pencerelerin **Kapat**'ına
+    simgenin biraz dışından dokununca da çalışır; görünüşleri değişmemiştir.
+  - Dar telefonda (390 px) sepetteki **Kaldır** tam görünür (adet kutusuyla
+    fiyatın altına geçer).
 
 ---
 

@@ -1880,21 +1880,33 @@ Ana sayfa](WEBSITE-KULLANIM.md#3-ana-sayfa)). Kalanlar:
 
 Türkiye'de özel e-ticaret siteleri için genel bir erişilebilirlik
 zorunluluğu bilinmiyor; AB'ye satış yapılırsa durum değişebilir (hukukçuyla
-teyit edilmeli). Lighthouse'un bulduğu hatalar giderildi
-([SEO.md](SEO.md) › 18 › 20); aşağıdakiler isteğe bağlıdır, canlıdan sonra
-yapılır (KARARLAR K-191). Yapılacaklar:
+teyit edilmeli). Lighthouse'un bulduğu hatalar ve genel işler ("İçeriğe
+atla", klavye odağı, simge düğmelerde 44 × 44 dokunma alanı) yapıldı
+([SEO.md](SEO.md) › 18 › 20; KARARLAR K-191). Kalanlar ve öneriler:
 
-1. **"İçeriğe atla" bağlantısı:** Sayfanın en başında, Tab'a basınca
-   görünen bir bağlantı; klavyeyle gezen ziyaretçi menüyü atlayıp doğrudan
-   sayfa içeriğine geçer. Bugün yok.
-2. **Klavye odağı her yerde görünsün:** Tab ile gezinirken seçili düğme ya
-   da bağlantı belirgin bir çerçeveyle görünmeli; bütün sayfalarda
-   denetlenmeli.
-3. **Dokunma alanları:** Telefonda düğme ve bağlantılar en az 44 × 44 piksel
-   olmalı; küçük simge düğmeler (sepetten çıkar, adet artır/azalt vb.)
-   denetlenmeli.
-4. Renk karşıtlığı tasarım aşamasında ele alınacak; yetersiz kalan
+1. Renk karşıtlığı tasarım aşamasında ele alınacak; yetersiz kalan
    renkler: [Ölçüm](#ölçüm-hız) › 20.
+2. **Ana sayfa tanıtım alanında Durdur düğmesi:** alan kendiliğinden
+   kayıyor; fareyle üzerine gelince ya da klavyeyle içine girince duruyor,
+   telefonda durdurulamıyor. Görünür bir Durdur / Oynat düğmesi önerilir.
+3. **Telefon menüsünde bölümlerin açık/kapalı bilgisi:** bölüm düğmeleri
+   açık ya da kapalı olduklarını ekran okuyucuya söylemiyor (üst menüdeki
+   düğmeler söylüyor; WEBSITE-KULLANIM "menü düğmeleri açık ya da kapalı
+   olduklarını söyler" diyor).
+4. **Panelde ve servis panelinde "İçeriğe atla":** bugün yalnızca sitede;
+   panellerde sol menüyü atlamak için de eklenebilir.
+5. **Metin bağlantıları ve sık dizilmiş küçük işaretler:** alt bilgi,
+   kart ve liste bağlantıları (~17 piksel yükseklik), video noktaları (24
+   piksel), Force haritasındaki şehir işaretleri (16 piksel; aynı iş Bayi
+   Bul listesinde de var) ve harita yakınlaştırma düğmeleri (30 piksel)
+   24 piksellik zorunlu ölçüyü karşılıyor; 44 piksele çıkarmak düzeni
+   değiştirir, tasarımla düşünülür.
+6. **Gerçek ekran okuyucuyla elle deneme** (iPhone'da VoiceOver,
+   Android'de TalkBack, bilgisayarda NVDA): otomatik araçların bulamadığı
+   sorunlar için ödeme, üye olma ve garanti kaydı baştan sona denenir.
+7. **Otomatik erişilebilirlik denetimi:** tarayıcı testlerine her sayfada
+   çalışan bir denetim (axe-core) eklenirse yeni bir eksik gönderilmeden
+   yakalanır.
 
 ## Görsel optimizasyonu — önerilen, zorunlu değil
 

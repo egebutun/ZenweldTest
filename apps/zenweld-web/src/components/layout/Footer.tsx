@@ -73,7 +73,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     aria-label={label}
                     title={label}
-                    className="text-zw-ink transition-colors hover:text-zw-red-600"
+                    className="zw-tap relative text-zw-ink transition-colors hover:text-zw-red-600"
                   >
                     <Icon size={20} />
                   </a>
@@ -103,6 +103,7 @@ export function Footer() {
                   onChange={(e) => setEmail(e.target.value)}
                   aria-label={t.footer.newsletterEmail}
                   placeholder={t.footer.newsletterPlaceholder}
+                  data-own-focus=""
                   className="h-12 min-w-0 flex-1 rounded-[4px] border border-zw-grey-300 px-4 text-sm outline-none focus:border-zw-ink"
                 />
                 <button

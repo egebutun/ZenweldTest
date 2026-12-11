@@ -1676,7 +1676,7 @@ Kalın: 90 altı.
 | 17 | Sayfanın çizimini bekleten CSS | Denendi, açılmadı, 27 Kasım 2026; tur 2 ve 4'te yeniden |
 | 18 | Eski tarayıcılar için ek kod | İncelendi, 27 Kasım 2026: kaldırılamıyor; Next.js güncellemelerinde yeniden bakılır |
 | 19 | Sayfanın kodunu çalıştırma süresi | İzleniyor (7 ile) |
-| 20 | Erişilebilirlik | **Araç hataları giderildi**, 27 Kasım 2026; genel işler isteğe bağlı, canlıdan sonra (K-191, 11 Aralık 2026); renk kontrastı tasarımla |
+| 20 | Erişilebilirlik | **Araç hataları giderildi**, 27 Kasım 2026; **genel işler yapıldı**, 11 Aralık 2026 (K-191); renk kontrastı tasarımla |
 | 21 | Kupon denetimi ve kupon kodu araması | Bekliyor (kod incelemesi; SEO sohbetinde) |
 | 22 | Kuponlar paneli ve kupon düzenleme ekranı | Bekliyor (kod incelemesi) |
 | 23 | Siparişlerim bütün siparişleri okuyor | Bekliyor (kod incelemesi) |
@@ -1928,10 +1928,28 @@ Kalın: 90 altı.
         Force sayfasında `zw-red-600` 3,0;
       - koyu zemindeki silik büyük süs yazıları: 1,3;
       - ana sayfa video şeridinde soluk gösterilen yan kartlar.
-    - **Genel erişilebilirlik işleri** ("İçeriğe atla" bağlantısı, klavye
-      odağı, dokunma alanları): isteğe bağlı, canlıdan sonra (sahibinin
-      kararı, 11 Aralık 2026; KARARLAR K-191). Liste:
-      [YAPILACAKLAR.md](YAPILACAKLAR.md#erişilebilirlik--önerilen-zorunlu-değil).
+    - **Genel erişilebilirlik işleri yapıldı (11 Aralık 2026;** sahibinin
+      isteği, KARARLAR K-191): önce "isteğe bağlı, canlıdan sonra" denmişti,
+      aynı gün sahibi şimdi yapılmasını istedi.
+      - "İçeriğe atla" bağlantısı (ilk Tab'da görünür, içeriğe geçirir).
+      - Klavye odağı her yerde 2 px kırmızı çerçeve (`theme.css`; ögenin
+        kendi `outline-none`'ını da geçer). Kendi odak görünüşü olan yerler
+        (`data-own-focus`: kenarlığı kızaran form alanları, servis
+        panelinin mavi halkalı düğmeleri, panel grafikleri) onu korur.
+        Ürün sayfasındaki adet kutusunda ve arama penceresindeki kutuda odak
+        hiç görünmüyordu.
+      - Telefonda (390 px) tarama: 44 pikselden küçük 203 öğe; bunların
+        simge düğmeleri (başlık simgeleri 36, sosyal medya 20, kalp 29,
+        adet artır/azalt 32, Kaldır 34, Kapat 30 piksel …) görünüşleri
+        değişmeden 44 × 44 dokunma alanı aldı (`zw-tap`). Metin bağlantıları
+        ve sık dizilmiş işaretler 24 piksellik zorunlu ölçüyü karşıladığı
+        için değişmedi.
+      - Taramada bulunan hata: telefonda sepetteki **Kaldır** ekranın
+        sağından taşıyordu (yalnızca ~13 pikseli görünüyordu); adet kutusu
+        ve Kaldır dar ekranda alt satıra geçiyor.
+      - Test: `tests/e2e/erisilebilirlik.spec.ts`.
+      - Kalan: renk karşıtlığı (tasarımla); öneriler
+        [YAPILACAKLAR.md](YAPILACAKLAR.md#erişilebilirlik--önerilen-zorunlu-değil).
 
 **Dokunulmayanlar:** React ve Next.js çekirdeği (~115 KB) kaçınılmaz.
 Demo modundaki örnek veri (~47 KB) canlıda (veritabanı modu) tarayıcıya

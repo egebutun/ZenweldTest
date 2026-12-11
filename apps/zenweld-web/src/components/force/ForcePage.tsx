@@ -440,7 +440,7 @@ function ChapterActions({ product }: { product: Product }) {
           onClick={() => favourites.toggle(product.id)}
           aria-label="Favori"
           aria-pressed={liked}
-          className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-white/25 text-white/70 transition-colors hover:border-white hover:text-white"
+          className="zw-tap relative flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-white/25 text-white/70 transition-colors hover:border-white hover:text-white"
         >
           <Heart size={17} className={liked ? "fill-zw-red-500 text-zw-red-500" : ""} />
         </button>

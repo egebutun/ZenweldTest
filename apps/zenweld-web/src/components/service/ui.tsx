@@ -27,6 +27,7 @@ export function ServiceField({
         {...input}
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
+        data-own-focus=""
         className="block h-12 w-full rounded-md border border-sv-line bg-white px-3.5 text-base text-sv-ink outline-none transition-colors placeholder:text-sv-steel/70 focus:border-sv-tint-blue focus:ring-2 focus:ring-sv-tint-blue/25"
       />
       {hint && (
@@ -67,6 +68,8 @@ export function ServiceButton({
     <button
       type="button"
       {...button}
+      // Odak servis panelinin mavi halkasiyla gorunur; genel kirmizi cerceve almaz (theme.css).
+      data-own-focus=""
       className={`inline-flex h-12 items-center justify-center gap-2 rounded-md px-5 text-base font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sv-tint-blue focus-visible:ring-offset-2 disabled:cursor-not-allowed ${look} ${className}`}
     />
   );

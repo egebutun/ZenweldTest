@@ -86,6 +86,21 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 - **Üst menü:** Hesap menüsü **Esc** ile de kapanır; menü düğmeleri açık
   ya da kapalı olduklarını söyler. Arama kutuları ve bülten e-postası
   ekran okuyucuya adıyla okunur.
+- **İçeriğe atla** (KARARLAR K-191): sayfanın ilk bağlantısıdır; ekranda
+  görünmez, ilk **Tab**'da sol üstte belirir. Enter'a basınca menü atlanır,
+  odak sayfa içeriğine geçer (sonraki Tab içerikteki ilk öğeye gider).
+- **Klavye odağı her yerde görünür** (K-191): Tab ile gelinen bağlantı ve
+  düğmenin çevresinde kırmızı çerçeve olur (sitede ve panelde; servis
+  panelinin düğmelerinde kendi mavi halkası). Form alanlarında odak alanın
+  kenarlığının kızarmasıyla görünür. Fareyle tıklanan düğmede çerçeve
+  çıkmaz.
+- **Dokunma alanları** (K-191): telefonda küçük simge düğmelerin
+  (başlıktaki menü, sepet, bayi ve hesap simgeleri; alt bilgideki sosyal
+  medya simgeleri; ürün kartındaki kalp; adet artır/azalt; sepette
+  **Kaldır**; Force sayfasında **Tablodan çıkar** ve kalp; kaydırma okları;
+  sayfa numaraları; pencerelerin **Kapat**'ı) parmakla dokunulan alanı en az
+  44 × 44 pikseldir; görünüşleri değişmez. Sepette dar telefonda adet kutusu
+  ve **Kaldır** fiyatın altına geçer.
 - **KVKK notu:** Kişisel veri alan her formda "Kişisel verileriniz KVKK
   Aydınlatma Metni kapsamında işlenir." yazar; bağlantı `/yasal/kvkk`'ya gider.
 - **Yasal bağlantılar yeni sekmede açılır:** Formlardaki yasal metin

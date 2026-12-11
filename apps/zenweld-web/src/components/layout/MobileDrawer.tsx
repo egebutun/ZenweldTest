@@ -62,7 +62,7 @@ export const MobileDrawer = memo(function MobileDrawer({
       >
         <div className="flex items-center justify-between border-b border-zw-grey-200 px-4 py-4">
           <ZenweldLogo className="h-7 w-auto" />
-          <button onClick={onClose} aria-label={t.common.close} className="p-1">
+          <button onClick={onClose} aria-label={t.common.close} className="zw-tap relative p-1">
             <X size={22} />
           </button>
         </div>

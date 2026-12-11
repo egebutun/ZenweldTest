@@ -12,6 +12,8 @@ export const tr = {
     search: "Ara",
     loading: "Yükleniyor…",
     close: "Kapat",
+    /** Sayfanin ilk baglantisi: menuyu atlayip icerige gecer (Tab ile gorunur; K-191) */
+    skipToContent: "İçeriğe atla",
     cancel: "Vazgeç",
     save: "Kaydet",
     add: "Ekle",

@@ -482,6 +482,8 @@ export function TimeChart({
               onPointerEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
+              // Odak cubugun vurgusuyla gorunur; genel odak cercevesi almaz (theme.css).
+              data-own-focus=""
               className="outline-none"
             />
           ))}
@@ -617,6 +619,8 @@ export function ShareBar({
             onPointerLeave={() => setHover(null)}
             onFocus={() => setHover(p.key)}
             onBlur={() => setHover(null)}
+            // Odak dilimin vurgusuyla gorunur; genel odak cercevesi almaz (theme.css).
+            data-own-focus=""
             className={`h-full outline-none transition-opacity ${i === 0 ? "rounded-l-[4px]" : ""} ${i === visible.length - 1 ? "rounded-r-[4px]" : ""} ${
               hover && hover !== p.key ? "opacity-60" : ""
             }`}

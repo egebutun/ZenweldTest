@@ -298,7 +298,7 @@ function VideoProductCard({ product }: { product: Product }) {
         aria-label={t.product.favourite}
         aria-pressed={liked}
         title={liked ? t.product.removeFavourite : t.product.addFavourite}
-        className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 text-zw-grey-500 transition-colors hover:text-zw-red-600"
+        className="zw-tap absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 text-zw-grey-500 transition-colors hover:text-zw-red-600"
       >
         <Heart size={16} className={liked ? "fill-zw-red-600 text-zw-red-600" : ""} />
       </button>

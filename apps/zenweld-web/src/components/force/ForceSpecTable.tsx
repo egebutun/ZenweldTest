@@ -130,7 +130,7 @@ function Table({
                     onClick={() => onRemove(m.key)}
                     aria-label={`${m.name}: ${f.tableRemove}`}
                     title={f.tableRemove}
-                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-zw-grey-400 transition-colors hover:bg-zw-grey-100 hover:text-zw-ink"
+                    className="zw-tap absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-zw-grey-400 transition-colors hover:bg-zw-grey-100 hover:text-zw-ink"
                   >
                     <X size={16} />
                   </button>
@@ -205,7 +205,7 @@ function TableActions({ product }: { product: Product }) {
           onClick={() => favourites.toggle(product.id)}
           aria-label="Favori"
           aria-pressed={liked}
-          className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-zw-grey-300 text-zw-grey-500 transition-colors hover:border-zw-red-600 hover:text-zw-red-600"
+          className="zw-tap relative flex h-[38px] w-10 shrink-0 items-center justify-center rounded-[4px] border border-zw-grey-300 text-zw-grey-500 transition-colors hover:border-zw-red-600 hover:text-zw-red-600"
         >
           <Heart size={17} className={liked ? "fill-zw-red-600 text-zw-red-600" : ""} />
         </button>

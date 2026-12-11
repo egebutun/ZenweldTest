@@ -139,9 +139,16 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 ### K-191 · Erişilebilirlik: araç hataları giderildi, genel işler isteğe bağlı
 - Lighthouse'un bulduğu erişilebilirlik hataları giderildi (puan 96–97;
   [SEO.md](SEO.md) › 18 › 20).
-- Genel işler ("İçeriğe atla" bağlantısı, her yerde görünen klavye odağı,
-  44 × 44 piksel dokunma alanları) zorunlu değildir; canlıdan sonra
-  yapılır. Renk karşıtlığı sitenin tasarımıyla birlikte ele alınır.
+- Genel işler de yapıldı (sahibinin sonraki isteği): "İçeriğe atla"
+  bağlantısı; klavye odağı sitede, panelde ve servis panelinde her yerde
+  görünür (kırmızı çerçeve; kendi odak görünüşü olan form alanları ve
+  servis panelinin düğmeleri onu korur); telefonda küçük simge düğmelerin dokunma
+  alanı görünüşleri değişmeden en az 44 × 44 pikseldir.
+- Metin bağlantıları (alt bilgi, kartlar, listeler) ve sık dizilmiş küçük
+  işaretler (video noktaları, harita işaretleri) değişmedi: yazının
+  boyu ve aradaki boşlukla 24 piksellik zorunlu ölçüyü karşılar; 44
+  piksele çıkarmak sayfa düzenini değiştirir (tasarımla düşünülür).
+- Renk karşıtlığı sitenin tasarımıyla birlikte ele alınır.
 - AB'ye satış başlarsa zorunluluk yeniden değerlendirilir.
 - **Neden:** Sahibinin kararı: Türkiye'de özel e-ticaret siteleri için
   genel bir erişilebilirlik zorunluluğu bilinmiyor; canlıya çıkışı

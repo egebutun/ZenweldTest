@@ -95,7 +95,8 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                {/* Dar telefonda adet kutusu ve Kaldir sigmazsa alt satira gecer (ekrandan tasmasin). */}
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:flex-col sm:flex-nowrap sm:items-end">
                   <div className="font-display text-xl font-bold">
                     {formatPrice(line.totalIncVat)}
                   </div>
@@ -112,7 +113,7 @@ export default function CartPage() {
                       onClick={() => cart.remove(line.key)}
                       aria-label={t.cart.remove}
                       title={t.cart.remove}
-                      className="rounded-[4px] p-2 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-red-600"
+                      className="zw-tap relative rounded-[4px] p-2 text-zw-grey-500 hover:bg-zw-grey-100 hover:text-zw-red-600"
                     >
                       <Trash2 size={18} />
                     </button>

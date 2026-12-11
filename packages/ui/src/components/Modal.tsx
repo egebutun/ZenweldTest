@@ -64,7 +64,7 @@ export function Modal({ open, onClose, title, children, size = "lg" }: ModalProp
             type="button"
             onClick={onClose}
             aria-label="Kapat"
-            className="rounded-[3px] p-1 text-zw-grey-500 transition-colors hover:bg-zw-grey-100 hover:text-zw-ink zw-focus"
+            className="zw-tap relative rounded-[3px] p-1 text-zw-grey-500 transition-colors hover:bg-zw-grey-100 hover:text-zw-ink zw-focus"
           >
             <X size={20} />
           </button>

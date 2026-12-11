@@ -55,7 +55,7 @@ export function ProductCard({
         aria-label={t.product.favourite}
         aria-pressed={favourites.has(product.id)}
         title={favourites.has(product.id) ? t.product.removeFavourite : t.product.addFavourite}
-        className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 text-zw-grey-500 transition-colors hover:text-zw-red-600"
+        className="zw-tap absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 text-zw-grey-500 transition-colors hover:text-zw-red-600"
       >
         <Heart
           size={17}

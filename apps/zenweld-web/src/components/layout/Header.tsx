@@ -136,7 +136,7 @@ export function Header() {
         {/* Dar telefonda (≤ 375px) tek satira sigsin diye bosluklar daralir. */}
         <div className="zw-container flex h-[72px] items-center gap-2 sm:gap-4">
           <button
-            className="-ml-1 rounded-[3px] p-2 text-zw-ink lg:hidden zw-focus"
+            className="zw-tap relative -ml-1 rounded-[3px] p-2 text-zw-ink lg:hidden zw-focus"
             onClick={() => setDrawerOpen(true)}
             aria-label="Menü"
             aria-expanded={drawerOpen}
@@ -224,7 +224,7 @@ export function Header() {
                 menusunde de var. */}
             <Link
               href="/yetkili-bayi-ve-servis-agi"
-              className="rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 max-[359px]:hidden lg:hidden xl:block"
+              className="zw-tap relative rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 max-[359px]:hidden lg:hidden xl:block"
               aria-label={t.nav.findDealer}
               title={t.nav.findDealer}
             >
@@ -233,7 +233,7 @@ export function Header() {
 
             <Link
               href="/sepet"
-              className="relative rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100"
+              className="zw-tap relative rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100"
               aria-label={t.cart.title}
               title={t.cart.title}
             >
@@ -248,7 +248,7 @@ export function Header() {
             <div className="relative">
               <button
                 onClick={() => setAccountOpen((v) => !v)}
-                className="flex items-center gap-1 rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 zw-focus"
+                className="zw-tap relative flex items-center gap-1 rounded-[4px] p-2 text-zw-ink transition-colors hover:bg-zw-grey-100 zw-focus"
                 aria-label={t.nav.account}
                 aria-expanded={accountOpen}
               >

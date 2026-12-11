@@ -112,12 +112,12 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             onKeyDown={onKeyDown}
             aria-label={t.common.search}
             placeholder={t.search.placeholder}
-            className="h-10 w-full border-0 text-base outline-none placeholder:text-zw-grey-400"
+            className="h-10 w-full border-0 text-base placeholder:text-zw-grey-400"
           />
           <button
             onClick={onClose}
             aria-label={t.common.close}
-            className="shrink-0 rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
+            className="zw-tap relative shrink-0 rounded-[3px] p-1.5 text-zw-grey-500 hover:bg-zw-grey-100"
           >
             <X size={18} />
           </button>

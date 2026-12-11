@@ -372,6 +372,7 @@ export function ServiceRequestView({ id, points: serverPoints }: { id: string; p
               value={note}
               maxLength={500}
               onChange={(e) => setNote(e.target.value)}
+              data-own-focus=""
               className="block min-h-20 w-full rounded-md border border-sv-line bg-white p-3 text-base outline-none focus:border-sv-tint-blue"
             />
             <div className="flex flex-wrap gap-2">

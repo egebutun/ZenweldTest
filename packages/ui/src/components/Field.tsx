@@ -42,7 +42,7 @@ export function Label({
 }
 
 export function Input({ className = "", id, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input id={useFieldId(id)} className={`${base} ${className}`} {...rest} />;
+  return <input id={useFieldId(id)} data-own-focus="" className={`${base} ${className}`} {...rest} />;
 }
 
 export function Textarea({
@@ -50,7 +50,7 @@ export function Textarea({
   id,
   ...rest
 }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea id={useFieldId(id)} className={`${base} min-h-28 ${className}`} {...rest} />;
+  return <textarea id={useFieldId(id)} data-own-focus="" className={`${base} min-h-28 ${className}`} {...rest} />;
 }
 
 export function Select({
@@ -60,7 +60,7 @@ export function Select({
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select id={useFieldId(id)} className={`${base} ${className}`} {...rest}>
+    <select id={useFieldId(id)} data-own-focus="" className={`${base} ${className}`} {...rest}>
       {children}
     </select>
   );

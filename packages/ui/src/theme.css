@@ -108,6 +108,54 @@ h1, h2, h3, h4, .font-display {
   outline-offset: 2px;
 }
 
+/* KLAVYE ODAGI (KARARLAR K-191; site, panel ve servis paneli)
+ * Klavyeyle (Tab) gezinirken odaklanan baglanti, dugme ve alan her yerde
+ * ayni kirmizi cerceveyle gorunur; fareyle tiklanan dugmede cerceve cikmaz
+ * (:focus-visible). Kural katmansizdir: ogenin kendi "outline-none" sinifini
+ * da gecer, odak hicbir yerde gizlenmez. Pencere kutulari ve sayfa icerigi
+ * (tabindex=-1) cerceve almaz. Odagi kendisi gosteren ogeler
+ * (data-own-focus) haric tutulur: odakta kenarligi kizaran form alanlari
+ * (Field), servis panelinin mavi halkali dugme ve alanlari, paneldeki
+ * grafik cubuklari. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):not([data-own-focus]):focus-visible {
+  outline: 2px solid var(--color-zw-red-600);
+  outline-offset: 2px;
+}
+
+/* ICERIGE ATLA (KARARLAR K-191): sayfanin ilk baglantisi; ekranda yoktur,
+ * Tab'a basinca sol ustte gorunur ve menuyu atlayip sayfa icerigine
+ * (main#icerik) gecirir. */
+.zw-skip {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 1000;
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-zw-ink);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+}
+.zw-skip:focus {
+  top: 8px;
+}
+
+/* DOKUNMA ALANI (KARARLAR K-191): kucuk simge dugmelerde ogenin gorunusu
+ * degismeden parmakla dokunulan alan en az 44x44 piksel olur (gorunmez bir
+ * katman ogenin ortasina yerlesir). Ogenin konumu relative ya da absolute
+ * olmalidir (zw-tap konum vermez; absolute ogenin konumunu bozmamak icin). */
+.zw-tap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
 /* Leaflet harita — varsayilan z-index'i header'in altina cek */
 .leaflet-container {
   z-index: 0;

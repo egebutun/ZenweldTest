@@ -179,7 +179,7 @@ export function ProductSupportChat({ product }: { product: Product }) {
             <button
               onClick={() => setOpen(false)}
               aria-label={t.common.close}
-              className="rounded-[4px] p-1 hover:bg-white/10"
+              className="zw-tap relative rounded-[4px] p-1 hover:bg-white/10"
             >
               <X size={18} />
             </button>

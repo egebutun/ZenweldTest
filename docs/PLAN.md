@@ -547,5 +547,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - menü düzeni ve sayfalar (K-102);
   - yöneticinin kendi şifresini değiştirmesi.
 - **Önerilen, zorunlu değil:**
-  - erişilebilirlik ("İçeriğe atla", klavye odağı, dokunma alanları; K-191);
+  - erişilebilirlik önerileri (tanıtım alanında Durdur düğmesi, telefon
+    menüsünde açık/kapalı bilgisi, panellerde İçeriğe atla, metin
+    bağlantıları, ekran okuyucuyla deneme, otomatik denetim; K-191);
   - görsel optimizasyonu (`next/image`).

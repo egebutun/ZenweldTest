@@ -32,7 +32,7 @@ export function Pager({
   if (pageCount <= 1) return null;
   const href = (n: number) => hrefFor?.(n) ?? `${pagePath(basePath, n)}${query}`;
   const numbers = visiblePages(page, pageCount);
-  const arrow = "flex h-10 w-10 items-center justify-center rounded-[4px] border border-zw-grey-200";
+  const arrow = "zw-tap relative flex h-10 w-10 items-center justify-center rounded-[4px] border border-zw-grey-200";
 
   return (
     <nav aria-label={t.pagination.label} className="mt-10 flex flex-wrap items-center justify-center gap-2">
@@ -54,7 +54,7 @@ export function Pager({
           <span
             key={n}
             aria-current="page"
-            className="flex h-10 min-w-10 items-center justify-center rounded-[4px] border-2 border-zw-red-600 bg-zw-red-50 px-3 font-semibold"
+            className="zw-tap relative flex h-10 min-w-10 items-center justify-center rounded-[4px] border-2 border-zw-red-600 bg-zw-red-50 px-3 font-semibold"
           >
             {n}
           </span>
@@ -63,7 +63,7 @@ export function Pager({
             key={n}
             href={href(n)}
             aria-label={fill(t.pagination.page, { page: n })}
-            className="flex h-10 min-w-10 items-center justify-center rounded-[4px] border border-zw-grey-200 px-3 font-semibold hover:border-zw-grey-500"
+            className="zw-tap relative flex h-10 min-w-10 items-center justify-center rounded-[4px] border border-zw-grey-200 px-3 font-semibold hover:border-zw-grey-500"
           >
             {n}
           </Link>

@@ -201,6 +201,10 @@ alan seçilir, ekran okuyucu alanı etiketiyle okur.
 
 **Klavye ve ekran okuyucu:**
 
+- Tab ile gelinen bağlantı, düğme ve alanın çevresinde kırmızı çerçeve
+  olur (sitede de aynı; KARARLAR K-191). Kendi odak görünüşü olan yerler
+  onu korur: ortak form alanlarında kenarlık kızarır, grafiklerde çubuk ya
+  da dilim vurgulanır.
 - Açılır satırlar (Mesajlar, Bayilik Başvuruları, Servis Kayıtları, İade
   Talepleri, E-posta, Stok › Ürün bazında) satırın sonundaki ok
   düğmesiyle klavyeden de açılır (Tab, sonra Enter ya da boşluk); ekran

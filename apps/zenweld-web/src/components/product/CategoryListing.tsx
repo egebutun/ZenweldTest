@@ -193,7 +193,7 @@ export function CategoryListing({ section, categorySlug, page: initialPage = 1 }
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 id={filterTitleId} className="font-display text-xl font-bold uppercase">{t.filters.title}</h2>
-              <button onClick={() => setMobileFiltersOpen(false)} aria-label={t.common.close}>
+              <button onClick={() => setMobileFiltersOpen(false)} aria-label={t.common.close} className="zw-tap relative">
                 <X size={22} />
               </button>
             </div>

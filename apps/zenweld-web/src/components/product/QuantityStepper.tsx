@@ -45,7 +45,7 @@ export function QuantityStepper({
     setDraft(null);
     set(n);
   };
-  const button = `flex ${size === "sm" ? "w-8" : "w-10"} items-center justify-center text-zw-grey-600 hover:text-zw-ink disabled:opacity-30`;
+  const button = `zw-tap relative flex ${size === "sm" ? "w-8" : "w-10"} items-center justify-center text-zw-grey-600 hover:text-zw-ink disabled:opacity-30`;
   return (
     <div className={`flex shrink-0 items-stretch rounded-[4px] border border-zw-grey-300 bg-white ${height}`}>
       <button type="button" aria-label={t.cart.decrease} className={button} disabled={value <= 1} onClick={() => step(value - 1)}>
@@ -67,7 +67,7 @@ export function QuantityStepper({
           } else setDraft(e.target.value);
         }}
         onBlur={() => setDraft(null)}
-        className={`${size === "sm" ? "w-9 min-w-0 grow" : "w-12"} border-x border-zw-grey-200 bg-white text-center text-sm font-semibold text-zw-ink [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none`}
+        className={`${size === "sm" ? "w-9 min-w-0 grow" : "w-12"} border-x border-zw-grey-200 bg-white text-center text-sm font-semibold text-zw-ink [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none`}
       />
       <button
         type="button"
