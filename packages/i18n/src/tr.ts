@@ -568,6 +568,7 @@ export const tr = {
     invoiceFileHint: "Faturanın okunaklı bir fotoğrafı ya da PDF'i; en fazla {max} MB",
     invoiceFileChosen: "Seçilen dosya: {name}",
     invoiceNoRequired: "Fatura numarasını yazın.",
+    invoiceNoTooLong: "Fatura numarası en fazla 40 karakter olabilir.",
     invoiceDateInvalid: "Geçerli bir fatura tarihi girin.",
     invoiceDateFuture: "Fatura tarihi bugünden sonra olamaz.",
     invoiceFileRequired: "Faturanızın fotoğrafını ya da PDF'ini ekleyin.",

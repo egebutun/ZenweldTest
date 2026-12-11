@@ -1,6 +1,6 @@
 # Plan — Canlıya Kadar Kalan İşler (Sıralı)
 
-Son güncelleme: 2026-12-10.
+Son güncelleme: 2026-12-11.
 
 Canlıya çıkana kadar kalan **bütün** işler burada, yapılacak sırayla.
 
@@ -47,37 +47,12 @@ cevaplara bağlıdır.
 
 ## 1. Kod işleri (karar beklemeyen) — Kod
 
-1. **İş kuralları** (kod incelemesinin 4. parçası; ertelenen iş):
-   - Fatura no 40 karakterden uzunsa hata versin; bugün sunucu sessizce
-     kesiyor (`packages/data/src/warranty.ts`), sınır yalnızca tarayıcıda.
-   - Tahmini komisyon kuralı ekrandan (`OrderDetailClient.tsx`)
-     `packages/data`'ya alınır; IS-KURALLARI › 5'e "Kod" satırı ve test.
-   - Eski garanti kuralı (`warrantyExpiryDate`, `warrantyExpiry`)
-     kaldırılır; test `warrantyTerms`'e geçer (örnek veri geçti, K-176).
-   - Kopyalar tek yere:
-     - gün denetimi (`isDay` / `isValidDateKey`);
-     - kuruş yuvarlaması;
-     - sütun başlığı sadeleştirme;
-     - sitede yeniden yazılan kurallar: `clampQuantity`, `minutesBetween`,
-       havale son ödeme anı, iki yerdeki "Tamamlandı" denetimi.
-   - Sayı alanları yalnızca rakam kabul etsin: bugün işçilik dakikasında
-     "1e2" 6000, şema numarasında "0x10" 16 sayılıyor.
+1. **İş kuralları** (kod incelemesinin 4. parçasından kalan):
    - `service-work.ts`'teki iki tip zorlaması; büyük tipler
      (`Order.payment`, `ServiceRequest`) en sona.
-   - **Tarih yardımcılarının testleri** (ertelenen iş): `toDateTimeLocal`,
-     `fromDateTimeLocal`, `localDateKey`. `addMonthsToDate` bozuk girdide
-     hata versin; bugün "NaN-NaN-NaN" döndürüp geçerli sayılıyor. Ay sonu
-     davranışı 2 › 16'ya bağlı.
-   - **Diğer eksik testler:**
-     - `slugify`, posta kodu, `parseNumber` ("0.500", "12.500");
-     - fatura numarasında i/I, doğrudan satış + eşleşmeyen ürün, yeni
-       fatura tarihi;
-     - örnek verinin kurallara uyması;
-     - panel kuralları: `optionDefinitionError`, `categoryFiltersError`,
-       `retailerDraftError`, `salesRepDraftError`, `eventDraftError`,
-       `validLocation`, `orderItemsFromLines`.
-   - Talep koduyla arama tek yardımcıda (ek not 5.3); 2 › 17'deki seri
-     numarası kararıyla birlikte.
+   - Stok dosyasında "0.500" 500 okunuyor (noktadan sonra 3 rakam binlik
+     sayılıyor); 0 ile başlayan sayı binlik olamaz, 0,5 okunmalı
+     (`packages/data/src/stock.ts` › `parseNumber`; testte bulundu).
 2. **Küçük kod işleri:**
    - İşlem Kaydı'nda "Görünüm" ve "Stok ayarı" kayıtlarının bağlantısı
      Mağaza Ayarları'nı açıyor; doğrusu Görünüm ve Stok ekranları
@@ -177,47 +152,44 @@ K-136 › 8).
 
 16. **Ay sonunda ay ekleme taşıyor (K-40):** 31.08.2026 + 6 ay →
     03.03.2027 (28.02.2027 olmalı). Öneri: ayın son gününe sabitlensin.
-17. **Seri ve talep numarasında boşluk ve İ/I:** belge "önemsiz" diyor, kod
-    "ZW 12" ile "ZW12"yi eşleştirmiyor. Öneri: kod düzeltilsin (tek
-    yardımcı).
 
 **Metinler ve görünüm**
 
-18. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
+17. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
     kural mesajları `packages/data`'da, panel metinleri ekranlarda.
     - Öneri: kural gerçek düzene göre yazılsın.
     - Kampanya rozetindeki "'e kadar" eki saatlerde yanlış düşüyor ("00:30'e
       kadar"; **ertelenen iş**). Öneri: "Bitiş: {tarih}". Rozetin metni de
       bu karara bağlı.
-19. **"Anasayfaya Dön" mü "Ana sayfaya dön" mü** (**ertelenen iş**)? Panelde
+18. **"Anasayfaya Dön" mü "Ana sayfaya dön" mü** (**ertelenen iş**)? Panelde
     ve KARARLAR'da "Anasayfa" yaygın.
-20. **Henüz canlıda olmadığını ima eden metinler (K-02).** Öneri: durumu
+19. **Henüz canlıda olmadığını ima eden metinler (K-02).** Öneri: durumu
     söylemeyen metin.
     - Panelde: "site veritabanına bağlandığında", "kurulunca açılacak",
       "E-posta servisi bu sitede ayarlı olmadığı için".
     - Garanti Sorgulama'da: "Örnek sorgulama için: ZW250-2026-004821".
-21. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
+20. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
     giriş dahil). Öneri: yalnızca anasayfada.
-22. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
+21. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-23. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
+22. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
     "Makinası", "online". Öneri: "Mağaza / Teşhir Salonu", "Tam Dijital",
     "Makinesi".
 
 **SEO, erişilebilirlik ve veri**
 
-24. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
+23. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
     haritasındaki 147 adresin 55'i ürünsüz. Öneri: ürün gelene kadar
     `noindex` ve haritada yok.
-25. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
+24. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
     B8.3): bağlantılar sayfada nerede dursun?
-26. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
+25. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
     YAPILACAKLAR "önerilen, zorunlu değil" diyor. Hangisi esas?
-27. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+26. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-28. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+27. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-29. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+28. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -352,7 +324,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 25);
+  - B8.3 menü bağlantıları (karar 2 › 24);
   - B8.4 kapaksız video;
   - B8.5 yapısal veride elle KDV;
   - B8.6 SEO.md'deki eski bilgiler.

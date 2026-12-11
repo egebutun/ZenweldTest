@@ -23,7 +23,7 @@ import { writeAudit, type Actor, type AuditDb } from "./audit";
 import { checkOptionalRow, checkRow, fail, isFailure, newId, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
 import { dealerStockRow, readCatalog, readDealers, readRetailers, readSettings, retailerStockRow, stockImportRow } from "./read";
 import * as s from "./schema";
-import { newestFirst } from "@zenweld/utils";
+import { newestFirst, round2 } from "@zenweld/utils";
 import { iso } from "./rows";
 import { lockName } from "./lock";
 
@@ -262,7 +262,7 @@ export async function adminSetStockLevel(db: AuditDb, actor: Actor, input: Input
   const before = row && { quantity: row.quantity, price: row.price, url: row.url };
   const after = {
     quantity: (quantity as number | undefined) ?? row?.quantity ?? 0,
-    price: price === undefined ? (row?.price ?? null) : price === null ? null : Math.round((price as number) * 100) / 100,
+    price: price === undefined ? (row?.price ?? null) : price === null ? null : round2(price as number),
     url: url === undefined ? (row?.url ?? null) : url === null ? null : (url as string).trim(),
   };
   if (row && before && before.quantity === after.quantity && before.price === after.price && before.url === after.url) return unchanged(row);

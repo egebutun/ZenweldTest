@@ -3,18 +3,18 @@ import {
   accountPoint,
   CENTER_POINT,
   SERVICE_FLOW_ERRORS,
+  normalizeRequestCode,
   normalizeSerial,
   reopensRequest,
   adminActor,
   adminServiceActionError,
   applyAdminServiceAction,
   applyServiceAction,
-  completionError,
   matchesStatusQuery,
   memberServiceRequest,
   pointOf,
   seesInvoice,
-  serviceActionError,
+  serviceActionProblem,
   serviceActor,
   servicePoints,
   serviceView,
@@ -174,7 +174,7 @@ export async function serviceRequestAct(
   if (!current || !point) return fail(404, tr.panel.recordNotFound);
   const points = await readServicePoints(db);
   // Garanti disi is onaylanmadan tamamlanmaz (5.2; K-153); merkez yoksa devir yok.
-  const problem = serviceActionError(current, action, { point }, points) ?? (action.type === "status" && action.status === "done" ? completionError(current) : null);
+  const problem = serviceActionProblem(current, action, { point }, points);
   if (problem) return fail(400, problem);
   const me = points.find((p) => p.id === point) ?? { name: account.serviceName };
   const by = { point, actor: serviceActor(me, account.contactName) };
@@ -321,7 +321,7 @@ export async function memberServiceRequests(db: AuditDb, userId: string): Promis
 
 /** Uye olmayan musterinin durum sorgusu: talep no ve telefonun son 4 hanesi; eslesmezse null. */
 export async function findServiceRequestStatus(db: AuditDb, code: unknown, last4: unknown): Promise<MemberServiceRequest | null> {
-  const wanted = text(code, 40).toUpperCase();
+  const wanted = normalizeRequestCode(text(code, 40));
   if (!wanted) return null;
   const [found] = await readServiceRequests(db, sql`upper(${s.serviceRequests.code}) = ${wanted}`);
   if (!found || !matchesStatusQuery(found, wanted, text(last4, 8))) return null;

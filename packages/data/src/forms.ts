@@ -1,4 +1,4 @@
-import { addMonthsToDate, TURKEY_OFFSET_MS } from "@zenweld/utils";
+import { addMonthsToDate } from "@zenweld/utils";
 import { isEmailAddress } from "./email";
 import { turkeyYear } from "./orders";
 import { isValidBusinessTaxNumber } from "./payment";
@@ -28,13 +28,20 @@ export const clampQuoteQuantity = (quantity: number) =>
 export const serviceCodePrefix = (at: Date) => `SRV-${turkeyYear(at)}-`;
 export const FORM_CODE_DIGITS = 4;
 
-/** Seri numarasi bosluksuz basa/sona, buyuk harfle karsilastirilir ve saklanir. */
-export const normalizeSerial = (serial: string) => serial.trim().toUpperCase();
+/**
+ * Seri ve talep numarasinin yazilisi onemsiz (KARARLAR K-178): bosluklar
+ * atilir, buyuk harfe cevrilir; Turkce İ ve ı da I sayilir ("zw 12" =
+ * "ZW12", "zwİ" = "ZWI"). Turkce buyutme kullanilmaz ("i" → "I"). Ayrik
+ * yazilmis noktali i (i + U+0307; Mac'ten kopyalanan metin) de I olur.
+ */
+const foldRecordNumber = (value: string) => value.replace(/\s+/g, "").replace(/\u0307/g, "").toUpperCase().replace(/İ/g, "I");
+/** Seri numarasi bu bicimle karsilastirilir ve saklanir. */
+export const normalizeSerial = foldRecordNumber;
+/** Talep numarasi (SRV-…) bu bicimle aranir: durum sorgusu, ucret onayi, deneme sayaci. */
+export const normalizeRequestCode = foldRecordNumber;
 export const isValidPostalCode = (value: string) => /^\d{5}$/.test(value);
 /** Satici firmanin VKN'si (10 hane) ya da sahis firmasinda T.C. kimlik no (11 hane); saglamasi tutmali. */
 export const isValidSellerTaxNumber = (value: string) => isValidBusinessTaxNumber(value);
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Zenweld urunlerinin garanti suresi (ay; KARARLAR K-139): yeni urunun
@@ -42,17 +49,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * serisinin +1 yili (+12 ay; K-166) ayrica eklenir.
  */
 export const DEFAULT_WARRANTY_MONTHS = 24;
-
-/**
- * Garanti bitis tarihi (YYYY-AA-GG): kayit gunu (Turkiye saati) + urunun
- * garanti suresi, uzatilmis garantide +12 ay. Formda satin alma tarihi
- * sorulmadigi icin sure kayit tarihinden baslar.
- */
-export function warrantyExpiryDate(registeredAt: Date, months: number, extended: boolean): string {
-  const local = new Date(registeredAt.getTime() + TURKEY_OFFSET_MS);
-  const end = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + months + (extended ? 12 : 0), local.getUTCDate()));
-  return `${end.getUTCFullYear()}-${pad(end.getUTCMonth() + 1)}-${pad(end.getUTCDate())}`;
-}
 
 /**
  * Panelde "uzatilmis garanti" acilip kapaninca bitis tarihine 12 ay eklenir

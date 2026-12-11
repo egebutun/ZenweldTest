@@ -6,6 +6,7 @@ import {
   SERVICE_REASON_LABELS,
   isOpenRequest,
   isUnanswered,
+  minutesBetween,
   pointOf,
   requestDurations,
   serviceCosts,
@@ -26,11 +27,11 @@ import {
   makeRange,
   metricOf,
   ratio,
-  round2,
   sum,
   top,
   type RangeKey,
 } from "./admin-stats";
+import { round2 } from "@zenweld/utils";
 
 /**
  * YONETIM PANELI ANA SAYFASI — TEKNIK SERVIS SEKMESI (7. asama; K-135, K-157)
@@ -84,7 +85,6 @@ const cancelOf = (r: Request) => {
 /** Ilk ustlenme ani; servisin kendi actigi talepte yok (hic atanmadi). */
 const acceptedAt = (r: Request) => (r.origin === "service" ? undefined : (r.events ?? []).find((e) => e.status === "accepted")?.at);
 
-const minutesBetween = (from: string, to: string) => Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
 const avgRound = (xs: number[]) => {
   const a = average(xs);
   return a === null ? null : Math.round(a);

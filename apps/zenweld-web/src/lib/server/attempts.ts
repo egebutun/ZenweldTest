@@ -1,3 +1,4 @@
+import { normalizeRequestCode } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { fill } from "@zenweld/utils";
 
@@ -45,8 +46,8 @@ const byIp: Counter = { entries: new Map(), sweptAt: 0 };
 const byCode: Counter = { entries: new Map(), sweptAt: 0 };
 const panelByIp: Counter = { entries: new Map(), sweptAt: 0 };
 
-/** Talep numarasi sayacin anahtari: buyuk harf, bosluksuz (sorgudaki gibi). */
-const codeKey = (code: unknown) => (typeof code === "string" ? code.trim().toUpperCase().slice(0, 40) : "");
+/** Talep numarasi sayacin anahtari: sorgudaki gibi ilk 40 karakter, bosluksuz, buyuk harf (K-178). */
+const codeKey = (code: unknown) => (typeof code === "string" ? normalizeRequestCode(code.trim().slice(0, 40)) : "");
 
 function blocked(counter: Counter, key: string, now: number): boolean {
   if (!key) return false;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { addMonthsToDate, fromDateTimeLocal, slugify, slugifyDraft, toDateTimeLocal, turkeyDateKey } from "@zenweld/utils";
+import { addMonthsToDate, fromDateTimeLocal, parseDigits, round2, slugify, slugifyDraft, toDateTimeLocal, turkeyDateKey } from "@zenweld/utils";
 
 /**
  * "Bugun" ve panelin tarih-saat alanlari Turkiye saatiyle (UTC+3) calisir;
@@ -60,6 +60,27 @@ describe("tarihe ay ekleme", () => {
     expect(addMonthsToDate("2026-01-31", 1)).toBe("2026-03-03");
     process.env.TZ = "America/Los_Angeles";
     expect(addMonthsToDate("2026-03-08", 12)).toBe("2027-03-08");
+  });
+
+  it("okunamayan tarih ya da ay sayısı hata verir (\"NaN-NaN-NaN\" dönmez)", () => {
+    expect(() => addMonthsToDate("", 12)).toThrow();
+    expect(() => addMonthsToDate("tarih", 12)).toThrow();
+    expect(() => addMonthsToDate("2026-03", 12)).toThrow();
+    expect(() => addMonthsToDate("2026-03-15", Number.NaN)).toThrow();
+  });
+});
+
+describe("sayı yardımcıları", () => {
+  it("yalnızca rakam: başka yazım NaN", () => {
+    expect(parseDigits("42")).toBe(42);
+    expect(parseDigits(" 007 ")).toBe(7);
+    for (const text of ["", " ", "1e2", "0x10", "1.5", "1,5", "-3", "+3", "12a"]) expect(parseDigits(text), text).toBeNaN();
+  });
+
+  it("iki ondalığa (kuruşa) yuvarlama", () => {
+    expect(round2(1.005 * 1000)).toBe(1005);
+    expect(round2(10.456)).toBe(10.46);
+    expect(round2(0.1 + 0.2)).toBe(0.3);
   });
 });
 

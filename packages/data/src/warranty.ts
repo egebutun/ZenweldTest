@@ -167,12 +167,16 @@ export interface WarrantyForm {
   hasInvoiceFile: boolean;
 }
 
+/** Fatura numarasinin en fazla uzunlugu (form, sunucu ve kayit ayni sinir). */
+export const INVOICE_NO_MAX = 40;
+
 /** Formun sorunu; metni tr.warranty[...] */
 export type WarrantyProblem =
   | "required"
   | "invalidPostalCode"
   | "invalidSellerTaxNumber"
   | "invoiceNoRequired"
+  | "invoiceNoTooLong"
   | "invoiceDateInvalid"
   | "invoiceDateFuture"
   | "invoiceFileRequired"
@@ -218,11 +222,13 @@ export function checkInvoiceFields(
   const invoiceNo = form.invoiceNo.trim();
   const invoiceDate = form.invoiceDate.trim();
   if (!invoiceNo) return { ok: false, problem: "invoiceNoRequired" };
+  // Uzun numara kesilmez, reddedilir (tarayici da ayni siniri koyar).
+  if (invoiceNo.length > INVOICE_NO_MAX) return { ok: false, problem: "invoiceNoTooLong" };
   if (!isValidDateKey(invoiceDate)) return { ok: false, problem: "invoiceDateInvalid" };
   if (invoiceDate > today) return { ok: false, problem: "invoiceDateFuture" };
   if (!isValidSellerTaxNumber(form.sellerTaxNumber.trim())) return { ok: false, problem: "invalidSellerTaxNumber" };
   if (!form.hasInvoiceFile) return { ok: false, problem: "invoiceFileRequired" };
-  return { ok: true, invoice: { invoiceNo: invoiceNo.slice(0, 40), sellerTaxNumber: form.sellerTaxNumber.trim(), purchaseDate: invoiceDate } };
+  return { ok: true, invoice: { invoiceNo, sellerTaxNumber: form.sellerTaxNumber.trim(), purchaseDate: invoiceDate } };
 }
 
 /**

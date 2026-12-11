@@ -12,6 +12,7 @@ import {
   type OrderAddress,
   type OrderInvoice,
   type PaymentMethod,
+  transferDueAt,
 } from "@zenweld/data";
 import {
   getShopSettings,
@@ -326,7 +327,7 @@ export default function CheckoutPage() {
         payment:
           method === "card"
             ? { ...draft.payment, paidAt: new Date().toISOString() }
-            : { ...draft.payment, dueAt: new Date(now.getTime() + shop.transferDueDays * 86_400_000).toISOString() },
+            : { ...draft.payment, dueAt: transferDueAt(now, shop.transferDueDays) },
         termsAcceptedAt: now.toISOString(),
       });
 

@@ -32,6 +32,12 @@ export const RETURN_CODE_DIGITS = 4;
 export const PAYMENT_EXPIRED_NOTE = "Ödeme süresi doldu";
 
 /**
+ * Havale/EFT siparisinin son odeme ani: siparis ani + magazanin havale suresi
+ * (gun). Sure bu anin Turkiye'deki gununun sonunda dolar (isTransferExpired).
+ */
+export const transferDueAt = (orderedAt: Date, dueDays: number) => new Date(orderedAt.getTime() + dueDays * 86_400_000).toISOString();
+
+/**
  * Havale/EFT odeme suresi doldu mu? Musteriye son odeme GUNU gosterildigi
  * icin sure o gunun sonunda (Turkiye saatiyle 23:59) dolar, siparis
  * saatinde degil.

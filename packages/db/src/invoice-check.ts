@@ -3,6 +3,7 @@ import {
   INVOICE_NOTE_MAX,
   invoiceDecisionError,
   invoiceDecisionFields,
+  normalizeSerial,
   isInvoiceDecision,
   type ForceSeller,
   type MachineSerial,
@@ -43,7 +44,7 @@ export async function readInvoiceChecks(db: AuditDb): Promise<InvoiceCheckData> 
   const ids = warranties.map((w) => w.id);
   const stamps = await db.select({ id: t.id, updatedAt: t.updatedAt }).from(t).where(inArray(t.id, ids));
   const updatedAt = new Map(stamps.map((r) => [r.id, r.updatedAt.toISOString()]));
-  const serialNumbers = [...new Set(warranties.map((w) => w.serialNumber.toUpperCase()))];
+  const serialNumbers = [...new Set(warranties.map((w) => normalizeSerial(w.serialNumber)))];
   const serials = await db
     .select()
     .from(s.machineSerials)

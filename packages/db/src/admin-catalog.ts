@@ -38,6 +38,7 @@ import {
   type WeldingProcess,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
+import { round2 } from "@zenweld/utils";
 import { changedFields, writeAudit, type Actor, type AuditDb } from "./audit";
 import { movePath, parseSeo, releasePath, validSlug } from "./links";
 import { checkRow, direction, fail, isFailure, newId, record, reorder, saved, text, unchanged, type PanelResult, type Saved } from "./panel";
@@ -786,7 +787,7 @@ function parseSpecs(value: unknown): SpecRow[] | null {
 /** Para: 0 ya da artı, en fazla iki ondalık (kolon numeric(12,2)). */
 const money = (value: unknown, allowNegative = false): number | null =>
   typeof value === "number" && Number.isFinite(value) && Math.abs(value) < 1e10 && (allowNegative || value >= 0)
-    ? Math.round(value * 100) / 100
+    ? round2(value)
     : null;
 
 const isoOrUndefined = (value: unknown): string | undefined | null => {

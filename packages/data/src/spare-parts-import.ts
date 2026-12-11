@@ -1,3 +1,4 @@
+import { round2 } from "@zenweld/utils";
 import { simplifyCell } from "./csv";
 import { isValidPrice, parsePrice } from "./service-prices";
 import type { Product, SparePart } from "./types";
@@ -79,7 +80,7 @@ function detectColumns(table: unknown[][]) {
 
 /** Fiyat hucresi: Excel sayisi ya da Turkce yazim ("1.250,50"). */
 function priceOf(value: unknown): number {
-  if (typeof value === "number") return Math.round(value * 100) / 100;
+  if (typeof value === "number") return round2(value);
   return parsePrice(text(value));
 }
 

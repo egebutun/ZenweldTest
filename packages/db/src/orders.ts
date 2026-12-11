@@ -42,6 +42,7 @@ import {
   type ReturnRequest,
   type ShopSettings,
   type User,
+  transferDueAt,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { fill, formatPrice } from "@zenweld/utils";
@@ -293,7 +294,7 @@ export async function placeOrder(
       commissionPercent: posCommission(pos, option.count),
     };
   } else {
-    payment = { method, dueAt: new Date(at.getTime() + shop.transferDueDays * 86_400_000).toISOString() };
+    payment = { method, dueAt: transferDueAt(at, shop.transferDueDays) };
   }
   const total = totals.total + fee;
   const expected = Number(input.expectedTotal);

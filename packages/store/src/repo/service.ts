@@ -12,11 +12,11 @@ import {
   chargeLine,
   chargeLineError,
   closeUnrepairedError,
-  completionError,
   customerDecision,
   decideApprovalError,
   isPartChangeReason,
   matchesStatusQuery,
+  normalizeRequestCode,
   memberServiceRequest,
   openRequestFor,
   reopenConflictError,
@@ -25,12 +25,11 @@ import {
   removeChargeError,
   removeLineError,
   pointFields,
-  serviceActionError,
+  serviceActionProblem,
   sendApprovalError,
   serialWarranty,
   servicePoints,
   turkeyDateKey,
-  turkeyYear,
   workDraftError,
   workRecord,
   type AdminServiceAction,
@@ -44,6 +43,8 @@ import {
   type ServiceRequest,
   type WorkInput,
   type ZenweldDatabase,
+  FORM_CODE_DIGITS,
+  serviceCodePrefix,
 } from "@zenweld/data";
 import { getSnapshot, mutate, uid } from "../database";
 import { nextCode, nowIso } from "./shared";
@@ -95,7 +96,7 @@ export function createServiceRequest(request: NewRequest, by?: ServiceActor): Se
     : autoAssign(base, servicePointsOf(db), at);
   const saved = mutate((draft) => {
     // Numara kayit aninda en guncel listeden verilir.
-    record.code = nextCode(draft, draft.serviceRequests.map((r) => r.code), `SRV-${turkeyYear(new Date())}-`, 4);
+    record.code = nextCode(draft, draft.serviceRequests.map((r) => r.code), serviceCodePrefix(new Date()), FORM_CODE_DIGITS);
     draft.serviceRequests.unshift({ ...record });
   });
   return saved ? record : null;
@@ -114,7 +115,7 @@ export function runServiceAction(id: string, action: ServiceAction, by: ServiceA
   if (!current) return "Talep bulunamadı.";
   const points = servicePointsOf(db);
   // Garanti disi is onaylanmadan tamamlanmaz (5.2; K-153).
-  const problem = serviceActionError(current, action, by, points) ?? (action.type === "status" && action.status === "done" ? completionError(current) : null);
+  const problem = serviceActionProblem(current, action, by, points);
   if (problem) return problem;
   const next = applyServiceAction(current, action, by, points, new Date());
   return replace(next) ? next : "Kaydedilemedi: tarayıcının deposu dolu.";
@@ -230,7 +231,7 @@ export function decideServiceApprovalAsCustomer(
   db: ZenweldDatabase = getSnapshot(),
 ): MemberServiceRequest | string {
   const current = db.serviceRequests.find((r) =>
-    "userId" in who ? r.code === requestCode && r.userId === who.userId : matchesStatusQuery(r, who.code, who.last4),
+    "userId" in who ? normalizeRequestCode(r.code) === normalizeRequestCode(requestCode) && r.userId === who.userId : matchesStatusQuery(r, who.code, who.last4),
   );
   if (!current) return "Talep bulunamadı.";
   const problem = decideApprovalError(current, approvalId, decision, { customer: true });

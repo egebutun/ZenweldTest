@@ -525,8 +525,14 @@ describe("garanti durumu, durum sorgusu ve Fatura Kontrol sırası", () => {
     expect(serialWarranty("ZW-2026-100001", [view], "2026-11-10").state).toBe("checking");
   });
 
-  it("durum sorgusu: talep no (büyük/küçük harf önemsiz) ve telefonlardan birinin son 4 hanesi", () => {
+  it("durum sorgusu: talep no (büyük/küçük harf, boşluk ve İ/I önemsiz; K-178) ve telefonlardan birinin son 4 hanesi", () => {
     expect(matchesStatusQuery(request, " srv-2026-0042 ", "0001")).toBe(true);
+    expect(matchesStatusQuery(request, "SRV-2026 -0042", "0001")).toBe(true);
+    expect(matchesStatusQuery(request, "s r v-2026-00 42", "0001")).toBe(true);
+    // Bosluk atilir, tire korunur: tire yerine bosluk yazilan numara eslesmez.
+    expect(matchesStatusQuery(request, "SRV 2026 0042", "0001")).toBe(false);
+    expect(matchesStatusQuery({ ...request, code: "SRV-2026-0042I" }, "srv-2026-0042ı", "0001")).toBe(true);
+    expect(matchesStatusQuery({ ...request, code: "SRV-2026-0042I" }, "srv-2026-0042İ", "0001")).toBe(true);
     expect(matchesStatusQuery(request, "SRV-2026-0042", "00 02")).toBe(true);
     expect(matchesStatusQuery(request, "SRV-2026-0042", "1234")).toBe(false);
     expect(matchesStatusQuery(request, "SRV-2026-0042", "001")).toBe(false);
@@ -549,6 +555,7 @@ describe("aynı makinede tek açık talep (K-159)", () => {
     ] as Pick<ServiceRequest, "status" | "serialNumber">[];
     expect(openRequestFor("ZW-1", requests)).toBeUndefined();
     expect(openRequestFor(" zw-2 ", requests)).toBe(requests[2]);
+    expect(openRequestFor("Z W-2", requests)).toBe(requests[2]);
     expect(openRequestFor(undefined, requests)).toBeUndefined();
     expect(openRequestFor("", requests)).toBeUndefined();
   });

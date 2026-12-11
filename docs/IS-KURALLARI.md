@@ -401,7 +401,7 @@ Veritabanı modunda da gerçek POS bağlanana kadar böyledir: sipariş
 bağlanmadan çıkılmaz.
 
 Kod: `packages/data/src/checkout.ts` (`posForCard`, `cardInstallments`,
-`installmentQuote`), `packages/data/src/payment.ts` (`cardBrand`,
+`installmentQuote`, `estimatedCommission`), `packages/data/src/payment.ts` (`cardBrand`,
 `cardProgram`), `apps/zenweld-web/src/lib/payment.ts`; ödeme sağlayıcısı:
 `packages/db/src/payment.ts`.
 
@@ -431,7 +431,7 @@ Kod: `packages/data/src/checkout.ts` (`posForCard`, `cardInstallments`,
   (K-97); canlıda ayrıca her gün çalışan zamanlanmış bir iş yapmalıdır
   ([YAPILACAKLAR.md](YAPILACAKLAR.md)).
 
-Kod: `packages/data/src/orders.ts` (`isTransferExpired`),
+Kod: `packages/data/src/orders.ts` (`transferDueAt`, `isTransferExpired`),
 `packages/store/src/repo/commerce.ts` (`cancelExpiredTransfers`,
 `markOrderPaid`); sunucu: `packages/db/src/orders.ts`
 (`cancelExpiredTransfers`).
@@ -633,8 +633,8 @@ aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
 
 - Herkes servis talebi oluşturabilir; üyede bilgiler hesaptan gelir (il,
   hesaptaki il listede varsa seçili gelir).
-- **Seri numarası** ilk sorulur ve zorunludur; büyük harfe çevrilip
-  saklanır. Seri numarası satış kayıtlarında (K-132) yayındaki bir ürünle
+- **Seri numarası** ilk sorulur ve zorunludur; boşlukları atılıp büyük
+  harfe çevrilerek saklanır (Türkçe İ ve ı da I olur; K-178). Seri numarası satış kayıtlarında (K-132) yayındaki bir ürünle
   eşleşirse model oradan gelir, makine türü ve model sorulmaz; yoksa
   müşteri seçer.
 - Seri numarası yazılınca makinenin **garanti durumu** görünür: Garantili,
@@ -655,7 +655,7 @@ aşamalardadır ([TEKNIK-SERVIS.md](TEKNIK-SERVIS.md)).
   uyuşmuyor) talep de kaydedilmez. Kutuyu
   işaretlemeyen müşterinin işi garanti dışı yürür (K-143).
 - **Aynı makine için tek açık talep (K-159):** makinenin (aynı seri
-  numarası; büyük/küçük harf ve boşluk önemsiz) tamamlanmamış ve iptal
+  numarası; büyük/küçük harf, boşluk ve İ/I önemsiz, K-178) tamamlanmamış ve iptal
   edilmemiş talebi varken yeni talep açılmaz: "Bu makine için açık bir
   servis talebi var; tamamlanmadan ya da iptal edilmeden aynı makine için
   yeni talep açılamaz. Talebinizin durumunu Talep Durumu sayfasından ya da
@@ -815,7 +815,8 @@ yok).
   Onarılmadan kapanan talepte nedeni yazar.
 - İç not, atama ayrıntısı ve servislerin notları görünmez.
 - **Durum sorgusu** (`/servis-talebi/durum`; üye olmayan için): talep
-  numarası (büyük/küçük harf ve boşluk önemsiz) ve talepteki telefonlardan
+  numarası (büyük/küçük harf, boşluk ve İ/I önemsiz, K-178; tire korunur)
+  ve talepteki telefonlardan
   birinin (Telefon ya da Yetkili Kişi GSM) son 4 hanesi. Eşleşmezse tek
   mesaj: "Talep numarası ve telefon eşleşmedi." Veritabanı modunda aynı
   adresten ya da aynı talep numarasına 15 dakikada 10 yanlış denemeden
@@ -898,7 +899,8 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
 
 **Kayıt:**
 
-- Seri numarası büyük harfe çevrilir, baştaki/sondaki boşluklar silinir.
+- Seri numarasının bütün boşlukları silinir, büyük harfe çevrilir; Türkçe
+  İ ve ı da I olur ("zw 12" ile "ZW12" aynı numaradır; K-178).
 - **Aynı seri numarası ikinci kez kaydedilemez.**
 - E-posta küçük harfle saklanır. Üyenin Garantilerim sayfası kayıtlara
   **e-postayla** eşleşir (büyük/küçük harf farkı gözetilmez); garanti kaydı
@@ -933,8 +935,10 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
 - **Diğer makine** (bayiye satılan ya da seri numarası satış kayıtlarında
   bulunamayan): fatura zorunludur. Kayıt **Kontrol bekliyor** olur; kararı
   merkez servis ve yönetici verir (aşağıda Fatura Kontrol).
-  - Fatura No (en fazla 40 karakter), Fatura Tarihi (bugünden sonra
-    olamaz), Satıcı VKN ve fatura dosyası zorunludur. Satıcı VKN: firmada
+  - Fatura No (en fazla 40 karakter; baştaki ve sondaki boşluk sayılmaz,
+    daha uzunu kesilmez, "Fatura numarası en fazla 40 karakter olabilir."
+    uyarısıyla reddedilir), Fatura Tarihi (bugünden sonra olamaz), Satıcı
+    VKN ve fatura dosyası zorunludur. Satıcı VKN: firmada
     10 haneli VKN, şahıs firmasında 11 haneli T.C. kimlik no; ikisinde de
     sağlaması tutmalıdır (aşağıda **VKN sağlaması**).
   - Dosya: fotoğraf (JPG, PNG, WebP) ya da PDF; tür dosyanın içeriğinden
@@ -1123,7 +1127,7 @@ Kod: `packages/data/src/warranty.ts` (`planWarranty`, `warrantyTerms`,
 `invoiceDecisionError`, `invoiceCheckList`, `newInvoiceFields`),
 `packages/data/src/file-rules.ts` (`checkInvoiceFile`),
 `packages/store/src/repo/warranties.ts`, `packages/data/src/forms.ts`
-(`normalizeSerial`), `packages/utils/src/format.ts` › `addMonthsToDate`;
+(`normalizeSerial`, `normalizeRequestCode`), `packages/utils/src/format.ts` › `addMonthsToDate`;
 sunucu: `packages/db/src/forms.ts` (`registerWarranty`, `findWarranty`,
 `warrantySerialBasis`, `submitWarrantyInvoice`),
 `packages/db/src/invoice-check.ts` (`readInvoiceChecks`,
@@ -2660,9 +2664,9 @@ bu kayıtları sonraki adımlarda kullanacak. Modülün bütünü:
 
 **Kayıt**
 
-- Bir seri numarası bir kez bulunur (büyük/küçük harf farkı gözetilmez).
-  Seri numarası kırpılıp büyük harfe çevrilerek saklanır (garanti
-  kaydındaki kuralla aynı, [10](#10-garanti)).
+- Bir seri numarası bir kez bulunur (büyük/küçük harf, boşluk ve İ/I farkı
+  gözetilmez; K-178). Seri numarası boşlukları atılıp büyük harfe
+  çevrilerek saklanır (garanti kaydındaki kuralla aynı, [10](#10-garanti)).
 - Alanlar: seri numarası, SAP kalem kodu ve adı, sitedeki ürün, Zenweld'den
   çıkış tarihi (belge tarihi), belge numarası, alıcının adı ve vergi
   numarası, alıcının türü, bayi, site sipariş numarası.
@@ -2817,7 +2821,8 @@ işaretlenir (K-151). Bugünkü parça ve şema semboliktir
   depo ayarlı değilse yükleme kapalı), demo modunda tarayıcı deposuna.
   Başka adres (dış site, belge) kabul edilmez: "Şema görseli yüklenemedi;
   JPG, PNG ya da WebP dosyası seçin."
-- **Numara** 1–999 tam sayı; bir şemada tekrar edemez ("<N> numarası bu
+- **Numara** 1–999 tam sayı, yalnızca rakamla yazılır ("0x10", "1e2"
+  numara sayılmaz); bir şemada tekrar edemez ("<N> numarası bu
   şemada zaten var."); bir şemada en çok 300 numara.
 - Numaranın **parçası o modelin parça listesinde** olmalı: "<kod> bu
   modelin parça listesinde yok; önce parça listesinde modele ekleyin."
@@ -2973,8 +2978,8 @@ görünür; panelde Servis Kayıtları'nda salt okunur.
   Hesapları); adı kayda kopyalanır. Sonradan pasif olan teknisyen eski
   kayıtta kalır. Listede yoksa: "Teknisyeni listeden seçin."
 - **Tespit:** en fazla 1.000 karakter.
-- **İşçilik süresi:** teknisyen saat ve dakika girer; 0–100 saat, dakika
-  0–59: "İşçilik süresi 0 ile 100 saat arasında olmalı."
+- **İşçilik süresi:** teknisyen saat ve dakika girer (yalnızca rakam;
+  "1e2" gibi yazım okunmaz); 0–100 saat, dakika 0–59: "İşçilik süresi 0 ile 100 saat arasında olmalı."
 - **Adımların süresi** kendiliğinden, talebin geçmişinden: talepten
   üstlenmeye (ilk üstlenme), üstlenmeden bitişe ve toplam.
   - **Örnek:** talep 08:00, üstlenme 09:30, tamamlanma 12:00 → 1 sa 30 dk,

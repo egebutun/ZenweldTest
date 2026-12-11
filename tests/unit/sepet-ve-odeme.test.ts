@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardInstallments, cartTotals, installmentQuote, posCommission, posForCard, priceCartLines } from "@zenweld/data";
+import { cardInstallments, cartTotals, estimatedCommission, installmentQuote, orderItemsFromLines, posCommission, posForCard, priceCartLines } from "@zenweld/data";
 import { cardBrand, isValidCardNumber, isValidExpiry } from "@/lib/payment";
 import { hoseLength, options, pos, product, shop, withLuhn } from "./ornek";
 
@@ -153,6 +153,12 @@ describe("Sunulan taksitler ve vade farkı", () => {
     expect(posCommission(bonus, 6)).toBe(5.2);
     expect(posCommission(bonus, 9)).toBeUndefined();
   });
+
+  it("panelde tahmini komisyon: toplam × oran / 100, tam liraya yuvarlanır; net = toplam − komisyon", () => {
+    expect(estimatedCommission(10450, 5.2)).toEqual({ fee: 543, net: 9907 }); // 543,4
+    expect(estimatedCommission(9999, 1.8)).toEqual({ fee: 180, net: 9819 }); // 179,982
+    expect(estimatedCommission(5000, 0)).toEqual({ fee: 0, net: 5000 });
+  });
 });
 
 /* docs/IS-KURALLARI.md › 4. Sepet ve kargo (sepet ve sunucu ayni hesap; Asama 5.2) */
@@ -196,5 +202,31 @@ describe("Sepet satırlarının fiyatı", () => {
       at,
     );
     expect(lines.map((l) => [l.sku, l.inStock])).toEqual([["ZW-TORC-3M", false]]);
+  });
+
+  it("sipariş satırları: sipariş anındaki ad, kod, seçenek ve fiyat kopyalanır; kupon payı yalnızca olan satırda", () => {
+    const lines = priceCartLines(
+      [
+        { productId: "torc", variantId: "v5", quantity: 2 },
+        { productId: "torc", variantId: "v3", quantity: 1 },
+      ],
+      catalog,
+      at,
+    );
+    const items = orderItemsFromLines(lines, [324, 0]);
+    expect(items[0]).toEqual({
+      productId: "torc",
+      productName: torch.name,
+      sku: "ZW-TORC-5M",
+      variantLabel: "Hortum Uzunluğu: 5 m",
+      quantity: 2,
+      unitPriceExVat: 1350,
+      vatRate: torch.vatRate,
+      unitPrice: 1620,
+      couponDiscount: 324,
+    });
+    expect(items[1]).toMatchObject({ sku: "ZW-TORC-3M", quantity: 1, unitPrice: 1080 });
+    expect("couponDiscount" in items[1]!).toBe(false);
+    expect(orderItemsFromLines(lines).every((i) => !("couponDiscount" in i))).toBe(true);
   });
 });

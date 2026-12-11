@@ -1,3 +1,4 @@
+import { round2 } from "@zenweld/utils";
 import type { InstallmentOption, PaymentPos, ShopSettings } from "./types";
 
 /**
@@ -35,7 +36,7 @@ export interface CartTotals {
  */
 export function cartTotals({ lines, lineDiscounts = [] }: CartTotalsInput, shop: ShopSettings): CartTotals {
   const subtotal = lines.reduce((sum, l) => sum + l.totalIncVat, 0);
-  const couponDiscount = Math.round(lineDiscounts.reduce((sum, d) => sum + d, 0) * 100) / 100;
+  const couponDiscount = round2(lineDiscounts.reduce((sum, d) => sum + d, 0));
   const vat = lines.reduce((sum, l, i) => {
     const lineVat = l.totalIncVat - l.totalExVat;
     const d = lineDiscounts[i] ?? 0;
@@ -47,7 +48,7 @@ export function cartTotals({ lines, lineDiscounts = [] }: CartTotalsInput, shop:
   return {
     subtotal,
     couponDiscount,
-    vat: Math.round(vat * 100) / 100,
+    vat: round2(vat),
     shipping,
     remainingForFreeShipping: free ? 0 : shop.freeShippingThreshold - goods,
     total: goods + shipping,
@@ -111,6 +112,15 @@ export const publicPos = (pos: PaymentPos): PaymentPos => ({ ...pos, merchantNo:
 
 export const posCommission = (pos: PaymentPos, count: number) =>
   pos.commissions.find((c) => c.count === count)?.ratePercent;
+
+/**
+ * Panelde siparisin tahmini banka komisyonu ve net tahsilati: toplam (vade
+ * farki dahil) x oran / 100, tam liraya yuvarlanir. Kesin tutar ekstrededir.
+ */
+export function estimatedCommission(total: number, ratePercent: number) {
+  const fee = Math.round((total * ratePercent) / 100);
+  return { fee, net: total - fee };
+}
 
 /** Vade farki dahil toplam ve aylik taksit tutari. */
 export function installmentQuote(total: number, option: InstallmentOption) {

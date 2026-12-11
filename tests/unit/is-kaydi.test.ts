@@ -87,6 +87,11 @@ describe("iş kaydı", () => {
     expect(laborMinutesOf("", "45")).toBe(45);
     expect(laborMinutesOf("", "")).toBeUndefined();
     expect(laborMinutesOf("1", "75")).toBeNaN();
+    // Yalnizca rakam: "1e2" 100 saat (6000 dk), "0x10" 16 sayilmaz.
+    expect(laborMinutesOf("1e2", "")).toBeNaN();
+    expect(laborMinutesOf("", "0x10")).toBeNaN();
+    expect(laborMinutesOf("1.5", "")).toBeNaN();
+    expect(laborMinutesOf(" 2 ", " 05 ")).toBe(125);
     expect([formatMinutes(150), formatMinutes(45), formatMinutes(180)]).toEqual(["2 sa 30 dk", "45 dk", "3 sa"]);
   });
 

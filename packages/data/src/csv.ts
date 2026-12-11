@@ -58,11 +58,16 @@ export function csvRows(text: string): string[][] {
     .filter((row) => row.some((cell) => cell !== ""));
 }
 
-/** Hucre ve baslik karsilastirmasi: kucuk harf, Turkce karakterler sadelesir, isaretler bosluk olur. */
+/**
+ * Hucre ve baslik karsilastirmasi: kucuk harf, Turkce karakterler sadelesir,
+ * isaretler bosluk olur. Ayrik yazilmis noktali i (i + U+0307; Mac'ten
+ * kopyalanan metin) tek "i" sayilir.
+ */
 export const simplifyCell = (s: string) =>
   s
     .toLocaleLowerCase("tr")
-    .replace(/[ıi̇]/g, "i")
+    .replace(/\u0307/g, "")
+    .replace(/ı/g, "i")
     .replace(/ş/g, "s")
     .replace(/ğ/g, "g")
     .replace(/ü/g, "u")

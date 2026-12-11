@@ -1062,7 +1062,7 @@ eklenir.
 | `complaint` | text | zorunlu | Müşteri şikayeti |
 | `company_name`, `address`, `city`, `district`, `email`, `phone`, `contact_name`, `contact_gsm` | text | zorunlu | `contact_name`, `contact_gsm`: yetkili kişi. `city`: 81 ilden biri, listedeki yazımıyla (K-117; eski kayıtlarda serbest yazı olabilir) |
 | `user_id` | text | → `users` (boşalır); dizinli | Üye giriş yapmışsa; Hesabım › Servis Taleplerim bununla okunur |
-| `serial_number` | text | dizinli (büyük harfe çevrilerek) (yeni) | Makinenin seri numarası, büyük harfle. 3. aşamadan beri zorunlu (sunucu denetler); eski taleplerde boş |
+| `serial_number` | text | dizinli (büyük harfe çevrilerek) (yeni) | Makinenin seri numarası: boşluksuz, büyük harf (İ ve ı da I; K-178). 3. aşamadan beri zorunlu (sunucu denetler); eski taleplerde boş |
 | `service_dealer_id` | text | → `dealers` (boşalır); dizinli | Talebin servis noktası yetkili servisse bayi (K-134). Müşteriye yalnızca servis üstlendikten sonra gösterilir |
 | `service_center` | boolean | zorunlu; varsayılan `false` (yeni) | Talep merkez servisteyse `true`. Tablo kuralı `service_requests_point`: ikisi birden dolu olamaz (talep ya yetkili serviste ya merkezde); ikisi de boşsa servis noktası yok (`received`) |
 | `assigned_at` | timestamptz | (yeni) | Talebin şu anki noktaya atandığı an; 24 saattir yanıtsız uyarısı buna bakar (K-143) |
@@ -1104,7 +1104,7 @@ talebe bir `status` satırı ("Sistem") ekledi.
 | Kolon | Tür | Kural | Açıklama |
 |---|---|---|---|
 | `id` | text | anahtar | |
-| `serial_number` | text | zorunlu; benzersiz (büyük harfe çevrilerek) | Büyük harfe çevrilip kırpılarak saklanır |
+| `serial_number` | text | zorunlu; benzersiz (büyük harfe çevrilerek) | Boşlukları atılıp büyük harfe çevrilerek saklanır (İ ve ı da I; K-178) |
 | `category_id` | text | → `categories` (boşalır) | Ürün kategorisi; tarayıcıdaki veride `categorySlug` |
 | `product_id` | text | → `products` (boşalır) | Model |
 | `product_name` | text | (yeni) | Kopya; ürün silinse de model okunur |
@@ -1211,7 +1211,7 @@ bağ yoktur.
 | Kolon | Tür | Kural | Açıklama |
 |---|---|---|---|
 | `id` | text | anahtar | |
-| `serial_number` | text | zorunlu; benzersiz (büyük harfe çevrilerek) | Kırpılmış, büyük harf |
+| `serial_number` | text | zorunlu; benzersiz (büyük harfe çevrilerek) | Boşluksuz, büyük harf (İ ve ı da I; K-178) |
 | `sap_item_code` | text | zorunlu | SAP kalem kodu: boşluksuz, büyük harf. Sitedeki ürün bu koddan bulunur (K-72) |
 | `item_name` | text | | SAP'taki kalem adı (ürün eşleşmediğinde tanımak için) |
 | `product_id` | text | → `products` (ürün silinince boşalır); dizinli | Boşsa kayıt eşleşmeyendir |
@@ -2023,7 +2023,7 @@ yazar.
 | Kupon kullanımı | Kupon, sipariş, üye | `couponId`, `orderId`, `userId` | Siparişte en fazla bir |
 | Servis talebi | Kategori, ürün, üye (isteğe bağlı) | `categorySlug`, `productId`, `userId` | Tabloda kategori kimliğiyle |
 | Servis talebi | Servis noktası: bayi ya da merkez (isteğe bağlı) | `serviceDealerId`, `serviceCenter` | İkisi birden olmaz; merkez servisin yeri ilk aktif merkez servis hesabından okunur |
-| Servis talebi | Seri numarası, garanti kaydı | `serialNumber` | Kimlikle değil seri numarasıyla (büyük harf) eşleşir |
+| Servis talebi | Seri numarası, garanti kaydı | `serialNumber` | Kimlikle değil seri numarasıyla (boşluksuz, büyük harf; K-178) eşleşir |
 | Maliyet satırı | Servis talebi, yedek parça | `parts[]`, `partId` | Kod, ad ve fiyat kopya |
 | Yedek parça | Modeller (ürünler) | `productIds[]` | Çoka çok |
 | Patlak şema | Model (ürün); numaraları yedek parçaya | `productId`, `parts[].partId` | |

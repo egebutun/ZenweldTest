@@ -1,3 +1,4 @@
+import { parseDigits, round2 } from "@zenweld/utils";
 import { pointOf } from "./service";
 import { SERVICE_FLOW_ERRORS, isWorking, type ServiceWarrantyState } from "./service-flow";
 import { PART_CHANGE_REASON_LABELS, PART_REASON_WARRANTY, partsTotal } from "./spare-parts";
@@ -127,13 +128,13 @@ export function workRecord(input: WorkInput): ServiceWorkRecord | undefined {
   return Object.keys(record).length ? record : undefined;
 }
 
-/** Saat ve dakikadan dakika ("2" saat, "30" dakika → 150); ikisi de bossa undefined, okunamazsa NaN. */
+/** Saat ve dakikadan dakika ("2" saat, "30" dakika → 150); ikisi de bossa undefined; yalnizca rakam, okunamazsa NaN. */
 export function laborMinutesOf(hours: string, minutes: string): number | undefined {
   const h = hours.trim();
   const m = minutes.trim();
   if (!h && !m) return undefined;
-  const hh = h ? Number(h) : 0;
-  const mm = m ? Number(m) : 0;
+  const hh = h ? parseDigits(h) : 0;
+  const mm = m ? parseDigits(m) : 0;
   if (!Number.isInteger(hh) || !Number.isInteger(mm) || hh < 0 || mm < 0 || mm > 59) return Number.NaN;
   return hh * 60 + mm;
 }
@@ -210,10 +211,8 @@ export function removeChargeError(r: Workable & Pick<ServiceRequest, "charges">,
 
 /* ------------------------------ Tutarlar ------------------------------ */
 
-const round = (n: number) => Math.round(n * 100) / 100;
-
-export const chargeCustomerTotal = (l: Pick<ServiceChargeLine, "customerUnit" | "quantity">) => round(l.customerUnit * l.quantity);
-export const chargeServiceTotal = (l: Pick<ServiceChargeLine, "serviceUnit" | "quantity">) => round(l.serviceUnit * l.quantity);
+export const chargeCustomerTotal = (l: Pick<ServiceChargeLine, "customerUnit" | "quantity">) => round2(l.customerUnit * l.quantity);
+export const chargeServiceTotal = (l: Pick<ServiceChargeLine, "serviceUnit" | "quantity">) => round2(l.serviceUnit * l.quantity);
 
 interface ServiceCosts {
   /** Parcalarin toplami (eklendigi andaki fiyat) */
@@ -234,15 +233,15 @@ interface ServiceCosts {
  */
 export function serviceCosts(r: Pick<ServiceRequest, "parts" | "charges" | "work">): ServiceCosts {
   const parts = partsTotal(r.parts);
-  const chargesCustomer = round((r.charges ?? []).reduce((sum, l) => sum + chargeCustomerTotal(l), 0));
-  const chargesService = round((r.charges ?? []).reduce((sum, l) => sum + chargeServiceTotal(l), 0));
+  const chargesCustomer = round2((r.charges ?? []).reduce((sum, l) => sum + chargeCustomerTotal(l), 0));
+  const chargesService = round2((r.charges ?? []).reduce((sum, l) => sum + chargeServiceTotal(l), 0));
   const coverage = r.work?.coverage;
   return {
     parts,
     chargesCustomer,
     chargesService,
-    ...(coverage === "warranty" ? { customerPays: 0, zenweldPays: round(parts + chargesService) } : {}),
-    ...(coverage === "paid" ? { customerPays: round(parts + chargesCustomer), zenweldPays: 0 } : {}),
+    ...(coverage === "warranty" ? { customerPays: 0, zenweldPays: round2(parts + chargesService) } : {}),
+    ...(coverage === "paid" ? { customerPays: round2(parts + chargesCustomer), zenweldPays: 0 } : {}),
   };
 }
 
@@ -257,7 +256,8 @@ interface RequestDurations {
   total?: number;
 }
 
-const minutesBetween = (from: string, to: string) => Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
+/** Iki an arasindaki dakika (tam sayi; ters sirada 0). Servis istatistikleri de kullanir. */
+export const minutesBetween = (from: string, to: string) => Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
 
 /**
  * Adimlarin suresi kendiliginden (K-135): ilk "Servis üstlendi" ve son

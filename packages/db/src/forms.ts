@@ -453,6 +453,7 @@ export async function registerWarranty(
   catalog: FormCatalog,
   storage: FileStorage | null,
 ): Promise<{ ok: true; warranty: WarrantyRecord; productName: string } | FormFailure> {
+  // Fatura numarasi okurken kesilmez: 40 karakterden uzunu kural reddeder (INVOICE_NO_MAX).
   const form: WarrantyForm = {
     ownerName: text(input.ownerName),
     email: text(input.email).toLowerCase(),
@@ -463,7 +464,7 @@ export async function registerWarranty(
     serialNumber: text(input.serialNumber, 60),
     categorySlug: text(input.categorySlug),
     productId: text(input.productId),
-    invoiceNo: text(input.invoiceNo, 40),
+    invoiceNo: text(input.invoiceNo),
     invoiceDate: text(input.invoiceDate, 10),
     sellerTaxNumber: text(input.sellerTaxNumber, 11),
     hasInvoiceFile: Boolean(record(input.invoiceFile).dataUrl),
@@ -618,7 +619,7 @@ export async function submitWarrantyInvoice(
   if (!row || row.email.trim().toLowerCase() !== email) return fail(404, tr.warranty.newInvoiceNotFound);
   const current = single(await readWarranties(db, eq(s.warranties.id, row.id)));
   const form = {
-    invoiceNo: text(input.invoiceNo, 40),
+    invoiceNo: text(input.invoiceNo),
     invoiceDate: text(input.invoiceDate, 10),
     sellerTaxNumber: text(input.sellerTaxNumber, 11),
     hasInvoiceFile: Boolean(record(input.invoiceFile).dataUrl),

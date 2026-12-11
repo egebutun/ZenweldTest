@@ -333,6 +333,9 @@ describe("müşterinin durum sorgusu", () => {
     await withFlow(async (db, client) => {
       expect(await findServiceRequestStatus(db, "srv-2026-0001", "1234")).toMatchObject({ code: "SRV-2026-0001", status: "assigned", serialNumber: "ZW-1" });
       expect(await findServiceRequestStatus(db, "SRV-2026-0001", "5678")).not.toBeNull();
+      // Bosluk ve Turkce ı/İ onemsiz; tire korunur (K-178).
+      expect(await findServiceRequestStatus(db, " srv-2026- 0001 ", "1234")).toMatchObject({ code: "SRV-2026-0001" });
+      expect(await findServiceRequestStatus(db, "SRV 2026 0001", "1234")).toBeNull();
       expect(await findServiceRequestStatus(db, "SRV-2026-0001", "0000")).toBeNull();
       expect(await findServiceRequestStatus(db, "SRV-2026-9999", "1234")).toBeNull();
       const found = await findServiceRequestStatus(db, "SRV-2026-0001", "1234");

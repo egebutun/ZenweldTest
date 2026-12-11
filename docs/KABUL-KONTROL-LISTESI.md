@@ -867,6 +867,8 @@ başlamadı), OZEL15;
       için: **Talep Durumu**" bağlantısı vardır. Talep Durumu'nda talep no ve
       telefonun son 4 hanesi tutmazsa "Talep numarası ve telefon
       eşleşmedi." yazar; tutarsa talebin kartı (durum, geçmiş) çıkar.
+      Talep no küçük harfle, arasına boşluk konarak ya da Türkçe "ı/İ"
+      ile yazılsa da bulunur ("srv-2026- 0001" = "SRV-2026-0001"; K-178).
       Veritabanı modunda aynı adresten ya da aynı talebe 10 yanlış
       denemeden sonra "Çok fazla deneme yapıldı. 15 dakika sonra tekrar
       deneyin."; talebe göre kapandıysa başka adresten de (adres
@@ -933,6 +935,12 @@ başlamadı), OZEL15;
       Kayıt panelde "Kontrol bekliyor", fatura no ve tarihiyle; **Faturayı
       aç** faturayı yeni sekmede açar. Başarı mesajında "Faturanız Zenweld
       tarafından kontrol edilecek." yazar.
+- [ ] Fatura No kutusuna 40 karakterden fazlası yazılamaz; sunucuya daha
+      uzunu gelirse kayıt "Fatura numarası en fazla 40 karakter olabilir."
+      uyarısıyla alınmaz (kesilip kaydedilmez).
+- [ ] Seri numarası boşluklu ya da küçük harfle yazılsa da ("zw 2026
+      900008") aynı makine bulunur; kayıt boşluksuz büyük harfle saklanır
+      (K-178).
 - [ ] Kayıtlarda olmayan seri numarasında "satış kayıtlarımızda
       bulunamadı" yazar; kategori ve model sorulur.
 - [ ] Fatura tarihi 30 günden eskiyse "… gün önce kesilmiş" uyarısı çıkar
@@ -1701,6 +1709,11 @@ başlamadı), OZEL15;
       (₺350,50, "2 model") ve güncellenen parçanın fiyatı değişmiş olur
       (K-147). Kayıtlı `Kit-i1` kodlu parça dosyada `KIT-I1` gelince aynı
       parça sayılır (yeni parça değil).
+- [ ] Şema numarası yalnızca rakamdır: Excel'le şema yüklemesinde "0x10"
+      ya da "1e2" yazılan numara satır hatası verir; **Modele göre**'de
+      numara kutusuna "1e2" yazılırsa "Numara 1 ile 999 arasında bir tam
+      sayı olmalı." çıkar. İş kaydındaki işçilik süresi de yalnızca rakam
+      kabul eder.
 - [ ] Panel › Yedek Parça ve Şemalar › **Modele göre**: modelde aynı adla
       şema eklenmez ("Bu modelde aynı adla bir şema var."); yeni şema
       "Görsel yüklenmedi" der; görselsiz eklenen numara "İşaretlenmedi"

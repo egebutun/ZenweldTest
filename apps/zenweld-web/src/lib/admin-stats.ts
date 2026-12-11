@@ -1,5 +1,5 @@
 import { productsWithoutOnlineStock, type Order, type SiteDashboardData } from "@zenweld/data";
-import { newestFirst as byNewest } from "@zenweld/utils";
+import { newestFirst as byNewest, round2 } from "@zenweld/utils";
 
 /**
  * YONETIM PANELI ANA SAYFASI — DONEM VE ANA SITE HESAPLARI
@@ -207,7 +207,6 @@ export const inPeriod = (range: DateRange, iso: string | undefined) => within(is
 export const inPrevPeriod = (range: DateRange, iso: string | undefined) => within(iso, range.prevStart, range.prevEnd);
 
 export const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
-export const round2 = (n: number) => Math.round(n * 100) / 100;
 export const average = (xs: number[]) => (xs.length ? sum(xs) / xs.length : null);
 export const ratio = (a: number, b: number) => (b > 0 ? a / b : null);
 

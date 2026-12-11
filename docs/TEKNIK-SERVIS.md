@@ -43,8 +43,9 @@ adı görünür; merkez adresi ilk açılan hesaptan; demo modunda atama
 e-postası yazışmalarda.
 Ek notlar (5. grup): servisin elden kaydı işlem kaydına (kim, hangi IP)
 yazılır; müşteri adına karar, nasıl bildirildiği seçilmeden işlenemez;
-servis noktası kuralı tek yerde (`accountPoint`). Talep koduyla arama 4.
-grupla birlikte yapılacak; 13–15 kararınızı bekliyor.
+servis noktası kuralı tek yerde (`accountPoint`); talep koduyla arama tek
+yardımcıda (`normalizeRequestCode`). Seri ve talep numarasında boşluk ve
+İ/I önemsiz (K-178). 13–15 kararınızı bekliyor.
 Garanti süresi 24 ay (K-139).
 
 ---
@@ -1328,8 +1329,8 @@ bayisi* = Panel › Bayiler'de Force Bayi işaretli bayi (pasif olsa da).
 
 #### A.1 Sistemin kararı (sırayla)
 
-1. **Seri numarası daha önce kaydedilmiş mi?** (büyük/küçük harf ve boşluk
-   önemsiz) Evet → kayıt alınmaz: "Bu seri numarası daha önce
+1. **Seri numarası daha önce kaydedilmiş mi?** (büyük/küçük harf, boşluk
+   ve İ/I önemsiz; K-178) Evet → kayıt alınmaz: "Bu seri numarası daha önce
    kaydedilmiş."
 2. **Zorunlu alanlar:** ad soyad, e-posta, telefon, şehir, posta kodu (5
    hane), adres, seri numarası ve model. Eksikse kayıt alınmaz.

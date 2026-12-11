@@ -1,6 +1,6 @@
-import { formatAmount } from "@zenweld/utils";
-import { pointOf, type ServiceMail } from "./service";
-import { CUSTOMER_ACTOR, event, isWorking } from "./service-flow";
+import { formatAmount, round2 } from "@zenweld/utils";
+import { pointOf, type ServiceMail, type ServicePoint } from "./service";
+import { CUSTOMER_ACTOR, event, isWorking, serviceActionError, type ServiceAction, type ServiceActor } from "./service-flow";
 import { chargeCustomerTotal, serviceCosts } from "./service-work";
 import { lineTotal } from "./spare-parts";
 import type { ApprovalChannel, ServiceApproval, ServiceApprovalLine, ServiceRequest } from "./types";
@@ -52,8 +52,6 @@ export const SERVICE_APPROVAL_ERRORS = {
 };
 
 export type ApprovalDecision = "approved" | "rejected";
-
-const round = (n: number) => Math.round(n * 100) / 100;
 
 /** Onaya gidecek satirlar: parcalar ve ucretler, musteri tutarlariyla. */
 export function approvalLines(r: Pick<ServiceRequest, "parts" | "charges">): ServiceApprovalLine[] {
@@ -166,6 +164,19 @@ export function completionError(r: Pick<ServiceRequest, "parts" | "charges" | "w
   return sameAsList(r, latest) ? null : SERVICE_APPROVAL_ERRORS.completeChanged;
 }
 
+/**
+ * Servisin isleminin sorunu (demo ve sunucu ayni): islem kurali, "Tamamlandı"da
+ * ayrica onay ve garanti karari (5.2; K-153). Sorun yoksa null.
+ */
+export function serviceActionProblem(
+  r: Parameters<typeof serviceActionError>[0] & Parameters<typeof completionError>[0],
+  action: ServiceAction,
+  by: Pick<ServiceActor, "point">,
+  points: readonly Pick<ServicePoint, "id" | "retired">[],
+): string | null {
+  return serviceActionError(r, action, by, points) ?? (action.type === "status" && action.status === "done" ? completionError(r) : null);
+}
+
 /** Onaya gonderilen liste bugunku maliyet listesiyle ayni mi (satirlar, adetler, tutarlar ve toplam). */
 function sameAsList(r: Pick<ServiceRequest, "parts" | "charges" | "work">, approval: Pick<ServiceApproval, "lines" | "total">): boolean {
   const key = (list: readonly ServiceApprovalLine[]) =>
@@ -173,7 +184,7 @@ function sameAsList(r: Pick<ServiceRequest, "parts" | "charges" | "work">, appro
       .map((l) => `${l.ref}:${l.quantity}:${l.amount}`)
       .sort()
       .join("|");
-  return key(approval.lines) === key(approvalLines(r)) && round(approval.total) === round(serviceCosts(r).customerPays ?? 0);
+  return key(approval.lines) === key(approvalLines(r)) && round2(approval.total) === round2(serviceCosts(r).customerPays ?? 0);
 }
 
 /**

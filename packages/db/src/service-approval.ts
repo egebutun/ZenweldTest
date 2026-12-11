@@ -9,6 +9,7 @@ import {
   decideApprovalError,
   matchesStatusQuery,
   memberServiceRequest,
+  normalizeRequestCode,
   sendApprovalError,
   type ApprovalDecision,
   type MemberServiceRequest,
@@ -134,7 +135,7 @@ export async function decideServiceApprovalAsCustomer(
   at: Date,
   ip?: string,
 ): Promise<PanelResult<{ request: MemberServiceRequest }>> {
-  const code = text(input.code, 40).toUpperCase();
+  const code = normalizeRequestCode(text(input.code, 40));
   const [row] = code ? await db.select({ id: s.serviceRequests.id }).from(s.serviceRequests).where(sql`upper(${s.serviceRequests.code}) = ${code}`) : [];
   const current = row ? await lockRequest(db, row.id) : undefined;
   const own = Boolean(current && memberId && current.userId === memberId);

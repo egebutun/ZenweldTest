@@ -38,5 +38,10 @@ describe("CSV okuyucu", () => {
   it("başlık sadeleştirme: Türkçe harfler ve işaretler", () => {
     expect(simplifyCell(" Parça Kodu: ")).toBe("parca kodu");
     expect(simplifyCell("ÜRÜN-ADI")).toBe("urun adi");
+    expect(simplifyCell("İŞÇİLİK Ücreti")).toBe("iscilik ucreti");
+    // Ayrik yazilmis noktali i (Mac'ten kopyalanan metin) tek "i" sayilir.
+    expect(simplifyCell("Parça Adi\u0307")).toBe("parca adi");
+    // Seri dosyasinin basliklari da ayni sadelestirmeyle, bosluksuz okunur.
+    expect(parseSerialCsv("Seri No;Kalem Kodu;Alıcı Türü\nZW-3;ZW3;Son Kullanıcı\n")[0]).toMatchObject({ serial: "ZW-3", code: "ZW3", buyerKind: "Son Kullanıcı" });
   });
 });

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { MAX_LINE_QUANTITY } from "@/lib/cart";
+import { clampQuantity as clamp, MAX_LINE_QUANTITY } from "@zenweld/data";
 import { useT } from "@/lib/i18n-client";
 
 /**
@@ -23,7 +23,6 @@ export function QuantityStepper({
   // sayi yazilinca adet hemen guncellenir, kutudan cikinca bos kalmaz.
   const [draft, setDraft] = useState<string | null>(null);
   const height = size === "lg" ? "h-14" : size === "sm" ? "h-9" : "h-10";
-  const clamp = (n: number) => Math.max(1, Math.min(MAX_LINE_QUANTITY, Math.floor(n) || 1));
   const set = (n: number) => onChange(clamp(n));
   const step = (n: number) => {
     setDraft(null);

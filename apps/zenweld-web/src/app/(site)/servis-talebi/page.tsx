@@ -7,6 +7,7 @@ import {
   DEFAULT_EMAIL_ADDRESS,
   INVOICE_FILE,
   INVOICE_FILE_ERRORS,
+  INVOICE_NO_MAX,
   SERVICE_WARRANTY_LABELS,
   emailSettingOf,
   normalizeSerial,
@@ -341,7 +342,7 @@ export default function ServiceRequestPage() {
                     {!lookup.direct && (
                       <>
                         <FormRow label={t.warranty.invoiceNo} required>
-                          <Input maxLength={40} value={invoice.invoiceNo} onChange={(e) => setInvoice((v) => ({ ...v, invoiceNo: e.target.value }))} />
+                          <Input maxLength={INVOICE_NO_MAX} value={invoice.invoiceNo} onChange={(e) => setInvoice((v) => ({ ...v, invoiceNo: e.target.value }))} />
                         </FormRow>
                         <FormRow label={t.warranty.invoiceDate} required>
                           <Input type="date" max={turkeyDateKey()} value={invoice.invoiceDate} onChange={(e) => setInvoice((v) => ({ ...v, invoiceDate: e.target.value }))} />

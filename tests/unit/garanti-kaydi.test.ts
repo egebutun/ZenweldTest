@@ -13,6 +13,8 @@ import {
   isInvoiceKey,
   isServiceableProduct,
   isUploadKey,
+  normalizeRequestCode,
+  normalizeSerial,
   planWarranty,
   siteOrderEmail,
   turkeyDateKey,
@@ -165,6 +167,21 @@ describe("Force serisi +1 yıl (K-166)", () => {
   });
 });
 
+describe("seri ve talep numarasının yazılışı (K-178)", () => {
+  it("boşluk, büyük/küçük harf ve Türkçe İ/ı önemsiz; saklanan biçim boşluksuz büyük harf", () => {
+    expect(normalizeSerial(" zw 2026 100001 ")).toBe("ZW2026100001");
+    expect(normalizeSerial("ZW\t12")).toBe("ZW12");
+    for (const serial of ["zwi-1", "zwı-1", "zwİ-1", "zwI-1", "zwi\u0307-1"]) expect(normalizeSerial(serial), serial).toBe("ZWI-1");
+    expect(normalizeRequestCode(" srv 2026 0042 ")).toBe("SRV20260042");
+    expect(normalizeRequestCode("srv-2026-0042")).toBe("SRV-2026-0042");
+  });
+
+  it("garanti kaydında seri numarası bu biçimle saklanır", () => {
+    const plan = planWarranty(form({ serialNumber: " zw 1 " }), { serial: { buyerKind: "dealer", productId: "p-mig", soldAt: "2026-10-01" }, ...ctx });
+    expect(plan.ok && plan.record.serialNumber).toBe("ZW1");
+  });
+});
+
 describe("seri numarasının satış kaydı", () => {
   it("Zenweld'in doğrudan satışı (alıcı son kullanıcı): fatura gerekmez, satış tarihi SAP'tan", () => {
     expect(warrantyBasis({ buyerKind: "customer", productId: "p-mig", soldAt: "2026-11-10" })).toEqual({ found: true, direct: true, productId: "p-mig", saleDate: "2026-11-10" });
@@ -210,6 +227,16 @@ describe("garanti kaydı", () => {
     expect(plan.ok && "invoiceNo" in plan.record).toBe(false);
   });
 
+  it("doğrudan satış, SAP'taki kalem sitedeki bir ürünle eşleşmiyor: model formdan seçilir; fatura yine istenmez", () => {
+    const serial = { buyerKind: "customer" as const, productId: undefined, soldAt: "2026-11-10" };
+    const noInvoice = { invoiceNo: "", invoiceDate: "", sellerTaxNumber: "", hasInvoiceFile: false };
+    const plan = planWarranty(form(noInvoice), { serial, ...ctx });
+    expect(plan.ok && plan.record).toMatchObject({ productId: "p-mig", proof: "sap", check: "approved", purchaseDate: "2026-11-10", startsAt: "2026-11-20" });
+    // Model secilmemisse ya da satista olmayan model secildiyse kayit alinmaz.
+    expect(planWarranty(form({ ...noInvoice, productId: "" }), { serial, ...ctx })).toEqual({ ok: false, problem: "required" });
+    expect(planWarranty(form({ ...noInvoice, productId: "p-eski" }), { serial, ...ctx })).toEqual({ ok: false, problem: "required" });
+  });
+
   it("sitede satılan makine: e-posta siparişteki e-postayla aynı olmalı (büyük/küçük harf önemsiz; K-152)", () => {
     const orders = [{ code: "SIP-2026-00001", email: "ad@ornek.com" }];
     const serial = { buyerKind: "customer" as const, productId: "p-mig", soldAt: "2026-11-10", orderCode: "SIP-2026-00001" };
@@ -245,6 +272,9 @@ describe("garanti kaydı", () => {
     expect(problem({ address: " " })).toBe("required");
     expect(problem({ postalCode: "420" })).toBe("invalidPostalCode");
     expect(problem({ invoiceNo: "" })).toBe("invoiceNoRequired");
+    // En fazla 40 karakter: uzun numara kesilip kaydedilmez, reddedilir.
+    expect(problem({ invoiceNo: "A".repeat(41) })).toBe("invoiceNoTooLong");
+    expect(problem({ invoiceNo: ` ${"A".repeat(40)} ` })).not.toBe("invoiceNoTooLong");
     expect(problem({ invoiceDate: "2026-02-31" })).toBe("invoiceDateInvalid");
     expect(problem({ invoiceDate: "2026-11-21" })).toBe("invoiceDateFuture");
     expect(problem({ sellerTaxNumber: "123" })).toBe("invalidSellerTaxNumber");

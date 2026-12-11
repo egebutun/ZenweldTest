@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { INVOICE_FILE, INVOICE_FILE_ERRORS, turkeyDateKey } from "@zenweld/data";
+import { INVOICE_FILE, INVOICE_FILE_ERRORS, INVOICE_NO_MAX, turkeyDateKey } from "@zenweld/data";
 import { FormRow, Input } from "@zenweld/ui";
 import { fill } from "@zenweld/utils";
 import { optimizeImageFile } from "@zenweld/utils/images";
@@ -59,7 +59,7 @@ export function InvoiceFields({
     <>
       <div className={`grid sm:grid-cols-2 ${dense ? "gap-3" : "gap-4"}`}>
         <FormRow label={t.warranty.invoiceNo} required>
-          <Input required maxLength={40} value={values.invoiceNo} onChange={(e) => set("invoiceNo", e.target.value)} />
+          <Input required maxLength={INVOICE_NO_MAX} value={values.invoiceNo} onChange={(e) => set("invoiceNo", e.target.value)} />
         </FormRow>
         <FormRow label={t.warranty.invoiceDate} required>
           <Input type="date" required max={turkeyDateKey()} value={values.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />

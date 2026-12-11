@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  DEFAULT_WARRANTY_MONTHS,
   forceDealerTaxNumbers,
   invoiceDecisionError,
   invoiceDecisionFields,
@@ -9,7 +8,6 @@ import {
   normalizeSerial,
   planWarranty,
   siteOrderEmail,
-  warrantyExpiryDate,
   type InvoiceDecision,
   type InvoiceFields,
   type NewInvoiceProblem,
@@ -63,22 +61,6 @@ export function registerWarranty(
 export function warrantiesForEmail(email: string, db: ZenweldDatabase = getSnapshot()): WarrantyRecord[] {
   const target = email.trim().toLowerCase();
   return db.warranties.filter((w) => w.email.trim().toLowerCase() === target);
-}
-
-/**
- * Eski kurala gore bitis tarihi (YYYY-AA-GG): kayit tarihi + urunun garanti
- * suresi, uzatilmis garantide +12 ay. Ornek verideki eski kayitlar ve
- * testler kullanir; yeni kayit planWarranty'dedir.
- */
-export function warrantyExpiry(
-  startDate: string,
-  productId: string,
-  extended: boolean,
-  db: ZenweldDatabase = getSnapshot(),
-): string {
-  const months = db.products.find((p) => p.id === productId)?.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS;
-  // Kural packages/data/src/forms.ts'te (Turkiye saatine gore gun; sunucu da kullanir).
-  return warrantyExpiryDate(new Date(startDate), months, extended);
 }
 
 /** Yonetim panelinden garanti kaydini gunceller (musterinin Garantilerim sayfasina yansir). */

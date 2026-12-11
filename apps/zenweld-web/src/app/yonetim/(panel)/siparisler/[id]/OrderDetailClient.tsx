@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "@/components/common/Link";
 import { CheckCircle2, ExternalLink, PackageCheck, RotateCcw, Truck, XCircle } from "lucide-react";
-import { trackingLink, type Order, type OrderAddress, type OrderSapExport } from "@zenweld/data";
+import { estimatedCommission, trackingLink, type Order, type OrderAddress, type OrderSapExport } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { findOrder, getShopSettings, useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
@@ -370,11 +370,11 @@ function PaymentInfo({ order }: { order: Order }) {
  * banka ekstresindedir.
  */
 function Commission({ order, percent }: { order: Order; percent: number }) {
-  const fee = Math.round((order.total * percent) / 100);
+  const { fee, net } = estimatedCommission(order.total, percent);
   return (
     <>
       <Row label="Banka komisyonu (tahmini)" value={`%${percent.toLocaleString("tr-TR")} · ${formatPrice(fee)}`} />
-      <Row label="Net tahsilat (tahmini)" value={formatPrice(order.total - fee)} />
+      <Row label="Net tahsilat (tahmini)" value={formatPrice(net)} />
     </>
   );
 }

@@ -288,6 +288,8 @@ describe("Servis talebi", () => {
       const files = diskStorage(tempDir("zenweld-acik-"));
       // Seri numarasinin yazilisi farkli olsa da ayni makine.
       const again = await createServiceRequest(db, null, { ...request, serialNumber: "ZW-2026-500", warranty: invoice }, at, catalog, files);
+      // Aradaki bosluk da onemsiz (K-178).
+      expect(await createServiceRequest(db, null, { ...request, serialNumber: "zw-2026- 500" }, at, catalog)).toMatchObject({ ok: false, status: 409 });
       expect(again).toMatchObject({ ok: false, status: 409, error: expect.stringMatching(/^Bu makine için açık bir servis talebi var/) });
       expect((await client.query("SELECT (SELECT count(*) FROM warranties)::int AS w, (SELECT count(*) FROM service_requests)::int AS r")).rows[0]).toEqual({ w: 0, r: 1 });
       // Ucret onayi bekleyen talep de aciktir.
@@ -382,6 +384,14 @@ describe("Garanti", () => {
         status: 409,
         error: "Bu seri numarası daha önce kaydedilmiş.",
       });
+      // Fatura numarasi 40 karakterden uzunsa kesilmez, reddedilir.
+      expect(await registerWarranty(db, { ...warranty, serialNumber: "UZUN-1", invoiceNo: "A".repeat(41) }, at, catalog, files)).toMatchObject({
+        ok: false,
+        error: "Fatura numarası en fazla 40 karakter olabilir.",
+      });
+      // Aradaki bosluk da onemsiz (K-178): ayni makine ikinci kez kaydedilmez, sorgulamada bulunur.
+      expect(await registerWarranty(db, { ...warranty, serialNumber: "zw-2026 -001" }, at, catalog, files)).toMatchObject({ ok: false, status: 409 });
+      expect(await findWarranty(db, "ZW-2026 - 001")).toMatchObject({ serialNumber: "ZW-2026-001" });
 
       // Sorgulama: yalnizca karttaki bilgiler (Fatura Kontrol durumu dahil; K-142); buyuk/kucuk harf ve bosluk fark etmez.
       expect(await findWarranty(db, "  zw-2026-001")).toEqual({

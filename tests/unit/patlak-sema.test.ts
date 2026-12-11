@@ -165,6 +165,13 @@ describe("Excel'le numara yükleme", () => {
       { line: 5, message: "YP-0002 bu modelin parça listesinde yok" },
       { line: 7, message: "aynı şemada aynı numara 6. satırda da var" },
     ]);
+    // Metin hucresindeki numara yalnizca rakam ("0x10" 16, "1e2" 100 sayilmaz).
+    expect(
+      readSchematicTable([header, ["ZW-M1", "Gövde", "0x10", "YP-0001"], ["ZW-M1", "Gövde", "1e2", "YP-0001"], ["ZW-M1", "Gövde", " 12 ", "YP-0001"]], products, parts, []).errors,
+    ).toEqual([
+      { line: 2, message: "numara 1 ile 999 arasında tam sayı olmalı (0x10)" },
+      { line: 3, message: "numara 1 ile 999 arasında tam sayı olmalı (1e2)" },
+    ]);
     expect(readSchematicTable([["Kod", "Ad"]], products, parts, []).errors).toEqual([
       { line: 1, message: "Başlık bulunamadı. İlk satırda şu sütunlar olmalı: Model, Şema Adı, Numara, Parça Kodu." },
     ]);

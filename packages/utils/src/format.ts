@@ -70,6 +70,19 @@ export function fromDateTimeLocal(value: string): string | undefined {
   return Number.isNaN(time) ? undefined : new Date(time - TURKEY_OFFSET_MS).toISOString();
 }
 
+/**
+ * Yalnizca rakamlardan olusan metni sayiya cevirir; bas ve sondaki bosluk
+ * atlanir. Baska her yazim NaN: "1e2", "0x10", "1.5", "-3", "" (Number()
+ * bunlarin bazilarini sayi sayar).
+ */
+export function parseDigits(text: string): number {
+  const t = text.trim();
+  return /^\d+$/.test(t) ? Number(t) : Number.NaN;
+}
+
+/** Iki ondaliga yuvarlar: TL'de kurus (sepet, servis ucretleri, istatistik), patlak semada nokta yeri (yuzde). */
+export const round2 = (n: number) => Math.round(n * 100) / 100;
+
 export function priceWithVat(exVat: number, vatRate: number): number {
   return Math.round(exVat * (1 + vatRate / 100));
 }
@@ -114,11 +127,15 @@ export function slugifyDraft(value: string): string {
   return slugChars(value).replace(/^-/, "");
 }
 
-/** "YYYY-AA-GG" tarihine ay ekler (eksi deger cikarir). */
+/**
+ * "YYYY-AA-GG" tarihine ay ekler (eksi deger cikarir). Okunamayan tarih ya da
+ * ay sayisi hata firlatir ("NaN-NaN-NaN" gibi gecersiz bir tarih donmez).
+ */
 export function addMonthsToDate(date: string, months: number): string {
-  // Eksik parca NaN: bozuk tarih bugunku gibi "NaN-NaN-NaN" verir.
+  // Eksik parca NaN olur; sonuc gecersiz tarihse hata.
   const [y = NaN, m = NaN, d = NaN] = date.split("-").map(Number);
   const end = new Date(Date.UTC(y, m - 1 + months, d));
+  if (Number.isNaN(end.getTime())) throw new Error(`Tarihe ay eklenemedi: "${date}" + ${months}`);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${end.getUTCFullYear()}-${pad(end.getUTCMonth() + 1)}-${pad(end.getUTCDate())}`;
 }

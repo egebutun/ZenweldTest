@@ -1,4 +1,4 @@
-import { normalizeSerial } from "./forms";
+import { normalizeRequestCode, normalizeSerial } from "./forms";
 import { CENTER_POINT, pointFields, pointOf, serviceCandidates, tookOver, type ServicePoint } from "./service";
 import type { ServiceRequest, ServiceRequestEvent, ServiceRequestStatus, WarrantyRecord } from "./types";
 import { isWarrantyValid } from "./warranty";
@@ -354,7 +354,7 @@ const lastDigits = (phone: string) => phone.replace(/\D/g, "").slice(-4);
 export function matchesStatusQuery(r: Pick<ServiceRequest, "code" | "phone" | "contactGsm">, code: string, last4: string): boolean {
   const digits = last4.replace(/\D/g, "");
   if (digits.length !== 4) return false;
-  if (r.code.toUpperCase() !== code.trim().toUpperCase()) return false;
+  if (normalizeRequestCode(r.code) !== normalizeRequestCode(code)) return false;
   return lastDigits(r.phone) === digits || lastDigits(r.contactGsm) === digits;
 }
 

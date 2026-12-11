@@ -1,4 +1,4 @@
-import { csvRows } from "./csv";
+import { csvRows, simplifyCell } from "./csv";
 import { isValidDateKey, normalizeSerial } from "./forms";
 import { normalizeCode } from "./stock";
 import type { Dealer, MachineSerial, Product, SerialBuyerKind } from "./types";
@@ -67,13 +67,8 @@ export function parseSerialDate(value: string | undefined): string | undefined |
 
 const digits = (value: string | undefined) => (value ?? "").replace(/\D/g, "");
 const clean = (value: string | undefined) => value?.trim() || undefined;
-const TR_LETTERS: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };
-/** Baslik ve tur yazilari icin: kucuk harf, Turkce harfler sade, yalnizca harf ve rakam ("Sipariş No" -> "siparisno"). */
-const fold = (value: string) =>
-  value
-    .toLocaleLowerCase("tr")
-    .replace(/[çğıöşü]/g, (ch) => TR_LETTERS[ch] ?? ch)
-    .replace(/[^a-z0-9]/g, "");
+/** Baslik ve tur yazilari icin: sadelesmis hucre, bosluksuz ("Sipariş No" -> "siparisno"). */
+const fold = (value: string) => simplifyCell(value).replace(/ /g, "");
 
 /** Kaynaktaki alici turu yazisi: "Bayi", "Son Kullanıcı", "müşteri" ...; okunamazsa undefined. */
 function readBuyerKind(value: string | undefined): SerialBuyerKind | undefined {

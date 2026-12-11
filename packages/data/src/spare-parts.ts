@@ -1,3 +1,4 @@
+import { round2 } from "@zenweld/utils";
 import { SERVICE_FLOW_ERRORS, isWorking } from "./service-flow";
 import { pointOf } from "./service";
 import type { PartChangeReason, Schematic, ServicePartLine, ServiceRequest, SparePart } from "./types";
@@ -151,6 +152,6 @@ export function removeLineError(r: Pick<ServiceRequest, "status" | "serviceCente
 }
 
 /** Satirin tutari ve listenin toplami (TL, KDV dahil; kurus yuvarlamasiyla). */
-export const lineTotal = (l: Pick<ServicePartLine, "unitPrice" | "quantity">) => Math.round(l.unitPrice * l.quantity * 100) / 100;
+export const lineTotal = (l: Pick<ServicePartLine, "unitPrice" | "quantity">) => round2(l.unitPrice * l.quantity);
 export const partsTotal = (lines: readonly Pick<ServicePartLine, "unitPrice" | "quantity">[] | undefined) =>
-  Math.round((lines ?? []).reduce((sum, l) => sum + lineTotal(l), 0) * 100) / 100;
+  round2((lines ?? []).reduce((sum, l) => sum + lineTotal(l), 0));

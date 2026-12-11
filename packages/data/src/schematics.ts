@@ -1,3 +1,4 @@
+import { parseDigits, round2 } from "@zenweld/utils";
 import { uploadKeyOf } from "./file-rules";
 import { schematicsForProduct } from "./spare-parts";
 import { simplifyCell } from "./csv";
@@ -65,8 +66,6 @@ export function isSchematicImage(url: string, allowDataUrl: boolean): boolean {
 /** Servisin gordugu semalar: modelin gorseli yuklenmis semalari. */
 export const schematicsForService = (productId: string | undefined, schematics: readonly Schematic[]): Schematic[] =>
   schematicsForProduct(productId, schematics).filter((s) => Boolean(s.imageUrl));
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Kaydedilecek numaralar: numara sirasiyla; yer iki haneye yuvarlanir. */
 export function cleanSchematicParts(parts: readonly SchematicPart[]): SchematicPart[] {
@@ -220,7 +219,8 @@ export function readSchematicTable(
     const model = cellText(cells[columns.model]);
     const title = cellText(cells[columns.title]).replace(/\s+/g, " ");
     const rawNumber = cells[columns.number];
-    const number = typeof rawNumber === "number" ? rawNumber : cellText(rawNumber) === "" ? Number.NaN : Number(cellText(rawNumber));
+    // Metin hucresinde yalnizca rakam ("0x10", "1e2" numara degil).
+    const number = typeof rawNumber === "number" ? rawNumber : parseDigits(cellText(rawNumber));
     const code = cellText(cells[columns.code]);
     const problems: string[] = [];
     const productId = model ? findProductByCell(model, products) : undefined;

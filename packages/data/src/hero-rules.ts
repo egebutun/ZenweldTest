@@ -1,4 +1,5 @@
 import { isUploadedFile } from "./catalog-rules";
+import { isValidDateKey } from "./forms";
 import type { Parsed } from "./settings-rules";
 import type { HeroButton, HeroLook, HeroSlide, HomeHeroSettings } from "./types";
 
@@ -44,17 +45,9 @@ const bad = { ok: false as const, error: null };
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 /** Kirpilmis metin; tur yanlis ya da sinirdan uzunsa null. */
 const str = (v: unknown, max: number) => (typeof v === "string" && v.trim().length <= max ? v.trim() : null);
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Site ici adres (/...) ya da https:// adres. */
 const isHeroLink = (href: string) => /^\/(?!\/)\S*$/.test(href) || /^https:\/\/\S+$/i.test(href);
-
-/** Gecerli bir takvim gunu (YYYY-AA-GG). */
-function isDay(value: string): boolean {
-  if (!DAY.test(value)) return false;
-  const d = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
-}
 
 /** Metin listesi: kirpilir, bos satirlar atlanir; fazlasi ya da uzunu null. */
 function list(value: unknown, maxItems: number, maxLength: number): string[] | null {
@@ -129,7 +122,7 @@ function parseSlide(value: unknown, n: number): Parsed<HeroSlide> {
   for (const href of [primary.href, secondary.href].filter(Boolean)) {
     if (!isHeroLink(href)) return problem(`"${href}" bağlantısı / ile (site içi) ya da https:// ile başlamalı.`);
   }
-  if ((startsOn && !isDay(startsOn)) || (endsOn && !isDay(endsOn))) return bad;
+  if ((startsOn && !isValidDateKey(startsOn)) || (endsOn && !isValidDateKey(endsOn))) return bad;
   if (startsOn && endsOn && endsOn < startsOn) return problem("bitiş tarihi başlangıçtan önce olamaz.");
 
   return {

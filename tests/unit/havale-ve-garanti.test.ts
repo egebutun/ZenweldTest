@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, forceBonusEligible, forceDealerTaxNumbers, isValidDateKey, toggledWarrantyExpiry, turkeyDateKey, warrantyTerms, type Order, type ZenweldDatabase } from "@zenweld/data";
-import { isTransferExpired, registerWarranty, warrantiesForEmail, warrantyExpiry } from "@zenweld/store";
+import { createSeedDatabase, DEFAULT_WARRANTY_MONTHS, forceBonusEligible, forceDealerTaxNumbers, isValidDateKey, toggledWarrantyExpiry, turkeyDateKey, warrantyTerms, type Order } from "@zenweld/data";
+import { isTransferExpired, registerWarranty, warrantiesForEmail } from "@zenweld/store";
 
 /* docs/IS-KURALLARI.md › 6. Havale / EFT */
 describe("Havale / EFT ödeme süresi", () => {
@@ -38,18 +38,19 @@ describe("Havale / EFT ödeme süresi", () => {
 
 /* docs/IS-KURALLARI.md › 10. Garanti */
 describe("Garanti bitiş tarihi", () => {
-  const db = { products: [{ id: "p12", warrantyMonths: 12 }, { id: "p24", warrantyMonths: 24 }] } as ZenweldDatabase;
-  const registered = new Date("2026-03-15T10:00:00+03:00").toISOString();
+  // Kayit gunu Turkiye saatine gore; fatura 30 gun icinde (garanti kayit gununden baslar).
+  const expiry = (registeredAt: string, months: number, forceBonus: boolean) =>
+    warrantyTerms({ registeredDay: turkeyDateKey(new Date(registeredAt)), months, forceBonus }).expiresAt;
+  const registered = "2026-03-15T10:00:00+03:00";
 
-  it("örnek: 15.03.2026'da kayıt, garanti 24 ay, uzatma istendi → 15.03.2029", () => {
-    expect(warrantyExpiry(registered, "p24", true, db)).toBe("2029-03-15");
+  it("örnek: 15.03.2026'da kayıt, garanti 24 ay, Force +1 yıl → 15.03.2029", () => {
+    expect(expiry(registered, 24, true)).toBe("2029-03-15");
   });
 
-  it("bitiş = kayıt tarihi + ürünün garanti süresi; ürün bulunamazsa 24 ay (K-139)", () => {
+  it("bitiş = kayıt tarihi + ürünün garanti süresi; varsayılan süre 24 ay (K-139)", () => {
     expect(DEFAULT_WARRANTY_MONTHS).toBe(24);
-    expect(warrantyExpiry(registered, "p12", false, db)).toBe("2027-03-15");
-    expect(warrantyExpiry(registered, "p24", false, db)).toBe("2028-03-15");
-    expect(warrantyExpiry(registered, "silinmis-urun", false, db)).toBe("2028-03-15");
+    expect(expiry(registered, 12, false)).toBe("2027-03-15");
+    expect(expiry(registered, 24, false)).toBe("2028-03-15");
   });
 
   it("örnek verideki bütün ürünlerin garantisi 24 ay; örnek garanti kayıtları buna göre (uzatmalıda 36 ay)", () => {
@@ -59,7 +60,8 @@ describe("Garanti bitiş tarihi", () => {
       const label = `${w.ownerName} (${w.serialNumber})`;
       if (!w.proof) {
         // Eski kayit (dayanaksiz): garanti kayit gununden baslar.
-        expect(w.expiresAt, label).toBe(warrantyExpiry(w.registeredAt, w.productId, w.extended, seed));
+        const months = seed.products.find((p) => p.id === w.productId)?.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS;
+        expect(w.expiresAt, label).toBe(expiry(w.registeredAt, months, w.extended));
         continue;
       }
       // Faturali ya da SAP'li kayit: sitedeki kayit kuraliyla (30 gunden gec kayitta fatura tarihinden).
@@ -91,7 +93,7 @@ describe("Garanti bitiş tarihi", () => {
 
   it("bitiş Türkiye saatine göre hesaplanır (gece yarısından sonraki kayıtta gün kaymaz)", () => {
     // 15.03 00:30 Türkiye = 14.03 21:30 UTC (sunucu UTC'de çalışır).
-    expect(warrantyExpiry(new Date("2026-03-15T00:30:00+03:00").toISOString(), "p12", false, db)).toBe("2027-03-15");
+    expect(expiry(new Date("2026-03-15T00:30:00+03:00").toISOString(), 12, false)).toBe("2027-03-15");
   });
 
   it("panelde +12 ay eklenir ve kaldırılınca 12 ay çıkarılır", () => {

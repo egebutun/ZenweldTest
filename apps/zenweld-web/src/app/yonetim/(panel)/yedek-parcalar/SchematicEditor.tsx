@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ImagePlus, MapPin, Pencil, Trash2 } from "lucide-react";
 import {
+  SCHEMATIC_ERRORS,
   SCHEMATIC_NUMBER_MAX,
   SCHEMATIC_TITLE_MAX,
   addSchematicNumber,
@@ -15,6 +16,7 @@ import {
   type SparePart,
 } from "@zenweld/data";
 import { Alert, Badge, Button, Input, Select } from "@zenweld/ui";
+import { parseDigits } from "@zenweld/utils";
 import { SchematicView } from "@/components/service/Schematic";
 import { FILE_PICKER_FOCUS, useUploads } from "@/lib/admin-files";
 import type { PanelAnswer } from "@/lib/admin-panel";
@@ -59,7 +61,9 @@ export function SchematicEditor({
   };
 
   const addNumber = async () => {
-    const n = Number(number || nextSchematicNumber(schematic.parts));
+    // Yalnizca rakam: "1e2" gibi yazim numara sayilmaz, kayit hatayla reddedilir.
+    const n = number.trim() ? parseDigits(number) : nextSchematicNumber(schematic.parts);
+    if (Number.isNaN(n)) return setNotice({ tone: "danger", text: SCHEMATIC_ERRORS.number });
     const part = modelParts.find((p) => p.id === partId);
     if (!part) return setNotice({ tone: "danger", text: "Parçayı seçin." });
     if (!(await save({ parts: addSchematicNumber(schematic.parts, n, part.id) }, `${n} numarası eklendi${schematic.imageUrl ? "; yerini görsele tıklayarak işaretleyin" : ""}.`))) return;
