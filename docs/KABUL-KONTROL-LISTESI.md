@@ -1508,6 +1508,8 @@ başlamadı), OZEL15;
       kodla tek satır (5); şablon aynen geri yüklenince adet 5 kalır.
 - [ ] Dosyada adet `1E3`, `12 adet` ya da tarih biçimli hücre olan satır
       "Adet okunamadı"; `1.000.001` "Adet çok büyük" hatası verir.
+- [ ] Dosyada adet `0.500` olan satır "Adet tam sayı olmalı (0.500)" der
+      (500 okunmaz); fiyat `0.500` 0,5 ₺ okunur; `1.500` adet 1500'dür.
 - [ ] Dosya yüklenince önizleme açılır: okunan sütunlar, eşleşen /
       tanınmayan / hatalı satırlar, stoğa girecek / değişecek / çıkacak.
 - [ ] Dosyada olmayan ürün stoktan çıkar (tam liste).

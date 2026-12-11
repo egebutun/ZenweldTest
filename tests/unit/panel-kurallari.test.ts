@@ -138,4 +138,17 @@ describe("Küçük okuma kuralları", () => {
     expect(parseNumber("12.5")).toBe(12.5);
     expect(parseNumber("12,500")).toBe(12.5);
   });
+
+  it("0 ile başlayan sayıda binlik ayıracı olmaz: 0.500 → 0,5 (500 değil)", () => {
+    for (const value of ["0.500", "0,500", "00.500", ".500", "0.500 TL", "₺ 0.500"]) expect(parseNumber(value), value).toBe(0.5);
+    expect(parseNumber("-0.500")).toBe(-0.5);
+    expect(parseNumber("0.001")).toBe(0.001);
+    expect(parseNumber("012.500")).toBe(12.5);
+    // Degismeyenler: 0 olmayan rakamla baslayan sayida noktadan sonra 3 rakam binliktir.
+    expect([parseNumber("0.5"), parseNumber("0.50"), parseNumber("0.5000"), parseNumber("1.500"), parseNumber("-1.500"), parseNumber("1.234,50"), parseNumber("1,234.50")]).toEqual([
+      0.5, 0.5, 0.5, 1500, -1500, 1234.5, 1234.5,
+    ]);
+    // Iki ayiracli ya da cok noktali yazim 0 ile baslarsa okunamaz.
+    for (const value of ["0.500.000", "0.500,25", "0,500.25", "-0.500,25"]) expect(parseNumber(value), value).toBeNull();
+  });
 });

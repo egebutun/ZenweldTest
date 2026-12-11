@@ -139,6 +139,11 @@ describe("ücret satırları", () => {
     expect(chargeLine(request(), { kind: "installation" }, prices, "Usta", at, "c2")).toMatchObject({ name: "Kurulum", customerUnit: 2000, serviceUnit: 1600, quantity: 1 });
     expect(chargeLine(request(), { kind: "travel", km: 35.5 }, prices, "Usta", at, "c3")).toMatchObject({ name: "Yol ücreti", customerUnit: 15, serviceUnit: 15, quantity: 71 });
   });
+
+  it("denetim atlanıp fiyat listede yoksa satır yazılmaz; hata açıktır", () => {
+    expect(() => chargeLine(request(), { kind: "operation", operationId: "yok", quantity: 1 }, prices, "a", at, "c1")).toThrow(SERVICE_WORK_ERRORS.operation);
+    expect(() => chargeLine(request({ productId: "m2" }), { kind: "installation" }, prices, "a", at, "c2")).toThrow(SERVICE_WORK_ERRORS.installationPrice);
+  });
 });
 
 describe("tutarlar", () => {

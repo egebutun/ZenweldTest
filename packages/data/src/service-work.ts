@@ -3,11 +3,9 @@ import { pointOf } from "./service";
 import { SERVICE_FLOW_ERRORS, isWorking, type ServiceWarrantyState } from "./service-flow";
 import { PART_CHANGE_REASON_LABELS, PART_REASON_WARRANTY, partsTotal } from "./spare-parts";
 import type {
-  InstallationPrice,
   PartChangeReason,
   ServiceChargeLine,
   ServiceCoverage,
-  ServiceOperation,
   ServicePriceList,
   ServiceRequest,
   ServiceWorkRecord,
@@ -180,7 +178,10 @@ export function chargeLineError(
   return isTravelKm(input.km) ? null : SERVICE_WORK_ERRORS.travelKm;
 }
 
-/** Yeni ucret satiri; once chargeLineError denetlenmis olmali. Yolda km gidis-donus sayilir (K-146). */
+/**
+ * Yeni ucret satiri; once chargeLineError denetlenmis olmali (denetim
+ * atlanip fiyat listede yoksa hata firlatir). Yolda km gidis-donus sayilir (K-146).
+ */
 export function chargeLine(
   r: Pick<ServiceRequest, "productId">,
   input: ChargeInput,
@@ -191,11 +192,13 @@ export function chargeLine(
 ): ServiceChargeLine {
   const base = { id, at: at.toISOString(), actor };
   if (input.kind === "operation") {
-    const o = prices.operations.find((x) => x.id === input.operationId) as ServiceOperation;
+    const o = prices.operations.find((x) => x.id === input.operationId);
+    if (!o) throw new Error(SERVICE_WORK_ERRORS.operation);
     return { ...base, kind: "operation", operationId: o.id, name: o.name, customerUnit: o.customerPrice, serviceUnit: o.servicePay, quantity: input.quantity };
   }
   if (input.kind === "installation") {
-    const p = prices.installations.find((x) => x.productId === r.productId) as InstallationPrice;
+    const p = prices.installations.find((x) => x.productId === r.productId);
+    if (!p) throw new Error(SERVICE_WORK_ERRORS.installationPrice);
     return { ...base, kind: "installation", name: "Kurulum", customerUnit: p.customerPrice, serviceUnit: p.servicePay, quantity: 1 };
   }
   // Km ucreti tek tutardir: musteriye yansiyan ve servise odenen ayni (K-150).

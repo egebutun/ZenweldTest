@@ -47,12 +47,10 @@ cevaplara bağlıdır.
 
 ## 1. Kod işleri (karar beklemeyen) — Kod
 
-1. **İş kuralları** (kod incelemesinin 4. parçasından kalan):
-   - `service-work.ts`'teki iki tip zorlaması; büyük tipler
-     (`Order.payment`, `ServiceRequest`) en sona.
-   - Stok dosyasında "0.500" 500 okunuyor (noktadan sonra 3 rakam binlik
-     sayılıyor); 0 ile başlayan sayı binlik olamaz, 0,5 okunmalı
-     (`packages/data/src/stock.ts` › `parseNumber`; testte bulundu).
+1. **Büyük tipler** (kod incelemesinin 4. parçasından kalan; en sona):
+   `Order.payment` havale ve kart alanlarını birlikte kabul ediyor;
+   `ServiceRequest` hem merkez hem bayi noktası taşıyabiliyor. Tipler
+   ikisini ayıracak şekilde sıkılaştırılır.
 2. **Stok kaynağı satırında kayıt sırası** (veritabanı modu): bir satırın
    adedi, fiyatı ya da bağlantısı kaydedildikten hemen sonra, ekran
    yenilenmeden eski değere geri alınırsa bu ikinci değişiklik

@@ -178,6 +178,17 @@ describe("Stok dosyası", () => {
     expect(rows[2].error).toMatch(/kodu boş/);
   });
 
+  it("0 ile başlayan sayı binlikli okunmaz: adet 0.500 kesirli (500 değil), fiyat 0.500 → 0,5", () => {
+    const rows = read([
+      ["SKU", "Adet", "Fiyat"],
+      ["ZW-1", "0.500", "0.500"],
+      ["ZW-2", "1.500", "1.250"],
+    ]).rows;
+    expect(rows[0].error).toBe("Adet tam sayı olmalı (0.500)");
+    expect(rows[0].price).toBe(0.5);
+    expect(rows[1]).toMatchObject({ quantity: 1500, price: 1250 });
+  });
+
   it("tarih biçimli hücre ve harf içeren metin okunamaz; adet en fazla 1.000.000 (kod incelemesi 7.10)", () => {
     const rows = read([
       ["SKU", "Adet", "Fiyat"],

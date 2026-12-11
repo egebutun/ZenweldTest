@@ -69,6 +69,9 @@ sütun sırası tahmin edilmez (şablonda 2. sütun ürün adıdır, tahmin adet
 okurdu).
 
 - **Sayılar:** `12`, `1.234`, `1.234,50`, `12,5`, `₺ 2.450`, `2.450 TL`, `2.450 TRY` okunur.
+  0 ile başlayan sayıda binlik ayıracı yoktur: `0.500` ve `0,500` 0,5
+  okunur (adet olarak kesirli olduğu için satır "Adet tam sayı olmalı"
+  hatası verir; fiyat 0,5 ₺ olur); `0.500.000` ve `0.500,25` okunamaz.
   Tarih biçimli hücre ve harf içeren değer (`1E3`, `12 adet`) okunamaz; o
   satır "Adet okunamadı" hatası verir. Adet en fazla 1.000.000'dur.
 - **CSV:** `;`, `,` ya da sekme ayırıcı otomatik bulunur (ilk satırda en çok

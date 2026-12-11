@@ -138,24 +138,28 @@ export function productsWithoutOnlineStock(data: OnlineStockData & Pick<ZenweldD
  * "12.5", "₺ 1.250", "1.250 TL", "1.250 TRY". Para birimi ve bosluklar atilir; geriye
  * yalnizca rakam, nokta, virgul ve bastaki eksi kalmali. Excel'in tarih
  * bicimli hucresi, "1E3", "12 adet" gibi degerler okunamaz (null; kod
- * incelemesi 7.10).
+ * incelemesi 7.10). 0 ile (ya da ayiracla) baslayan sayida binlik ayiraci
+ * olmaz: "0.500" ve ".500" 0,5'tir; "0.500.000" ve "0.500,25" okunamaz.
  */
 export function parseNumber(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   if (typeof value !== "string") return null;
   let s = value.replace(/\s|₺|TRY|TL/gi, "");
   if (!/^-?[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
+  // Binlik ayiracindan once 0 olmayan bir rakam gelir.
+  const canGroup = /^-?[1-9]/.test(s);
   const lastDot = s.lastIndexOf(".");
   const lastComma = s.lastIndexOf(",");
   if (lastDot >= 0 && lastComma >= 0) {
-    // Hangisi sondaysa ondalik ayiracidir.
+    // Hangisi sondaysa ondalik ayiracidir, oteki binlik.
+    if (!canGroup) return null;
     s = lastComma > lastDot ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
   } else if (lastComma >= 0) {
     s = s.replace(",", ".");
   } else if (lastDot >= 0) {
-    // "1.234" binlik, "12.5" ondalik
+    // "1.234" binlik; "12.5" ve "0.500" ondalik
     const decimals = s.length - lastDot - 1;
-    if (decimals === 3 || s.split(".").length > 2) s = s.replace(/\./g, "");
+    if (canGroup && (decimals === 3 || s.split(".").length > 2)) s = s.replace(/\./g, "");
   }
   const n = Number(s);
   return Number.isFinite(n) ? n : null;

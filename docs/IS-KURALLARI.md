@@ -1201,8 +1201,11 @@ Ayrıntı: [STOK.md](STOK.md). Özet:
 - Aynı ürün dosyada birden çok kez geçerse son satır geçerlidir.
 - Eksi adet 0 sayılır. Adet en fazla 1.000.000; kesirli adet, tarih biçimli
   hücre ve harf içeren değer (`1E3`, `12 adet`) okunamaz, satır hata verir.
+- 0 ile başlayan sayıda binlik ayıracı yoktur: `0.500` 0,5'tir (500
+  değil; adet olarak kesirli olduğu için satır hata verir), `0.500.000`
+  ve `0.500,25` okunamaz.
 - Panelde elle yazılan fiyat dosyadaki gibi okunur: `1.250` bin iki yüz
-  elli, `1.250,50` kuruşlu. Okunamayan fiyat ya da sınırı aşan adet
+  elli, `1.250,50` kuruşlu, `0.500` 0,5. Okunamayan fiyat ya da sınırı aşan adet
   kaydedilmez; uyarı çıkar, önceki değer geri gelir.
 - Tanınmayan kod bir kez ürüne eşleştirilir; sonraki dosyalarda
   kendiliğinden tanınır.
@@ -1854,7 +1857,8 @@ okuma).
   - **Örnek:** `0.500` → 0,5 (500 değil); `1.250` → 1,25; `12,5` →
     "miktar okunamadı (12,5)".
   - Deneme dosyasında (SAP bağlanana kadar) miktar Türkçe yazılır: "12",
-    "12,5", "1.250" (bin iki yüz elli).
+    "12,5", "1.250" (bin iki yüz elli); 0 ile başlayan "0.500" 0,5'tir
+    (stok dosyasıyla aynı kural).
 - Okuma bütün olarak kabul ya da reddedilir. Hiç satır gelmezse, bir
   satırın kodu boşsa ya da miktarı okunamıyorsa okuma geçersizdir ve
   **son iyi stok olduğu gibi kalır**; hata okuma kaydına yazılır. SAP'a
