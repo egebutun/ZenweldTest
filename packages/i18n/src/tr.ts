@@ -708,7 +708,7 @@ export const tr = {
     highlightsTitle: "Öne Çıkan Özellikleri",
     machines: {
       mig: {
-        method: "MIG Kaynak Makinası",
+        method: "MIG Kaynak Makinesi",
         slogan: "MIG kaynağında profesyonel çözüm!",
         highlights: [
           "Full dijital kontrol",
@@ -741,7 +741,7 @@ export const tr = {
         },
       },
       tig: {
-        method: "TIG Kaynak Makinası",
+        method: "TIG Kaynak Makinesi",
         slogan: "TIG kaynağında profesyonel çözüm!",
         highlights: [
           "Full dijital kontrol",
@@ -772,7 +772,7 @@ export const tr = {
         },
       },
       arc: {
-        method: "MMA Kaynak Makinası",
+        method: "MMA Kaynak Makinesi",
         slogan: "MMA kaynağında profesyonel çözüm!",
         highlights: [
           "Referans değerlerini gösteren kullanıcı dostu ön panel",
@@ -803,7 +803,7 @@ export const tr = {
         },
       },
       cut: {
-        method: "Plazma Kesim Makinası",
+        method: "Plazma Kesim Makinesi",
         slogan: "Plazma kesimde profesyonel çözüm!",
         highlights: [
           "Full dijital kontrol",

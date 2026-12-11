@@ -126,9 +126,9 @@ K-136 › 8).
       kalksın.
 12. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-13. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
-    "Makinası", "online". Öneri: "Mağaza / Teşhir Salonu", "Tam Dijital",
-    "Makinesi".
+13. **"online" yazımı (K-114):** "Showroom" ve "Full Dijital" kalır,
+    "Makinası" "Makinesi" oldu (K-189); "online" (ör. online satıcı)
+    kalsın mı, "çevrim içi" mi olsun?
 
 **SEO, erişilebilirlik ve veri**
 
@@ -171,7 +171,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - Panel › E-posta menüde "Müşteriler ve Servis" altında kalsın mı?
   - Force sayfası: 4a ürün sayfalarındaki teknik değerler kataloğa
     uydurulsun mu; 4c Teknik Özellikler tablosundaki makine seçimi kalsın
-    mı ("Makinası / Makinesi" 13'te);
+    mı;
   - panel formlarındaki kayıt hatası (#181): "Başla" demenizi bekliyor.
 - Ertelenenler (yerleri): site içi aramanın hangi kelimede hangi sayfayı
   bulacağı (10), Force sayfasının panelden yönetimi, fotoğraf ve videolar

@@ -529,8 +529,8 @@ bağlantısı ürün kaydından gelir.
    karta tıklayınca o makinenin bölümüne iner.
 4. **Makine bölümleri** (ForceMIG 200, ForceTIG 200, ForceArc 200, ForceCut
    45):
-   - Ad; altında katalogdaki tür ("MIG Kaynak Makinası", "TIG Kaynak
-     Makinası", "MMA Kaynak Makinası", "Plazma Kesim Makinası") ve slogan
+   - Ad; altında katalogdaki tür ("MIG Kaynak Makinesi", "TIG Kaynak
+     Makinesi", "MMA Kaynak Makinesi", "Plazma Kesim Makinesi"; K-189) ve slogan
      ("MIG kaynağında profesyonel çözüm!" gibi).
    - **Öne Çıkan Özellikleri:** katalogdaki madde listesi (ForceMIG 200: 9,
      ForceTIG 200: 7, ForceArc 200: 7, ForceCut 45: 8 madde).
