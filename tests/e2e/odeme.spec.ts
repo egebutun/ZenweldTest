@@ -2,7 +2,7 @@ import { withLuhn } from "../unit/ornek";
 import { MAX_OPEN_TRANSFERS, salePriceExVat } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { fill, priceWithVat, round2 } from "@zenweld/utils";
-import { SESSION, changeDb, expect, readDb, test } from "./yardimci";
+import { SESSION, changeDb, expect, readDb, setWarehouseStock, test } from "./yardimci";
 import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
 /**
@@ -167,6 +167,9 @@ test.describe("üye", () => {
 
 test("sepette adet 1 ile 99 arasında tutulur", async ({ page, problems }) => {
   await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
+  // Stok bol: siniri stok degil 99 koyar (stok siniri: stok.spec.ts, K-181).
+  const sku = (await readDb(page)).products.find((p) => p.slug === PLAIN_EQUIPMENT.slug)!.sku;
+  await setWarehouseStock(page, { [sku]: 500 });
   await page.getByRole("button", { name: "Sepete Ekle" }).first().click();
   await page.goto("/sepet");
   const quantity = page.getByLabel("Adet").first();

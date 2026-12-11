@@ -7,7 +7,7 @@ import { productOptionsView, type Product } from "@zenweld/data";
 import { isProductInStock, useDatabase } from "@zenweld/store";
 import { Button, Modal, ProductImage } from "@zenweld/ui";
 import { PriceBlock } from "@/components/product/ProductDetailParts";
-import { QuantityStepper } from "@/components/product/QuantityStepper";
+import { QuantityStepper, StockLimitNote } from "@/components/product/QuantityStepper";
 import { VariantPicker } from "@/components/product/VariantPicker";
 import { useCart } from "@/lib/cart";
 import { useT } from "@/lib/i18n-client";
@@ -50,6 +50,11 @@ export function QuickAddPanel({
   const shown: Product = { ...product, priceExVat: variant.priceExVat, sku: variant.sku };
   const inStock = isProductInStock(product, variant.variantId, db);
   const image = variant.image ?? product.images[0]?.url;
+  // Stok siniri (K-181): secili secenegin stogu, sepettekiyle birlikte.
+  const room = cart.room(product.id, variant.variantId);
+  const max = Math.max(1, room.addable);
+  const [limitFor, setLimitFor] = useState<string | null>(null);
+  const variantKey = variant.variantId ?? "";
 
   return createPortal(
     <Modal open onClose={onClose} title={t.cart.quickAdd} size="md">
@@ -72,15 +77,26 @@ export function QuickAddPanel({
       <div className="mt-5 flex gap-2 sm:gap-3">
         {inStock ? (
           <>
-            <QuantityStepper value={quantity} onChange={setQuantity} size="lg" />
+            <QuantityStepper
+              value={Math.min(quantity, max)}
+              onChange={(q) => {
+                setQuantity(q);
+                setLimitFor(null);
+              }}
+              size="lg"
+              max={room.stockBound ? max : undefined}
+              onLimit={room.stockBound ? () => setLimitFor(variantKey) : undefined}
+            />
             <Button
               size="lg"
               fullWidth
               className="max-sm:px-3 max-sm:text-sm"
               leftIcon={<ShoppingCart size={20} className="max-[389px]:hidden" />}
               onClick={() => {
-                cart.add(product.id, variant.variantId, quantity);
-                onAdded();
+                const result = cart.add(product.id, variant.variantId, Math.min(quantity, max));
+                // Stok yetmediyse pencere acik kalir, uyari gorunur.
+                if (result.limit !== undefined) setLimitFor(variantKey);
+                else if (result.added > 0) onAdded();
               }}
             >
               {t.cart.addToCart}
@@ -92,6 +108,7 @@ export function QuickAddPanel({
           </Button>
         )}
       </div>
+      {inStock && limitFor === variantKey && <StockLimitNote count={room.stock} className="mt-3" />}
     </Modal>,
     document.body,
   );

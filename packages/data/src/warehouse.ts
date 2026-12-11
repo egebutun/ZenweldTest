@@ -47,13 +47,27 @@ export function warehouseQuantity(
   return productSapCodes(product, variantId).reduce((sum, code) => sum + (stock.get(code) ?? 0), 0);
 }
 
-/** Stokta mi: secili secenegin (ya da herhangi bir secenegin) stogu 0'dan buyuk. */
+/**
+ * Satilabilecek adet: depodaki stogun tam kismi (KARARLAR K-181; site adetle
+ * satar, 2,5 stoktan 2 adet satilir). Secenek verilmezse butun seceneklerin
+ * toplami.
+ */
+export function warehouseUnits(
+  product: Pick<Product, "sku" | "options">,
+  stock: ReadonlyMap<string, number>,
+  variantId?: string,
+): number {
+  // SAP adedi 3 ondalikla gelir; kesir hatasi (2,9999999) bir adet kaybettirmesin.
+  return Math.floor(warehouseQuantity(product, stock, variantId) + 1e-9);
+}
+
+/** Stokta mi: secili secenegin (ya da herhangi bir secenegin) en az 1 adedi var (K-82, K-181). */
 export function isInWarehouse(
   product: Pick<Product, "sku" | "options">,
   stock: ReadonlyMap<string, number>,
   variantId?: string,
 ): boolean {
-  return warehouseQuantity(product, stock, variantId) > 0;
+  return warehouseUnits(product, stock, variantId) >= 1;
 }
 
 /* ------------------------------------------------------------------ */

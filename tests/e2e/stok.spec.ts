@@ -6,7 +6,8 @@ import { PLAIN_EQUIPMENT } from "../ornek-veri";
  *
  * Stok test icinde ayarlanir (ornek veriden bagimsiz): depoda olmayan urun
  * ve secenek "STOKTA YOK" gosterir ve sepete eklenmez; sepete eklendikten
- * sonra stogu biten urunle odemeye gecilmez; panelde depo stogu gorunur.
+ * sonra stogu biten urunle odemeye gecilmez; adet stokla sinirli (K-181);
+ * panelde depo stogu gorunur.
  */
 test.use({ storageState: SESSION.admin });
 
@@ -64,6 +65,67 @@ test("sepete eklendikten sonra stoğu biten ürünle ödemeye geçilmez", async 
   await setWarehouseStock(page, { [sku]: 3 });
   // Engel kalkinca dugme degil, odeme sayfasina giden baglanti (kalan notlar 7.8).
   await expect(page.getByRole("link", { name: "Ödemeye Geç" })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("adet depo stoğuyla sınırlı: stokta 3 adet varken en çok 3 eklenir, fazlasında uyarı; stok azalırsa ödemeye geçilmez (K-181)", async ({ page, problems }) => {
+  const warning = "Bu ürün için stokta yalnızca 3 adet bulunuyor.";
+  await page.goto(`/urun/${PLAIN_EQUIPMENT.slug}`);
+  const db = await readDb(page);
+  const sku = db.products.find((p) => p.slug === PLAIN_EQUIPMENT.slug)!.sku;
+  await setWarehouseStock(page, { [sku]: 3 });
+
+  // Urun sayfasi: + ile 3'e kadar cikar; 4. basista adet 3'te kalir, uyari cikar.
+  const main = page.locator("main");
+  const quantity = main.getByLabel("Adet").first();
+  const plus = main.getByRole("button", { name: "Artır" }).first();
+  await plus.click();
+  await plus.click();
+  await expect(quantity).toHaveValue("3");
+  await expect(main).not.toContainText(warning);
+  await plus.click();
+  await expect(quantity).toHaveValue("3");
+  await expect(main).toContainText(warning);
+  // Adet azalinca uyari kalkar; yazarak da stoktan fazlasi girilemez.
+  await main.getByRole("button", { name: "Azalt" }).first().click();
+  await expect(main).not.toContainText(warning);
+  await quantity.fill("7");
+  await expect(quantity).toHaveValue("3");
+  await expect(main).toContainText(warning);
+
+  await main.getByRole("button", { name: "Sepete Ekle" }).first().click();
+  await expect(main).toContainText("Sepete eklendi");
+  await expect(main).not.toContainText(warning);
+  // Sepette 3 adet var: bir daha eklenmek istenince eklenmez, uyari cikar.
+  await main.getByRole("button", { name: "Sepete Ekle" }).first().click();
+  await expect(main).toContainText(warning);
+  await expect(main).not.toContainText("Sepete eklendi");
+  const cartQuantity = () => page.evaluate(() => (JSON.parse(localStorage.getItem("zenweld.cart.v1") ?? "[]") as { quantity: number }[])[0]?.quantity);
+  expect(await cartQuantity()).toBe(3);
+
+  // Sepet: + ile 4 istenince adet 3'te kalir, uyari cikar; odemeye gecilir.
+  await page.goto("/sepet");
+  const line = main.getByLabel("Adet").first();
+  await expect(line).toHaveValue("3");
+  await expect(main).not.toContainText(warning);
+  await main.getByRole("button", { name: "Artır" }).first().click();
+  await expect(line).toHaveValue("3");
+  await expect(main).toContainText(warning);
+  await expect(page.getByRole("link", { name: "Ödemeye Geç" })).toBeVisible();
+
+  // Stok sonradan 2'ye inerse satir isaretlenir, odemeye gecilmez; adet azalinca gecilir.
+  await setWarehouseStock(page, { [sku]: 2 });
+  await expect(main).toContainText("Bu ürün için stokta yalnızca 2 adet bulunuyor.");
+  await expect(page.getByRole("button", { name: "Ödemeye Geç" })).toBeDisabled();
+  await expect(main).toContainText("Sepetinizdeki bir ürünün adedi stoktakinden fazla.");
+  // + adedi degistirmez (azaltmaz da), yalnizca uyari kalir.
+  await main.getByRole("button", { name: "Artır" }).first().click();
+  await expect(main.getByLabel("Adet").first()).toHaveValue("3");
+  await main.getByRole("button", { name: "Azalt" }).first().click();
+  await expect(main.getByLabel("Adet").first()).toHaveValue("2");
+  await expect(page.getByRole("link", { name: "Ödemeye Geç" })).toBeVisible();
+  // Adet stoga inince uyari kalkar.
+  await expect(main).not.toContainText("stokta yalnızca");
   expect(problems).toEqual([]);
 });
 

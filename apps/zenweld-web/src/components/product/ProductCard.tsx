@@ -17,7 +17,7 @@ import { useT } from "@/lib/i18n-client";
 import { formatPrice, priceWithVat } from "@zenweld/utils";
 import { useFavourites } from "@/lib/favourites";
 import { useCart } from "@/lib/cart";
-import { QuantityStepper } from "@/components/product/QuantityStepper";
+import { QuantityStepper, StockLimitNote } from "@/components/product/QuantityStepper";
 // Hizli secim penceresi yalnizca acilinca yuklenir (kart sayfalari hafif kalsin).
 const QuickAddPanel = dynamic(() => import("@/components/product/QuickAddPanel").then((m) => m.QuickAddPanel), { ssr: false });
 
@@ -221,6 +221,12 @@ export function CardCartButton({
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [choosing, setChoosing] = useState(false);
+  const [limited, setLimited] = useState(false);
+  // Stok siniri (K-181): seceneksiz urunde kartta; secenekli urunde secenek penceresinde.
+  const hasOptions = Boolean(product.options?.variants.length);
+  const room = cart.room(product.id);
+  const stockBound = !hasOptions && room.stockBound;
+  const max = stockBound ? Math.max(1, room.addable) : undefined;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -240,22 +246,33 @@ export function CardCartButton({
   const done = () => {
     setChoosing(false);
     setQuantity(1);
+    setLimited(false);
     setAdded(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setAdded(false), ADDED_MS);
   };
   const add = () => {
-    if (product.options?.variants.length) setChoosing(true);
+    if (hasOptions) setChoosing(true);
     else {
-      cart.add(product.id, undefined, quantity);
-      done();
+      const result = cart.add(product.id, undefined, max === undefined ? quantity : Math.min(quantity, max));
+      if (result.added > 0) done();
+      if (result.limit !== undefined) setLimited(true);
     }
   };
 
   return (
     <div className="@container mt-3">
       <div className="flex flex-col gap-2 @min-[16rem]:flex-row">
-        <QuantityStepper value={quantity} onChange={setQuantity} size="sm" />
+        <QuantityStepper
+          value={max === undefined ? quantity : Math.min(quantity, max)}
+          onChange={(q) => {
+            setQuantity(q);
+            setLimited(false);
+          }}
+          size="sm"
+          max={max}
+          onLimit={stockBound ? () => setLimited(true) : undefined}
+        />
         <button
           type="button"
           onClick={add}
@@ -266,6 +283,7 @@ export function CardCartButton({
           {added ? t.cart.added : t.cart.addToCart}
         </button>
       </div>
+      {limited && <StockLimitNote count={room.stock} className="mt-2 text-xs" />}
       <span aria-live="polite" className="sr-only">
         {added ? t.cart.added : ""}
       </span>

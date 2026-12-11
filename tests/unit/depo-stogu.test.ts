@@ -6,8 +6,12 @@ import {
   productSapCodes,
   readSapStock,
   sapItemCode,
+  addableQuantity,
+  priceCartLines,
   warehouseQuantity,
   warehouseStockMap,
+  warehouseUnits,
+  withStockLimits,
 } from "@zenweld/data";
 import { product } from "./ornek";
 
@@ -62,6 +66,79 @@ describe("depo stoğu", () => {
       options: { optionIds: ["sogutma"], variants: [variant("su", "ZW30100000028")] },
     });
     expect(isInWarehouse(none, stock)).toBe(false);
+  });
+
+  it("satılabilecek adet stoğun tam kısmıdır; 1 adetten az stok stokta sayılmaz (K-181)", () => {
+    const fractional = warehouseStockMap([
+      { sapItemCode: "ZW-A", quantity: 2.5, syncedAt: "2026-11-02T09:00:00Z" },
+      { sapItemCode: "ZW-B", quantity: 0.5, syncedAt: "2026-11-02T09:00:00Z" },
+      { sapItemCode: "ZW-C", quantity: 2.9999999999, syncedAt: "2026-11-02T09:00:00Z" },
+    ]);
+    expect(warehouseUnits(product({ sku: "ZW-A" }), fractional)).toBe(2);
+    expect(warehouseUnits(product({ sku: "ZW-B" }), fractional)).toBe(0);
+    expect(isInWarehouse(product({ sku: "ZW-B" }), fractional)).toBe(false);
+    // Kesir hatasi bir adet kaybettirmez.
+    expect(warehouseUnits(product({ sku: "ZW-C" }), fractional)).toBe(3);
+  });
+});
+
+/* docs/IS-KURALLARI.md › 4. Sepet ve kargo: adet stokla sınırlı (KARARLAR K-181) */
+describe("Sepette adet stokla sınırlı", () => {
+  const at = new Date("2026-11-02T12:00:00Z");
+  const torch = product({
+    id: "torc",
+    sku: "ZW-ULTIMATE",
+    options: {
+      optionIds: ["sogutma"],
+      variants: [variant("hava_3-m", "ZW30100000027-3M"), variant("hava_5-m", "ZW30100000027-5M")],
+    },
+  });
+  const plain = product({ id: "duz", sku: "ZW30100000001" });
+  const catalog = {
+    products: [torch, plain],
+    optionDefinitions: [],
+    categories: [],
+    warehouseStock: [
+      { sapItemCode: "ZW30100000001", quantity: 3, syncedAt: "2026-11-02T09:00:00Z" },
+      { sapItemCode: "ZW30100000027", quantity: 4, syncedAt: "2026-11-02T09:00:00Z" },
+    ],
+  };
+
+  it("örnek: stokta 3 adet varken satırın en çok adedi 3; 4 adet stoktan fazladır, ödemeye geçilmez", () => {
+    const [three] = priceCartLines([{ productId: "duz", quantity: 3 }], catalog, at);
+    expect(three).toMatchObject({ stockUnits: 3, maxQuantity: 3, overStock: false });
+    const [four] = priceCartLines([{ productId: "duz", quantity: 4 }], catalog, at);
+    expect(four).toMatchObject({ stockUnits: 3, maxQuantity: 3, overStock: true });
+  });
+
+  it("aynı SAP kalemini paylaşan seçenekler (yalnız torç uzunluğu farklı) stoğu birlikte kullanır", () => {
+    const lines = priceCartLines(
+      [
+        { productId: "torc", variantId: "hava_3-m", quantity: 3 },
+        { productId: "torc", variantId: "hava_5-m", quantity: 2 },
+      ],
+      catalog,
+      at,
+    );
+    // Stok 4: 3 m satiri en cok 4 - 2 = 2, 5 m satiri en cok 4 - 3 = 1; ikisi de fazla.
+    expect(lines.map((l) => [l.maxQuantity, l.overStock])).toEqual([
+      [2, true],
+      [1, true],
+    ]);
+    expect(withStockLimits(lines.map((l) => ({ ...l, quantity: l.key.endsWith("3-m") ? 3 : 1 }))).map((l) => l.overStock)).toEqual([false, false]);
+  });
+
+  it("sepete daha kaç adet eklenebilir: stok − sepetteki; sınırı 99 koyuyorsa uyarı çıkmaz", () => {
+    const lines = priceCartLines([{ productId: "duz", quantity: 2 }], catalog, at);
+    expect(addableQuantity(lines, catalog, plain)).toEqual({ stock: 3, addable: 1, stockBound: true });
+    expect(addableQuantity([], catalog, plain)).toEqual({ stock: 3, addable: 3, stockBound: true });
+    // Ayni kalemdeki baska secenek sepetteyse onun adedi de sayilir.
+    const torchLines = priceCartLines([{ productId: "torc", variantId: "hava_3-m", quantity: 3 }], catalog, at);
+    expect(addableQuantity(torchLines, catalog, torch, "hava_5-m")).toEqual({ stock: 4, addable: 1, stockBound: true });
+    // Stok bolken satirin siniri 99: uyari (stok) degil, sessiz sinir.
+    const big = { ...catalog, warehouseStock: [{ sapItemCode: "ZW30100000001", quantity: 500, syncedAt: "2026-11-02T09:00:00Z" }] };
+    const full = priceCartLines([{ productId: "duz", quantity: 99 }], big, at);
+    expect(addableQuantity(full, big, plain)).toEqual({ stock: 500, addable: 0, stockBound: false });
   });
 });
 

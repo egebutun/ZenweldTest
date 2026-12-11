@@ -208,6 +208,10 @@ describe("Sepet satırlarının fiyatı", () => {
       unitIncVat: 1620,
       totalIncVat: 1620 * 99,
       inStock: true,
+      // Depoda 3 adet: 99 adet stoktan fazla, odemeye gecilmez (K-181).
+      stockUnits: 3,
+      maxQuantity: 3,
+      overStock: true,
     });
   });
 

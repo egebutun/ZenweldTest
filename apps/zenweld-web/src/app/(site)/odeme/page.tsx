@@ -234,6 +234,8 @@ export default function CheckoutPage() {
   const validate = (): string | null => {
     // Sepete eklendikten sonra stogu biten urun siparise giremez (K-82).
     if (cart.hasOutOfStock) return t.cart.outOfStockBlock;
+    // Adet stoktan fazla (stok sonradan azaldi; K-181).
+    if (cart.hasOverStock) return t.cart.stockLimitBlock;
     // Kupon siparis aninda yeniden denetlenir (sure, sinirlar, uyenin hakki).
     if (cart.coupon && !cart.coupon.result.ok) {
       return fill(t.cart.couponBlock, { reason: couponProblemText(cart.coupon.result, t) });

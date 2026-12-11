@@ -45,6 +45,7 @@ import {
   type User,
   transferDueAt,
   transferLimitReached,
+  withStockLimits,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { fill, formatPrice, round2 } from "@zenweld/utils";
@@ -245,9 +246,11 @@ export async function placeOrder(
   const stored = parseCartLines(input.lines);
   if (!stored || stored.length === 0) return fail(400, tr.checkout.cartChanged);
   const priced = priceEach(stored, catalog, at);
-  const lines = priced.filter((l): l is PricedCartLine => l !== null);
+  // Stok siniri butun sepete bakar: ayni SAP kalemindeki satirlar birlikte sayilir (K-181).
+  const lines = withStockLimits(priced.filter((l): l is PricedCartLine => l !== null));
   if (lines.length !== priced.length) return fail(409, tr.checkout.cartChanged);
   if (lines.some((l) => !l.inStock)) return fail(409, tr.cart.outOfStockBlock);
+  if (lines.some((l) => l.overStock)) return fail(409, tr.cart.stockLimitBlock);
 
   const shippingAddress = parseAddress(input.shippingAddress);
   if (!shippingAddress) return fail(400, tr.checkout.required);

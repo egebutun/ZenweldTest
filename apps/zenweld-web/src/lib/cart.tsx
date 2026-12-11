@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useAuth } from "@zenweld/auth";
 import {
+  addableQuantity,
   cartLineKey as lineKey,
   cartTotals,
   clampQuantity,
@@ -60,6 +61,15 @@ export { MAX_LINE_QUANTITY };
 type StoredLine = CartStoredLine;
 export type CartLine = PricedCartLine;
 
+/** Sepete eklemenin sonucu: eklenen adet; stok yetmediyse depodaki adet (limit). */
+export interface AddResult {
+  added: number;
+  limit?: number;
+}
+
+/** Sepete daha kac adet eklenebilir: stockBound ise siniri stok koyuyor (uyari gosterilir). */
+export type CartRoom = ReturnType<typeof addableQuantity>;
+
 /** Sepete yazilmis kupon ve guncel sepete gore sonucu. */
 interface CartCoupon {
   code: string;
@@ -75,6 +85,8 @@ interface CartValue {
   totals: CartTotals;
   /** Stokta olmayan satir var mi (varsa odemeye gecilemez) */
   hasOutOfStock: boolean;
+  /** Adedi stoktan fazla satir var mi (stok sonradan azaldi; varsa odemeye gecilemez; K-181) */
+  hasOverStock: boolean;
   /** Sepete yazilmis kupon; uygulanamiyorsa result.ok false (odemeye gecilemez) */
   coupon: CartCoupon | null;
   /** Veritabani modunda kupon sunucuda yeniden degerlendiriliyor (sonuc henuz guncel degil) */
@@ -82,9 +94,16 @@ interface CartValue {
   /** Kodu dener; uygulanabiliyorsa sepete yazar. Sonucu dondurur. */
   applyCoupon: (code: string) => Promise<CouponView>;
   removeCoupon: () => void;
-  /** Secenekli urunde varyant verilmezse ilk varyant eklenir. Stokta olmayan eklenmez. */
-  add: (productId: string, variantId?: string, quantity?: number) => void;
-  setQuantity: (key: string, quantity: number) => void;
+  /**
+   * Secenekli urunde varyant verilmezse ilk varyant eklenir. Stokta olmayan
+   * eklenmez; adet stokla sinirlidir (K-181). Eklenen adet doner; stok
+   * yetmediyse depodaki adet de (uyari: "stokta yalnizca N adet").
+   */
+  add: (productId: string, variantId?: string, quantity?: number) => AddResult;
+  /** Adedi degistirir; stok yetmezse stoga cekilir ve depodaki adet doner (uyari icin). */
+  setQuantity: (key: string, quantity: number) => number | undefined;
+  /** Bu urunden (secenekten) en cok kac adet daha eklenebilir; depoda kac adet var (K-181). */
+  room: (productId: string, variantId?: string) => CartRoom;
   remove: (key: string) => void;
   clear: () => void;
 }
@@ -123,36 +142,60 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const lines = useMemo<CartLine[]>(() => priceCartLines(stored, db, now), [stored, db, now]);
 
+  const room = useCallback<CartValue["room"]>(
+    (productId, variantId) => {
+      const product = db.products.find((p) => p.id === productId);
+      if (!product) return { stock: 0, addable: 0, stockBound: true };
+      const chosen = activeVariant(productOptionsView(product, db.optionDefinitions), variantId)?.id;
+      return addableQuantity(lines, db, product, chosen);
+    },
+    [db, lines],
+  );
+
   const add = useCallback<CartValue["add"]>(
     (productId, variantId, quantity = 1) => {
       const product = db.products.find((p) => p.id === productId);
-      if (!product) return;
+      if (!product) return { added: 0 };
       const chosen = activeVariant(productOptionsView(product, db.optionDefinitions), variantId)?.id;
-      if (!isProductInStock(product, chosen, db)) return;
+      if (!isProductInStock(product, chosen, db)) return { added: 0 };
+      // Adet stokla sinirli (K-181): ayni SAP kalemindeki satirlar da sayilir.
+      const { stock, addable, stockBound } = addableQuantity(lines, db, product, chosen);
+      const wanted = clampQuantity(quantity);
+      const added = Math.min(wanted, addable);
       const key = lineKey(productId, chosen);
-      update((prev) =>
-        prev.some((l) => lineKey(l.productId, l.variantId) === key)
-          ? prev.map((l) =>
-              lineKey(l.productId, l.variantId) === key
-                ? { ...l, quantity: clampQuantity(l.quantity + quantity) }
-                : l,
-            )
-          : [...prev, { productId, variantId: chosen, quantity: clampQuantity(quantity) }],
-      );
+      if (added > 0) {
+        update((prev) =>
+          prev.some((l) => lineKey(l.productId, l.variantId) === key)
+            ? prev.map((l) =>
+                lineKey(l.productId, l.variantId) === key
+                  ? { ...l, quantity: clampQuantity(l.quantity + added) }
+                  : l,
+              )
+            : [...prev, { productId, variantId: chosen, quantity: added }],
+        );
+      }
+      return added < wanted && stockBound ? { added, limit: stock } : { added };
     },
-    [db, update],
+    [db, lines, update],
   );
 
   const setQuantity = useCallback<CartValue["setQuantity"]>(
-    (key, quantity) =>
+    (key, quantity) => {
+      const line = lines.find((l) => l.key === key);
+      const wanted = clampQuantity(quantity);
+      // Stok siniri (K-181): satirin en cok adedi stoktan ve ayni kalemdeki diger satirlardan.
+      const limited = line !== undefined && line.maxQuantity < MAX_LINE_QUANTITY && wanted > line.maxQuantity;
+      const next = limited ? Math.max(1, line.maxQuantity) : wanted;
       update((prev) =>
         prev.map((l) =>
           lineKey(l.productId, l.variantId) === key
-            ? { ...l, quantity: clampQuantity(quantity) }
+            ? { ...l, quantity: next }
             : l,
         ),
-      ),
-    [update],
+      );
+      return limited ? line.stockUnits : undefined;
+    },
+    [lines, update],
   );
 
   const remove = useCallback<CartValue["remove"]>(
@@ -267,16 +310,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
         getShopSettings(db),
       ),
       hasOutOfStock: lines.some((l) => !l.inStock),
+      hasOverStock: lines.some((l) => l.overStock),
       coupon,
       couponPending,
       applyCoupon,
       removeCoupon,
       add,
       setQuantity,
+      room,
       remove,
       clear,
     }),
-    [ready, server, couponCode, remote, lines, db, coupon, couponPending, applyCoupon, removeCoupon, add, setQuantity, remove, clear],
+    [ready, server, couponCode, remote, lines, db, coupon, couponPending, applyCoupon, removeCoupon, add, setQuantity, room, remove, clear],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

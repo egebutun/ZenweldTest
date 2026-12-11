@@ -274,6 +274,11 @@ describe("sipariş verme", () => {
         `Fiyatlar güncellendi; ödenecek tutar artık ${formatPrice(2650)}. Sepetinizi kontrol edip yeniden deneyin.`,
       );
       expect(await refused({ lines: [{ productId: "p2", quantity: 1 }], expectedTotal: 1450 })).toMatch(/stokta olmayan/);
+      // Adet depo stoguyla sinirli (K-181): p1'den 5 adet var; 6 adet alinmaz, 5 adet alinir.
+      expect(await refused({ lines: [{ productId: "p1", quantity: 6 }], expectedTotal: 7200 })).toBe(tr.cart.stockLimitBlock);
+      expect(await refused({ lines: [{ productId: "p1", quantity: 3 }, { productId: "p1", quantity: 3 }], expectedTotal: 7200 })).toBe(
+        tr.cart.stockLimitBlock,
+      );
       expect(await refused({ lines: [{ productId: "yok", quantity: 1 }] })).toMatch(/Sepetinizdeki bazı ürünler/);
       expect(await refused({ lines: [] })).toMatch(/Sepetinizdeki bazı ürünler/);
       expect(await refused({ invoice: { ...individual, tcKimlikNo: "12345678901" } })).toBe("Geçerli bir T.C. kimlik numarası girin.");
@@ -290,6 +295,9 @@ describe("sipariş verme", () => {
       expect(await refused({ payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 1 } }, { ...data, shop: { ...data.shop, pos: [] } })).toMatch(
         /Bu kartla şu an ödeme alınamıyor/,
       );
+      expect((await client.query("SELECT count(*)::int AS n FROM orders")).rows[0].n).toBe(0);
+      expect(await refused({ lines: [{ productId: "p1", quantity: 5 }], expectedTotal: 6000 })).toBe("alındı");
+      await client.query("DELETE FROM coupon_redemptions; DELETE FROM sap_order_exports; DELETE FROM orders");
       // Urun yayindan kalkti.
       await client.query("UPDATE products SET active = false WHERE id = 'p1'");
       const fresh = { ...data, catalog: { ...(await readCatalog(db)), warehouseStock: data.catalog.warehouseStock } };

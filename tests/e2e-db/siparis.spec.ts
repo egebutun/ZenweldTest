@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { tr } from "@zenweld/i18n";
 import { fill, formatPrice } from "@zenweld/utils";
+import { sapItemCode } from "@zenweld/data";
 import { withLuhn } from "../unit/ornek";
 import { newEmail } from "../e2e/yardimci";
 import { catalog, closeDatabase, expect, expectedOffer, loginViaForm, newVisitor, plainProductInStock, refreshSite, registerMember, sql, test } from "./yardimci";
@@ -294,6 +295,40 @@ test("havale: ödemesi beklenen 2 havale siparişi varken üçüncüsü alınmaz
     expect((await sql("SELECT 1 FROM orders WHERE user_id = $1", [id])).length).toBe(3);
   } finally {
     await sql("DELETE FROM orders WHERE code = ANY($1)", [codes]);
+  }
+});
+
+test("adet depo stoğuyla sınırlı (K-181): stokta 3 varken en çok 3 eklenir; stok sonradan azalırsa sunucu siparişi almaz", async ({ page }) => {
+  const { product } = await plainProductInStock();
+  const code = sapItemCode(product.sku);
+  const [{ quantity }] = await sql<{ quantity: number }>("SELECT quantity FROM warehouse_stock WHERE sap_item_code = $1", [code]);
+  const email = newEmail("stok-siniri");
+  await registerMember(page.request, email, PASSWORD);
+  try {
+    await sql("UPDATE warehouse_stock SET quantity = 3 WHERE sap_item_code = $1", [code]);
+    await refreshSite(page.request, ["depo-stogu"]);
+    await page.goto(`/urun/${product.slug}`);
+    const main = page.locator("main");
+    const amount = main.getByLabel("Adet").first();
+    await amount.fill("5");
+    await expect(amount).toHaveValue("3");
+    await expect(main).toContainText(fill(tr.cart.stockLimit, { count: 3 }));
+    await main.getByRole("button", { name: "Sepete Ekle" }).first().click();
+    await expect(main).toContainText("Sepete eklendi");
+    await expect
+      .poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem("zenweld.cart.v1") ?? "[]") as { quantity: number }[])[0]?.quantity))
+      .toBe(3);
+
+    // Sayfa 3 adedi gosterirken depoda 2 kalir: siparisi sunucu almaz.
+    await fillCheckout(page, "transfer");
+    await sql("UPDATE warehouse_stock SET quantity = 2 WHERE sap_item_code = $1", [code]);
+    await pay(page, "transfer");
+    await expect(main).toContainText(tr.cart.stockLimitBlock);
+    await expect(page).toHaveURL(/\/odeme$/);
+    expect((await sql("SELECT 1 FROM orders o JOIN users u ON u.id = o.user_id WHERE u.email = $1", [email])).length).toBe(0);
+  } finally {
+    await sql("UPDATE warehouse_stock SET quantity = $2 WHERE sap_item_code = $1", [code, quantity]);
+    await refreshSite(page.request, ["depo-stogu"]);
   }
 });
 

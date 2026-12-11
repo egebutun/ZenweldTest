@@ -250,7 +250,9 @@ sunucu tutarı siparişte yeniden hesaplar.
   çekilir. Ara toplam, kupon sonrası tutar ve genel toplam da kuruşa
   çekilir: bilgisayarın kesir hatası (ör. 0,1 + 0,2) tutara karışmaz.
 - Adet **1 ile 99** arasındadır; dışındaki değer bu sınıra çekilir. Aynı ürün
-  ve seçenek tekrar eklenirse adet artar (toplam en fazla 99).
+  ve seçenek tekrar eklenirse adet artar (toplam en fazla 99). Adet ayrıca
+  depo stoğunu aşamaz ([20](#20-zenweld-depo-stoğu) › Sepet ve sipariş;
+  K-181).
 - **Ürün kartından ekleme** (KARARLAR K-126): kartta adet kutusu (1–99) ve
   her üründe "Sepete Ekle". Seçeneksiz ürün kutudaki adetle eklenir.
   Seçenekli üründe hızlı seçim penceresi açılır: ilk varyant seçili gelir,
@@ -1887,7 +1889,9 @@ okuma).
 
 **Stokta mı:**
 
-- Seçili seçeneğin SAP kalemindeki miktar 0'dan büyükse stoktadır.
+- Seçili seçeneğin SAP kalemindeki **satılabilecek adet** en az 1 ise
+  stoktadır. Satılabilecek adet, miktarın tam kısmıdır (site adetle satar;
+  K-181): 2,5 → 2 adet; 0,5 → stokta sayılmaz.
 - Ürün kartında ve panelde ürün, seçeneklerinden en az biri stoktaysa
   stokta sayılır. Toplam stok, ürünün SAP kalemlerinin toplamıdır (paylaşılan
   kalem bir kez sayılır).
@@ -1903,8 +1907,27 @@ okuma).
   Kod: `apps/zenweld-web/src/lib/seo.ts` › `productJsonLd`.
 - Sepete eklendikten sonra stoğu biten satırla ödemeye geçilmez ve sipariş
   verilmez; satır sepetten çıkarılınca ya da stok gelince devam edilir.
-- Stok, sepetteki adetle karşılaştırılmaz: stok 0'dan büyükse istenen adet
-  sepete eklenebilir.
+- **Adet stokla sınırlıdır (K-181):** sepetteki adet satılabilecek adedi
+  aşamaz. Aynı SAP kalemini paylaşan seçenekler (yalnızca torç uzunluğu
+  farklı) stoğu birlikte kullanır: satırlarının toplamı stoğu aşamaz.
+  - Ürün sayfasında, ürün kartında ve seçenek penceresinde adet kutusu
+    stoktan (sepetteki adet düşülerek) fazlasına çıkmaz. Fazlası istenince
+    (+ ya da yazarak) adet sınırda kalır ve "Bu ürün için stokta yalnızca
+    <N> adet bulunuyor." yazar. Sepette o kalemden stok kadar varsa
+    Sepete Ekle bir şey eklemez, aynı uyarı çıkar.
+  - Sepette de adet stoktan fazlasına çıkmaz; aynı uyarı çıkar.
+  - Stok sonradan azalırsa (SAP okuması) fazla satır uyarıyla işaretlenir;
+    ödemeye geçilmez ("Sepetinizdeki bir ürünün adedi stoktakinden
+    fazla…"). Sunucu da siparişi almaz (veritabanı modu; 409).
+  - **Örnek:** Stokta 3 adet var. Ürün sayfasında adet en çok 3 olur;
+    4 istenince "Bu ürün için stokta yalnızca 3 adet bulunuyor." 3 adet
+    sepete eklenir; bir daha eklenmek istenince eklenmez, aynı uyarı
+    çıkar.
+  - Stok bolken satırın sınırı 99'dur; 99'a gelince uyarı çıkmaz, artır
+    düğmesi kapanır.
+  - Kod: `packages/data/src/cart.ts` (`withStockLimits`,
+    `addableQuantity`), `packages/data/src/warehouse.ts`
+    (`warehouseUnits`).
 - Teklif Al stoktan bağımsızdır; stokta olmayan ürün için de teklif
   istenebilir.
 - Bayi ve online satıcı stokları ayrıdır ([11](#11-bayi-ve-online-satıcı-stoğu));

@@ -640,6 +640,13 @@ Katalogda, anasayfa şeritlerinde, aramada, Ürün Seçici'de, favorilerde ve
     (sayısı hemen artar).
   - Sepette her kombinasyon ayrı satırdır; aynı kombinasyon yeniden
     eklenirse adet o satıra eklenir (en fazla 99).
+  - **Adet stokla sınırlı (K-181):** adet kutusu depodaki satılabilecek
+    adetten (sepettekiler düşülerek) fazlasına çıkmaz. Fazlası istenince
+    (+ ya da yazarak) adet sınırda kalır ve altında "Bu ürün için stokta
+    yalnızca <N> adet bulunuyor." yazar. Sepette stok kadar varsa
+    **Sepete Ekle** eklemez, aynı uyarı çıkar. Seçenekli üründe sınır ve
+    uyarı seçim penceresindedir (seçili kombinasyonun stoğu); stok
+    yetmezse pencere kapanmaz.
   - Ürün depoda yoksa adet kutusu ve düğme yerine devre dışı **STOKTA YOK**
     yazar; sepete eklenmez.
   - Aynı düğme kartın bulunduğu her yerdedir: kategori sayfası, arama,
@@ -704,8 +711,12 @@ hiçbiri değilse 404 çıkar.
     eriyor" yazar.
 - **Öne Çıkan Özellikler:** Panelde girilen özelliklerin tamamı.
 - **Sepete ekleme:**
-  - Adet kutusu (1–99; – ve + düğmeleri, elle de yazılır).
-  - **Sepete Ekle** düğmesi ve favori kalbi.
+  - Adet kutusu (1–99; – ve + düğmeleri, elle de yazılır). Adet depodaki
+    satılabilecek adetten (sepettekiler düşülerek) fazlasına çıkmaz;
+    fazlası istenince "Bu ürün için stokta yalnızca <N> adet bulunuyor."
+    yazar (K-181). Uyarı kombinasyon değişince kalkar.
+  - **Sepete Ekle** düğmesi ve favori kalbi. Sepette o kombinasyondan
+    stok kadar varsa eklemez, aynı uyarı çıkar.
   - Ekleyince "Sepete eklendi · Sepete Git →" çıkar. Seçili kombinasyon da
     eklenir.
   - Seçili kombinasyon Zenweld deposunda yoksa adet kutusu ve **Sepete Ekle**
@@ -1047,7 +1058,15 @@ Adres: `/sepet`. Sepet için giriş gerekmez; ödeme adımında istenir.
 - **Satır kuralları:**
   - Aynı ürünün aynı kombinasyonu tek satırdır; tekrar eklenince adet artar.
     Farklı kombinasyonlar ayrı satırdır.
-  - Adet 1–99 arasıdır.
+  - Adet 1–99 arasıdır ve depodaki satılabilecek adedi aşamaz (K-181):
+    + ile ya da yazarak fazlası istenince adet sınırda kalır, satırda "Bu
+    ürün için stokta yalnızca <N> adet bulunuyor." yazar. Yalnızca torç
+    uzunluğu farklı kombinasyonlar aynı stoğu paylaşır.
+  - Stok sonradan azalırsa (SAP okuması) fazla satırda aynı uyarı çıkar;
+    **Ödemeye Geç** devre dışı kalır ve altında "Sepetinizdeki bir ürünün
+    adedi stoktakinden fazla. Siparişe devam etmek için adedi azaltın."
+    yazar. Adet azaltılınca düğme açılır. Ödeme sayfasında da aynı denetim
+    vardır; veritabanı modunda sunucu da siparişi almaz.
 - **Stokta olmayan satır:** Depoda olmayan ürün sepete hiç eklenmez. Sepete
   eklendikten sonra stoğu biten satırda **STOKTA YOK** yazar; **Ödemeye Geç**
   devre dışı kalır ve altında "Sepetinizde stokta olmayan ürün var. Siparişe

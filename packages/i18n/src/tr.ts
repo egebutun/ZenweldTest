@@ -923,6 +923,8 @@ export const tr = {
     checkout: "Ödemeye Geç",
     loginToCheckout: "Ödeme adımında üye girişi istenir.",
     outOfStockBlock: "Sepetinizde stokta olmayan ürün var. Siparişe devam etmek için bu ürünü sepetten çıkarın.",
+    stockLimit: "Bu ürün için stokta yalnızca {count} adet bulunuyor.",
+    stockLimitBlock: "Sepetinizdeki bir ürünün adedi stoktakinden fazla. Siparişe devam etmek için adedi azaltın.",
     items: "{count} ürün",
     couponLabel: "Kupon kodu",
     couponPlaceholder: "Kupon kodunuz",

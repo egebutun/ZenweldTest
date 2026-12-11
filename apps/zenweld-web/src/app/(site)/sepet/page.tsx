@@ -1,20 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { ShoppingCart, Trash2 } from "lucide-react";
 import { Button, EmptyState, ProductImage } from "@zenweld/ui";
 import { fill, formatPrice } from "@zenweld/utils";
 import Link from "@/components/common/Link";
 import { ButtonLink } from "@/components/common/ButtonLink";
-import { QuantityStepper } from "@/components/product/QuantityStepper";
+import { QuantityStepper, StockLimitNote } from "@/components/product/QuantityStepper";
 import { CouponField } from "@/components/shop/CouponField";
 import { OrderSummary } from "@/components/shop/OrderSummary";
-import { useCart } from "@/lib/cart";
+import { MAX_LINE_QUANTITY, useCart } from "@/lib/cart";
 import { couponProblemText } from "@/lib/coupon";
 import { useT } from "@/lib/i18n-client";
 
 export default function CartPage() {
   const t = useT();
   const cart = useCart();
+  // Stok uyarisinin ciktigi satir (K-181).
+  const [limitLine, setLimitLine] = useState<string | null>(null);
 
   if (!cart.ready) {
     return <div className="zw-container py-20 text-center text-zw-grey-500">{t.common.loading}</div>;
@@ -35,10 +38,12 @@ export default function CartPage() {
     );
   }
 
-  // Stokta olmayan urun ya da uygulanamayan kupon varsa odemeye gecilmez.
+  // Stokta olmayan urun, stoktan fazla adet (K-181) ya da uygulanamayan kupon varsa odemeye gecilmez.
   const block = cart.hasOutOfStock
     ? t.cart.outOfStockBlock
-    : cart.coupon && !cart.coupon.result.ok
+    : cart.hasOverStock
+      ? t.cart.stockLimitBlock
+      : cart.coupon && !cart.coupon.result.ok
       ? fill(t.cart.couponBlock, { reason: couponProblemText(cart.coupon.result, t) })
       : null;
 
@@ -82,6 +87,9 @@ export default function CartPage() {
                       {t.product.outOfStock}
                     </div>
                   )}
+                  {line.inStock && (line.overStock || limitLine === line.key) && (
+                    <StockLimitNote count={line.stockUnits} className="mt-1" />
+                  )}
                   <div className="mt-1 text-xs text-zw-grey-500">
                     {t.cart.unitPrice}: {formatPrice(line.unitIncVat)}
                   </div>
@@ -94,7 +102,10 @@ export default function CartPage() {
                   <div className="flex items-center gap-2">
                     <QuantityStepper
                       value={line.quantity}
-                      onChange={(q) => cart.setQuantity(line.key, q)}
+                      // Stok siniri (K-181): stoktan fazlasi istenince adet stokta kalir, uyari cikar.
+                      max={line.maxQuantity < MAX_LINE_QUANTITY ? Math.max(1, line.maxQuantity) : undefined}
+                      onLimit={line.maxQuantity < MAX_LINE_QUANTITY ? () => setLimitLine(line.key) : undefined}
+                      onChange={(q) => setLimitLine(cart.setQuantity(line.key, q) !== undefined ? line.key : null)}
                     />
                     <button
                       type="button"

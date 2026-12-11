@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-180; yeni karar K-181'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-181; yeni karar K-182'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -31,7 +31,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 2. [Katalog ve ürün](#2-katalog-ve-ürün) — K-05–K-12, K-69, K-71–K-78, K-118, K-161
 3. [Ürün seçenekleri](#3-ürün-seçenekleri) — K-13–K-19, K-70, K-126
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97, K-179, K-180
-5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
+5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136, K-181
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169, K-178
 8. [İçerik](#8-i̇çerik) — K-42–K-47, K-114, K-115, K-163, K-164, K-125, K-160, K-174
@@ -691,7 +691,8 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Bayi ve online satıcı stokları ayrıca gösterilmeye devam eder.
 - Panelde Ürünler listesinde depo stoğu görünür.
 - Depoda stoğu olmayan ürünün sayfasında ve ürün kartında **STOKTA YOK**
-  yazar; ürün sepete eklenemez.
+  yazar; ürün sepete eklenemez. Sepetteki adet de stokla sınırlıdır
+  (K-181).
 - Görünümün adı ve okuma sıklığı K-84'te. Kolonları ve bağlantı yolu SAP
   ekibinden gelecek ([VERITABANI.md](VERITABANI.md) › Açık sorular).
 
@@ -730,6 +731,18 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - **Neden:** Sahibinin kararı. Sipariş SAP'a siteden yazılırsa SAP
   belgesinde site sipariş numarası olur ve makinenin seri numarası
   siparişle kendiliğinden eşleşir (K-132).
+
+### K-181 · Sepetteki adet depo stoğuyla sınırlı
+- Sepete en çok depoda (SAP) satılabilecek adet kadar eklenir. Fazlası
+  istenince adet sınırda kalır ve "Bu ürün için stokta yalnızca N adet
+  bulunuyor." yazar (ürün sayfası, ürün kartı, seçenek penceresi, sepet).
+- Satılabilecek adet stok miktarının tam kısmıdır; 1 adetten az stok
+  stokta sayılmaz.
+- Aynı SAP kalemini paylaşan seçenekler stoğu birlikte kullanır.
+- Stok sonradan azalırsa fazla satırla ödemeye geçilmez; sunucu da
+  siparişi almaz.
+- **Neden:** Sahibinin kararı: SAP'ta 1 adet varken 99 adetlik sipariş
+  alınmasın (K-82 genişledi).
 
 ---
 

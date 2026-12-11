@@ -849,8 +849,9 @@ KARARLAR K-97; `src/orders.ts`.
   (`packages/data` › `cart.ts`, `checkout.ts`, `coupon.ts`), veritabanındaki
   güncel katalog, depo stoğu ve mağaza ayarlarıyla (`readPricingData`;
   önbelleksiz) yeniden hesaplanır. Tutar `expectedTotal`'la tutmazsa,
-  ürün satıştan kalktıysa, stoğu bittiyse ya da kupon uygulanamıyorsa
-  sipariş yazılmaz. Havale siparişinde üyenin ödemesi beklenen, süresi
+  ürün satıştan kalktıysa, stoğu bittiyse, adet depodaki satılabilecek
+  adedi aşıyorsa (aynı SAP kalemindeki satırlar birlikte; K-181) ya da
+  kupon uygulanamıyorsa sipariş yazılmaz. Havale siparişinde üyenin ödemesi beklenen, süresi
   dolmamış 2 havale siparişi varsa da yazılmaz (409; K-179).
 - **Yazılanlar (tek işlem):** `orders`, `order_items` (seçenek kimliği
   `variant_id` dahil), `order_status_history` (ilk durum), kupon varsa

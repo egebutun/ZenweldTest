@@ -561,6 +561,16 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Aynı ürün ve seçenek tekrar eklenince adet artar; farklı seçenek ayrı
       satırdır ve seçenek adıyla kodu yazar.
 - [ ] Adet 1–99 arasında kalır (500 yazılınca 99 olur).
+- [ ] Adet depo stoğuyla sınırlı (K-181; iki modda): panelde ya da
+      veritabanında bir ürünün depo stoğu 3 yapılır. Ürün sayfasında +
+      ile 4 istenince adet 3'te kalır ve "Bu ürün için stokta yalnızca 3
+      adet bulunuyor." yazar; 3 adet sepete eklenir, bir daha Sepete
+      Ekle'ye basılınca eklenmez, aynı uyarı çıkar. Sepette + ile 4
+      istenince adet 3'te kalır, uyarı çıkar. Stok 2'ye inince satırda
+      "…yalnızca 2 adet…" yazar, Ödemeye Geç kapanır; adet 2 yapılınca
+      açılır. Veritabanı modunda ödeme sayfası açıkken stok düşerse
+      sipariş alınmaz ("Sepetinizdeki bir ürünün adedi stoktakinden
+      fazla…").
 - [ ] Ürün kartında adet ve Sepete Ekle (K-126): her kartta adet kutusu
       (– / +) ve Sepete Ekle var, "Seçenekleri Gör" yok. Seçeneksiz üründe
       (ForceMIG 200) adet 2 → Sepete Ekle: pencere açılmaz, sepete 2 adet

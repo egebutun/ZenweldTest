@@ -31,7 +31,7 @@ import { VideoCover } from "@/components/home/VideoCover";
 import { VideoPlayer } from "@/components/home/VideoPlayer";
 import { useCart } from "@/lib/cart";
 // Adet kutusu kendi dosyasinda: urun kartlari bu buyuk dosyayi yuklemesin.
-import { QuantityStepper } from "./QuantityStepper";
+import { QuantityStepper, StockLimitNote } from "./QuantityStepper";
 import { useFavourites } from "@/lib/favourites";
 import { fill, formatDateTime, formatPrice, priceWithVat } from "@zenweld/utils";
 
@@ -219,13 +219,29 @@ export function AddToCart({
   const favourite = favourites.has(product.id);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  // Stok siniri (K-181): sepettekiyle birlikte en cok stok kadar eklenir.
+  // Uyari hangi secenek icin cikti; secenek degisince kaybolur.
+  const room = cart.room(product.id, variantId);
+  const max = Math.max(1, room.addable);
+  const [limitFor, setLimitFor] = useState<string | null>(null);
+  const variantKey = variantId ?? "";
 
   return (
     <div>
       <div className="flex gap-2 sm:gap-3">
         {inStock ? (
           <>
-            <QuantityStepper value={quantity} onChange={setQuantity} size="lg" />
+            <QuantityStepper
+              value={Math.min(quantity, max)}
+              // Adet degisince uyari kalkar; sinir yeniden asilmak istenirse onLimit yine gosterir.
+              onChange={(q) => {
+                setQuantity(q);
+                setLimitFor(null);
+              }}
+              size="lg"
+              max={room.stockBound ? max : undefined}
+              onLimit={room.stockBound ? () => setLimitFor(variantKey) : undefined}
+            />
             <Button
               size="lg"
               fullWidth
@@ -234,8 +250,9 @@ export function AddToCart({
               className="max-sm:px-3 max-sm:text-sm"
               leftIcon={<ShoppingCart size={20} className="max-[389px]:hidden" />}
               onClick={() => {
-                cart.add(product.id, variantId, quantity);
-                setAdded(true);
+                const result = cart.add(product.id, variantId, Math.min(quantity, max));
+                setLimitFor(result.limit !== undefined ? variantKey : null);
+                setAdded(result.added > 0);
               }}
             >
               {t.cart.addToCart}
@@ -259,6 +276,7 @@ export function AddToCart({
           <Heart size={22} className={favourite ? "fill-zw-red-600" : ""} />
         </button>
       </div>
+      {inStock && limitFor === variantKey && <StockLimitNote count={room.stock} className="mt-3" />}
       {added && inStock && (
         <div className="mt-3 flex items-center justify-between gap-3 rounded-[4px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800">
           <span className="flex items-center gap-2">
