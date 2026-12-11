@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { serialSourceFromEnv, syncMachineSerials } from "@zenweld/db";
-import { checkBearer } from "@/lib/server/bearer";
+import { checkBearer, secretFromEnv } from "@/lib/server/bearer";
 import { database, usesDatabase } from "@/lib/server/db";
 
 /**
@@ -9,15 +9,15 @@ import { database, usesDatabase } from "@/lib/server/db";
  *
  * Sunucunun zamanlayicisi saatte bir POST ile cagirir; npm run
  * sap:seri elle cagirir. Yalnizca sunucudaki gizli anahtarla (CRON_SECRET)
- * calisir; tanimli degilse uc kapalidir. Okuma kurallari:
- * packages/db/src/serials.ts. Seri numaralari sitede gosterilmedigi icin
+ * calisir; tanimli degilse ya da 32 karakterden kisaysa uc kapalidir
+ * (lib/server/bearer.ts). Okuma kurallari: packages/db/src/serials.ts. Seri numaralari sitede gosterilmedigi icin
  * sayfalar yenilenmez.
  */
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const allowed = checkBearer(process.env.CRON_SECRET, request.headers.get("authorization"));
+  const allowed = checkBearer(secretFromEnv("CRON_SECRET"), request.headers.get("authorization"));
   if (!allowed.ok) return NextResponse.json({ ok: false, error: allowed.error }, { status: allowed.status });
   if (!usesDatabase()) return NextResponse.json({ ok: false, error: "veritabani-modu-kapali" }, { status: 409 });
   const source = serialSourceFromEnv();

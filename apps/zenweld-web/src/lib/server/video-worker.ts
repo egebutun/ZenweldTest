@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileExtension, uploadAddress, videoEncodeArgs, videoFileKey } from "@zenweld/data";
 import { FFMPEG, FFPROBE, finishVideoJob, nextVideoJob, runTool, videoToolsAvailable, type VideoJob, type VideoJobResult } from "@zenweld/db";
+import { secretFromEnv } from "./bearer";
 import { database, usesDatabase } from "./db";
 import { fileStorage } from "./files";
 
@@ -117,11 +118,11 @@ let running: Promise<void> | null = null;
  * (app/api/yenile; REVALIDATE_SECRET; ayni sunucu, PORT). refreshSite burada
  * ise yaramaz: isleyici panelin isteginden sonra calisir; Next 16 etiketi
  * istegin kaydina ekler ve o kayit istek bitince islenmis olur (ek not 9.1).
- * Anahtar tanimli degilse ya da uc yanit vermezse sayfalar en gec bir
- * dakikada kendiliginden yenilenir.
+ * Anahtar tanimli degilse (ya da 32 karakterden kisaysa; bearer.ts) ya da
+ * uc yanit vermezse sayfalar en gec bir dakikada kendiliginden yenilenir.
  */
 async function refreshContent(): Promise<void> {
-  const secret = process.env.REVALIDATE_SECRET;
+  const secret = secretFromEnv("REVALIDATE_SECRET");
   if (!secret) return;
   const response = await fetch(`http://127.0.0.1:${process.env.PORT || 3000}/api/yenile`, {
     method: "POST",

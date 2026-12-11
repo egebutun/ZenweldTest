@@ -7,7 +7,7 @@ import { CACHE_KINDS } from "@/lib/server/tags";
  * sunucudaki gizli anahtarla calisir; hangi kayit turlerinin yenilenecegi
  * istekte verilir.
  */
-const SECRET = "deneme-anahtari-123";
+const SECRET = "deneme-anahtari-deneme-anahtari-123";
 const ask = (authorization: string | null, body?: unknown) =>
   parseRefreshRequest({ secret: SECRET, authorization, readBody: async () => body });
 
@@ -19,6 +19,14 @@ describe("Siteyi yenileme ucu", () => {
         status: 404,
       });
     }
+  });
+
+  it("anahtar 32 karakterden kısaysa tanımlı değil sayılır, uç kapalıdır (404)", async () => {
+    const short = SECRET.slice(0, 31);
+    expect(await parseRefreshRequest({ secret: short, authorization: `Bearer ${short}`, readBody: async () => ({}) })).toMatchObject({
+      ok: false,
+      status: 404,
+    });
   });
 
   it("anahtarsız ya da yanlış anahtarlı istek reddedilir (401)", async () => {

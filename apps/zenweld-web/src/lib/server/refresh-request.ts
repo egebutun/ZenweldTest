@@ -4,7 +4,8 @@ import { CACHE_KINDS, type CacheKind } from "./tags";
 /**
  * YENILEME UCUNUN ISTEK DENETIMI (app/api/yenile)
  *
- * - Ortam degiskeni REVALIDATE_SECRET tanimli degilse uc kapalidir (404).
+ * - Ortam degiskeni REVALIDATE_SECRET tanimli degilse ya da 32 karakterden
+ *   kisaysa uc kapalidir (404; bearer.ts).
  * - Istek "Authorization: Bearer <anahtar>" basligini tasimalidir; anahtar
  *   sabit surede karsilastirilir (401).
  * - Govde istege bagli: {"kayitlar": ["katalog", "icerik"]}. Bossa butun

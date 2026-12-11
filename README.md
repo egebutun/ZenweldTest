@@ -197,7 +197,7 @@ npm run start --workspace apps/zenweld-web
 - **Değişikliği beklemeden görmek:** Panel kaydı sayfaları kendisi yeniler.
   Veritabanında elle (ör. `db:studio`'da) yapılan değişiklik en geç bir
   dakikada görünür. Beklemeden görmek için `.env.local`'a
-  `REVALIDATE_SECRET=<uzun bir değer>` yazıp siteyi başlatın, değişiklikten
+  `REVALIDATE_SECRET=<en az 32 karakterlik bir değer>` yazıp siteyi başlatın, değişiklikten
   sonra `npm run site:yenile` çalıştırın. Yalnızca bir türü yenilemek için:
   `npm run site:yenile -- katalog` (türler: katalog, depo-stogu, stok,
   bayiler, yorumlar, icerik).
@@ -252,7 +252,7 @@ oturumlarını kapatır.
 ### SAP stok okuma
 
 SAP bağlanana kadar depo stoğu bir CSV dosyasından okunur. `.env.local`'a
-`CRON_SECRET=<uzun bir değer>` ve
+`CRON_SECRET=<en az 32 karakterlik bir değer>` ve
 `SAP_STOK_DOSYASI=../../packages/db/deneme/sap-stok.csv` yazıp siteyi
 başlatın; `npm run sap:stok` dosyayı okutur ve kaç kalemin değiştiğini yazar.
 Dosyada bir kalemin miktarını 0 yapıp komutu tekrar çalıştırın: o ürün
@@ -263,7 +263,7 @@ dosyada son stok kalır. Sunucuda bu iş 15 dakikada bir zamanlayıcıyla
 ### SAP sipariş aktarımı
 
 SAP bağlanana kadar SAP'a aktarılan siparişler bir dosyaya yazılır.
-`.env.local`'a `CRON_SECRET=<uzun bir değer>` ve
+`.env.local`'a `CRON_SECRET=<en az 32 karakterlik bir değer>` ve
 `SAP_SIPARIS_DOSYASI=/tmp/zenweld-sap-siparisler.jsonl` (depo dışında bir
 yol) yazıp siteyi başlatın. Kartla bir sipariş verin ya da panelde havale
 siparişine **Ödeme Alındı** deyin; `npm run sap:siparis` siparişi dosyaya bir
@@ -276,7 +276,7 @@ Satılmış makinelerin seri numaraları SAP satış kayıtlarından okunur
 (KARARLAR K-132; [docs/TEKNIK-SERVIS.md](docs/TEKNIK-SERVIS.md)). SAP
 ekibi SAP'nin veritabanında satış kayıtlarının görünümünü (view)
 hazırlayana kadar okuma işi bir deneme dosyasını okur. `.env.local`'a
-`CRON_SECRET=<uzun bir değer>` ve
+`CRON_SECRET=<en az 32 karakterlik bir değer>` ve
 `SAP_SERI_DOSYASI=../../packages/db/deneme/sap-seri.csv` yazıp siteyi
 başlatın; `npm run sap:seri` dosyayı okutur ve kaç kaydın eklendiğini
 yazar. Kayıtlar sistemin arka plan verisidir; veritabanı modunda panelde
@@ -288,7 +288,7 @@ Okuma kayıt silmez; hatalı dosyada kayıtlara dokunulmaz. Sunucuda bu iş saat
 
 Panel › E-posta'ya gelen yanıtlar sitenin posta kutusundan okunur
 (KARARLAR K-116). Posta kutusu bağlanana kadar `.eml` dosyalarının durduğu
-bir klasörle denenir: `.env.local`'a `CRON_SECRET=<uzun bir değer>` ve
+bir klasörle denenir: `.env.local`'a `CRON_SECRET=<en az 32 karakterlik bir değer>` ve
 `POSTA_KLASORU=/tmp/zenweld-posta` (depo dışında bir klasör) yazıp siteyi
 başlatın. Klasöre konusunda bir kayıt numarası (ör. `SRV-2026-0001`) geçen
 bir `.eml` dosyası koyup `npm run posta:oku` çalıştırın ya da panelde

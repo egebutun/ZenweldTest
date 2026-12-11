@@ -22,7 +22,7 @@ await callSite({
   body: kinds.length ? { kayitlar: kinds } : {},
   failure: "Yenileme başarısız",
   reasons: () => ({
-    404: "Yenileme ucu kapalı: sitenin çalıştığı sunucuda REVALIDATE_SECRET tanımlı değil (tanımlayıp siteyi yeniden başlatın).",
+    404: "Yenileme ucu kapalı: sitenin çalıştığı sunucuda REVALIDATE_SECRET tanımlı değil ya da 32 karakterden kısa (nedeni sitenin sunucu kaydında yazar; düzeltip siteyi yeniden başlatın).",
     401: "Anahtar uyuşmuyor: buradaki REVALIDATE_SECRET sitenin sunucusundakiyle aynı olmalı.",
     400: "Bilinmeyen kayıt türü. Geçerli türler: katalog, depo-stogu, stok, bayiler, yorumlar, icerik.",
   }),

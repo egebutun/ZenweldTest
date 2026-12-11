@@ -22,7 +22,7 @@ await callSite({
   path: "/api/posta/oku",
   failure: "Okuma başarısız",
   reasons: () => ({
-    404: "Okuma ucu kapalı: sitenin çalıştığı sunucuda CRON_SECRET tanımlı değil (tanımlayıp siteyi yeniden başlatın).",
+    404: "Okuma ucu kapalı: sitenin çalıştığı sunucuda CRON_SECRET tanımlı değil ya da 32 karakterden kısa (nedeni sitenin sunucu kaydında yazar; düzeltip siteyi yeniden başlatın).",
     401: "Anahtar uyuşmuyor: buradaki CRON_SECRET sitenin sunucusundakiyle aynı olmalı.",
     409: "Site veritabanı modunda değil (DATA_SOURCE=database).",
     503: "Posta kutusu tanımlı değil: sunucuda IMAP_HOST, IMAP_USER, IMAP_PASSWORD (ya da denemek için POSTA_KLASORU) yok (README › Posta kutusu).",

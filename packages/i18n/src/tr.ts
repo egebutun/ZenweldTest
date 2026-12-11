@@ -1344,6 +1344,7 @@ export const tr = {
     emailDoNotResend: "Aynı e-postayı yeniden göndermeyin.",
     mailboxMissing: "Posta kutusu şu an okunamıyor.",
     mailboxFailed: "Posta kutusu okunamadı:",
+    mailboxPortInvalid: (name: string, value: string) => `${name} geçersiz: ${value} (1-65535 arası tam sayı olmalı)`,
     emailTextClipped: "[… e-postanın devamı çok uzun olduğu için alınmadı]",
     mailboxSkipped: (count: number, error: string) => `${count} e-posta alınamadı ve atlandı (veritabanı kabul etmedi): ${error}`,
     optionsMissing: "Seçilen seçeneklerden bazıları artık yok; sayfayı yenileyip yeniden seçin.",

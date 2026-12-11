@@ -19,7 +19,7 @@ await callSite({
   body: {},
   failure: "Okuma başarısız",
   reasons: (result) => ({
-    404: "SAP okuma ucu kapalı: sitenin çalıştığı sunucuda CRON_SECRET tanımlı değil (tanımlayıp siteyi yeniden başlatın).",
+    404: "SAP okuma ucu kapalı: sitenin çalıştığı sunucuda CRON_SECRET tanımlı değil ya da 32 karakterden kısa (nedeni sitenin sunucu kaydında yazar; düzeltip siteyi yeniden başlatın).",
     401: "Anahtar uyuşmuyor: buradaki CRON_SECRET sitenin sunucusundakiyle aynı olmalı.",
     409: "Site veritabanı modunda değil (DATA_SOURCE=database).",
     503: "Seri numarası kaynağı tanımlı değil: SAP bağlantısı henüz yok; denemek için SAP_SERI_DOSYASI (README › SAP seri numarası okuma).",

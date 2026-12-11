@@ -2136,6 +2136,17 @@ başlamadı), OZEL15;
       sonraki açılışta yenidir (beklemeden). Anahtarsız ya da yanlış
       anahtarla yenileme isteği reddedilir; anahtar tanımlı değilse uç
       kapalıdır (tarayıcı testi de dener).
+- [ ] Geçersiz ortam değişkeni siteyi durdurmaz, yalnızca o işi kapatır ve
+      nedenini sunucu kaydına bir kez yazar (K-193):
+      - `REVALIDATE_SECRET` ya da `CRON_SECRET` 32 karakterden kısayken
+        ilgili uçlar kapalıdır (404); kayıtta "… en az 32 karakter olmalı
+        (şu an N karakter)" yazar, anahtarın kendisi yazmaz;
+        `npm run site:yenile` ve `npm run sap:stok` siteyi çağırmadan durur;
+      - `VEKIL_SUNUCU_SAYISI=iki` iken ziyaretçinin adresi bilinmez (1
+        sayılmaz) ve kayıtta "VEKIL_SUNUCU_SAYISI geçersiz" yazar;
+      - veritabanı modunda `IMAP_PORT=143a` iken **Şimdi oku** "Posta kutusu
+        okunamadı: IMAP_PORT geçersiz: 143a (1-65535 arası tam sayı
+        olmalı)" yazar; varsa öbür kutu okunur.
 - [ ] Aynı modda veritabanı kapanırsa yayındaki sayfalar son hazırlanmış
       haliyle açılmaya devam eder; veritabanı açılınca güncel veri gelir.
 - [ ] Aynı modda tarayıcıda örnek veri yok: sitede ve panelde

@@ -79,6 +79,12 @@ Project Settings › Environment Variables). **Kural:** Koda yeni bir değişken
 eklendiğinde ya da biri kaldırıldığında bu tablo ve `.env.example` birlikte
 güncellenir (`.env.example`'a gerçek değer yazılmaz).
 
+**Geçersiz değer** (KARARLAR K-193): site açılmaya devam eder; yalnızca o
+değişkene bağlı iş durur ve nedeni sunucu kaydına (süreç başına bir kez)
+yazılır. Gizli anahtarın değeri yazılmaz, yalnızca uzunluğu. Bu kural
+`REVALIDATE_SECRET`, `CRON_SECRET`, `VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT`'ta
+geçerlidir; boş değer bugünkü gibi varsayılanı alır.
+
 | Değişken | Kim tanımlar | Açıklama |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | Yönetici | Sitenin adresi (ör. `https://zenweld.com`). Canonical adresler, site haritası, paylaşım önizlemesi, şifre sıfırlama bağlantısı ve **arama motorlarına açıklık** buna göre belirlenir. **Derlemede de okunur:** `robots.txt` ve önceden hazırlanan sayfalar derlemede üretilir; canlı sunucuda `npm run build`'den önce tanımlı olmalıdır (yalnızca çalıştırırken vermek yetmez). Veritabanı modunda Vercel dışında derlenirken tanımlı değilse derleme durur. Kendi bilgisayarda `http://localhost:3000` yazılır |
@@ -86,15 +92,15 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 | `SUPPORT_EMAIL` | Yönetici | Zenweld'e giden e-postaların varsayılan alıcısı; yoksa `info@zenweld.com`. Veritabanı modunda tür başına panelden (E-posta › Adresler) değişir; alıcısı yazılmayan tür buraya gider (K-116) |
 | `SUPPORT_FROM` | Yönetici | Varsayılan gönderici adres; yoksa `SUPPORT_EMAIL` (info@zenweld.com). Veritabanı modunda tür başına panelden değişir. E-postanın "Kimden"i `Zenweld <adres>`'tir. Adresin alan adı (zenweld.com) Resend'de doğrulanmış olmalıdır; doğrulanmamışsa Resend e-postayı reddeder (`failed`) |
 | `IMAP_HOST`, `IMAP_USER`, `IMAP_PASSWORD` | Yönetici (gizli) | Sitenin posta kutusu (K-116; [Posta kutusu](#posta-kutusu)). Üçü de doluysa okunur. İkinci kutu aynı adların sonuna `_2` eklenerek (`IMAP_HOST_2` …) tanımlanır |
-| `IMAP_PORT`, `IMAP_KLASOR` | Yönetici | Posta kutusunun portu (boşsa 993, TLS) ve okunacak klasör (boşsa `INBOX`); ikinci kutuda `_2` ekiyle |
+| `IMAP_PORT`, `IMAP_KLASOR` | Yönetici | Posta kutusunun portu (boşsa 993, TLS) ve okunacak klasör (boşsa `INBOX`); ikinci kutuda `_2` ekiyle. Port 1–65535 arası tam sayı değilse o kutu okunmaz (993 denenmez); neden panelde (kutunun son okuması) ve sunucu kaydında yazar: "IMAP_PORT geçersiz: 143a (1-65535 arası tam sayı olmalı)" |
 | `POSTA_KLASORU` | Geliştirici | Posta kutusu bağlanana kadar denemek için: `.eml` dosyalarının ad sırasıyla okunacağı klasör (deneme parçası). Göreli yol sitenin çalıştığı klasöre göredir (belgedeki başlatma komutuyla, `npm run start --workspace apps/zenweld-web`, `apps/zenweld-web`). Canlıda boş kalır |
 | `NEXT_PUBLIC_MAIN_SITE_URL` | Yönetici (isteğe bağlı) | Panel ileride ayrı bir adrese (ör. `admin.zenweld.com`) taşınırsa ana sitenin adresi; paneldeki "Sayfayı gör" bağlantıları bunu kullanır. Bugün gerekmez |
 | `DATABASE_URL` | Yönetici (gizli) | Veritabanı (PostgreSQL) bağlantı adresi. `npm run db:*` komutları ve `DATA_SOURCE=database` ise site kullanır |
 | `DATA_SOURCE` | Yönetici | Sitenin veri kaynağı (KARARLAR K-88). Boşsa demo modu (veri tarayıcıda). `database` ise veritabanı modu: site, üyelik, siparişler, formlar ve panel veritabanından okur ve yazar ([6](#6-okuma-ve-önbellek)). Derlemede de okunur: değiştirince yeniden derlenir, derleme sırasında veritabanına erişilebilmelidir. Ayar tarayıcı paketine de yazılır (`NEXT_PUBLIC_DATA_SOURCE`, elle tanımlanmaz) |
 | `VERITABANI_BAGLANTI_BEKLEME_SN`, `VERITABANI_SORGU_SURESI_SN`, `VERITABANI_ISLEM_BEKLEME_SN` | BT (isteğe bağlı) | Sitenin veritabanı bağlantı sınırları, saniye ([6](#6-okuma-ve-önbellek) › Bağlantı sınırları): bağlantı bekleme (boşsa 5), tek sorgunun en uzun süresi (boşsa 30), işlem açıkken iki sorgu arasında en uzun bekleme (boşsa 60). 0 sınırsız; en çok 3600. Betikler (`npm run db:*`) sınırsız çalışır |
-| `REVALIDATE_SECRET` | Yönetici (gizli) | Siteyi beklemeden yenileme anahtarı. Tanımlıysa `/api/yenile` ucu açılır; `npm run site:yenile` aynı anahtarla siteyi o anda yeniler. Boşsa uç kapalıdır. Panel ve SAP stok okuma işi siteyi kendi içinden yeniler, bu anahtara ihtiyaç duymaz. Video hazırlama işi ise (istek bittikten sonra çalıştığı için) siteyi bu uçla yeniler (`http://127.0.0.1:<PORT>/api/yenile`); anahtar boşsa hazırlanan video sitede en geç bir dakikada görünür |
-| `CRON_SECRET` | Yönetici (gizli) | Zamanlanmış işlerin anahtarı. Tanımlıysa SAP stok okuma (`/api/sap/stok`), SAP sipariş aktarımı (`/api/sap/siparis`), SAP seri numarası okuma (`/api/sap/seri`) ve posta kutusu okuma (`/api/posta/oku`) uçları açılır; zamanlayıcı, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku` bu anahtarla çağırır. Boşsa uçlar kapalıdır |
-| `VEKIL_SUNUCU_SAYISI` | BT | Sitenin önündeki sunucu sayısı; ziyaretçinin adresi (IP) `X-Forwarded-For` başlığının sondan bu sayıdaki değeridir ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi). Boşsa 1 (canlıda nginx, demoda Vercel); iki katmanda (ör. Cloudflare + nginx) 2; 0 ise adres okunmaz |
+| `REVALIDATE_SECRET` | Yönetici (gizli) | Siteyi beklemeden yenileme anahtarı. Tanımlıysa `/api/yenile` ucu açılır; `npm run site:yenile` aynı anahtarla siteyi o anda yeniler. Boşsa uç kapalıdır. Panel ve SAP stok okuma işi siteyi kendi içinden yeniler, bu anahtara ihtiyaç duymaz. Video hazırlama işi ise (istek bittikten sonra çalıştığı için) siteyi bu uçla yeniler (`http://127.0.0.1:<PORT>/api/yenile`); anahtar boşsa hazırlanan video sitede en geç bir dakikada görünür. **En az 32 karakter**, tahmin edilemez bir değer olmalı; daha kısaysa tanımlı değil sayılır (uç kapalı) ve neden sunucu kaydına yazılır |
+| `CRON_SECRET` | Yönetici (gizli) | Zamanlanmış işlerin anahtarı. Tanımlıysa SAP stok okuma (`/api/sap/stok`), SAP sipariş aktarımı (`/api/sap/siparis`), SAP seri numarası okuma (`/api/sap/seri`) ve posta kutusu okuma (`/api/posta/oku`) uçları açılır; zamanlayıcı, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku` bu anahtarla çağırır. Boşsa uçlar kapalıdır. **En az 32 karakter**, tahmin edilemez bir değer olmalı; daha kısaysa tanımlı değil sayılır (uçlar kapalı) ve neden sunucu kaydına yazılır; betikler kısa anahtarla siteyi çağırmaz |
+| `VEKIL_SUNUCU_SAYISI` | BT | Sitenin önündeki sunucu sayısı; ziyaretçinin adresi (IP) `X-Forwarded-For` başlığının sondan bu sayıdaki değeridir ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi). Boşsa 1 (canlıda nginx, demoda Vercel); iki katmanda (ör. Cloudflare + nginx) 2; 0 ise adres okunmaz. 0–5 arası tam sayı değilse (ör. "iki", "6") 1 sayılmaz: adres bilinmez ve neden sunucu kaydına yazılır |
 | `ODEME_SAGLAYICI` | Yönetici | Kartla ödemenin sağlayıcısı (K-108). Boşsa `temsili` (para çekilmez, sipariş ödenmiş sayılır; K-97). Canlı adreste (`NEXT_PUBLIC_SITE_URL` zenweld.com) boş ya da `temsili` ise kartla ödeme kapalıdır: ödeme sayfasında kart görünmez, sunucu kartlı siparişi almaz (K-182). Ödeme kuruluşu bağlanınca onun adı yazılır (ör. `iyzico`); bilinmeyen ad yazılırsa sipariş alınmaz ve sunucu hata verir. Kuruluşun anahtarları ayrı değişkenlerde, yalnızca sunucuda durur |
 | `FFMPEG_PATH`, `FFPROBE_PATH` | BT (isteğe bağlı) | Kendi videolarımızı hazırlayan aracın yolu (K-125); tanımlı değilse `ffmpeg` ve `ffprobe` komutları. Sunucuda ffmpeg yoksa panelde kendi videomuz yüklenemez |
 | `DOSYA_KLASORU` | Yönetici | Panelde yüklenen görsel, belge ve videoların, yorum fotoğraflarının ve garanti faturalarının yazıldığı klasör (dosya deposu, K-108). Göreli yol sitenin çalıştığı klasöre göredir (belgedeki başlatma komutuyla, `npm run start --workspace apps/zenweld-web`, `apps/zenweld-web`; site başka klasörden başlatılırsa oraya); canlıda tam yol yazılması önerilir; sunucunun yedeğine eklenmeli. Boşsa veritabanı modunda panelde dosya yüklenmez, adres girilir; faturalı garanti kaydı alınmaz |
@@ -174,6 +180,8 @@ deneme sınırı, oturumlar ve işlem kaydı ziyaretçinin adresini kullanır
 **sondan** `VEKIL_SUNUCU_SAYISI`'ncı değeridir (boşsa 1): başlığın
 solundaki değerleri ziyaretçi kendisi yazabilir, sondaki değeri sitenin
 önündeki sunucu ekler. Değer eksik ya da geçersizse adres bilinmez.
+`VEKIL_SUNUCU_SAYISI` geçersizse (0–5 arası tam sayı değilse) de adres
+bilinmez; neden sunucu kaydına yazılır (K-193).
 
 - **Şart (BT):** sitenin önündeki web sunucusu ziyaretçinin adresini
   başlığın sonuna eklemelidir; nginx'te
@@ -190,7 +198,7 @@ solundaki değerleri ziyaretçi kendisi yazabilir, sondaki değeri sitenin
 - Demoda (Vercel) başlığı Vercel yazar; ayar gerekmez.
 
 **Zamanlanmış işler:** Dört iş var; dördü de sitenin ucudur (POST,
-`Authorization: Bearer <CRON_SECRET>`). Canlı sunucunun zamanlayıcısına
+`Authorization: Bearer <CRON_SECRET>`; anahtar en az 32 karakter). Canlı sunucunun zamanlayıcısına
 (cron) birer satır eklenir (K-92). Sunucu şirket ağına (VPN) bağlıysa SAP
 internete açılmadan okunur ve yazılır. Satırlardaki `--max-time` (saniye)
 curl'ün en çok ne kadar bekleyeceğidir: asılı kalan istekler zamanlayıcıda
@@ -1264,7 +1272,9 @@ KARARLAR K-108'deki gibi değiştirilebilir parça; K-116;
   tarayıcıda durmaz.
   - **IMAP** (ilk parça; `imapflow`): `IMAP_HOST`, `IMAP_USER`,
     `IMAP_PASSWORD`, `IMAP_PORT` (993), `IMAP_KLASOR` (`INBOX`); ikinci ve
-    sonraki kutular `_2`, `_3` … ekiyle. Kullanıcı adı ve şifreyle girer.
+    sonraki kutular `_2`, `_3` … ekiyle. `IMAP_PORT` geçersizse o kutu
+    okunmaz: her okuma nedeniyle hata verir (son okuma durumunda ve sunucu
+    kaydında), öbür kutular okunur; düzeltilince kaldığı yerden okunur. Kullanıcı adı ve şifreyle girer.
     Microsoft 365 ve Google Workspace şifreyle IMAP'e çoğu zaman izin
     vermez (Google'da uygulama şifresi gerekir, Microsoft 365'te OAuth);
     sağlayıcı BT'den öğrenilince gerekirse o sağlayıcının parçası

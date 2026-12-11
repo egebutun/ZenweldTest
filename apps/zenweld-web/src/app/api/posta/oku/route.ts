@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkBearer } from "@/lib/server/bearer";
+import { checkBearer, secretFromEnv } from "@/lib/server/bearer";
 import { usesDatabase } from "@/lib/server/db";
 import { readSiteMailboxes } from "@/lib/server/mailbox";
 
@@ -9,14 +9,15 @@ import { readSiteMailboxes } from "@/lib/server/mailbox";
  *
  * Sunucunun zamanlayicisi 5 dakikada bir POST ile cagirir; npm run
  * posta:oku elle cagirir. Yalnizca sunucudaki gizli anahtarla (CRON_SECRET)
- * calisir; tanimli degilse uc kapalidir. Sitenin e-postasina yanit olan ya
- * da kayit numarasi tasiyan e-postalar Panel › E-posta'ya alinir.
+ * calisir; tanimli degilse ya da 32 karakterden kisaysa uc kapalidir
+ * (lib/server/bearer.ts). Sitenin e-postasina yanit olan ya da kayit
+ * numarasi tasiyan e-postalar Panel › E-posta'ya alinir.
  */
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const allowed = checkBearer(process.env.CRON_SECRET, request.headers.get("authorization"));
+  const allowed = checkBearer(secretFromEnv("CRON_SECRET"), request.headers.get("authorization"));
   if (!allowed.ok) return NextResponse.json({ ok: false, error: allowed.error }, { status: allowed.status });
   if (!usesDatabase()) return NextResponse.json({ ok: false, error: "veritabani-modu-kapali" }, { status: 409 });
   const runs = await readSiteMailboxes();

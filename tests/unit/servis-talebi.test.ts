@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { statusQueryBlocked, statusQueryFailed } from "@/lib/server/attempts";
 import { forwardedClientIp, proxyCount } from "@/lib/server/client-ip";
 import {
@@ -724,8 +724,27 @@ describe("ziyaretçinin adresi (IP)", () => {
     expect(forwardedClientIp("203.0.113.7", 0)).toBeUndefined();
   });
 
-  it("VEKIL_SUNUCU_SAYISI: yazılmazsa ya da geçersizse 1; 0-5 arası tam sayı kabul edilir", () => {
-    expect([proxyCount(undefined), proxyCount(""), proxyCount("abc"), proxyCount("-1"), proxyCount("1.5"), proxyCount("9")]).toEqual([1, 1, 1, 1, 1, 1]);
-    expect([proxyCount("0"), proxyCount("2"), proxyCount(" 3 ")]).toEqual([0, 2, 3]);
+  it("VEKIL_SUNUCU_SAYISI: yazılmazsa 1; 0-5 arası tam sayı kabul edilir", () => {
+    expect([proxyCount(undefined), proxyCount(""), proxyCount("  ")]).toEqual([1, 1, 1]);
+    expect([proxyCount("0"), proxyCount("1"), proxyCount("2"), proxyCount(" 3 "), proxyCount("5")]).toEqual([0, 1, 2, 3, 5]);
+  });
+
+  it("VEKIL_SUNUCU_SAYISI geçersizse varsayılana dönülmez: adres bilinmez, neden sunucu kaydına bir kez yazılır", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const invalid = ["iki", "6", "-1", "1.5", "2a", "0x2", "1e0"];
+      expect(invalid.map((value) => proxyCount(value))).toEqual(invalid.map(() => null));
+      expect(forwardedClientIp("1.2.3.4, 203.0.113.7", proxyCount("iki"))).toBeUndefined();
+      expect(log).toHaveBeenCalledTimes(invalid.length);
+      expect(String(log.mock.calls[0]?.[0])).toBe(
+        'VEKIL_SUNUCU_SAYISI geçersiz: "iki" (0-5 arası tam sayı olmalı); ziyaretçinin adresi (IP) okunmuyor, adres bilinmiyor sayılır.',
+      );
+      // Ayni deger her istekte yeniden yazilmaz.
+      proxyCount("iki");
+      proxyCount("6");
+      expect(log).toHaveBeenCalledTimes(invalid.length);
+    } finally {
+      log.mockRestore();
+    }
   });
 });

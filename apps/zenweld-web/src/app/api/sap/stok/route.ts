@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { stockSourceFromEnv, syncWarehouseStock } from "@zenweld/db";
-import { checkBearer } from "@/lib/server/bearer";
+import { checkBearer, secretFromEnv } from "@/lib/server/bearer";
 import { database, usesDatabase } from "@/lib/server/db";
 import { refreshSite } from "@/lib/server/refresh";
 
@@ -10,8 +10,9 @@ import { refreshSite } from "@/lib/server/refresh";
  *
  * Sunucunun zamanlayicisi 15 dakikada bir POST ile cagirir; npm run
  * sap:stok elle cagirir. Yalnizca sunucudaki gizli anahtarla (CRON_SECRET)
- * calisir; tanimli degilse uc kapalidir. Govde istege bagli:
- * {"zorla": true} yarim okuma korumasina takilan okumayi uygular (K-93).
+ * calisir; tanimli degilse ya da 32 karakterden kisaysa uc kapalidir
+ * (lib/server/bearer.ts). Govde istege bagli: {"zorla": true} yarim okuma
+ * korumasina takilan okumayi uygular (K-93).
  * Okuma kurallari: packages/db/src/sap-stock.ts. Stok degistiyse depo
  * stogunu kullanan sayfalar o anda yenilenir.
  */
@@ -19,7 +20,7 @@ import { refreshSite } from "@/lib/server/refresh";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const allowed = checkBearer(process.env.CRON_SECRET, request.headers.get("authorization"));
+  const allowed = checkBearer(secretFromEnv("CRON_SECRET"), request.headers.get("authorization"));
   if (!allowed.ok) return NextResponse.json({ ok: false, error: allowed.error }, { status: allowed.status });
   if (!usesDatabase()) return NextResponse.json({ ok: false, error: "veritabani-modu-kapali" }, { status: 409 });
   const source = stockSourceFromEnv();

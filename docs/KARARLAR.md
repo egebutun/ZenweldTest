@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-192; yeni karar K-193'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-193; yeni karar K-194'ten başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -38,7 +38,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 9. [Formlar, yasal metinler ve e-posta](#9-formlar-yasal-metinler-ve-e-posta) — K-48–K-51, K-98, K-100, K-104, K-116, K-128, K-130, K-171, K-172
 10. [Arama motorları ve adresler](#10-arama-motorları-ve-adresler) — K-52–K-56, K-120, K-121, K-123, K-124, K-188
 11. [Panel](#11-panel) — K-57–K-61, K-99, K-101, K-103, K-105, K-109
-12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170, K-176
+12. [Sunucu ve veritabanı](#12-sunucu-ve-veritabanı) — K-81, K-87, K-88, K-90–K-92, K-108, K-122, K-170, K-176, K-193
 13. [Çalışma şekli ve belgeler](#13-çalışma-şekli-ve-belgeler) — K-62, K-63, K-66, K-67, K-89, K-106, K-107, K-110, K-127, K-137, K-138, K-162, K-168, K-173, K-175, K-177
 
 ---
@@ -2301,6 +2301,22 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   girmez.
 - **Neden:** Sahibinin kararı: örnekler çok olunca siteyi ve paneli
   birine anlatmak zorlaşıyordu; bazı örnekler güncel kurallara uymuyordu.
+
+
+### K-193 · Geçersiz ortam değişkeni yalnızca kendi işini durdurur
+- Ortam değişkeninde geçersiz değer siteyi durdurmaz; yalnızca o
+  değişkene bağlı iş durur ve nedeni sunucu kaydına bir kez yazılır.
+  Sessizce varsayılana dönülmez. Boş değer bugünkü gibi varsayılanı alır.
+- Sitenin gizli anahtarları (`REVALIDATE_SECRET`, `CRON_SECRET`) en az
+  **32 karakter** olur; daha kısası tanımlı değil sayılır (uç kapalı).
+  Kayda anahtarın değeri değil, uzunluğu yazılır.
+- `VEKIL_SUNUCU_SAYISI` geçersizse (0–5 arası tam sayı değilse)
+  ziyaretçinin adresi bilinmez; `IMAP_PORT` geçersizse o posta kutusu
+  okunmaz, neden panelde de görünür.
+- **Neden:** Sahibinin kararı: yanlış yazılmış bir ayar (ör. "iki")
+  bütün ziyaretçileri tek adres gösterip girişleri kilitlemesin, kısa ve
+  tahmin edilebilir bir anahtar (ör. "1") zamanlanmış işleri herkese
+  açmasın; site de açık kalsın.
 
 ---
 

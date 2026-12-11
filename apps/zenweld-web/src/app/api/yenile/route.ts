@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { secretFromEnv } from "@/lib/server/bearer";
 import { refreshSite } from "@/lib/server/refresh";
 import { parseRefreshRequest } from "@/lib/server/refresh-request";
 
@@ -9,15 +10,15 @@ import { parseRefreshRequest } from "@/lib/server/refresh-request";
  *   npm run site:yenile                 (butun turler)
  *   npm run site:yenile -- katalog      (yalnizca katalog)
  * Yalnizca sunucudaki gizli anahtarla (REVALIDATE_SECRET) calisir;
- * anahtar tanimli degilse uc kapalidir. Kurallar:
- * lib/server/refresh-request.ts.
+ * anahtar tanimli degilse ya da 32 karakterden kisaysa uc kapalidir.
+ * Kurallar: lib/server/refresh-request.ts ve lib/server/bearer.ts.
  */
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const parsed = await parseRefreshRequest({
-    secret: process.env.REVALIDATE_SECRET,
+    secret: secretFromEnv("REVALIDATE_SECRET"),
     authorization: request.headers.get("authorization"),
     readBody: () => request.json().catch(() => undefined),
   });

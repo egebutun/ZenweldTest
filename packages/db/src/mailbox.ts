@@ -5,6 +5,7 @@ import type { Readable } from "node:stream";
 import { ImapFlow } from "imapflow";
 import { MailParser, type AddressObject, type HeaderValue } from "mailparser";
 import { tr } from "@zenweld/i18n";
+import { warnEnvOnce } from "@zenweld/utils";
 import type { AuditDb } from "./audit";
 import { importIncomingEmail, readMailboxStates, saveMailboxState, senderAddresses, type IncomingEmail } from "./emails";
 import { pgErrorCode, pgErrorMessage } from "./panel";
@@ -23,7 +24,10 @@ import { pgErrorCode, pgErrorMessage } from "./panel";
  * panelde, veride ve tarayicida durmaz:
  * - IMAP (ilk parca): IMAP_HOST, IMAP_USER, IMAP_PASSWORD, istege bagli
  *   IMAP_PORT (993) ve IMAP_KLASOR (INBOX). Ikinci kutu ayni adlarin sonuna
- *   _2 eklenerek (IMAP_HOST_2 ...), ucuncusu _3 ile tanimlanir.
+ *   _2 eklenerek (IMAP_HOST_2 ...), ucuncusu _3 ile tanimlanir. IMAP_PORT
+ *   gecersizse (1-65535 arasi tam sayi degil) o kutu okunmaz: okuma hata
+ *   verir, nedeni kutunun son okuma durumunda (panel) ve sunucu kaydinda
+ *   gorunur; 993 denenmez.
  * - Klasor (deneme parcasi): POSTA_KLASORU'ndeki .eml dosyalari ad
  *   sirasiyla okunur.
  * E-posta saglayicisi IMAP'e sifreyle izin vermiyorsa (Microsoft 365 gibi)
@@ -97,6 +101,24 @@ function imapSource(host: string, user: string, pass: string, port: number, fold
   };
 }
 
+/** Ayari gecersiz kutu: okunmaz, her okuma nedeniyle hata verir. */
+function brokenSource(key: string, problem: string): MailboxSource {
+  return {
+    key,
+    async read() {
+      throw new Error(problem);
+    },
+  };
+}
+
+/** IMAP portu: bossa 993; 1-65535 arasi tam sayi degilse undefined (gecersiz). */
+function imapPort(value: string | undefined): number | undefined {
+  const text = value?.trim();
+  if (!text) return 993;
+  const port = /^\d+$/.test(text) ? Number(text) : 0;
+  return port >= 1 && port <= 65535 ? port : undefined;
+}
+
 function folderSource(dir: string): MailboxSource {
   return {
     key: `klasor:${dir}`,
@@ -129,8 +151,16 @@ export function mailboxSourcesFromEnv(env: Record<string, string | undefined> = 
       if (n > 1) break;
       continue;
     }
-    const port = Number(env[`IMAP_PORT${suffix}`] || 993);
-    sources.push(imapSource(host, user, pass, Number.isInteger(port) && port > 0 ? port : 993, env[`IMAP_KLASOR${suffix}`] || "INBOX"));
+    const folder = env[`IMAP_KLASOR${suffix}`] || "INBOX";
+    const portName = `IMAP_PORT${suffix}`;
+    const port = imapPort(env[portName]);
+    if (port === undefined) {
+      const problem = tr.panel.mailboxPortInvalid(portName, env[portName] ?? "");
+      warnEnvOnce(`Posta kutusu okunmuyor (${user}): ${problem}.`);
+      sources.push(brokenSource(`imap:${user}/${folder}`, problem));
+      continue;
+    }
+    sources.push(imapSource(host, user, pass, port, folder));
   }
   if (env.POSTA_KLASORU) sources.push(folderSource(env.POSTA_KLASORU));
   return sources;

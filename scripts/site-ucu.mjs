@@ -15,10 +15,16 @@ import { fileURLToPath } from "node:url";
  *   beklenen bicimde degil (adres baska bir siteyi ya da sitenin onundeki
  *   sunucunun hata sayfasini gosteriyor olabilir). Eskiden son durum da
  *   "Siteye ulasilamadi" ya da ekrana "undefined" yaziyordu.
+ * - Anahtar en az MIN_SECRET_LENGTH karakter olmalidir; site daha kisa
+ *   anahtarla ucu acmaz (apps/zenweld-web/src/lib/server/bearer.ts ›
+ *   MIN_SECRET_LENGTH ile ayni). Kisaysa betik siteyi cagirmadan durur.
  * Basarisizlikta 1 ile cikar; anahtar ekrana yazilmaz.
  */
 const envFile = fileURLToPath(new URL("../apps/zenweld-web/.env.local", import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+/** Gizli anahtarin en kisa uzunlugu (karakter; bearer.ts ile ayni). */
+const MIN_SECRET_LENGTH = 32;
 
 /** Sitenin adresi (sonda / yok). */
 export const site = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
@@ -58,6 +64,9 @@ export function fail(message) {
 export async function callSite({ secretName, readme, path, body, failure, reasons, fields = [], always, report }) {
   const secret = process.env[secretName];
   if (!secret) fail(`${secretName} tanımlı değil (apps/zenweld-web/.env.local; README › ${readme}).`);
+  if (secret.length < MIN_SECRET_LENGTH) {
+    fail(`${secretName} en az ${MIN_SECRET_LENGTH} karakter olmalı (apps/zenweld-web/.env.local; README › ${readme}); site daha kısa anahtarla ucu açmaz.`);
+  }
 
   let response;
   try {

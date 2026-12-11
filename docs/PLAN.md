@@ -68,15 +68,13 @@ Her karar gelince kodu yapılır ve KARARLAR'a yazılır. Öneriler benim.
 Başka aşamalardaki kararlar kendi yerinde yazılı (ör. SEO C1–C9 › 6, SAP
 K-136 › 8).
 
-**Üyelik ve güvenlik**
+**Sunucu ayarları**
 
-1. **Ortam değişkenleri:** gizli anahtar olarak "1" kabul ediliyor;
-   `VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT` geçersizse sessizce varsayılana
-   dönüyor.
-   - Geçersiz değerde site hiç mi açılmasın, yalnızca o iş mi kapansın?
-   - Anahtar en az kaç karakter olsun?
-   - Öneri: yalnızca o iş kapansın ve nedenini söylesin; anahtar en az 32
-     karakter.
+1. **Veritabanı süre ayarları:** `VERITABANI_BAGLANTI_BEKLEME_SN`,
+   `VERITABANI_SORGU_SURESI_SN` ve `VERITABANI_ISLEM_BEKLEME_SN`
+   geçersizse (ör. "otuz") hâlâ sessizce varsayılana dönüyor. K-193'teki
+   kural (nedeni sunucu kaydına yazılsın) bunlara da uygulansın mı?
+   Öneri: evet; site yine varsayılanla çalışsın, yalnızca kayda yazsın.
 
 **Metinler ve görünüm**
 
