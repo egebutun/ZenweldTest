@@ -3,7 +3,7 @@
 import { DEFAULT_BRAND, productNumbersError, type TopLevelSection } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { Checkbox, FormRow, Input, Select } from "@zenweld/ui";
-import { priceWithVat, slugify } from "@zenweld/utils";
+import { formatPrice, priceWithVat, slugify } from "@zenweld/utils";
 import { SECTION_OPTIONS } from "@/lib/catalog";
 import { FormPanel } from "../content-form";
 import { DiscountFields } from "./DiscountFields";
@@ -135,7 +135,7 @@ export function BasicsTab({ creating, ...props }: ProductTabProps & { creating: 
         <FormRow label="KDV dahil">
           <Input
             disabled
-            value={productNumbersError(draft) ? "" : priceWithVat(draft.priceExVat, draft.vatRate).toLocaleString("tr-TR")}
+            value={productNumbersError(draft) ? "" : formatPrice(priceWithVat(draft.priceExVat, draft.vatRate))}
           />
         </FormRow>
       </div>

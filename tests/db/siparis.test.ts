@@ -113,11 +113,11 @@ describe("sipariş verme", () => {
          VALUES ('o-eski', $1, 'u-b', 'delivered', 'Eski', 'b@ornek.com', '0555', '{}', '{}', 0, 0, 0, 0, 'transfer', now())`,
         [`${prefix}00041`],
       );
-      // 3 taksit, vade farki %5: 2.650 + 133 = 2.783 TL.
+      // 3 taksit, vade farki %5: 2.650 + 132,50 = 2.782,50 TL (kurusuyla; K-180).
       const result = await placeOrder(
         db,
         memberA,
-        order({ payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2783 }),
+        order({ payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2782.5 }),
         at,
         data,
       );
@@ -130,8 +130,8 @@ describe("sipariş verme", () => {
         customerName: "Ad Soyad",
         subtotal: 2400,
         shipping: 250,
-        installmentFee: 133,
-        total: 2783,
+        installmentFee: 132.5,
+        total: 2782.5,
         payment: { method: "card", installments: 3, cardBrand: "Visa", cardProgram: "Bonus", cardLast4: "1234", posId: "pos-1", commissionPercent: 2.5 },
         items: [{ productId: "p1", sku: "ZW-P1", quantity: 2, unitPriceExVat: 1000, vatRate: 20, unitPrice: 1200 }],
         history: [{ status: "preparing" }],
@@ -149,7 +149,7 @@ describe("sipariş verme", () => {
           order_id: result.order.id,
           pos_id: "pos-1",
           kind: "sale",
-          amount: "2783.00",
+          amount: "2782.50",
           installments: 3,
           status: "success",
           provider_ref: `TEMSILI-${result.order.id}`,
@@ -178,19 +178,19 @@ describe("sipariş verme", () => {
           return { ok: false, error: "Kart limiti yetersiz." };
         },
       };
-      expect(await placeOrder(db, memberA, order({ payment: card, expectedTotal: 2783 }), at, data, declining)).toEqual({
+      expect(await placeOrder(db, memberA, order({ payment: card, expectedTotal: 2782.5 }), at, data, declining)).toEqual({
         ok: false,
         status: 402,
         error: "Kart limiti yetersiz.",
       });
-      expect(requests).toMatchObject([{ amount: 2783, installments: 3, pos: { id: "pos-1" }, card: { bin: BIN, last4: "1234" } }]);
+      expect(requests).toMatchObject([{ amount: 2782.5, installments: 3, pos: { id: "pos-1" }, card: { bin: BIN, last4: "1234" } }]);
       expect((await client.query("SELECT count(*)::int AS n FROM orders")).rows[0].n).toBe(0);
       expect((await client.query("SELECT count(*)::int AS n FROM payment_transactions")).rows[0].n).toBe(0);
       expect((await client.query("SELECT count(*)::int AS n FROM record_counters")).rows[0].n).toBe(0);
 
       // Saglayici kartin programini bilmiyorsa yalnizca varsayilan POS'tan tek cekim: 3 taksit alinmaz.
       const unknown: PaymentProvider = { ...TEMSILI_ODEME, cardProgram: async () => undefined };
-      expect(await placeOrder(db, memberA, order({ payment: card, expectedTotal: 2783 }), at, data, unknown)).toMatchObject({
+      expect(await placeOrder(db, memberA, order({ payment: card, expectedTotal: 2782.5 }), at, data, unknown)).toMatchObject({
         ok: false,
         error: tr.checkout.invalidInstallment,
       });
@@ -200,7 +200,7 @@ describe("sipariş verme", () => {
   it("havale: üyenin ödemesi beklenen en çok 2 havale siparişi olur; üçüncüsü alınmaz, kartla alınır; süresi dolan sayılmaz; başka üye etkilenmez (K-179)", async () => {
     await withShop(async (db, client, data) => {
       const at = new Date();
-      const card = { payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2783 };
+      const card = { payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2782.5 };
       const first = await placeOrder(db, memberA, order(), at, data);
       expect(await placeOrder(db, memberA, order(), at, data)).toMatchObject({ ok: true });
       expect(await placeOrder(db, memberA, order(), at, data)).toEqual({
@@ -226,11 +226,11 @@ describe("sipariş verme", () => {
       let pays = 0;
       const counting: PaymentProvider = { ...TEMSILI_ODEME, pay: (request, when) => ((pays += 1), TEMSILI_ODEME.pay(request, when)) };
       const requestId = "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6";
-      // 2.650 - 100 kupon = 2.550; 3 taksit, vade farki %5: 2.550 + 128 = 2.678 TL.
-      const input = order({ couponCode: "YUZ", payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2678, requestId });
+      // 2.650 - 100 kupon = 2.550; 3 taksit, vade farki %5: 2.550 + 127,50 = 2.677,50 TL (kurusuyla; K-180).
+      const input = order({ couponCode: "YUZ", payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2677.5, requestId });
 
       const first = await placeOrder(db, memberA, input, at, data, counting);
-      expect(first).toMatchObject({ ok: true, order: { total: 2678, coupon: { code: "YUZ" } } });
+      expect(first).toMatchObject({ ok: true, order: { total: 2677.5, coupon: { code: "YUZ" } } });
       expect(first.ok && first.repeated).toBeFalsy();
       if (!first.ok) return;
 
@@ -255,7 +255,7 @@ describe("sipariş verme", () => {
       expect(other.ok && other.repeated).toBeFalsy();
       // Kimliksiz ya da bicimi bozuk kimlikli istek her seferinde yeni siparis (eski sayfa).
       // Kartla: uyenin acik havale siparisi siniri (K-179) bu testin konusu degil.
-      const card = { payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2783 };
+      const card = { payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 }, expectedTotal: 2782.5 };
       for (const extra of [{}, {}, { requestId: "kisa" }]) {
         expect(await placeOrder(db, memberA, order({ ...card, ...extra }), at, data)).toMatchObject({ ok: true });
       }
@@ -542,7 +542,7 @@ describe("aynı anda gelen siparişler", () => {
       const input = order({
         lines: [{ productId: `${p}p1`, quantity: 2 }],
         payment: { method: "card", cardBin: BIN, cardLast4: "1234", installments: 3 },
-        expectedTotal: 2783,
+        expectedTotal: 2782.5,
         requestId: `${p}istek-0123456789`,
       });
       const member = { ...memberA, id: `${p}u-a`, email: `${p}a@ornek.com` };

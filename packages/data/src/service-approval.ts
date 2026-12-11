@@ -1,4 +1,4 @@
-import { formatAmount, round2 } from "@zenweld/utils";
+import { formatPrice, round2 } from "@zenweld/utils";
 import { pointOf, type ServiceMail, type ServicePoint } from "./service";
 import { CUSTOMER_ACTOR, event, isWorking, serviceActionError, type ServiceAction, type ServiceActor } from "./service-flow";
 import { chargeCustomerTotal, serviceCosts } from "./service-work";
@@ -232,8 +232,8 @@ export function servicePriceMail(r: MailRequest, approval: Pick<ServiceApproval,
       `${r.productName} makinenizin garanti dışı onarımı için servisimizin hazırladığı ücret aşağıdadır. Onarım onayınızdan sonra yapılır; reddederseniz sizden ücret alınmaz.`,
       "",
       `Talep no: ${r.code}`,
-      ...approval.lines.map((l) => `- ${APPROVAL_LINE_LABELS[l.kind]}: ${l.name} × ${l.quantity}${l.kind === "travel" ? " km" : ""} — ${formatAmount(l.amount)}`),
-      `Toplam (KDV dahil): ${formatAmount(approval.total)}`,
+      ...approval.lines.map((l) => `- ${APPROVAL_LINE_LABELS[l.kind]}: ${l.name} × ${l.quantity}${l.kind === "travel" ? " km" : ""} — ${formatPrice(l.amount)}`),
+      `Toplam (KDV dahil): ${formatPrice(approval.total)}`,
       "",
       `Onaylamak ya da reddetmek için: ${siteUrl}/servis-talebi/durum (talep numaranız ve telefonunuzun son 4 hanesiyle); üyeyseniz Hesabım › Servis Taleplerim.`,
       "",
@@ -255,7 +255,7 @@ export function serviceDoneMail(r: MailRequest & Pick<ServiceRequest, "work" | "
     r.work?.coverage === "warranty"
       ? "İş garanti kapsamında yapıldı; sizden ücret alınmaz."
       : r.work?.coverage === "paid" && approved && approvedListUnchanged(r)
-        ? `Onayladığınız tutar: ${formatAmount(approved.total)} (KDV dahil).`
+        ? `Onayladığınız tutar: ${formatPrice(approved.total)} (KDV dahil).`
         : undefined;
   return {
     subject: `Servis talebiniz tamamlandı — ${r.code}`,

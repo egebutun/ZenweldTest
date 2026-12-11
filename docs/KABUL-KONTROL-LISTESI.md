@@ -552,6 +552,12 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 
 ## 7. Sepet
 
+- [ ] Tutarlar tam liraya yuvarlanmaz (K-180): KDV hariç 999.999 ₺'lik
+      ürün sitede ₺1.199.998,80 görünür; panelde KDV hariç fiyatı 1.250,50
+      olan ürün sitede ₺1.500,60, %10 kampanyayla ₺1.350,54 görünür. Tam
+      tutar kuruşsuz yazılır (₺1.200). Sepet, ödeme, sipariş detayı,
+      sözleşme ve "Yeni sipariş" e-postası aynı kuruşlu tutarı gösterir
+      (iki modda da).
 - [ ] Aynı ürün ve seçenek tekrar eklenince adet artar; farklı seçenek ayrı
       satırdır ve seçenek adıyla kodu yazar.
 - [ ] Adet 1–99 arasında kalır (500 yazılınca 99 olur).
@@ -598,7 +604,7 @@ başlamadı), OZEL15;
 
 - [ ] Sepette "hosgeldin5" yazılıp Uygula'ya basılınca "HOSGELDIN5 kuponu
       uygulandı." ve özette "Kupon (HOSGELDIN5)" satırı çıkar; indirim
-      ara toplamın %5'idir (tam lira).
+      ara toplamın %5'idir (kuruşuyla; K-180).
 - [ ] YAZ10: "Bu kuponun süresi dolmuş."; olmayan kod: "Bu kupon kodu
       geçerli değil."; kod sepete kaydedilmez.
 - [ ] LAZER25000 lazer kaynak makinesi olmayan sepette "Sepetinizde bu

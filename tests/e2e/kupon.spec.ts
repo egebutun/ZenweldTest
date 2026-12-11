@@ -1,4 +1,5 @@
 import type { Coupon } from "@zenweld/data";
+import { round2 } from "@zenweld/utils";
 import { withLuhn } from "../unit/ornek";
 import { SESSION, changeDb, demoAccount, expect, readDb, test } from "./yardimci";
 import type { Page } from "@playwright/test";
@@ -197,9 +198,10 @@ test.describe("üye", () => {
 
     const db = await readDb(page);
     const order = db.orders.find((o) => o.coupon?.code === "TEKSEFER")!;
-    expect(order.coupon!.discount).toBe(Math.round(order.subtotal * 0.1));
-    expect(order.total).toBe(order.subtotal - order.coupon!.discount + order.shipping + order.installmentFee);
-    expect(order.items.reduce((s, i) => s + (i.couponDiscount ?? 0), 0)).toBe(order.coupon!.discount);
+    // Yuzde indirim kurusuyla (K-180).
+    expect(order.coupon!.discount).toBe(round2(order.subtotal * 0.1));
+    expect(order.total).toBeCloseTo(order.subtotal - order.coupon!.discount + order.shipping + order.installmentFee, 2);
+    expect(order.items.reduce((s, i) => s + (i.couponDiscount ?? 0), 0)).toBeCloseTo(order.coupon!.discount, 2);
     expect(db.couponRedemptions.filter((r) => r.orderId === order.id)).toHaveLength(1);
 
     // Aynı üye kuponu ikinci kez kullanamaz.

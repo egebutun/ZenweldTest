@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { APPROVAL_CHANNEL_LABELS, APPROVAL_LINE_LABELS, type CustomerApproval, type ApprovalDecision } from "@zenweld/data";
-import { formatAmount, formatDateTime } from "@zenweld/utils";
+import { formatPrice, formatDateTime } from "@zenweld/utils";
 import { useT } from "@/lib/i18n-client";
 
 type Answer = { ok: true } | { ok: false; error: string };
@@ -42,13 +42,13 @@ export function CustomerApprovalBox({ approval, onDecide }: { approval: Customer
               <span className="text-zw-grey-500">{APPROVAL_LINE_LABELS[l.kind]}:</span> {l.name} × {l.quantity}
               {l.kind === "travel" ? " km" : ""}
             </span>
-            <span className="font-semibold">{formatAmount(l.amount)}</span>
+            <span className="font-semibold">{formatPrice(l.amount)}</span>
           </li>
         ))}
       </ul>
       <div className="mt-1 flex justify-between border-t border-zw-grey-300 pt-2 font-bold">
         <span>{t.service.approvalTotal}</span>
-        <span data-onay-toplami>{formatAmount(approval.total)}</span>
+        <span data-onay-toplami>{formatPrice(approval.total)}</span>
       </div>
       {approval.decision && (
         <p className={`mt-2 font-semibold ${approval.decision === "approved" ? "text-emerald-700" : "text-zw-red-600"}`}>

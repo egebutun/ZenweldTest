@@ -1058,7 +1058,8 @@ Adres: `/yonetim/urunler`. Açıklama: "<N> ürün listeleniyor".
 - **KDV (%):** 0–100 ("KDV oranını (%) yazın (ör. 20).", "KDV (%) 0 ile
   100 arasında olmalı."). Sayı alanlarının denetimi iki modda aynı;
   uyarı hangi alanda sorun olduğunu söyler (kod incelemesi 7.7, 4.12).
-- **KDV dahil:** Hesaplanır, değiştirilemez.
+- **KDV dahil:** Hesaplanır, değiştirilemez; kuruşuyla yazılır (ör.
+  "₺1.198,80"; K-180).
 - **Kampanya:**
   - "Bu ürüne kampanya / indirim uygula" işaretlenince alanlar açılır
     (başlangıç %10).

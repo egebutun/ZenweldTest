@@ -47,7 +47,7 @@ import {
   transferLimitReached,
 } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { fill, formatPrice } from "@zenweld/utils";
+import { fill, formatPrice, round2 } from "@zenweld/utils";
 import { nextRecordCode } from "./codes";
 import { TEMSILI_ODEME, type CardPaymentResult, type PaymentProvider } from "./payment";
 import { readCatalog, readCoupons, readOrders, readReturnRequests, readSettings, readWarehouseStock } from "./read";
@@ -301,7 +301,7 @@ export async function placeOrder(
   } else {
     payment = { method, dueAt: transferDueAt(at, shop.transferDueDays) };
   }
-  const total = totals.total + fee;
+  const total = round2(totals.total + fee);
   const expected = Number(input.expectedTotal);
   if (!Number.isFinite(expected) || Math.abs(expected - total) > 0.005) {
     return fail(409, fill(tr.checkout.priceChanged, { amount: formatPrice(total) }));

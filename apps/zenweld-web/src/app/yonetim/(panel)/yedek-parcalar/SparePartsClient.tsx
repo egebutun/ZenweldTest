@@ -14,7 +14,7 @@ import {
 } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { Alert, Button, Input, Select } from "@zenweld/ui";
-import { formatAmount } from "@zenweld/utils";
+import { formatPrice } from "@zenweld/utils";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { usePriceActions } from "@/lib/admin-prices";
 import { readStockFile, StockFileError } from "@/lib/stock-file";
@@ -243,7 +243,7 @@ export function SparePartsClient() {
                 <tr key={p.id} data-yedek-parca={p.code}>
                   <td className="px-4 py-2.5 font-mono">{p.code}</td>
                   <td className="px-4 py-2.5 font-semibold">{p.name}</td>
-                  <td className="px-4 py-2.5 text-right">{formatAmount(p.price)}</td>
+                  <td className="px-4 py-2.5 text-right">{formatPrice(p.price)}</td>
                   <td className="px-4 py-2.5">
                     <button type="button" onClick={() => setOpen(open === p.id ? null : p.id)} className="font-semibold text-zw-red-600 hover:underline" aria-expanded={open === p.id}>
                       {p.productIds.length} model
@@ -327,7 +327,7 @@ export function SparePartsClient() {
                       <span>
                         <span className="font-mono text-xs text-zw-grey-500">{p.code}</span> {p.name}
                       </span>
-                      <span className="font-semibold">{formatAmount(p.price)}</span>
+                      <span className="font-semibold">{formatPrice(p.price)}</span>
                     </li>
                   ))}
                 </ul>

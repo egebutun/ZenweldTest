@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { demoHash } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
 import { RichText } from "@zenweld/ui";
-import { escapeHtml, formatAmount, formatDate, formatDateTime, formatPrice } from "@zenweld/utils";
+import { escapeHtml, formatDate, formatDateTime, formatPrice } from "@zenweld/utils";
 import { checkBearer } from "@/lib/server/bearer";
 
 /*
@@ -16,18 +16,23 @@ import { checkBearer } from "@/lib/server/bearer";
 /** Intl para ve sayi bicimindeki bolunmez bosluklar duz bosluga cevrilir (karsilastirma icin). */
 const plain = (text: string) => text.replace(/[  ]/g, " ");
 
-describe("fiyat ve tutar biçimi", () => {
-  it("site fiyatı kuruşsuz, binlik noktayla", () => {
+describe("fiyat ve tutar biçimi (K-180)", () => {
+  it("tam sayıda kuruşsuz, binlik noktayla", () => {
     expect(plain(formatPrice(1250))).toBe("₺1.250");
-    expect(plain(formatPrice(1250.6))).toBe("₺1.251");
     expect(plain(formatPrice(0))).toBe("₺0");
     expect(plain(formatPrice(1_234_567))).toBe("₺1.234.567");
   });
 
-  it("tutar: tam sayıda kuruşsuz, kuruşluda iki hane virgülle", () => {
-    expect(plain(formatAmount(750))).toBe("₺750");
-    expect(plain(formatAmount(1250.5))).toBe("₺1.250,50");
-    expect(plain(formatAmount(0.05))).toBe("₺0,05");
+  it("kuruşluda iki hane virgülle; tam liraya yuvarlanmaz", () => {
+    expect(plain(formatPrice(1250.6))).toBe("₺1.250,60");
+    expect(plain(formatPrice(1250.5))).toBe("₺1.250,50");
+    expect(plain(formatPrice(0.05))).toBe("₺0,05");
+    expect(plain(formatPrice(1_199_998.8))).toBe("₺1.199.998,80");
+  });
+
+  it("toplamadaki kesir hatası yazıda görünmez", () => {
+    expect(plain(formatPrice(0.1 + 0.2))).toBe("₺0,30");
+    expect(plain(formatPrice(2399.9999999999995))).toBe("₺2.400");
   });
 });
 

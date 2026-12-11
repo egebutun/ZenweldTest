@@ -2133,7 +2133,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 125).
+- `packages/data/src/index.ts`'tedir (bugün 126).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur. Tutarsa kayıt sonraki açılışlarda da
   kullanılır; yalnızca panelde dokunulmamış örnek bayi ve satıcıların stok

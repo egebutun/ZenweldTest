@@ -11,7 +11,7 @@ import {
   type ServicePriceList,
   type ServiceRequest,
 } from "@zenweld/data";
-import { formatAmount, formatDateTime } from "@zenweld/utils";
+import { formatPrice, formatDateTime } from "@zenweld/utils";
 
 /**
  * MALIYET LISTESINDEKI UCRETLER VE TOPLAM (teknik servis 5.1; KARARLAR
@@ -90,13 +90,13 @@ export function ChargeList({
                   <td className="py-2 pr-3">
                     <div className="font-semibold">{l.name}</div>
                     <div className="text-xs text-zw-grey-500">
-                      {l.kind === "travel" ? `gidiş-dönüş ${l.quantity} km × ${formatAmount(l.customerUnit)}` : `birim ${formatAmount(l.customerUnit)} / ${formatAmount(l.serviceUnit)}`} · {l.actor} ·{" "}
+                      {l.kind === "travel" ? `gidiş-dönüş ${l.quantity} km × ${formatPrice(l.customerUnit)}` : `birim ${formatPrice(l.customerUnit)} / ${formatPrice(l.serviceUnit)}`} · {l.actor} ·{" "}
                       {formatDateTime(l.at)}
                     </div>
                   </td>
                   <td className="py-2 pr-3 text-right">{l.kind === "travel" ? `${l.quantity} km` : l.quantity}</td>
-                  <td className="py-2 pr-3 text-right">{formatAmount(chargeCustomerTotal(l))}</td>
-                  <td className="py-2 pr-3 text-right">{formatAmount(chargeServiceTotal(l))}</td>
+                  <td className="py-2 pr-3 text-right">{formatPrice(chargeCustomerTotal(l))}</td>
+                  <td className="py-2 pr-3 text-right">{formatPrice(chargeServiceTotal(l))}</td>
                   {editable && (
                     <td className="py-2 text-right">
                       <button type="button" disabled={busy} onClick={() => void remove(l.id)} className="text-xs font-semibold text-zw-red-600 hover:underline disabled:opacity-50">
@@ -120,7 +120,7 @@ export function ChargeList({
                 <option value="">İşlem seçin</option>
                 {operations.map((o) => (
                   <option key={o.id} value={o.id}>
-                    {o.name} · {formatAmount(o.customerPrice)}
+                    {o.name} · {formatPrice(o.customerPrice)}
                   </option>
                 ))}
               </select>
@@ -146,7 +146,7 @@ export function ChargeList({
           <div className="flex flex-wrap items-center gap-2">
             {installation ? (
               <button type="button" disabled={busy || hasInstallation} className={button} onClick={() => void add({ kind: "installation" }, "Kurulum ücreti eklendi.")}>
-                Kurulum ücreti ekle ({formatAmount(installation.customerPrice)})
+                Kurulum ücreti ekle ({formatPrice(installation.customerPrice)})
               </button>
             ) : (
               <span className="text-xs text-zw-grey-600">Bu modelin kurulum fiyatı girilmemiş.</span>
@@ -167,7 +167,7 @@ export function ChargeList({
                 Yol ücreti ekle
               </button>
               <p className="w-full text-xs text-zw-grey-600">
-                Yalnızca müşterinin adresine gittiyseniz ekleyin; km gidiş-dönüş sayılır (km ücreti {formatAmount(prices!.kmPrice)}). Google Haritalar bağlanınca mesafe
+                Yalnızca müşterinin adresine gittiyseniz ekleyin; km gidiş-dönüş sayılır (km ücreti {formatPrice(prices!.kmPrice)}). Google Haritalar bağlanınca mesafe
                 kendiliğinden hesaplanacak.
               </p>
             </div>
@@ -195,15 +195,15 @@ export function CostSummary({ request }: { request: ServiceRequest }) {
   );
   return (
     <div className="rounded-md border border-zw-grey-200 bg-white p-3 text-sm" data-maliyet-ozeti={coverage ?? "karar-yok"}>
-      {row("Parçalar", formatAmount(costs.parts))}
-      {row("İşçilik, kurulum ve yol (müşteri fiyatı)", formatAmount(costs.chargesCustomer))}
-      {row("İşçilik, kurulum ve yol (servis hakedişi)", formatAmount(costs.chargesService))}
+      {row("Parçalar", formatPrice(costs.parts))}
+      {row("İşçilik, kurulum ve yol (müşteri fiyatı)", formatPrice(costs.chargesCustomer))}
+      {row("İşçilik, kurulum ve yol (servis hakedişi)", formatPrice(costs.chargesService))}
       <div className="mt-2 border-t border-zw-grey-200 pt-2">
         {coverage ? (
           <>
             <div className="mb-1 text-xs font-bold uppercase tracking-wide text-zw-grey-600">{COVERAGE_LABELS[coverage]} iş</div>
-            {row("Müşteriden alınacak (KDV dahil)", formatAmount(costs.customerPays ?? 0), { "data-musteri-odeyecek": String(costs.customerPays ?? 0) })}
-            {row("Zenweld'in servise ödeyeceği (hakediş)", formatAmount(costs.zenweldPays ?? 0), { "data-zenweld-odeyecek": String(costs.zenweldPays ?? 0) })}
+            {row("Müşteriden alınacak (KDV dahil)", formatPrice(costs.customerPays ?? 0), { "data-musteri-odeyecek": String(costs.customerPays ?? 0) })}
+            {row("Zenweld'in servise ödeyeceği (hakediş)", formatPrice(costs.zenweldPays ?? 0), { "data-zenweld-odeyecek": String(costs.zenweldPays ?? 0) })}
             {coverage === "warranty" && <p className="mt-1 text-xs text-zw-grey-600">Garantili işte parça yerine konmaz; bedeli hakedişe eklenir.</p>}
           </>
         ) : (

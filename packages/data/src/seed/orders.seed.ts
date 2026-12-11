@@ -1,3 +1,4 @@
+import { priceWithVat, round2 } from "@zenweld/utils";
 import type { Order, OrderAddress, OrderItem, PaymentMethod } from "../types";
 import { salePriceExVat } from "../discount";
 import { posCommission, posForCard } from "../checkout";
@@ -21,21 +22,22 @@ function item(slug: string, quantity: number): OrderItem {
     quantity,
     unitPriceExVat,
     vatRate: p.vatRate,
-    unitPrice: Math.round(unitPriceExVat * (1 + p.vatRate / 100)),
+    unitPrice: priceWithVat(unitPriceExVat, p.vatRate),
   };
 }
 
 function totals(items: OrderItem[], installmentFee = 0) {
-  const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  // Kurusuyla (K-180); toplamlar kurusa cekilir.
+  const subtotal = round2(items.reduce((s, i) => s + i.unitPrice * i.quantity, 0));
   const { freeShippingThreshold, shippingFee } = defaultSettings.shop;
   const shipping = subtotal >= freeShippingThreshold ? 0 : shippingFee;
   const exVat = items.reduce((s, i) => s + i.unitPriceExVat * i.quantity, 0);
   return {
     subtotal,
-    vat: subtotal - exVat,
+    vat: round2(subtotal - exVat),
     shipping,
     installmentFee,
-    total: subtotal + shipping + installmentFee,
+    total: round2(subtotal + shipping + installmentFee),
   };
 }
 
@@ -77,7 +79,7 @@ const shipped = [item("evomig-205-p", 1), item("forcemig-125", 1)];
 const preparing = [item("forcearc-200-mma", 1)];
 
 const shippedTotals = totals(shipped);
-const shippedFee = Math.round(shippedTotals.total * 0.045);
+const shippedFee = round2(shippedTotals.total * 0.045);
 
 export const orders: Order[] = [
   {

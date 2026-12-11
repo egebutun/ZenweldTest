@@ -44,6 +44,16 @@ describe("Sepet ve kargo", () => {
     expect(totals.shipping).toBe(0);
     expect(totals.total).toBe(0);
   });
+
+  it("kuruşlu tutarlar kuruşuyla toplanır; kesir hatası birikmez (K-180)", () => {
+    // 0,10 + 0,20 bilgisayarda 0,30000000000000004 olur; toplam kurusa cekilir.
+    const totals = cartTotals({ lines: [{ totalIncVat: 0.1, totalExVat: 0.08 }, { totalIncVat: 0.2, totalExVat: 0.17 }] }, settings);
+    expect([totals.subtotal, totals.total, totals.remainingForFreeShipping]).toEqual([0.3, 250.3, 4999.7]);
+    // Uc satir 1.199,99 ₺ = 3.599,97 ₺; kupon 100,01 ₺ → 3.499,96 ₺ + kargo 250 ₺.
+    const three = Array.from({ length: 3 }, () => ({ totalIncVat: 1199.99, totalExVat: 999.99 }));
+    const couponed = cartTotals({ lines: three, lineDiscounts: [33.33, 33.34, 33.34] }, settings);
+    expect([couponed.subtotal, couponed.couponDiscount, couponed.total]).toEqual([3599.97, 100.01, 3749.96]);
+  });
 });
 
 /* docs/IS-KURALLARI.md › 5. Kartla ödeme, taksit ve banka komisyonu */
@@ -143,8 +153,11 @@ describe("Sunulan taksitler ve vade farkı", () => {
     expect(quote.monthly).toBeCloseTo(1741.67, 2);
   });
 
-  it("vade farkı tam liraya yuvarlanır; oran %0 ise peşin fiyatına taksit", () => {
-    expect(installmentQuote(9999, { count: 6, ratePercent: 4.5, enabled: true }).fee).toBe(450); // 449,955
+  it("vade farkı kuruşuyla, tam liraya yuvarlanmaz (K-180); oran %0 ise peşin fiyatına taksit", () => {
+    // 9.999 ₺ × %4,5 = 449,955 → kurusa 449,96 ₺.
+    expect(installmentQuote(9999, { count: 6, ratePercent: 4.5, enabled: true })).toMatchObject({ fee: 449.96, grandTotal: 10448.96 });
+    // Kuruslu toplam: 1.500,60 ₺ × %3 = 45,018 → 45,02 ₺.
+    expect(installmentQuote(1500.6, { count: 3, ratePercent: 3, enabled: true })).toMatchObject({ fee: 45.02, grandTotal: 1545.62 });
     expect(installmentQuote(9999, { count: 2, ratePercent: 0, enabled: true }).grandTotal).toBe(9999);
   });
 
@@ -154,9 +167,9 @@ describe("Sunulan taksitler ve vade farkı", () => {
     expect(posCommission(bonus, 9)).toBeUndefined();
   });
 
-  it("panelde tahmini komisyon: toplam × oran / 100, tam liraya yuvarlanır; net = toplam − komisyon", () => {
-    expect(estimatedCommission(10450, 5.2)).toEqual({ fee: 543, net: 9907 }); // 543,4
-    expect(estimatedCommission(9999, 1.8)).toEqual({ fee: 180, net: 9819 }); // 179,982
+  it("panelde tahmini komisyon: toplam × oran / 100, kuruşuyla (K-180); net = toplam − komisyon", () => {
+    expect(estimatedCommission(10450, 5.2)).toEqual({ fee: 543.4, net: 9906.6 });
+    expect(estimatedCommission(9999, 1.8)).toEqual({ fee: 179.98, net: 9819.02 }); // 179,982
     expect(estimatedCommission(5000, 0)).toEqual({ fee: 0, net: 5000 });
   });
 });
@@ -177,7 +190,14 @@ describe("Sepet satırlarının fiyatı", () => {
     warehouseStock: [{ sapItemCode: "ZW-TORC", quantity: 3, syncedAt: at.toISOString() }],
   };
 
-  it("seçeneğin fiyat farkı ve kampanya uygulanır; KDV dahil fiyat tam liraya yuvarlanır; adet 1–99", () => {
+  it("kuruşlu fiyat: kampanya ve KDV kuruşuyla, satır toplamı kuruşa çekilir (K-180)", () => {
+    const kurus = product({ id: "kurus", sku: "ZW-KURUS", priceExVat: 999.99, discount: { percent: 15 } });
+    const [line] = priceCartLines([{ productId: "kurus", quantity: 3 }], { ...catalog, products: [kurus] }, at);
+    // 999,99 × %85 = 849,9915 → 849,99; + %20 = 1.019,988 → 1.019,99; × 3 = 3.059,97.
+    expect(line).toMatchObject({ unitExVat: 849.99, unitIncVat: 1019.99, totalExVat: 2549.97, totalIncVat: 3059.97 });
+  });
+
+  it("seçeneğin fiyat farkı ve kampanya uygulanır; KDV dahil fiyat hesaplanır; adet 1–99", () => {
     const [line] = priceCartLines([{ productId: "torc", variantId: "v5", quantity: 120 }], catalog, at);
     // (1.000 + 500) × %90 = 1.350 + %20 KDV = 1.620
     expect(line).toMatchObject({

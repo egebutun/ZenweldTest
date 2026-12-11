@@ -26,6 +26,7 @@ import {
   type ShopSettings,
   type ZenweldEvent,
 } from "@zenweld/data";
+import { priceWithVat } from "@zenweld/utils";
 import { socialLinks } from "@/lib/contact";
 
 /**
@@ -154,7 +155,8 @@ export function productJsonLd(
   // Kampanyanin bitis tarihi varsa priceValidUntil ile birlikte verilir;
   // tarih gecince arama sonucunda eski indirimli fiyat gosterilmez.
   const offer = (priceExVat: number, available: boolean, offerUrl: string) => {
-    const price = Math.round(salePriceExVat({ ...product, priceExVat }, now) * (1 + product.vatRate / 100));
+    // Sitedeki fiyatla ayni kural (K-180: kurusuyla; SEO.md › 16 › B8.5).
+    const price = priceWithVat(salePriceExVat({ ...product, priceExVat }, now), product.vatRate);
     return {
       "@type": "Offer",
       url: offerUrl,

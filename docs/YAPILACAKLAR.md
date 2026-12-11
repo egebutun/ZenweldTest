@@ -1533,8 +1533,6 @@ K-124) yapıldı.
    - **B8.3 · Menü bağlantıları sayfanın HTML'inde değil:** bağlantıların
      nerede duracağı sahibinin kararı; hız 39 ile birlikte.
    - **B8.4 · Kapaksız video site haritasında:** tek satırlık önlem.
-   - **B8.5 · Ürün yapısal verisinde elle KDV:** `priceWithVat`
-     kullanılsın.
    - **B8.6 · SEO.md'deki eski bilgiler:** 18 › 1'in ayrıntısı, örnek veri
      ve katalog boyutları.
 

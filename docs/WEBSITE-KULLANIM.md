@@ -697,6 +697,9 @@ hiçbiri değilse 404 çıkar.
   - "Normal fiyat" üstü çizili, KDV dahil gösterilir.
   - Büyük yazan fiyat KDV dahildir (kampanyada vurgulu). Altında
     "<tutar> KDV Hariç · KDV %<oran>" yazar.
+  - Tutarlar tam liraya yuvarlanmaz (K-180): tam tutar kuruşsuz ("₺1.200"),
+    kuruşlu tutar iki haneyle ("₺1.198,80") yazılır; sepet, ödeme,
+    sipariş ve sözleşmede de aynı.
   - Kampanyanın bitiş tarihi varsa "Kampanya <tarih saat> tarihinde sona
     eriyor" yazar.
 - **Öne Çıkan Özellikler:** Panelde girilen özelliklerin tamamı.

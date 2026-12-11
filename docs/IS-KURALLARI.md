@@ -69,8 +69,8 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 
 ## 1. Fiyat ve KDV
 
-**Kısaca:** Fiyat KDV hariç saklanır; müşteriye KDV dahil, tam liraya
-yuvarlanmış gösterilir.
+**Kısaca:** Fiyat KDV hariç saklanır; müşteriye KDV dahil, kuruşuyla
+gösterilir. Hiçbir tutar tam liraya yuvarlanmaz (KARARLAR K-180).
 
 - Üründe **normal fiyat KDV hariç** saklanır (`priceExVat`). Panelde girilen
   budur.
@@ -81,8 +81,11 @@ yuvarlanmış gösterilir.
   olabilir), KDV %0–100, garanti 0 ya da daha büyük tam ay. Boş kutu 0
   sayılmaz; uyarı alanın adını söyler (ör. "KDV (%) 0 ile 100 arasında
   olmalı.").
-- **KDV dahil fiyat** = KDV hariç × (1 + KDV oranı / 100), **tam liraya
-  yuvarlanır.**
+- **KDV dahil fiyat** = KDV hariç × (1 + KDV oranı / 100), **kuruşuyla**
+  (2 hane; tam liraya yuvarlanmaz).
+- **Tutarın yazılışı:** tam tutar kuruşsuz ("₺1.200"), kuruşlu tutar iki
+  haneyle ("₺1.198,80"); sitede, panelde, e-postada ve sözleşmede aynı
+  (`formatPrice`).
 - Müşteriye gösterilen her fiyat, kampanya uygulanmış KDV hariç fiyattan
   hesaplanır (bkz. [2](#2-kampanya-indirim)). Normal fiyat doğrudan
   gösterilirse kampanya gözden kaçar.
@@ -90,9 +93,10 @@ yuvarlanmış gösterilir.
   Hariç · KDV %<oran>" da yazar.
 - Bütün tutarlar Türk lirasıdır.
 
-**Örnek:** KDV hariç 1.000 ₺, KDV %20 → KDV dahil 1.200 ₺.
+**Örnek:** KDV hariç 1.000 ₺, KDV %20 → KDV dahil 1.200 ₺. KDV hariç
+999.999 ₺ → 1.199.998,80 ₺. KDV hariç 1.250,50 ₺ → 1.500,60 ₺.
 
-Kod: `packages/utils/src/format.ts` › `priceWithVat`.
+Kod: `packages/utils/src/format.ts` › `priceWithVat`, `formatPrice`.
 
 ---
 
@@ -129,11 +133,12 @@ bitiş.
 
 **Hesap:**
 
-- Kampanya fiyatı (KDV hariç) = normal fiyat × (1 − oran / 100), **tam
-  liraya yuvarlanır** (yarım lira yukarı: 1.075 ₺, %6 → 1.010,5 → 1.011 ₺).
+- Kampanya fiyatı (KDV hariç) = normal fiyat × (1 − oran / 100),
+  **kuruşuyla**; yüzde hesabının karşılığıdır, tam liraya yuvarlanmaz
+  (1.075 ₺, %6 → 1.010,50 ₺; 999 ₺, %15 → 849,15 ₺).
 - Kampanyanın başlangıç ya da bitiş tarihi okunamıyorsa kampanya geçerli
   sayılmaz; panelde böyle tarih kaydedilmez ("Kampanya tarihi okunamadı.").
-- Sonra KDV eklenir ve yine tam liraya yuvarlanır.
+- Sonra KDV eklenir ([1](#1-fiyat-ve-kdv); kuruşuyla).
 
 **Örnek:** Normal 1.000 ₺ + KDV, kampanya %15 → 850 ₺ + KDV → KDV dahil
 1.020 ₺ (normal KDV dahil 1.200 ₺ üstü çizili gösterilir).
@@ -240,8 +245,10 @@ sunucu tutarı siparişte yeniden hesaplar.
 
 - Birim fiyat (KDV hariç) = kampanya uygulanmış fiyat ([1](#1-fiyat-ve-kdv),
   [2](#2-kampanya-indirim), [3](#3-seçenekli-ürün)).
-- Birim fiyat (KDV dahil) = birim KDV hariç + KDV, tam liraya yuvarlanmış.
-- Satır tutarı = birim × adet (KDV dahil ve hariç ayrı ayrı).
+- Birim fiyat (KDV dahil) = birim KDV hariç + KDV, kuruşuyla.
+- Satır tutarı = birim × adet (KDV dahil ve hariç ayrı ayrı), kuruşa
+  çekilir. Ara toplam, kupon sonrası tutar ve genel toplam da kuruşa
+  çekilir: bilgisayarın kesir hatası (ör. 0,1 + 0,2) tutara karışmaz.
 - Adet **1 ile 99** arasındadır; dışındaki değer bu sınıra çekilir. Aynı ürün
   ve seçenek tekrar eklenirse adet artar (toplam en fazla 99).
 - **Ürün kartından ekleme** (KARARLAR K-126): kartta adet kutusu (1–99) ve
@@ -369,13 +376,14 @@ eklenir. Kart bilgisi saklanmaz; bugün ödeme temsilidir.
 **Vade farkı:**
 
 - Vade farkı = toplam (kupon düşülmüş, kargo dahil) × taksitin vade farkı
-  oranı / 100, **tam liraya yuvarlanır.**
+  oranı / 100, **kuruşuyla** (tam liraya yuvarlanmaz).
 - Ödenecek tutar = toplam + vade farkı.
 - Aylık taksit = ödenecek tutar / taksit sayısı (yalnızca gösterim).
 - Oran %0 ise müşteri peşin fiyatına taksit yapar; komisyonu Zenweld öder.
 
 **Örnek:** Toplam 10.000 ₺, 6 taksit, vade farkı %4,5 → vade farkı 450 ₺,
-ödenecek 10.450 ₺, ayda 1.741,67 ₺.
+ödenecek 10.450 ₺, ayda 1.741,67 ₺. Toplam 9.999 ₺ → vade farkı 449,96 ₺
+(449,955), ödenecek 10.448,96 ₺.
 
 **Banka komisyonu (yalnızca panelde):**
 
@@ -383,7 +391,7 @@ eklenir. Kart bilgisi saklanmaz; bugün ödeme temsilidir.
   komisyondur (tek çekim dahil). Müşteriye gösterilmez.
 - Siparişe, **sipariş anındaki** oran kopyalanır.
 - Panelde tahmini komisyon = siparişin toplamı (vade farkı dahil) × oran /
-  100 (tam liraya yuvarlanır); tahmini net tahsilat = toplam − komisyon.
+  100 (kuruşuyla); tahmini net tahsilat = toplam − komisyon.
   Kesin tutar banka ekstresindedir.
 
 **Saklanan kart bilgisi:** Yalnızca marka, program, son 4 hane, taksit
@@ -1974,9 +1982,9 @@ saymaz.
 5. **Uyan ürünler:** Bütün ürünler ya da kapsamdaki ürünler ve
    kategorilerindeki ürünler. Sepette uyan ürün yoksa kupon kabul edilmez.
 6. **İndirim:**
-   - Yüzde: uyan ürünlerin toplamı × oran / 100, **tam liraya
-     yuvarlanır**; yuvarlanınca 0 çıkarsa en az 1 ₺ düşülür (ör. 4 ₺ × %10
-     → 1 ₺).
+   - Yüzde: uyan ürünlerin toplamı × oran / 100, **kuruşuyla** (tam
+     liraya yuvarlanmaz; ör. 3.003 ₺ × %7 → 210,21 ₺; 4 ₺ × %10 →
+     0,40 ₺); en az 1 kuruş düşülür.
    - Sabit TL: siparişte bir kez düşülür; uyan ürünlerin toplamını
      geçemez.
    - Kupon, kampanya gibi başka indirimlerle birleşir: kampanyalı fiyatın
@@ -2013,8 +2021,8 @@ saymaz.
   4.900 ₺ + kargo 250 ₺ = toplam 5.150 ₺.
 - KDV dahil 6.000 ₺'lik ürün (içinde 1.000 ₺ KDV), %10 kupon → indirim
   600 ₺, KDV 900 ₺.
-- Toplam 5.150 ₺, 6 taksit, vade farkı %4,5 → vade farkı 232 ₺, ödenecek
-  5.382 ₺.
+- Toplam 5.150 ₺, 6 taksit, vade farkı %4,5 → vade farkı 231,75 ₺,
+  ödenecek 5.381,75 ₺.
 
 Canlıdan önce kalanlar (yanlış kod denemesine sınır, e-posta değişince
 doğrulama): [YAPILACAKLAR.md](YAPILACAKLAR.md) › Kuponlar.

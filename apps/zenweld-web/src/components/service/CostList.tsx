@@ -17,7 +17,7 @@ import {
   type ServiceRequest,
   type SparePart,
 } from "@zenweld/data";
-import { formatAmount, formatDateTime } from "@zenweld/utils";
+import { formatPrice, formatDateTime } from "@zenweld/utils";
 import { SchematicView } from "./Schematic";
 
 /**
@@ -120,8 +120,8 @@ export function CostList({
                     {l.note && <div className="text-xs text-zw-grey-600">{l.note}</div>}
                   </td>
                   <td className="py-2 pr-3 text-right">{l.quantity}</td>
-                  <td className="py-2 pr-3 text-right">{formatAmount(l.unitPrice)}</td>
-                  <td className="py-2 pr-3 text-right font-semibold">{formatAmount(lineTotal(l))}</td>
+                  <td className="py-2 pr-3 text-right">{formatPrice(l.unitPrice)}</td>
+                  <td className="py-2 pr-3 text-right font-semibold">{formatPrice(lineTotal(l))}</td>
                   {editable && (
                     <td className="py-2 text-right">
                       <button type="button" disabled={busy} onClick={() => void remove(l.id)} className="text-xs font-semibold text-zw-red-600 hover:underline disabled:opacity-50">
@@ -138,7 +138,7 @@ export function CostList({
                   Toplam (KDV dahil)
                 </td>
                 <td className="pt-2 pr-3 text-right font-bold" data-maliyet-toplam>
-                  {formatAmount(partsTotal(lines))}
+                  {formatPrice(partsTotal(lines))}
                 </td>
                 {editable && <td />}
               </tr>
@@ -201,7 +201,7 @@ export function CostList({
               <option value="">Parça seçin</option>
               {modelParts.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.code} · {p.name} · {formatAmount(p.price)}
+                  {p.code} · {p.name} · {formatPrice(p.price)}
                 </option>
               ))}
             </select>
@@ -210,7 +210,7 @@ export function CostList({
           {picked && (
             <div className="space-y-3 rounded-md border border-zw-grey-200 bg-white p-3" data-secilen-parca={picked.part.code}>
               <p className="text-sm">
-                Seçilen parça: <b>{picked.number ? `${picked.number} · ` : ""}{picked.part.name}</b> · {picked.part.code} · {formatAmount(picked.part.price)} (KDV dahil)
+                Seçilen parça: <b>{picked.number ? `${picked.number} · ` : ""}{picked.part.name}</b> · {picked.part.code} · {formatPrice(picked.part.price)} (KDV dahil)
               </p>
               <div className="grid gap-3 sm:grid-cols-[100px_1fr]">
                 <label className="block text-sm font-semibold">

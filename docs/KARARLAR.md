@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-179; yeni karar K-180'den başlar). K-111, K-112, K-113 ve K-129
+  numara K-180; yeni karar K-181'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -30,7 +30,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 1. [Genel](#1-genel) — K-01–K-04, K-83, K-102, K-165
 2. [Katalog ve ürün](#2-katalog-ve-ürün) — K-05–K-12, K-69, K-71–K-78, K-118, K-161
 3. [Ürün seçenekleri](#3-ürün-seçenekleri) — K-13–K-19, K-70, K-126
-4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97, K-179
+4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97, K-179, K-180
 5. [Stok ve SAP; bayiler ve online satıcılar](#5-stok-ve-sap-bayiler-ve-online-satıcılar) — K-20, K-28–K-33, K-82, K-84, K-93, K-136
 6. [Üyelik ve hesap](#6-üyelik-ve-hesap) — K-34–K-37, K-68, K-94–K-96
 7. [Garanti ve servis](#7-garanti-ve-servis) — K-38–K-41, K-117, K-119, K-131–K-135, K-139–K-159, K-166, K-167, K-169, K-178
@@ -554,7 +554,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   - Siparişte tek kupon kullanılır.
   - Yüzdelik kupon uyan ürünlerin toplamına uygulanır. TL kupon siparişte
     bir kez düşülür ve uyan ürünlerin toplamını geçemez. İndirim tam
-    liraya yuvarlanır.
+    liraya yuvarlanırdı; **Değişti → K-180** (kuruşuyla).
   - Kupon belirli ürün ya da kategoriler içinse yalnızca onlara
     uygulanır; sepette uyan ürün yoksa kabul edilmez.
   - En az sepet tutarı bütün sepetin ürün toplamına bakar (kargo ve kupon
@@ -609,6 +609,23 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   geçen sipariş sayılmaz.
 - **Neden:** Sahibinin onayı: ödenmeyen havale siparişleri art arda
   verilerek toplam kullanım sınırı olan bir kupon (K-85) tüketilmesin.
+
+### K-180 · Tutarlar tam liraya yuvarlanmaz
+- Ürünün girilen fiyatı (KDV hariç) tam lira da kuruşlu da olabilir ve
+  hiç değişmez. Fiyatlar şirketten gelecek fiyat listesiyle güncellenecek.
+- Hesaplanan tutarlar kuruşuyla kalır, tam liraya yuvarlanmaz:
+  - KDV dahil fiyat;
+  - kampanya fiyatı (yüzde indirimin karşılığı);
+  - yüzdelik kupon indirimi;
+  - vade farkı;
+  - panelde tahmini banka komisyonu.
+- Para 1 kuruştan küçük taşınamadığı için her hesap kuruşa çekilir
+  (2 hane).
+  - **Örnek:** KDV hariç 999.999 ₺ + %20 KDV = 1.199.998,80 ₺.
+- Sitede ve panelde tam tutar kuruşsuz ("₺1.200"), kuruşlu tutar iki
+  haneyle ("₺1.198,80") yazılır.
+- **Neden:** Sahibinin kararı: projedeki hesaplar ondalık içeriyorsa
+  yuvarlanmasın; siparişteki KDV tam %20 tutsun.
 
 ---
 

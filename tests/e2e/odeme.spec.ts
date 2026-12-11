@@ -1,7 +1,7 @@
 import { withLuhn } from "../unit/ornek";
 import { MAX_OPEN_TRANSFERS, salePriceExVat } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { fill } from "@zenweld/utils";
+import { fill, priceWithVat, round2 } from "@zenweld/utils";
 import { SESSION, changeDb, expect, readDb, test } from "./yardimci";
 import { PLAIN_EQUIPMENT } from "../ornek-veri";
 
@@ -46,13 +46,13 @@ test.describe("üye", () => {
     await expect(page).toHaveURL(/\/hesabim\/siparislerim\/SIP-\d{4}-\d{5}/, { timeout: 15_000 });
     await expect(main).toContainText("Hazırlanıyor");
 
-    // Tutar: urunun KDV dahil satis fiyati (kampanya dahil, tam liraya) + kargo (esigin altindaysa); tek cekim.
+    // Tutar: urunun KDV dahil satis fiyati (kampanya dahil, kurusuyla; K-180) + kargo (esigin altindaysa); tek cekim.
     const code = decodeURIComponent(new URL(page.url()).pathname.split("/").pop()!);
     const db = await readDb(page);
     const order = db.orders.find((o) => o.code === code);
     const product = db.products.find((p) => p.slug === PLAIN_EQUIPMENT.slug);
     if (!order || !product) throw new Error(`Sipariş (${code}) ya da ürün bulunamadı.`);
-    const price = Math.round(salePriceExVat(product, new Date()) * (1 + product.vatRate / 100));
+    const price = priceWithVat(salePriceExVat(product, new Date()), product.vatRate);
     const { freeShippingThreshold, shippingFee } = db.settings.shop;
     const shipping = price >= freeShippingThreshold ? 0 : shippingFee;
     expect({ subtotal: order.subtotal, shipping: order.shipping, installmentFee: order.installmentFee, total: order.total }).toEqual({
@@ -83,9 +83,10 @@ test.describe("üye", () => {
     const code = decodeURIComponent(new URL(page.url()).pathname.split("/").pop()!);
     const db = await readDb(page);
     const order = db.orders.find((o) => o.code === code)!;
-    const goods = order.subtotal - (order.coupon?.discount ?? 0) + order.shipping;
-    const fee = Math.round((goods * 4.5) / 100);
-    expect([order.payment.method, order.payment.installments, order.installmentFee, order.total]).toEqual(["card", 6, fee, goods + fee]);
+    const goods = round2(order.subtotal - (order.coupon?.discount ?? 0) + order.shipping);
+    // Vade farki kurusuyla (K-180).
+    const fee = round2((goods * 4.5) / 100);
+    expect([order.payment.method, order.payment.installments, order.installmentFee, order.total]).toEqual(["card", 6, fee, round2(goods + fee)]);
     expect(fee).toBeGreaterThan(0);
     expect(problems).toEqual([]);
   });

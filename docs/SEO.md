@@ -1369,8 +1369,14 @@ olarak durur. Sıradaki iş olarak: [YAPILACAKLAR.md](YAPILACAKLAR.md) › SEO
       kökü oluyor (`app/sitemap.ts`). Bugün oluşmuyor (haritaya yalnızca
       oynatılabilir videolar giriyor, kapak hep üretiliyor); önlem olarak
       tek satır. **Kod**
-- [ ] **B8.5 · Ürün yapısal verisinde KDV elle hesaplanıyor**
-      (`lib/seo.ts`): `priceWithVat` kullanılsın; çıktı değişmez. **Kod**
+- [x] **B8.5 · Ürün yapısal verisinde KDV elle hesaplanıyor**
+      (`lib/seo.ts`): `priceWithVat` kullanılsın. **Yapıldı (11 Aralık
+      2026)**, tutarlar tam liraya yuvarlanmaz kararıyla (KARARLAR K-180)
+      birlikte: yapısal verideki fiyat artık `priceWithVat` ile, sitede
+      görünen fiyatla aynı (kuruşlu fiyatta kuruşuyla, ör. `1198.8`;
+      eskiden elle hesaplanıp tam liraya yuvarlanıyordu, sayfadaki
+      kuruşlu fiyattan farklı çıkacaktı). Tam liralı fiyatta çıktı
+      değişmedi.
 - [ ] **B8.6 · Bu belgedeki eski bilgiler:** 18 › madde 1'in ayrıntısı
       "Yapılacak: önce indir" diyor, tablo ve kod (`HomeHero.tsx`) yapıldı
       diyor; "Dokunulmayanlar"daki örnek veri "~47 KB" (bugün gzip 76 KB);

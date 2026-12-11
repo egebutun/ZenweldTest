@@ -7,7 +7,7 @@ import { estimatedCommission, trackingLink, type Order, type OrderAddress, type 
 import { tr } from "@zenweld/i18n";
 import { findOrder, getShopSettings, useDatabase } from "@zenweld/store";
 import { Alert, Button, FormRow, Input, Select, Textarea } from "@zenweld/ui";
-import { formatAmount, formatDate, formatDateTime, formatPrice } from "@zenweld/utils";
+import { formatDate, formatDateTime, formatPrice } from "@zenweld/utils";
 import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
 import { AdminOrderStatus, ORDER_STATUS } from "@/components/admin/order-status";
 import { useDemoExpiredTransfers, useSalesActions, type PanelAnswer } from "@/lib/admin-sales";
@@ -81,7 +81,7 @@ export function OrderDetailClient({ id }: { id: string }) {
                         {formatPrice(i.unitPrice * i.quantity)}
                         {i.couponDiscount ? (
                           <div className="text-xs font-normal text-zw-grey-500" title="İadede ödenecek tutar bu pay düşülerek bulunur">
-                            Kupon payı −{formatAmount(i.couponDiscount)}
+                            Kupon payı −{formatPrice(i.couponDiscount)}
                           </div>
                         ) : null}
                       </td>

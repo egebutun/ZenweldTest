@@ -35,7 +35,6 @@ import {
  */
 
 const QUOTE_TONE = { new: "amber", reviewing: "grey", sent: "green", won: "green", lost: "outline" } as const;
-const money = (n: number) => formatPrice(Math.round(n));
 const pct = (n: number | null) => (n === null ? "—" : formatPercent(n));
 
 export function SiteDashboard({ s }: { s: SiteSummary }) {
@@ -56,7 +55,7 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
           id="ciro"
           label="Ciro"
           value={formatMoneyCompact(kpis.revenue.value)}
-          hint={`${money(kpis.revenue.value)}; iptaller hariç, KDV ve vade farkı dahil`}
+          hint={`${formatPrice(kpis.revenue.value)}; iptaller hariç, KDV ve vade farkı dahil`}
           delta={{ value: kpis.revenue.value, prev: kpis.revenue.prev, format: formatMoneyCompact }}
           spark={kpis.revenue.spark}
         />
@@ -117,16 +116,16 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
             bins={range.bins}
             series={[{ key: "revenue", label: "bu dönem", color: VIZ.s1, values: s.revenue.cur }]}
             compare={{ label: "önceki dönem", values: s.revenue.prev }}
-            format={money}
+            format={formatPrice}
             axisFormat={formatMoneyCompact}
             extraTip={(i) => [{ value: String(s.revenue.orders[i]), label: "sipariş" }]}
           />
           <TimeTable
             bins={range.bins}
             columns={[
-              { label: "Ciro", values: s.revenue.cur.map(money) },
+              { label: "Ciro", values: s.revenue.cur.map((n) => formatPrice(n)) },
               { label: "Sipariş", values: s.revenue.orders.map(String) },
-              { label: "Önceki dönem", values: s.revenue.prev.map(money) },
+              { label: "Önceki dönem", values: s.revenue.prev.map((n) => formatPrice(n)) },
             ]}
           />
         </ChartCard>
@@ -241,7 +240,7 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
           <div className="grid grid-cols-3 gap-3">
             <MiniStat id="kuponlu" label="Kuponlu sipariş" value={String(s.coupons.orders)} />
             <MiniStat id="kupon-payi" label="Payı" hint="Kuponlu siparişlerin dönemdeki siparişlere oranı" value={pct(s.coupons.share)} />
-            <MiniStat id="indirim" label="Toplam indirim" value={formatMoneyCompact(s.coupons.discount)} hint={money(s.coupons.discount)} />
+            <MiniStat id="indirim" label="Toplam indirim" value={formatMoneyCompact(s.coupons.discount)} hint={formatPrice(s.coupons.discount)} />
           </div>
           <div className="mt-5 border-t border-zw-grey-100 pt-4">
             <BarList
@@ -344,7 +343,7 @@ export function SiteDashboard({ s }: { s: SiteSummary }) {
               },
               { key: "customer", label: "Müşteri", render: (o) => <span className="block max-w-44 truncate text-zw-grey-600">{o.customerName}</span>, wide: true },
               { key: "status", label: "Durum", render: (o) => <AdminOrderStatus status={o.status} /> },
-              { key: "total", label: "Tutar", align: "right", render: (o) => <span className="whitespace-nowrap font-semibold">{money(o.total)}</span> },
+              { key: "total", label: "Tutar", align: "right", render: (o) => <span className="whitespace-nowrap font-semibold">{formatPrice(o.total)}</span> },
             ]}
           />
         </ChartCard>

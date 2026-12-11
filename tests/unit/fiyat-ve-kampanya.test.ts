@@ -21,9 +21,14 @@ describe("Fiyat ve KDV", () => {
     expect(priceWithVat(1000, 10)).toBe(1100);
   });
 
-  it("KDV dahil fiyat tam liraya yuvarlanır", () => {
-    expect(priceWithVat(999, 20)).toBe(1199); // 1198,8
-    expect(priceWithVat(1, 20)).toBe(1); // 1,2
+  it("KDV dahil fiyat kuruşuyla, tam liraya yuvarlanmaz (K-180)", () => {
+    expect(priceWithVat(999, 20)).toBe(1198.8);
+    expect(priceWithVat(1, 20)).toBe(1.2);
+    // PLAN'daki ornek: KDV haric 999.999 ₺ → %20 ile tam 1.199.998,80 ₺.
+    expect(priceWithVat(999_999, 20)).toBe(1_199_998.8);
+    // Kuruslu fiyat: 1.250,50 ₺ + %20 = 1.500,60 ₺ (kesir hatasi kurusu kaydirmaz).
+    expect(priceWithVat(1250.5, 20)).toBe(1500.6);
+    expect(priceWithVat(1000, 20)).toBe(1200);
   });
 });
 
@@ -66,13 +71,16 @@ describe("Kampanya", () => {
     expect(priceWithVat(applyDiscount(1000, 15), 20)).toBe(1020);
   });
 
-  it("kampanya fiyatı tam liraya yuvarlanır", () => {
-    expect(applyDiscount(999, 15)).toBe(849); // 849,15
-    // Yarim lira yukari yuvarlanir; asagi kesilseydi 841 olurdu (kod incelemesi 11.3).
-    expect(applyDiscount(990, 15)).toBe(842); // 841,50
-    // Ondalik kesir hatasi yarim lirayi asagi yuvarlamaz (kod incelemesi 4.4): 1 - 0,06 = 0,9399999…
-    expect(applyDiscount(1075, 6)).toBe(1011); // 1010,50
-    expect(applyDiscount(1150, 33)).toBe(771); // 770,50
+  it("kampanya fiyatı yüzde hesabının karşılığıdır, tam liraya yuvarlanmaz (K-180)", () => {
+    expect(applyDiscount(999, 15)).toBe(849.15);
+    expect(applyDiscount(990, 15)).toBe(841.5);
+    // Ondalik kesir hatasi kurusu kaydirmaz (kod incelemesi 4.4): 1 - 0,06 = 0,9399999…
+    expect(applyDiscount(1075, 6)).toBe(1010.5);
+    expect(applyDiscount(1150, 33)).toBe(770.5);
+    // Kuruslu normal fiyat: 1.250,50 ₺ %10 → 1.125,45 ₺.
+    expect(applyDiscount(1250.5, 10)).toBe(1125.45);
+    // Ornek (IS-KURALLARI › 2): 1.000 ₺ %15 → 850 ₺ + KDV → 1.020 ₺.
+    expect(priceWithVat(applyDiscount(1000, 15), 20)).toBe(1020);
   });
 
   it("okunamayan tarihli kampanya geçerli sayılmaz ve kaydedilmez (kod incelemesi 4.11)", () => {

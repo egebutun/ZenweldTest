@@ -1,4 +1,4 @@
-import { priceWithVat } from "@zenweld/utils";
+import { priceWithVat, round2 } from "@zenweld/utils";
 import type { CouponCartLine } from "./coupon";
 import { salePriceExVat } from "./discount";
 import type { OrderItem, Product, ZenweldDatabase } from "./types";
@@ -88,8 +88,8 @@ export function priceCartLines(stored: CartStoredLine[], catalog: CartCatalog, a
         quantity,
         unitExVat,
         unitIncVat,
-        totalExVat: unitExVat * quantity,
-        totalIncVat: unitIncVat * quantity,
+        totalExVat: round2(unitExVat * quantity),
+        totalIncVat: round2(unitIncVat * quantity),
         inStock: isInWarehouse(product, stock, s.variantId),
         categoryId: catalog.categories.find((c) => c.slug === product.categorySlug)?.id,
       },

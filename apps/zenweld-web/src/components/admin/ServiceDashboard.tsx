@@ -33,7 +33,6 @@ import {
  */
 
 const EFFECT_TONE: Record<ReasonWarrantyEffect, "green" | "amber" | "red"> = { covered: "green", "not-covered": "amber", voids: "red" };
-const money = (n: number) => formatPrice(Math.round(n));
 const pct = (n: number | null) => (n === null ? "—" : formatPercent(n));
 const duration = (n: number | null) => (n === null ? "—" : formatDuration(n));
 const LIST = "/yonetim/servis-talepleri";
@@ -95,7 +94,7 @@ export function ServiceDashboard({ s }: { s: ServiceSummary }) {
           id="hakedis"
           label="Zenweld hakediş"
           value={formatMoneyCompact(kpis.zenweldPays.value)}
-          hint={`${money(kpis.zenweldPays.value)}; garantili işlerde servise ödenecek (parça bedeli + işçilik, kurulum, yol hakedişi), dönemde tamamlanan işler`}
+          hint={`${formatPrice(kpis.zenweldPays.value)}; garantili işlerde servise ödenecek (parça bedeli + işçilik, kurulum, yol hakedişi), dönemde tamamlanan işler`}
           delta={{ value: kpis.zenweldPays.value, prev: kpis.zenweldPays.prev, better: "none", format: formatMoneyCompact }}
           spark={kpis.zenweldPays.spark}
         />
@@ -103,7 +102,7 @@ export function ServiceDashboard({ s }: { s: ServiceSummary }) {
           id="musteri-tutari"
           label="Müşteriden alınacak"
           value={formatMoneyCompact(kpis.customerPays.value)}
-          hint={`${money(kpis.customerPays.value)}; garanti dışı işlerde müşterinin onayladığı tutar, dönemde tamamlanan işler`}
+          hint={`${formatPrice(kpis.customerPays.value)}; garanti dışı işlerde müşterinin onayladığı tutar, dönemde tamamlanan işler`}
           delta={{ value: kpis.customerPays.value, prev: kpis.customerPays.prev, better: "none", format: formatMoneyCompact }}
           spark={kpis.customerPays.spark}
         />
@@ -367,7 +366,7 @@ export function ServiceDashboard({ s }: { s: ServiceSummary }) {
           <div className="mt-5 grid grid-cols-2 gap-3 border-t border-zw-grey-100 pt-4">
             <MiniStat id="gonderilen" label="Gönderilen liste" value={String(s.approval.sent)} />
             <MiniStat id="onay-suresi" label="Ortalama karar süresi" value={duration(s.approval.avgDecision)} hint="Listenin gönderilmesinden müşterinin kararına" />
-            <MiniStat id="onaylanan-tutar" label="Onaylanan tutar" value={formatMoneyCompact(s.approval.approvedTotal)} hint={money(s.approval.approvedTotal)} />
+            <MiniStat id="onaylanan-tutar" label="Onaylanan tutar" value={formatMoneyCompact(s.approval.approvedTotal)} hint={formatPrice(s.approval.approvedTotal)} />
             <MiniStat id="onarilmadan" label="Onarılmadan kapanan" value={String(s.approval.unrepaired)} />
           </div>
         </ChartCard>

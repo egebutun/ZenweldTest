@@ -5,7 +5,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { parsePrice, type InstallationPrice, type ServiceOperation } from "@zenweld/data";
 import { useDatabase } from "@zenweld/store";
 import { Alert, Badge, Button, Checkbox, FormRow, Input, Modal } from "@zenweld/ui";
-import { formatAmount } from "@zenweld/utils";
+import { formatPrice } from "@zenweld/utils";
 import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
 import { usePriceActions } from "@/lib/admin-prices";
 
@@ -120,8 +120,8 @@ export function PricesClient() {
               {prices.operations.map((o) => (
                 <tr key={o.id} data-islem={o.name}>
                   <td className="py-2 pr-3 font-semibold">{o.name}</td>
-                  <td className="py-2 pr-3 text-right">{formatAmount(o.customerPrice)}</td>
-                  <td className="py-2 pr-3 text-right">{formatAmount(o.servicePay)}</td>
+                  <td className="py-2 pr-3 text-right">{formatPrice(o.customerPrice)}</td>
+                  <td className="py-2 pr-3 text-right">{formatPrice(o.servicePay)}</td>
                   <td className="py-2 pr-3">{o.active ? <Badge tone="green">Aktif</Badge> : <Badge tone="grey">Pasif</Badge>}</td>
                   <td className="py-2 text-right">
                     <div className="inline-flex gap-1">

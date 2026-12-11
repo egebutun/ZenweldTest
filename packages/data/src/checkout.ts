@@ -35,14 +35,15 @@ export interface CartTotals {
  * matrahini dusurur: her satirin KDV'si indirimli tutara gore azalir.
  */
 export function cartTotals({ lines, lineDiscounts = [] }: CartTotalsInput, shop: ShopSettings): CartTotals {
-  const subtotal = lines.reduce((sum, l) => sum + l.totalIncVat, 0);
+  // Tutarlar kurusuyla (K-180); toplamadaki kesir hatasi her adimda kurusa cekilir.
+  const subtotal = round2(lines.reduce((sum, l) => sum + l.totalIncVat, 0));
   const couponDiscount = round2(lineDiscounts.reduce((sum, d) => sum + d, 0));
   const vat = lines.reduce((sum, l, i) => {
     const lineVat = l.totalIncVat - l.totalExVat;
     const d = lineDiscounts[i] ?? 0;
     return sum + (d > 0 && l.totalIncVat > 0 ? (lineVat * (l.totalIncVat - d)) / l.totalIncVat : lineVat);
   }, 0);
-  const goods = subtotal - couponDiscount;
+  const goods = round2(subtotal - couponDiscount);
   const free = goods >= shop.freeShippingThreshold;
   const shipping = subtotal === 0 || free ? 0 : shop.shippingFee;
   return {
@@ -50,8 +51,8 @@ export function cartTotals({ lines, lineDiscounts = [] }: CartTotalsInput, shop:
     couponDiscount,
     vat: round2(vat),
     shipping,
-    remainingForFreeShipping: free ? 0 : shop.freeShippingThreshold - goods,
-    total: goods + shipping,
+    remainingForFreeShipping: free ? 0 : round2(shop.freeShippingThreshold - goods),
+    total: round2(goods + shipping),
   };
 }
 
@@ -115,16 +116,16 @@ export const posCommission = (pos: PaymentPos, count: number) =>
 
 /**
  * Panelde siparisin tahmini banka komisyonu ve net tahsilati: toplam (vade
- * farki dahil) x oran / 100, tam liraya yuvarlanir. Kesin tutar ekstrededir.
+ * farki dahil) x oran / 100, kurusuyla (K-180). Kesin tutar ekstrededir.
  */
 export function estimatedCommission(total: number, ratePercent: number) {
-  const fee = Math.round((total * ratePercent) / 100);
-  return { fee, net: total - fee };
+  const fee = round2((total * ratePercent) / 100);
+  return { fee, net: round2(total - fee) };
 }
 
-/** Vade farki dahil toplam ve aylik taksit tutari. */
+/** Vade farki dahil toplam ve aylik taksit tutari (kurusuyla; K-180). */
 export function installmentQuote(total: number, option: InstallmentOption) {
-  const fee = Math.round((total * option.ratePercent) / 100);
-  const grandTotal = total + fee;
+  const fee = round2((total * option.ratePercent) / 100);
+  const grandTotal = round2(total + fee);
   return { fee, grandTotal, monthly: grandTotal / option.count };
 }

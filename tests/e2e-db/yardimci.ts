@@ -3,6 +3,7 @@ import type { APIRequestContext, Cookie, Locator, Page } from "@playwright/test"
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { isInWarehouse, salePriceExVat, warehouseStockMap, type Product, type WarehouseStockRow } from "@zenweld/data";
+import { priceWithVat } from "@zenweld/utils";
 import { readCatalog, readWarehouseStock } from "../../packages/db/src/read";
 import * as schema from "../../packages/db/src/schema";
 import { demoAccount, expect, field, newVisitor, test } from "../e2e/yardimci";
@@ -55,7 +56,7 @@ export function expectedOffer(product: Product, stock: WarehouseStockRow[], now 
   const variant = product.options?.variants.find((v) => v.id === variantId);
   const priceExVat = product.priceExVat + (variant?.priceDeltaExVat ?? 0);
   return {
-    price: Math.round(salePriceExVat({ ...product, priceExVat }, now) * (1 + product.vatRate / 100)),
+    price: priceWithVat(salePriceExVat({ ...product, priceExVat }, now), product.vatRate),
     inStock: isInWarehouse(product, warehouseStockMap(stock), variantId),
   };
 }

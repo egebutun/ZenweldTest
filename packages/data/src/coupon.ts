@@ -1,3 +1,4 @@
+import { round2 } from "@zenweld/utils";
 import type { Coupon, CouponRedemption, ErrorField } from "./types";
 import { isValidEmail } from "./email-address";
 
@@ -219,20 +220,23 @@ export function evaluateCoupon(
     return { ok: false, coupon, problem: "userLimit" };
   }
 
-  const productTotal = lines.reduce((sum, l) => sum + l.totalIncVat, 0);
+  // Kuruslu tutarlarin toplami kurusa cekilir (K-180): 4.096,15 + 0,20 +
+  // 903,65 bilgisayarda 4.999,999… olur, 5.000 ₺ sinirli kupon reddedilirdi.
+  const productTotal = round2(lines.reduce((sum, l) => sum + l.totalIncVat, 0));
   if (coupon.minCartTotal && productTotal < coupon.minCartTotal) {
     return { ok: false, coupon, problem: "minTotal" };
   }
 
   const eligible = lines.map((l) => couponAppliesTo(coupon, l) && l.totalIncVat > 0);
-  const eligibleTotal = lines.reduce((sum, l, i) => (eligible[i] ? sum + l.totalIncVat : sum), 0);
+  const eligibleTotal = round2(lines.reduce((sum, l, i) => (eligible[i] ? sum + l.totalIncVat : sum), 0));
   if (eligibleTotal <= 0) return { ok: false, coupon, problem: "noEligible" };
 
+  // Yuzde indirim kurusuyla (K-180: tam liraya yuvarlanmaz); en az 1 kurus.
   const raw =
     coupon.discountType === "percent"
-      ? Math.round((eligibleTotal * coupon.discountValue) / 100)
+      ? round2((eligibleTotal * coupon.discountValue) / 100)
       : coupon.discountValue;
-  const discount = Math.min(eligibleTotal, Math.max(1, raw));
+  const discount = Math.min(eligibleTotal, Math.max(0.01, raw));
 
   return { ok: true, coupon, discount, lineDiscounts: spread(discount, lines, eligible) };
 }

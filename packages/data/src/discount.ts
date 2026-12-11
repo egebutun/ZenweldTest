@@ -1,3 +1,4 @@
+import { round2 } from "@zenweld/utils";
 import type { Product, ProductDiscount } from "./types";
 
 /**
@@ -92,15 +93,15 @@ export function discountPercent(product: Product, at?: Date): number {
 }
 
 /**
- * Indirimi bir fiyata uygular (tam liraya yuvarlanir).
- * Secenekli urunlerde secenegin fiyatina da ayni oran uygulanir.
+ * Indirimi bir fiyata uygular; sonuc kurusuyla (K-180: tam liraya
+ * yuvarlanmaz; 1.075 ₺ %6 → 1.010,50 ₺). Secenekli urunlerde secenegin
+ * fiyatina da ayni oran uygulanir.
  */
 export function applyDiscount(priceExVat: number, percent: number): number {
   if (!(percent > 0)) return priceExVat;
-  // Once carpilir, sonra bolunur: 1 - 0,06 gibi ondalik kesir hatasi yarim
-  // liralari 1 ₺ asagi yuvarliyordu (1.075 ₺ %6 → 1.010; dogrusu 1.011;
-  // kod incelemesi 4.4).
-  return Math.round((priceExVat * (100 - percent)) / 100);
+  // Once carpilir, sonra bolunur: 1 - 0,06 gibi ondalik kesir hatasi
+  // kurusu kaydirmasin (kod incelemesi 4.4).
+  return round2((priceExVat * (100 - percent)) / 100);
 }
 
 /** Musterinin odeyecegi fiyat (KDV haric). */

@@ -1,7 +1,7 @@
 "use client";
 
 import { APPROVAL_CHANNEL_LABELS, APPROVAL_LINE_LABELS, approvalState, type ServiceRequest } from "@zenweld/data";
-import { formatAmount, formatDateTime } from "@zenweld/utils";
+import { formatPrice, formatDateTime } from "@zenweld/utils";
 
 /**
  * UCRET ONAYI GECMISI (teknik servis 5.2; KARARLAR K-153)
@@ -38,13 +38,13 @@ export function ApprovalHistory({ request }: { request: Pick<ServiceRequest, "st
                   {APPROVAL_LINE_LABELS[l.kind]}: {l.name} × {l.quantity}
                   {l.kind === "travel" ? " km" : ""}
                 </span>
-                <span>{formatAmount(l.amount)}</span>
+                <span>{formatPrice(l.amount)}</span>
               </li>
             ))}
           </ul>
           <div className="mt-1 flex justify-between border-t border-zw-grey-100 pt-1 font-semibold">
             <span>Toplam (KDV dahil)</span>
-            <span>{formatAmount(a.total)}</span>
+            <span>{formatPrice(a.total)}</span>
           </div>
           {a.decision && (
             <p className="mt-1 text-xs text-zw-grey-600">

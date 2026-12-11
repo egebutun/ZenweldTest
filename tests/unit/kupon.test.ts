@@ -165,14 +165,15 @@ describe("Kuponun sepete uygulanması", () => {
     expect(r).toMatchObject({ ok: true, discount: 1000, lineDiscounts: [600, 400] });
   });
 
-  it("indirim tam liraya yuvarlanır; satır payları kuruşa yuvarlanıp toplama eşit kalır", () => {
+  it("yüzde indirim kuruşuyla, tam liraya yuvarlanmaz (K-180); satır payları toplama eşit kalır", () => {
     const r = evaluateCoupon(coupon({ discountValue: 7 }), [line("a", 1001), line("b", 1001), line("c", 1001)], at);
-    expect(r.ok && r.discount).toBe(210); // 3003 × %7 = 210,21
+    expect(r.ok && r.discount).toBe(210.21); // 3003 × %7
     if (!r.ok) throw new Error();
-    expect(r.lineDiscounts).toEqual([70, 70, 70]);
-    expect(r.lineDiscounts.reduce((s, d) => s + d, 0)).toBe(210);
-    // Yarim liranin ustu yukari yuvarlanir; asagi kesilseydi 210 olurdu (kod incelemesi 11.3).
-    expect(evaluateCoupon(coupon({ discountValue: 7 }), [line("a", 3009)], at)).toMatchObject({ ok: true, discount: 211 }); // 210,63
+    expect(r.lineDiscounts).toEqual([70.07, 70.07, 70.07]);
+    expect(Math.round(r.lineDiscounts.reduce((s, d) => s + d, 0) * 100)).toBe(21021);
+    expect(evaluateCoupon(coupon({ discountValue: 7 }), [line("a", 3009)], at)).toMatchObject({ ok: true, discount: 210.63 });
+    // Kuruslu satir: 1.500,60 ₺ × %10 = 150,06 ₺.
+    expect(evaluateCoupon(coupon(), [line("a", 1500.6)], at)).toMatchObject({ ok: true, discount: 150.06, lineDiscounts: [150.06] });
   });
 
   it("kalan kuruş küsuratı en büyük satıra yazılır (eşitlikte sondaki); satır payları toplamı indirime eşittir", () => {
@@ -215,9 +216,11 @@ describe("Kuponun sepete uygulanması", () => {
     }
   });
 
-  it("yüzdelik indirim 1 ₺'nin altına yuvarlansa da en az 1 ₺ düşülür; uyan ürünlerin toplamını geçemez", () => {
-    // 4 ₺ × %10 = 0,40 → tam liraya 0 → en az 1 ₺.
-    expect(evaluateCoupon(coupon(), [line("a", 4)], at)).toMatchObject({ ok: true, discount: 1, lineDiscounts: [1] });
+  it("yüzdelik indirim 1 ₺'nin altında da kuruşuyla düşülür, en az 1 kuruş; uyan ürünlerin toplamını geçemez", () => {
+    // 4 ₺ × %10 = 0,40 ₺ (K-180: eskiden tam liraya 0 cikip en az 1 ₺ dusuluyordu).
+    expect(evaluateCoupon(coupon(), [line("a", 4)], at)).toMatchObject({ ok: true, discount: 0.4, lineDiscounts: [0.4] });
+    // 0,04 ₺ × %10 = 0,004 ₺ → kurusa 0 → en az 1 kurus.
+    expect(evaluateCoupon(coupon(), [line("a", 0.04)], at)).toMatchObject({ ok: true, discount: 0.01, lineDiscounts: [0.01] });
     expect(
       evaluateCoupon(coupon({ discountType: "amount", discountValue: 500 }), [line("a", 120)], at),
     ).toMatchObject({ ok: true, discount: 120 });
@@ -250,6 +253,16 @@ describe("Kuponun sepete uygulanması", () => {
     const c = coupon({ minCartTotal: 10000, scope: "targets", productIds: ["b"] });
     expect(evaluateCoupon(c, [line("a", 6000), line("b", 4000)], at).ok).toBe(true);
     expect(evaluateCoupon(c, [line("a", 5999), line("b", 4000)], at)).toMatchObject({ ok: false, problem: "minTotal" });
+  });
+
+  it("kuruşlu satırların toplamı kuruşa çekilir: tam sınıra gelen sepet kabul edilir (K-180)", () => {
+    // 4.096,15 + 0,20 + 903,65 bilgisayarda 4.999,999… olur; sepet 5.000 ₺ gosterir.
+    const c = coupon({ minCartTotal: 5000, discountType: "amount", discountValue: 100 });
+    const lines = [line("a", 4096.15), line("b", 0.2), line("c", 903.65)];
+    expect(evaluateCoupon(c, lines, at)).toMatchObject({ ok: true, discount: 100 });
+    // Sabit indirim uyan toplamdan buyukse uyan toplam kadardir; o da kurusa cekilir.
+    const all = evaluateCoupon(coupon({ discountType: "amount", discountValue: 6000 }), lines, at);
+    expect(all).toMatchObject({ ok: true, discount: 5000 });
   });
 
   it("kod yok ya da pasifse geçersiz; süre ve sınır sorunları ayrı söylenir", () => {
@@ -328,11 +341,11 @@ describe("Kuponlu sepet toplamları", () => {
     expect(shares).toMatchObject({ couponDiscount: 1705, shipping: 0, total: 38295 });
   });
 
-  it("örnek: vade farkı kuponlu toplamdan; 5.150 ₺, 6 taksit %4,5 → 232 ₺, ödenecek 5.382 ₺", () => {
+  it("örnek: vade farkı kuponlu toplamdan; 5.150 ₺, 6 taksit %4,5 → 231,75 ₺, ödenecek 5.381,75 ₺", () => {
     const totals = cartTotals({ lines: [{ totalIncVat: 5200, totalExVat: 4333 }], lineDiscounts: [300] }, settings);
     expect(installmentQuote(totals.total, { count: 6, ratePercent: 4.5, enabled: true })).toMatchObject({
-      fee: 232,
-      grandTotal: 5382,
+      fee: 231.75,
+      grandTotal: 5381.75,
     });
   });
 });

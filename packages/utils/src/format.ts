@@ -1,22 +1,14 @@
 import { TURKEY_OFFSET_MS } from "./time";
 
-export function formatPrice(amount: number): string {
-  return new Intl.NumberFormat("tr-TR", {
-    style: "currency",
-    currency: "TRY",
-    // En az basamak da 0: eski tarayicilar (yalniz en cok 0 verilince) hata verir.
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
 /**
- * Kurusu olabilen tutar (yedek parca, servis fiyatlari): tam sayida "₺750",
- * kuruslu tutarda "₺1.250,50". Site fiyatlari formatPrice ile yazilir.
+ * Tutar (KARARLAR K-180: tutarlar tam liraya yuvarlanmaz): tam sayida
+ * "₺750", kuruslu tutarda "₺1.250,50". Toplamadaki kesir hatasi (or.
+ * 2.399,9999999) yazida kuruşa yuvarlanir; hesap degismez.
  */
-export function formatAmount(amount: number): string {
-  const digits = Number.isInteger(amount) ? 0 : 2;
-  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
+export function formatPrice(amount: number): string {
+  const value = round2(amount);
+  const digits = Number.isInteger(value) ? 0 : 2;
+  return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 }
 
 /**
@@ -83,8 +75,9 @@ export function parseDigits(text: string): number {
 /** Iki ondaliga yuvarlar: TL'de kurus (sepet, servis ucretleri, istatistik), patlak semada nokta yeri (yuzde). */
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** KDV dahil fiyat, kurusuyla (K-180: tam liraya yuvarlanmaz). 999.999 ₺ + %20 → 1.199.998,80 ₺. */
 export function priceWithVat(exVat: number, vatRate: number): number {
-  return Math.round(exVat * (1 + vatRate / 100));
+  return round2(exVat * (1 + vatRate / 100));
 }
 
 /** HTML'e gomulecek kullanici metnini zararsiz hale getirir (e-posta, harita baloncugu). */
