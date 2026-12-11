@@ -240,8 +240,8 @@ gösterilmez.
 - **Düğmeler:**
   - **Tümünü Kabul Et**
   - **Tümünü Reddet**
-  - **Tanımlama Bilgisi Ayarları:** Şimdilik yalnızca "Çerez tercihleri
-    yakında buradan ayarlanabilecek." yazan bir pencere açar.
+  - **Tanımlama Bilgisi Ayarları:** "Tercihinizi “Tümünü Kabul Et” ya da
+    “Tümünü Reddet” ile belirleyebilirsiniz." yazan bir pencere açar.
 - **Seçimin saklanması:** Seçim ziyaretçinin tarayıcısına kaydedilir ve aynı
   tarayıcıda bir daha sorulmaz. Başka cihazda, gizli sekmede ya da tarayıcı
   verisi silinince yeniden sorulur.
@@ -2108,7 +2108,8 @@ teknik servis modülüyle geldi (KARARLAR K-133, K-139, K-142;
 
 **Garanti Sorgulama:**
 
-- **Arama:** Seri Numarası girilir (örnek ipucu: "ZW250-2026-004821").
+- **Arama:** Seri Numarası girilir (ipucu: "Makinenin arka etiketinde
+  yazar."; örnek numara yazmaz, K-186).
   Büyük/küçük harf ve baştaki/sondaki boşluklar önemsizdir.
 - **Bulunamazsa:** "Bu seri numarası ile kayıtlı bir garanti bulunamadı." ve
   **Garanti Kaydı →** (kayıt formuna geçer).

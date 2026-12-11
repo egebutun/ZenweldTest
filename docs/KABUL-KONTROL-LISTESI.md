@@ -1486,9 +1486,9 @@ başlamadı), OZEL15;
 - [ ] Dosya deposu ayarlıyken (`DOSYA_KLASORU`, K-108) Kart Görseli
       alanında **Dosya Yükle** ile seçilen görsel yüklenir, alana
       `/dosya/gorsel/…` adresi gelir; kaydedilince sitede görünür. Depo
-      ayarlı değilken **Dosya Yükle** yoktur; "Görsel yükleme dosya deposu
-      kurulunca açılacak; şimdilik görsel adresi girin." yazar; görsel
-      adresi girilip kaydedilince sitede görünür.
+      ayarlı değilken **Dosya Yükle** yoktur; "Görsel yükleme şu an
+      kullanılamıyor; görsel adresini girin." yazar; görsel adresi girilip
+      kaydedilince sitede görünür.
 - [ ] Bir sekmede açık kategori formu, başka sekmede aynı kategori
       kaydedilince ilk sekmede kaydedilmez: "Bu kayıt siz açtıktan sonra
       değişti; sayfayı yenileyin." Oklarla sıra değiştirmek açık formu
@@ -1696,8 +1696,7 @@ başlamadı), OZEL15;
       tıklanınca metni ve "Ekler (posta kutusunda): …" çıkar.
 - [ ] **Yanıtla**: Kime gönderen, konu "Re: …", metnin altında önceki
       e-posta "> " ile; **Gönder** sonrası (e-posta servisi ayarlı değilse)
-      "E-posta servisi bu sitede ayarlı olmadığı için e-posta gönderilmedi;
-      kaydı Yazışmalar'da." yazar ve en üstte "Gönderilmedi" satırı çıkar.
+      "E-posta gönderilmedi; kaydı Yazışmalar'da." yazar ve en üstte "Gönderilmedi" satırı çıkar.
 - [ ] Veritabanı modunda e-posta gönderildikten sonra işlem kaydı
       yazılamazsa (veritabanı hatası) yanıt 500 değildir: "Kaydı
       tamamlanamadı (Yazışmalar ya da işlem kaydı)." uyarısıyla e-postanın
@@ -1898,8 +1897,8 @@ başlamadı), OZEL15;
       konusunda bir talebin numarası geçen e-posta **Şimdi oku** ile Servis
       sekmesine ve talebin yazışmalarına "Gelen" olarak girer; numarası
       olmayan reklam e-postası girmez; aynı e-posta ikinci okumada tekrar
-      girmez. Posta kutusu tanımlı değilse "Posta kutusu bağlı değil…"
-      yazar. Metninde NUL karakteri olan e-posta da alınır (karakter atılır);
+      girmez. Posta kutusu tanımlı değilse "Gelen yanıtlar şu an panele
+      alınmıyor." yazar. Metninde NUL karakteri olan e-posta da alınır (karakter atılır);
       veritabanının kabul etmediği bir e-posta kutuyu durdurmaz, panelde
       "N e-posta alınamadı ve atlandı…" yazar. Gelen e-postanın saati
       e-postanın kendi tarihidir (okunduğu an değil); tarihi yoksa ya da
@@ -2046,8 +2045,8 @@ başlamadı), OZEL15;
       silinince `redirects`'teki satırı da silinir.
 - [ ] Görseller sekmesinde (depo ayarlıyken) **Dosya Yükle** görseli
       yükler; kaydedilen haber sitede görseliyle açılır. Depo ayarlı
-      değilken **Dosya Yükle** yoktur, "Görsel yükleme dosya deposu
-      kurulunca açılacak…" notu vardır; adres girilerek görsel eklenir.
+      değilken **Dosya Yükle** yoktur, "Görsel yükleme şu an
+      kullanılamıyor…" notu vardır; adres girilerek görsel eklenir.
 - [ ] Bir sekmede açık haber başka sekmede kaydedilince ilk sekmede
       kaydedilmez ("Bu kayıt siz açtıktan sonra değişti; sayfayı
       yenileyin.").
@@ -2063,8 +2062,8 @@ başlamadı), OZEL15;
       der; 25 MB'tan büyük dosya yüklenmez. Yayından kaldırılan belge
       sitede görünmez; silinen belge `db:studio`'da da yoktur.
 - [ ] Belgeler (depo ayarlı değilken, K-104): Belge Ekle penceresinde dosya
-      seçme yoktur; **Dosya adresi** alanı ve "Dosya yükleme dosya deposu
-      kurulunca açılacak…" notu vardır. `https://` ile başlamayan adres
+      seçme yoktur; **Dosya adresi** alanı ve "Dosya yükleme şu an
+      kullanılamıyor…" notu vardır. `https://` ile başlamayan adres
       kaydedilmez. Adresle eklenen belge sitedeki sayfada hemen görünür,
       **Görüntüle** o adresi yeni sekmede açar; boyut yazmaz.
 - [ ] Yükleme ucu (`/api/yonetim/dosya`) panel oturumu olmadan çalışmaz;

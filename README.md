@@ -141,7 +141,7 @@ herkes görür, tarayıcıya örnek veri gönderilmez. Tablolar:
 | Makine seri numaraları | Örnek kayıtlar; panelde Teknik Servis › Seri Numaraları'nda salt okunur liste. SAP okuması yoktur | Zamanlanmış SAP okumasıyla gelir (bugün deneme dosyası); arka plan verisidir, panelde ekranı yoktur |
 | Şifremi unuttum | Aynı mesaj çıkar, e-posta gitmez | Hesap varsa 1 saat geçerli bağlantı e-postayla gider |
 | Kartla ödeme | Para çekilmez | Para çekilmez (ödeme kuruluşu bağlanana kadar); tutar, stok ve kupon sunucuda yeniden hesaplanır |
-| İşlem Kaydı | Ekran menüdedir, tablo boştur ("site veritabanına bağlandığında burada listelenir") | Paneldeki her işlem listelenir |
+| İşlem Kaydı | Ekran menüdedir, tablo boştur ("Burada listelenecek işlem kaydı yok.") | Paneldeki her işlem listelenir |
 | E-posta (yazışmalar, adresler) | Örnek yazışmalar görünür; panelden yazılan e-posta gönderilmez, "Gönderilmedi" olarak bu tarayıcıda kaydedilir. Posta kutusu satırı ve **Şimdi oku** yoktur | Sitenin gönderdiği ve panelden yazılan her e-posta metniyle kaydedilir; posta kutusundan gelen yanıtlar panele alınır (K-116) |
 | Mesajlar, Bayilik Başvuruları | Formu gönderen tarayıcının panelinde görünür (K-109) | Sunucudadır; bütün yöneticiler görür |
 | Sipariş detayındaki SAP Aktarımı kutusu | Yoktur | Ödemesi kesinleşen siparişte görünür |

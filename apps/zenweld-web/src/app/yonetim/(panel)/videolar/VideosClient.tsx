@@ -165,13 +165,7 @@ export function VideosClient() {
   const previewId = editing?.source === "youtube" ? youtubeIdFrom(editing.youtubeId) : null;
   const storedEditing = editing?.id ? videos.find((v) => v.id === editing.id) : undefined;
   /** Kendi videomuz neden yuklenemez (demo modu, depo ya da ffmpeg yok); yuklenebiliyorsa null. */
-  const fileBlocked = !content.server
-    ? "Kendi videolarımız yalnızca canlı sunucuda (veritabanı modu) yüklenir."
-    : !features.uploads
-      ? "Dosya deposu ayarlı değil; kendi videolarımız yüklenemez."
-      : !features.videos
-        ? VIDEO_TOOL_MISSING
-        : null;
+  const fileBlocked = content.server && features.uploads && features.videos ? null : VIDEO_TOOL_MISSING;
 
   return (
     <>

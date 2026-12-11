@@ -222,7 +222,7 @@ function MailboxStatus({ mailboxes }: { mailboxes: MailboxState[] }) {
   if (!mailboxes.length) {
     return (
       <p data-posta-kutusu className="text-xs text-zw-grey-500">
-        Posta kutusu bağlı değil: gelen yanıtlar panele alınmaz. Bağlantı sunucuda kurulur.
+        Gelen yanıtlar şu an panele alınmıyor.
       </p>
     );
   }

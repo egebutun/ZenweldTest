@@ -71,7 +71,7 @@ export function WarrantyCheck({ onRegister }: { onRegister: () => void }) {
         <FormRow
           label={t.warranty.serialNumber}
           required
-          hint="Örnek sorgulama için: ZW250-2026-004821"
+          hint={t.warranty.checkSerialHint}
         >
           <Input
             required

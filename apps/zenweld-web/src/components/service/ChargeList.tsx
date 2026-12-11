@@ -167,8 +167,7 @@ export function ChargeList({
                 Yol ücreti ekle
               </button>
               <p className="w-full text-xs text-zw-grey-600">
-                Yalnızca müşterinin adresine gittiyseniz ekleyin; km gidiş-dönüş sayılır (km ücreti {formatPrice(prices!.kmPrice)}). Google Haritalar bağlanınca mesafe
-                kendiliğinden hesaplanacak.
+                Yalnızca müşterinin adresine gittiyseniz ekleyin; km gidiş-dönüş sayılır (km ücreti {formatPrice(prices!.kmPrice)}).
               </p>
             </div>
           )}

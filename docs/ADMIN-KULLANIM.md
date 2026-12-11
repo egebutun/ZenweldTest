@@ -1514,8 +1514,8 @@ Ekranlar ve kurallar demo moduyla aynıdır; farklar:
 - **Görsel yükleme:** Ürünün Görseller sekmesinde ve Kart Görseli
   alanında **Dosya Yükle** seçilen görseli sunucunun dosya deposuna
   yükler (K-108). Dosya deposu ayarlı değilse **Dosya Yükle** yoktur;
-  "Görsel yükleme dosya deposu kurulunca açılacak; şimdilik görsel adresi
-  girin." yazar ve görsel adresi girilir (K-101). Kayıtlı görseller
+  "Görsel yükleme şu an kullanılamıyor; görsel adresini girin." yazar ve
+  görsel adresi girilir (K-101). Kayıtlı görseller
   görünmeye devam eder. Tarayıcıda tutulan dosya (`data:`) içeren kayıt
   aynı mesajla reddedilir.
 - **Ürünler:**
@@ -2007,8 +2007,8 @@ Ekranlar ve kurallar demo moduyla aynıdır; farklar:
   sitede görünebilecek stok satırları okunur (adedi olan, linkli).
 - **Temsilci fotoğrafı:** **Dosya yükle** fotoğrafı sunucunun dosya
   deposuna yükler (K-108). Dosya deposu ayarlı değilse **Dosya yükle**
-  yoktur; "Görsel yükleme dosya deposu kurulunca açılacak; şimdilik görsel
-  adresi girin." yazar (KARARLAR K-101).
+  yoktur; "Görsel yükleme şu an kullanılamıyor; görsel adresini girin."
+  yazar (KARARLAR K-101).
 - Temsilci sıra okları kaydın içeriğini değiştirmez; açık bir form sıra
   değişti diye eskimez. İstek sürerken düğmeler kapanır.
 - Değişiklik yapmadan kaydedilen form hiçbir şey yazmaz.
@@ -2465,8 +2465,8 @@ Kayıt sitede (ana sayfa dahil) hemen görünür. Farklar:
   formlarının görsel sekmesinde, galeride ve Hakkımızda'nın görsel
   alanlarında **Dosya Yükle** görseli sunucunun dosya deposuna yükler;
   galeride birden çok görsel seçilme sırasıyla eklenir. Dosya deposu
-  ayarlı değilse **Dosya Yükle** yoktur; yerine "Görsel yükleme dosya
-  deposu kurulunca açılacak…" notu çıkar, görsel adresi (`/images/…` ya
+  ayarlı değilse **Dosya Yükle** yoktur; yerine "Görsel yükleme şu an
+  kullanılamıyor…" notu çıkar, görsel adresi (`/images/…` ya
   da tam adres) girilir (K-101). Kayıtlı görseller görünmeye devam eder.
   Tarayıcıda tutulan dosya içeren kayıt sunucuda kaydedilmez.
 - **Link:** Haber, etkinlik ya da yazının linki değişince eski adres yeni
@@ -2491,9 +2491,8 @@ Kayıt sitede (ana sayfa dahil) hemen görünür. Farklar:
   Veritabanı modunda **Sil** yalnızca kaydı siler (""<başlık>" silinsin
   mi?"); depoya yüklenen dosya depoda kalır.
 - **Belgeler — dosya deposu ayarlı değilse** (K-104): pencerede dosya
-  seçme yoktur; yerine **Dosya adresi** alanı ve "Dosya yükleme dosya
-  deposu kurulunca açılacak; şimdilik dosyanın adresini girin." notu
-  çıkar.
+  seçme yoktur; yerine **Dosya adresi** alanı ve "Dosya yükleme şu an
+  kullanılamıyor; dosyanın adresini girin." notu çıkar.
   - Adres yeni belgede zorunludur; `https://` (ya da sitedeki bir yol için
     `/`) ile başlamalı ve boşluk içermemelidir: "Dosyanın adresini girin." /
     "Dosya adresi https:// ile başlamalı ve boşluk içermemeli."
@@ -2795,10 +2794,8 @@ ana sayfada da çıkar. Sitede bu sırayla görünür."
   - **Kaynak** (yalnızca yeni videoda): **YouTube videosu** ya da **Kendi
     videomuz (dosya yükle)**. Kendi videomuz yalnızca veritabanı modunda,
     dosya deposu ve sunucuda ffmpeg varken seçilir; değilse seçenek
-    kapalıdır ve altında nedeni yazar ("Kendi videolarımız yalnızca canlı
-    sunucuda (veritabanı modu) yüklenir." / "Dosya deposu ayarlı değil;
-    kendi videolarımız yüklenemez." / "Sunucuda video hazırlama aracı
-    (ffmpeg) kurulu değil; kendi videolarımız yüklenemez.").
+    kapalıdır ve altında "Kendi videolarımız şu an yüklenemiyor; YouTube
+    videosu ekleyin." yazar (üç durumda da aynı; K-186).
   - **Video dosyası** (kendi videomuz; yeni videoda zorunlu): MP4, MOV,
     M4V, WebM ya da MKV, en fazla 1 GB; orijinal dosya yüklenir. Dosya
     seçilince hemen yüklenir: ilerleme çubuğu ve "Yükleniyor… %<n>
@@ -2862,8 +2859,8 @@ hatalı / Çok fazla yanlış deneme: giriş kilitli / Hesap askıda). Adresi
 kapatan denemenin sonucuna "· bu adresten giriş 15 dakika kapatıldı"
 eklenir; adres kapalıyken gelen denemeler yazılmaz.
 (KARARLAR K-81, K-99) Kayıt yalnızca veritabanı modunda tutulur; demo
-modunda ekran açılır ama tablo boştur ve "Panelde yapılan işlemler, site
-veritabanına bağlandığında burada listelenir." yazar.
+modunda ekran açılır ama tablo boştur ve "Burada listelenecek işlem kaydı
+yok." yazar.
 
 - **Süzgeçler** (**Süz** ile uygulanır; adres çubuğunda kalır, sayfa
   yenilenince ya da adres paylaşılınca aynı liste gelir):
@@ -3055,8 +3052,9 @@ vardır."
 - **Posta kutusu (veritabanı modu):** "Posta kutusu <adres>: son okuma
   <tarih-saat>" (okunamadıysa "okunamadı: <neden>") ve **Şimdi oku** →
   "Posta kutusu okundu: <n> yeni e-posta panele alındı." Posta kutusu
-  bağlı değilse: "Posta kutusu bağlı değil: gelen yanıtlar panele alınmaz.
-  Bağlantı sunucuda kurulur."
+  bağlı değilse: "Gelen yanıtlar şu an panele alınmıyor." (**Şimdi oku**:
+  "Posta kutusu şu an okunamıyor."; bağlantı bilgileri: [SUNUCU.md](SUNUCU.md)
+  › 9).
 - Sayfa başına 50 e-posta (veritabanı modu); **Daha eski e-postalar →** /
   **← En yeni e-postalar**.
 

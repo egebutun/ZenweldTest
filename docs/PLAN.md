@@ -56,6 +56,9 @@ cevaplara bağlıdır.
    düştü, tek başına 5/5 geçti. Makine yüklüyken yakınlaşma sayfadan
    çıkılmadan bitebiliyor; testin ön koşulu ("çıkarken yakınlaşma
    sürüyor") tutmuyor. Çıkış, yakınlaşma sürerken yapılmalı.
+3. **Video yüklemede yanlış mesaj:** dosya deposu ayarlı değilken
+   `/api/yonetim/video-yukle` "Görsel yükleme şu an kullanılamıyor…"
+   döndürüyor; video için "görsel" diyor. Kendi mesajı olmalı.
 
 ---
 
@@ -111,11 +114,16 @@ K-136 › 8).
     - Kampanya rozetindeki "'e kadar" eki saatlerde yanlış düşüyor ("00:30'e
       kadar"; **ertelenen iş**). Öneri: "Bitiş: {tarih}". Rozetin metni de
       bu karara bağlı.
-11. **Henüz canlıda olmadığını ima eden metinler (K-02).** Öneri: durumu
-    söylemeyen metin.
-    - Panelde: "site veritabanına bağlandığında", "kurulunca açılacak",
-      "E-posta servisi bu sitede ayarlı olmadığı için".
-    - Garanti Sorgulama'da: "Örnek sorgulama için: ZW250-2026-004821".
+11. **Taslak ve örnek uyarıları (K-186'dan kalan):** bu metinler sitenin
+    değil, verinin geçici olduğunu söylüyor; kalsın mı?
+    - Yasal metinlerin başındaki "Bu metin örnek bir taslaktır; yayına
+      almadan önce hukuk danışmanınız tarafından hazırlanmalıdır." (11
+      sayfa; K-51). Öneri: avukatın metni gelince kalksın.
+    - Panel › Fiyat Listeleri ve Yedek Parça ve Şemalar'daki "sistemi
+      denemek için örnektir" uyarıları (K-147, K-148); servis panelindeki
+      "(örnek sınıflandırma; Zenweld'in listesi gelince değişecek)";
+      örnek şemanın adı "Patlak şema (örnek)". Öneri: gerçek veri gelince
+      kalksın.
 12. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
     giriş dahil). Öneri: yalnızca ana sayfada.
 13. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor

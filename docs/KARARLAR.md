@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-185; yeni karar K-186'dan başlar). K-111, K-112, K-113 ve K-129
+  numara K-186; yeni karar K-187'den başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -27,7 +27,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 
 ## İçindekiler
 
-1. [Genel](#1-genel) — K-01–K-04, K-83, K-102, K-165, K-185
+1. [Genel](#1-genel) — K-01–K-04, K-83, K-102, K-165, K-185, K-186
 2. [Katalog ve ürün](#2-katalog-ve-ürün) — K-05–K-12, K-69, K-71–K-78, K-118, K-161
 3. [Ürün seçenekleri](#3-ürün-seçenekleri) — K-13–K-19, K-70, K-126
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97, K-179, K-180, K-182
@@ -123,6 +123,18 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Kod adları, adresler ve dosya adları (ör. `yorum-anasayfa`,
   `anasayfa.spec.ts`) değişmez; ekranda görünmezler.
 - **Neden:** Sahibinin kararı (TDK).
+
+### K-186 · Sitenin henüz canlıda olmadığını ima eden metin yok
+- Sitede ve panelde bir servisin "kurulunca / bağlanınca" açılacağını,
+  sitenin veritabanına "bağlandığında" çalışacağını ya da örnek bir
+  sorgu numarasını söyleyen metin yoktur. Kapalı bir özellik durumu
+  söylemeden anlatılır: "Görsel yükleme şu an kullanılamıyor; görsel
+  adresini girin.", "E-posta gönderilmedi; kaydı Yazışmalar'da.",
+  "Burada listelenecek işlem kaydı yok."
+- K-02'nin devamıdır. Verinin geçici olduğunu söyleyen uyarılar (yasal
+  metinlerin taslak notu, örnek fiyat ve şema uyarıları) ayrı sorulur
+  ([PLAN.md](PLAN.md) › 2).
+- **Neden:** Sahibinin kararı: ima eden metin olmamalı.
 
 ---
 

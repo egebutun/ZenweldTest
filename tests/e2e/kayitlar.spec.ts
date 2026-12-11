@@ -11,7 +11,7 @@ import { SESSION, expect, test } from "./yardimci";
  */
 test.use({ storageState: SESSION.admin });
 
-test("İşlem Kaydı menüde; boş tablo kaydın ne zaman tutulacağını yazar", async ({ page }) => {
+test("İşlem Kaydı menüde; boş tablo listelenecek kayıt olmadığını yazar", async ({ page }) => {
   await page.goto("/yonetim");
   await page.getByRole("button", { name: "Ayarlar", exact: true }).click();
 

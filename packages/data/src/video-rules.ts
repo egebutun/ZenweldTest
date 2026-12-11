@@ -19,7 +19,7 @@ export const VIDEO_NO_SECTION_TITLE = "Bölüm başlığı yazılmalı.";
 export const VIDEO_BAD_LINK = "YouTube linki okunamadı. Videonun adresini (ör. https://www.youtube.com/shorts/…) yapıştırın.";
 export const VIDEO_NO_FILE = "Video dosyası seçilmeli.";
 export const VIDEO_NO_ORIGINAL = "Videonun orijinal dosyası bulunamadı; dosyayı yeniden yükleyin.";
-export const VIDEO_TOOL_MISSING = "Sunucuda video hazırlama aracı (ffmpeg) kurulu değil; kendi videolarımız yüklenemez.";
+export const VIDEO_TOOL_MISSING = "Kendi videolarımız şu an yüklenemiyor; YouTube videosu ekleyin.";
 export const VIDEO_TWICE = "Bu YouTube videosu kütüphanede zaten var.";
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
