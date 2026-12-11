@@ -18,7 +18,7 @@ test("video kütüphanesi: ekleme, düzenleme, sıra, silme, bölüm başlığı
   await expect(rows).toHaveCount(5);
 
   // Bolum basligi
-  await field(page, "Anasayfa bölüm başlığı").fill("Sahada Zenweld");
+  await field(page, "Ana sayfa bölüm başlığı").fill("Sahada Zenweld");
   await page.getByRole("button", { name: "Başlığı Kaydet" }).click();
   await expect(page.getByText("Bölüm başlığı kaydedildi.")).toBeVisible();
 
@@ -29,9 +29,9 @@ test("video kütüphanesi: ekleme, düzenleme, sıra, silme, bölüm başlığı
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(rows.first()).toContainText("ForceArc 200 MMA Elektrot Kaynak Makinesi");
   await page.getByRole("button", { name: "5. videoyu düzenle" }).click();
-  await page.getByLabel("Anasayfada göster").uncheck();
+  await page.getByLabel("Ana sayfada göster").uncheck();
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
-  await expect(rows.nth(4).getByText("Anasayfada")).toHaveCount(0);
+  await expect(rows.nth(4).getByText("Ana sayfada")).toHaveCount(0);
 
   // Yeni video: bozuk link ve ayni video kaydedilmez
   await page.getByRole("button", { name: "Yeni Video" }).click();

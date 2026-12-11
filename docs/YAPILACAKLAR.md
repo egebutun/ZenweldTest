@@ -69,7 +69,7 @@ kalan küçük işler [PLAN.md](PLAN.md)'dedir.
      [Bayilik başvurusundan bayi açma](#bayilik-başvurusundan-bayi-açma--sahibiyle-birlikte-tasarlanacak) ·
      [Zenweld – bayi B2B](#zenweld--bayi-b2b-uygulaması) ·
      [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) ·
-     [Anasayfa](#anasayfa--sahibinden-gelecekler-ve-sonraki-işler) ·
+     [Ana sayfa](#ana-sayfa--sahibinden-gelecekler-ve-sonraki-işler) ·
      [Erişilebilirlik](#erişilebilirlik--önerilen-zorunlu-değil) ·
      [Görsel optimizasyonu](#görsel-optimizasyonu--önerilen-zorunlu-değil)
 
@@ -573,7 +573,7 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
 - **Tur 2, tanıtım alanı, bayi haritası ve Force sayfasının yeni
   tasarımından sonra** (sahibi tasarımı hızdan önce yapacak; değişecek
   tasarıma göre yapılırsa iş iki kez yapılır): 1, 2, 5 ve 8 yapılır,
-  10'un anasayfadaki bedeli ve 17 yeniden denenir, 12 yeniden ölçülür;
+  10'un ana sayfadaki bedeli ve 17 yeniden denenir, 12 yeniden ölçülür;
   bütün sayfalar ve Lighthouse yeniden.
 - **Tur 3, görsel optimizasyonundan ve gerçek fotoğraflar geldikten
   sonra** ([Görsel optimizasyonu](#görsel-optimizasyonu--önerilen-zorunlu-değil),
@@ -589,17 +589,17 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
 
 - **1 · Tanıtım alanı:** ilk sayfanın görseli "önce bunu indir" diye
   işaretlenir; diğer sayfaların görselleri (Jasic 167 KB, Force 59 KB)
-  sayfa açıldıktan sonra iner (ilk geçişten önce hazır). Anasayfanın en
+  sayfa açıldıktan sonra iner (ilk geçişten önce hazır). Ana sayfanın en
   büyük içeriği bugün tanıtımın atölye fotoğrafı (telefonda 3,2 sn).
   [Kod]
-- **2 · Bayi haritası:** ekrana yaklaşınca yüklenir (anasayfa ve Force
+- **2 · Bayi haritası:** ekrana yaklaşınca yüklenir (ana sayfa ve Force
   sayfası; Leaflet 41 KB kod ve harita parçaları). [Kod]
 - **5 · Görsellerin telefona uygun boyutta gelmesi** (sahibinin onayıyla,
   K-102): her görselin küçük ve büyük sürümü; tarayıcı ekranına uygun
   olanı seçer, görselin ölçüsü bilinir (geç gelen görsel sayfayı
   kaydırmaz; 6'nın kalanı). Önce tanıtım alanı, sonra gerçek
   fotoğraflarla diğerleri. [Kod]
-- **7 · Anasayfada kalan kilitlenme** (veritabanı modunda 0,47 sn):
+- **7 · Ana sayfada kalan kilitlenme** (veritabanı modunda 0,47 sn):
   tanıtım alanının yeni tasarımında az ve hafif animasyon (bugün
   kıvılcımlar, yakınlaşan fotoğraf ve ilerleme çizgisi sayfa dururken
   bile işlemciyi meşgul ediyor); ardından ekranın altındaki bölümlerin
@@ -608,8 +608,8 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
 - **8 · Force sayfası** (telefonda 3,5 sn; yeni açılış ve fotoğraflardan
   sonra): büyük görselin boyutu ve önceliği (kaynak ustası telefonda da
   1400 px iniyor). [Kod]
-- **10 · Yazı tipinin anasayfadaki bedeli** (sahibinin kararıyla yeni
-  tasarımla birlikte): Inter'e geçince anasayfada
+- **10 · Yazı tipinin ana sayfadaki bedeli** (sahibinin kararıyla yeni
+  tasarımla birlikte): Inter'e geçince ana sayfada
   en büyük içerik ~0,3 sn geç, açılıştaki kilitlenme 0,3–0,6 sn fazla
   (yazı tipi gelince yazılar yeniden diziliyor; telefon, demo modu,
   30 Kasım 2026). Denenecek: Inter sayfa açılırken gelmezse o sayfada
@@ -642,7 +642,7 @@ scripts/lighthouse-denetimi.mjs` (README › Diğer araçlar).
   - koyu zemindeki küçük kırmızı üst başlıklar: `zw-red-500` 3,6; Force
     sayfasında `zw-red-600` 3,0;
   - koyu zemindeki silik büyük süs yazıları: 1,3;
-  - anasayfa video şeridinde soluk gösterilen yan kartlar.
+  - ana sayfa video şeridinde soluk gösterilen yan kartlar.
 
 **Kod incelemesinden (21–50; ileride, SEO sohbetinde; sahibinin kararı 7
 Aralık 2026).** Ayrıntı, yer ve ölçümler: [SEO.md](SEO.md) › 18 › Kod
@@ -658,7 +658,7 @@ incelemesinden gelen hız maddeleri.
   eşleştirmesi · 31 teknik serviste fazla okuma · 32 panel ekranları
   bütün veriyi gönderiyor, sayfasız listeler.
 - **Site (ilk dördü en büyük kazanç):** 33 veritabanı modunda her sayfaya
-  gömülen katalog · 34 metin sözlüğü iki kez · 35 anasayfa şeritlerinin
+  gömülen katalog · 34 metin sözlüğü iki kez · 35 ana sayfa şeritlerinin
   ikinci kopyası (erişilebilirlikle birlikte) · 36 ürün kartları sepete
   bağlı · 37 demo yazma kodu her sayfada · 38 karşılama penceresi temel
   pakette · 39 mega menü baştan yükleniyor (B8.3 ile karar) · 40 gereksiz
@@ -1165,7 +1165,7 @@ değişikliklerin üzerine yazar. Yüklenen fotoğraflar Google'a da gider.
 | Yer | Bugün | Kaç tane | Panelde | Ayrıntı |
 |---|---|---|---|---|
 | Ürün fotoğrafları | 10 üründe kategori çizimi, Force'un 5 ürününde ortak geçici fotoğraf; 4 üründe bir soğutma hali eksik | 15 ürün + 4 soğutma hali | Ürünler › Görseller | [Ürün fotoğrafları](#ürün-fotoğrafları--eksikler) |
-| Anasayfa tanıtımı: atölye fotoğrafı | Zenweld'in değil (sahibi, 2026-11-25); değişecek | 1 | Anasayfa Tanıtım | [Anasayfa](#anasayfa--sahibinden-gelecekler-ve-sonraki-işler) |
+| Ana sayfa tanıtımı: atölye fotoğrafı | Zenweld'in değil (sahibi, 2026-11-25); değişecek | 1 | Ana Sayfa Tanıtım | [Ana sayfa](#ana-sayfa--sahibinden-gelecekler-ve-sonraki-işler) |
 | Blog kapakları | Kapak yok (Unsplash kaldırıldı); markalı yer tutucu | 6 | Blog | [Görseller ve yüklenen dosyalar](#görseller-ve-yüklenen-dosyalar) 4 |
 | Etkinlik fotoğrafları | Galeri boş (Unsplash kaldırıldı): Big 5 Global 2025, International Hardware Riyadh 2025, WIN EURASIA 2025 ve 2024, İmatech 2025 ve 2024, İstanbul Hırdavat 2024, Konya Makine 2024 | 8 etkinlik | Etkinlikler | [Görseller ve yüklenen dosyalar](#görseller-ve-yüklenen-dosyalar) 4 |
 | Satış temsilcileri | Fotoğraf yok; adın baş harfleri görünüyor | 11 | Satış Temsilcileri | [Sitenin tasarımı](#sitenin-tasarımı--sahibi-yapacak) |
@@ -1395,7 +1395,7 @@ Force sayfası (`/force`, KARARLAR K-114) bugün çalışıyor; sonra yapılacak
 - [ ] **Panelden yönetim:** Dört makinenin slogan, kısa açıklama, rakamlar
       ve görselleri bugün kodda (`packages/i18n/src/tr.ts` › `forcePage`,
       `apps/zenweld-web/src/lib/force.ts` › `FORCE_SHOWCASE`). Panelde bir
-      "Force Sayfası" ekranından değişsin (Anasayfa Tanıtım gibi). [Panel]
+      "Force Sayfası" ekranından değişsin (Ana Sayfa Tanıtım gibi). [Panel]
 - [ ] **Fotoğraf ve videolar:** Sahibi makinelerin profesyonel fotoğraf ve
       videolarını gönderecek; makine bölümlerine galeri ve video eklenecek.
       Bugünkü dört makine görseli sahibinin gerçek renkli fotoğrafları
@@ -1414,7 +1414,7 @@ kalıyor; depo ayarlı değilse adres giriliyor (K-101, K-104, K-108;
 [SUNUCU.md › Dosya deposu](SUNUCU.md#dosya-deposu)). Demo modunda yüklenen
 görseller kaydın içinde (`data:`), belgeler tarayıcıda; bu görseller canlı
 veriye taşınmaz. Canlı ve deneme yüklemesinde (`db:yukle`) ürün, haber,
-etkinlik ve anasayfa görselleri dosya deposuna kopyalanır (K-91).
+etkinlik ve ana sayfa görselleri dosya deposuna kopyalanır (K-91).
 
 **Sahibin kararı (K-102):** Görsellerin hız, görünürlük ve performans için
 iyileştirilmesi ve nasıl tutulacağı sahibi söyleyince ele alınır; dosya
@@ -1460,7 +1460,7 @@ sahibine hatırlatılır. Kalanlar:
 
 Video kütüphanesi hazır: YouTube videoları ve kendi videolarımız panelden
 (Videolar) eklenir ve ürüne bağlanır; ürün sayfasının galerisinde,
-anasayfada (kategori sekmeleriyle) ve Videolar sayfasında (`/videolar`)
+ana sayfada (kategori sekmeleriyle) ve Videolar sayfasında (`/videolar`)
 görünür, Google'a bildirilir; kendi videolarımız sunucuda web için
 hazırlanır ve parça parça sunulur (K-123, K-125). Kalanlar:
 
@@ -1472,7 +1472,7 @@ hazırlanır ve parça parça sunulur (K-123, K-125). Kalanlar:
    (veritabanı modu) çalışır.
 2. **Videoların ürünleri:** Bugünkü 5 video Y300 QCW'ye bağlı; yeni
    videoların ürünlerini sahibi gönderecek
-   ([Anasayfa](#anasayfa--sahibinden-gelecekler-ve-sonraki-işler) 5).
+   ([Ana sayfa](#ana-sayfa--sahibinden-gelecekler-ve-sonraki-işler) 5).
 
 ## SEO alanları ve link yönlendirme
 
@@ -1833,8 +1833,8 @@ yapılacak; bugünkü görünüm geçicidir. Tasarım yapılırken:
        yüklenmesi istenir.
    - **Sayfa görselleri panelden:** Bugün Destek ve Garanti sayfasının üst
      görseli (`components/support/SupportHub.tsx` › `HERO_IMAGE`, geçici:
-     Evomig 205 P) kodda sabit. (Anasayfanın tanıtım alanındaki görseller
-     panelden değişir: Anasayfa Tanıtım, K-45.)
+     Evomig 205 P) kodda sabit. (Ana sayfanın tanıtım alanındaki görseller
+     panelden değişir: Ana Sayfa Tanıtım, K-45.)
      Panelde (ör. Görünüm › Sayfa Görselleri) değiştirilebilir olacak;
      önizlemede sayfanın masaüstü ve telefon görünümü birlikte görülecek.
      Tasarımda eklenen diğer sabit görseller de buraya girer. Veritabanında
@@ -1842,14 +1842,14 @@ yapılacak; bugünkü görünüm geçicidir. Tasarım yapılırken:
    - Satış temsilcilerinin fotoğrafı yok (sitede adın baş harfleri
      görünüyor); gerçek fotoğraflar panelden eklenecek.
 
-## Anasayfa — sahibinden gelecekler ve sonraki işler
+## Ana sayfa — sahibinden gelecekler ve sonraki işler
 
-Anasayfa yeni tasarımla yayında (KARARLAR K-47; [WEBSITE-KULLANIM.md ›
-Anasayfa](WEBSITE-KULLANIM.md#3-anasayfa)). Kalanlar:
+Ana sayfa yeni tasarımla yayında (KARARLAR K-47; [WEBSITE-KULLANIM.md ›
+Ana sayfa](WEBSITE-KULLANIM.md#3-ana-sayfa)). Kalanlar:
 
 1. **Kurumsal tanıtım sayfasının başlığı ve kısa metni:** Bugün örnek
    metin var ("Atölyeden sahaya, her kaynakta Zenweld gücü"); sahibi
-   panelden girecek (Panel › Anasayfa Tanıtım).
+   panelden girecek (Panel › Ana Sayfa Tanıtım).
 2. **Güven şeridine eklenecek bilgiler** (sahibi bulup gönderecek):
    - kaç yıllık tecrübe
    - satılan makine ya da müşteri sayısı
@@ -1868,15 +1868,15 @@ Anasayfa](WEBSITE-KULLANIM.md#3-anasayfa)). Kalanlar:
    `home.dealerSubtitle`.
 4. **Gerçek metinler:** Neden Zenweld? maddelerinin açıklamaları (bugün
    lorem ipsum) sahibiyle yazılacak; tanıtım alanındaki Force Serisi ve
-   Jasic Lazer metinleri panelden (Anasayfa Tanıtım) değiştirilir.
+   Jasic Lazer metinleri panelden (Ana Sayfa Tanıtım) değiştirilir.
 5. **Videoların ürünleri:** Bugünkü 5 video Y300 QCW Lazer Kaynak
-   Makinesi'ne bağlandı (anasayfada ürün kartıyla yan yana, ürün
+   Makinesi'ne bağlandı (ana sayfada ürün kartıyla yan yana, ürün
    sayfasında değil; K-125). Yeni eklenecek videoların ürünlerini sahibi
    gönderecek; panelden (Videolar) her videoya ürün seçilir.
 6. **Tanıtım alanındaki atölye fotoğrafı:** Zenweld'in kendi fotoğrafı
    değil (sahibi, 2026-11-25); gerçeğiyle değişecek
    (`apps/zenweld-web/public/images/hero/kaynak-atolyesi.webp`, Zenweld
-   sayfası; panelde Anasayfa Tanıtım). Liste:
+   sayfası; panelde Ana Sayfa Tanıtım). Liste:
    [Gerçek fotoğraflar — tam liste](#gerçek-fotoğraflar--tam-liste).
 
 ## Erişilebilirlik — önerilen, zorunlu değil

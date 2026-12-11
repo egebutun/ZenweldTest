@@ -169,7 +169,7 @@ kayıtta doludur.
   yazılır; belgelerin dosyaları tarayıcının dosya deposunda (IndexedDB)
   durur. Bu görseller canlı veri yüklemesiyle taşınmaz. Örnek verideki
   görseller sitenin dosyalarındadır (`/images/…`); canlı ve deneme
-  yüklemesinde ürün, haber, etkinlik ve anasayfa görselleri dosya deposuna
+  yüklemesinde ürün, haber, etkinlik ve ana sayfa görselleri dosya deposuna
   kopyalanır, kolonlara `/dosya/…` adresi girer (K-91;
   [SUNUCU.md › Veri yükleme](SUNUCU.md#veri-yükleme)).
 - Kurallar: [IS-KURALLARI.md › 23](IS-KURALLARI.md#23-yüklenen-dosyalar).
@@ -222,7 +222,7 @@ Demo modunda veri tarayıcıda tek bir nesnedir (`ZenweldDatabase`) ve
 | Ürünün `options` nesnesi | `product_options`, `product_variants`, `product_variant_values` | Varyant kodu, stok ve sepet varyanta bağlanıyor |
 | Ürünün `filterValues` nesnesi | `product_filter_values` | Filtre ya da değer silinince ürünlerdeki işaret de kalksın |
 | Kategorinin `optionIds` ve `filters` listeleri | `category_option_definitions`, `category_filters`, `category_filter_values` | Aynı neden |
-| Ürünün `discount` nesnesi | `products.discount_*` kolonları | Anasayfadaki kampanya listesi sorgulanabilsin |
+| Ürünün `discount` nesnesi | `products.discount_*` kolonları | Ana sayfadaki kampanya listesi sorgulanabilsin |
 | Siparişin `payment`, `shipment` nesneleri | `orders` kolonları, `shipments` | Havale süresi, ödeme ve kargo tarihleri sorgulanabilsin; iade gönderisi de tutulabilsin |
 | Siparişin `history` listesi | `order_status_history` | Kimin değiştirdiği de yazılsın |
 | `settings.shop.pos`, `settings.shop.bankAccounts`, `settings.shop.carriers` (metin listesi) | `payment_pos`, `bank_accounts`, `carriers` | Siparişler POS'a bağlanıyor; takip bağlantısı verilebilsin |
@@ -1451,7 +1451,7 @@ Tarayıcıdaki veride (demo) `servicePrices` (`operations`, `installations`,
 | `media` | jsonb | zorunlu | `[{ url, kind: image|video }]`; `url` dosya deposundaki adres (`/dosya/yorum/…`; en fazla 10 dosya, video 10 MB, toplam 30 MB; K-128). Örnek veride boş |
 | `verified_purchase` | boolean | | "Doğrulanmış alıcı" rozeti. Bugün giriş yapmış her üyede işaretlenir; gerçekte üyenin o ürünü satın almasıyla eşleşmeli |
 | `approved` | boolean | zorunlu | Yalnızca onaylılar yayında; yeni yorum onaysız gelir |
-| `featured` | boolean | zorunlu | Anasayfa şeridi; en fazla 10, yalnızca onaylı yorumda |
+| `featured` | boolean | zorunlu | Ana sayfa şeridi; en fazla 10, yalnızca onaylı yorumda |
 | `created_at` | timestamptz | zorunlu | |
 | `updated_at` | timestamptz | zorunlu (yeni) | |
 
@@ -1494,7 +1494,7 @@ KARARLAR K-125; geçiş betikleri `0018_video-kutuphanesi`,
 `0019_video-dosyalari` (`file_original`, `file_poster`),
 `0020_video-urun-sayfasi` (`show_on_product`). Her video bir kez
 eklenir: Videolar sayfasında görünür; `show_on_product` ise bağlı ürünün
-sayfasında, `show_on_home` ise anasayfada da görünür.
+sayfasında, `show_on_home` ise ana sayfada da görünür.
 Kurallar: `packages/data/src/video-rules.ts`
 ([IS-KURALLARI.md › 27](IS-KURALLARI.md#27-videolar)).
 
@@ -1506,7 +1506,7 @@ Kurallar: `packages/data/src/video-rules.ts`
 | `title` | text | | Videonun başlığı; boşsa ürünün adı kullanılır |
 | `product_id` | text | → `products`, silinince boşalır | Video bu ürünün sayfasında görünür; altındaki ad ürün sayfasına gider |
 | `cover_url` | text | | Kapak görseli; boşsa YouTube'un (ya da videonun) kapağı |
-| `show_on_home` | bool | zorunlu (varsayılan evet) | Anasayfadaki video şeridinde görünür |
+| `show_on_home` | bool | zorunlu (varsayılan evet) | Ana sayfadaki video şeridinde görünür |
 | `show_on_product` | bool | zorunlu (varsayılan hayır) | Bağlı ürünün sayfasında (galeride) görünür; ürün yoksa hayır |
 | `active` | bool | zorunlu (varsayılan evet) | Yayında |
 | `position` | int | zorunlu | Sitedeki sıra; sıra değişikliği `updated_at`'i değiştirmez |
@@ -1680,8 +1680,8 @@ görünümü: `headingSize` (14–32, 18), `headingColor` (#141619),
 (#3d4348), `strongColor` (#141619). Parantez içinde aralık ve başlangıç
 değeri. Renkler `#RRGGBB` biçimindedir.
 
-**`home_hero` — anasayfa tanıtım alanı** (koddaki `settings.homeHero`;
-Panel › Anasayfa Tanıtım, KARARLAR K-45; geçiş betiği
+**`home_hero` — ana sayfa tanıtım alanı** (koddaki `settings.homeHero`;
+Panel › Ana Sayfa Tanıtım, KARARLAR K-45; geçiş betiği
 `0012_ayar-anasayfa-tanitim`):
 
 | Alan | Açıklama | Örnek değer |
@@ -1704,16 +1704,16 @@ Panel › Anasayfa Tanıtım, KARARLAR K-45; geçiş betiği
 - Satır yoksa site başlangıç değerlerini kullanır
   (`defaultSettings.homeHero`).
 - Kurallar tarayıcı ve sunucuda ortak (`packages/data/src/hero-rules.ts` ›
-  `parseHomeHero`; [IS-KURALLARI.md › 25](IS-KURALLARI.md#25-anasayfa-tanıtım-alanı));
+  `parseHomeHero`; [IS-KURALLARI.md › 25](IS-KURALLARI.md#25-ana-sayfa-tanıtım-alanı));
   sunucu yüklenen dosyayı (data:) kaydetmez.
 
-**`home_videos` — anasayfa video bölümü** (koddaki `settings.homeVideos`;
+**`home_videos` — ana sayfa video bölümü** (koddaki `settings.homeVideos`;
 Panel › Videolar, KARARLAR K-125; geçiş betikleri `0017_anasayfa-videolari`,
 `0018_video-kutuphanesi`):
 
 | Alan | Açıklama | Örnek değer |
 |---|---|---|
-| `title` | Anasayfadaki bölümün başlığı (en fazla 60 karakter) | Gerçek İşler, Gerçek Kaynak |
+| `title` | Ana sayfadaki bölümün başlığı (en fazla 60 karakter) | Gerçek İşler, Gerçek Kaynak |
 
 - Satır yoksa site başlangıç değerini kullanır (`defaultSettings.homeVideos`).
 - Videoların kendisi `videos` tablosundadır
@@ -2226,8 +2226,8 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 | Mesaj | 6 | İletişim formu 3, ürün sorusu 3; durum: 2 yeni, 1 okundu, 3 yanıtlandı. İkisi demo bireysel üyenin (biri yanıtlanmış), biri demo kurumsal üyenin (yanıtlanmış), üçü ziyaretçinin (Hesabım › Mesajlarım; K-130). `db:seed` yükler, `db:yukle` yüklemez |
 | Yazışma | 27 | Örnek kayıtlara bağlı, her türden bir örnek: servis (en yeni iki talepte Zenweld'e bildirim, müşteriye "talebiniz alındı", servise "yeni talebiniz var"; ikincisinde müşteriye soru ve müşterinin yanıtı), teklif (bildirim, teklif, müşterinin yanıtı), sipariş, iade, yorum, bayilik başvurusu, üyelik, şifre sıfırlama, garanti; mesajların 9 e-postası (her mesajın Zenweld'e bildirimi ve yanıtlanan üç mesajın panelden yazılan yanıtı). `db:seed` yükler, `db:yukle` yüklemez (K-116, K-117, K-130) |
 | Kupon / kupon kullanımı | 5 / 1 | HOSGELDIN5 (%5, bütün ürünler, kişi başı 1; bir siparişte kullanıldı), LAZER25000 (25.000 ₺, Lazer Kaynak Makineleri, en az 500.000 ₺, 20 kullanım, 60 gün), YAZ10 (%10, süresi dolmuş), KIS15 (%15, henüz başlamadı: 10 gün sonra, 30 gün), OZEL15 (%15, kişiye özel: demo kurumsal üyenin ve henüz üye olmayan bir kişinin e-postası, kişi başı 1, 30 gün); tarihler kurulum anına göre |
-| Yorum | 4 | Anasayfa şeridinde (doğrulanmış alıcı), yalnızca ürün sayfasında, fotoğraflı ve doğrulanmış alıcı olmayan (şeritte), onay bekleyen |
-| Video | 5 | Sahibinin YouTube Shorts videoları; hepsi Y300 QCW'ye bağlı, anasayfada; ürün sayfasında değil (K-125) |
+| Yorum | 4 | Ana sayfa şeridinde (doğrulanmış alıcı), yalnızca ürün sayfasında, fotoğraflı ve doğrulanmış alıcı olmayan (şeritte), onay bekleyen |
+| Video | 5 | Sahibinin YouTube Shorts videoları; hepsi Y300 QCW'ye bağlı, ana sayfada; ürün sayfasında değil (K-125) |
 | Blog / haber / etkinlik | 6 / 4 / 9 | Eski sitenin İzmir tesisi ve Hırdavat Fuarı 2026 haberleri ile WIN EURASIA 2026 etkinliği dahil (K-121) |
 | SSS / temsilci / yasal metin | 9 / 11 / 11 | SSS'nin sonuncusu "Zenweld hangi ülkenin markası?" (SEO.md › 11; Hakkımızda'da soru-cevap yok, K-160) |
 | Belge | 0 | Panelden yüklenir |

@@ -1,7 +1,7 @@
 import { SESSION, expect, field, test } from "./yardimci";
 
 /**
- * PANEL › ANASAYFA TANITIM (demo modu; docs/ADMIN-KULLANIM.md › Anasayfa
+ * PANEL › ANASAYFA TANITIM (demo modu; docs/ADMIN-KULLANIM.md › Ana Sayfa
  * Tanıtım, KARARLAR K-45)
  *
  * Sayfalar panelden sıralanır, düzenlenir, kapatılır; önizleme kaydedilmemiş
@@ -12,7 +12,7 @@ test.use({ storageState: SESSION.admin });
 
 test("tanıtım alanı panelden düzenlenir: sıra, başlık, etiket, kapatma; önizleme ve anasayfa", async ({ page, problems }) => {
   await page.goto("/yonetim/tanitim");
-  await expect(page.getByRole("heading", { level: 1, name: "Anasayfa Tanıtım Alanı" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ana Sayfa Tanıtım Alanı" })).toBeVisible();
   const preview = page.frameLocator('iframe[title="Tanıtım alanı önizlemesi"]');
   await expect(preview.getByRole("heading", { level: 2, name: "Atölyeden sahaya, her kaynakta Zenweld gücü" })).toBeVisible();
 

@@ -101,8 +101,8 @@ export function HeroClient() {
   return (
     <>
       <AdminPageHeader
-        title="Anasayfa Tanıtım Alanı"
-        description="Anasayfanın en üstündeki kayan sayfalar. Sayfaların sırası, yazıları, görselleri ve düğmeleri buradan değişir; kaydedince sitede hemen görünür."
+        title="Ana Sayfa Tanıtım Alanı"
+        description="Ana sayfanın en üstündeki kayan sayfalar. Sayfaların sırası, yazıları, görselleri ve düğmeleri buradan değişir; kaydedince sitede hemen görünür."
         action={
           <div className="flex flex-wrap gap-2">
             <Button

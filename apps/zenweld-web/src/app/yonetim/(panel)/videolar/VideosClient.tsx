@@ -177,7 +177,7 @@ export function VideosClient() {
     <>
       <AdminPageHeader
         title="Videolar"
-        description="Video kütüphanesi. Her video bir kez eklenir ve Videolar sayfasında görünür; işaretlerine göre seçilen ürünün sayfasında ve anasayfada da çıkar. Sitede bu sırayla görünür."
+        description="Video kütüphanesi. Her video bir kez eklenir ve Videolar sayfasında görünür; işaretlerine göre seçilen ürünün sayfasında ve ana sayfada da çıkar. Sitede bu sırayla görünür."
         action={
           <Button leftIcon={<Plus size={17} />} onClick={() => setEditing({ ...EMPTY })}>
             Yeni Video
@@ -188,7 +188,7 @@ export function VideosClient() {
       <AdminCard className="mb-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
-            <FormRow label="Anasayfa bölüm başlığı" required hint={`En fazla ${VIDEO_LIMITS.sectionTitle} karakter.`}>
+            <FormRow label="Ana sayfa bölüm başlığı" required hint={`En fazla ${VIDEO_LIMITS.sectionTitle} karakter.`}>
               <Input value={title} maxLength={VIDEO_LIMITS.sectionTitle} onChange={(e) => setTitle(e.target.value)} />
             </FormRow>
           </div>
@@ -224,7 +224,7 @@ export function VideosClient() {
             {videos.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-6 text-center text-zw-grey-500">
-                  Henüz video yok; anasayfada video bölümü görünmez.
+                  Henüz video yok; ana sayfada video bölümü görünmez.
                 </td>
               </tr>
             )}
@@ -267,7 +267,7 @@ export function VideosClient() {
                   <td className="px-4 py-2.5">
                     <div className="flex flex-wrap gap-1">
                       <Badge tone={v.active ? "green" : "grey"}>{v.active ? "Yayında" : "Kapalı"}</Badge>
-                      {v.showOnHome && <Badge tone="outline">Anasayfada</Badge>}
+                      {v.showOnHome && <Badge tone="outline">Ana sayfada</Badge>}
                       {v.showOnProduct && v.productId && <Badge tone="outline">Ürün sayfasında</Badge>}
                       {v.file?.status === "processing" && <Badge tone="amber">Hazırlanıyor…</Badge>}
                       {v.file?.status === "failed" && <Badge tone="red">Hazırlanamadı</Badge>}
@@ -367,7 +367,7 @@ export function VideosClient() {
             </FormRow>
             <FormRow
               label="Ürün"
-              hint="Videonun altında adı görünür, tıklanınca ürün sayfası açılır; Videolar sayfasında ve anasayfada video bu ürünün kategorisinde durur. Yayında olmayan ürün sitede görünmez."
+              hint="Videonun altında adı görünür, tıklanınca ürün sayfası açılır; Videolar sayfasında ve ana sayfada video bu ürünün kategorisinde durur. Yayında olmayan ürün sitede görünmez."
             >
               <Select
                 value={editing.productId}
@@ -413,7 +413,7 @@ export function VideosClient() {
             <p className="-mt-2 text-xs text-zw-grey-500">
               İşaretlenirse video seçilen ürünün sayfasında, fotoğrafların yanında görünür. Önce ürün seçilmeli.
             </p>
-            <Checkbox label="Anasayfada göster" checked={editing.showOnHome} onChange={(e) => setEditing({ ...editing, showOnHome: e.target.checked })} />
+            <Checkbox label="Ana sayfada göster" checked={editing.showOnHome} onChange={(e) => setEditing({ ...editing, showOnHome: e.target.checked })} />
             <Checkbox label="Yayında" checked={editing.active} onChange={(e) => setEditing({ ...editing, active: e.target.checked })} />
             <div className="flex gap-2 pt-2">
               <Button onClick={() => void save()} disabled={content.pending || imagesUploading || (progress !== null && !progress.done)}>

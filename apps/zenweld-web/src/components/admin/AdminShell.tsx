@@ -144,7 +144,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "İçerik",
     Icon: Newspaper,
     items: [
-      { href: "/yonetim/tanitim", label: "Anasayfa Tanıtım", Icon: GalleryHorizontal },
+      { href: "/yonetim/tanitim", label: "Ana Sayfa Tanıtım", Icon: GalleryHorizontal },
       { href: "/yonetim/videolar", label: "Videolar", Icon: Clapperboard },
       { href: "/yonetim/haberler", label: "Haberler", Icon: Newspaper },
       { href: "/yonetim/etkinlikler", label: "Etkinlikler", Icon: CalendarDays },

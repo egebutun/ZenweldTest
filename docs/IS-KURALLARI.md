@@ -6,7 +6,7 @@ havale süresi, sipariş ve teklif durumları, iade talebi, servis talebi,
 garanti, stok, ürün kodları, linkler ve eski adresler, yayında olma,
 yorumlar, üyelik, kayıt numaraları, form e-postaları, kategori filtreleri,
 Zenweld depo stoğu, kuponlar, panelde kayıt düzenleme, yüklenen dosyalar,
-panel listeleri, anasayfa tanıtım alanı, liste sayfalaması, anasayfa
+panel listeleri, ana sayfa tanıtım alanı, liste sayfalaması, ana sayfa
 videoları, teknik servis hesapları ve makine seri numaraları. Ekranların
 tarifi bu dosyada yoktur; yalnızca kurallar vardır.
 
@@ -54,7 +54,7 @@ Bu dosyadaki kurallar ve örnekler `tests/unit` altında otomatik denenir
 22. [Panelde kayıt düzenleme](#22-panelde-kayıt-düzenleme)
 23. [Yüklenen dosyalar](#23-yüklenen-dosyalar)
 24. [Panel listeleri: sayfalama ve arama](#24-panel-listeleri-sayfalama-ve-arama)
-25. [Anasayfa tanıtım alanı](#25-anasayfa-tanıtım-alanı)
+25. [Ana sayfa tanıtım alanı](#25-ana-sayfa-tanıtım-alanı)
 26. [Listelerin sayfalanması](#26-listelerin-sayfalanması)
 27. [Videolar](#27-videolar)
 28. [Teknik servis hesapları](#28-teknik-servis-hesapları)
@@ -147,7 +147,7 @@ bitiş.
 
 - **Flaş İndirim:** Oran **%25 ve üzerindeyse** "Flaş İndirim" olarak
   gösterilir (eşik `FLASH_DISCOUNT_THRESHOLD`).
-- **Anasayfadaki indirimli ürünler bölümü:** Kampanyası geçerli olan ürünler
+- **Ana sayfadaki indirimli ürünler bölümü:** Kampanyası geçerli olan ürünler
   kendiliğinden girer, kampanya bitince çıkar. Ayrıca işaretlemeye gerek
   yoktur.
 - **Google'a giden fiyat:** Ürün sayfasının yapısal verisinde kampanyalı
@@ -1018,7 +1018,7 @@ K-133, K-139, K-166). Faturayı merkez servis ya da yönetici kontrol eder
   Formda eski "12 ay ücretsiz garanti uzatması istiyorum" kutusu yoktur.
 - İki koşul birlikte:
   1. Makine **Force serisi** (ürünün Model Serisi filtresinde Force;
-     anasayfadaki Force Serisi şeridiyle aynı ölçüt) **ve** ya faturadaki
+     ana sayfadaki Force Serisi şeridiyle aynı ölçüt) **ve** ya faturadaki
      **satıcı VKN** panelde **Force Bayi** işaretli bir bayinin VKN'si
      (bayi pasif olsa da) ya da makine **Zenweld'in doğrudan satışı**
      (SAP satış kaydında alıcı son kullanıcı: sitemizden, merkezden ya
@@ -1396,7 +1396,7 @@ silinmez. Zamanlanmış yayın yoktur.
   bayi, online satıcı ve satış temsilcisi sitede görünmez; adresi açılırsa
   404 çıkar. Kayıt silinmez.
 - Yayından kalkan ürün; listelerde, aramada, sepette, favorilerde, teklif
-  listesinde ve anasayfa yorum şeridinde görünmez.
+  listesinde ve ana sayfa yorum şeridinde görünmez.
 - Haber, blog ve etkinlikte yayın tarihi yalnızca sıralama ve gösterim
   içindir. "Yayında" işaretli kayıt **kaydedildiği anda** görünür;
   zamanlanmış yayın yoktur (karar, [KARARLAR.md](KARARLAR.md)).
@@ -1413,14 +1413,14 @@ aynı klasördeki dosyalarda `active` ile süzülür), veritabanı modunda
 ## 15. Ürün yorumları
 
 **Kısaca:** Yorumu herkes yazar; panelde onaylanmadan görünmez. Ortalama
-puan yalnızca onaylı yorumlardan hesaplanır; anasayfada en fazla 10 yorum.
+puan yalnızca onaylı yorumlardan hesaplanır; ana sayfada en fazla 10 yorum.
 
 - Yorumu herkes yazabilir; puan (1–5), ad ve yorum zorunludur.
 - Yeni yorum **onay bekler**; panelde onaylanmadan sitede görünmez.
 - Yorumlar ürüne bağlıdır; seçenekli üründe bütün seçenekler aynı yorumları
   gösterir.
 - **Ortalama puan:** Onaylı yorumların ortalaması, bir ondalığa yuvarlanır.
-- **Anasayfa şeridi:** Panelde "Anasayfada göster" denen, onaylı ve ürünü
+- **Ana sayfa şeridi:** Panelde "Ana sayfada göster" denen, onaylı ve ürünü
   yayında olan yorumlar; en yeniden eskiye, **en fazla 10**. Sınır dolunca
   yenisi eklenemez. Yayından kaldırılan yorum şeritten de çıkar.
 - Fotoğraflar otomatik küçültülür. Video en fazla 10 MB (demo modunda
@@ -1433,8 +1433,8 @@ puan yalnızca onaylı yorumlardan hesaplanır; anasayfada en fazla 10 yorum.
   yazılır, kayıtta adresleri kalır (en fazla 10 dosya, toplam 30 MB;
   [23](#23-yüklenen-dosyalar)).
 
-- **Panelde (veritabanı modu):** Onay, yayından kaldırma, anasayfa ve silme
-  sunucuda yapılır; sitedeki yorumlar hemen yenilenir. Anasayfa sınırı
+- **Panelde (veritabanı modu):** Onay, yayından kaldırma, ana sayfa ve silme
+  sunucuda yapılır; sitedeki yorumlar hemen yenilenir. Ana sayfa sınırı
   sunucuda da denetlenir ([22](#22-panelde-kayıt-düzenleme)).
 
 Kod: `packages/store/src/repo/reviews.ts`, sınır `packages/data/src/forms.ts`
@@ -2168,7 +2168,7 @@ Aşağıdaki kurallar panelin bütün ekranlarında geçerlidir.
   - **Örnek:** Kartın adresine `https://baska-site.com` yazılırsa
     kaydedilmez: "Bağlantı adresi sitenin içinde olmalı ve “/” ile
     başlamalı (ör. /ekipmanlar)."
-- **Anasayfa yorum sınırı:** En fazla 10 yorum ([15](#15-ürün-yorumları));
+- **Ana sayfa yorum sınırı:** En fazla 10 yorum ([15](#15-ürün-yorumları));
   iki yönetici aynı anda işaretlese de sınır aşılmaz. Onaylanan ya da
   kaldırılan yorum sitede hemen değişir.
 - **Katalog:** Link ve yönlendirme ([13](#13-linkler-yönlendirme-ve-arama-motorları)),
@@ -2240,7 +2240,7 @@ Aşağıdaki kurallar panelin bütün ekranlarında geçerlidir.
   sunucuda da denetlenir. Aynı link iki yönetici aynı anda kaydetse de iki
   haberde (etkinlikte, yazıda) kullanılmaz. Silinen kaydın eski adres
   yönlendirmeleri de silinir. SSS'te sıra değişikliği kaydı eskitmez.
-  Kayıt sitede (anasayfa dahil) hemen görünür.
+  Kayıt sitede (ana sayfa dahil) hemen görünür.
   - **Yasal metin:** başlık ve metin zorunlu; liste ve adresler sabittir.
   - **Sayfa SEO:** yalnızca Sayfa SEO ekranındaki sayfalar kaydedilir; iki
     alan da boş kalırsa kayıt silinir, sayfa varsayılan metne döner.
@@ -2439,7 +2439,7 @@ aynı hesap tarayıcıda yapılır.
   (büyük-küçük harf fark etmez); yönetici hesapları sayılmaz.
 - **Yorumlar:** Arama yazar adı ve metinde; "Onay bekleyenler"
   (`?bekleyen=1`). Başlıkta süzgece uyan yorum sayısı, bütün yorumlardaki
-  onay bekleyen sayısı ve anasayfada görünebilenler (onaylı, öne çıkarılmış,
+  onay bekleyen sayısı ve ana sayfada görünebilenler (onaylı, öne çıkarılmış,
   ürünü yayında).
 - **Üyeler:** Arama e-posta, ad soyad ve firma adında; rol (`?rol=`) ve
   durum (`?durum=`) süzgeci. Başlıktaki sayı süzgece uyan hesaplar
@@ -2461,10 +2461,10 @@ Kod: `packages/utils/src/paging.ts`, `packages/db/src/panel-lists.ts`,
 
 ---
 
-## 25. Anasayfa tanıtım alanı
+## 25. Ana sayfa tanıtım alanı
 
-**Kısaca:** Anasayfanın en üstündeki kayan sayfalar panelden yönetilir
-(Panel › Anasayfa Tanıtım; KARARLAR K-45). Sitede yalnızca yayında olan ve
+**Kısaca:** Ana sayfanın en üstündeki kayan sayfalar panelden yönetilir
+(Panel › Ana Sayfa Tanıtım; KARARLAR K-45). Sitede yalnızca yayında olan ve
 yayın tarihi içindeki sayfalar, paneldeki sırayla görünür.
 
 Kurallar demo ve veritabanı modunda aynıdır (`packages/data/src/hero-rules.ts`);
@@ -2538,15 +2538,15 @@ Testler: `tests/unit/sayfalama.test.ts`, `tests/e2e/sayfalama.spec.ts`,
 ## 27. Videolar
 
 **Kısaca:** Videolar tek bir kütüphanede durur (Panel › Videolar; KARARLAR
-K-125). Her video bir kez eklenir; bir ürüne bağlanabilir ve "Anasayfada
-göster" ile anasayfaya çıkar. Sitede paneldeki sırayla görünür; YouTube
+K-125). Her video bir kez eklenir; bir ürüne bağlanabilir ve "Ana sayfada
+göster" ile ana sayfaya çıkar. Sitede paneldeki sırayla görünür; YouTube
 oynatıcısı yalnızca ziyaretçi Oynat'a basınca yüklenir. Kod:
 `packages/data/src/video-rules.ts` (demo ve veritabanı modu aynı; sunucu
 tarayıcıdan geleni yeniden denetler).
 
 | Alan | Kural |
 |---|---|
-| Anasayfa bölüm başlığı | Zorunlu, en fazla 60 karakter; kırpılır |
+| Ana sayfa bölüm başlığı | Zorunlu, en fazla 60 karakter; kırpılır |
 | Kaynak | YouTube linki ya da kendi videomuz (dosya). Kaynak sonradan değişmez |
 | YouTube linki | Zorunlu. `youtube.com/shorts/<kimlik>`, `youtube.com/watch?v=<kimlik>`, `youtu.be/<kimlik>`, `youtube.com/embed/<kimlik>` ya da yalnızca 11 karakterlik kimlik; `www.` ve `m.` kabul edilir. Yalnızca kimlik saklanır |
 | Aynı video | Kütüphanede iki kez olamaz (aynı kimlik) |
@@ -2555,19 +2555,19 @@ tarayıcıdan geleni yeniden denetler).
 | Kapak görseli | İsteğe bağlı; site içi adres (`/…`), `https://…` ya da yüklenen dosya. Boşsa YouTube'un kapak resmi (aşağıda) |
 | Video dosyası (kendi videomuz) | Yeni videoda zorunlu ("Video dosyası seçilmeli."); düzenlemede yeni dosya seçilirse video yeniden hazırlanır. Türler ve 1 GB sınırı: [23](#23-yüklenen-dosyalar) |
 | Ürün sayfasında göster | Yalnızca ürün seçiliyse işaretlenebilir; ürün yoksa kaydedilmez (hayır). Yeni videoda işaretsiz |
-| Anasayfada göster, Yayında | Yeni videoda ikisi de işaretli |
+| Ana sayfada göster, Yayında | Yeni videoda ikisi de işaretli |
 
 - **Nerede görünür:** Ürün sayfasında o ürüne bağlı ve "Ürün sayfasında
   göster" işaretli videolar (galeride, fotoğrafların ardından); aynı ürünün
   işaretsiz videosu ürün sayfasında görünmez; Videolar sayfasında (`/videolar`) bütün
-  videolar; anasayfada "Anasayfada göster" işaretliler. Üçünde de yalnızca
+  videolar; ana sayfada "Ana sayfada göster" işaretliler. Üçünde de yalnızca
   yayında ve oynatılabilir videolar, paneldeki sırayla.
-- **Kategoriye göre gruplama** (anasayfa ve Videolar sayfası sekmeleri):
+- **Kategoriye göre gruplama** (ana sayfa ve Videolar sayfası sekmeleri):
   video, bağlı ürünün kategorisine girer. Gruplar menüdeki sırayla: bölüm
   (Ekipmanlar, Güvenlik, Aksesuarlar, Dolgu Metalleri), grubun sırası,
   kategorinin sırası. Ürünü olmayan ya da ürünü yayında olmayan videolar en
   sonda **Genel**. Yalnızca videosu olan gruplar görünür; "Tümü" yoktur,
-  anasayfada ilk sekme seçili gelir. Sekmedeki kısa ad: kategorinin adı,
+  ana sayfada ilk sekme seçili gelir. Sekmedeki kısa ad: kategorinin adı,
   sonundaki "Kaynak Makineleri" olmadan ("MIG (GMAW) Gazaltı Kaynak
   Makineleri" → "MIG (GMAW) Gazaltı"); geriye tek kelime kalıyorsa
   yalnızca "Makineleri" atılır ("Lazer Kaynak Makineleri" → "Lazer
@@ -2578,7 +2578,7 @@ tarayıcıdan geleni yeniden denetler).
     Argon, Plazma Kesim, Genel (2 video).
   - Videolar sayfasında seçili sekme adreste durur: `?kategori=` kategorinin
     linki (Genel'de `genel`). Adresteki kategori yoksa ilk sekme seçilir.
-    Anasayfadaki "Tüm videolar" seçili sekmenin kategorisiyle açar.
+    Ana sayfadaki "Tüm videolar" seçili sekmenin kategorisiyle açar.
 - **Google'a giden bilgi** (VideoObject; K-123): başlık (yoksa ürünün adı,
   o da yoksa "Zenweld videosu"); açıklama "<başlık>. <ürünün adı> —
   Zenweld.", başlıksız ürün videosunda "<ürünün adı> videosu — Zenweld.",
@@ -2589,11 +2589,11 @@ tarayıcıdan geleni yeniden denetler).
   o ürünün sayfasında gösterilen videoları, Videolar sayfasında bütün
   videolar gider; site haritasında da
   aynı bilgi vardır.
-- **Anasayfada görünen:** Yayında, "Anasayfada göster" işaretli ve
+- **Ana sayfada görünen:** Yayında, "Ana sayfada göster" işaretli ve
   oynatılabilir videolar (YouTube videosu; kendi videomuz hazırlanması
   bitince; hazırlanırken ya da hazırlanamadıysa görünmez). Seçilen ürün yayında değilse ya da silinmişse video ürünsüz
   görünür. Gösterilecek video yoksa bölüm görünmez.
-- **Anasayfada video ve ürün kartı:** Ürünü olan video, sağına yapışık
+- **Ana sayfada video ve ürün kartı:** Ürünü olan video, sağına yapışık
   ürün kartıyla tek parça (çift) gösterilir ve birlikte kayar. Kartta
   fiyat, adet, sepete ekleme ve stok, ürün kartlarındaki kurallarla
   aynıdır ([4](#4-sepet-ve-kargo) › Ürün kartından ekleme; seçenekli üründe
@@ -2620,7 +2620,7 @@ tarayıcıdan geleni yeniden denetler).
     yükleyin."). Sunucu yeniden başlarsa yarım kalan video, Videolar
     ekranı açılınca yeniden hazırlanır.
   - Hazırlanırken yeni dosya yüklenirse eski işin sonucu yazılmaz.
-- **Anasayfada oynayan dosya:** Geniş ekrana (768 px ve üstü) 1080p,
+- **Ana sayfada oynayan dosya:** Geniş ekrana (768 px ve üstü) 1080p,
   telefona 720p sürüm gider; tarayıcının kendi oynatıcısıyla, kapak karesi
   önizleme olarak.
 - **YouTube'un kapak resmi:** En iyisinden başlanarak denenir:

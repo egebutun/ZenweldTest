@@ -235,7 +235,7 @@ olarak yalnızca eksik kayıtlar eklenir; `guncelle` eklenirse paneldeki değiş
 yazılır. Üyeler ve satış hareketleri hiç yüklenmez, hiçbir kayıt silinmez;
 bilgisayar dışındaki veritabanına yüklemeden önce adı yazılarak onay verilir.
 Canlıya depo stoğu da yüklenmez; ilk SAP okumasıyla gelir (K-122).
-Ürün, haber, etkinlik ve anasayfa görselleri önce dosya deposuna kopyalanır,
+Ürün, haber, etkinlik ve ana sayfa görselleri önce dosya deposuna kopyalanır,
 kayıtlara depo adresi yazılır; bu yüzden dosya deposu tanımlı olmalıdır
 (`DOSYA_KLASORU`), değilse komut hiçbir şey yüklemeden durur.
 Neyin nereye yüklendiği: KARARLAR K-91, K-122 ve
@@ -319,7 +319,7 @@ ZenweldTest/
 │   ├── src/components/    Ekran parçaları
 │   ├── src/lib/           Sayfa kodları; lib/server/ yalnızca sunucuda çalışır
 │   ├── src/proxy.ts       İstek kontrolü (eski linklerin 301'i)
-│   └── public/images/     Ürün fotoğrafları (products/), kategori ve grup kartları (categories/), anasayfa (home/, hero/), Force (force/), haber ve etkinlik (news/, events/), logo (brand/)
+│   └── public/images/     Ürün fotoğrafları (products/), kategori ve grup kartları (categories/), ana sayfa (home/, hero/), Force (force/), haber ve etkinlik (news/, events/), logo (brand/)
 ├── packages/
 │   ├── data/              Kayıt tipleri, ortak kurallar (fiyat, kupon, stok…), örnek veri (seed/)
 │   ├── db/                Veritabanı: şema, geçiş betikleri, sunucu işlemleri, komutlar

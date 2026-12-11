@@ -74,7 +74,7 @@ export const FEATURED_REVIEW_LIMIT = 10;
 
 /** Anasayfa siniri dolunca panelin verdigi hata. */
 export const featuredReviewLimitText = () =>
-  `Anasayfada en fazla ${FEATURED_REVIEW_LIMIT} yorum gösterilebilir. Önce birini çıkarın.`;
+  `Ana sayfada en fazla ${FEATURED_REVIEW_LIMIT} yorum gösterilebilir. Önce birini çıkarın.`;
 
 
 /* ------------------------------------------------------------------ */

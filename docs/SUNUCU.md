@@ -64,7 +64,7 @@ olarak tutulur. Panelde, veritabanında, tarayıcıda ya da depoda (GitHub)
 | Dosya deposu | Demo modunda tarayıcı; veritabanı modunda sunucunun diski (`DOSYA_KLASORU`; K-108) | Deponun yeri ve yedeği (BT); istenirse nesne deposu |
 | Bayi haritası | **Bağlı** (Leaflet + OpenStreetMap) | Trafik artarsa ticari harita sağlayıcısı değerlendirilmeli |
 | Ofis haritası ve yol tarifi | **Bağlı** (Google Haritalar gömme ve bağlantı; anahtar gerekmez) | — |
-| Anasayfa videoları | **Bağlı** (YouTube'un çerezsiz oynatıcısı, yalnızca Oynat'a basılınca; kapak resmi `i.ytimg.com`'dan; anahtar gerekmez; K-125) | — |
+| Ana sayfa videoları | **Bağlı** (YouTube'un çerezsiz oynatıcısı, yalnızca Oynat'a basılınca; kapak resmi `i.ytimg.com`'dan; anahtar gerekmez; K-125) | — |
 | Telefon, WhatsApp, e-posta, sosyal medya | **Bağlı** (bağlantılar ve paylaşım önizlemesi) | — |
 | Bülten, müşteriye sipariş e-postaları, analitik, e-Fatura, kargo API'si | Yok (müşteriye yalnızca şifre sıfırlama ve servis e-postaları gidiyor: "servis talebiniz alındı", "ücret onayınızı bekliyor", "talebiniz tamamlandı") | [15](#15-henüz-bağlanmayanlar) |
 
@@ -244,7 +244,7 @@ açılınca çalışır), işlem kaydının 2 yıldan eskisini silme
 |---|---|
 | `Content-Security-Policy` | Sayfanın hangi adreslerden kod, görsel, çerçeve yükleyebileceğini ve formun nereye gönderilebileceğini belirler |
 | `Strict-Transport-Security` | Tarayıcı siteye bir yıl boyunca yalnızca https ile bağlanır. Alt alan adlarını kapsamaz |
-| `X-Frame-Options: DENY` | Site başka bir sitenin içinde (çerçevede) açılamaz. İstisnalar panelin önizleme sayfaları (`/yonetim/onizleme/…`, ör. Anasayfa Tanıtım önizlemesi) ve garanti faturası ucu (`/api/garanti/fatura/…`, Fatura Kontrol ekranı; K-142): yalnızca sitenin kendi sayfalarında çerçeveye girer (`SAMEORIGIN`, CSP'de `frame-ancestors 'self'`) |
+| `X-Frame-Options: DENY` | Site başka bir sitenin içinde (çerçevede) açılamaz. İstisnalar panelin önizleme sayfaları (`/yonetim/onizleme/…`, ör. Ana Sayfa Tanıtım önizlemesi) ve garanti faturası ucu (`/api/garanti/fatura/…`, Fatura Kontrol ekranı; K-142): yalnızca sitenin kendi sayfalarında çerçeveye girer (`SAMEORIGIN`, CSP'de `frame-ancestors 'self'`) |
 | `X-Content-Type-Options: nosniff` | Tarayıcı dosya türünü tahmin etmez |
 | `Referrer-Policy` | Dış sitelere yalnızca alan adı gider, sayfa yolu gitmez |
 | `Permissions-Policy` | Kamera, mikrofon, ödeme ve USB kapalı; konum yalnızca sitenin kendisine açık (bayi ağı sayfasındaki **Konumumu Kullan**) |
@@ -263,8 +263,8 @@ Güvenlik politikasının (CSP) bugün izin verdiği dış adresler:
   girilebildiği için; harita döşemeleri dahil), ayrıca
   tarayıcıda tutulan yüklenmiş görseller (`data:`, `blob:`).
 - **Çerçeve:** `maps.google.com` ve `www.google.com` (iletişim sayfasındaki
-  harita), `www.youtube-nocookie.com` (anasayfa videoları; oynatıcı
-  yalnızca ziyaretçi Oynat'a basınca açılır, K-125), sitenin kendisi (panelin Anasayfa Tanıtım ekranındaki
+  harita), `www.youtube-nocookie.com` (ana sayfa videoları; oynatıcı
+  yalnızca ziyaretçi Oynat'a basınca açılır, K-125), sitenin kendisi (panelin Ana Sayfa Tanıtım ekranındaki
   önizleme çerçevesi; veritabanı modunda Fatura Kontrol'deki fatura) ve
   sayfanın kendi oluşturduğu dosya (`blob:`; demo modunda Fatura
   Kontrol'deki fatura).
@@ -335,12 +335,12 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 | `0009_ayar-sirket-bilgileri.sql` | `settings.key` `company` değerini de kabul eder (Şirket ve İletişim, K-105) |
 | `0010_sap-siparis-aktarimi.sql` | `sap_order_exports`: SAP'a sipariş aktarım sırası (K-108) |
 | `0011_urun-yeni-isareti-kaldirildi.sql` | `products.is_new` kaldırıldı |
-| `0012_ayar-anasayfa-tanitim.sql` | `settings.key` `home_hero` değerini de kabul eder (Anasayfa Tanıtım, K-45) |
+| `0012_ayar-anasayfa-tanitim.sql` | `settings.key` `home_hero` değerini de kabul eder (Ana Sayfa Tanıtım, K-45) |
 | `0013_welders-club-kaldirildi.sql` | Welders Club kaldırıldı: `welders_club_signups` tablosu silinir; `email_recipients` ve `email_log`'daki `welders-club` satırları silinir ve tür listesinden çıkar |
 | `0014_force-bayi.sql` | `dealers.force_dealer` (Force Bayi işareti; Force sayfasındaki harita, K-115). Var olan bayiler işaretsiz gelir |
 | `0015_eposta-bolumu.sql` | Panel › E-posta (K-116): `email_settings` (türün göndericisi ve alıcıları; `email_recipients`'taki satırlar buraya taşınır ve tablo kaldırılır), `email_log`'a yön, gönderen, metin, Message-ID, yanıtlanan e-posta, ekler ve panelden gönderen yönetici; türlere `bulten`; `mailbox_state` |
 | `0016_servis-talebi-akisi.sql` | Servis talebi akışı (K-117): `service_requests.service_dealer_id` (talebin yetkili servisi, → `dealers`), `user_id` dizini (Hesabım › Servis Taleplerim); durumlar `new` / `assigned` / `done` (eski `in_progress` kayıtları `assigned` olur) |
-| `0017_anasayfa-videolari.sql` | `settings.key` `home_videos` değerini de kabul eder (anasayfa video bölümü, K-125) |
+| `0017_anasayfa-videolari.sql` | `settings.key` `home_videos` değerini de kabul eder (ana sayfa video bölümü, K-125) |
 | `0018_video-kutuphanesi.sql` | `videos`: video kütüphanesi (K-125). `settings` › `home_videos` satırındaki eski video listesi tabloya taşınır; satırda yalnızca bölüm başlığı kalır |
 | `0019_video-dosyalari.sql` | `videos.file_original` (hazırlanacak orijinal) ve `videos.file_poster` (kapak karesi; K-125) |
 | `0020_video-urun-sayfasi.sql` | `videos.show_on_product`: video bağlı ürünün sayfasında yalnızca işaretlenirse görünür (K-125). Var olan videolar işaretsiz gelir |
@@ -381,7 +381,7 @@ betik üretir ve [VERITABANI.md](VERITABANI.md) aynı commit'te güncellenir.
 
 **Kayıt katmanının sağladıkları** (veritabanında değil, sunucu kodunda):
 üyenin tam bir varsayılan adresi olması (`packages/auth/src/server/account-data.ts`),
-son aktif yöneticinin silinememesi, anasayfa yorum şeridinde en fazla 10
+son aktif yöneticinin silinememesi, ana sayfa yorum şeridinde en fazla 10
 yorum, eski link yeni bir kaydın linki olunca yönlendirmenin silinmesi,
 varyantın ürünün her seçeneğinden tam bir değer alması.
 
@@ -481,7 +481,7 @@ açıldıysa yüklemeden sonra `npm run site:yenile` ile önbellek yenilenir.
 | Demo hesaplar ve örnek üyeler, adresler, teknik servis hesapları ve teknisyenleri, örnek seri numaraları (gerçekleri SAP'tan okunur, K-132), teklifler, siparişler, iadeler, kupon kullanımları, servis talepleri, bayilik başvuruları, mesajlar, garantiler, kayıt numarası sayaçları | — | — |
 
 - **Görseller dosya deposuna** (`src/site-images.ts`): Ürün, haber,
-  etkinlik, anasayfa tanıtım ve Hakkımızda görselleri (bugün 55 adres, 52
+  etkinlik, ana sayfa tanıtım ve Hakkımızda görselleri (bugün 55 adres, 52
   farklı dosya; sitenin `public/images/products`, `news`, `events`, `hero`,
   `home`, `about` klasörleri)
   veritabanına yazılmadan önce dosya deposuna kopyalanır, kayıtlara depo
@@ -567,7 +567,7 @@ veriyi yazan `seed.ts`'in tersidir. Site ve panel böylece kendi kurallarını
   `retailer_stock_product` dizinlerini kullanır; ürün sayfası ve Force
   sayfasındaki dört makinenin Bayi Bul'u; satıcının fiyatı tarayıcıya
   gönderilmez) ve `readPublishedReviews`
-  (onaylı yorumlar: bir ürünün ya da anasayfada öne çıkanlar; onay
+  (onaylı yorumlar: bir ürünün ya da ana sayfada öne çıkanlar; onay
   bekleyen siteye gitmez).
 - `readOrders`, `readReturnRequests`, `readCoupons`, `readQuotes`,
   `readServiceRequests`, `readWarranties` isteğe bağlı bir koşulla yalnızca
@@ -610,7 +610,7 @@ durdurmasın diye üç sınır vardır (ortam değişkeniyle değişir, [2](#2-o
 
 - Katalog, depo stoğu ve mağaza ayarları her sayfaya; bayiler, bayi ve
   satıcı stoğu ve yorumlar yalnızca gereken sayfaya (ürün sayfası, Bayi
-  Bul, anasayfa) gider. Pasif bayi ve satıcılar ile satıcıların fiyatı
+  Bul, ana sayfa) gider. Pasif bayi ve satıcılar ile satıcıların fiyatı
   tarayıcıya gönderilmez. Sayfanın başlığı, yapısal verisi, site haritası
   ve derlemede hazırlanan sayfa listesi de katalogdan üretilir.
 - İçerik (`readContent`; `apps/zenweld-web/src/lib/server/content.ts`):
@@ -1450,7 +1450,7 @@ yazılır. Kuralların yöneticinin gördüğü hali:
   geçerli / süresi dolan / uzatılmış — Türkiye günüyle, son değişiklik anı,
   toplam ve geçerli sayısı, yalnızca sayfadaki kayıtların üye olan
   e-postaları; yöneticiler sayılmaz), `readReviewsPage` (arama, onay
-  bekleyenler; onay bekleyen ve anasayfa sayıları). CSV için süzgece uyan
+  bekleyenler; onay bekleyen ve ana sayfa sayıları). CSV için süzgece uyan
   kayıtların tamamı: `readQuotesForExport`, `readWarrantiesForExport`.
   `readDealerApplicationsPage` (toplam ve yeni başvuru sayısı),
   `readMessagesPage` (tür; toplam ve yeni mesaj sayısı bütün mesajlardan).
@@ -1478,10 +1478,10 @@ yazılır. Kuralların yöneticinin gördüğü hali:
   ya da uzatılmış garanti; +12 ay kayıttaki güncel tarihten), `garanti-sil`,
   `yorum-onay` (kaldırılan yorumun `featured`'ı da kalkar), `yorum-anasayfa`,
   `yorum-sil`, `basvuru`, `mesaj`.
-- **Anasayfa yorum sınırı:** İşaretleme sırayla yapılır (kilit); onaylı,
+- **Ana sayfa yorum sınırı:** İşaretleme sırayla yapılır (kilit); onaylı,
   `featured` ve ürünü yayında yorumlar sayılır, 10'a ulaşınca reddedilir.
 - **Site önbelleği:** Yorum işlemleri başarılı olunca `refreshSite(["yorumlar"])`
-  çağrılır; ürün sayfası ve anasayfa şeridi hemen yenilenir. Teklif,
+  çağrılır; ürün sayfası ve ana sayfa şeridi hemen yenilenir. Teklif,
   garanti ve servis kayıtları sitede önbelleksiz okunduğu için yenileme
   gerekmez.
 - **Silinmeyen kayıtlar:** `dealer_applications` ve `support_messages` için
@@ -1491,7 +1491,7 @@ yazılır. Kuralların yöneticinin gördüğü hali:
 - Test: `tests/db/panel-talepler.test.ts` (teklifin alan alan kaydı ve
   kendi kaydının ardından yeni anla ikinci kayıt, silme; servis; garanti
   tarihi, geçersiz tarih, +12 ay, silme; yorum onayı, onaysız yorumun
-  anasayfaya alınmaması, anasayfa sınırı, silme; başvuru ve mesaj
+  ana sayfaya alınmaması, ana sayfa sınırı, silme; başvuru ve mesaj
   durumu); `tests/e2e-db/panel-talepler.spec.ts`
   (tarayıcıda: menüdeki ekranlar, teklif durumu ve hemen ardından not,
   onaylanan yorumun ürün sayfasında hemen görünmesi, sitedeki bayilik
@@ -1514,7 +1514,7 @@ yazılır. Kuralların yöneticinin gördüğü hali:
   düzenleme), `grup-sil`, `grup-sira`, `urun` (oluşturma ve düzenleme),
   `urun-yayin`, `urun-sil`. Başarılı her işlemden sonra
   `refreshSite(["katalog"])`; ürün işlemlerinde `stok` ve `yorumlar` da
-  (kaldırılan kombinasyonun stok satırları silinir; anasayfa yorum şeridi
+  (kaldırılan kombinasyonun stok satırları silinir; ana sayfa yorum şeridi
   yalnızca yayındaki ürünlerin yorumlarını gösterir).
 - **Kurallar demo moduyla aynı** (`packages/data` › `catalog-rules.ts`,
   `filters.ts`): tanım adı tekil, değer adları tanımda tekil; üründe
@@ -2023,7 +2023,7 @@ Yasal Metinler, Belgeler, Sayfa SEO ve Görünüm; 5. alan; KARARLAR K-104;
   (`apps/zenweld-web/src/components/admin/PagesPanelData.tsx`).
   `readAppearancePanel(db)`: ayarlar, `rich_text` satırının
   `updated_at`'iyle (Görünüm sayfası). `readHeroPanel(db)`: ayarlar,
-  `home_hero` satırının `updated_at`'iyle (Anasayfa Tanıtım sayfası).
+  `home_hero` satırının `updated_at`'iyle (Ana Sayfa Tanıtım sayfası).
   `readVideosPanel(db)`: ayarlar, `home_videos` satırının `updated_at`'iyle
   (Videolar sayfası; videolar `readContentPanel`'den, ürün listesi sitenin
   katalogundan).
@@ -2033,11 +2033,11 @@ Yasal Metinler, Belgeler, Sayfa SEO ve Görünüm; 5. alan; KARARLAR K-104;
   `POST /api/yonetim/ayarlar/gorunum` ve `POST /api/yonetim/ayarlar/tanitim`
   (`adminSaveHomeHero`; kurallar `packages/data/src/hero-rules.ts`, yüklenen
   dosya (data:) kaydedilmez) ve `POST /api/yonetim/ayarlar/videolar`
-  (`adminSaveHomeVideos`; yalnızca anasayfa video bölümünün başlığı); ardından `refreshSite(["katalog"])`
+  (`adminSaveHomeVideos`; yalnızca ana sayfa video bölümünün başlığı); ardından `refreshSite(["katalog"])`
   (ayarlar katalogla birlikte önbellektedir). `audit_log`: `legal_pages`,
   `page_seo`, `document_pages`, `documents`, `settings` / `rich_text`,
   `settings` / `home_hero`, `settings` / `home_videos`.
-- **Anasayfa Tanıtım önizlemesi:** Panel, `/yonetim/onizleme/tanitim`
+- **Ana Sayfa Tanıtım önizlemesi:** Panel, `/yonetim/onizleme/tanitim`
   sayfasını bir çerçevede masaüstü (1440 px) ya da telefon (390 px)
   genişliğinde açar ve kaydedilmemiş taslağı ona mesajla (`postMessage`)
   gönderir; sayfa yalnızca aynı siteden ve kendisini açan pencereden gelen

@@ -24,7 +24,7 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 
 1. [Ortak davranışlar](#1-ortak-davranışlar)
 2. [Sayfa çerçevesi: üst menü, alt bilgi, pencereler](#2-sayfa-çerçevesi)
-3. [Anasayfa](#3-anasayfa)
+3. [Ana sayfa](#3-ana-sayfa)
 4. [Katalog: bölüm, grup ve kategori sayfaları](#4-katalog)
 5. [Ürün kartı](#5-ürün-kartı)
 6. [Ürün sayfası](#6-ürün-sayfası)
@@ -155,7 +155,7 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 
 | Öğe | Davranış |
 |---|---|
-| Logo | Anasayfaya gider. |
+| Logo | Ana sayfaya gider. |
 | **FORCE** (ilk başlık, kırmızı) | Menüsü yoktur; tıklayınca [Force Serisi sayfası](#force-serisi-force) (`/force`) açılır. |
 | **Ekipmanlar, Güvenlik, Aksesuarlar, Dolgu Metalleri** | Başlığa tıklayınca bölüm sayfası açılır; üzerine gelince mega menü açılır. |
 | **Destek ve Garanti** | Başlığa tıklayınca [Destek ve Garanti sayfası](#destek-ve-garanti-destek) (`/destek`) açılır. Üzerine gelince menü açılır: solda başlık, kısa açıklama ve **Tümünü Gör** (`/destek`); sağda iki kolonda, sembolleriyle ve kısa açıklamalarıyla: 1. kolon İletişim, Yetkili Bayi ve Servis Bul, Servis Talebi, Sık Sorulan Sorular; 2. kolon Garanti Kaydı, Garanti Sorgulama, Garanti Koşulları, İade ve Değişim (`/yasal/iade`). |
@@ -163,7 +163,7 @@ sunucunun ek olarak ne yaptığını söyler. İki modun farkları:
 | **Ara** kutusu | Arama penceresini açar. Klavyede **⌘K / Ctrl+K** ile de açılır; geniş ekranda kutuda Mac'te "⌘K", diğerlerinde "Ctrl K" yazar. |
 | Konum simgesi | Yetkili Bayi ve Servis Ağı sayfasına gider. |
 | Sepet simgesi | Sepete gider; sepetteki toplam adet rozetle yazar (99'dan fazlaysa "99+"). |
-| Hesap simgesi | Girişliyse: ad soyad, e-posta, **Hesabım**, **Siparişlerim**, **Çıkış Yap** (çıkınca anasayfa). Girişsizse: **Giriş Yap**, **Üye Ol**. |
+| Hesap simgesi | Girişliyse: ad soyad, e-posta, **Hesabım**, **Siparişlerim**, **Çıkış Yap** (çıkınca ana sayfa). Girişsizse: **Giriş Yap**, **Üye Ol**. |
 
 Sayfa değişince açık menüler kapanır.
 
@@ -253,16 +253,16 @@ gösterilmez.
 
 ---
 
-## 3. Anasayfa
+## 3. Ana sayfa
 
 Yukarıdan aşağıya bölümler (KARARLAR K-47):
 
 1. **Tanıtım alanı:** Sayfalar yana kayar. Sayfaların hepsi panelden
-   yönetilir (Panel › Anasayfa Tanıtım; KARARLAR K-45): sıra, sekme adı,
+   yönetilir (Panel › Ana Sayfa Tanıtım; KARARLAR K-45): sıra, sekme adı,
    başlık, metin, maddeler, etiketler, görünüm, görsel, düğmeler, yayın
    tarihi ve ekranda kalma süresi (başlangıçta 7 sn). Sitede yalnızca
    yayında ve yayın tarihi içindeki sayfalar görünür (kurallar:
-   [IS-KURALLARI.md › 25](IS-KURALLARI.md#25-anasayfa-tanıtım-alanı)).
+   [IS-KURALLARI.md › 25](IS-KURALLARI.md#25-ana-sayfa-tanıtım-alanı)).
    Başlangıçtaki üç sayfa:
    - **Zenweld** (fotoğraf arka planlı): atölye fotoğrafı, Zenweld'i ve
      farkını anlatan başlık ve metin, üç madde (Yerinde yetkili servis,
@@ -294,7 +294,7 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
    ücretsiz garanti uzatma, "12 taksit" kredi kartına taksit, "₺5.000"
    üzeri siparişlerde ücretsiz kargo, "14 gün" iade hakkı, "Havale & Kredi
    Kartı & Vadeli & Çek" ödeme seçenekleri, "2 ofis" İstanbul · İzmir.
-   Sayıların kontrolü: [YAPILACAKLAR.md](YAPILACAKLAR.md) › Anasayfa.
+   Sayıların kontrolü: [YAPILACAKLAR.md](YAPILACAKLAR.md) › Ana sayfa.
 3. **Ne arıyorsunuz?** Kategori kartları; ürün listesi yoktur.
    - Ekipmanlar bölümünün kategorileri, panelde verilen sırayla (önce
      grup, sonra kategori): ürün sayısı (yayındaki ürünler), görsel ve ad.
@@ -322,11 +322,11 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
 7. **Ürün seçici bandı:** "Hangi kaynak makinesi size uygun?" ve **Teste
    Başla!** (`/urun-secici`).
 8. **Bayi ve servis haritası:** "Size En Yakın Zenweld Bayi ve Yetkili
-   Servisini Bulun" başlığıyla bayi bulucunun anasayfa hali
+   Servisini Bulun" başlığıyla bayi bulucunun ana sayfa hali
    ([7. bölüm](#7-bayi-ve-servis-bulucu)).
 9. **Videolar** (başlık panelden; bugün "Gerçek İşler, Gerçek Kaynak";
    KARARLAR K-125):
-   - Video kütüphanesinde (Panel › Videolar) yayında ve "Anasayfada
+   - Video kütüphanesinde (Panel › Videolar) yayında ve "Ana sayfada
      göster" işaretli videolar (YouTube Shorts ya da kendi videomuz;
      kendi videomuz sunucuda hazırlanması bitince), paneldeki sırayla
      yan yana dik kartlar olarak durur.
@@ -377,7 +377,7 @@ Yukarıdan aşağıya bölümler (KARARLAR K-47):
    Tanıyın** kutusu (`/hakkimizda`). Madde açıklamaları yer tutucudur
    (lorem ipsum).
 11. **Müşterilerimiz Ne Diyor?**
-    - Panelde "anasayfada göster" işaretlenmiş, onaylı ve ürünü yayında
+    - Panelde "ana sayfada göster" işaretlenmiş, onaylı ve ürünü yayında
       olan değerlendirmeler, en fazla 10 tane.
     - Kartta puan, başlık, yorum, yazan ve ürün adı vardır.
 12. **Kurumsal teklif ve bayilik** (yan yana iki kart):
@@ -484,7 +484,7 @@ Her seviyede üstte konum satırı (ör. Ekipmanlar › Kaynak Makineleri ›
 ### Force Serisi (`/force`)
 
 Force serisinin tanıtım sayfası (KARARLAR K-114). Üst menüdeki **FORCE** ve
-anasayfa tanıtım alanındaki **Force Serisini İncele** buraya gelir. Koyu
+ana sayfa tanıtım alanındaki **Force Serisini İncele** buraya gelir. Koyu
 zeminlidir. Açılış, sayfa açılınca bir kez yumuşakça belirir; sonra her şey
 yerinde durur. Aşağı inildikçe bölümler yalnızca hafifçe yukarı kayarak
 belirir; kaydırmaya bağlı kayma, kıvılcım, sayaç ve sıra numarası yoktur.
@@ -596,7 +596,7 @@ bağlantısı ürün kaydından gelir.
 
 ## 5. Ürün kartı
 
-Katalogda, anasayfa şeritlerinde, aramada, Ürün Seçici'de, favorilerde ve
+Katalogda, ana sayfa şeritlerinde, aramada, Ürün Seçici'de, favorilerde ve
 "İlgili Ürünler"de aynı kart kullanılır.
 
 - **Favori kalbi:** Ürünü favorilere ekler ya da çıkarır. Giriş gerekmez; bkz.
@@ -650,7 +650,7 @@ Katalogda, anasayfa şeritlerinde, aramada, Ürün Seçici'de, favorilerde ve
   - Ürün depoda yoksa adet kutusu ve düğme yerine devre dışı **STOKTA YOK**
     yazar; sepete eklenmez.
   - Aynı düğme kartın bulunduğu her yerdedir: kategori sayfası, arama,
-    Favorilerim, Ürün Seçici, anasayfadaki ürün şeritleri ve video
+    Favorilerim, Ürün Seçici, ana sayfadaki ürün şeritleri ve video
     yanındaki ürün kartları, ürün sayfasındaki benzer ürünler, Force
     sayfasındaki makine bölümleri ve teknik özellikler tablosu.
 
@@ -876,7 +876,7 @@ Yalnızca ürün sayfalarında, sağ altta bir düğme olarak durur.
 ## 7. Bayi ve servis bulucu
 
 Dört yerde kullanılır: **Yetkili Bayi ve Servis Ağı** sayfası
-(`/yetkili-bayi-ve-servis-agi`), anasayfa, ürün sayfasındaki
+(`/yetkili-bayi-ve-servis-agi`), ana sayfa, ürün sayfasındaki
 **Stoktaki Bayileri Gör** penceresi ve Force sayfasındaki **Bayi Bul**
 penceresi. Yalnızca panelde aktif olan bayiler listelenir.
 
@@ -910,7 +910,7 @@ penceresi. Yalnızca panelde aktif olan bayiler listelenir.
   KARARLAR K-164): düğmelerin altında "Force yetkilisi" (birden çoksa
   "Force yetkilileri") başlığıyla, paneldeki sırayla. Her kişide fotoğraf
   (yoksa ad soyadın baş harfleri), ad soyad, görevi ve bağlantı olarak
-  telefon, **WhatsApp** (varsa) ve e-posta (varsa). Aynı kart anasayfa
+  telefon, **WhatsApp** (varsa) ve e-posta (varsa). Aynı kart ana sayfa
   haritasında, ürün sayfasının Stoktaki Bayileri Gör'ünde ve Force
   sayfasında (Bayi Bul ve Force Bayileri haritası) da görünür.
 - **Seçim:** Karta tıklayınca harita o noktaya yakınlaşır.
@@ -929,7 +929,7 @@ penceresi. Yalnızca panelde aktif olan bayiler listelenir.
 - **Konum:** Ziyaretçinin konumu "Konumunuz" noktasıyla gösterilir.
 - **Kapsama:** Harita bütün noktaları sığdıracak şekilde açılır.
 
-**Anasayfa hali:**
+**Ana sayfa hali:**
 
 - Yalnızca filtreler, "<N> nokta bulundu" ve harita görünür.
 - Haritada bir noktaya tıklayınca altında o noktanın kartı (eylemleriyle)
@@ -1351,7 +1351,7 @@ ve Mesafeli Sözleşmeler Yönetmeliği gereği ödeme öncesi onaylanır).
   **B2B Girişi**" yazar; bağlantı `/b2b`'yi açar (KARARLAR K-165). Bugün
   `/b2b` bembeyaz bir sayfadır: sitenin üst menüsü, alt bilgisi ve çerez
   kutusu yok; ortada yalnızca "zenweld.com'a geri dön" düğmesi
-  (anasayfaya gider). Arama motorlarına kapalıdır. Asıl B2B modülü en
+  (ana sayfaya gider). Arama motorlarına kapalıdır. Asıl B2B modülü en
   sonda kurulacak.
 - **Hata mesajları** (KARARLAR K-94):
   - "E-posta ya da şifre hatalı.": hesap yoksa da şifre yanlışsa da aynı
@@ -1463,7 +1463,7 @@ E-postadaki bağlantı bu sayfayı açar (`/sifre-sifirla?anahtar=…`).
 
 ### Çıkış (`/cikis`)
 
-Oturumu kapatır ve kısa bir süre sonra anasayfaya gider. Üst menüdeki **Çıkış
+Oturumu kapatır ve kısa bir süre sonra ana sayfaya gider. Üst menüdeki **Çıkış
 Yap** da aynı işi yapar.
 
 **Üyelik nerede çalışır:**
@@ -1755,7 +1755,7 @@ Formun soruları henüz tam doğru değil; düzenlenecek
 
 **Ürün sayfasında teklife ekleme düğmesi yoktur ve olmayacaktır** (karar,
 bkz. [KARARLAR.md](KARARLAR.md)). Ürünler yalnızca bu sayfadaki listeden
-seçilir. Siteden Teklif Al'a anasayfadaki tanıtım alanı ve teklif bandından
+seçilir. Siteden Teklif Al'a ana sayfadaki tanıtım alanı ve teklif bandından
 gelinir.
 
 **Adımlar:**
@@ -1896,7 +1896,7 @@ gelinir.
 - **Sonuç:**
   - Başarı: Form yerine "Başvurunuz Alındı — İlginiz için teşekkür ederiz.
     Size info@zenweld.com adresinden dönüş yapacağız." ve
-    **Anasayfaya Dön** görünür.
+    **Ana Sayfaya Dön** görünür.
   - Hata: "Başvurunuz şu an iletilemedi. Lütfen tekrar deneyin ya da
     info@zenweld.com adresine e-posta gönderin."
 
@@ -2249,7 +2249,7 @@ sayfayı açar.
   (sitenin bütün soruları, bu sayfayla aynı sıra); cevap soru açılınca
   eklenir.
 - **Google'a soru-cevap bilgisi:** Bütün sorular bu sayfadan `FAQPage`
-  olarak gider; anasayfadan ve Hakkımızda'dan gitmez (KARARLAR K-123).
+  olarak gider; ana sayfadan ve Hakkımızda'dan gitmez (KARARLAR K-123).
 
 ---
 
@@ -2331,15 +2331,15 @@ hepsi tek listededir. Kurallar: [IS-KURALLARI.md › 26](IS-KURALLARI.md#26-list
 
 ### Videolar (`/videolar`)
 
-KARARLAR K-125. Menüde Keşfet › Güncel › **Videolar**; anasayfadaki video
+KARARLAR K-125. Menüde Keşfet › Güncel › **Videolar**; ana sayfadaki video
 bölümünün altındaki **Tüm videolar →** de buraya gelir.
 
 - Başlık "Videolar", altında "Ürünlerimiz sahada: kategoriye göre kaynak
   videoları". Sayfa başlığı ve Google açıklaması panelden (Sayfa SEO).
-- Video kütüphanesindeki yayında ve oynatılabilir bütün videolar ("Anasayfada
+- Video kütüphanesindeki yayında ve oynatılabilir bütün videolar ("Ana sayfada
   göster" ve "Ürün sayfasında göster" işaretlerinden bağımsız), ürünlerinin
   kategorisine göre gruplu.
-- **Kategori sekmeleri** (anasayfadaki gibi): menüdeki sırayla, kısa adla;
+- **Kategori sekmeleri** (ana sayfadaki gibi): menüdeki sırayla, kısa adla;
   "Tümü" yok, açılışta ilk sekme seçili; ürünsüz videolar en sonda
   **Genel**; tek grup varsa sekme yok. Sekme seçilince altında yalnızca o
   kategorinin videoları görünür ve adres `/videolar?kategori=<kategorinin
@@ -2402,7 +2402,7 @@ birlikte "Aradığınız sayfa taşınmış veya kaldırılmış olabilir." yaza
 **Hata sayfası:** Bir sayfa açılırken beklenmeyen bir hata olursa boş ekran
 yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kalır.
 - **Tekrar Dene** sayfayı yeniden açmayı dener.
-- **Ana sayfaya dön** anasayfaya götürür.
+- **Ana sayfaya dön** ana sayfaya götürür.
 - Üst menü ya da alt bilginin kendisi hata verirse aynı yazı ve düğmeler
   menüsüz, tek başına bir sayfada çıkar.
 
@@ -2411,7 +2411,7 @@ yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kal
 ## 23. Arama motorları (SEO)
 
 - **Başlık:** Her sayfanın başlığı "<sayfa başlığı> | ZENWELD" biçimindedir.
-  Anasayfanınki "ZENWELD — Kaynak Makineleri ve Plazma Kesme Sistemleri".
+  Ana sayfanınki "ZENWELD — Kaynak Makineleri ve Plazma Kesme Sistemleri".
   - Sabit sayfaların başlık ve açıklaması panelin **Sayfa SEO** ekranından
     değişir.
   - Ürün, grup, kategori, blog, haber ve etkinliklerinki kendi **SEO**
@@ -2435,11 +2435,11 @@ yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kal
 - **Asıl adres ve önizleme:** Her sayfa kendi adresini asıl adres (canonical)
   olarak bildirir. WhatsApp, LinkedIn ve X'te paylaşınca başlık, açıklama ve
   görselle önizleme çıkar.
-- **Yapısal veri:** Anasayfada şirket bilgisi (marka adı ZENWELD; ticari
+- **Yapısal veri:** Ana sayfada şirket bilgisi (marka adı ZENWELD; ticari
   unvan Mağaza Ayarları › Şirket ve İletişim'den); SSS sayfasında bütün sık
   sorulan sorular (yalnızca orada; K-123); ürün
   sayfasında ürün (fiyat, stok, kargo, iade, onaylı yorum varsa yıldız;
-  seçenekli üründe her seçenek ayrı); anasayfada site adı (ZENWELD); blog,
+  seçenekli üründe her seçenek ayrı); ana sayfada site adı (ZENWELD); blog,
   haber ve etkinlik sayfalarında yazı, haber ve etkinlik (ülke kodla;
   etkinlik görseli olarak etkinliğin fotoğrafları, yoksa logo); ürün sayfasında ürünün videoları ve Videolar
   sayfasında bütün videolar (başlık, açıklama, kapak, siteye eklendiği
@@ -2475,7 +2475,7 @@ yerine "Bir sorun oluştu" sayfası çıkar; üst menü ve alt bilgi yerinde kal
 
 | Adres | Sayfa |
 |---|---|
-| `/` | Anasayfa |
+| `/` | Ana sayfa |
 | `/force` | Force Serisi |
 | `/ekipmanlar`, `/guvenlik`, `/aksesuarlar`, `/dolgu-metalleri` | Bölüm sayfaları |
 | `/<bölüm>/<grup>` | Grup sayfası |
@@ -2521,7 +2521,7 @@ Bugünkü sitede bilinen, karar bekleyen ya da sonraya bırakılmış durumlar:
   Teklif Al formu).
 - **Bülten ve çerez ayarları:** Bülten kaydı bir yere gönderilmez, çerez
   ayarları penceresi boştur; bkz. [2. bölüm](#2-sayfa-çerçevesi).
-- **Yer tutucu metinler:** Anasayfadaki "Neden Zenweld?" açıklamaları,
+- **Yer tutucu metinler:** Ana sayfadaki "Neden Zenweld?" açıklamaları,
   ürünlerin Garanti sekmesi, boş Adreslerim açıklaması ve örnek blog
   yazıları lorem ipsum'dur. Ekipmanların 40 ürününden 31'inin uzun
   açıklaması (Force serisi dışındakiler) örnek metindir. Bütün ürünlerde

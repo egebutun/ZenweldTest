@@ -327,7 +327,7 @@ export const tr = {
     sendError: "Başvurunuz şu an iletilemedi. Lütfen tekrar deneyin ya da info@zenweld.com adresine e-posta gönderin.",
     required: "Lütfen zorunlu alanları doldurun.",
     invalidEmail: "Lütfen geçerli bir e-posta adresi girin.",
-    backHome: "Anasayfaya Dön",
+    backHome: "Ana Sayfaya Dön",
     thanksTitle: "Başvurunuz Alındı",
     thanks:
       "İlginiz için teşekkür ederiz. Size info@zenweld.com adresinden dönüş yapacağız.",
@@ -1329,7 +1329,7 @@ export const tr = {
     couponUsed: "Siparişlerde kullanılan kupon silinemez; pasife alabilirsiniz.",
     recordNotFound: "Kayıt bulunamadı; sayfayı yenileyin.",
     invalidDate: "Geçerli bir tarih girin.",
-    reviewNotApproved: "Yalnızca onaylı yorum anasayfada gösterilir.",
+    reviewNotApproved: "Yalnızca onaylı yorum ana sayfada gösterilir.",
     uploadDisabled: "Görsel yükleme dosya deposu kurulunca açılacak; şimdilik görsel adresi girin.",
     noProductImages: "Henüz görsel eklenmedi. Görsel yoksa Zenweld logolu yer tutucu görsel gösterilir.",
     documentUploadDisabled: "Dosya yükleme dosya deposu kurulunca açılacak; şimdilik dosyanın adresini girin.",

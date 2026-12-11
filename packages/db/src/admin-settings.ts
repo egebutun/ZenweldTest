@@ -337,7 +337,7 @@ export async function adminSaveHomeHero(db: AuditDb, actor: Actor, input: Input,
   await writeAudit(
     db,
     actor,
-    { action: row ? "update" : "create", entityType: "settings", entityId: "home_hero", entityLabel: "Anasayfa Tanıtım", changes },
+    { action: row ? "update" : "create", entityType: "settings", entityId: "home_hero", entityLabel: "Ana Sayfa Tanıtım", changes },
     at,
   );
   return saved(at);
@@ -380,7 +380,7 @@ export async function adminSaveHomeVideos(db: AuditDb, actor: Actor, input: Inpu
       action: row ? "update" : "create",
       entityType: "settings",
       entityId: "home_videos",
-      entityLabel: "Anasayfa video bölümü",
+      entityLabel: "Ana sayfa video bölümü",
       changes: { title: [before.title, next.title] },
     },
     at,

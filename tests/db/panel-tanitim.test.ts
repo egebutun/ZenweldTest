@@ -68,7 +68,7 @@ describe("Anasayfa tanıtım alanı", () => {
 
       const log = await audit(client);
       expect(log).toHaveLength(1);
-      expect(log[0]).toMatchObject({ action: "create", entity_type: "settings", entity_id: "home_hero", entity_label: "Anasayfa Tanıtım" });
+      expect(log[0]).toMatchObject({ action: "create", entity_type: "settings", entity_id: "home_hero", entity_label: "Ana Sayfa Tanıtım" });
       expect(log[0].changes.intervalSeconds).toEqual([7, 9]);
       expect(log[0].changes.slides[1].map((s: { id: string }) => s.id)).toEqual(["jasic-lazer", "zenweld"]);
     });

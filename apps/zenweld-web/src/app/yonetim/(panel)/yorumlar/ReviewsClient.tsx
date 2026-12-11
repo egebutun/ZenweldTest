@@ -43,7 +43,7 @@ export function ReviewsClient({ page }: { page?: ReviewListPage }) {
     <>
       <AdminPageHeader
         title="Yorumlar"
-        description={`${data.total} yorum · ${data.pendingCount} onay bekliyor · anasayfada ${data.featuredCount}/${FEATURED_REVIEW_LIMIT}`}
+        description={`${data.total} yorum · ${data.pendingCount} onay bekliyor · ana sayfada ${data.featuredCount}/${FEATURED_REVIEW_LIMIT}`}
       />
 
       {notice && (
@@ -83,7 +83,7 @@ export function ReviewsClient({ page }: { page?: ReviewListPage }) {
               <span className="text-sm text-zw-grey-500">{productName(r.productId)}</span>
               <span className="text-xs text-zw-grey-400">{formatDate(r.createdAt)}</span>
               {!r.approved && <Badge tone="outline">Onay bekliyor</Badge>}
-              {r.featured && <Badge tone="red">Anasayfada</Badge>}
+              {r.featured && <Badge tone="red">Ana sayfada</Badge>}
               {r.verifiedPurchase && <Badge tone="grey">Doğrulanmış alıcı</Badge>}
             </div>
 
@@ -121,7 +121,7 @@ export function ReviewsClient({ page }: { page?: ReviewListPage }) {
                 leftIcon={<Star size={14} />}
                 onClick={() => void run(actions.setReviewFeatured(r, !r.featured))}
               >
-                {r.featured ? "Anasayfadan çıkar" : "Anasayfada göster"}
+                {r.featured ? "Ana sayfadan çıkar" : "Ana sayfada göster"}
               </Button>
 
               <Button

@@ -51,7 +51,7 @@ cevaplara bağlıdır.
    `Order.payment` havale ve kart alanlarını birlikte kabul ediyor;
    `ServiceRequest` hem merkez hem bayi noktası taşıyabiliyor. Tipler
    ikisini ayıracak şekilde sıkılaştırılır.
-2. **Oynak test: anasayfa › "bayi haritası yakınlaşırken sayfadan çıkılınca
+2. **Oynak test: ana sayfa › "bayi haritası yakınlaşırken sayfadan çıkılınca
    hata vermez"** (`tests/e2e/anasayfa.spec.ts`): toplu turda bir kez
    düştü, tek başına 5/5 geçti. Makine yüklüyken yakınlaşma sayfadan
    çıkılmadan bitebiliyor; testin ön koşulu ("çıkarken yakınlaşma
@@ -111,35 +111,33 @@ K-136 › 8).
     - Kampanya rozetindeki "'e kadar" eki saatlerde yanlış düşüyor ("00:30'e
       kadar"; **ertelenen iş**). Öneri: "Bitiş: {tarih}". Rozetin metni de
       bu karara bağlı.
-11. **"Anasayfaya Dön" mü "Ana sayfaya dön" mü** (**ertelenen iş**)? Panelde
-    ve KARARLAR'da "Anasayfa" yaygın.
-12. **Henüz canlıda olmadığını ima eden metinler (K-02).** Öneri: durumu
+11. **Henüz canlıda olmadığını ima eden metinler (K-02).** Öneri: durumu
     söylemeyen metin.
     - Panelde: "site veritabanına bağlandığında", "kurulunca açılacak",
       "E-posta servisi bu sitede ayarlı olmadığı için".
     - Garanti Sorgulama'da: "Örnek sorgulama için: ZW250-2026-004821".
-13. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
-    giriş dahil). Öneri: yalnızca anasayfada.
-14. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
+12. **Karşılama penceresi** her oturumun ilk sayfasında açılıyor (ödeme ve
+    giriş dahil). Öneri: yalnızca ana sayfada.
+13. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
-15. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
+14. **İngilizce ve katalog yazımı (K-114):** "Showroom", "Full Dijital",
     "Makinası", "online". Öneri: "Mağaza / Teşhir Salonu", "Tam Dijital",
     "Makinesi".
 
 **SEO, erişilebilirlik ve veri**
 
-16. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
+15. **Ürünsüz kategori, grup ve bölümler aramaya açık (K-78):** site
     haritasındaki 147 adresin 55'i ürünsüz. Öneri: ürün gelene kadar
     `noindex` ve haritada yok.
-17. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
+16. **Menü bağlantıları sayfanın HTML'inde değil** ([S](SEO.md) › 16 ›
     B8.3): bağlantılar sayfada nerede dursun?
-18. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
+17. **Erişilebilirlik notlarının yeri:** SEO.md "kod tarafı yapıldı",
     YAPILACAKLAR "önerilen, zorunlu değil" diyor. Hangisi esas?
-19. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+18. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-20. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+19. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-21. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+20. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 
@@ -170,7 +168,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - Panel › E-posta menüde "Müşteriler ve Servis" altında kalsın mı?
   - Force sayfası: 4a ürün sayfalarındaki teknik değerler kataloğa
     uydurulsun mu; 4c Teknik Özellikler tablosundaki makine seçimi kalsın
-    mı ("Makinası / Makinesi" 15'te);
+    mı ("Makinası / Makinesi" 14'te);
   - panel formlarındaki kayıt hatası (#181): "Başla" demenizi bekliyor.
 - Ertelenenler (yerleri): site içi aramanın hangi kelimede hangi sayfayı
   bulacağı (10), Force sayfasının panelden yönetimi, fotoğraf ve videolar
@@ -211,7 +209,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   fotoğraflar — tam liste, Ürün grupları 1):
   - 15 ürün ve 4 soğutma hali;
   - blog kapakları ve etkinlik fotoğrafları;
-  - anasayfa tanıtımındaki atölye fotoğrafı;
+  - ana sayfa tanıtımındaki atölye fotoğrafı;
   - grup ve kategori kart görselleri;
   - fotoğraf boyutu ve kalitesi için standart;
   - gerçek fotoğraflar gelince görsel küçültme ve optimizasyon kararı
@@ -227,7 +225,7 @@ ister; o zamana kadar bugünkü düzen kalır.
   - grup ve kategori tanıtım metinleri.
 - **Force sayfası** ([Y](YAPILACAKLAR.md) › Force sayfası): panelden
   yönetim, profesyonel fotoğraf ve videolar, teknik değerler.
-- **Anasayfa** ([Y](YAPILACAKLAR.md) › Anasayfa 1–6):
+- **Ana sayfa** ([Y](YAPILACAKLAR.md) › Ana sayfa 1–6):
   - kurumsal tanıtım metni;
   - güven şeridine eklenecek bilgiler ve sayıların kontrolü;
   - Neden Zenweld? metinleri;
@@ -274,14 +272,14 @@ ister; o zamana kadar bugünkü düzen kalır.
   - **B8.1** (öncelikli, canlıdan önce): site adresi "https://" olmadan
     yazılırsa sayfalar ve derleme çöküyor;
   - B8.2 bulunamayan sayfa 404/noindex;
-  - B8.3 menü bağlantıları (karar 2 › 17);
+  - B8.3 menü bağlantıları (karar 2 › 16);
   - B8.4 kapaksız video;
   - B8.6 SEO.md'deki eski bilgiler.
 - **A1–A8 · Sayfa sayfa düzenleme:**
   - A1 ad, başlık ve link kalıbı;
   - A2 ürün sayfaları;
   - A3 kategoriler ve gruplar;
-  - A4 anasayfa, bölümler ve Force;
+  - A4 ana sayfa, bölümler ve Force;
   - A5 sabit sayfalar;
   - A6 mevcut yazılar;
   - A7 yeni içerik;

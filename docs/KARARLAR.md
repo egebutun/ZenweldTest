@@ -12,7 +12,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   uygulanınca işaret "Değişti" olur.
 - K numaraları değişmez; koddaki ve diğer belgelerdeki notlar bu
   numaralara bakar. Yeni karar sıradaki numarayı alır (bugün son verilen
-  numara K-184; yeni karar K-185'ten başlar). K-111, K-112, K-113 ve K-129
+  numara K-185; yeni karar K-186'dan başlar). K-111, K-112, K-113 ve K-129
   kullanılmaz (K-111, K-113 ve K-129 kaldırıldı, K-112 K-47'ye katıldı);
   bu numaralar yeniden verilmez.
 - Burada yalnızca karar ve nedeni yazar. Nasıl çalıştığı:
@@ -27,7 +27,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 
 ## İçindekiler
 
-1. [Genel](#1-genel) — K-01–K-04, K-83, K-102, K-165
+1. [Genel](#1-genel) — K-01–K-04, K-83, K-102, K-165, K-185
 2. [Katalog ve ürün](#2-katalog-ve-ürün) — K-05–K-12, K-69, K-71–K-78, K-118, K-161
 3. [Ürün seçenekleri](#3-ürün-seçenekleri) — K-13–K-19, K-70, K-126
 4. [Satış, ödeme ve teklif](#4-satış-ödeme-ve-teklif) — K-21–K-27, K-64, K-65, K-79, K-80, K-85, K-86, K-97, K-179, K-180, K-182
@@ -49,7 +49,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - İngilizce tamamen kaldırıldı: adreslerde dil öneki ve dil seçici yok,
   verilerde İngilizce alan yok. Eski `/tr/...` ve `/en/...` adresleri 404
   verir.
-- Bilerek kalanlar: anasayfadaki **"MULTIPROCESS"** ifadesi (sahibinin
+- Bilerek kalanlar: ana sayfadaki **"MULTIPROCESS"** ifadesi (sahibinin
   tercihi; K-174, eskiden "HOT SALE") ve arayüz metinlerinin durduğu `packages/i18n` klasörünün adı
   (içinde yalnızca Türkçe metin var).
 
@@ -108,13 +108,21 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Ana sitenin giriş sayfasında, Teknik Servis Girişi'nin altında "Bayi ya
   da satış temsilcisi misiniz? **B2B Girişi**". Bağlantı `/b2b`'yi açar.
 - `/b2b` bugün bembeyaz bir sayfadır: sitenin üst menüsü ve alt bilgisi
-  yok; yalnızca "zenweld.com'a geri dön" düğmesi (anasayfaya). Arama
+  yok; yalnızca "zenweld.com'a geri dön" düğmesi (ana sayfaya). Arama
   motorlarına her zaman kapalıdır; site haritasında yoktur.
 - Asıl B2B modülü (kullanıcılar: yönetici, bayi, satış temsilcisi) bütün
   diğer planlar bitince sıfırdan kurulur; girişi bu adreste olur. K-03
   değişmez: bayiler ana sitede giriş yapmaz, B2B ayrı uygulamadır.
 - **Neden:** Sahibi B2B'nin yerini şimdiden göstermek istedi; modül en
   sona kaldı.
+
+### K-185 · "Ana sayfa" yazımı (TDK)
+- Sitede, panelde ve belgelerde "Anasayfa" değil TDK yazımıyla **"ana
+  sayfa"** yazılır: cümlede "ana sayfada", düğme ve menü adlarında "Ana
+  Sayfaya Dön", "Ana Sayfa Tanıtım".
+- Kod adları, adresler ve dosya adları (ör. `yorum-anasayfa`,
+  `anasayfa.spec.ts`) değişmez; ekranda görünmezler.
+- **Neden:** Sahibinin kararı (TDK).
 
 ---
 
@@ -167,7 +175,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 
 ### K-10 · Ürünlerde "öne çıkan" işareti yok
 - Ürünlerde "öne çıkan" alanı yoktur (panelden ve veriden kaldırıldı).
-- Anasayfadaki indirimli ürünler bölümüne ürünler kampanyaya göre
+- Ana sayfadaki indirimli ürünler bölümüne ürünler kampanyaya göre
   kendiliğinden girer.
 
 ### K-11 · Ürünlerin kategori içindeki sırası
@@ -348,7 +356,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   "elektrodun") Türkçe kurala göre "d" ile kalır.
 - Plazma ürünlerinin adı "… Plazma **Kesim** Makinesi"dir. Aksesuar
   grubunun adı "Plazma Kesim Aksesuarları"dır.
-- Anasayfanın sayfa başlığı ve büyük başlığı "… Plazma Kesme Sistemleri"
+- Ana sayfanın sayfa başlığı ve büyük başlığı "… Plazma Kesme Sistemleri"
   olarak kalır (sahibinin tercihi).
 - Ürün, grup ve kategori linkleri değişmedi (ör.
   `plazma-kesme-aksesuarlari`); yönlendirme gerekmez.
@@ -496,7 +504,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   olmayacaktır** (kesin karar). Ürünler yalnızca Teklif Al sayfasındaki
   ürün listesinden eklenir (K-80).
 - Mobil menüde de Teklif Al bağlantısı yoktur (masaüstüyle aynı). Teklif
-  Al'a anasayfadaki bantlardan gelinir.
+  Al'a ana sayfadaki bantlardan gelinir.
 - Boş teklif listesinde ürün sayfasına yönlendiren yazı yoktur: "Teklif
   listeniz boş. Yukarıdan model seçip listeye ekleyin."
 
@@ -538,7 +546,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Teklif Al ürün listesi tek bir uzun açılır liste değildir: ürünler
   Ekipmanlar'ın gruplarına (Lazer Makineleri, Kaynak Makineleri) ve
   bunların alt kategorilerine ayrılmış, fotoğraflı listelenir. Bu liste
-  anasayfadaki Ürün Seçici testinden (K-69) ayrıdır.
+  ana sayfadaki Ürün Seçici testinden (K-69) ayrıdır.
 - Seçenekli üründe kişi önce modeli seçer; seçenekler altında açılır.
   Seçime göre fotoğraf ve ürün kodu ürün sayfasındaki gibi değişir.
 - **Neden:** Bütün kombinasyonların yazı olarak alt alta dizildiği liste
@@ -1389,7 +1397,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kalktı; müşteri +1 yıl seçemez.
 - **+12 ay kendiliğinden eklenir**, iki koşul birlikte:
   - Makine **Force serisi** (ürünün Model Serisi filtresinde Force;
-    anasayfadaki Force Serisi şeridiyle aynı ölçüt) **ve** ya faturadaki
+    ana sayfadaki Force Serisi şeridiyle aynı ölçüt) **ve** ya faturadaki
     satıcı VKN panelde **Force Bayi** işaretli bir bayinin VKN'si ya da
     makine **Zenweld'in doğrudan satışı** (SAP satış kaydında alıcı son
     kullanıcı: sitemizden, merkezden ya da mağazadan satış; sitemizin
@@ -1404,7 +1412,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   kaybetse de eski kayıt değişmez. Faturalı her girişte aynı kural:
   Garanti Kaydı, faturalı Servis Talebi, Fatura Kontrol'de yeni fatura
   (yeni faturaya göre yeniden hesaplanır).
-- Paneldeki "+12 ay" düğmesi (K-40) kalır; anasayfa güven şeridindeki "+12
+- Paneldeki "+12 ay" düğmesi (K-40) kalır; ana sayfa güven şeridindeki "+12
   ay · Online kayıtla ücretsiz garanti uzatma" olduğu gibi kalır.
 - **Neden:** Sahibinin kararı. Herkesin işaretleyebildiği kutu bir ödül
   değildi; "Force bayiden al, +1 yıl kazan" sözü gerçek ve denetlenebilir
@@ -1474,7 +1482,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Sık sorulan sorular, 11 yasal metin, Hakkımızda, satış temsilcileri,
   belge sayfaları (MSDS, Kaynak Rehberi, Parti Sertifikaları), kategori
   ve gruplar panelden yönetilir.
-- Anasayfanın kayan tanıtım alanı panelden yönetilir (Anasayfa Tanıtım):
+- Ana sayfanın kayan tanıtım alanı panelden yönetilir (Ana Sayfa Tanıtım):
   sayfaların sırası, yazıları, maddeleri, etiketleri, görünümü, görseli,
   düğmeleri ve yayın tarihi.
 - Yasal metinlerin adresi ve sırası sabittir.
@@ -1483,7 +1491,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - "%100 Yerli Üretim" ifadesi her yerden ve "Geri Çağırma" sayfası
   kaldırıldı.
 
-### K-47 · Anasayfa düzeni
+### K-47 · Ana sayfa düzeni
 - Sıra: kayan tanıtım alanı (Zenweld, Force Serisi, Jasic Lazer), güven
   şeridi, kategori kartları, Force Serisi ve Jasic Lazer Ürünleri
   şeritleri, Kampanyalı Ürünler (**Değişti → K-174:** yerine Çok
@@ -1497,21 +1505,21 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   şirket bilgilerine bağlı değildir. Değişmesi için kodda düzenlenir.
 - Kurumsal sayfanın başlığı ve metni, Neden Zenweld? metinleri ve güven
   şeridine eklenecek bilgiler sahibinden gelecek.
-- Tam sıra: [WEBSITE-KULLANIM.md › Anasayfa](WEBSITE-KULLANIM.md#3-anasayfa).
+- Tam sıra: [WEBSITE-KULLANIM.md › Ana sayfa](WEBSITE-KULLANIM.md#3-ana-sayfa).
 
-### K-174 · Anasayfada Kampanyalı Ürünler yerine Çok Fonksiyonlu Kaynak Makineleri
+### K-174 · Ana sayfada Kampanyalı Ürünler yerine Çok Fonksiyonlu Kaynak Makineleri
 - Jasic şeridinden sonraki "Hot Sale / Kampanyalı Ürünler" bölümü
   kaldırıldı; yerine Çok Fonksiyonlu Kaynak Makineleri kategorisinin
   yayındaki ürünleri yana kayan şerit olarak gelir.
 - Üst yazısı **"Multiprocess"** (sahibinin tercihi; K-01'deki İngilizce
   istisna "Hot Sale"den buna geçti). Başlığı ve açıklaması kategorinin
   kaydındandır; "Tümünü Gör" kategori sayfasına gider.
-- Kampanyalı ürünler anasayfada ayrı listelenmez; kampanya ürün kartında
+- Kampanyalı ürünler ana sayfada ayrı listelenmez; kampanya ürün kartında
   ve ürün sayfasında görünmeye devam eder.
 
 ### K-114 · Force serisinin tanıtım sayfası
 - Üst menüde ilk başlık **FORCE**'tur; menüsü yoktur, doğrudan Force
-  sayfasını (`/force`) açar. Anasayfa tanıtım alanındaki "Force Serisini
+  sayfasını (`/force`) açar. Ana sayfa tanıtım alanındaki "Force Serisini
   İncele" de buraya gelir.
 - Sayfada dört makine tanıtılır: ForceMIG 200, ForceTIG 200, ForceArc 200,
   ForceCut 45. Fotoğraflar sahibinden. Türü, sloganı, öne çıkan
@@ -1563,7 +1571,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   (29 bayinin 19'u).
 
 ### K-163 · Force bayileri bayi haritalarında ayrı işaretle; bayi işareti küçüldü
-- Bayi haritalarında (anasayfa, Yetkili Bayi ve Servis Ağı, ürün
+- Bayi haritalarında (ana sayfa, Yetkili Bayi ve Servis Ağı, ürün
   sayfasının Stoktaki Bayileri Gör'ü, Force sayfasının Bayi Bul'u) Force
   bayisi beyaz halkada "F" harfli iğneyle gösterilir (sahibinin seçtiği A
   seçeneği); diğer bayiler küçük kırmızı iğneyle. Seçilen bayi siyah ve
@@ -1574,7 +1582,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   Force bayisi varsa sol altta açıklama kutusu ("Force Bayi" · "Bayi").
 - Örnek veride 29 bayinin 19'u Force bayisi (18 il), 10'u normal bayi:
   haritalarda iki işaret de görünsün diye.
-- **Neden:** Sahibi Force bayilerinin anasayfada ve bayi haritalarında
+- **Neden:** Sahibi Force bayilerinin ana sayfada ve bayi haritalarında
   farklı ve belirgin görünmesini istedi ("yıldız gibi ama basit yıldız
   olmasın"); üç tasarımdan A'yı seçti.
 
@@ -1586,7 +1594,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   sıralanır, silinir. Ayrı tablo değil, bayinin kaydında sıralı liste;
   değişiklik işlem kaydına yazılır.
 - Sitede Force bayisinin kartında, paneldeki sırayla görünür: Force
-  sayfasının bayi haritası ve Bayi Bul'u, anasayfa haritası, Yetkili Bayi
+  sayfasının bayi haritası ve Bayi Bul'u, ana sayfa haritası, Yetkili Bayi
   ve Servis Ağı, ürün sayfasının Stoktaki Bayileri Gör'ü. Force Bayi
   işareti kaldırılınca yetkililer silinmez ama sitede görünmez.
 - K-145 değişmez: bayinin kendi kaydında e-posta alanı yoktur; yetkilinin
@@ -1598,29 +1606,29 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   telefonu için KVKK açık rızası alınmalı
   ([YAPILACAKLAR › Hukuk danışmanı / KVKK](YAPILACAKLAR.md#hukuk-danışmanı--kvkk)).
 
-### K-125 · Videolar: tek kütüphane, ürün sayfası ve anasayfa
+### K-125 · Videolar: tek kütüphane, ürün sayfası ve ana sayfa
 - Videolar tek bir kütüphanede durur (panel › Videolar). Her video bir kez
   eklenir: YouTube videosu ya da kendi çektiğimiz video.
-- Video bir ürüne bağlanabilir: ürünün adı (anasayfada yanındaki ürün
+- Video bir ürüne bağlanabilir: ürünün adı (ana sayfada yanındaki ürün
   kartı) ürün sayfasını açar,
-  Videolar sayfasında ve anasayfada ürünün kategorisinde durur. Ürünün
+  Videolar sayfasında ve ana sayfada ürünün kategorisinde durur. Ürünün
   sayfasında yalnızca **"Ürün sayfasında göster"** işaretlenen videolar
-  görünür (aynı ürünün videolarından istenenler seçilir); "Anasayfada
-  göster" işaretliler anasayfaya gelir. Ürün sayfası için ayrıca yükleme
+  görünür (aynı ürünün videolarından istenenler seçilir); "Ana sayfada
+  göster" işaretliler ana sayfaya gelir. Ürün sayfası için ayrıca yükleme
   yoktur. Her video bir ürüne bağlanacaktır.
-- **Anasayfa:** Bayi ve Servis haritasının hemen altında; başlık "Gerçek
+- **Ana sayfa:** Bayi ve Servis haritasının hemen altında; başlık "Gerçek
   İşler, Gerçek Kaynak" (panelden değişir). Videolar ürünün kategorisine
   göre sekmelerle ayrılır; "Tümü" sekmesi yoktur, açılışta sıradaki ilk
   kategori seçilidir. Kayan şerit sahibinin gönderdiği örnekteki gibidir:
   kartlar aynı genişlikte, ortadaki daha uzun; geçişte bütün şerit kayar.
-- **Anasayfada video ve ürün kartı yapışık:** Ürünü olan her videonun
+- **Ana sayfada video ve ürün kartı yapışık:** Ürünü olan her videonun
   hemen yanında ürünün kartı durur (fotoğraf, öne çıkan özellikler, fiyat,
   favorilere ekle, sepete ekle); ikisi birlikte kayar. Videonun altındaki
   ürün satırı kaldırıldı. Fotoğrafa ya da başlığa tıklanınca ürün sayfası
   açılır. Neden: ziyaretçi videodan ayrılmadan ürünü görüp sepete
   ekleyebilsin.
 - **Videolar sayfası** (`/videolar`): bütün videolar kategoriye göre
-  gruplu; üstte anasayfadaki gibi kategori sekmeleri, seçilen kategorinin
+  gruplu; üstte ana sayfadaki gibi kategori sekmeleri, seçilen kategorinin
   videoları altında listelenir. Kategori sayfasına bağlantı seçili
   kategorinin başlık satırında, sağda durur. Kart boyutu olduğu gibi kalır.
   Her videonun altından ürün sayfasına gidilir.
@@ -1634,7 +1642,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   videolarda kaybettirmesin. Oynatıcı sayfayı yavaşlattığı için yalnızca
   istenince yüklenir; çerezsiz oynatıcı tıklanmadan çerez yazmaz.
 - Bugüne kadar eklenen 5 video **Y300 QCW Lazer Kaynak Makinesi**'ne
-  aittir; anasayfada görünür, ürünün sayfasında görünmez. Yeni videoların
+  aittir; ana sayfada görünür, ürünün sayfasında görünmez. Yeni videoların
   ürünleri sahibinden gelecek.
 
 ### K-160 · Hakkımızda: sahibinin metni, sabit bölümler
@@ -1910,7 +1918,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   (başlık, kapak, süre, eklenme tarihi; video site haritası); videoların
   bulunduğu sayfalar (ürün, Videolar) Google'ın video sonuçlarında
   çıkabilsin (K-125).
-- Anasayfada site adı (ZENWELD) gider; şirket bilgisinde ad ZENWELD,
+- Ana sayfada site adı (ZENWELD) gider; şirket bilgisinde ad ZENWELD,
   ticari unvan (Mağaza Ayarları'ndaki) ayrıca gider. Etkinliklerde Zenweld düzenleyen
   olarak gönderilmez (fuarların katılımcısıdır); ülke kodla, görsel
   etkinliğin fotoğrafları, yoksa logosu. (İlk hali: geçici stok fotoğraf
@@ -1919,12 +1927,12 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
 - Teslim süresi, iade kargo ücreti ve barkod (GTIN) sahibinden
   öğrenilince eklenir.
 - **Soru-cevap (`FAQPage`) yalnızca SSS sayfasından gider (sahibinin
-  kararı):** SSS'nin bütün soruları; anasayfadan ve Hakkımızda'dan
+  kararı):** SSS'nin bütün soruları; ana sayfadan ve Hakkımızda'dan
   gitmez; her soru sitede tek yerde işaretlidir (Google'ın soru-cevap
   kuralı buydu; Google bu görünümü 7 Mayıs 2026'dan beri hiç
-  göstermiyor, veri yine geçerli). Sayfa metni ayrıdır: anasayfanın SSS bölümünde ve SSS
+  göstermiyor, veri yine geçerli). Sayfa metni ayrıdır: ana sayfanın SSS bölümünde ve SSS
   sayfasında cevaplar da sayfadadır, ürün sayfasının SSS sekmesinde
-  yalnızca sorular. (İlk hali: anasayfadan ilk 6 soru, Hakkımızda'dan
+  yalnızca sorular. (İlk hali: ana sayfadan ilk 6 soru, Hakkımızda'dan
   kendi sorusu. **Değişti.**)
 - **Neden:** Google Alışveriş ve arama sonuçlarında fiyatın yanında kargo,
   iade ve yıldız görünmesi tıklanmayı artırır; uydurma yorumla yıldız
@@ -2122,7 +2130,7 @@ bu kararları "hata" sanıp "düzeltmeye" kalkmasın.
   - `guncelle` yazılırsa farklı olan kayıtları bugünkü veriyle değiştirir
     (paneldeki değişiklikler kaybolur).
   - Depo ve bayi stoğunun üzerine hiç yazmaz.
-- **Görseller:** Ürün, haber, etkinlik ve anasayfa görselleri yüklenirken
+- **Görseller:** Ürün, haber, etkinlik ve ana sayfa görselleri yüklenirken
   dosya deposuna kopyalanır, kayıtlara depo adresi yazılır; depo tanımlı
   değilse komut durur (sahibinin onayıyla, canlıya hazırlık). Logo,
   kategori çizimleri ve Force sayfası görselleri sitenin parçası olarak

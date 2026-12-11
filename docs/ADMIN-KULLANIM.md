@@ -54,7 +54,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 21. [Belgeler](#21-belgeler)
 22. [Yasal Metinler](#22-yasal-metinler)
 23. [Sayfa SEO](#23-sayfa-seo)
-24. [Görünüm](#24-görünüm) (Anasayfa Tanıtım, Videolar ve İşlem Kaydı dahil)
+24. [Görünüm](#24-görünüm) (Ana Sayfa Tanıtım, Videolar ve İşlem Kaydı dahil)
 25. [Siteden panele gelenler](#25-siteden-panele-gelenler) (Bayilik Başvuruları, Mesajlar, E-posta dahil)
 26. [Bütün panel adresleri](#26-bütün-panel-adresleri)
 27. [Bilinen durumlar](#27-bilinen-durumlar)
@@ -127,7 +127,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
       ([28](#28-teknik-servis)). Seri
       Numaraları bu modda yoktur (yalnızca demo modunda, salt okunur;
       K-132).
-    - **İçerik:** Anasayfa Tanıtım ([24](#anasayfa-tanıtım)), Videolar
+    - **İçerik:** Ana Sayfa Tanıtım ([24](#ana-sayfa-tanıtım)), Videolar
       ([24](#videolar)), Haberler,
       Etkinlikler, Blog, Hakkımızda, Sık Sorulan Sorular, Belgeler, Yasal
       Metinler, Sayfa SEO
@@ -173,7 +173,7 @@ Panelin giriş bilgileri yalnızca [README](../README.md)'de yazar.
 | Bayi ve Satış Ağı | Bayiler · Bayilik Başvuruları · Online Satıcılar · Satış Temsilcileri |
 | Müşteriler ve Servis | Üyeler · Garantiler · Mesajlar · E-posta |
 | Teknik Servis | Servis Kayıtları · Seri Numaraları (yalnızca demo modunda) · Fatura Kontrol · Yedek Parça ve Şemalar · Fiyat Listeleri · Servis Hesapları (modülün diğer ekranları aşama aşama eklenir; [28](#28-teknik-servis)) |
-| İçerik | Anasayfa Tanıtım · Videolar · Haberler · Etkinlikler · Blog · Hakkımızda · Sık Sorulan Sorular · Belgeler · Yasal Metinler · Sayfa SEO |
+| İçerik | Ana Sayfa Tanıtım · Videolar · Haberler · Etkinlikler · Blog · Hakkımızda · Sık Sorulan Sorular · Belgeler · Yasal Metinler · Sayfa SEO |
 | Ayarlar | Görünüm · İşlem Kaydı (yalnızca veritabanı modunda kayıt tutar) |
 
 **Bulunamayan panel sayfası:** "Sayfa bulunamadı" ve **Panele dön**
@@ -1791,7 +1791,7 @@ her değişiklik işlem kaydına yazılır. Farklar:
 ## 11. Yorumlar
 
 Adres: `/yonetim/yorumlar`. Açıklama: "<N> yorum · <N> onay bekliyor ·
-anasayfada X/10".
+ana sayfada X/10".
 
 Sitede ürün sayfasından yazılan değerlendirmeler. Yeni yorum onaylanmadan
 sitede görünmez. Seçenekli üründe yorumlar ürün bazındadır; bütün seçenekler
@@ -1803,13 +1803,13 @@ aynı yorumları paylaşır.
 - En yeni yorum önce gelir; sayfa başına 50 (bkz. [Uzun listeler](#2-ortak-davranışlar)).
 - **Kart** (onay bekleyen sarı):
   - Yıldızlar, yazar, ürün adı, tarih.
-  - Rozetler: Onay bekliyor / Anasayfada / Doğrulanmış alıcı.
+  - Rozetler: Onay bekliyor / Ana sayfada / Doğrulanmış alıcı.
   - Başlık, metin, eklenmiş fotoğraf ve videolar (video oynatılabilir).
 - **Düğmeler:**
-  - **Onayla** ↔ **Yayından kaldır.** Yayından kaldırılan yorum anasayfadan
+  - **Onayla** ↔ **Yayından kaldır.** Yayından kaldırılan yorum ana sayfadan
     da çıkar.
-  - **Anasayfada göster** ↔ **Anasayfadan çıkar.** Yalnızca onaylı yorumda
-    çalışır. En fazla 10 yorum anasayfada olur; doluysa: "Anasayfada en
+  - **Ana sayfada göster** ↔ **Ana sayfadan çıkar.** Yalnızca onaylı yorumda
+    çalışır. En fazla 10 yorum ana sayfada olur; doluysa: "Ana sayfada en
     fazla 10 yorum gösterilebilir. Önce birini çıkarın." Sınıra yalnızca
     onaylı ve ürünü yayında olan yorumlar sayılır.
   - **Sil:** Onay sorar: "<yazar> adlı kişinin yorumu silinsin mi? Bu işlem
@@ -1881,7 +1881,7 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
 - **Force Bayi:** İşaretli ve aktif bayi
   [Force sayfasının](WEBSITE-KULLANIM.md#force-serisi-force) en altındaki
   Force Bayileri haritasında çıkar (KARARLAR K-115); bayi haritalarında
-  (anasayfa, Yetkili Bayi ve Servis Ağı, Stoktaki Bayileri Gör, Bayi Bul)
+  (ana sayfa, Yetkili Bayi ve Servis Ağı, Stoktaki Bayileri Gör, Bayi Bul)
   "F" harfli işaretle ve listede **Force Bayi** rozetiyle görünür
   (K-163). Yeni kayıtta işaretsiz gelir; örnek veride 29 bayinin 19'u
   işaretlidir. Açıklaması: "Force sayfasındaki Türkiye haritasında
@@ -1889,7 +1889,7 @@ Bayiler sitenin müşterisi değildir; sitede bayi girişi yoktur (bkz.
   rozetiyle gösterilir."
 - **Force yetkilileri** (yalnızca Force Bayi işaretliyken; KARARLAR
   K-164): "Sitede bu bayinin kartında, bu sırayla görünür (Force sayfası,
-  anasayfa ve Bayi ve Servis Ağı haritaları). En fazla 5 kişi."
+  ana sayfa ve Bayi ve Servis Ağı haritaları). En fazla 5 kişi."
   - Her yetkili: **Ad Soyad** (zorunlu), **Görevi** (ör. "Force Satış
     Sorumlusu"), **Telefon** (zorunlu), **WhatsApp**, **E-posta**,
     **Fotoğraf (isteğe bağlı)** ("Yoksa ad soyadın baş harfleri
@@ -2438,7 +2438,7 @@ görünür; sıraları değişmez. Boş bırakılan bölüm sitede gösterilmez.
 ## 20. Sık Sorulan Sorular
 
 Adres: `/yonetim/sss`. Açıklama: "SSS sayfasında, ürün sayfalarındaki SSS
-sekmesinde ve anasayfada (ilk 6 soru) bu sırayla görünür." Google'a
+sekmesinde ve ana sayfada (ilk 6 soru) bu sırayla görünür." Google'a
 giden soru-cevap bilgisine bütün sorular girer; yalnızca SSS sayfasından
 gider (KARARLAR K-123).
 
@@ -2459,7 +2459,7 @@ Sorular, Belgeler, Yasal Metinler, Sayfa SEO ve Görünüm veritabanıyla
 ile aynıdır: her açılışta ve her kayıttan sonra sunucudan okunur; aynı
 kaydı iki kişi düzenlerse sonraki kaydedilmez ("Bu kayıt siz açtıktan
 sonra değişti; sayfayı yenileyin."); her değişiklik işlem kaydına yazılır.
-Kayıt sitede (anasayfa dahil) hemen görünür. Farklar:
+Kayıt sitede (ana sayfa dahil) hemen görünür. Farklar:
 
 - **Görsel yükleme** (KARARLAR K-108): Haber, etkinlik ve blog
   formlarının görsel sekmesinde, galeride ve Hakkımızda'nın görsel
@@ -2703,13 +2703,13 @@ yazıların punto ve renklerini buradan ayarlayın."
 - Ayarlar başka bir sekmede kaydedilirse ekran yenilenir; kaydedilmemiş
   değişiklik varsa korunur.
 
-### Anasayfa Tanıtım
+### Ana Sayfa Tanıtım
 
-Adres: `/yonetim/tanitim` (menüde İçerik grubunun başında). Anasayfanın en
+Adres: `/yonetim/tanitim` (menüde İçerik grubunun başında). Ana sayfanın en
 üstündeki kayan sayfalar (KARARLAR K-45; sitede görünüşü:
-[WEBSITE-KULLANIM.md › Anasayfa](WEBSITE-KULLANIM.md#3-anasayfa); kurallar:
-[IS-KURALLARI.md › 25](IS-KURALLARI.md#25-anasayfa-tanıtım-alanı)).
-Açıklama: "Anasayfanın en üstündeki kayan sayfalar. Sayfaların sırası,
+[WEBSITE-KULLANIM.md › Ana sayfa](WEBSITE-KULLANIM.md#3-ana-sayfa); kurallar:
+[IS-KURALLARI.md › 25](IS-KURALLARI.md#25-ana-sayfa-tanıtım-alanı)).
+Açıklama: "Ana sayfanın en üstündeki kayan sayfalar. Sayfaların sırası,
 yazıları, görselleri ve düğmeleri buradan değişir; kaydedince sitede hemen
 görünür."
 
@@ -2759,38 +2759,38 @@ görünür."
     (site içi) ya da https:// ile başlamalı." / "… bitiş tarihi
     başlangıçtan önce olamaz."
   - "En az bir sayfa yayında olmalı."
-- Veritabanı modunda kayıt sunucuya yazılır, İşlem Kaydı'na "Anasayfa
-  Tanıtım" olarak girer ve anasayfa hemen yenilenir; ekran açıldıktan sonra
+- Veritabanı modunda kayıt sunucuya yazılır, İşlem Kaydı'na "Ana Sayfa
+  Tanıtım" olarak girer ve ana sayfa hemen yenilenir; ekran açıldıktan sonra
   başka bir yönetici kaydettiyse kayıt reddedilir ("Bu kayıt siz açtıktan
   sonra değişti; sayfayı yenileyin."). Demo modunda tarayıcıya yazılır.
 
 ### Videolar
 
-Adres: `/yonetim/videolar` (menüde İçerik grubunda, Anasayfa Tanıtım'ın
+Adres: `/yonetim/videolar` (menüde İçerik grubunda, Ana Sayfa Tanıtım'ın
 altında). Video kütüphanesi (KARARLAR K-125; sitede görünüşü:
-[WEBSITE-KULLANIM.md › Anasayfa](WEBSITE-KULLANIM.md#3-anasayfa) 9, ürün
+[WEBSITE-KULLANIM.md › Ana sayfa](WEBSITE-KULLANIM.md#3-ana-sayfa) 9, ürün
 sayfasının galerisi ve Videolar sayfası (`/videolar`); kurallar:
 [IS-KURALLARI.md › 27](IS-KURALLARI.md#27-videolar)). Her video bir kez
 eklenir ve Videolar sayfasında (ürünün kategorisinin altında) görünür;
 "Ürün sayfasında göster" işaretliyse seçilen ürünün sayfasında,
-"Anasayfada göster" işaretliyse anasayfada da (kategori sekmesinde)
+"Ana sayfada göster" işaretliyse ana sayfada da (kategori sekmesinde)
 görünür. Açıklama: "Video kütüphanesi. Her video bir kez eklenir ve
 Videolar sayfasında görünür; işaretlerine göre seçilen ürünün sayfasında ve
-anasayfada da çıkar. Sitede bu sırayla görünür."
+ana sayfada da çıkar. Sitede bu sırayla görünür."
 
-- **Anasayfa bölüm başlığı** (zorunlu, en fazla 60 karakter; örnek veride
+- **Ana sayfa bölüm başlığı** (zorunlu, en fazla 60 karakter; örnek veride
   "Gerçek İşler, Gerçek Kaynak") ve yanında **Başlığı Kaydet**: "Bölüm
   başlığı kaydedildi." / "Bölüm başlığı yazılmalı."
 - **Liste** (sitedeki sırayla): Sıra (**yukarı taşı** / **aşağı taşı**),
   Video (dik küçük kapak, başlık ya da yoksa ürünün adı; altında "YouTube ·
   <video kimliği>" ya da "Kendi videomuz · <süre> · <genişlik×yükseklik>"),
-  Ürün, Durum ("Yayında" / "Kapalı", "Anasayfada", "Ürün sayfasında";
+  Ürün, Durum ("Yayında" / "Kapalı", "Ana sayfada", "Ürün sayfasında";
   kendi videomuzda
   "Hazırlanıyor…" ya da "Hazırlanamadı"), **Yeniden hazırla** (yalnızca
   hazırlanmamış kendi videomuzda), **Düzenle** ve **Sil** ("Bu video
   silinsin mi?"). Hazırlanan video varken liste 5 saniyede bir kendiliğinden
   yenilenir. Liste boşsa "Henüz video yok;
-  anasayfada video bölümü görünmez."
+  ana sayfada video bölümü görünmez."
 - **Yeni Video** / **Düzenle** penceresi:
   - **Kaynak** (yalnızca yeni videoda): **YouTube videosu** ya da **Kendi
     videomuz (dosya yükle)**. Kendi videomuz yalnızca veritabanı modunda,
@@ -2813,10 +2813,10 @@ anasayfada da çıkar. Sitede bu sırayla görünür."
   - **Başlık** (isteğe bağlı, en fazla 100 karakter): Boşsa ürünün adı
     kullanılır; Google'a da bu başlık gider.
   - **Ürün:** Listeden seçilir ("— Ürün yok —" seçilebilir); yayında
-    olmayan ürünün yanında "(yayında değil)" yazar. Anasayfada videonun
+    olmayan ürünün yanında "(yayında değil)" yazar. Ana sayfada videonun
     yanında ürünün kartı (fotoğraf, fiyat, favori, sepete ekle) yapışık
     durur; Videolar sayfasında videonun altında ürünün adı görünür; ikisi
-    de ürün sayfasını açar. Videolar sayfasında ve anasayfada video bu
+    de ürün sayfasını açar. Videolar sayfasında ve ana sayfada video bu
     ürünün kategorisinde durur. Ürün yayında değilse görünmez.
   - **Kapak görseli** (isteğe bağlı): URL ya da dosya yükleme (dosya
     deposu ayarlı değilse yalnızca URL); solda önizleme. Boşsa YouTube'un
@@ -2829,7 +2829,7 @@ anasayfada da çıkar. Sitede bu sırayla görünür."
     videosundan yalnızca istenenler işaretlenir. Ürün seçilmeden
     işaretlenemez; ürün kaldırılınca işaret de kalkar. Yeni videoda
     işaretsiz.
-  - **Anasayfada göster** ve **Yayında** (ikisi de yeni videoda işaretli).
+  - **Ana sayfada göster** ve **Yayında** (ikisi de yeni videoda işaretli).
   - **Kaydet** / **Vazgeç**.
 - Hatalar (kaydedilmez): "YouTube linki okunamadı. Videonun adresini (ör.
   https://www.youtube.com/shorts/…) yapıştırın." / "Bu YouTube videosu
@@ -2846,8 +2846,8 @@ anasayfada da çıkar. Sitede bu sırayla görünür."
   bulunamadı; dosyayı yeniden yükleyin." (Kurallar:
   [IS-KURALLARI.md › 27](IS-KURALLARI.md#27-videolar).)
 - Veritabanı modunda video kaydı İşlem Kaydı'na "Video" (başlık ya da
-  video kimliğiyle), bölüm başlığı "Anasayfa video bölümü" olarak girer ve
-  anasayfa hemen yenilenir; ekran açıldıktan sonra başka bir yönetici
+  video kimliğiyle), bölüm başlığı "Ana sayfa video bölümü" olarak girer ve
+  ana sayfa hemen yenilenir; ekran açıldıktan sonra başka bir yönetici
   kaydettiyse kayıt reddedilir ("Bu kayıt siz açtıktan sonra değişti;
   sayfayı yenileyin."). Demo modunda tarayıcıya yazılır.
 
@@ -2878,8 +2878,8 @@ veritabanına bağlandığında burada listelenir." yazar.
 - **Tablo:** Zaman; Yönetici (altında IP adresi); İşlem; Kayıt (türü ve
   adı; kayıt silinmediyse paneldeki sayfasına bağlantı); Değişiklik.
   Ayar kayıtlarının bağlantısı ayarın yapıldığı ekranı açar: Görünüm →
-  Görünüm, Stok ayarı → Stok, Anasayfa Tanıtım → Anasayfa Tanıtım,
-  Anasayfa video bölümü → Videolar; Mağaza Ayarları ile Şirket ve İletişim
+  Görünüm, Stok ayarı → Stok, Ana Sayfa Tanıtım → Ana Sayfa Tanıtım,
+  Ana sayfa video bölümü → Videolar; Mağaza Ayarları ile Şirket ve İletişim
   → Mağaza Ayarları.
 - **Değişiklik:** "<N> alan" açılınca alanlar görünür: değiştirmede
   "eski → yeni", eklemede ve silmede kaydın hali. Uzun değerler kırpılır.
@@ -3114,9 +3114,9 @@ sayfayı yenileyin."); her değişiklik işlem kaydına yazılır.
 
 - Yöneticinin kendi kaydı uyarı vermez: örneğin teklifin durumu seçilip
   hemen ardından iç not yazılırsa ikisi de kaydedilir.
-- **Yorumlar:** Onaylanan, yayından kaldırılan, anasayfaya alınan ya da
-  silinen yorum sitede (ürün sayfası ve anasayfa şeridi) hemen değişir.
-  Anasayfa sınırı (10) aynı anda işaretleyen iki yönetici için de geçerlidir.
+- **Yorumlar:** Onaylanan, yayından kaldırılan, ana sayfaya alınan ya da
+  silinen yorum sitede (ürün sayfası ve ana sayfa şeridi) hemen değişir.
+  Ana sayfa sınırı (10) aynı anda işaretleyen iki yönetici için de geçerlidir.
 - **Garantiler:** "+12 ay" kayıttaki güncel bitiş tarihine 12 ay ekler ya da
   çıkarır. Geçersiz tarihte: "Geçerli bir tarih girin."
 - Kayıt başka bir sekmede silinmişse: "Kayıt bulunamadı; sayfayı yenileyin."
@@ -3180,7 +3180,7 @@ sayfayı yenileyin."); her değişiklik işlem kaydına yazılır.
 | `/yonetim/yasal-metinler/<id>` | Yasal metin düzenleme |
 | `/yonetim/sayfa-seo` | Sayfa SEO |
 | `/yonetim/gorunum` | Görünüm |
-| `/yonetim/tanitim` | Anasayfa Tanıtım |
+| `/yonetim/tanitim` | Ana Sayfa Tanıtım |
 | `/yonetim/videolar` | Videolar |
 | `/yonetim/islem-kaydi` | İşlem Kaydı (veritabanı modu) |
 

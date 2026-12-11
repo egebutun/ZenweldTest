@@ -64,7 +64,7 @@ export function FaqClient() {
     <>
       <AdminPageHeader
         title="Sık Sorulan Sorular"
-        description={`SSS sayfasında, ürün sayfalarındaki SSS sekmesinde ve anasayfada (ilk ${HOME_FAQ_COUNT} soru) bu sırayla görünür.`}
+        description={`SSS sayfasında, ürün sayfalarındaki SSS sekmesinde ve ana sayfada (ilk ${HOME_FAQ_COUNT} soru) bu sırayla görünür.`}
         action={
           <Button leftIcon={<Plus size={17} />} onClick={() => setEditing({ ...EMPTY })}>
             Yeni Soru

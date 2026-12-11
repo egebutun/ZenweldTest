@@ -8,7 +8,7 @@ import {
   type HomeHeroSettings,
 } from "@zenweld/data";
 
-/* docs/IS-KURALLARI.md › Anasayfa tanıtım alanı, KARARLAR K-45 (packages/data/src/hero-rules.ts) */
+/* docs/IS-KURALLARI.md › Ana sayfa tanıtım alanı, KARARLAR K-45 (packages/data/src/hero-rules.ts) */
 
 const hero = (): HomeHeroSettings => structuredClone(defaultSettings.homeHero);
 

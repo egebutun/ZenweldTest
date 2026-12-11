@@ -401,7 +401,7 @@ function ForceContactsEditor({
     <div data-force-yetkilileri className="rounded-[4px] border border-zw-grey-200 p-4">
       <div className="text-xs font-semibold uppercase tracking-wide text-zw-grey-600">Force yetkilileri</div>
       <p className="mt-1 text-xs text-zw-grey-500">
-        Sitede bu bayinin kartında, bu sırayla görünür (Force sayfası, anasayfa ve Bayi ve Servis Ağı haritaları). En fazla {FORCE_CONTACT_LIMIT} kişi.
+        Sitede bu bayinin kartında, bu sırayla görünür (Force sayfası, ana sayfa ve Bayi ve Servis Ağı haritaları). En fazla {FORCE_CONTACT_LIMIT} kişi.
       </p>
       <div className="mt-3 space-y-4">
         {contacts.map((c, i) => (

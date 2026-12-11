@@ -4,8 +4,8 @@ import type { Parsed } from "./settings-rules";
 import type { HeroButton, HeroLook, HeroSlide, HomeHeroSettings } from "./types";
 
 /**
- * ANASAYFA TANITIM ALANI KURALLARI — PANEL › Anasayfa Tanıtım (demo ve
- * veritabani modu ayni; KARARLAR K-45; docs/IS-KURALLARI.md › Anasayfa
+ * ANASAYFA TANITIM ALANI KURALLARI — PANEL › Ana Sayfa Tanıtım (demo ve
+ * veritabani modu ayni; KARARLAR K-45; docs/IS-KURALLARI.md › Ana sayfa
  * tanitim alani)
  *
  * Tarayici (panel ekrani) ve sunucu (packages/db › admin-settings.ts) ayni

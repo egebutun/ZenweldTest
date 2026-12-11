@@ -34,7 +34,7 @@ test("tanıtım alanı kaydedilir, işlem kaydına yazılır ve anasayfada gör�
   const [log] = await sql<{ entity_label: string }>(
     "SELECT entity_label FROM audit_log WHERE entity_type = 'settings' AND entity_id = 'home_hero' ORDER BY id DESC LIMIT 1",
   );
-  expect(log.entity_label).toBe("Anasayfa Tanıtım");
+  expect(log.entity_label).toBe("Ana Sayfa Tanıtım");
 
   // Kayit sitede hemen gorunur (katalog onbellegi yenilenir).
   await page.goto("/");

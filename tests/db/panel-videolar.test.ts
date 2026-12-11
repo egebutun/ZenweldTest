@@ -214,7 +214,7 @@ describe("Anasayfa video bölümünün başlığı", () => {
       expect(await adminSaveHomeVideos(db, admin, { settings: { title: " " }, updatedAt: T1.toISOString() }, T2)).toMatchObject({ ok: false, status: 400 });
       const log = await audit(client);
       expect(log).toHaveLength(1);
-      expect(log[0]).toMatchObject({ action: "create", entity_id: "home_videos", entity_label: "Anasayfa video bölümü" });
+      expect(log[0]).toMatchObject({ action: "create", entity_id: "home_videos", entity_label: "Ana sayfa video bölümü" });
     });
   });
 });

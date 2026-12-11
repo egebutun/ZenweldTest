@@ -27,7 +27,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 
 1. [Hazırlık](#1-hazırlık)
 2. [Genel](#2-genel)
-3. [Menü, alt bilgi ve anasayfa](#3-menü-alt-bilgi-ve-anasayfa)
+3. [Menü, alt bilgi ve ana sayfa](#3-menü-alt-bilgi-ve-ana-sayfa)
 4. [Katalog](#4-katalog)
 5. [Ürün sayfası ve seçenekler](#5-ürün-sayfası-ve-seçenekler)
 6. [Arama ve Ürün Seçici](#6-arama-ve-ürün-seçici)
@@ -53,7 +53,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 ## 1. Hazırlık
 
 - [ ] `npm install` ve `npm run build` hatasız biter.
-- [ ] `npm run start --workspace apps/zenweld-web` ile site açılır; anasayfa
+- [ ] `npm run start --workspace apps/zenweld-web` ile site açılır; ana sayfa
       200 döner.
 - [ ] Tip kontrolü (`npm run typecheck`) hatasız geçer.
 - [ ] Kod denetimi (`npm run lint`) hata ve uyarı vermez.
@@ -71,7 +71,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       sınır, kişiye özel kupon panelde ve sepette), servis talebi, kategori
       filtreleri, ekran genişlikleri, form kayıtları, liste sayfalaması,
       yapısal veri, eski site yönlendirmeleri, Panel › E-posta, Force
-      sayfası, anasayfa ve tanıtım alanı, Destek, panel listeleri, teknik
+      sayfası, ana sayfa ve tanıtım alanı, Destek, panel listeleri, teknik
       servis girişi, Servis Hesapları, Seri Numaraları, garanti kaydı ve
       Fatura Kontrol.
 - [ ] Veritabanı: boş bir PostgreSQL'de `npm run db:migrate` hatasız biter
@@ -108,7 +108,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Veri yüklemede görseller: `DOSYA_KLASORU` tanımsızken
       `npm run db:yukle canli` "Dosya deposu tanımlı değil" yazıp hiçbir şey
       yüklemez. Tanımlıyken "Görseller: 52 dosya depoya kopyalandı" yazar;
-      ürünlerin, haberlerin, etkinliklerin, anasayfa tanıtımının ve
+      ürünlerin, haberlerin, etkinliklerin, ana sayfa tanıtımının ve
       Hakkımızda'nın görsel adresleri `/dosya/gorsel/…` olur, kategori
       çizimleri `/images/…` kalır; sitede görseller açılır. İkinci
       çalıştırmada "0 dosya depoya kopyalandı, 55 dosya zaten depodaydı"
@@ -165,7 +165,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 
 ## 2. Genel
 
-- [ ] Sitede ve panelde İngilizce arayüz metni yoktur (anasayfadaki "Hot
+- [ ] Sitede ve panelde İngilizce arayüz metni yoktur (ana sayfadaki "Hot
       Sale" hariç; [KARARLAR.md](KARARLAR.md) K-01).
 - [ ] `/tr`, `/en/...` adresleri 404 verir.
 - [ ] Sitede ve panelde "demo" yazısı geçmez.
@@ -234,13 +234,13 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
   - Gövde yazıları Inter ile çizilir (Öğeler › Hesaplanan › Görüntülenen
     yazı tipleri: "Inter Variable"); Türkçe harfli sayfada `inter-turkce`
     dosyası iner, `latin-ext` dosyaları inmez (madde 10).
-  - Anasayfada ve haber sayfasında yüklenirken içerik kaymaz (madde 6).
+  - Ana sayfada ve haber sayfasında yüklenirken içerik kaymaz (madde 6).
   - Tarayıcı testleri: `tests/e2e/hiz.spec.ts`, `tests/e2e/anasayfa.spec.ts`,
     `tests/e2e/tarama.spec.ts`.
 
 ---
 
-## 3. Menü, alt bilgi ve anasayfa
+## 3. Menü, alt bilgi ve ana sayfa
 
 - [ ] Üst menü: FORCE · Ekipmanlar · Güvenlik · Aksesuarlar · Dolgu
       Metalleri · Destek ve Garanti · Keşfet. FORCE menü açmaz, `/force`'u
@@ -298,7 +298,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       Ekipmanları'nın kartında "Force yetkilileri" başlığıyla 2 kişi, sırayla
       Ayşe Demir (AD, Force Satış Sorumlusu; telefon, WhatsApp ve e-posta
       bağlantı) ve Hakan Çelik (yalnızca telefon). Aynı kart Yetkili Bayi ve
-      Servis Ağı'nda, anasayfa haritasında ve Bayi Bul'da da görünür; Force
+      Servis Ağı'nda, ana sayfa haritasında ve Bayi Bul'da da görünür; Force
       bayisi olmayan kartta yetkili yok.
 - [ ] Panel › Bayiler: Force Bayi işaretli bayide **Force yetkilileri**;
       Yetkili Ekle, yukarı/aşağı taşı, sil; boş ad ya da telefonla, eksik
@@ -307,7 +307,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       yeni sırayla görünür; Force Bayi işareti kalkınca sitede görünmez
       (iki modda; `tests/e2e/force.spec.ts`, `tests/e2e-db/force.spec.ts`,
       `tests/db/panel-bayi-agi.test.ts`).
-- [ ] Anasayfa tanıtım alanında **Force Serisini İncele** `/force`'u açar.
+- [ ] Ana sayfa tanıtım alanında **Force Serisini İncele** `/force`'u açar.
 - [ ] Bölüm menüsünde grup başlığı grup sayfasına, kategori kategori
       sayfasına gider; bölüm adına tıklanınca bölüm sayfası açılır.
 - [ ] Destek ve Garanti menüsü: solda başlık, açıklama ve **Tümünü Gör**;
@@ -348,13 +348,13 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
       basınca iki harita sayfa yenilenmeden açılır.
 - [ ] Alt bilgideki yıl tarayıcının saatinden gelir: yıl değiştikten sonra
       eski sayfa açılınca yeni yıl yazar, konsolda hata çıkmaz.
-- [ ] Anasayfa sırası: tanıtım alanı → güven şeridi → Ne arıyorsunuz?
+- [ ] Ana sayfa sırası: tanıtım alanı → güven şeridi → Ne arıyorsunuz?
       (kategori kartları) → Force Serisi → Jasic Lazer Ürünleri →
       Kampanyalı Ürünler → Ürün Seçici bandı → bayi haritası → videolar
       ("Gerçek İşler, Gerçek Kaynak") → Neden Zenweld? → Müşterilerimiz Ne Diyor? → kurumsal teklif ve bayilik
       kartları → Sık Sorulan Sorular (ilk 6) ve Blog (en yeni 3)
       (`tests/e2e/anasayfa.spec.ts`).
-- [ ] Anasayfa videoları (K-125): sayfa açılınca videoların yalnızca kapak
+- [ ] Ana sayfa videoları (K-125): sayfa açılınca videoların yalnızca kapak
       resmi görünür, sayfada YouTube oynatıcısı (iframe) yoktur; ortadaki
       kartta **Oynat**'a basınca `youtube-nocookie.com` oynatıcısı açılır ve
       video oynar; ok, nokta ya da yandaki karta tıklanınca bütün şerit
@@ -388,7 +388,7 @@ ya da canlıya çıkmadan önce baştan sona uygulanır.
 - [ ] Jasic şeridinden sonra Çok Fonksiyonlu Kaynak Makineleri şeridi
       ("Multiprocess") vardır: o kategorinin yayındaki ürünleri; "Tümünü
       Gör" kategori sayfasını açar. Kampanyalı Ürünler bölümü yoktur.
-- [ ] Anasayfa yorum şeridinde panelde "Anasayfada göster" denmiş en fazla 10
+- [ ] Ana sayfa yorum şeridinde panelde "Ana sayfada göster" denmiş en fazla 10
       onaylı yorum görünür.
 
 ---
@@ -730,7 +730,7 @@ başlamadı), OZEL15;
 - [ ] `/giris`'te Teknik Servis Girişi'nin altında "Bayi ya da satış
       temsilcisi misiniz? **B2B Girişi**"; bağlantı `/b2b`'yi açar:
       bembeyaz sayfa, üst menü, alt bilgi ve çerez kutusu yok, yalnızca
-      "zenweld.com'a geri dön" düğmesi (anasayfaya gider); sayfa ve
+      "zenweld.com'a geri dön" düğmesi (ana sayfaya gider); sayfa ve
       `X-Robots-Tag` başlığı noindex (K-165; `tests/e2e/b2b.spec.ts`,
       `tests/e2e/tarama.spec.ts`).
 - [ ] Hesabım menüsü: Genel Bakış, Profil, Tekliflerim, Siparişlerim,
@@ -1068,7 +1068,7 @@ başlamadı), OZEL15;
       temsilci görünmez.
 - [ ] Yetkili Bayi ve Servis Ağı haritası açılır; bayi türü rozetleri ve yol
       tarifi bağlantısı çalışır.
-- [ ] Anasayfadaki bayi haritası açılırken (yakınlaşırken) başka sayfaya
+- [ ] Ana sayfadaki bayi haritası açılırken (yakınlaşırken) başka sayfaya
       geçilince tarayıcı konsolunda hata çıkmaz
       (`tests/e2e/anasayfa.spec.ts`).
 - [ ] MSDS, Kaynak Rehberi ve Parti Sertifikaları sayfalarında panelden
@@ -1117,7 +1117,7 @@ başlamadı), OZEL15;
       yorumu olan üründe `aggregateRating` (ortalama ve sayı sitedekiyle
       aynı); yorum onaylanmadıkça sayılmaz. Blog yazısında `BlogPosting`
       (başlık, özet, tarih, yayıncı). Seçenekli üründe `ProductGroup` ve
-      her seçenek kendi kodu, fiyatı ve `?secenek=` linkiyle. Anasayfada
+      her seçenek kendi kodu, fiyatı ve `?secenek=` linkiyle. Ana sayfada
       `WebSite` (ZENWELD) ve `Organization`'da `legalName` = Mağaza
       Ayarları'ndaki ticari unvan. Etkinlikte ülke `TR`, `organizer` yok, stok
       fotoğraf yok. Google'ın "Zengin Sonuçlar Testi"
@@ -1318,7 +1318,7 @@ başlamadı), OZEL15;
       kaydedilir ("kayıt değişti" uyarısı çıkmaz); müşteri Tekliflerim'de
       yeni durumu görür.
 - [ ] Panelde onaylanan yorum ürün sayfasında hemen görünür; yayından
-      kaldırılınca gider; anasayfaya alınan yorum anasayfa şeridinde görünür.
+      kaldırılınca gider; ana sayfaya alınan yorum ana sayfa şeridinde görünür.
 - [ ] Garantide "+12 ay" işaretlenince bitiş tarihi 12 ay ileri gider;
       müşterinin Garantilerim sayfasında ve garanti sorgulamada görünür.
 - [ ] Sitedeki Bayimiz Olun formu Bayi ve Satış Ağı › Bayilik
@@ -1941,7 +1941,7 @@ başlamadı), OZEL15;
 
 ## 20. Panel: içerik ve ayarlar
 
-- [ ] Yorum: Onayla → üründe görünür; Anasayfada göster en fazla 10; sınıra
+- [ ] Yorum: Onayla → üründe görünür; Ana sayfada göster en fazla 10; sınıra
       yalnızca onaylı ve ürünü yayında olanlar sayılır.
 - [ ] Haber, blog, etkinlik "Yayında" kaydedilince **hemen** sitede görünür
       (ileri tarih seçilse de).
@@ -1966,12 +1966,12 @@ başlamadı), OZEL15;
 - [ ] SSS sayfasının sonunda "Zenweld hangi ülkenin markası?" sorusu (bu
       soru Hakkımızda'da yok).
 - [ ] SSS sırası sitedeki SSS sayfasında, ürün sekmesinde (bütün sorular,
-      bugün 9) ve anasayfada (ilk 6) aynıdır.
+      bugün 9) ve ana sayfada (ilk 6) aynıdır.
 - [ ] Google'a giden soru-cevap bilgisi (`FAQPage`) yalnızca SSS sayfasının
-      kaynağında var ve bütün soruları taşır; anasayfanın ve Hakkımızda'nın
+      kaynağında var ve bütün soruları taşır; ana sayfanın ve Hakkımızda'nın
       kaynağında yok. Hiçbir soru iki kez işaretli değil (iki mod;
       `tests/e2e/sss.spec.ts`, `tests/e2e-db/sss.spec.ts`).
-- [ ] JavaScript kapalı açılan anasayfada ilk 6 sorunun, SSS sayfasında
+- [ ] JavaScript kapalı açılan ana sayfada ilk 6 sorunun, SSS sayfasında
       bütün soruların cevabı sayfada var; kapalı soruların cevabı gizli,
       SSS sayfasında ilk soru açık. Soruya basınca cevabı açılır, açık
       olanınki kapanır (iki mod; `tests/e2e/sss.spec.ts`,
@@ -1983,33 +1983,33 @@ başlamadı), OZEL15;
       değişmez.
 - [ ] Sayfa SEO: başlık değişince sayfanın sekme başlığı değişir; Varsayılana
       dön + Kaydet varsayılana döndürür.
-- [ ] Anasayfa Tanıtım: sayfa oklarla ya da sürükleyerek taşınır; başlık,
+- [ ] Ana Sayfa Tanıtım: sayfa oklarla ya da sürükleyerek taşınır; başlık,
       madde ve etiket değişikliği alttaki önizlemede (Masaüstü ve Telefon)
-      kaydetmeden görünür; kaydedince anasayfada sıra ve yazılar aynıdır
+      kaydetmeden görünür; kaydedince ana sayfada sıra ve yazılar aynıdır
       (iki modda; `tests/e2e/tanitim.spec.ts`,
       `tests/e2e-db/panel-tanitim.spec.ts`).
-- [ ] Anasayfa Tanıtım: kapatılan ya da yayın tarihi dışındaki sayfa
-      anasayfada görünmez; listede "Kapalı" / "Tarih dışı" yazar. Başlığı
+- [ ] Ana Sayfa Tanıtım: kapatılan ya da yayın tarihi dışındaki sayfa
+      ana sayfada görünmez; listede "Kapalı" / "Tarih dışı" yazar. Başlığı
       boş sayfa kaydedilmez ("<n>. sayfa (<sekme adı>): başlık yazılmalı.").
-      Tek sayfa yayındaysa anasayfada sekmeler ve oklar görünmez.
-- [ ] Anasayfa Tanıtım: veritabanı modunda kayıt İşlem Kaydı'na "Anasayfa
+      Tek sayfa yayındaysa ana sayfada sekmeler ve oklar görünmez.
+- [ ] Ana Sayfa Tanıtım: veritabanı modunda kayıt İşlem Kaydı'na "Ana Sayfa
       Tanıtım" olarak girer; **Varsayılana Dön** + kaydet başlangıçtaki üç
       sayfayı geri getirir.
 - [ ] Videolar (K-125): YouTube videosu eklenir, düzenlenir (başlık, ürün,
-      kapak, Anasayfada göster, Yayında), yukarı/aşağı taşınır, silinir;
-      anasayfada sıra, başlık ve ürün adı aynıdır. Kapatılan ya da
-      "Anasayfada göster" işareti kaldırılan video anasayfada görünmez;
+      kapak, Ana sayfada göster, Yayında), yukarı/aşağı taşınır, silinir;
+      ana sayfada sıra, başlık ve ürün adı aynıdır. Kapatılan ya da
+      "Ana sayfada göster" işareti kaldırılan video ana sayfada görünmez;
       gösterilecek video yoksa bölüm görünmez. Bozuk link ("YouTube linki
       okunamadı…") ve kütüphanede olan video ("Bu YouTube videosu
-      kütüphanede zaten var.") kaydedilmez. Anasayfa bölüm başlığı ayrı
-      kaydedilir. Veritabanı modunda İşlem Kaydı'na "Video" ve "Anasayfa
+      kütüphanede zaten var.") kaydedilmez. Ana sayfa bölüm başlığı ayrı
+      kaydedilir. Veritabanı modunda İşlem Kaydı'na "Video" ve "Ana sayfa
       video bölümü" olarak girer (iki modda; `tests/e2e/videolar.spec.ts`,
       `tests/e2e-db/panel-videolar.spec.ts`).
 - [ ] Videolar sitede (K-125): ürüne bağlanan ve "Ürün sayfasında göster"
       işaretlenen video o ürünün sayfasında fotoğrafların ardından küçük
       resim olarak görünür, seçilip Oynat'a basınca orada oynar; aynı
       ürünün işaretsiz videosu ürün sayfasında görünmez (Videolar
-      sayfasında görünür). Ürün seçilmeden işaret konamaz. Anasayfada videolar kategori sekmelerine ayrılır
+      sayfasında görünür). Ürün seçilmeden işaret konamaz. Ana sayfada videolar kategori sekmelerine ayrılır
       (menüdeki sırayla, "Tümü" yok, ilk sekme seçili, ürünsüzler "Genel"de;
       tek grup varsa sekme yok); "Tüm videolar →" `/videolar`'ı seçili
       sekmenin kategorisiyle açar. `/videolar`'da aynı sekmeler; seçilen
@@ -2024,9 +2024,9 @@ başlamadı), OZEL15;
       Video › Kendi videomuz ile iPhone'dan bir MOV seçilince ilerleme
       çubuğuyla yüklenir; kaydedince "Hazırlanıyor…", birkaç saniye ya da
       dakika sonra liste kendiliğinden yenilenir ve "Kendi videomuz · süre ·
-      1080×1920" yazar. Video hazırlanırken anasayfa açılmış olsa da
-      hazırlanınca anasayfa hemen yeni videoyu gösterir (`REVALIDATE_SECRET`
-      tanımlıyken). Anasayfada kapak karesi görünür; Oynat'a basınca
+      1080×1920" yazar. Video hazırlanırken ana sayfa açılmış olsa da
+      hazırlanınca ana sayfa hemen yeni videoyu gösterir (`REVALIDATE_SECRET`
+      tanımlıyken). Ana sayfada kapak karesi görünür; Oynat'a basınca
       bilgisayarda 1080p, telefonda 720p oynar; iPhone Safari'de oynar ve
       ileri sarılır. Görüntü keskin, iPhone HDR çekiminin renkleri soluk
       değildir. 1 GB'tan büyük dosya ve video olmayan dosya yüklenmez.
@@ -2077,7 +2077,7 @@ başlamadı), OZEL15;
       Varsayılana dön + Kaydet ile `page_seo` satırı silinir.
 - [ ] Görünüm kaydı sitedeki biçimli metinlere hemen yansır; hemen ardından
       ikinci kayıtta uyarı çıkmaz.
-- [ ] Görünüm, Anasayfa Tanıtım, Mağaza Ayarları ve Şirket ve İletişim'de
+- [ ] Görünüm, Ana Sayfa Tanıtım, Mağaza Ayarları ve Şirket ve İletişim'de
       kayıttan hemen sonra (ekran yenilenmeden) bir alan eski değerine
       geri alınırsa, ekran yenilenince bu düzeltme kaybolmaz; Kaydet açık
       kalır ve ikinci kayıt eski değeri yazar.
@@ -2118,7 +2118,7 @@ başlamadı), OZEL15;
       link, bugünün tarihi) eklenince en geç bir dakikada ürün sayfasında
       satıcı kartı çıkar; bir bayinin o üründeki stoğu 0 yapılınca
       "Stoktaki bayileri gör" listesinden düşer; bayinin adı değişince Bayi
-      Bul'da, öne çıkan yorumun başlığı değişince anasayfada yeni hali
+      Bul'da, öne çıkan yorumun başlığı değişince ana sayfada yeni hali
       görünür. Sayfa kaynağında satıcının fiyatı ve başka ürünlerin bayi
       stoğu yer almaz.
 - [ ] Aynı modda içerik: `db:studio`'da blog yazısının başlığı ve metni,
