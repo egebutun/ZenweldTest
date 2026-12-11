@@ -66,17 +66,43 @@ test("bütün bölümler sırayla; kartlar ilgili sayfaya; başlıklar ve görse
 test("sayfa açılırken kaymaz (görseller ölçülü kutuda)", async ({ page }) => {
   await page.goto("/hakkimizda");
   await page.waitForLoadState("networkidle");
+  // Olcum yazi tipleri ve hemen yuklenen gorseller geldikten sonra okunur:
+  // yavas makinede gec gelen yazi tipinin ya da gorselin kaydirmasi da her
+  // seferinde sayilir. Ekranin altindaki gec yuklenen (lazy) gorseller
+  // kaydirilmadan yuklenmez; beklenmez.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images]
+        .filter((img) => !img.complete && img.loading !== "lazy")
+        .map(
+          (img) =>
+            new Promise((done) => {
+              img.addEventListener("load", done);
+              img.addEventListener("error", done);
+            }),
+        ),
+    );
+  });
   const shift = await page.evaluate(
     () =>
-      new Promise<number>((resolve) => {
+      new Promise<{ total: number; moved: string[] }>((resolve) => {
         let total = 0;
+        const moved: string[] = [];
         new PerformanceObserver((list) => {
-          for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) total += e.value;
+          for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean; sources?: { node?: Node | null }[] }[]) {
+            if (e.hadRecentInput) continue;
+            total += e.value;
+            for (const source of e.sources ?? []) {
+              const el = source.node instanceof Element ? source.node : null;
+              if (el) moved.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 30)}" (${e.value.toFixed(3)})`);
+            }
+          }
         }).observe({ type: "layout-shift", buffered: true });
-        setTimeout(() => resolve(total), 500);
+        setTimeout(() => resolve({ total, moved }), 500);
       }),
   );
-  expect(shift).toBeLessThan(0.05);
+  expect(shift.total, `kayan öğeler: ${shift.moved.join("; ") || "—"}`).toBeLessThan(0.05);
 });
 
 test.describe("panel", () => {

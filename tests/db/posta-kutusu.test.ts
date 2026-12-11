@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { PoolClient } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { readEmailLog } from "../../packages/db/src";
 import { logIncomingEmail, type EmailLogEntry } from "../../packages/db/src/email-log";
 import { importIncomingEmail, readMailboxStates } from "../../packages/db/src/emails";
 import { mailboxSourcesFromEnv, readMailboxes } from "../../packages/db/src/mailbox";
 import { pgErrorCode } from "../../packages/db/src/panel";
 import * as schema from "../../packages/db/src/schema";
-import { closePool, inTransaction } from "./ortak";
+import { closePool, inTransaction, testDatabaseUrl } from "./ortak";
 
 /**
  * POSTA KUTUSU: HATALI E-POSTA VE AYNI ANDA OKUMA (kod incelemesi 3.7)
@@ -115,6 +115,42 @@ describe("Posta kutusu: hatalı e-posta", () => {
 });
 
 describe("Posta kutusu: aynı anda iki okuma", () => {
+  it("iki okuma aynı anda çalışınca (iki bağlantı, işlemsiz) her e-posta bir kez alınır; okunan yer sona gelir, hata yazılmaz", async () => {
+    // Zamanlanmis okuma ile panelde "Simdi oku" ayni anda: ikisi de kutuyu
+    // bastan okur; ayni e-postayi ikinci ekleyen sessizce atlar.
+    const pool = new Pool({ connectionString: testDatabaseUrl(), max: 3 });
+    const p = `${Date.now()}`.slice(-4);
+    const code = `SRV-2099-${p}`;
+    const ids = ["1", "2", "3"].map((n) => `<es-${p}-${n}@ornek.com>`);
+    await withFolder(async (dir) => {
+      const [a, b] = [await pool.connect(), await pool.connect()];
+      const key = `klasor:${dir}`;
+      try {
+        await a.query(
+          `INSERT INTO service_requests (id, code, product_name, reasons, complaint, company_name, address, city, district, email, phone, contact_name, contact_gsm, created_at, updated_at)
+           VALUES ($1, $2, 'ForceMIG 200', '{onarim}', 'Ark yok', 'Firma', 'Adres', 'İzmir', 'Bornova', 'musteri@ornek.com', '1', 'Ali Veli', '1', $3, $3)`,
+          [`sr-es-${p}`, code, T0],
+        );
+        for (const [i, id] of ids.entries()) {
+          await writeFile(join(dir, `00${i + 1}.eml`), eml(id.slice(1, -"@ornek.com>".length), `Talebim ${code}`, `Metin ${i + 1}`));
+        }
+        const sources = mailboxSourcesFromEnv({ POSTA_KLASORU: dir });
+        const runs = await Promise.all([a, b].map((c) => readMailboxes(drizzle(c, { schema }), sources, ["info@zenweld.com"], T1)));
+        expect(runs.map((r) => r[0]?.error)).toEqual([undefined, undefined]);
+        expect(runs.reduce((sum, r) => sum + (r[0]?.imported ?? 0), 0)).toBe(3);
+        expect((await a.query("SELECT message_id FROM email_log WHERE message_id = ANY($1) ORDER BY message_id", [ids])).rows.map((r) => r.message_id)).toEqual(ids);
+        expect((await a.query("SELECT last_uid::int AS last_uid, last_error FROM mailbox_state WHERE mailbox = $1", [key])).rows).toEqual([{ last_uid: 3, last_error: null }]);
+      } finally {
+        await a.query("DELETE FROM email_log WHERE message_id = ANY($1)", [ids]);
+        await a.query("DELETE FROM mailbox_state WHERE mailbox = $1", [key]);
+        await a.query("DELETE FROM service_requests WHERE id = $1", [`sr-es-${p}`]);
+        a.release();
+        b.release();
+        await pool.end();
+      }
+    });
+  });
+
   it("aynı e-posta ikinci kez eklenmez, hata da vermez (zamanlanmış okuma ile Şimdi oku çakışınca)", async () => {
     await withDb(async (db, client) => {
       const entry: EmailLogEntry = { type: "servis", subject: "Talebim", recipients: ["info@zenweld.com"], status: "received", messageId: "<cift@ornek.com>" };

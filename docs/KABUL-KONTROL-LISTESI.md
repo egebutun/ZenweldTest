@@ -2007,6 +2007,10 @@ başlamadı), OZEL15;
       Varsayılana dön + Kaydet ile `page_seo` satırı silinir.
 - [ ] Görünüm kaydı sitedeki biçimli metinlere hemen yansır; hemen ardından
       ikinci kayıtta uyarı çıkmaz.
+- [ ] Görünüm, Anasayfa Tanıtım, Mağaza Ayarları ve Şirket ve İletişim'de
+      kayıttan hemen sonra (ekran yenilenmeden) bir alan eski değerine
+      geri alınırsa, ekran yenilenince bu düzeltme kaybolmaz; Kaydet açık
+      kalır ve ikinci kayıt eski değeri yazar.
 - [ ] `db:studio` › `audit_log`: yasal metin, sayfa SEO, belge ve Görünüm
       değişiklikleri yazılmıştır.
 

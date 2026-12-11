@@ -1727,6 +1727,16 @@ Kalın: 90 altı.
      durup yalnızca kayıyor (`packages/ui/src/components/ReviewMarquee.tsx`):
      telefonda 0,30 → 0,001, masaüstünde 0,28 → 0,017. Görünüş aynı.
      Test: `tests/e2e/anasayfa.spec.ts` (kayma 0,1 altında).
+   - **Testler sağlamlaştırıldı (11 Aralık 2026):**
+     - Anasayfa testi sabit 500 ms yerine şeridin ekranda en az 20 px yol
+       almasını bekliyor.
+     - Hakkımızda testi yazı tipleri ve hemen yüklenen görseller geldikten
+       sonra ölçüyor; kayma varsa kayan öğeleri hata mesajına yazıyor.
+   - **Bulgu (yalnızca demo modu; iş açılmadı):** demo modunda sayfa önce
+     sunucudaki örnek veriyle çizilir, ~0,9 sn sonra tarayıcıdaki kopyaya
+     geçer. Panelde değişen bir bölüm (ör. eklenen yorumlar) o anda
+     ekrandaysa geçiş sayfayı kaydırıyor (testte 8 yorumla 0,31). Canlıda
+     (veritabanı modu) bu geçiş yok.
    - **Haber sayfası, yapıldı:** başlık yazı tipi (Barlow Condensed) geç
      gelince başlık önce daha geniş yedek yazı tipiyle çiziliyor, yazı
      tipi gelince daralıyor ve altındaki metin yukarı kayıyordu. Telefonda

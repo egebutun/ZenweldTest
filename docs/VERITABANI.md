@@ -2133,7 +2133,7 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
 
 **Veri sürümü (`DB_VERSION`, yalnızca demo modu):**
 
-- `packages/data/src/index.ts`'tedir (bugün 122).
+- `packages/data/src/index.ts`'tedir (bugün 125).
 - Tarayıcıdaki kaydın `version` alanı bu sayıyla tutmazsa veri silinir ve
   örnek veriyle yeniden kurulur. Tutarsa kayıt sonraki açılışlarda da
   kullanılır; yalnızca panelde dokunulmamış örnek bayi ve satıcıların stok
@@ -2143,6 +2143,13 @@ tabloların benzersiz dizinleri ve kurallarıyla sağlanır (her tablonun
   hemen yazılmaz, bir sonraki kayıtla yazılır.
 - Tarayıcının deposu kapalıysa (ör. bütün çerezler engellenmiş) veri
   yalnızca bellekte tutulur ve örnek veri sitenin açıldığı ana göre kurulur.
+- Kayıt bozuksa (okunamıyorsa) örnek veriyle yeniden kurulur.
+- Depo doluysa (yazılamıyorsa) değişiklik hiç uygulanmaz, ekrandaki veri
+  eski halinde kalır; panelde uyarı çıkar.
+- Başka sekmede yapılan değişiklik bu sekmeye de alınır; bu sekmenin
+  sonraki kaydı onu silmez.
+- Test: `tests/unit/demo-deposu.test.ts` (boş depo, aynı ve farklı sürüm,
+  bozuk kayıt, depo dolu, başka sekme, depo kapalı).
 - Örnek veri ya da kayıtların şekli her değiştiğinde artırılır. **Dikkat:**
   Artırınca demo tarayıcılarındaki panel değişiklikleri kaybolur.
 - Veritabanı modunda veri sürümü kullanılmaz; tablo değişiklikleri geçiş

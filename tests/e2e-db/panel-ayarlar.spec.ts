@@ -1,5 +1,5 @@
 import { tr } from "@zenweld/i18n";
-import { closeDatabase, expect, panelLogin, rowField, sql, test } from "./yardimci";
+import { closeDatabase, expect, holdRefresh, panelLogin, rowField, sql, test } from "./yardimci";
 
 /**
  * PANEL › MAGAZA AYARLARI VERITABANINDA, ADIM 5.1 (Asama 5, 5. alan;
@@ -21,6 +21,8 @@ test("Kargo ve Ödeme: kargo ücreti kaydedilir ve sitede hemen geçerli olur; h
   const original = await shippingFee();
   await panelLogin(page);
   await page.goto("/yonetim/magaza");
+  // Kayittan sonraki yenileme bekletilir: hemen ardindan yapilan donus ezilmemeli.
+  const release = await holdRefresh(page, "/yonetim/magaza");
   const fee = rowField(page.locator("body"), "Kargo ücreti (₺, KDV dahil)");
   await fee.fill("151.37");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
@@ -30,6 +32,9 @@ test("Kargo ve Ödeme: kargo ücreti kaydedilir ve sitede hemen geçerli olur; h
   expect(await (await request.get("/sepet")).text()).toMatch(/shippingFee\\?":151\.37/);
 
   await fee.fill(String(original));
+  release();
+  await expect(page.getByRole("button", { name: "Kaydet", exact: true })).toBeEnabled();
+  await expect(fee).toHaveValue(String(original));
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect.poll(shippingFee).toBe(original);
   await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);

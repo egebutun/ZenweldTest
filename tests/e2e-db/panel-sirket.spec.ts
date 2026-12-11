@@ -1,6 +1,6 @@
 import { tr } from "@zenweld/i18n";
 import { demoAccount } from "../e2e/yardimci";
-import { closeDatabase, expect, newVisitor, panelLogin, rowField, sql, test } from "./yardimci";
+import { closeDatabase, expect, holdRefresh, newVisitor, panelLogin, rowField, sql, test } from "./yardimci";
 
 /**
  * PANEL › SIRKET VE ILETISIM, KARGO TAKIP BAGLANTISI (Asama 5, 5. alan,
@@ -30,6 +30,8 @@ test("Şirket ve İletişim: MERSİS no sözleşmede, telefon alt bilgide hemen 
   await panelLogin(page);
   await page.goto("/yonetim/magaza");
   await page.getByRole("tab", { name: "Şirket ve İletişim" }).click();
+  // Kayittan sonraki yenileme bekletilir: hemen ardindan yapilan donus ezilmemeli.
+  const release = await holdRefresh(page, "/yonetim/magaza");
   // Sirket kutusu; Kaydet acik sekmenin ustunde (gizli sekmelerin dugmeleri sayilmaz).
   const card = page.locator("div").filter({ has: page.getByRole("heading", { name: "Şirket", exact: true }) }).last();
   const save = page.getByRole("button", { name: "Kaydet", exact: true });
@@ -54,6 +56,9 @@ test("Şirket ve İletişim: MERSİS no sözleşmede, telefon alt bilgide hemen 
   // Kendi kaydi uyari vermez; eski haline doner.
   await rowField(card, "MERSİS no").fill(original?.mersisNo ?? "");
   await phoneInput.fill(oldPhone);
+  release();
+  await expect(save).toBeEnabled();
+  await expect(phoneInput).toHaveValue(oldPhone);
   await save.click();
   await expect(page.getByText("Şirket ve iletişim bilgileri kaydedildi.")).toBeVisible();
   await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);

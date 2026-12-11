@@ -594,7 +594,14 @@ durdurmasın diye üç sınır vardır (ortam değişkeniyle değişir, [2](#2-o
   yazılırken kendi yanıt bekleme süreleri 60 sn'den kısa tutulur.
 - Betikler (`db:migrate`, `db:yukle`, `db:seed`, `yonetici:olustur`)
   uzun sürebildiği için sınırsız çalışır.
-- Test: `tests/db/baglanti.test.ts`.
+- Veritabanı kapalıyken:
+  - önceden hazırlanmış sayfalar açılmaya devam eder;
+  - veritabanına giden uçlar beklemeden hata (500) döner; bağlantı
+    bekleme sınırı en uzun bekleme süresidir;
+  - sunucu çökmez;
+  - formlar (ör. bayilik başvurusu) "iletilemedi" uyarısını gösterir.
+- Test: `tests/db/baglanti.test.ts`; veritabanı kapalıyken:
+  `tests/e2e-db/veritabani-kapali.spec.ts`.
 
 **Sitede kullanımı** (`apps/zenweld-web/src/lib/server/catalog.ts`):
 
@@ -1241,7 +1248,9 @@ KARARLAR K-108'deki gibi değiştirilebilir parça; K-116;
   karakteri (veritabanı kabul etmez) alınmadan önce atılır.
 - **Aynı anda iki okuma** (zamanlanmış okuma ve paneldeki "Şimdi oku"):
   aynı e-posta (Message-ID) ikinci kez eklenmez, hata da vermez
-  (`logIncomingEmail`; tekil dizinde çakışan satır yazılmaz).
+  (`logIncomingEmail`; tekil dizinde çakışan satır yazılmaz). İki okuma
+  aynı kutuyu birlikte okusa da her e-posta bir kez alınır ve okuma yeri
+  sona gelir.
 - **Çözme** (`parseRawEmail`; `mailparser`): konu, gönderen, Kime ve Bilgi,
   düz metin (yalnızca HTML varsa HTML'den çevrilir), `In-Reply-To`,
   `References`, Message-ID, eklerin adları (metnin içindeki görseller,
@@ -1269,7 +1278,8 @@ KARARLAR K-108'deki gibi değiştirilebilir parça; K-116;
 - Test: `tests/db/eposta.test.ts` (adresler, yazışmalar, eşleştirme
   kuralları, klasörden okuma ve okuma yeri, IMAP ayarlarının okunması);
   `tests/unit/eposta.test.ts` (adres, e-posta ve konu kuralları, kayıt
-  numarası bulma); `tests/e2e-db/eposta.spec.ts` (tarayıcıda: adresler,
+  numarası bulma); `tests/db/posta-kutusu.test.ts` (hatalı e-posta,
+  geçici hata, aynı anda iki okuma); `tests/e2e-db/eposta.spec.ts` (tarayıcıda: adresler,
   yanıt, **Şimdi oku** ile gelen yanıt, talebin yazışmaları, oturumsuz
   istek ve anahtarsız zamanlanmış okuma).
 
@@ -2116,6 +2126,8 @@ yazışmaları gösterir.
   başvurusundan yalnızca "işlem bekleyen" sayısı için gereken alanlar
   okunur (`return_requests` durum ve tarih, `reviews.approved`,
   `support_messages.status`, `dealer_applications.status`).
+  Hepsi tek işlemde çalışır (`loadDashboardPanel`): okumalardan biri
+  başarısız olursa havale iptali de geri alınır, sipariş yarım kalmaz.
 - **Teknik Servis** (`readServiceDashboard`): `service_requests` olayları,
   parçaları, ücretleri ve ücret onaylarıyla (`readServiceRequests`);
   `warranties`'ten yalnızca kayıt anı, Fatura Kontrol durumu ve karar anı;
@@ -2140,7 +2152,8 @@ yazışmaları gösterir.
   hesapları, sonuçta e-posta, telefon, adres olmaması);
   `tests/unit/servis-analizi.test.ts` (Teknik Servis hesapları, K-148,
   K-156); `tests/db/panel-ana-sayfa.test.ts` (iki sekmenin okunan verisi,
-  süresi dolan havale, şifre özeti); `tests/e2e-db/panel-ana-sayfa.spec.ts`
+  süresi dolan havale, şifre özeti); `tests/db/panel-ana-sayfa-islem.test.ts`
+  (okuma başarısız olunca havale iptali geri alınır); `tests/e2e-db/panel-ana-sayfa.spec.ts`
   (işlem bekleyen ve katalog sayılarının veritabanıyla aynı olması, yeni
   teklifin sayılması, dönem ve sekme değişince sunucunun yeniden
   hesaplaması, sayfada sipariş, üye ve servis talebi bilgisinin olmaması);

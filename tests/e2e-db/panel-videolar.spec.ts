@@ -61,13 +61,13 @@ test("video kaydedilir, işlem kaydına yazılır ve anasayfada görünür; örn
 
 test("kendi videomuz: panelden yüklenir, sunucuda 1080p, 720p ve kapak hazırlanır; sitede parça parça oynar; silinir (K-125)", async ({ page, request }) => {
   test.setTimeout(180_000);
-  // 3 saniyelik dik (1080x1920) sesli deneme videosu (iPhone MOV gibi).
+  // 1 saniyelik dik (1080x1920) sesli deneme videosu (iPhone MOV gibi; kisa: donusturme hizli biter).
   const dir = mkdtempSync(join(tmpdir(), "zenweld-video-test-"));
   // Test bitince gecici klasor silinir; /tmp'de birikmez (kod incelemesi 11.9).
   tempDirs.push(dir);
   const source = join(dir, "Deneme Cekim.mov");
   execFileSync("ffmpeg", [
-    "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30:duration=3", "-f", "lavfi", "-i", "sine=frequency=440:duration=3",
+    "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30:duration=1", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", source,
   ]);
 
@@ -93,7 +93,7 @@ test("kendi videomuz: panelden yüklenir, sunucuda 1080p, 720p ve kapak hazırla
 
   // Sunucu hazirlar; ekran kendiliginden yenilenir.
   await expect(row.getByText("Hazırlanıyor…")).toHaveCount(0, { timeout: 150_000 });
-  await expect(row).toContainText(/Kendi videomuz · 0:03 · 1080×1920/);
+  await expect(row).toContainText(/Kendi videomuz · 0:01 · 1080×1920/);
   const [video] = await sql<{ file_status: string; file_hd: string; file_sd: string; file_poster: string; file_original: string | null }>(
     "SELECT file_status, file_hd, file_sd, file_poster, file_original FROM videos WHERE title = 'Kendi çekimimiz'",
   );

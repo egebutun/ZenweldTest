@@ -7,6 +7,7 @@ import { tr } from "@zenweld/i18n";
 import { getShopSettings, uid, useDatabase } from "@zenweld/store";
 import { Button, FormRow, Input, Tabs } from "@zenweld/ui";
 import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
+import { useFormBase } from "@/components/admin/content-form";
 import { PaymentPosSettings } from "@/components/admin/PaymentPosSettings";
 import { useSettingsActions } from "@/lib/admin-settings";
 import { CarrierSettings } from "./CarrierSettings";
@@ -68,11 +69,7 @@ function ShopGeneral() {
 
   // Ayarlar baska yerde (baska sekmede) kaydedilirse form yenilenir;
   // kaydedilmemis degisiklik varsa korunur. Baska verinin degismesi formu etkilemez.
-  const [syncedKey, setSyncedKey] = useState(storedKey);
-  if (syncedKey !== storedKey) {
-    setSyncedKey(storedKey);
-    if (formKey === syncedKey) setDraft(stored);
-  }
+  const markSaved = useFormBase(storedKey, formKey, () => setDraft(stored));
 
   const set = <K extends keyof ShopSettings>(key: K, value: ShopSettings[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
@@ -90,6 +87,7 @@ function ShopGeneral() {
     const answer = await actions.saveShop(parsed.value, stored);
     if (!answer.ok) return setError(answer.error);
     // Form kaydedilen (kirpilmis, tekrarsiz) hale gecer.
+    markSaved(shopKey(parsed.value));
     setDraft(parsed.value);
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);

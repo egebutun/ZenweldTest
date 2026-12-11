@@ -1,6 +1,6 @@
 import { uploadTypeError } from "@zenweld/data";
 import { tr } from "@zenweld/i18n";
-import { closeDatabase, expect, panelLogin, rowField, sql, test } from "./yardimci";
+import { closeDatabase, expect, holdRefresh, panelLogin, rowField, sql, test } from "./yardimci";
 
 /**
  * PANEL › YASAL METINLER, BELGELER, SAYFA SEO VE GÖRÜNÜM VERITABANINDA,
@@ -186,6 +186,30 @@ test("Görünüm: yanlış renk kaydedilmez; punto kaydedilir ve eski haline dö
   await size.fill(String(original.headingSize));
   await page.getByRole("button", { name: "Ayarları Kaydet" }).click();
   await expect.poll(async () => (await read()).headingSize).toBe(original.headingSize);
+  await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);
+});
+
+test("Görünüm: kayıttan hemen sonra eski değere dönülürse, ekranın yenilenmesi bu düzeltmeyi ezmez (kayıt sırası)", async ({ page }) => {
+  const read = async () => (await sql<{ value: { headingSize: number } }>("SELECT value FROM settings WHERE key = 'rich_text'"))[0].value;
+  const original = (await read()).headingSize;
+  const other = original === 20 ? 21 : 20;
+  await panelLogin(page);
+  await page.goto("/yonetim/gorunum");
+  // Kayittan sonraki yenileme (sunucudan yeniden okuma) bekletilir: yavas baglantidaki gibi.
+  const release = await holdRefresh(page, "/yonetim/gorunum");
+  const size = page.locator("input[type=range]").first();
+  const save = page.getByRole("button", { name: "Ayarları Kaydet" });
+  await size.fill(String(other));
+  await save.click();
+  await expect(page.getByText("Görünüm ayarları kaydedildi.")).toBeVisible();
+  await expect.poll(async () => (await read()).headingSize).toBe(other);
+  // Yenileme gelmeden eski degere donulur; yenileme sonra gelir.
+  await size.fill(String(original));
+  release();
+  await expect(save).toBeEnabled();
+  await expect(size).toHaveValue(String(original));
+  await save.click();
+  await expect.poll(async () => (await read()).headingSize).toBe(original);
   await expect(page.getByText(tr.panel.staleRecord)).toHaveCount(0);
 });
 

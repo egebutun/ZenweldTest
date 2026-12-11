@@ -42,6 +42,30 @@ export function useFormError() {
   };
 }
 
+/**
+ * Ayar formunun dayandigi kayit (Görünüm, Anasayfa Tanıtım, Mağaza
+ * Ayarları, Şirket ve İletişim; kalan notlar 6.7). Anahtarlar kaydin
+ * degerleridir (son degisiklik ani girmez).
+ * - Kayit baska yerde (baska sekmede) degisirse: formda kaydedilmemis
+ *   degisiklik yoksa form yeni kaydi alir (adopt); varsa form korunur.
+ * - Bu ekranin kendi kaydi ekran yenilenince gelir; o gelene kadar yapilan
+ *   duzeltme (or. kayittan hemen sonra eski degere donus) ezilmez.
+ * Donen islev kayit basarili olunca kaydedilen degerin anahtariyla cagrilir.
+ */
+export function useFormBase(storedKey: string, formKey: string, adopt: () => void): (savedKey: string) => void {
+  // base: formun dayandigi kayit; seen: en son gorulen kayit.
+  const [base, setBase] = useState(storedKey);
+  const [seen, setSeen] = useState(storedKey);
+  if (seen !== storedKey) {
+    setSeen(storedKey);
+    if (storedKey !== base) {
+      if (formKey === base) adopt();
+      setBase(storedKey);
+    }
+  }
+  return setBase;
+}
+
 /** Hata kutusu gorununce ekranin ortasina getirilir. */
 const showError = (node: HTMLDivElement | null) => {
   node?.scrollIntoView({ block: "center" });

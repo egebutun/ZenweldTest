@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { readDashboardPanel, readServiceDashboard } from "@zenweld/db";
+import { loadDashboardPanel, readServiceDashboard } from "@zenweld/db";
 import { RANGE_COOKIE, TAB_PARAM, parseRange, parseTab, siteDashboard } from "@/lib/admin-stats";
 import { serviceDashboard } from "@/lib/service-stats";
 import { LoginRedirect } from "@/components/admin/LoginRedirect";
@@ -27,6 +27,6 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     return <DashboardClient tab={tab} service={serviceDashboard(await readServiceDashboard(database()), range, now)} />;
   }
   // Once suresi dolan havaleler iptal edilir: siparis sayfalari gibi islem icinde.
-  const records = await database().transaction((tx) => readDashboardPanel(tx, now));
+  const records = await loadDashboardPanel(database(), now);
   return <DashboardClient tab={tab} site={siteDashboard(records, range, now)} />;
 }

@@ -14,6 +14,7 @@ import {
 import { getHomeHero, useDatabase, useNow } from "@zenweld/store";
 import { Alert, Button, Checkbox, FormRow, Input, ProductImage, Textarea } from "@zenweld/ui";
 import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
+import { useFormBase } from "@/components/admin/content-form";
 import { ImageField } from "@/components/admin/ImageField";
 import { useSettingsActions } from "@/lib/admin-settings";
 import { useUploads } from "@/lib/admin-files";
@@ -62,12 +63,7 @@ export function HeroClient() {
   const [error, setError] = useState<string | null>(null);
 
   // Kayit baska yerde degisirse taslak yenilenir; kaydedilmemis degisiklik varsa korunur.
-  const storedKey = JSON.stringify(draftOf(stored));
-  const [syncedKey, setSyncedKey] = useState(storedKey);
-  if (syncedKey !== storedKey) {
-    setSyncedKey(storedKey);
-    if (JSON.stringify(draft) === syncedKey) setDraft(draftOf(stored));
-  }
+  const markSaved = useFormBase(JSON.stringify(draftOf(stored)), JSON.stringify(draft), () => setDraft(draftOf(stored)));
 
   const index = Math.min(selected, draft.slides.length - 1);
   const slide = draft.slides[index];
@@ -96,6 +92,7 @@ export function HeroClient() {
     }
     const answer = await actions.saveHomeHero(parsed.value, stored);
     if (!answer.ok) return setError(answer.error);
+    markSaved(JSON.stringify(draftOf(parsed.value)));
     setDraft(parsed.value);
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);

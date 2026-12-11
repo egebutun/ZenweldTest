@@ -7,7 +7,7 @@ import { getRichTextStyle, useDatabase } from "@zenweld/store";
 import { Alert, Button, Checkbox, FormRow, Input, RichText } from "@zenweld/ui";
 import { AdminCard, AdminPageHeader } from "@/components/admin/AdminShell";
 import { useSettingsActions } from "@/lib/admin-settings";
-import { FormError, useFormError } from "@/components/admin/content-form";
+import { FormError, useFormBase, useFormError } from "@/components/admin/content-form";
 
 /** Ayarların etkisini canlı göstermek için kullanılan örnek metin. */
 const PREVIEW = `Zenweld olarak, sektörün en prestijli etkinliklerinden birinde yerimizi alıyoruz. Bu giriş paragrafıdır ve metnin ilk paragrafı her zaman biraz daha büyük gösterilir.
@@ -42,12 +42,7 @@ export function AppearanceClient() {
   // degisiklik varsa korunur. Baska verinin degismesi formu etkilemez. Kayit
   // ani karsilastirilmaz: bu sekmedeki kayittan sonra form eski ani tasir ve
   // sonraki degisiklikler hic gelmezdi (kalan notlar 6.7).
-  const storedKey = styleKey(stored);
-  const [syncedKey, setSyncedKey] = useState(storedKey);
-  if (syncedKey !== storedKey) {
-    setSyncedKey(storedKey);
-    if (styleKey(draft) === syncedKey) setDraft(stored);
-  }
+  const markSaved = useFormBase(styleKey(stored), styleKey(draft), () => setDraft(stored));
 
   const set = <K extends keyof RichTextStyle>(key: K, value: RichTextStyle[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
@@ -58,6 +53,7 @@ export function AppearanceClient() {
     if (problem) return setError(problem);
     const answer = await actions.saveRichText(draft, stored);
     if (!answer.ok) return setError(answer.error);
+    markSaved(styleKey(draft));
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };

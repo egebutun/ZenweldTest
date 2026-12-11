@@ -53,23 +53,14 @@ cevaplara bağlıdır.
    - Stok dosyasında "0.500" 500 okunuyor (noktadan sonra 3 rakam binlik
      sayılıyor); 0 ile başlayan sayı binlik olamaz, 0,5 okunmalı
      (`packages/data/src/stock.ts` › `parseNumber`; testte bulundu).
-2. **Eksik ya da oynak olabilecek testler:**
-   - **Demo deposu** (`packages/store`):
-     - işlemlerin çoğunun birim testi yok;
-     - `database.ts`'in tarayıcı yolu denenmiyor (sürüm farkı, bozuk
-       kayıt, depo dolu, başka sekme);
-     - ileri tarihle stok görünürlüğü.
-   - **Veritabanı:** ana sayfanın işlem dışında çalışması, posta kutusunun
-     aynı anda okunması, veritabanı kapalıyken uçların davranışı.
-   - **Oynak olabilir:**
-     - anasayfa testinde sabit 500 ms bekleme;
-     - Hakkımızda'da sayfa kayması ölçümü;
-     - panel videolarında gerçek dönüştürme (150 sn);
-     - Görünüm testi (veritabanı modu; toplu turda bir kez düştü): kayıttan
-       hemen sonra eski değere dönülürse, sunucudan geç gelen yeni değer
-       formdaki düzeltmeyi eziyor (kaydedilmemiş değişiklik sanılmıyor).
-       Aynı eşitleme Anasayfa Tanıtım, Mağaza Ayarları, Şirket ve İletişim
-       ve stok kaynağı ekranlarında da var (eskiden beri).
+2. **Stok kaynağı satırında kayıt sırası** (veritabanı modu): bir satırın
+   adedi, fiyatı ya da bağlantısı kaydedildikten hemen sonra, ekran
+   yenilenmeden eski değere geri alınırsa bu ikinci değişiklik
+   gönderilmiyor (eski değerle karşılaştırılıyor); ekran yenilenince
+   kaydedilen değer geri geliyor
+   (`components/admin/stock/StockSourceDetail.tsx`). Aynı sorun Görünüm,
+   Anasayfa Tanıtım, Mağaza Ayarları ve Şirket ekranlarında düzeltildi;
+   burada kayıtların sırayla gönderilmesi gerekiyor.
 
 ---
 

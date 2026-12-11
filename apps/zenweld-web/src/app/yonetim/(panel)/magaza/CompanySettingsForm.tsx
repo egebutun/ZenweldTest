@@ -7,6 +7,7 @@ import { tr } from "@zenweld/i18n";
 import { getCompany, uid, useDatabase } from "@zenweld/store";
 import { Button, FormRow, Input, Textarea } from "@zenweld/ui";
 import { AdminCard } from "@/components/admin/AdminShell";
+import { useFormBase } from "@/components/admin/content-form";
 import { useSettingsActions } from "@/lib/admin-settings";
 import { SaveBar } from "./SaveBar";
 import { swapItems } from "@zenweld/utils";
@@ -41,11 +42,7 @@ export function CompanySettingsForm() {
   // Bilgiler baska yerde kaydedilirse form yenilenir; kaydedilmemis degisiklik korunur.
   const storedKey = companyKey(stored);
   const formKey = companyKey(draft);
-  const [syncedKey, setSyncedKey] = useState(storedKey);
-  if (syncedKey !== storedKey) {
-    setSyncedKey(storedKey);
-    if (formKey === syncedKey) setDraft(stored);
-  }
+  const markSaved = useFormBase(storedKey, formKey, () => setDraft(stored));
 
   const set = <K extends keyof CompanySettings>(key: K, value: CompanySettings[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setOffice = (id: string, patch: Partial<CompanyOffice>) =>
@@ -63,6 +60,7 @@ export function CompanySettingsForm() {
     const answer = await actions.saveCompany(parsed.value, stored);
     if (!answer.ok) return setError(answer.error);
     // Form kaydedilen (kirpilmis) hale gecer.
+    markSaved(companyKey(parsed.value));
     setDraft(parsed.value);
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);

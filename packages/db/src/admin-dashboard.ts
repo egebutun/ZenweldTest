@@ -5,7 +5,6 @@ import { cancelExpiredTransfers } from "./orders";
 import { readCatalog, readContent, readOrders, readQuotes, readServiceRequests, readUsers } from "./read";
 import * as s from "./schema";
 
-
 /**
  * PANEL ANA SAYFASI SUNUCUDA — ANA SITE SEKMESI (veritabani modu; KARARLAR K-99, K-157)
  *
@@ -15,7 +14,7 @@ import * as s from "./schema";
  * Iade, yorum, mesaj ve bayilik basvurusundan yalnizca "islem bekleyen"
  * sayisi icin gereken alanlar okunur. Once suresi dolan havale siparisleri
  * iptal edilir (ciroda ve "islem bekliyor"da sayilmasin); bu yuzden bir
- * islem (transaction) icinde cagrilir.
+ * islem (transaction) icinde cagrilir: sayfa loadDashboardPanel'i kullanir.
  */
 export async function readDashboardPanel(db: AuditDb, at: Date): Promise<SiteDashboardData> {
   await cancelExpiredTransfers(db, at);
@@ -50,6 +49,15 @@ export async function readDashboardPanel(db: AuditDb, at: Date): Promise<SiteDas
       status: a.status as DealerApplication["status"],
     })),
   };
+}
+
+/**
+ * Panel ana sayfasinin cagirdigi bicim: havale iptali ve okuma tek islemde.
+ * Okuma yarida kalirsa iptal de geri alinir; yarim kayit (durum degisti,
+ * zaman cizelgesi ya da kupon hakki yazilmadi) kalmaz (kod incelemesi 3.3).
+ */
+export function loadDashboardPanel(db: AuditDb, at: Date): Promise<SiteDashboardData> {
+  return db.transaction((tx) => readDashboardPanel(tx, at));
 }
 
 type ServiceDashboardRecords = {

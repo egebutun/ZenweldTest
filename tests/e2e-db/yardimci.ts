@@ -168,6 +168,24 @@ export async function panelLogin(page: Page, options: { fresh?: boolean } = {}):
 }
 
 /**
+ * Kayittan sonraki ekran yenilemesini (router.refresh: sayfanin _rsc
+ * istegi) birakilana kadar bekletir. Yavas baglantidaki gibi: kayittan hemen
+ * sonra yapilan duzeltmenin, gec gelen yenilemeyle ezilmedigi denenir.
+ */
+export async function holdRefresh(page: Page, pathname: string): Promise<() => void> {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(
+    (url) => url.pathname === pathname && url.searchParams.has("_rsc"),
+    async (route) => {
+      await held;
+      await route.continue();
+    },
+  );
+  return release;
+}
+
+/**
  * Panel formundaki alan, etiketin durdugu satirdan: etiketi alana bagli
  * olmayan formlar icin (etiket metni icerir; tam eslesme gerekmez).
  * Etiketi bagli alanlar icin e2e/yardimci › field.

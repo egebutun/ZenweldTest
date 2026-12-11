@@ -285,9 +285,19 @@ test("sayfa kayması 0,1 altında: yorum şeridi kayan halkaya geçerken kartlar
     for (let i = 1; i <= 8; i++) db.reviews.push({ ...base, id: `rv-serit-${i}`, authorName: `Deneme ${i}` });
   });
   const strip = page.locator("section", { has: page.getByRole("heading", { name: "Müşterilerimiz Ne Diyor?" }) }).locator("figure").first();
+  // Demo modunda sayfa once sunucudaki ornek veriyle cizilir, sonra tarayicidaki
+  // kopyaya (eklenen yorumlar) gecer; bu gecisin kaymasi ekranin disinda kalsin
+  // diye once tarayicidaki veri beklenir. Serit yalnizca ekrandayken doner
+  // (SEO.md › 18, madde 7): sonra ekrana getirilir.
+  await expect(page.getByText("Deneme 8").first()).toBeAttached();
+  await strip.scrollIntoViewIfNeeded();
   // Halka donuyor: kartlar kaydirmayla yer degistiriyor.
-  await expect.poll(() => strip.evaluate((el) => (el as HTMLElement).style.transform)).toMatch(/translateX/);
-  await page.waitForTimeout(500);
+  const x = () => strip.evaluate((el) => Number(/translateX\((-?[\d.]+)px\)/.exec((el as HTMLElement).style.transform)?.[1] ?? Number.NaN));
+  await expect.poll(x).not.toBeNaN();
+  // Sabit sure yerine serit en az 20 px yol alana kadar beklenir (saniyede 22 px):
+  // yavas makinede de olcum serit gercekten donerken okunur.
+  const start = await x();
+  await expect.poll(async () => Math.abs((await x()) - start)).toBeGreaterThanOrEqual(20);
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
   expect(problems).toEqual([]);
 });
