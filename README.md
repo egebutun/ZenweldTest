@@ -325,7 +325,7 @@ ZenweldTest/
 │   ├── db/                Veritabanı: şema, geçiş betikleri, sunucu işlemleri, komutlar
 │   ├── store/             Demo modunda tarayıcıdaki veri (localStorage)
 │   ├── auth/              Üyelik, panel ve teknik servis girişi (demo: tarayıcı; veritabanı modu: sunucu)
-│   ├── i18n/              Arayüz metinleri (tr.ts)
+│   ├── i18n/              Sitenin metinleri (tr.ts; K-196)
 │   ├── utils/             Biçimlendirme, link üretimi, görsel küçültme
 │   └── ui/                Ortak düğme, pencere, form parçaları ve tema
 ├── tests/                 unit · e2e · db · e2e-db

@@ -82,8 +82,10 @@ güncellenir (`.env.example`'a gerçek değer yazılmaz).
 **Geçersiz değer** (KARARLAR K-193): site açılmaya devam eder; yalnızca o
 değişkene bağlı iş durur ve nedeni sunucu kaydına (süreç başına bir kez)
 yazılır. Gizli anahtarın değeri yazılmaz, yalnızca uzunluğu. Bu kural
-`REVALIDATE_SECRET`, `CRON_SECRET`, `VEKIL_SUNUCU_SAYISI` ve `IMAP_PORT`'ta
-geçerlidir; boş değer bugünkü gibi varsayılanı alır.
+`REVALIDATE_SECRET`, `CRON_SECRET`, `VEKIL_SUNUCU_SAYISI`, `IMAP_PORT` ve
+veritabanı süre ayarlarında (`VERITABANI_..._SN`) geçerlidir; boş değer
+bugünkü gibi varsayılanı alır. Süre ayarlarında iş durmaz: geçersiz değerde
+varsayılan, bir saatten büyükte 3600 sn kullanılır, nedeni kayda yazılır.
 
 | Değişken | Kim tanımlar | Açıklama |
 |---|---|---|
@@ -97,7 +99,7 @@ geçerlidir; boş değer bugünkü gibi varsayılanı alır.
 | `NEXT_PUBLIC_MAIN_SITE_URL` | Yönetici (isteğe bağlı) | Panel ileride ayrı bir adrese (ör. `admin.zenweld.com`) taşınırsa ana sitenin adresi; paneldeki "Sayfayı gör" bağlantıları bunu kullanır. Bugün gerekmez |
 | `DATABASE_URL` | Yönetici (gizli) | Veritabanı (PostgreSQL) bağlantı adresi. `npm run db:*` komutları ve `DATA_SOURCE=database` ise site kullanır |
 | `DATA_SOURCE` | Yönetici | Sitenin veri kaynağı (KARARLAR K-88). Boşsa demo modu (veri tarayıcıda). `database` ise veritabanı modu: site, üyelik, siparişler, formlar ve panel veritabanından okur ve yazar ([6](#6-okuma-ve-önbellek)). Derlemede de okunur: değiştirince yeniden derlenir, derleme sırasında veritabanına erişilebilmelidir. Ayar tarayıcı paketine de yazılır (`NEXT_PUBLIC_DATA_SOURCE`, elle tanımlanmaz) |
-| `VERITABANI_BAGLANTI_BEKLEME_SN`, `VERITABANI_SORGU_SURESI_SN`, `VERITABANI_ISLEM_BEKLEME_SN` | BT (isteğe bağlı) | Sitenin veritabanı bağlantı sınırları, saniye ([6](#6-okuma-ve-önbellek) › Bağlantı sınırları): bağlantı bekleme (boşsa 5), tek sorgunun en uzun süresi (boşsa 30), işlem açıkken iki sorgu arasında en uzun bekleme (boşsa 60). 0 sınırsız; en çok 3600. Betikler (`npm run db:*`) sınırsız çalışır |
+| `VERITABANI_BAGLANTI_BEKLEME_SN`, `VERITABANI_SORGU_SURESI_SN`, `VERITABANI_ISLEM_BEKLEME_SN` | BT (isteğe bağlı) | Sitenin veritabanı bağlantı sınırları, saniye ([6](#6-okuma-ve-önbellek) › Bağlantı sınırları): bağlantı bekleme (boşsa 5), tek sorgunun en uzun süresi (boşsa 30), işlem açıkken iki sorgu arasında en uzun bekleme (boşsa 60). 0 sınırsız; en çok 3600. Geçersizse (ör. "otuz") varsayılan, 3600'den büyükse 3600 kullanılır; nedeni sunucu kaydına yazılır (K-193). Betikler (`npm run db:*`) sınırsız çalışır |
 | `REVALIDATE_SECRET` | Yönetici (gizli) | Siteyi beklemeden yenileme anahtarı. Tanımlıysa `/api/yenile` ucu açılır; `npm run site:yenile` aynı anahtarla siteyi o anda yeniler. Boşsa uç kapalıdır. Panel ve SAP stok okuma işi siteyi kendi içinden yeniler, bu anahtara ihtiyaç duymaz. Video hazırlama işi ise (istek bittikten sonra çalıştığı için) siteyi bu uçla yeniler (`http://127.0.0.1:<PORT>/api/yenile`); anahtar boşsa hazırlanan video sitede en geç bir dakikada görünür. **En az 32 karakter**, tahmin edilemez bir değer olmalı; daha kısaysa tanımlı değil sayılır (uç kapalı) ve neden sunucu kaydına yazılır |
 | `CRON_SECRET` | Yönetici (gizli) | Zamanlanmış işlerin anahtarı. Tanımlıysa SAP stok okuma (`/api/sap/stok`), SAP sipariş aktarımı (`/api/sap/siparis`), SAP seri numarası okuma (`/api/sap/seri`) ve posta kutusu okuma (`/api/posta/oku`) uçları açılır; zamanlayıcı, `npm run sap:stok`, `npm run sap:siparis`, `npm run sap:seri` ve `npm run posta:oku` bu anahtarla çağırır. Boşsa uçlar kapalıdır. **En az 32 karakter**, tahmin edilemez bir değer olmalı; daha kısaysa tanımlı değil sayılır (uçlar kapalı) ve neden sunucu kaydına yazılır; betikler kısa anahtarla siteyi çağırmaz |
 | `VEKIL_SUNUCU_SAYISI` | BT | Sitenin önündeki sunucu sayısı; ziyaretçinin adresi (IP) `X-Forwarded-For` başlığının sondan bu sayıdaki değeridir ([3](#3-barındırma-zamanlanmış-işler-ve-güvenlik-başlıkları) › Ziyaretçinin adresi). Boşsa 1 (canlıda nginx, demoda Vercel); iki katmanda (ör. Cloudflare + nginx) 2; 0 ise adres okunmaz. 0–5 arası tam sayı değilse (ör. "iki", "6") 1 sayılmaz: adres bilinmez ve neden sunucu kaydına yazılır |

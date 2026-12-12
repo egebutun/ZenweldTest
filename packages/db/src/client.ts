@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "./schema";
+import { warnEnvOnce } from "@zenweld/utils";
 
 /**
  * Veritabani baglantisi. Adres yalnizca sunucuda ortam degiskenidir
@@ -25,19 +26,32 @@ interface DbLimits {
 /** Ortam degiskeni bossa kullanilan sinirlar. */
 export const DEFAULT_DB_LIMITS: DbLimits = { connectSeconds: 5, statementSeconds: 30, idleInTransactionSeconds: 60 };
 
-/** En fazla bir saat; bicimi bozuk deger varsayilana doner. */
-function seconds(value: string | undefined, fallback: number): number {
+/**
+ * En fazla bir saat. Bicimi bozuk deger varsayilana, bir saatten buyugu bir
+ * saate doner; ikisinde de site calismaya devam eder, nedeni sunucu kaydina
+ * bir kez yazilir (KARARLAR K-193; docs/SUNUCU.md › 2).
+ */
+function seconds(name: string, value: string | undefined, fallback: number): number {
   const text = value?.trim();
-  if (!text || !/^\d+$/.test(text)) return fallback;
-  return Math.min(Number(text), 3600);
+  if (!text) return fallback;
+  if (!/^\d+$/.test(text)) {
+    warnEnvOnce(`${name} geçersiz: ${JSON.stringify(value)} (0-3600 arası tam sayı, saniye olmalı); varsayılan ${fallback} sn kullanılıyor.`);
+    return fallback;
+  }
+  const n = Number(text);
+  if (n > 3600) {
+    warnEnvOnce(`${name} en çok 3600 olabilir (şu an ${n}); 3600 sn kullanılıyor.`);
+    return 3600;
+  }
+  return n;
 }
 
 /** Sitenin sinirlari ortam degiskenlerinden (docs/SUNUCU.md › 2). */
 export function dbLimitsFromEnv(env: Record<string, string | undefined> = process.env): DbLimits {
   return {
-    connectSeconds: seconds(env.VERITABANI_BAGLANTI_BEKLEME_SN, DEFAULT_DB_LIMITS.connectSeconds),
-    statementSeconds: seconds(env.VERITABANI_SORGU_SURESI_SN, DEFAULT_DB_LIMITS.statementSeconds),
-    idleInTransactionSeconds: seconds(env.VERITABANI_ISLEM_BEKLEME_SN, DEFAULT_DB_LIMITS.idleInTransactionSeconds),
+    connectSeconds: seconds("VERITABANI_BAGLANTI_BEKLEME_SN", env.VERITABANI_BAGLANTI_BEKLEME_SN, DEFAULT_DB_LIMITS.connectSeconds),
+    statementSeconds: seconds("VERITABANI_SORGU_SURESI_SN", env.VERITABANI_SORGU_SURESI_SN, DEFAULT_DB_LIMITS.statementSeconds),
+    idleInTransactionSeconds: seconds("VERITABANI_ISLEM_BEKLEME_SN", env.VERITABANI_ISLEM_BEKLEME_SN, DEFAULT_DB_LIMITS.idleInTransactionSeconds),
   };
 }
 

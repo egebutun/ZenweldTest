@@ -1,6 +1,6 @@
 import { PRODUCT_MANUAL_INVALID } from "@zenweld/data";
 import type { Page } from "@playwright/test";
-import { SESSION, expect, field, readDb, test } from "./yardimci";
+import { SESSION, changeDb, expect, field, readDb, test } from "./yardimci";
 
 /** Rozetli sekme ("Kutu İçeriği 3"): ad rozetsiz baslangiciyla secilir. */
 async function openTab(page: Page, name: string) {
@@ -46,4 +46,22 @@ test("fiyat farkına eksiyle başlanır; boş kutu içeriği satırı kaydedilme
   expect(saved.options?.variants[0].priceDeltaExVat).toBe(-1500);
   expect(saved.inTheBox).toEqual(product!.inTheBox);
   expect(saved.manualUrl).toBe("https://zenweld.com/kilavuz.pdf");
+});
+
+test("ürün listesinde kampanya rozeti bitişi \"Bitiş: <tarih>\" diye yazar (saate ek getirilmez)", async ({ page }) => {
+  await page.goto("/yonetim");
+  const ends = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+  ends.setUTCHours(21, 30, 0, 0); // Turkiye'de 00:30: eskiden "00:30'e kadar" yaziyordu
+  let name = "";
+  await changeDb(page, (db) => {
+    const product = db.products.find((p) => p.active)!;
+    product.discount = { percent: 10, endsAt: ends.toISOString() };
+    name = product.name;
+  });
+  await page.goto("/yonetim/urunler");
+  await page.getByPlaceholder("Ürün adı veya SKU ara…").fill(name);
+  const badge = page.getByText(/^Kampanya %10 · Bitiş: /).first();
+  await expect(badge).toBeVisible();
+  await expect(badge).toContainText("00:30");
+  await expect(page.getByText(/'e kadar/)).toHaveCount(0);
 });

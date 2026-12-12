@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { sql } from "drizzle-orm";
 import type { PoolClient } from "pg";
 import { createDb, dbLimitsFromEnv, DEFAULT_DB_LIMITS } from "../../packages/db/src";
@@ -25,6 +25,24 @@ describe("bağlantı sınırları", () => {
     expect(
       dbLimitsFromEnv({ VERITABANI_BAGLANTI_BEKLEME_SN: "-1", VERITABANI_SORGU_SURESI_SN: "1.5", VERITABANI_ISLEM_BEKLEME_SN: "99999" }),
     ).toEqual({ connectSeconds: 5, statementSeconds: 30, idleInTransactionSeconds: 3600 });
+  });
+
+  it("geçersiz ya da bir saatten büyük değer site çalışırken sunucu kaydına bir kez yazılır (K-193)", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const env = { VERITABANI_BAGLANTI_BEKLEME_SN: "beş", VERITABANI_SORGU_SURESI_SN: "7200" };
+      expect(dbLimitsFromEnv(env)).toEqual({ connectSeconds: 5, statementSeconds: 3600, idleInTransactionSeconds: 60 });
+      dbLimitsFromEnv(env);
+      const lines = log.mock.calls.map((c) => String(c[0]));
+      expect(lines.filter((l) => l.startsWith("VERITABANI_BAGLANTI_BEKLEME_SN geçersiz: \"beş\""))).toHaveLength(1);
+      expect(lines.filter((l) => l.startsWith("VERITABANI_SORGU_SURESI_SN en çok 3600 olabilir (şu an 7200)"))).toHaveLength(1);
+      // Gecerli ve bos degerler yazilmaz.
+      log.mockClear();
+      dbLimitsFromEnv({ VERITABANI_BAGLANTI_BEKLEME_SN: "2", VERITABANI_SORGU_SURESI_SN: "" });
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("betikler sınırsız: sorgu süresi ve işlemde bekleme sınırı yok", async () => {

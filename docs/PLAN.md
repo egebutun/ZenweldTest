@@ -57,23 +57,9 @@ Her karar gelince kodu yapılır ve KARARLAR'a yazılır. Öneriler benim.
 Başka aşamalardaki kararlar kendi yerinde yazılı (ör. SEO C1–C9 › 6, SAP
 K-136 › 8).
 
-**Sunucu ayarları**
-
-1. **Veritabanı süre ayarları:** `VERITABANI_BAGLANTI_BEKLEME_SN`,
-   `VERITABANI_SORGU_SURESI_SN` ve `VERITABANI_ISLEM_BEKLEME_SN`
-   geçersizse (ör. "otuz") hâlâ sessizce varsayılana dönüyor. K-193'teki
-   kural (nedeni sunucu kaydına yazılsın) bunlara da uygulansın mı?
-   Öneri: evet; site yine varsayılanla çalışsın, yalnızca kayda yazsın.
-
 **Metinler ve görünüm**
 
-2. **Arayüz metinlerinin yeri:** CLAUDE.md "metinler `tr.ts`'te" diyor;
-    kural mesajları `packages/data`'da, panel metinleri ekranlarda.
-    - Öneri: kural gerçek düzene göre yazılsın.
-    - Kampanya rozetindeki "'e kadar" eki saatlerde yanlış düşüyor ("00:30'e
-      kadar"; **ertelenen iş**). Öneri: "Bitiş: {tarih}". Rozetin metni de
-      bu karara bağlı.
-3. **Taslak ve örnek uyarıları (K-186'dan kalan):** bu metinler sitenin
+1. **Taslak ve örnek uyarıları (K-186'dan kalan):** bu metinler sitenin
     değil, verinin geçici olduğunu söylüyor; kalsın mı?
     - Yasal metinlerin başındaki "Bu metin örnek bir taslaktır; yayına
       almadan önce hukuk danışmanınız tarafından hazırlanmalıdır." (11
@@ -83,16 +69,16 @@ K-136 › 8).
       "(örnek sınıflandırma; Zenweld'in listesi gelince değişecek)";
       örnek şemanın adı "Patlak şema (örnek)". Öneri: gerçek veri gelince
       kalksın.
-4. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
+2. **Çerez bandı** bugün olmayan reklam ve analiz paylaşımını anlatıyor
     (K-49). Öneri: bugünkü duruma göre yazılsın.
 
 **Veri ve kod**
 
-5. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
+3. **`db:yukle guncelle` canlıda ödeme, banka, kargo ve ayar tablolarının
     üzerine yazıyor (K-91):** öneri: bunlar yalnızca eksikse eklensin.
-6. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
+4. **Kullanılmayan `next_record_number()` SQL fonksiyonu:** kayıt numarası
     hızıyla ([S](SEO.md) › 18 › 26) birlikte karar verilir.
-7. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
+5. **`apps/zenweld-web/next-env.d.ts` depodan çıkarılsın mı?** Next her
     derlemede kendisi yazıyor. Öneri: evet (dosya silineceği için
     soruluyor).
 

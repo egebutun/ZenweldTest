@@ -1009,7 +1009,7 @@ Adres: `/yonetim/urunler`. Açıklama: "<N> ürün listeleniyor".
     (**Düzenle**), çöp (**Sil**).
 - **Kampanya rozeti:**
   - "Planlandı %X · <tarih> başlar"
-  - "Kampanya %X · <tarih>'e kadar" ya da "Kampanya %X · süresiz"
+  - "Kampanya %X · Bitiş: <tarih>" ya da "Kampanya %X · süresiz"
     (%25 ve üzeri "Flaş Kampanya")
   - "Kampanya bitti (%X)"
 - **Sil:** ""<ad>" silinsin mi? Bu işlem geri alınamaz."

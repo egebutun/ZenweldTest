@@ -27,7 +27,8 @@ export function CampaignBadge({ discount: d, now }: { discount?: ProductDiscount
   return (
     <Badge tone="red">
       {d.percent >= FLASH_DISCOUNT_THRESHOLD ? "Flaş " : ""}Kampanya %{d.percent}
-      {d.endsAt ? ` · ${formatDateTime(d.endsAt)}'e kadar` : " · süresiz"}
+      {/* "Bitis: <tarih>": tarihe ek getirilmez ("00:30'e kadar" gibi yanlis duser). */}
+      {d.endsAt ? ` · Bitiş: ${formatDateTime(d.endsAt)}` : " · süresiz"}
     </Badge>
   );
 }

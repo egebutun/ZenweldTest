@@ -121,7 +121,9 @@ ilgili belge **aynı commit'te** güncellenir:
   değişince `npm run db:generate` ile yeni geçiş betiği üretilir (çalışmış
   betikler değiştirilmez), `docs/VERITABANI.md` aynı commit'te güncellenir ve
   `npm run test:db` çalıştırılır.
-- **Metinler:** Arayüz metinleri `packages/i18n/src/tr.ts`'tedir.
+- **Metinler:** Sitenin metinleri `packages/i18n/src/tr.ts`'tedir; kuralların
+  hata mesajları kuralın yanında (`packages/data/src/`), panelin ve servis
+  panelinin metinleri kendi ekranındadır (KARARLAR K-196).
 - **Dil:** Site ve panel yalnızca Türkçedir (anasayfadaki "Multiprocess" hariç; KARARLAR K-174).
 - **"Demo" yazısı:** Sitede ve panelde sitenin demo olduğunu gösteren yazı
   geçmez (ürün tanıtımı anlamındaki "demo" kalır; KARARLAR K-02).

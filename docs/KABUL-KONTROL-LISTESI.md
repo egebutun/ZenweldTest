@@ -1333,6 +1333,9 @@ başlamadı), OZEL15;
       yeni durumu görür.
 - [ ] Panelde onaylanan yorum ürün sayfasında hemen görünür; yayından
       kaldırılınca gider; ana sayfaya alınan yorum ana sayfa şeridinde görünür.
+- [ ] Ürünler listesinde bitişi olan kampanyanın rozeti "Kampanya %X ·
+      Bitiş: <tarih saat>" yazar (gece yarısından sonraki saatte de ek
+      getirilmez; K-196).
 - [ ] Garantide "+12 ay" işaretlenince bitiş tarihi 12 ay ileri gider;
       müşterinin Garantilerim sayfasında ve garanti sorgulamada görünür.
 - [ ] Sitedeki Bayimiz Olun formu Bayi ve Satış Ağı › Bayilik
@@ -2166,7 +2169,10 @@ başlamadı), OZEL15;
         sayılmaz) ve kayıtta "VEKIL_SUNUCU_SAYISI geçersiz" yazar;
       - veritabanı modunda `IMAP_PORT=143a` iken **Şimdi oku** "Posta kutusu
         okunamadı: IMAP_PORT geçersiz: 143a (1-65535 arası tam sayı
-        olmalı)" yazar; varsa öbür kutu okunur.
+        olmalı)" yazar; varsa öbür kutu okunur;
+      - veritabanı modunda `VERITABANI_SORGU_SURESI_SN=otuz` iken site
+        varsayılanla (30 sn) çalışır; kayıtta "VERITABANI_SORGU_SURESI_SN
+        geçersiz" yazar.
 - [ ] Aynı modda veritabanı kapanırsa yayındaki sayfalar son hazırlanmış
       haliyle açılmaya devam eder; veritabanı açılınca güncel veri gelir.
 - [ ] Aynı modda tarayıcıda örnek veri yok: sitede ve panelde
